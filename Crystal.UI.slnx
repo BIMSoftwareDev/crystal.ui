@@ -1,6 +1,14 @@
 <Solution>
+  <File Path="/docs/logo.svg" />
+  <Folder Name="/docs/">
+    <File Path="docs/logo.svg" />
+  </Folder>
   <Folder Name="/src/">
-    <Project Path="Crystal.UI.Demo/Crystal.UI.Demo.csproj" />
-    <Project Path="Crystal.UI/Crystal.UI.csproj" />
+    <Project Path="src/Crystal.UI.Demo/Crystal.UI.Demo.csproj" />
+    <Project Path="src/Crystal.UI/Crystal.UI.csproj" />
+  </Folder>
+  <Folder Name="/Элементы решения/">
+    <File Path="LICENSE.txt" />
+    <File Path="README.md" />
   </Folder>
 </Solution>

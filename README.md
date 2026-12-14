@@ -1,7 +1,6 @@
 ﻿<div align="center">
 
-<!-- Если положишь docs/logo.svg в репозиторий, раскомментируй строку ниже -->
-<!-- <img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" /> -->
+<img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
 
 # Crystal UI
 

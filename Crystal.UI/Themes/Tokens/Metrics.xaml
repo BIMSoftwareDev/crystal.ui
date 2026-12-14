@@ -1,0 +1,90 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <FontFamily x:Key="Crystal.FontFamily.Sans">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Inter</FontFamily>
+    <FontFamily x:Key="Crystal.FontFamily.Heading">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Comfortaa</FontFamily>
+    <FontFamily x:Key="Crystal.FontFamily.Mono">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Geist Mono</FontFamily>
+
+    <sys:Double x:Key="Crystal.FontSize.Caption">12</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Body">13</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Title">15</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Heading">20</sys:Double>
+    <x:Static x:Key="Crystal.FontWeight.Heading" Member="FontWeights.SemiBold" />
+
+    <!-- Шкала отступов -->
+    <sys:Double x:Key="Crystal.Spacing.Xs">4</sys:Double>
+    <sys:Double x:Key="Crystal.Spacing.Sm">8</sys:Double>
+    <sys:Double x:Key="Crystal.Spacing.Md">12</sys:Double>
+    <sys:Double x:Key="Crystal.Spacing.Lg">16</sys:Double>
+    <sys:Double x:Key="Crystal.Spacing.Xl">24</sys:Double>
+    <sys:Double x:Key="Crystal.Spacing.Xxl">32</sys:Double>
+
+    <Thickness x:Key="Crystal.Padding.Control">12,0,12,0</Thickness>
+    <Thickness x:Key="Crystal.Padding.Card">16</Thickness>
+    <Thickness x:Key="Crystal.Padding.Card.Header">16,16,16,0</Thickness>
+    <Thickness x:Key="Crystal.Padding.Card.Footer">16,0,16,16</Thickness>
+    <Thickness x:Key="Crystal.Padding.ToolTip">12,4,12,4</Thickness>
+    <Thickness x:Key="Crystal.Padding.ToolTip.Extended">12,8,12,8</Thickness>
+
+    <!-- Высоты контролов -->
+    <sys:Double x:Key="Crystal.ControlHeight.Xs">24</sys:Double>
+    <sys:Double x:Key="Crystal.ControlHeight.Sm">28</sys:Double>
+    <sys:Double x:Key="Crystal.ControlHeight.Md">32</sys:Double>
+    <sys:Double x:Key="Crystal.ControlHeight.Lg">36</sys:Double>
+
+    <sys:Double x:Key="Crystal.FontSize.Button">13</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Button.Sm">13</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Button.Xs">12</sys:Double>
+
+    <Thickness x:Key="Crystal.Padding.Button">10,0</Thickness>
+    <Thickness x:Key="Crystal.Padding.Button.Xs">8,0</Thickness>
+
+    <sys:Double x:Key="Crystal.Icon.Size">16</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.Size.Sm">14</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.Size.Xs">12</sys:Double>
+
+    <!-- Толщины -->
+    <Thickness x:Key="Crystal.BorderThickness">1</Thickness>
+    <Thickness x:Key="Crystal.FocusRing.Thickness">2</Thickness>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness">1.5</sys:Double>
+
+    <sys:Double x:Key="Crystal.Opacity.Disabled">0.5</sys:Double>
+
+    <!-- ToolTip & Kbd -->
+    <sys:Double x:Key="Crystal.FontSize.Kbd">11</sys:Double>
+    <Thickness x:Key="Crystal.Padding.Kbd">5,1,5,1</Thickness>
+    <sys:Double x:Key="Crystal.ToolTip.MaxWidth">320</sys:Double>
+    <sys:Double x:Key="Crystal.ToolTip.MaxWidth.Rich">380</sys:Double>
+
+    <sys:Int32 x:Key="Crystal.ToolTip.InitialShowDelay">150</sys:Int32>
+    <sys:Int32 x:Key="Crystal.ToolTip.BetweenShowDelay">100</sys:Int32>
+    <sys:Int32 x:Key="Crystal.ToolTip.ShowDuration">12000</sys:Int32>
+
+    <!-- Tag / Badge -->
+    <sys:Double x:Key="Crystal.Tag.Height.Sm">20</sys:Double>
+    <Thickness x:Key="Crystal.Padding.Tag.Sm">6,1,6,1</Thickness>
+    <Thickness x:Key="Crystal.Padding.Tag">8,2,8,2</Thickness>
+    <Thickness x:Key="Crystal.Padding.Tag.Lg">10,3,10,3</Thickness>
+    <sys:Double x:Key="Crystal.Badge.DotSize">8</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Badge">11</sys:Double>
+    <Thickness x:Key="Crystal.Padding.Badge">6,0,6,0</Thickness>
+    <Thickness x:Key="Crystal.Badge.CutoutThickness">2</Thickness>
+
+    <!-- Menu & Popover -->
+    <Thickness x:Key="Crystal.Padding.Popover.Menu">4</Thickness>
+    <Thickness x:Key="Crystal.Padding.Menu">4,2,4,2</Thickness>
+    <Thickness x:Key="Crystal.Padding.MenuItem">8,5,8,5</Thickness>
+    <Thickness x:Key="Crystal.Padding.MenuItem.TopLevel">10,4,10,4</Thickness>
+    <Thickness x:Key="Crystal.Padding.Menu.Label">8,6,8,4</Thickness>
+    <Thickness x:Key="Crystal.Margin.Menu.Separator">-4,4,-4,4</Thickness>
+
+    <sys:Double x:Key="Crystal.Menu.Popup.MinWidth">168</sys:Double>
+    <sys:Double x:Key="Crystal.Menu.Popup.MaxHeight">380</sys:Double>
+
+    <!-- Движение -->
+    <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>
+    <Duration x:Key="Crystal.Motion.Normal">0:0:0.2</Duration>
+    <Duration x:Key="Crystal.Motion.Slow">0:0:0.25</Duration>
+    <Duration x:Key="Crystal.Motion.ProgressIndeterminate">0:0:2</Duration>
+</ResourceDictionary>

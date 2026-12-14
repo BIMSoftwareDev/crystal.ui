@@ -1,0 +1,576 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="1200"
+             d:DesignHeight="1200"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <Geometry x:Key="Home.GitHubMarkGeometry">
+            M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z
+        </Geometry>
+
+        <Style x:Key="Home.GitHubActionButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Actionbar}" />
+            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Actionbar.Foreground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Actionbar.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Grid>
+                            <Border x:Name="RootBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{DynamicResource Crystal.Radius.Control}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="HoverOverlay"
+                                    Background="{DynamicResource Crystal.Brush.Actionbar.Hover}"
+                                    CornerRadius="{DynamicResource Crystal.Radius.Control}"
+                                    Opacity="0"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HoverOverlay" Property="Background" Value="{DynamicResource Crystal.Brush.Actionbar.Pressed}" />
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Home.OutlineActionButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
+            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{DynamicResource Crystal.Radius.Control}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="HoverOverlay"
+                                    Background="{DynamicResource Crystal.Brush.Secondary.Hover}"
+                                    CornerRadius="{DynamicResource Crystal.Radius.Control}"
+                                    Opacity="0"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HoverOverlay" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Width="1120"
+                HorizontalAlignment="Center">
+
+        <controls:Card Padding="0"
+                       ClipContent="True"
+                       Background="{DynamicResource Crystal.Brush.Card}"
+                       BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                       BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                       UniformCornerRadius="12"
+                       controls:ElevationAssist.Elevation="None">
+            <Grid>
+                <Ellipse Width="640"
+                         Height="220"
+                         Margin="0,-130,0,0"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Top"
+                         Fill="{DynamicResource Crystal.Brush.Accent}"
+                         Opacity="0.55"
+                         IsHitTestVisible="False">
+                    <Ellipse.Effect>
+                        <BlurEffect Radius="60" />
+                    </Ellipse.Effect>
+                </Ellipse>
+
+                <StackPanel Margin="48,40,48,36"
+                            HorizontalAlignment="Center">
+
+                    <Border Width="88"
+                            Height="88"
+                            HorizontalAlignment="Center"
+                            Background="{DynamicResource Crystal.Brush.Card}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                            BorderThickness="1"
+                            CornerRadius="22">
+                        <controls:Logo Width="60"
+                                       Height="60"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       IsActive="True"
+                                       IconTemplate="{DynamicResource CrystalLogoIcon}" />
+                    </Border>
+
+                    <controls:Tag Margin="0,18,0,0"
+                                  Padding="12,4"
+                                  HorizontalAlignment="Center"
+                                  Color="Primary"
+                                  Variant="Subtle">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:PackIcon Kind="Sparkles"
+                                               Width="13"
+                                               Height="13"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
+                            <TextBlock Text="Crystal XAML ToolKit  ·  .NET Framework 4.8 &amp; .NET 8"
+                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                       FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
+                        </StackPanel>
+                    </controls:Tag>
+
+                    <TextBlock Margin="0,16,0,0"
+                               HorizontalAlignment="Center"
+                               Text="Добро пожаловать в Crystal UI"
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="30"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource Crystal.Brush.Foreground}"
+                               TextAlignment="Center" />
+
+                    <TextBlock MaxWidth="700"
+                               Margin="0,10,0,0"
+                               HorizontalAlignment="Center"
+                               Text="Современная дизайн-система и набор XAML-компонентов для WPF, сочетающая функциональную выразительность Material Design и чистую инженерную эстетику shadcn/ui."
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="14"
+                               LineHeight="22"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+
+                    <StackPanel Margin="0,24,0,0"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center">
+
+                        <Button Style="{StaticResource Home.GitHubActionButtonStyle}"
+                                Click="OnOpenGitHubClick"
+                                ToolTip="https://github.com/your-org/Crystal.UI">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <Path Width="24"
+                                          Height="24"
+                                          Data="{StaticResource Home.GitHubMarkGeometry}"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Viewbox>
+                                <TextBlock Text="GitHub репозиторий" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Margin="10,0,0,0"
+                                Style="{StaticResource Home.OutlineActionButtonStyle}"
+                                Click="OnCopyNuGetClick"
+                                ToolTip="Скопировать команду установки пакета">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:PackIcon Kind="Copy"
+                                                   Width="14"
+                                                   Height="14"
+                                                   Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                <TextBlock x:Name="NuGetButtonText"
+                                           Text="dotnet add package Crystal.UI"
+                                           FontFamily="{StaticResource XamlDisplay.Font.Mono}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <WrapPanel Margin="0,26,0,0"
+                               HorizontalAlignment="Center"
+                               Orientation="Horizontal">
+                        <Border Margin="4"
+                                Padding="10,4"
+                                Background="{DynamicResource Crystal.Brush.Tag.Subtle}"
+                                BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                            <TextBlock Text="Light &amp; Dark палитры"
+                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                       FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                       Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
+                        </Border>
+
+                        <Border Margin="4"
+                                Padding="10,4"
+                                Background="{DynamicResource Crystal.Brush.Tag.Subtle}"
+                                BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                            <TextBlock Text="Динамическая шкала BaseRadius"
+                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                       FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                       Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
+                        </Border>
+
+                        <Border Margin="4"
+                                Padding="10,4"
+                                Background="{DynamicResource Crystal.Brush.Tag.Subtle}"
+                                BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                            <TextBlock Text="Векторные иконки Lucide"
+                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                       FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                       Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
+        </controls:Card>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <controls:Card Grid.Column="0"
+                           Padding="22"
+                           Background="{DynamicResource Crystal.Brush.Card}"
+                           BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                           BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                           UniformCornerRadius="10"
+                           controls:ElevationAssist.Elevation="None">
+                <StackPanel>
+                    <Border Width="38"
+                            Height="38"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Tag.Primary.Subtle.Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <controls:PackIcon Kind="Layers"
+                                           Width="18"
+                                           Height="18"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
+                    </Border>
+
+                    <TextBlock Margin="0,14,0,0"
+                               Text="Гибрид Material Design, shadcn/ui и GitHub Primer"
+                               TextWrapping="Wrap"
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+
+                    <TextBlock Margin="0,6,0,0"
+                               Text="Удобные архитектурные паттерны WPF (Assist-свойства, DialogHost, DrawerHost, Snackbar) в сочетании с минималистичными контурами, тонкими рамками и чистой типографикой."
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                               LineHeight="18"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:Card Grid.Column="2"
+                           Padding="22"
+                           Background="{DynamicResource Crystal.Brush.Card}"
+                           BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                           BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                           UniformCornerRadius="10"
+                           controls:ElevationAssist.Elevation="None">
+                <StackPanel>
+                    <Border Width="38"
+                            Height="38"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Crystal.Brush.Tag.Done.Subtle}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Tag.Done.Subtle.Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <controls:PackIcon Kind="Settings"
+                                           Width="18"
+                                           Height="18"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Crystal.Brush.Tag.Done.Foreground}" />
+                    </Border>
+
+                    <TextBlock Margin="0,14,0,0"
+                               Text="Семантические токены и радиусы"
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+
+                    <TextBlock Margin="0,6,0,0"
+                               Text="Строгое разделение базовых цветовых шкал и ролей интерфейса (Primary, Secondary, Muted, Destructive, Done). Единое свойство BaseRadius синхронно перестраивает геометрию всех контролов."
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                               LineHeight="18"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:Card Grid.Column="4"
+                           Padding="22"
+                           Background="{DynamicResource Crystal.Brush.Card}"
+                           BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                           BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                           UniformCornerRadius="10"
+                           controls:ElevationAssist.Elevation="None">
+                <StackPanel>
+                    <Border Width="38"
+                            Height="38"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Crystal.Brush.Tag.Success.Subtle}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Tag.Success.Subtle.Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <controls:PackIcon Kind="Rocket"
+                                           Width="18"
+                                           Height="18"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Crystal.Brush.Tag.Success.Foreground}" />
+                    </Border>
+
+                    <TextBlock Margin="0,14,0,0"
+                               Text="Производительность без компромиссов"
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+
+                    <TextBlock Margin="0,6,0,0"
+                               Text="Ленивое кэширование геометрии иконок, автоматическая заморозка кистей палитры в CrystalTheme и идентичное поведение в проектах на .NET Framework 4.8 и .NET 8."
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                               LineHeight="18"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card>
+        </Grid>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="640" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <localcontrols:DemoSection Grid.Column="0"
+                                       Title="Быстрый старт (App.xaml)"
+                                       Description="Подключите корневой словарь CrystalTheme одной строкой — он загрузит метрики, тени, шкалу скруглений, палитру темы и стили контролов.">
+                <localcontrols:DemoSection.HeaderContent>
+                    <Button Click="OnCopyAppXamlClick"
+                            ToolTip="Копировать пример App.xaml"
+                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                            Style="{StaticResource Crystal.Button.Ghost}"
+                            controls:ButtonAssist.Size="IconXs"
+                            controls:ButtonAssist.HasLeadingIcon="True"
+                            controls:ButtonAssist.LeadingIcon="Copy" />
+                </localcontrols:DemoSection.HeaderContent>
+
+                <avalonEdit:TextEditor x:Name="QuickStartEditor"
+                                       Padding="0"
+                                       Style="{StaticResource AvalonTextEditorXamlDisplay}"
+                                       FontFamily="{StaticResource XamlDisplay.Font.Mono}"
+                                       VerticalScrollBarVisibility="Disabled" />
+            </localcontrols:DemoSection>
+
+            <localcontrols:DemoSection Grid.Column="2"
+                                       Title="Как работать с каталогом"
+                                       Description="Интерактивная среда для изучения визуальных состояний и копирования разметки.">
+                <StackPanel>
+                    <Border Padding="12,10"
+                            Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:PackIcon Grid.Column="0"
+                                               Kind="CodeXml"
+                                               Width="16"
+                                               Height="16"
+                                               Margin="0,2,12,0"
+                                               VerticalAlignment="Top"
+                                               Foreground="{DynamicResource Crystal.Brush.Primary}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Инспектор разметки &lt;/&gt;"
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                                <TextBlock Margin="0,3,0,0"
+                                           Text="Нажмите на кнопку &lt;/&gt; рядом с любым примером, чтобы открыть всплывающее окно с отформатированным XAML-кодом."
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Margin="0,10,0,0"
+                            Padding="12,10"
+                            Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:PackIcon Grid.Column="0"
+                                               Kind="Sparkles"
+                                               Width="16"
+                                               Height="16"
+                                               Margin="0,2,12,0"
+                                               VerticalAlignment="Top"
+                                               Foreground="{DynamicResource Crystal.Brush.Done}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Живое переключение Light / Dark"
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                                <TextBlock Margin="0,3,0,0"
+                                           Text="Тумблер в правом верхнем углу окна переключает тему налету без пересоздания визуального дерева страниц."
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Margin="0,10,0,0"
+                            Padding="12,10"
+                            Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                            BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Crystal.Radius.Control}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:PackIcon Grid.Column="0"
+                                               Kind="Bell"
+                                               Width="16"
+                                               Height="16"
+                                               Margin="0,2,12,0"
+                                               VerticalAlignment="Top"
+                                               Foreground="{DynamicResource Crystal.Brush.Success}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Встроенные сервисы CrystalWindow"
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                                <TextBlock Margin="0,3,0,0"
+                                           Text="Разделы Window, Banner, Snackbar и DialogHost демонстрируют работу системных оверлеев прямо в текущем окне."
+                                           FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </localcontrols:DemoSection>
+        </Grid>
+
+        <Border Margin="0,16,0,0"
+                Padding="20,14"
+                Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <controls:Logo Width="22"
+                                   Height="22"
+                                   Margin="0,0,10,0"
+                                   VerticalAlignment="Center"
+                                   IsActive="True"
+                                   IconTemplate="{DynamicResource CrystalLogoIcon}" />
+                    <TextBlock VerticalAlignment="Center"
+                               Text="Исходный код, документация и трекер задач доступны в репозитории проекта."
+                               FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right"
+                        VerticalAlignment="Center"
+                        Click="OnOpenGitHubClick"
+                        Style="{StaticResource Crystal.Button.Ghost}"
+                        Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}"
+                        ToolTip="Открыть https://github.com/andreev777/Crystal.UI">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="github.com/andreev777/Crystal.UI"
+                                   FontFamily="{StaticResource XamlDisplay.Font.Mono}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

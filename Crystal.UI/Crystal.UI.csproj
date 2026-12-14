@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	  <UseWPF>true</UseWPF>
+	  <LangVersion>latest</LangVersion>
+	  <AssemblyName>Crystal.UI</AssemblyName>
+	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
+	  <PackageId>Crystal.UI</PackageId>
+	  <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+	  <Title>Crystal.UI</Title>
+	  <Company>andreev777</Company>
+	  <Product>Crystal.UI</Product>
+	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
+	  <Authors>andreev777</Authors>
+	  <Description>WPF UI-kit</Description>
+	  <PackageProjectUrl></PackageProjectUrl>
+	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Themes\Resources\Comfortaa.ttf" />
+    <None Remove="Themes\Resources\Icons.json" />
+    <None Remove="Themes\Resources\Inter.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Themes\Resources\Comfortaa.ttf" />
+    <EmbeddedResource Include="Themes\Resources\Icons.json" />
+    <Resource Include="Themes\Resources\GeistMono.ttf" />
+    <Resource Include="Themes\Resources\Inter.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Themes\Palette\Palette.Dark.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Themes\Palette\Palette.Light.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+
+</Project>

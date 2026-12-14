@@ -1,0 +1,379 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.SnackbarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:SnackbarViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="PreviewSnackbarStyle"
+                   TargetType="{x:Type controls:Snackbar}"
+                   BasedOn="{StaticResource Crystal.Snackbar}">
+                <Setter Property="IsActive" Value="True" />
+                <Setter Property="IsAnimationEnabled" Value="False" />
+                <Setter Property="Padding" Value="6" />
+                <Setter Property="MinToastWidth" Value="300" />
+                <Setter Property="MaxToastWidth" Value="360" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,20,16" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="6,4,0,0" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Основной скроллируемый контент страницы -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="1120">
+                <!-- 1. Интерактивная очередь сообщений (SnackbarMessageQueue) -->
+                <localcontrols:DemoSection Title="Интерактивная очередь (SnackbarMessageQueue)"
+                                           Description="Очередь автоматически управляет временем показа, приостанавливает таймер при наведении мыши и продвигает ошибки (Error / Persistent) в начало."
+                                           Margin="0,0,0,20">
+                    <localcontrols:DemoSection.HeaderContent>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox Content="FadeBackground"
+                                      IsChecked="{Binding FadeBackground}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,12,0" />
+                            <Button Content="Очистить очередь"
+                                    Command="{Binding ClearQueueCommand}"
+                                    Style="{StaticResource Crystal.Button.Outline}" />
+                        </StackPanel>
+                    </localcontrols:DemoSection.HeaderContent>
+
+                    <StackPanel>
+                        <!-- Выбор Appearance для живого тоста -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <TextBlock Text="Стиль поверхности (Appearance):"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,0"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <ComboBox Width="160"
+                                      SelectedValue="{Binding SelectedAppearance}"
+                                      SelectedValuePath="Tag">
+                                <ComboBoxItem Content="Surface" Tag="{x:Static controls:SnackbarAppearance.Surface}" />
+                                <ComboBoxItem Content="Inverted" Tag="{x:Static controls:SnackbarAppearance.Inverted}" />
+                                <ComboBoxItem Content="Subtle" Tag="{x:Static controls:SnackbarAppearance.Subtle}" />
+                                <ComboBoxItem Content="Filled" Tag="{x:Static controls:SnackbarAppearance.Filled}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Кнопки отправки по статусам -->
+                        <WrapPanel>
+                            <Button Content="Default"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Default}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="Info"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Info}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="Success"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Success}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="Warning"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Warning}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="Error (Promoted)"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Error}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="Loading"
+                                    Command="{Binding ShowKindCommand}"
+                                    CommandParameter="{x:Static controls:SnackbarKind.Loading}"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Margin="0,0,8,8" />
+                            <Button Content="С заголовком и действием"
+                                    Command="{Binding ShowWithTitleAndActionCommand}"
+                                    Style="{StaticResource Crystal.Button.Primary}"
+                                    Margin="0,0,8,8" />
+                        </WrapPanel>
+
+                        <TextBlock Margin="0,6,0,0"
+                                   Text="{Binding LastActionStatus}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    </StackPanel>
+                </localcontrols:DemoSection>
+
+                <!-- 2. Семантические виды (SnackbarKind) -->
+                <localcontrols:DemoSection Title="Семантические типы (SnackbarKind)"
+                                           Description="Встроенные векторные иконки статусов и анимированный индикатор для фоновых задач (Loading)."
+                                           Margin="0,0,0,20">
+                    <WrapPanel>
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Default">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Default"
+                                                   IsClosable="True">
+                                    <controls:SnackbarMessage Content="Нейтральное системное уведомление." />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Default" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Info">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Info"
+                                                   IsClosable="True">
+                                    <controls:SnackbarMessage Content="Доступна новая версия пакета компонентов."
+                                                              Kind="Info"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Info" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Success">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Success">
+                                    <controls:SnackbarMessage Content="Отчёт успешно сформирован и отправлен."
+                                                              Kind="Success"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Warning">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Warning">
+                                    <controls:SnackbarMessage Content="Некоторые шрифты не найдены в системе."
+                                                              Kind="Warning"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Error">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Error">
+                                    <controls:SnackbarMessage Content="Ошибка сохранения: файл заблокирован."
+                                                              Kind="Error"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Error" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Loading">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Loading">
+                                    <controls:SnackbarMessage Content="Экспорт таблиц и генерация архива..."
+                                                              Kind="Loading"
+                                                              ShowIcon="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Loading (Spinner)" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </localcontrols:DemoSection>
+
+                <!-- 3. Стили оформления поверхности (SnackbarAppearance) -->
+                <localcontrols:DemoSection Title="Стили поверхности (SnackbarAppearance)"
+                                           Description="Четыре визуальных режима: Surface (по умолчанию), Inverted (контрастный), Subtle (мягкий оттенок) и Filled (насыщенная заливка)."
+                                           Margin="0,0,0,20">
+                    <WrapPanel>
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Appearance_Surface">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Appearance="Surface"
+                                                   Kind="Success">
+                                    <controls:SnackbarMessage Title="Surface"
+                                                              Content="Карточка Popover с тонкой рамкой."
+                                                              Appearance="Surface"
+                                                              Kind="Success"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Appearance_Inverted">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Appearance="Inverted"
+                                                   Kind="Info">
+                                    <controls:SnackbarMessage Title="Inverted"
+                                                              Content="Контрастная инверсная поверхность."
+                                                              Appearance="Inverted"
+                                                              Kind="Info"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Appearance_Subtle">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Appearance="Subtle"
+                                                   Kind="Warning">
+                                    <controls:SnackbarMessage Title="Subtle"
+                                                              Content="Мягкая тонированная подложка в цвет статуса."
+                                                              Appearance="Subtle"
+                                                              Kind="Warning"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Appearance_Filled">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Appearance="Filled"
+                                                   Kind="Error">
+                                    <controls:SnackbarMessage Title="Filled"
+                                                              Content="Насыщенная акцентная заливка статуса."
+                                                              Appearance="Filled"
+                                                              Kind="Error"
+                                                              ShowIcon="True"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                        </StackPanel>
+                    </WrapPanel>
+                </localcontrols:DemoSection>
+
+                <!-- 4. Заголовок, Кнопки действия и Пользовательская иконка -->
+                <localcontrols:DemoSection Title="Заголовки, действия (ActionContent) и пользовательские иконки"
+                                           Description="Автоматическое или принудительное размещение кнопки действия в одну строку (Inline) либо на нижней строке (SeparateLine)."
+                                           Margin="0,0,0,20">
+                    <WrapPanel>
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Action_Inline">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Default">
+                                    <controls:SnackbarMessage Content="Черновик письма перенесён в архив."
+                                                              ActionContent="Вернуть"
+                                                              ActionButtonPlacement="Inline"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="ActionButtonPlacement = Inline" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Action_SeparateLine">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Kind="Info">
+                                    <controls:SnackbarMessage Title="Доступно обновление"
+                                                              Content="Новая сборка включает оптимизацию рендеринга списков и исправление тем."
+                                                              Kind="Info"
+                                                              ShowIcon="True"
+                                                              ActionContent="Установить сейчас"
+                                                              ActionButtonPlacement="SeparateLine"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Title + SeparateLine Action" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                            <smtx:XamlDisplay UniqueKey="Snackbar_Custom_IconKind">
+                                <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
+                                                   Appearance="Inverted">
+                                    <controls:SnackbarMessage Title="Скопировано в буфер"
+                                                              Content="Ключ API готов к вставке."
+                                                              Appearance="Inverted"
+                                                              IconKind="Copy"
+                                                              IsClosable="True" />
+                                </controls:Snackbar>
+                            </smtx:XamlDisplay>
+                            <TextBlock Text="Пользовательский PackIcon (IconKind)" Style="{StaticResource DemoItemLabelStyle}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </localcontrols:DemoSection>
+
+                <!-- 5. Позиционирование (SnackbarPlacement) -->
+                <localcontrols:DemoSection Title="Позиционирование (SnackbarPlacement)"
+                                           Description="Нажмите на любую точку, чтобы показать всплывающее уведомление в соответствующей части области просмотра.">
+                    <WrapPanel>
+                        <Button Content="TopLeft"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.TopLeft}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="TopCenter"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.TopCenter}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="TopRight"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.TopRight}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="Center"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.Center}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="BottomLeft"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.BottomLeft}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="BottomCenter"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.BottomCenter}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                        <Button Content="BottomRight"
+                                Command="{Binding ShowPlacementCommand}"
+                                CommandParameter="{x:Static controls:SnackbarPlacement.BottomRight}"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                Margin="0,0,8,8" />
+                    </WrapPanel>
+                </localcontrols:DemoSection>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Хост для интерактивных уведомлений поверх страницы -->
+        <controls:Snackbar x:Name="PageSnackbar"
+                           MessageQueue="{Binding MessageQueue}"
+                           Placement="{Binding SelectedPlacement}"
+                           Appearance="{Binding SelectedAppearance}"
+                           Padding="24" />
+    </Grid>
+</UserControl>

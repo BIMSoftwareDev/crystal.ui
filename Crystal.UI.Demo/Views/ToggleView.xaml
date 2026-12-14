@@ -1,0 +1,400 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ToggleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,32,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="CheckBox — состояния и размеры"
+                                   Description="Поддержка трёх состояний (Unchecked, Checked, Indeterminate), блокировки и трёх размеров через CheckBoxAssist.Size (Sm, Md, Lg)."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,20">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Unchecked">
+                            <CheckBox Content="Не выбрано" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Checked">
+                            <CheckBox Content="Выбрано" IsChecked="True" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Indeterminate">
+                            <CheckBox Content="Частично (ThreeState)"
+                                      IsThreeState="True"
+                                      IsChecked="{x:Null}" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Disabled">
+                            <CheckBox Content="Недоступно"
+                                      IsChecked="True"
+                                      IsEnabled="False" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Size_Sm">
+                            <CheckBox Content="Small (Sm)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Sm" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Size_Md">
+                            <CheckBox Content="Medium (Md)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Md" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Size_Lg">
+                            <CheckBox Content="Large (Lg)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Lg" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 2. CheckBox: HelperText, ContentPlacement и валидация -->
+        <localcontrols:DemoSection Title="CheckBox — описания, расположение текста и ошибки"
+                                   Description="Дополнительный поясняющий текст (HelperText), инверсия стороны подписи (ContentPlacement) и отображение ошибки (IsInvalid + ErrorText)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Top">
+                <StackPanel Width="300" Margin="0,0,32,12">
+                    <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_HelperText" HorizontalAlignment="Stretch">
+                        <CheckBox Content="Присылать отчёты о сборках"
+                                  IsChecked="True"
+                                  controls:CheckBoxAssist.HelperText="Ежедневная сводка по статусу пайплайнов на почту." />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Width="280" Margin="0,0,32,12">
+                    <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_PlacementLeft" HorizontalAlignment="Stretch">
+                        <CheckBox Content="Текст слева от индикатора"
+                                  IsChecked="True"
+                                  HorizontalAlignment="Stretch"
+                                  controls:CheckBoxAssist.ContentPlacement="Left"
+                                  controls:CheckBoxAssist.HelperText="Удобно для выравнивания в формах настроек." />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Width="300" Margin="0,0,0,12">
+                    <smtx:XamlDisplay UniqueKey="Toggle_CheckBox_Validation" HorizontalAlignment="Stretch">
+                        <CheckBox Content="Принять условия лицензии"
+                                  controls:CheckBoxAssist.IsInvalid="True"
+                                  controls:CheckBoxAssist.ErrorText="Необходимо подтвердить согласие перед продолжением." />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Switch (Crystal.SwitchCheckBox) -->
+        <localcontrols:DemoSection Title="Switch (Crystal.SwitchCheckBox)"
+                                   Description="Переключатель-тумблер на базе CheckBox. Поддерживает размеры Sm/Md/Lg, промежуточное состояние, пояснения и кастомные цвета."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,20">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Off">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Выключено" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_On">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Включено"
+                                      IsChecked="True" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Indeterminate">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Частично"
+                                      IsThreeState="True"
+                                      IsChecked="{x:Null}" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_CustomColor">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Автосохранение"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.CheckedBackground="{DynamicResource Crystal.Brush.Success}" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Disabled">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Заблокировано"
+                                      IsChecked="True"
+                                      IsEnabled="False" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Size_Sm">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Small (Sm)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Sm" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Size_Md">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Medium (Md)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Md" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_Size_Lg">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Large (Lg)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Lg" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Width="290">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_LeftHelper" HorizontalAlignment="Stretch">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox}"
+                                      Content="Режим разработчика"
+                                      IsChecked="True"
+                                      HorizontalAlignment="Stretch"
+                                      controls:CheckBoxAssist.ContentPlacement="Left"
+                                      controls:CheckBoxAssist.HelperText="Показывать отладочные метрики." />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Switch (Crystal.SwitchCheckBox.GH) -->
+        <localcontrols:DemoSection Title="Switch (Crystal.SwitchCheckBox.GH)"
+                                   Description="Переключатель-тумблер на базе SwitchCheckBox в стиле GitHub. Поддерживает размеры Sm/Md/Lg, промежуточное состояние, пояснения и кастомные цвета."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,20">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Off">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Выключено" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_On">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Включено"
+                                      IsChecked="True" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Indeterminate">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Частично"
+                                      IsThreeState="True"
+                                      IsChecked="{x:Null}" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_CustomColor">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Автосохранение"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.CheckedBackground="{DynamicResource Crystal.Brush.Success}" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Disabled">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Заблокировано"
+                                      IsChecked="True"
+                                      IsEnabled="False" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Size_Sm">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Small (Sm)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Sm" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Size_Md">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Medium (Md)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Md" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_Size_Lg">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Large (Lg)"
+                                      IsChecked="True"
+                                      controls:CheckBoxAssist.Size="Lg" />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+
+                    <StackPanel Width="290">
+                        <smtx:XamlDisplay UniqueKey="Toggle_Switch_GH_LeftHelper" HorizontalAlignment="Stretch">
+                            <CheckBox Style="{StaticResource Crystal.SwitchCheckBox.GH}"
+                                      Content="Режим разработчика"
+                                      IsChecked="True"
+                                      HorizontalAlignment="Stretch"
+                                      controls:CheckBoxAssist.ContentPlacement="Left"
+                                      controls:CheckBoxAssist.HelperText="Показывать отладочные метрики." />
+                        </smtx:XamlDisplay>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 5. RadioButton: стандартный стиль -->
+        <localcontrols:DemoSection Title="RadioButton — размеры, описания и состояния"
+                                   Description="Одиночный выбор из группы опций с поддержкой RadioButtonAssist (Size, HelperText, ContentPlacement, IsInvalid)."
+                                   Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Размеры -->
+                <StackPanel Grid.Column="0" Margin="0,0,24,0">
+                    <smtx:XamlDisplay UniqueKey="Toggle_Radio_Sizes" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <RadioButton GroupName="SizeGroup"
+                                         Content="Small (Sm)"
+                                         Margin="0,0,0,10"
+                                         controls:RadioButtonAssist.Size="Sm" />
+                            <RadioButton GroupName="SizeGroup"
+                                         Content="Medium (Md)"
+                                         IsChecked="True"
+                                         Margin="0,0,0,10"
+                                         controls:RadioButtonAssist.Size="Md" />
+                            <RadioButton GroupName="SizeGroup"
+                                         Content="Large (Lg)"
+                                         controls:RadioButtonAssist.Size="Lg" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- С описанием HelperText -->
+                <StackPanel Grid.Column="1" Margin="0,0,24,0">
+                    <smtx:XamlDisplay UniqueKey="Toggle_Radio_HelperText" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <RadioButton GroupName="NotifyGroup"
+                                         Content="Все уведомления"
+                                         IsChecked="True"
+                                         Margin="0,0,0,12"
+                                         controls:RadioButtonAssist.HelperText="Push-уведомления о любых действиях." />
+                            <RadioButton GroupName="NotifyGroup"
+                                         Content="Только упоминания (@)"
+                                         Margin="0,0,0,12"
+                                         controls:RadioButtonAssist.HelperText="Только прямые ответы и теги." />
+                            <RadioButton GroupName="NotifyGroup"
+                                         Content="Не беспокоить"
+                                         IsEnabled="False"
+                                         controls:RadioButtonAssist.HelperText="Отключено политикой организации." />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Валидация -->
+                <StackPanel Grid.Column="2">
+                    <smtx:XamlDisplay UniqueKey="Toggle_Radio_Validation" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <RadioButton GroupName="ErrorGroup"
+                                         Content="Облачное хранилище"
+                                         Margin="0,0,0,10"
+                                         controls:RadioButtonAssist.IsInvalid="True" />
+                            <RadioButton GroupName="ErrorGroup"
+                                         Content="Локальный сервер"
+                                         controls:RadioButtonAssist.IsInvalid="True"
+                                         controls:RadioButtonAssist.ErrorText="Выберите окружение для развёртывания." />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </Grid>
+        </localcontrols:DemoSection>
+
+        <!-- 6. Card RadioButton (CrystalCardRadioButton) -->
+        <localcontrols:DemoSection Title="Карточные радиокнопки (CrystalCardRadioButton)"
+                                   Description="Стиль CrystalCardRadioButton превращает RadioButton в полноценную интерактивную карточку с акцентной рамкой при выборе."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Toggle_CardRadioButton_Plans" HorizontalAlignment="Stretch">
+                    <UniformGrid Rows="1" Columns="3">
+                        <RadioButton GroupName="PlanGroup"
+                                     Style="{StaticResource Crystal.CardRadioButton}"
+                                     Content="Starter"
+                                     IsChecked="True"
+                                     Margin="0,0,16,0"
+                                     controls:RadioButtonAssist.HelperText="Базовый набор компонентов для небольших внутренних утилит." />
+
+                        <RadioButton GroupName="PlanGroup"
+                                     Style="{StaticResource Crystal.CardRadioButton}"
+                                     Content="Professional"
+                                     Margin="0,0,16,0"
+                                     controls:RadioButtonAssist.HelperText="Полный UI-кит, темизация и расширенные контролы для продакшена." />
+
+                        <RadioButton GroupName="PlanGroup"
+                                     Style="{StaticResource Crystal.CardRadioButton}"
+                                     Content="Enterprise (Индикатор справа)"
+                                     controls:RadioButtonAssist.ContentPlacement="Left"
+                                     controls:RadioButtonAssist.HelperText="Приоритетная поддержка, кастомные темы и SLA." />
+                    </UniformGrid>
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

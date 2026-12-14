@@ -1,0 +1,376 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ButtonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,4,24,4" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Варианты стилей (Variants) -->
+        <localcontrols:DemoSection Title="Варианты стилей (Styles)"
+                                   Description="Семь базовых стилей оформления. Стиль Crystal.Button.Primary применяется к Button по умолчанию."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Primary">
+                        <Button Content="Primary"
+                                Style="{StaticResource Crystal.Button.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Primary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Secondary">
+                        <Button Content="Secondary"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Secondary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Outline">
+                        <Button Content="Outline"
+                                Style="{StaticResource Crystal.Button.Outline}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Outline" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Ghost">
+                        <Button Content="Ghost"
+                                Style="{StaticResource Crystal.Button.Ghost}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Ghost" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Destructive">
+                        <Button Content="Destructive"
+                                Style="{StaticResource Crystal.Button.Destructive}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Success">
+                        <Button Content="Success"
+                                Style="{StaticResource Crystal.Button.Success}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Variant_Link">
+                        <Button Content="Link Button"
+                                Style="{StaticResource Crystal.Button.Link}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Link" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Размеры текстовых кнопок (ButtonAssist.Size) -->
+        <localcontrols:DemoSection Title="Размеры кнопок (ButtonAssist.Size)"
+                                   Description="Четыре высотных габарита для текстовых кнопок: Xs, Sm, Default и Lg."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Bottom">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Size_Xs">
+                        <Button Content="Extra Small"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.Size="Xs"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Xs" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Size_Sm">
+                        <Button Content="Small"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.Size="Sm"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Sm" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Size_Default">
+                        <Button Content="Default"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.Size="Default"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Default" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Size_Lg">
+                        <Button Content="Large Button"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.Size="Lg"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Lg" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Кнопки с иконками (LeadingIcon & TrailingIcon) -->
+        <localcontrols:DemoSection Title="Кнопки с иконками (LeadingIcon и TrailingIcon)"
+                                   Description="Прикрепляемые свойства HasLeadingIcon / LeadingIcon и HasTrailingIcon / TrailingIcon позволяют добавлять иконки слева, справа или с обеих сторон без переопределения ContentTemplate."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Icon_Leading">
+                        <Button Content="Копировать код"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Copy" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="LeadingIcon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Icon_Trailing">
+                        <Button Content="Исходный XAML"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:ButtonAssist.HasTrailingIcon="True"
+                                controls:ButtonAssist.TrailingIcon="CodeXml" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="TrailingIcon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Icon_Both">
+                        <Button Content="Форматировать"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="WrapText"
+                                controls:ButtonAssist.HasTrailingIcon="True"
+                                controls:ButtonAssist.TrailingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Обе иконки" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Icon_Destructive">
+                        <Button Content="Удалить элемент"
+                                Style="{StaticResource Crystal.Button.Destructive}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="X" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Destructive + Icon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Квадратные иконочные кнопки (Icon Sizes) -->
+        <localcontrols:DemoSection Title="Иконочные кнопки (IconXs, IconSm, Icon, IconLg)"
+                                   Description="При Content={x:Null} и выборе одного из иконочных размеров кнопка становится квадратной и автоматически обнуляет внешние отступы иконки."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Bottom">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_IconOnly_Xs">
+                        <Button Content="{x:Null}"
+                                ToolTip="Копировать (IconXs)"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:ButtonAssist.Size="IconXs"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Copy" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IconXs" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_IconOnly_Sm">
+                        <Button Content="{x:Null}"
+                                ToolTip="Код (IconSm)"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                controls:ButtonAssist.Size="IconSm"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="CodeXml" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IconSm" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_IconOnly_Default">
+                        <Button Content="{x:Null}"
+                                ToolTip="Информация (Icon)"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.Size="Icon"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Info" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Icon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_IconOnly_Lg">
+                        <Button Content="{x:Null}"
+                                ToolTip="Подтвердить (IconLg)"
+                                Style="{StaticResource Crystal.Button.Success}"
+                                controls:ButtonAssist.Size="IconLg"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IconLg" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_IconOnly_Ghost">
+                        <Button Content="{x:Null}"
+                                ToolTip="Закрыть (Ghost)"
+                                Style="{StaticResource Crystal.Button.Ghost}"
+                                controls:ButtonAssist.Size="Icon"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="X" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Ghost Icon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 5. Форма, скругление и подчёркивание (CornerRadius & UnderlineOnHover) -->
+        <localcontrols:DemoSection Title="Кастомизация формы и эффектов (ButtonAssist)"
+                                   Description="Настройка радиуса скругления через ButtonAssist.CornerRadius, подчёркивания текста при наведении (UnderlineOnHover) и теней (ElevationAssist)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Custom_Sharp">
+                        <Button Content="CornerRadius = 0"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:ButtonAssist.CornerRadius="0" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Прямые углы" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Custom_CircleIcon">
+                        <Button Content="{x:Null}"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                controls:ButtonAssist.Size="Icon"
+                                controls:ButtonAssist.CornerRadius="999"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Круглая иконка" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_Custom_Underline">
+                        <Button Content="Наведите курсор"
+                                Style="{StaticResource Crystal.Button.Ghost}"
+                                controls:ButtonAssist.UnderlineOnHover="True" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="UnderlineOnHover = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 6. Состояния активности (Enabled / Disabled) -->
+        <localcontrols:DemoSection Title="Состояния активности (IsEnabled)"
+                                   Description="При IsEnabled=False корневой контейнер кнопки автоматически снижает непрозрачность до Crystal.Opacity.Disabled и переключает курсор на стандартную стрелку.">
+            <localcontrols:DemoSection.HeaderContent>
+                <ToggleButton x:Name="EnableToggle"
+                              IsChecked="False"
+                              Style="{StaticResource Crystal.Button.Outline}"
+                              controls:ButtonAssist.Size="Sm"
+                              controls:ButtonAssist.HasLeadingIcon="True"
+                              controls:ButtonAssist.LeadingIcon="Check"
+                              Content="Включить кнопки (IsEnabled)" />
+            </localcontrols:DemoSection.HeaderContent>
+
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Primary">
+                        <Button Content="Primary"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Primary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Secondary">
+                        <Button Content="Secondary"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Secondary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Outline">
+                        <Button Content="Outline"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Outline}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Outline" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Ghost">
+                        <Button Content="Ghost"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Ghost}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Ghost" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Destructive">
+                        <Button Content="Destructive"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Destructive}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Success">
+                        <Button Content="Success"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Success}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Button_State_Link">
+                        <Button Content="Link"
+                                IsEnabled="{Binding IsChecked, ElementName=EnableToggle}"
+                                Style="{StaticResource Crystal.Button.Link}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Link" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

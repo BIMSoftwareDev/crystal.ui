@@ -1,0 +1,297 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.MenuView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="ContextZoneBorderStyle" TargetType="Border">
+                <Setter Property="Width" Value="280" />
+                <Setter Property="Height" Value="96" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Горизонтальное меню (Menu Bar) -->
+        <localcontrols:DemoSection Title="Горизонтальное меню (Menu)"
+                                   Description="Стандартная строка меню с выпадающими подменю (TopLevelHeader), одиночными клик-пунктами (TopLevelItem), чекбоксами и вложенными уровнями (SubmenuHeader)."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="Menu_MainBar"
+                              HorizontalAlignment="Left">
+                <Border Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="4">
+                    <Menu>
+                        <MenuItem Header="_Файл">
+                            <MenuItem Header="Новый проект" InputGestureText="Ctrl+N">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="FilePlus" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Открыть..." InputGestureText="Ctrl+O">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="FolderOpen" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Недавние файлы">
+                                <MenuItem Header="Crystal.UI.sln" />
+                                <MenuItem Header="BadgeView.xaml" />
+                                <MenuItem Header="Menu.xaml" />
+                                <Separator />
+                                <MenuItem Header="Очистить список"
+                                          controls:MenuAssist.IsDestructive="True" />
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="Сохранить" InputGestureText="Ctrl+S">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Save" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Экспорт шаблона" IsEnabled="False" InputGestureText="Ctrl+E" />
+                            <Separator />
+                            <MenuItem Header="Выход"
+                                      InputGestureText="Alt+F4"
+                                      controls:MenuAssist.IsDestructive="True" />
+                        </MenuItem>
+
+                        <MenuItem Header="_Правка">
+                            <MenuItem Header="Отменить" InputGestureText="Ctrl+Z">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Undo" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Повторить" InputGestureText="Ctrl+Y" IsEnabled="False">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Redo" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="Копировать" InputGestureText="Ctrl+C">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Copy" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Удалить выбранное"
+                                      InputGestureText="Del"
+                                      controls:MenuAssist.IsDestructive="True">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Trash" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </MenuItem>
+
+                        <MenuItem Header="_Вид">
+                            <MenuItem Header="Отображение"
+                                      controls:MenuAssist.IsLabel="True" />
+                            <MenuItem Header="Боковая панель"
+                                      IsCheckable="True"
+                                      IsChecked="True"
+                                      InputGestureText="Ctrl+B" />
+                            <MenuItem Header="Строка состояния"
+                                      IsCheckable="True"
+                                      IsChecked="True" />
+                            <MenuItem Header="Сетка выравнивания"
+                                      IsCheckable="True"
+                                      IsChecked="False" />
+                        </MenuItem>
+
+                        <MenuItem Header="Справка" />
+                    </Menu>
+                </Border>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Клавиатурные бейджи (UseKbdShortcut) и заголовки секций (IsLabel) -->
+        <localcontrols:DemoSection Title="Клавиши быстрого доступа (UseKbdShortcut) и группы (IsLabel)"
+                                   Description="При установке MenuAssist.UseKbdShortcut=True на родительском Menu или ContextMenu сочетания клавиш оформляются в виде клавиш Kbd."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="Menu_KbdAndLabels"
+                              HorizontalAlignment="Left">
+                <Border Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="4">
+                    <Menu controls:MenuAssist.UseKbdShortcut="True">
+                        <MenuItem Header="Профиль и рабочая область">
+                            <MenuItem Header="Аккаунт"
+                                      Style="{StaticResource Crystal.Menu.Label}" />
+                            <MenuItem Header="Настройки профиля" InputGestureText="Ctrl+,">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="User" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Горячие клавиши" InputGestureText="Ctrl+K">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Command" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+
+                            <Separator />
+
+                            <MenuItem Header="Опасная зона"
+                                      controls:MenuAssist.IsLabel="True" />
+                            <MenuItem Header="Выйти из системы"
+                                      InputGestureText="Shift+Q"
+                                      controls:MenuAssist.IsDestructive="True">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="LogOut" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </MenuItem>
+                    </Menu>
+                </Border>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Пункты с описанием (MenuAssist.Description) -->
+        <localcontrols:DemoSection Title="Пункты со вторичным описанием (MenuAssist.Description)"
+                                   Description="Позволяет добавить поясняющий подзаголовок к пунктам меню и вложенным группам."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="Menu_Descriptions"
+                              HorizontalAlignment="Left">
+                <Border Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="4">
+                    <Menu controls:MenuAssist.UseKbdShortcut="True">
+                        <MenuItem Header="Создать элемент">
+                            <MenuItem Header="Новый документ"
+                                      controls:MenuAssist.Description="Пустой текстовый файл с разметкой"
+                                      InputGestureText="Ctrl+N">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="FileText" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+
+                            <MenuItem Header="Импорт из архива"
+                                      controls:MenuAssist.Description="Загрузить существующий пакет конфигурации">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Upload" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+
+                            <MenuItem Header="Дополнительно"
+                                      controls:MenuAssist.Description="Шаблоны и автоматизация">
+                                <MenuItem Header="Скрипт миграции"
+                                          controls:MenuAssist.Description="Генерация SQL-схемы по модели" />
+                                <MenuItem Header="Песочница"
+                                          controls:MenuAssist.Description="Изолированное тестовое окружение" />
+                            </MenuItem>
+
+                            <Separator />
+
+                            <MenuItem Header="Удалить черновики"
+                                      controls:MenuAssist.Description="Безвозвратно очистить локальный кэш"
+                                      controls:MenuAssist.IsDestructive="True">
+                                <MenuItem.Icon>
+                                    <controls:PackIcon Kind="Trash" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </MenuItem>
+                    </Menu>
+                </Border>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Контекстное меню (ContextMenu) и ограничение высоты (MaxDropDownHeight) -->
+        <localcontrols:DemoSection Title="Контекстное меню (ContextMenu) и прокрутка (MaxDropDownHeight)"
+                                   Description="Нажмите правой кнопкой мыши по карточкам ниже, чтобы открыть ContextMenu.">
+            <WrapPanel VerticalAlignment="Center">
+
+                <!-- Стандартное контекстное меню с Kbd -->
+                <StackPanel Margin="0,0,24,0">
+                    <smtx:XamlDisplay UniqueKey="ContextMenu_Standard">
+                        <Border Style="{StaticResource ContextZoneBorderStyle}">
+                            <Border.ContextMenu>
+                                <ContextMenu controls:MenuAssist.UseKbdShortcut="True">
+                                    <MenuItem Header="Действия с объектом"
+                                              controls:MenuAssist.IsLabel="True" />
+                                    <MenuItem Header="Открыть в новой вкладке" InputGestureText="Ctrl+Enter" />
+                                    <MenuItem Header="Дублировать" InputGestureText="Ctrl+D">
+                                        <MenuItem.Icon>
+                                            <controls:PackIcon Kind="Copy" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Закрепить на панели"
+                                              IsCheckable="True"
+                                              IsChecked="True" />
+                                    <Separator />
+                                    <MenuItem Header="Переименовать" InputGestureText="F2" />
+                                    <MenuItem Header="Удалить"
+                                              InputGestureText="Del"
+                                              controls:MenuAssist.IsDestructive="True">
+                                        <MenuItem.Icon>
+                                            <controls:PackIcon Kind="Trash" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Border.ContextMenu>
+
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Правый клик (ПКМ)"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="Контекстное меню с Kbd"
+                                           Margin="0,4,0,0"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Контекстное меню с ограничением MaxDropDownHeight -->
+                <StackPanel>
+                    <smtx:XamlDisplay UniqueKey="ContextMenu_Scrollable">
+                        <Border Style="{StaticResource ContextZoneBorderStyle}">
+                            <Border.ContextMenu>
+                                <ContextMenu controls:MenuAssist.MaxDropDownHeight="180">
+                                    <MenuItem Header="Выберите тег"
+                                              controls:MenuAssist.IsLabel="True" />
+                                    <MenuItem Header="Architecture" IsCheckable="True" IsChecked="True" />
+                                    <MenuItem Header="Backend" IsCheckable="True" />
+                                    <MenuItem Header="Bugfix" IsCheckable="True" />
+                                    <MenuItem Header="Design System" IsCheckable="True" IsChecked="True" />
+                                    <MenuItem Header="Documentation" IsCheckable="True" />
+                                    <MenuItem Header="Performance" IsCheckable="True" />
+                                    <MenuItem Header="Refactoring" IsCheckable="True" />
+                                    <MenuItem Header="Security" IsCheckable="True" />
+                                    <MenuItem Header="UI / UX" IsCheckable="True" />
+                                </ContextMenu>
+                            </Border.ContextMenu>
+
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Правый клик (ПКМ)"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="MaxDropDownHeight = 180"
+                                           Margin="0,4,0,0"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

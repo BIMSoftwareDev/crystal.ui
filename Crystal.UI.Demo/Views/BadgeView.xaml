@@ -1,0 +1,418 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.BadgeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:BadgeViewModel, IsDesignTimeCreatable=True}"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,28,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,10,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+
+            <Style x:Key="PlacementBoxStyle" TargetType="Border">
+                <Setter Property="Width" Value="72" />
+                <Setter Property="Height" Value="46" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Цветовые варианты (Variant) -->
+        <localcontrols:DemoSection Title="Варианты (Variant)"
+                                   Description="Восемь семантических стилей оформления автономного контрола Badge."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Destructive">
+                        <controls:Badge Value="12" Variant="Destructive" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Primary">
+                        <controls:Badge Value="5" Variant="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Primary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Secondary">
+                        <controls:Badge Value="24" Variant="Secondary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Secondary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Neutral">
+                        <controls:Badge Value="8" Variant="Neutral" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Neutral" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Success">
+                        <controls:Badge Value="OK" Variant="Success" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Warning">
+                        <controls:Badge Value="!" Variant="Warning" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Done">
+                        <controls:Badge Value="v2.4" Variant="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Done" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Variant_Outline">
+                        <controls:Badge Value="Draft" Variant="Outline" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Outline" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Форматирование, Точка и Форма -->
+        <localcontrols:DemoSection Title="Форматирование, лимиты и форма"
+                                   Description="Сокращение чисел сверх MaxValue, управление отображением нуля (ShowZero), компактный режим точки (IsDot) и переключение капсулы (IsPill)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Max_99">
+                        <controls:Badge Value="150" MaxValue="99" Variant="Destructive" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="MaxValue = 99" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_Max_999">
+                        <controls:Badge Value="1420" MaxValue="999" Variant="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="MaxValue = 999" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_ShowZero_True">
+                        <controls:Badge Value="0" ShowZero="True" Variant="Secondary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowZero = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_IsPill_False">
+                        <controls:Badge Value="NEW"
+                                        IsPill="False"
+                                        CornerRadius="4"
+                                        Variant="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsPill = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badge_IsDot">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <controls:Badge IsDot="True" Variant="Destructive" Margin="0,0,8,0" />
+                            <controls:Badge IsDot="True" Variant="Success" Margin="0,0,8,0" />
+                            <controls:Badge IsDot="True" Variant="Warning" Margin="0,0,8,0" />
+                            <controls:Badge IsDot="True" Variant="Primary" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsDot = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Обёртка Badged и Вырез (ShowCutout) -->
+        <localcontrols:DemoSection Title="Контейнер Badged и контурный вырез (ShowCutout)"
+                                   Description="Контрол Badged оборачивает произвольный контент. Свойство ShowCutout создаёт контрастную рамку в цвет фона вокруг бейджа."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badged_Button_Count">
+                        <controls:Badged Badge="7"
+                                         ShowCutout="True"
+                                         Variant="Destructive">
+                            <Button Content="Сообщения"
+                                    Style="{StaticResource Crystal.Button.Secondary}" />
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Кнопка со счётчиком" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badged_Button_Dot">
+                        <controls:Badged IsDot="True"
+                                         ShowCutout="True"
+                                         Variant="Primary">
+                            <Button Content="Обновления"
+                                    Style="{StaticResource Crystal.Button.Outline}" />
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Индикатор-точка" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badged_Avatar_Online">
+                        <controls:Badged IsDot="True"
+                                         ShowCutout="True"
+                                         Variant="Success"
+                                         BadgePlacementMode="BottomRight"
+                                         BadgeOffset="-3,-3">
+                            <Border Width="40"
+                                    Height="40"
+                                    CornerRadius="20"
+                                    Background="{DynamicResource Crystal.Brush.Accent}">
+                                <TextBlock Text="АК"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Статус со смещением" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Badged_Without_Cutout">
+                        <controls:Badged Badge="99+"
+                                         ShowCutout="False"
+                                         Variant="Done">
+                            <Button Content="Задачи"
+                                    Style="{StaticResource Crystal.Button.Secondary}" />
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowCutout = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Прикрепляемые свойства BadgeAssist (Adorner) -->
+        <localcontrols:DemoSection Title="Прикрепляемый бейдж (BadgeAssist)"
+                                   Description="Позволяет навесить бейдж на любой FrameworkElement через AdornerLayer без оборачивания в дополнительный контейнер."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="BadgeAssist_Count">
+                        <Button Content="Входящие"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                controls:BadgeAssist.Value="14"
+                                controls:BadgeAssist.Variant="Destructive"
+                                controls:BadgeAssist.ShowCutout="True" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BadgeAssist.Value" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="BadgeAssist_Dot">
+                        <Button Content="События"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:BadgeAssist.IsDot="True"
+                                controls:BadgeAssist.Variant="Success"
+                                controls:BadgeAssist.ShowCutout="True" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BadgeAssist.IsDot" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="BadgeAssist_CustomBrush">
+                        <Button Content="Релизы"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                controls:BadgeAssist.Value="NEW"
+                                controls:BadgeAssist.ShowCutout="True"
+                                controls:BadgeAssist.BadgeBackground="{DynamicResource Crystal.Brush.Done}"
+                                controls:BadgeAssist.BadgeForeground="{DynamicResource Crystal.Brush.Done.Foreground}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Кастомные кисти" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 5. Позиционирование (BadgePlacementMode) -->
+        <localcontrols:DemoSection Title="Позиционирование (BadgePlacementMode)"
+                                   Description="Восемь опорных точек размещения индикатора относительно целевого элемента."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_TopLeft">
+                        <controls:Badged Badge="1" BadgePlacementMode="TopLeft" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="TopLeft" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_Top">
+                        <controls:Badged Badge="2" BadgePlacementMode="Top" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="Top" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_TopRight">
+                        <controls:Badged Badge="3" BadgePlacementMode="TopRight" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="TopRight" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_Right">
+                        <controls:Badged Badge="4" BadgePlacementMode="Right" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="Right" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_BottomRight">
+                        <controls:Badged Badge="5" BadgePlacementMode="BottomRight" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="BottomRight" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_Bottom">
+                        <controls:Badged Badge="6" BadgePlacementMode="Bottom" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="Bottom" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_BottomLeft">
+                        <controls:Badged Badge="7" BadgePlacementMode="BottomLeft" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="BottomLeft" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
+                    <smtx:XamlDisplay UniqueKey="Placement_Left">
+                        <controls:Badged Badge="8" BadgePlacementMode="Left" ShowCutout="True" Variant="Primary">
+                            <Border Style="{StaticResource PlacementBoxStyle}">
+                                <TextBlock Text="Left" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 6. Интерактивная проверка динамики и анимации -->
+        <localcontrols:DemoSection Title="Динамическое обновление и анимация (AnimateOnChange)"
+                                   Description="При изменении значения срабатывает импульсная анимация масштабирования. При значении 0 бейдж со ShowZero=False автоматически скрывается.">
+            <localcontrols:DemoSection.HeaderContent>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="−1"
+                            Command="{Binding DecrementCommand}"
+                            Style="{StaticResource Crystal.Button.Outline}"
+                            Margin="0,0,6,0" />
+                    <Button Content="+1"
+                            Command="{Binding IncrementCommand}"
+                            Style="{StaticResource Crystal.Button.Primary}"
+                            Margin="0,0,6,0" />
+                    <Button Content="128 (Overflow)"
+                            Command="{Binding SetOverflowCommand}"
+                            Style="{StaticResource Crystal.Button.Secondary}"
+                            Margin="0,0,6,0" />
+                    <Button Content="Сброс в 0"
+                            Command="{Binding ResetCommand}"
+                            Style="{StaticResource Crystal.Button.Ghost}" />
+                </StackPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Interactive_Badged_Default">
+                        <controls:Badged Badge="{Binding NotificationCount}"
+                                         MaxValue="99"
+                                         ShowZero="False"
+                                         ShowCutout="True"
+                                         AnimateOnChange="True"
+                                         Variant="Destructive">
+                            <Button Content="Уведомления"
+                                    Style="{StaticResource Crystal.Button.Secondary}" />
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowZero = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Interactive_Badged_ShowZero">
+                        <controls:Badged Badge="{Binding NotificationCount}"
+                                         MaxValue="99"
+                                         ShowZero="True"
+                                         ShowCutout="True"
+                                         AnimateOnChange="True"
+                                         Variant="Primary">
+                            <Button Content="С отображением 0"
+                                    Style="{StaticResource Crystal.Button.Secondary}" />
+                        </controls:Badged>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowZero = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Interactive_BadgeAssist">
+                        <Button Content="Через BadgeAssist"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:BadgeAssist.Value="{Binding NotificationCount}"
+                                controls:BadgeAssist.MaxValue="99"
+                                controls:BadgeAssist.ShowCutout="True"
+                                controls:BadgeAssist.AnimateOnChange="True"
+                                controls:BadgeAssist.Variant="Success" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Adorner (BadgeAssist)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

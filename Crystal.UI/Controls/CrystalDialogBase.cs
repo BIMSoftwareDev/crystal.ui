@@ -1,0 +1,359 @@
+﻿using Crystal.UI.Theming;
+using Crystal.UI.Windows;
+using Crystal.UI.Windows.Options;
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Shell;
+using System.Windows.Threading;
+
+namespace Crystal.UI.Controls
+{
+    [TemplatePart(Name = _partAcceptButton, Type = typeof(ButtonBase))]
+    [TemplatePart(Name = _partRejectButton, Type = typeof(ButtonBase))]
+    [TemplatePart(Name = _partCancelButton, Type = typeof(ButtonBase))]
+    [TemplatePart(Name = _partCopyTextButton, Type = typeof(ButtonBase))]
+    public abstract partial class CrystalDialogBase : Window
+    {
+        private const string _partAcceptButton = "PART_AcceptButton";
+        private const string _partRejectButton = "PART_RejectButton";
+        private const string _partCancelButton = "PART_CancelButton";
+        private const string _partCopyTextButton = "PART_CopyTextButton";
+
+        private const double _defaultCaptionHeight = 40d;
+        private const double _defaultResizeBorder = 8d;
+
+        static CrystalDialogBase()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(
+                typeof(CrystalDialogBase),
+                new FrameworkPropertyMetadata(typeof(CrystalDialogBase)));
+        }
+
+        protected CrystalDialogBase()
+        {
+            CrystalThemeFallback.EnsureTheme(this);
+
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            SetCurrentValue(WindowChrome.WindowChromeProperty, new WindowChrome
+            {
+                CaptionHeight = _defaultCaptionHeight,
+                CornerRadius = default,
+                GlassFrameThickness = new Thickness(0),
+                ResizeBorderThickness = GetResizeBorderThickness(ResizeMode),
+                UseAeroCaptionButtons = false
+            });
+
+            CommandBindings.Add(new CommandBinding(
+                SystemCommands.CloseWindowCommand,
+                (_, _) => CloseWithResult(CrystalDialogResult.Canceled, dialogResult: false)));
+        }
+
+        protected CrystalDialogBase(Action<CrystalDialogOptions>? configure) : this()
+        {
+            if (configure is null)
+                return;
+
+            var options = new CrystalDialogOptions();
+            configure(options);
+            ApplyOptions(options);
+        }
+
+        private ButtonBase? _acceptButton;
+        private ButtonBase? _rejectButton;
+        private ButtonBase? _cancelButton;
+        private ButtonBase? _copyTextButton;
+
+        private DispatcherTimer? _copyFeedbackTimer;
+        private bool _isClosingWithExplicitResult;
+
+        public CrystalDialogResult Result { get; protected set; } = CrystalDialogResult.Canceled;
+
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+
+            ResetCopyButtonFeedback();
+
+            RebindButton(ref _acceptButton, _partAcceptButton, OnAcceptClick);
+            RebindButton(ref _rejectButton, _partRejectButton, OnRejectClick);
+            RebindButton(ref _cancelButton, _partCancelButton, OnCancelClick);
+            RebindButton(ref _copyTextButton, _partCopyTextButton, OnCopyTextClick);
+
+            SyncWindowChrome();
+        }
+
+        protected override void OnContentRendered(EventArgs e)
+        {
+            base.OnContentRendered(e);
+
+            // После того как HwndSource.AutoResized отцентрировал окно и подобрал стартовую высоту под текст,
+            // фиксируем стартовые размеры и переводим ресайзабельное окно в Manual — это снимает
+            // стартовый потолок MaxHeight у области лога и позволяет свободно тянуть окно за уголок.
+            if (ResizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip &&
+                SizeToContent != SizeToContent.Manual &&
+                ActualWidth > 0 &&
+                ActualHeight > 0)
+            {
+                SetCurrentValue(WidthProperty, ActualWidth);
+                SetCurrentValue(HeightProperty, ActualHeight);
+                SetCurrentValue(SizeToContentProperty, SizeToContent.Manual);
+            }
+        }
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+
+            if (e.Property == ResizeModeProperty)
+                SyncWindowChrome();
+        }
+
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            base.OnPreviewKeyDown(e);
+
+            if (e.Handled || e.Key != Key.Escape)
+                return;
+
+            if (ShowCloseButton || ShowCancelButton)
+            {
+                e.Handled = true;
+                CloseWithResult(CrystalDialogResult.Canceled, dialogResult: false);
+            }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            if (!_isClosingWithExplicitResult)
+                Result = CrystalDialogResult.Canceled;
+
+            ResetCopyButtonFeedback();
+
+            RebindButton(ref _acceptButton, string.Empty, OnAcceptClick);
+            RebindButton(ref _rejectButton, string.Empty, OnRejectClick);
+            RebindButton(ref _cancelButton, string.Empty, OnCancelClick);
+            RebindButton(ref _copyTextButton, string.Empty, OnCopyTextClick);
+
+            base.OnClosed(e);
+        }
+
+        #region Button Handlers & Result
+
+        private void RebindButton(ref ButtonBase? field, string partName, RoutedEventHandler handler)
+        {
+            if (field is not null)
+                field.Click -= handler;
+
+            field = string.IsNullOrEmpty(partName)
+                ? null
+                : GetTemplateChild(partName) as ButtonBase;
+
+            if (field is not null)
+                field.Click += handler;
+        }
+
+        private void OnAcceptClick(object sender, RoutedEventArgs e)
+            => OnAccept();
+
+        private void OnRejectClick(object sender, RoutedEventArgs e)
+            => OnReject();
+
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+            => OnCancel();
+
+        protected virtual void OnAccept()
+            => CloseWithResult(CrystalDialogResult.Accepted, dialogResult: true);
+
+        protected virtual void OnReject()
+            => CloseWithResult(CrystalDialogResult.Rejected, dialogResult: false);
+
+        protected virtual void OnCancel()
+            => CloseWithResult(CrystalDialogResult.Canceled, dialogResult: false);
+
+        protected void CloseWithResult(CrystalDialogResult result, bool? dialogResult)
+        {
+            _isClosingWithExplicitResult = true;
+            Result = result;
+
+            if (ComponentDispatcher.IsThreadModal)
+            {
+                try
+                {
+                    DialogResult = dialogResult;
+                    return;
+                }
+                catch (InvalidOperationException)
+                {
+                    // Окно было открыто через Show(), поверх которого открыт другой модальный цикл
+                }
+            }
+
+            Close();
+        }
+
+        #endregion Button Handlers & Result
+
+        #region Copy Text
+
+        private void OnCopyTextClick(object sender, RoutedEventArgs e)
+        {
+            var text = BuildCopyableText();
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            if (TrySetClipboardText(text))
+                ShowCopyButtonFeedback();
+        }
+
+        protected virtual string BuildCopyableText()
+        {
+            var sb = new StringBuilder();
+
+            if (!string.IsNullOrWhiteSpace(Title))
+                sb.AppendLine(Title);
+
+            if (!string.IsNullOrWhiteSpace(Message))
+                sb.AppendLine(Message);
+
+            if (!string.IsNullOrWhiteSpace(AdditionalMessage))
+            {
+                if (sb.Length > 0)
+                    sb.AppendLine();
+
+                sb.Append(AdditionalMessage);
+            }
+
+            return sb.ToString().Trim();
+        }
+
+        private void ShowCopyButtonFeedback()
+        {
+            SetValue(_isTextCopiedPropertyKey, BooleanBoxes.TrueBox);
+
+            if (_copyFeedbackTimer is null)
+            {
+                _copyFeedbackTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+                {
+                    Interval = TimeSpan.FromMilliseconds(1500)
+                };
+                _copyFeedbackTimer.Tick += (_, _) => ResetCopyButtonFeedback();
+            }
+
+            _copyFeedbackTimer.Stop();
+            _copyFeedbackTimer.Start();
+        }
+
+        private void ResetCopyButtonFeedback()
+        {
+            _copyFeedbackTimer?.Stop();
+            SetValue(_isTextCopiedPropertyKey, BooleanBoxes.FalseBox);
+        }
+
+        private static bool TrySetClipboardText(string text)
+        {
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                try
+                {
+                    Clipboard.SetDataObject(text, copy: true);
+                    return true;
+                }
+                catch (COMException)
+                {
+                    Thread.Sleep(20);
+                }
+            }
+
+            return false;
+        }
+
+        #endregion Copy Text
+
+        #region Options & Chrome
+
+        protected void ApplyOptions(CrystalDialogOptions? options)
+        {
+            if (options is null)
+                return;
+
+            if (options.Width.HasValue)
+                SetCurrentValue(WidthProperty, options.Width.Value);
+            if (options.Height.HasValue)
+            {
+                SetCurrentValue(HeightProperty, options.Height.Value);
+                SetCurrentValue(SizeToContentProperty, SizeToContent.Manual);
+            }
+
+            if (options.Title is not null)
+                SetCurrentValue(TitleProperty, options.Title);
+            if (options.Message is not null)
+                SetCurrentValue(MessageProperty, options.Message);
+            if (options.AdditionalMessage is not null)
+                SetCurrentValue(AdditionalMessageProperty, options.AdditionalMessage);
+            if (options.IsFontMono.HasValue)
+                SetCurrentValue(IsFontMonoProperty, BooleanBoxes.Box(options.IsFontMono.Value));
+
+            if (options.DialogLevelType.HasValue)
+                SetCurrentValue(DialogLevelTypeProperty, options.DialogLevelType.Value);
+            if (options.IconKind.HasValue)
+                SetCurrentValue(IconKindProperty, options.IconKind.Value);
+            if (options.IconForeground is not null)
+                SetCurrentValue(IconForegroundProperty, options.IconForeground);
+            if (options.ShowIcon.HasValue)
+                SetCurrentValue(ShowIconProperty, BooleanBoxes.Box(options.ShowIcon.Value));
+            if (options.IsIconSolid.HasValue)
+                SetCurrentValue(IsIconSolidProperty, BooleanBoxes.Box(options.IsIconSolid.Value));
+
+            if (options.AcceptButtonLabel is not null)
+                SetCurrentValue(AcceptButtonLabelProperty, options.AcceptButtonLabel);
+            if (options.AcceptButtonType.HasValue)
+                SetCurrentValue(AcceptButtonTypeProperty, options.AcceptButtonType.Value);
+            if (options.ShowAcceptButton.HasValue)
+                SetCurrentValue(ShowAcceptButtonProperty, BooleanBoxes.Box(options.ShowAcceptButton.Value));
+
+            if (options.RejectButtonLabel is not null)
+                SetCurrentValue(RejectButtonLabelProperty, options.RejectButtonLabel);
+            if (options.ShowRejectButton.HasValue)
+                SetCurrentValue(ShowRejectButtonProperty, BooleanBoxes.Box(options.ShowRejectButton.Value));
+
+            if (options.CancelButtonLabel is not null)
+                SetCurrentValue(CancelButtonLabelProperty, options.CancelButtonLabel);
+            if (options.ShowCancelButton.HasValue)
+                SetCurrentValue(ShowCancelButtonProperty, BooleanBoxes.Box(options.ShowCancelButton.Value));
+
+            if (options.ShowCloseButton.HasValue)
+                SetCurrentValue(ShowCloseButtonProperty, BooleanBoxes.Box(options.ShowCloseButton.Value));
+            if (options.ShowCopyTextButton.HasValue)
+                SetCurrentValue(ShowCopyTextButtonProperty, BooleanBoxes.Box(options.ShowCopyTextButton.Value));
+        }
+
+        private void SyncWindowChrome()
+        {
+            var chrome = WindowChrome.GetWindowChrome(this);
+            if (chrome is null)
+                return;
+
+            if (chrome.IsFrozen)
+            {
+                chrome = (WindowChrome)chrome.Clone();
+                SetCurrentValue(WindowChrome.WindowChromeProperty, chrome);
+            }
+
+            chrome.ResizeBorderThickness = GetResizeBorderThickness(ResizeMode);
+        }
+
+        private static Thickness GetResizeBorderThickness(ResizeMode mode)
+            => mode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip
+                ? new Thickness(_defaultResizeBorder)
+                : new Thickness(0);
+
+        #endregion Options & Chrome
+    }
+}

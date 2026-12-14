@@ -1,0 +1,172 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <ControlTemplate x:Key="Crystal.Divider.Template" TargetType="{x:Type controls:Divider}">
+        <Border x:Name="PART_Root"
+                Background="Transparent"
+                Padding="{TemplateBinding Padding}"
+                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+            <controls:DividerPanel Orientation="{TemplateBinding Orientation}"
+                                   HeaderPlacement="{TemplateBinding HeaderPlacement}"
+                                   HeaderGap="{TemplateBinding HeaderGap}"
+                                   EdgeLineLength="{TemplateBinding EdgeLineLength}"
+                                   Inset="{TemplateBinding Inset}"
+                                   HasHeader="{TemplateBinding HasHeader}">
+
+                <controls:DividerLine x:Name="PART_PrimaryLine"
+                                      Stroke="{TemplateBinding Background}"
+                                      LineThickness="{TemplateBinding LineThickness}"
+                                      LineStyle="{TemplateBinding LineStyle}"
+                                      Orientation="{TemplateBinding Orientation}" />
+
+                <controls:DividerLine x:Name="PART_SecondaryLine"
+                                      Stroke="{TemplateBinding Background}"
+                                      LineThickness="{TemplateBinding LineThickness}"
+                                      LineStyle="{TemplateBinding LineStyle}"
+                                      Orientation="{TemplateBinding Orientation}" />
+
+                <Border x:Name="PART_HeaderBadge"
+                        Visibility="Collapsed"
+                        Background="{TemplateBinding HeaderBackground}"
+                        BorderBrush="{TemplateBinding HeaderBorderBrush}"
+                        BorderThickness="{TemplateBinding HeaderBorderThickness}"
+                        CornerRadius="{TemplateBinding HeaderCornerRadius}"
+                        Padding="{TemplateBinding HeaderPadding}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <controls:PackIcon x:Name="PART_Icon"
+                                           Grid.Column="0"
+                                           Visibility="Collapsed"
+                                           Width="{TemplateBinding IconSize}"
+                                           Height="{TemplateBinding IconSize}"
+                                           VerticalAlignment="Center"
+                                           Kind="{TemplateBinding Icon}"
+                                           Foreground="{TemplateBinding IconForeground}" />
+
+                        <ContentPresenter x:Name="PART_HeaderPresenter"
+                                          Grid.Column="1"
+                                          Visibility="Collapsed"
+                                          ContentSource="Header"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="False"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Grid>
+                </Border>
+            </controls:DividerPanel>
+        </Border>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="HasHeader" Value="True">
+                <Setter TargetName="PART_HeaderBadge" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="HasIcon" Value="True">
+                <Setter TargetName="PART_Icon" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="IconForeground" Value="{x:Null}">
+                <Setter TargetName="PART_Icon"
+                        Property="Foreground"
+                        Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+            </Trigger>
+
+            <Trigger Property="HasHeaderContent" Value="True">
+                <Setter TargetName="PART_HeaderPresenter" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="HasIcon" Value="True" />
+                    <Condition Property="HasHeaderContent" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+            </MultiTrigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.Divider" TargetType="{x:Type controls:Divider}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="Regular" />
+        <Setter Property="HeaderPlacement" Value="LeftBottom" />
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="LineStyle" Value="Solid" />
+        <Setter Property="LineThickness" Value="1" />
+        <Setter Property="HeaderGap" Value="8" />
+        <Setter Property="EdgeLineLength" Value="0" />
+        <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Crystal.Divider.Template}" />
+
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="12" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.Divider.Muted"
+           TargetType="{x:Type controls:Divider}"
+           BasedOn="{StaticResource Crystal.Divider}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+    </Style>
+
+    <Style x:Key="Crystal.Divider.Dashed"
+           TargetType="{x:Type controls:Divider}"
+           BasedOn="{StaticResource Crystal.Divider}">
+        <Setter Property="LineStyle" Value="Dashed" />
+    </Style>
+
+    <Style x:Key="Crystal.Divider.Vertical"
+           TargetType="{x:Type controls:Divider}"
+           BasedOn="{StaticResource Crystal.Divider}">
+        <Setter Property="Orientation" Value="Vertical" />
+    </Style>
+
+    <Style x:Key="Crystal.Divider.Chip"
+           TargetType="{x:Type controls:Divider}"
+           BasedOn="{StaticResource Crystal.Divider}">
+        <Setter Property="HeaderPlacement" Value="Center" />
+        <Setter Property="HeaderBackground" Value="{DynamicResource Crystal.Brush.Secondary}" />
+        <Setter Property="HeaderBorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="HeaderBorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+        <Setter Property="HeaderCornerRadius" Value="{DynamicResource Crystal.Radius.Sm}" />
+        <Setter Property="HeaderPadding" Value="10,2" />
+    </Style>
+
+    <Style x:Key="Crystal.Divider.Section"
+           TargetType="{x:Type controls:Divider}"
+           BasedOn="{StaticResource Crystal.Divider}">
+        <Setter Property="HeaderPlacement" Value="LeftTop" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <Style TargetType="{x:Type controls:Divider}" BasedOn="{StaticResource Crystal.Divider}" />
+</ResourceDictionary>

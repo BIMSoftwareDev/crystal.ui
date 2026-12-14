@@ -1,0 +1,1138 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Style x:Key="Crystal.Expander.Header.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border Margin="1"
+                                BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
+                                CornerRadius="{DynamicResource Crystal.Radius.Control}"
+                                BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Expander.ArrowToggleButton" TargetType="{x:Type ToggleButton}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="Height" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Background="{TemplateBinding Background}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Unchecked" To="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Rotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="180"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+
+                                    <VisualTransition From="Checked" To="Unchecked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Rotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Rotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="180"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Rotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="0"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <controls:PackIcon x:Name="PART_Icon"
+                                           Width="{TemplateBinding Width}"
+                                           Height="{TemplateBinding Height}"
+                                           Kind="ChevronDown"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           RenderTransformOrigin="0.5,0.5">
+                            <controls:PackIcon.RenderTransform>
+                                <RotateTransform x:Name="PART_Rotate" Angle="0" />
+                            </controls:PackIcon.RenderTransform>
+                        </controls:PackIcon>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CrystalExpanderPlusToggleButton"
+           TargetType="{x:Type ToggleButton}"
+           BasedOn="{StaticResource Crystal.Expander.ArrowToggleButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Background="{TemplateBinding Background}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Unchecked" To="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Plus"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Minus"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+
+                                    <VisualTransition From="Checked" To="Unchecked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Plus"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_Minus"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Plus"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_Minus"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Plus"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_Minus"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid>
+                            <controls:PackIcon x:Name="PART_Plus"
+                                               Width="{TemplateBinding Width}"
+                                               Height="{TemplateBinding Height}"
+                                               Kind="Plus"
+                                               Opacity="1"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            <controls:PackIcon x:Name="PART_Minus"
+                                               Width="{TemplateBinding Width}"
+                                               Height="{TemplateBinding Height}"
+                                               Kind="Minus"
+                                               Opacity="0"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Header.Horizontal" TargetType="{x:Type controls:ExpanderHeaderToggleButton}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Background" Value="{Binding Path=(controls:ExpanderAssist.HeaderBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.Expander.Header.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ExpanderHeaderToggleButton}">
+                    <Border x:Name="PART_HeaderSurface"
+                            Background="{TemplateBinding Background}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                            UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Unchecked" To="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="180"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+
+                                    <VisualTransition From="Checked" To="Unchecked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="180"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static converters:ExpanderHeaderCornerRadiusConverter.Instance}">
+                                <Binding Path="(controls:ExpanderAssist.CornerRadius)" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="ExpandDirection" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="HasContent" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+
+                        <Grid>
+                            <Border x:Name="PART_StateOverlay"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False"
+                                    CornerRadius="{Binding CornerRadius, ElementName=PART_HeaderSurface}" />
+
+                            <Grid Margin="{Binding Path=(controls:ExpanderAssist.HorizontalHeaderPadding), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition x:Name="PART_HeaderCol" Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition x:Name="PART_SpacerCol" Width="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="1"
+                                            VerticalAlignment="Center">
+                                    <Grid x:Name="PART_TitleRow">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <controls:PackIcon x:Name="PART_LeadingIcon"
+                                                           Grid.Column="0"
+                                                           Visibility="Collapsed"
+                                                           Width="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Height="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Margin="{Binding Path=(controls:ExpanderAssist.IconMargin), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           VerticalAlignment="Center"
+                                                           Kind="{Binding Path=(controls:ExpanderAssist.LeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Foreground="{Binding Path=(controls:ExpanderAssist.IconForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+
+                                        <Border x:Name="PART_IconHost"
+                                                Grid.Column="1"
+                                                Visibility="Collapsed"
+                                                Width="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                Height="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                Margin="{Binding Path=(controls:ExpanderAssist.IconMargin), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                VerticalAlignment="Center"
+                                                TextElement.Foreground="{Binding Path=(controls:ExpanderAssist.IconForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                            <ContentPresenter Content="{Binding Path=(controls:ExpanderAssist.Icon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                              ContentTemplate="{Binding Path=(controls:ExpanderAssist.IconTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                              ContentTemplateSelector="{Binding Path=(controls:ExpanderAssist.IconTemplateSelector), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                              RecognizesAccessKey="False"
+                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        </Border>
+
+                                        <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                          Grid.Column="2"
+                                                          VerticalAlignment="Center"
+                                                          Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                          ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                          RecognizesAccessKey="True"
+                                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                          TextElement.FontSize="{Binding Path=(controls:ExpanderAssist.HeaderFontSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                          TextElement.FontWeight="{Binding Path=(controls:ExpanderAssist.HeaderFontWeight), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                            <ContentPresenter.Resources>
+                                                <DataTemplate DataType="{x:Type sys:String}">
+                                                    <AccessText x:Name="PART_TitleText"
+                                                                Text="{Binding Mode=OneWay}"
+                                                                TextWrapping="Wrap" />
+                                                    <DataTemplate.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type controls:ExpanderHeaderToggleButton}}}" Value="True" />
+                                                                <Condition Binding="{Binding Path=(controls:ExpanderAssist.IsHeaderUnderlineOnHover), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter TargetName="PART_TitleText" Property="TextDecorations" Value="Underline" />
+                                                        </MultiDataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ContentPresenter.Resources>
+                                        </ContentPresenter>
+                                    </Grid>
+
+                                    <Border x:Name="PART_DescriptionHost"
+                                            Visibility="Collapsed"
+                                            Margin="{Binding Path=(controls:ExpanderAssist.DescriptionMargin), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                            TextElement.FontSize="{Binding Path=(controls:ExpanderAssist.DescriptionFontSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                            TextElement.FontWeight="Normal"
+                                            TextElement.Foreground="{Binding Path=(controls:ExpanderAssist.DescriptionForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                        <ContentPresenter Content="{Binding Path=(controls:ExpanderAssist.Description), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                          ContentTemplate="{Binding Path=(controls:ExpanderAssist.DescriptionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                          ContentStringFormat="{Binding Path=(controls:ExpanderAssist.DescriptionStringFormat), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                          RecognizesAccessKey="False"
+                                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                            <ContentPresenter.Resources>
+                                                <DataTemplate DataType="{x:Type sys:String}">
+                                                    <TextBlock Text="{Binding Mode=OneWay}"
+                                                               TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ContentPresenter.Resources>
+                                        </ContentPresenter>
+                                    </Border>
+                                </StackPanel>
+
+                                <ContentPresenter x:Name="PART_HeaderActionPresenter"
+                                                  Grid.Column="4"
+                                                  Visibility="Collapsed"
+                                                  VerticalAlignment="Center"
+                                                  Margin="{Binding Path=(controls:ExpanderAssist.HeaderActionMargin), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  Content="{Binding Path=(controls:ExpanderAssist.HeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplate="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplateSelector="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplateSelector), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  RecognizesAccessKey="False"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                                <Grid x:Name="PART_ToggleHost"
+                                      Grid.Column="5"
+                                      Margin="8,0,0,0"
+                                      VerticalAlignment="Center">
+
+                                    <Border x:Name="PART_ChevronOrientation"
+                                            RenderTransformOrigin="0.5,0.5">
+                                        <controls:PackIcon x:Name="PART_ChevronIcon"
+                                                           Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Kind="ChevronDown"
+                                                           Foreground="{Binding Path=(controls:ExpanderAssist.ToggleForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           RenderTransformOrigin="0.5,0.5">
+                                            <controls:PackIcon.RenderTransform>
+                                                <RotateTransform x:Name="PART_ChevronRotate" Angle="0" />
+                                            </controls:PackIcon.RenderTransform>
+                                        </controls:PackIcon>
+                                    </Border>
+
+                                    <Grid x:Name="PART_PlusMinusHost"
+                                          Visibility="Collapsed"
+                                          Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                          Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                        <controls:PackIcon x:Name="PART_PlusIcon"
+                                                           Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Kind="Plus"
+                                                           Opacity="1"
+                                                           Foreground="{Binding Path=(controls:ExpanderAssist.ToggleForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                                        <controls:PackIcon x:Name="PART_MinusIcon"
+                                                           Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                           Kind="Minus"
+                                                           Opacity="0"
+                                                           Foreground="{Binding Path=(controls:ExpanderAssist.ToggleForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                                    </Grid>
+
+                                    <ContentPresenter x:Name="PART_CustomToggleContent"
+                                                      Visibility="Collapsed"
+                                                      Content="{Binding Path=(controls:ExpanderAssist.ExpanderButtonContent), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                      RecognizesAccessKey="False" />
+
+                                    <ToggleButton x:Name="PART_LegacyToggleButton"
+                                                  Visibility="Collapsed"
+                                                  Focusable="False"
+                                                  IsTabStop="False"
+                                                  IsHitTestVisible="False"
+                                                  IsChecked="{Binding IsChecked, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Style="{Binding Path=(controls:ExpanderAssist.ToggleButtonStyle), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ExpandDirection" Value="Up">
+                            <Setter TargetName="PART_ChevronOrientation" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderPresenter"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderFontFamily), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderPresenter"
+                                    Property="TextElement.FontFamily"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderFontFamily), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasLeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_LeadingIcon" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_IconHost" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasDescription), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_DescriptionHost" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderActionPresenter" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <Trigger Property="TogglePlacement" Value="Left">
+                            <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="0,0,8,0" />
+                        </Trigger>
+
+                        <Trigger Property="TogglePlacement" Value="Inline">
+                            <Setter TargetName="PART_HeaderCol" Property="Width" Value="Auto" />
+                            <Setter TargetName="PART_SpacerCol" Property="Width" Value="*" />
+                            <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="6,0,0,0" />
+                        </Trigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.StretchHeader), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False">
+                            <Setter TargetName="PART_HeaderCol" Property="Width" Value="Auto" />
+                            <Setter TargetName="PART_SpacerCol" Property="Width" Value="*" />
+                            <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="6,0,0,0" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.ToggleKind), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="PlusMinus">
+                            <Setter TargetName="PART_ChevronOrientation" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PlusMinusHost" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.ToggleKind), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="None">
+                            <Setter TargetName="PART_ToggleHost" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasExpanderButtonContent), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_ToggleHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ChevronOrientation" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PlusMinusHost" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_CustomToggleContent" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasToggleButtonStyle), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_ToggleHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ChevronOrientation" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PlusMinusHost" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_CustomToggleContent" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_LegacyToggleButton" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderHoverBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderPressedBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Header.Vertical"
+           TargetType="{x:Type controls:ExpanderHeaderToggleButton}"
+           BasedOn="{StaticResource Crystal.Expander.Header.Horizontal}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ExpanderHeaderToggleButton}">
+                    <Border x:Name="PART_HeaderSurface"
+                            Background="{TemplateBinding Background}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                            UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Unchecked" To="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="180"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+
+                                    <VisualTransition From="Checked" To="Unchecked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="180"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="0"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static converters:ExpanderHeaderCornerRadiusConverter.Instance}">
+                                <Binding Path="(controls:ExpanderAssist.CornerRadius)" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="ExpandDirection" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="HasContent" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+
+                        <Grid>
+                            <Border x:Name="PART_StateOverlay"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False"
+                                    CornerRadius="{Binding CornerRadius, ElementName=PART_HeaderSurface}" />
+
+                            <Grid Margin="{Binding Path=(controls:ExpanderAssist.VerticalHeaderPadding), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Border x:Name="PART_ChevronOrientation"
+                                        Grid.Row="0"
+                                        Margin="0,0,0,8"
+                                        HorizontalAlignment="Center"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </Border.RenderTransform>
+
+                                    <controls:PackIcon x:Name="PART_ChevronIcon"
+                                                       Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Kind="ChevronDown"
+                                                       Foreground="{Binding Path=(controls:ExpanderAssist.ToggleForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       RenderTransformOrigin="0.5,0.5">
+                                        <controls:PackIcon.RenderTransform>
+                                            <RotateTransform x:Name="PART_ChevronRotate" Angle="0" />
+                                        </controls:PackIcon.RenderTransform>
+                                    </controls:PackIcon>
+                                </Border>
+
+                                <StackPanel x:Name="PART_VerticalHeaderContent"
+                                            Grid.Row="1"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top">
+                                    <StackPanel.LayoutTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </StackPanel.LayoutTransform>
+
+                                    <controls:PackIcon x:Name="PART_LeadingIcon"
+                                                       Visibility="Collapsed"
+                                                       Width="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Height="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Margin="0,0,6,0"
+                                                       VerticalAlignment="Center"
+                                                       Kind="{Binding Path=(controls:ExpanderAssist.LeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Foreground="{Binding Path=(controls:ExpanderAssist.IconForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+
+                                    <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                      VerticalAlignment="Center"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                      RecognizesAccessKey="True"
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                      TextElement.FontSize="{Binding Path=(controls:ExpanderAssist.HeaderFontSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                      TextElement.FontWeight="{Binding Path=(controls:ExpanderAssist.HeaderFontWeight), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                                </StackPanel>
+
+                                <ContentPresenter x:Name="PART_HeaderActionPresenter"
+                                                  Grid.Row="2"
+                                                  Visibility="Collapsed"
+                                                  HorizontalAlignment="Center"
+                                                  Margin="0,8,0,0"
+                                                  Content="{Binding Path=(controls:ExpanderAssist.HeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplate="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplateSelector="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplateSelector), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  RecognizesAccessKey="False" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ExpandDirection" Value="Left">
+                            <Setter TargetName="PART_ChevronOrientation" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="PART_VerticalHeaderContent" Property="LayoutTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.RotateVerticalHeader), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False">
+                            <Setter TargetName="PART_VerticalHeaderContent" Property="LayoutTransform" Value="{x:Static Transform.Identity}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderPresenter"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasLeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_LeadingIcon" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderActionPresenter" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.ToggleKind), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="None">
+                            <Setter TargetName="PART_ChevronOrientation" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderHoverBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderPressedBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="Crystal.Expander.Template" TargetType="{x:Type Expander}">
+        <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ExpansionStates">
+                    <VisualStateGroup.Transitions>
+                        <VisualTransition To="Expanded">
+                            <Storyboard>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
+                                                               Storyboard.TargetProperty="Visibility"
+                                                               Duration="0">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                </ObjectAnimationUsingKeyFrames>
+
+                                <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
+                                                 Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
+                                                 To="1"
+                                                 Duration="0:0:0.15">
+                                    <DoubleAnimation.EasingFunction>
+                                        <SineEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+
+                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentLayout"
+                                                               Storyboard.TargetProperty="Opacity">
+                                    <EasingDoubleKeyFrame KeyTime="0" Value="0" />
+                                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0" />
+                                    <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1">
+                                        <EasingDoubleKeyFrame.EasingFunction>
+                                            <SineEase EasingMode="EaseOut" />
+                                        </EasingDoubleKeyFrame.EasingFunction>
+                                    </EasingDoubleKeyFrame>
+                                </DoubleAnimationUsingKeyFrames>
+                            </Storyboard>
+                        </VisualTransition>
+
+                        <VisualTransition To="Collapsed">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
+                                                 Storyboard.TargetProperty="Opacity"
+                                                 To="0"
+                                                 Duration="0:0:0.15">
+                                    <DoubleAnimation.EasingFunction>
+                                        <SineEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+
+                                <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
+                                                 Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
+                                                 BeginTime="0:0:0.15"
+                                                 To="0"
+                                                 Duration="0:0:0.15">
+                                    <DoubleAnimation.EasingFunction>
+                                        <SineEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
+                                                               Storyboard.TargetProperty="Visibility"
+                                                               Duration="0:0:0.3">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                    <DiscreteObjectKeyFrame KeyTime="0:0:0.3" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                            </Storyboard>
+                        </VisualTransition>
+                    </VisualStateGroup.Transitions>
+
+                    <VisualState x:Name="Expanded">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
+                                             Storyboard.TargetProperty="Opacity"
+                                             To="1"
+                                             Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
+                                             Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
+                                             To="1"
+                                             Duration="0" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
+                                                           Storyboard.TargetProperty="Visibility"
+                                                           Duration="0">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </VisualState>
+
+                    <VisualState x:Name="Collapsed">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
+                                             Storyboard.TargetProperty="Opacity"
+                                             To="0"
+                                             Duration="0" />
+                            <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
+                                             Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
+                                             To="0"
+                                             Duration="0" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
+                                                           Storyboard.TargetProperty="Visibility"
+                                                           Duration="0">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Decorator x:Name="PART_ShadowHost"
+                       IsHitTestVisible="False"
+                       CacheMode="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(controls:ShadowAssist.CacheMode)}">
+                <Decorator.OpacityMask>
+                    <MultiBinding Converter="{x:Static converters:ShadowOpacityMaskConverter.Instance}">
+                        <Binding Path="ActualWidth" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="ActualHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                        <Binding Path="(controls:ElevationAssist.Elevation)" RelativeSource="{RelativeSource TemplatedParent}" />
+                    </MultiBinding>
+                </Decorator.OpacityMask>
+
+                <Border x:Name="PART_ShadowBorder"
+                        Margin="1"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{Binding Path=(controls:ExpanderAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                        Effect="{Binding Path=(controls:ElevationAssist.Elevation), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static converters:ShadowConverter.Instance}}"
+                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+            </Decorator>
+
+            <Border x:Name="PART_Border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{Binding Path=(controls:ExpanderAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                    UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                <DockPanel>
+                    <controls:ExpanderHeaderToggleButton x:Name="PART_Header"
+                                                         DockPanel.Dock="Top"
+                                                         Style="{StaticResource Crystal.Expander.Header.Horizontal}"
+                                                         Content="{TemplateBinding Header}"
+                                                         ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                         ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                                         ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                                                         Foreground="{TemplateBinding Foreground}"
+                                                         IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                         ExpandDirection="{TemplateBinding ExpandDirection}"
+                                                         TogglePlacement="{Binding Path=(controls:ExpanderAssist.TogglePlacement), RelativeSource={RelativeSource TemplatedParent}}" />
+
+                    <Decorator x:Name="PART_DirectionOuterTransform">
+                        <Border x:Name="PART_ContentSite"
+                                Visibility="Collapsed">
+                            <Border.LayoutTransform>
+                                <ScaleTransform x:Name="PART_ContentSiteScale"
+                                                ScaleX="1"
+                                                ScaleY="0" />
+                            </Border.LayoutTransform>
+
+                            <DockPanel x:Name="PART_ContentLayout"
+                                       Opacity="0">
+                                <Border x:Name="PART_HeaderDivider"
+                                        DockPanel.Dock="Top"
+                                        Height="1"
+                                        Visibility="Collapsed"
+                                        Margin="{Binding Path=(controls:ExpanderAssist.HeaderDividerMargin), RelativeSource={RelativeSource TemplatedParent}}"
+                                        Background="{Binding Path=(controls:ExpanderAssist.HeaderDividerBrush), RelativeSource={RelativeSource TemplatedParent}}"
+                                        SnapsToDevicePixels="True" />
+
+                                <Border x:Name="PART_Body"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter x:Name="PART_Content"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                      Focusable="False"
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                </Border>
+                            </DockPanel>
+                        </Border>
+                    </Decorator>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger SourceName="PART_ShadowBorder" Property="Effect" Value="{x:Null}">
+                <Setter TargetName="PART_ShadowHost" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_ShadowHost" Property="OpacityMask" Value="{x:Null}" />
+            </Trigger>
+
+            <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="PART_DirectionOuterTransform" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="controls:ExpanderAssist.IsHeaderDividerVisible" Value="True" />
+                    <Condition Property="HasContent" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="PART_HeaderDivider" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+
+            <Trigger Property="ExpandDirection" Value="Up">
+                <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Bottom" />
+                <Setter TargetName="PART_HeaderDivider" Property="DockPanel.Dock" Value="Bottom" />
+            </Trigger>
+
+            <Trigger Property="ExpandDirection" Value="Right">
+                <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Left" />
+                <Setter TargetName="PART_Header" Property="Style" Value="{StaticResource Crystal.Expander.Header.Vertical}" />
+                <Setter TargetName="PART_HeaderDivider" Property="DockPanel.Dock" Value="Left" />
+                <Setter TargetName="PART_HeaderDivider" Property="Height" Value="Auto" />
+                <Setter TargetName="PART_HeaderDivider" Property="Width" Value="1" />
+                <Setter TargetName="PART_DirectionOuterTransform" Property="LayoutTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="90" />
+                    </Setter.Value>
+                </Setter>
+                <Setter TargetName="PART_ContentLayout" Property="LayoutTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="-90" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+
+            <Trigger Property="ExpandDirection" Value="Left">
+                <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Right" />
+                <Setter TargetName="PART_Header" Property="Style" Value="{StaticResource Crystal.Expander.Header.Vertical}" />
+                <Setter TargetName="PART_HeaderDivider" Property="DockPanel.Dock" Value="Right" />
+                <Setter TargetName="PART_HeaderDivider" Property="Height" Value="Auto" />
+                <Setter TargetName="PART_HeaderDivider" Property="Width" Value="1" />
+                <Setter TargetName="PART_DirectionOuterTransform" Property="LayoutTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="90" />
+                    </Setter.Value>
+                </Setter>
+                <Setter TargetName="PART_ContentLayout" Property="LayoutTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="-90" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.Expander" TargetType="{x:Type Expander}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,4,10,10" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+
+        <Setter Property="controls:ElevationAssist.Elevation" Value="None" />
+        <Setter Property="controls:ExpanderAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.Control}" />
+        <Setter Property="controls:ExpanderAssist.HorizontalHeaderPadding" Value="10,8,10,8" />
+        <Setter Property="controls:ExpanderAssist.VerticalHeaderPadding" Value="8,12,8,12" />
+        <Setter Property="controls:ExpanderAssist.HeaderBackground" Value="Transparent" />
+        <Setter Property="controls:ExpanderAssist.HeaderHoverBackground" Value="{DynamicResource Crystal.Brush.Hover}" />
+        <Setter Property="controls:ExpanderAssist.HeaderPressedBackground" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+        <Setter Property="controls:ExpanderAssist.HeaderFontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+        <Setter Property="controls:ExpanderAssist.HeaderFontWeight" Value="Medium" />
+        <Setter Property="controls:ExpanderAssist.ToggleKind" Value="Chevron" />
+        <Setter Property="controls:ExpanderAssist.TogglePlacement" Value="Right" />
+        <Setter Property="controls:ExpanderAssist.ToggleForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="controls:ExpanderAssist.ToggleSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="controls:ExpanderAssist.IconForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="controls:ExpanderAssist.IconSize" Value="{DynamicResource Crystal.Icon.Size}" />
+        <Setter Property="controls:ExpanderAssist.DescriptionForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="controls:ExpanderAssist.DescriptionFontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+        <Setter Property="controls:ExpanderAssist.HeaderDividerBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+        <Setter Property="Template" Value="{StaticResource Crystal.Expander.Template}" />
+
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Outlined"
+           TargetType="{x:Type Expander}"
+           BasedOn="{StaticResource Crystal.Expander}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Card.Foreground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+        <Setter Property="Padding" Value="16,8,16,8" />
+        <Setter Property="controls:ExpanderAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.Card}" />
+        <Setter Property="controls:ExpanderAssist.HorizontalHeaderPadding" Value="16,12,16,12" />
+        <Setter Property="controls:ExpanderAssist.HeaderFontWeight" Value="{DynamicResource Crystal.FontWeight.Heading}" />
+
+        <Style.Triggers>
+            <Trigger Property="controls:ExpanderAssist.IsHeaderDividerVisible" Value="True">
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Card}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Accordion"
+           TargetType="{x:Type Expander}"
+           BasedOn="{StaticResource Crystal.Expander}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="4,0,4,16" />
+        <Setter Property="controls:ExpanderAssist.CornerRadius" Value="0" />
+        <Setter Property="controls:ExpanderAssist.HorizontalHeaderPadding" Value="4,12,4,12" />
+        <Setter Property="controls:ExpanderAssist.HeaderHoverBackground" Value="Transparent" />
+        <Setter Property="controls:ExpanderAssist.HeaderPressedBackground" Value="Transparent" />
+        <Setter Property="controls:ExpanderAssist.HeaderFontWeight" Value="Medium" />
+        <Setter Property="controls:ExpanderAssist.IsHeaderUnderlineOnHover" Value="True" />
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Inset"
+           TargetType="{x:Type Expander}"
+           BasedOn="{StaticResource Crystal.Expander.Outlined}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background.Inset}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+    </Style>
+
+    <Style x:Key="Crystal.Expander.Headered"
+           TargetType="{x:Type Expander}"
+           BasedOn="{StaticResource Crystal.Expander.Outlined}">
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Card}" />
+        <Setter Property="controls:ExpanderAssist.HeaderBackground" Value="{DynamicResource Crystal.Brush.Header}" />
+        <Setter Property="controls:ExpanderAssist.IsHeaderDividerVisible" Value="True" />
+    </Style>
+
+    <Style TargetType="{x:Type Expander}" BasedOn="{StaticResource Crystal.Expander}" />
+</ResourceDictionary>

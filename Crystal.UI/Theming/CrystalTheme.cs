@@ -1,0 +1,301 @@
+﻿using System.Collections;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Media;
+
+namespace Crystal.UI.Theming
+{
+    /// <summary>
+    /// Корневой словарь Crystal. Подключается один раз в App.xaml.
+    /// Содержит Metrics, шкалу радиусов, текущую тему (Light/Dark), палитру кистей и опционально стили контролов.
+    /// </summary>
+    public sealed class CrystalTheme : ResourceDictionary, ISupportInitialize
+    {
+        public const double DefaultBaseRadius = 6;
+
+        private const string _paletteColorPrefix = "Crystal.Palette.";
+        private const string _paletteBrushPrefix = "Crystal.Brush.Palette.";
+
+        private static readonly Uri _metricsUri = Pack("Themes/Tokens/Metrics.xaml");
+        private static readonly Uri _shadowsUri = Pack("Themes/Tokens/Shadows.xaml");
+        private static readonly Uri _defaultsUri = Pack("Themes/Crystal.Defaults.xaml");
+        private static readonly Uri _lightUri = Pack("Themes/Schemes/Light.xaml");
+        private static readonly Uri _darkUri = Pack("Themes/Schemes/Dark.xaml");
+
+        private readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _themeCache = new();
+        private ResourceDictionary? _currentTheme;
+        private ResourceDictionary? _controlsDictionary;
+
+        private double _baseRadius = DefaultBaseRadius;
+        private bool _includeControls = true;
+        private bool _isInitializing;
+        private bool _isInitialized;
+
+        /// <summary>
+        /// Конструктор для XAML-парсера (инициализация завершится в EndInit после установки свойств).
+        /// </summary>
+        public CrystalTheme()
+        { }
+
+        /// <summary>
+        /// Конструктор для создания словаря из C#-кода за один проход без двойной загрузки.
+        /// </summary>
+        public CrystalTheme(
+            CrystalThemeVariant theme,
+            double baseRadius = DefaultBaseRadius,
+            bool includeControls = true)
+        {
+            if (double.IsNaN(baseRadius) || double.IsInfinity(baseRadius) || baseRadius < 0)
+                throw new ArgumentOutOfRangeException(nameof(baseRadius), baseRadius, "Радиус должен быть конечным числом >= 0.");
+
+            _baseRadius = baseRadius;
+            _includeControls = includeControls;
+            ThemeManager.SetTheme(theme);
+            EnsureInitialized();
+        }
+
+        /// <summary>
+        /// Активная тема (по умолчанию Light)
+        /// </summary>
+        public CrystalThemeVariant Theme
+        {
+            get => ThemeManager.Theme;
+            set => ThemeManager.SetTheme(value);
+        }
+
+        /// <summary>
+        /// Базовый радиус скругления (>= 0, по умолчанию 6).
+        /// </summary>
+        public double BaseRadius
+        {
+            get => _baseRadius;
+            set
+            {
+                if (double.IsNaN(value) || double.IsInfinity(value) || value < 0)
+                    throw new ArgumentOutOfRangeException(nameof(value), value, "Радиус должен быть конечным числом >= 0.");
+
+                if (Math.Abs(_baseRadius - value) < double.Epsilon)
+                    return;
+
+                _baseRadius = value;
+                if (_isInitialized)
+                    ApplyRadiusScale(value);
+            }
+        }
+
+        /// <summary>
+        /// Автоматически подключать Themes/Controls.xaml (по умолчанию true).
+        /// Позволяет подключать всю библиотеку одним тегом в App.xaml.
+        /// </summary>
+        public bool IncludeControls
+        {
+            get => _includeControls;
+            set
+            {
+                if (_includeControls == value)
+                    return;
+
+                _includeControls = value;
+                if (_isInitialized)
+                    UpdateControlsDictionary();
+            }
+        }
+
+        void ISupportInitialize.BeginInit()
+        {
+            base.BeginInit();
+            _isInitializing = true;
+        }
+
+        void ISupportInitialize.EndInit()
+        {
+            _isInitializing = false;
+            EnsureInitialized();
+            base.EndInit();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_isInitialized || _isInitializing)
+                return;
+
+            _isInitialized = true;
+
+            MergedDictionaries.Clear();
+
+            MergedDictionaries.Add(new ResourceDictionary { Source = _metricsUri });
+            MergedDictionaries.Add(new ResourceDictionary { Source = _shadowsUri });
+
+            // 2. Шкала радиусов
+            ApplyRadiusScale(_baseRadius);
+
+            // 3. Регистрация и применение темы (Light по умолчанию или установленная через свойство Theme)
+            ThemeManager.Register(this);
+
+            // 4. Контролы всегда идут после токенов и темы
+            UpdateControlsDictionary();
+        }
+
+        internal void ApplyTheme(CrystalThemeVariant theme)
+        {
+            if (!_themeCache.TryGetValue(theme, out var next))
+            {
+                next = new ResourceDictionary
+                {
+                    Source = theme == CrystalThemeVariant.Dark ? _darkUri : _lightUri
+                };
+                EnsurePaletteBrushes(next);
+                _themeCache[theme] = next;
+            }
+
+            if (ReferenceEquals(_currentTheme, next))
+                return;
+
+            if (_currentTheme is null)
+            {
+                if (_controlsDictionary is not null)
+                {
+                    var controlsIndex = MergedDictionaries.IndexOf(_controlsDictionary);
+                    MergedDictionaries.Insert(controlsIndex >= 0 ? controlsIndex : MergedDictionaries.Count, next);
+                }
+                else
+                {
+                    MergedDictionaries.Add(next);
+                }
+            }
+            else
+            {
+                var index = MergedDictionaries.IndexOf(_currentTheme);
+                if (index >= 0)
+                    MergedDictionaries[index] = next;
+                else
+                    MergedDictionaries.Add(next);
+            }
+
+            _currentTheme = next;
+        }
+
+        /// <summary>
+        /// Автоматически генерирует замороженные SolidColorBrush (Crystal.Brush.Palette.*)
+        /// для каждого Color (Crystal.Palette.*) из подключенной палитры темы.
+        /// </summary>
+        private static void EnsurePaletteBrushes(ResourceDictionary themeDictionary)
+        {
+            var generated = new List<(string Key, SolidColorBrush Brush)>();
+
+            CollectPaletteColors(themeDictionary, generated);
+
+            foreach (var (key, brush) in generated)
+            {
+                if (!themeDictionary.Contains(key))
+                    themeDictionary[key] = brush;
+            }
+        }
+
+        private static void CollectPaletteColors(
+            ResourceDictionary dictionary,
+            List<(string Key, SolidColorBrush Brush)> target)
+        {
+            foreach (var merged in dictionary.MergedDictionaries)
+                CollectPaletteColors(merged, target);
+
+            foreach (DictionaryEntry entry in dictionary)
+            {
+                if (entry.Key is string key &&
+                    key.StartsWith(_paletteColorPrefix, StringComparison.Ordinal) &&
+                    entry.Value is Color color)
+                {
+                    var suffix = key.Substring(_paletteColorPrefix.Length);
+                    var brushKey = _paletteBrushPrefix + suffix;
+
+                    var brush = new SolidColorBrush(color);
+                    brush.Freeze();
+
+                    target.Add((brushKey, brush));
+                }
+            }
+        }
+
+        private void UpdateControlsDictionary()
+        {
+            if (_includeControls)
+            {
+                if (_controlsDictionary is not null)
+                    return;
+
+                _controlsDictionary = new ResourceDictionary { Source = _defaultsUri };
+                MergedDictionaries.Add(_controlsDictionary);
+            }
+            else if (_controlsDictionary is not null)
+            {
+                MergedDictionaries.Remove(_controlsDictionary);
+                _controlsDictionary = null;
+            }
+        }
+
+        private void ApplyRadiusScale(double r)
+        {
+            var sm = r * 0.6;
+            var md = r * 0.8;
+            var lg = r;
+            var xl = r * 1.4;
+            var xl2 = r * 1.8;
+            var xl3 = r * 2.2;
+            var xl4 = r * 2.6;
+
+            this[CrystalThemeKeys.Radius.Base] = r;
+
+            // CornerRadius
+            this[CrystalThemeKeys.Radius.Sm] = new CornerRadius(sm);
+            this[CrystalThemeKeys.Radius.Md] = new CornerRadius(md);
+            this[CrystalThemeKeys.Radius.Lg] = new CornerRadius(lg);
+            this[CrystalThemeKeys.Radius.Xl] = new CornerRadius(xl);
+            this[CrystalThemeKeys.Radius.Xl2] = new CornerRadius(xl2);
+            this[CrystalThemeKeys.Radius.Xl3] = new CornerRadius(xl3);
+            this[CrystalThemeKeys.Radius.Xl4] = new CornerRadius(xl4);
+
+            // Double-эквиваленты (для UniformCornerRadius и геометрий)
+            this[CrystalThemeKeys.Radius.SmValue] = sm;
+            this[CrystalThemeKeys.Radius.MdValue] = md;
+            this[CrystalThemeKeys.Radius.LgValue] = lg;
+            this[CrystalThemeKeys.Radius.XlValue] = xl;
+            this[CrystalThemeKeys.Radius.Xl2Value] = xl2;
+            this[CrystalThemeKeys.Radius.Xl3Value] = xl3;
+            this[CrystalThemeKeys.Radius.Xl4Value] = xl4;
+
+            // Компонентные алиасы
+            this[CrystalThemeKeys.Radius.Control] = new CornerRadius(lg);
+            this[CrystalThemeKeys.Radius.ControlValue] = lg;
+
+            this[CrystalThemeKeys.Radius.Card] = new CornerRadius(xl);
+            this[CrystalThemeKeys.Radius.CardValue] = xl;
+
+            this[CrystalThemeKeys.Radius.Window] = new CornerRadius(xl2);
+            this[CrystalThemeKeys.Radius.WindowValue] = xl2;
+
+            this[CrystalThemeKeys.Radius.Button] = new CornerRadius(lg);
+            this[CrystalThemeKeys.Radius.ButtonXs] = new CornerRadius(Math.Min(md, 10));
+            this[CrystalThemeKeys.Radius.ButtonSm] = new CornerRadius(Math.Min(md, 12));
+            this[CrystalThemeKeys.Radius.ButtonRing] = new CornerRadius(lg + 3);
+            this[CrystalThemeKeys.Radius.ButtonRingCompact] = new CornerRadius(Math.Min(md, 12) + 3);
+
+            this[CrystalThemeKeys.Radius.ToolTip] = new CornerRadius(md);
+            this[CrystalThemeKeys.Radius.ToolTipRich] = new CornerRadius(xl);
+            this[CrystalThemeKeys.Radius.Kbd] = new CornerRadius(sm);
+
+            this[CrystalThemeKeys.Radius.TagSm] = new CornerRadius(Math.Min(md, 8));
+            this[CrystalThemeKeys.Radius.Tag] = new CornerRadius(Math.Min(lg, 10));
+            this[CrystalThemeKeys.Radius.TagRing] = new CornerRadius(Math.Min(lg, 10) + 3);
+
+            this[CrystalThemeKeys.Radius.Popover] = new CornerRadius(xl);
+            this[CrystalThemeKeys.Radius.PopoverValue] = xl;
+            this[CrystalThemeKeys.Radius.MenuItem] = new CornerRadius(md);
+
+            this[CrystalThemeKeys.Radius.Actionbar] = new CornerRadius(xl);
+            this[CrystalThemeKeys.Radius.ActionbarValue] = xl;
+        }
+
+        private static Uri Pack(string path)
+            => new($"pack://application:,,,/Crystal.UI;component/{path}", UriKind.Absolute);
+    }
+}

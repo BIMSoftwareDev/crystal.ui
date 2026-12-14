@@ -1,0 +1,285 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ToolTipView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,24,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Базовые варианты и горячие клавиши (Compact + Shortcut) -->
+        <localcontrols:DemoSection Title="Компактные подсказки и хоткеи (Compact &amp; Shortcut)"
+                                   Description="По умолчанию используется контрастный вариант Compact. Свойство ToolTipAssist.Shortcut добавляет стилизованный Kbd-бейдж прямо с целевого контрола."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Basic">
+                        <Button Content="Обычный текст"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Сохранить текущий документ" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Базовый ToolTip" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_WithShortcut">
+                        <Button Content="С горячей клавишей"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Сохранить изменения"
+                                controls:ToolTipAssist.Shortcut="Ctrl+S" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ToolTipAssist.Shortcut" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_CompactHeader">
+                        <Button Content="Заголовок + текст"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Экспортировать отчёт в формат PDF"
+                                controls:ToolTipAssist.Header="Экспорт"
+                                controls:ToolTipAssist.Shortcut="Ctrl+E" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Header + Shortcut" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_CompactIcon">
+                        <Button Content="С иконкой"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Синхронизировано с облаком">
+                            <controls:ToolTipAssist.Icon>
+                                <controls:PackIcon Kind="Check"
+                                                   Width="14"
+                                                   Height="14"
+                                                   Foreground="{DynamicResource Crystal.Brush.Success}" />
+                            </controls:ToolTipAssist.Icon>
+                        </Button>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ToolTipAssist.Icon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Расширенный вариант (Rich Variant) -->
+        <localcontrols:DemoSection Title="Расширенные подсказки (Variant = Rich)"
+                                   Description="Режим Rich использует светлую/поверхностную палитру Popover и подходит для подробных пояснений с заголовком, иконкой и многострочным описанием."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Rich_Attached">
+                        <Button Content="Rich через ToolTipAssist"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                ToolTip="Автоматически проверяет синтаксис XAML и подсвечивает потенциальные ошибки привязок во время редактирования."
+                                controls:ToolTipAssist.Variant="Rich"
+                                controls:ToolTipAssist.Header="Инспектор разметки"
+                                controls:ToolTipAssist.Shortcut="F8" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="На PlacementTarget" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Rich_WithIcon">
+                        <Button Content="Rich с иконкой"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Ветка защищена правилами репозитория. Прямой push запрещён — создайте Pull Request."
+                                controls:ToolTipAssist.Variant="Rich"
+                                controls:ToolTipAssist.Header="Защита ветки main">
+                            <controls:ToolTipAssist.Icon>
+                                <controls:PackIcon Kind="CodeXml"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="{DynamicResource Crystal.Brush.Primary}" />
+                            </controls:ToolTipAssist.Icon>
+                        </Button>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Header + Icon + Body" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Rich_ExplicitElement">
+                        <Button Content="Явный элемент ToolTip"
+                                Style="{StaticResource Crystal.Button.Outline}">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource Crystal.ToolTip.Rich}"
+                                         controls:ToolTipAssist.Header="Горячая перезагрузка"
+                                         controls:ToolTipAssist.Shortcut="Alt+F10"
+                                         Content="Применяет изменения ресурсов и шаблонов на лету без перезапуска приложения." />
+                            </Button.ToolTip>
+                        </Button>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Style = Crystal.ToolTip.Rich" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Сторона появления (ToolTipPlacement) -->
+        <localcontrols:DemoSection Title="Позиционирование (ToolTipPlacement)"
+                                   Description="Предпочтительная сторона появления подсказки относительно контрола (Top, Bottom, Left, Right) с автоматическим переворотом у границ экрана."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Placement_Top">
+                        <Button Content="Top (по умолчанию)"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Появляется сверху"
+                                controls:ToolTipAssist.Placement="Top" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Placement = Top" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Placement_Bottom">
+                        <Button Content="Bottom"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Появляется снизу"
+                                controls:ToolTipAssist.Placement="Bottom" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Placement = Bottom" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Placement_Left">
+                        <Button Content="Left"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Появляется слева"
+                                controls:ToolTipAssist.Placement="Left" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Placement = Left" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Placement_Right">
+                        <Button Content="Right"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Появляется справа"
+                                controls:ToolTipAssist.Placement="Right" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Placement = Right" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Выравнивание вдоль грани и отступ (Alignment & SideOffset) -->
+        <localcontrols:DemoSection Title="Выравнивание и дистанция (Alignment &amp; SideOffset)"
+                                   Description="Выравнивание подсказки по началу (Start), центру (Center) или концу (End) целевого контрола, а также настройка отступа SideOffset."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Align_Start">
+                        <Button Width="140"
+                                Content="Align = Start"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Выровнено по левому краю"
+                                controls:ToolTipAssist.Placement="Top"
+                                controls:ToolTipAssist.Alignment="Start" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Alignment = Start" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Align_Center">
+                        <Button Width="140"
+                                Content="Align = Center"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Выровнено по центру"
+                                controls:ToolTipAssist.Placement="Top"
+                                controls:ToolTipAssist.Alignment="Center" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Alignment = Center" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_Align_End">
+                        <Button Width="140"
+                                Content="Align = End"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Выровнено по правому краю"
+                                controls:ToolTipAssist.Placement="Top"
+                                controls:ToolTipAssist.Alignment="End" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Alignment = End" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_SideOffset">
+                        <Button Content="SideOffset = 14"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Увеличенная дистанция (14 px вместо стандартных 6 px)"
+                                controls:ToolTipAssist.SideOffset="14" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="SideOffset = 14" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 5. Настройки поведения и состояний -->
+        <localcontrols:DemoSection Title="Параметры отображения и состояния"
+                                   Description="Ограничение ширины (MaxWidth), отключение тени (ShowShadow), отключение анимации (IsAnimationEnabled) и показ на неактивном контроле (ShowOnDisabled).">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_MaxWidth">
+                        <Button Content="MaxWidth = 180"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Длинный текст подсказки автоматически переносится по словам при достижении заданного предела ширины."
+                                controls:ToolTipAssist.MaxWidth="180" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Узкий MaxWidth" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_NoShadow">
+                        <Button Content="Без тени"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Подсказка с отключённой тенью (ShowShadow = False)"
+                                controls:ToolTipAssist.Variant="Rich"
+                                controls:ToolTipAssist.Header="Плоский стиль"
+                                controls:ToolTipAssist.ShowShadow="False" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowShadow = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_NoAnimation">
+                        <Button Content="Без анимации"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                ToolTip="Мгновенное появление без масштабирования и сдвига"
+                                controls:ToolTipAssist.IsAnimationEnabled="False" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsAnimationEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ToolTip_DisabledTarget">
+                        <Button Content="Неактивная кнопка"
+                                IsEnabled="False"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Для выполнения операции необходимы права администратора"
+                                ToolTipService.ShowOnDisabled="True"
+                                controls:ToolTipAssist.Header="Доступ ограничен" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowOnDisabled = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

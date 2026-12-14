@@ -1,0 +1,213 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.GroupBoxView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="BodyTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Варианты стилей -->
+        <localcontrols:DemoSection Title="Варианты стилей"
+                                   Description="Четыре встроенных стиля: стандартный CrystalGroupBox (по умолчанию), CrystalInsetGroupBox, CrystalHeaderedGroupBox и облегчённый CrystalMiniGroupBox."
+                                   Margin="0,0,0,20">
+            <UniformGrid Columns="2">
+                <Border Margin="0,0,10,16">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Style_Default" HorizontalAlignment="Stretch">
+                        <GroupBox Header="CrystalGroupBox (Default)" Width="460">
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Базовый контейнер на поверхности Crystal.Brush.Card с рамкой и стандартными внутренними отступами." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="10,0,0,16">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Style_Inset" HorizontalAlignment="Stretch">
+                        <GroupBox Header="CrystalInsetGroupBox"
+                                  Style="{StaticResource Crystal.InsetGroupBox}"
+                                  Width="460">
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Контейнер с приглушённым фоном Crystal.Brush.Background.Inset и мягкой границей для вложенных секций." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="0,0,10,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Style_Headered" HorizontalAlignment="Stretch">
+                        <GroupBox Header="CrystalHeaderedGroupBox"
+                                  Style="{StaticResource Crystal.HeaderedGroupBox}"
+                                  Width="460">
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Выделенная шапка с фоном Crystal.Brush.Header и автоматически включённым разделителем IsHeaderDividerVisible." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="10,0,0,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Style_Mini" HorizontalAlignment="Stretch">
+                        <GroupBox Header="CRYSTALMINIGROUPBOX"
+                                  Style="{StaticResource Crystal.MiniGroupBox}"
+                                  controls:GroupBoxAssist.IsHeaderDividerVisible="True"
+                                  Width="460">
+                            <TextBlock Margin="8,8,8,4"
+                                       Style="{StaticResource BodyTextStyle}"
+                                       Text="Облегчённый стиль без внешней рамки и фона для компактной группировки полей внутри форм и панелей настроек." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+            </UniformGrid>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Расширения шапки: Icon, Description, Divider -->
+        <localcontrols:DemoSection Title="Иконка, описание и разделитель (GroupBoxAssist)"
+                                   Description="Прикрепляемые свойства Icon, Description и IsHeaderDividerVisible позволяют собирать информативные заголовки без переопределения HeaderTemplate."
+                                   Margin="0,0,0,20">
+            <UniformGrid Columns="2">
+                <Border Margin="0,0,10,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Assist_IconAndDesc" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Параметры безопасности"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Управление ключами доступа и двухфакторной аутентификацией"
+                                  controls:GroupBoxAssist.IsHeaderDividerVisible="True">
+                            <controls:GroupBoxAssist.Icon>
+                                <controls:PackIcon Kind="ShieldCheck" Width="16" Height="16" />
+                            </controls:GroupBoxAssist.Icon>
+
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Последняя проверка ключей безопасности выполнена успешно. Активных предупреждений нет." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="10,0,0,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Assist_CustomColors" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Синхронизация данных"
+                                  Style="{StaticResource Crystal.HeaderedGroupBox}"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Фоновая репликация каждые 15 минут"
+                                  controls:GroupBoxAssist.IconForeground="{DynamicResource Crystal.Brush.Primary}">
+                            <controls:GroupBoxAssist.Icon>
+                                <controls:PackIcon Kind="CloudLightning" Width="16" Height="16" />
+                            </controls:GroupBoxAssist.Icon>
+
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Все локальные изменения синхронизированы с основным сервером." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+            </UniformGrid>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Слот действий в шапке (HeaderAction) -->
+        <localcontrols:DemoSection Title="Действия в заголовке (HeaderAction)"
+                                   Description="Свойство GroupBoxAssist.HeaderAction размещает кнопки, бейджи или переключатели в правой части шапки."
+                                   Margin="0,0,0,20">
+            <UniformGrid Columns="2">
+                <Border Margin="0,0,10,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_HeaderAction_Button" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Токены API"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Персональные ключи для внешних интеграций"
+                                  controls:GroupBoxAssist.IsHeaderDividerVisible="True">
+                            <controls:GroupBoxAssist.Icon>
+                                <controls:PackIcon Kind="Key" Width="16" Height="16" />
+                            </controls:GroupBoxAssist.Icon>
+                            <controls:GroupBoxAssist.HeaderAction>
+                                <Button Content="Создать"
+                                        Style="{StaticResource Crystal.Button.Secondary}" />
+                            </controls:GroupBoxAssist.HeaderAction>
+
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Активных токенов: 2. Не передавайте секретные ключи в открытых репозиториях." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="10,0,0,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_HeaderAction_Badge" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Очередь сборки"
+                                  Style="{StaticResource Crystal.HeaderedGroupBox}"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Агенты сборки Windows / Linux">
+                            <controls:GroupBoxAssist.HeaderAction>
+                                <controls:Badge Value="Active" Variant="Success" />
+                            </controls:GroupBoxAssist.HeaderAction>
+
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Все сборочные узлы работают в штатном режиме. Ожидающих задач в очереди нет." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+            </UniformGrid>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Геометрия, только шапка и состояния -->
+        <localcontrols:DemoSection Title="Скругления, компактный режим без контента и состояния"
+                                   Description="Настройка UniformCornerRadius, отображение GroupBox без тела (HasContent = False) и состояние IsEnabled = False."
+                                   Margin="0,0,0,0">
+            <UniformGrid Columns="2">
+                <Border Margin="0,0,10,16">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_UniformCornerRadius" HorizontalAlignment="Stretch">
+                        <GroupBox Header="UniformCornerRadius = 16"
+                                  Width="460"
+                                  controls:GroupBoxAssist.UniformCornerRadius="16"
+                                  controls:GroupBoxAssist.HeaderBackground="{DynamicResource Crystal.Brush.Accent}"
+                                  controls:GroupBoxAssist.HeaderForeground="{DynamicResource Crystal.Brush.Accent.Foreground}"
+                                  controls:GroupBoxAssist.IsHeaderDividerVisible="True">
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Скругление углов шапки автоматически адаптируется под радиус и толщину рамки контейнера через GroupBoxHeaderCornerRadiusConverter." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="10,0,0,16">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_HeaderOnly" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Компактный блок без тела (HasContent = False)"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Когда Content пуст, область PART_Body автоматически скрывается.">
+                            <controls:GroupBoxAssist.Icon>
+                                <controls:PackIcon Kind="Info" Width="16" Height="16" />
+                            </controls:GroupBoxAssist.Icon>
+                            <controls:GroupBoxAssist.HeaderAction>
+                                <Button Content="Настроить"
+                                        Style="{StaticResource Crystal.Button.Outline}" />
+                            </controls:GroupBoxAssist.HeaderAction>
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+
+                <Border Margin="0,0,10,0">
+                    <smtx:XamlDisplay UniqueKey="GroupBox_Disabled" HorizontalAlignment="Stretch">
+                        <GroupBox Header="Неактивная секция (IsEnabled = False)"
+                                  IsEnabled="False"
+                                  Width="460"
+                                  controls:GroupBoxAssist.Description="Применяется прозрачность Crystal.Opacity.Disabled"
+                                  controls:GroupBoxAssist.IsHeaderDividerVisible="True">
+                            <controls:GroupBoxAssist.HeaderAction>
+                                <Button Content="Изменить"
+                                        Style="{StaticResource Crystal.Button.Secondary}" />
+                            </controls:GroupBoxAssist.HeaderAction>
+
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="Все вложенные интерактивные элементы внутри отключённого GroupBox также блокируются." />
+                        </GroupBox>
+                    </smtx:XamlDisplay>
+                </Border>
+            </UniformGrid>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

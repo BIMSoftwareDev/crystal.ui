@@ -1,0 +1,273 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.DialogHostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:DialogHostViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="HostSurfaceBorderStyle" TargetType="Border">
+                <Setter Property="MinHeight" Value="300" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Готовые уровни DialogHostControl (Info, Success, Warning, Error) -->
+        <localcontrols:DemoSection Title="Уровни диалогов (DialogHostControl)"
+                                   Description="Передача готового экземпляра DialogHostControl через CommandParameter команды DialogHost.OpenDialogCommand."
+                                   Margin="0,0,0,20"
+                                   Padding="0">
+            <smtx:XamlDisplay UniqueKey="DialogHost_Levels"
+                              HorizontalAlignment="Stretch">
+                <controls:DialogHost Identifier="LevelsDialogHost"
+                                     CloseOnClickAway="True"
+                                     CloseOnEscape="True">
+                    <Border Style="{StaticResource HostSurfaceBorderStyle}">
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Нажмите на кнопку, чтобы открыть модальное окно внутри этой области"
+                                       Margin="0,0,0,16"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                            <WrapPanel HorizontalAlignment="Center">
+                                <!-- Info -->
+                                <Button Content="Info"
+                                        Margin="0,0,10,0"
+                                        Style="{StaticResource Crystal.Button.Secondary}"
+                                        Command="{x:Static controls:DialogHost.OpenDialogCommand}">
+                                    <Button.CommandParameter>
+                                        <controls:DialogHostControl Title="Доступно обновление"
+                                                                    Message="Вышла новая версия библиотеки компонентов Crystal.UI 2.4.0 с поддержкой DialogHost."
+                                                                    DialogLevelType="Info"
+                                                                    AcceptButtonLabel="Понятно"
+                                                                    ShowCancelButton="False"
+                                                                    ShowRejectButton="False" />
+                                    </Button.CommandParameter>
+                                </Button>
+
+                                <!-- Success -->
+                                <Button Content="Success"
+                                        Margin="0,0,10,0"
+                                        Style="{StaticResource Crystal.Button.Success}"
+                                        Command="{x:Static controls:DialogHost.OpenDialogCommand}">
+                                    <Button.CommandParameter>
+                                        <controls:DialogHostControl Title="Сборка успешно завершена"
+                                                                    Message="Все модули собраны без ошибок. Артефакты загружены в локальное хранилище."
+                                                                    DialogLevelType="Success"
+                                                                    AcceptButtonLabel="Готово"
+                                                                    ShowCancelButton="False"
+                                                                    ShowRejectButton="False" />
+                                    </Button.CommandParameter>
+                                </Button>
+
+                                <!-- Warning -->
+                                <Button Content="Warning"
+                                        Margin="0,0,10,0"
+                                        Style="{StaticResource Crystal.Button.Outline}"
+                                        Command="{x:Static controls:DialogHost.OpenDialogCommand}">
+                                    <Button.CommandParameter>
+                                        <controls:DialogHostControl Title="Несохранённые изменения"
+                                                                    Message="В открытом документе есть несохранённые правки. Сохранить их перед закрытием вкладки?"
+                                                                    DialogLevelType="Warning"
+                                                                    AcceptButtonLabel="Сохранить"
+                                                                    RejectButtonLabel="Не сохранять"
+                                                                    CancelButtonLabel="Отмена"
+                                                                    ShowRejectButton="True" />
+                                    </Button.CommandParameter>
+                                </Button>
+
+                                <!-- Error + Destructive -->
+                                <Button Content="Error"
+                                        Style="{StaticResource Crystal.Button.Destructive}"
+                                        Command="{x:Static controls:DialogHost.OpenDialogCommand}">
+                                    <Button.CommandParameter>
+                                        <controls:DialogHostControl Title="Ошибка синхронизации"
+                                                                    Message="Не удалось подключиться к удалённому серверу. Сбросить локальный кэш и повторить?"
+                                                                    AdditionalMessage="System.Net.Http.HttpRequestException: Connection refused (10.24.0.15:443)"
+                                                                    ShowCopyTextButton="True"
+                                                                    DialogLevelType="Error"
+                                                                    IsDestructive="True"
+                                                                    AcceptButtonLabel="Сбросить кэш"
+                                                                    CancelButtonLabel="Отмена"
+                                                                    ShowRejectButton="False" />
+                                    </Button.CommandParameter>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </controls:DialogHost>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Произвольный контент в DialogContent -->
+        <localcontrols:DemoSection Title="Произвольный контент (DialogContent)"
+                                   Description="Внутрь DialogContent можно поместить любую XAML-разметку или форму и закрывать её через DialogHost.CloseDialogCommand."
+                                   Margin="0,0,0,20"
+                                   Padding="0">
+            <smtx:XamlDisplay UniqueKey="DialogHost_CustomContent"
+                              HorizontalAlignment="Stretch">
+                <controls:DialogHost Identifier="CustomContentDialogHost"
+                                     CloseOnClickAway="True"
+                                     CloseOnEscape="True"
+                                     DialogPadding="16">
+                    <controls:DialogHost.DialogContent>
+                        <StackPanel Width="340">
+                            <TextBlock Text="Быстрое создание тега"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <TextBlock Margin="0,6,0,14"
+                                       Text="Укажите название новой метки для фильтрации компонентов в галерее."
+                                       FontSize="13"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                       TextWrapping="Wrap" />
+
+                            <TextBox Margin="0,0,0,18"
+                                     Padding="8,6"
+                                     Text="release-candidate" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right">
+                                <Button Content="Отмена"
+                                        Margin="0,0,8,0"
+                                        IsCancel="True"
+                                        Style="{StaticResource Crystal.Button.Outline}"
+                                        Command="{x:Static controls:DialogHost.CloseDialogCommand}"
+                                        CommandParameter="Cancel" />
+                                <Button Content="Создать"
+                                        IsDefault="True"
+                                        Style="{StaticResource Crystal.Button.Primary}"
+                                        Command="{x:Static controls:DialogHost.CloseDialogCommand}"
+                                        CommandParameter="Create" />
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:DialogHost.DialogContent>
+
+                    <Border Style="{StaticResource HostSurfaceBorderStyle}">
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Декларативное объявление формы прямо в свойстве DialogHost.DialogContent"
+                                       Margin="0,0,0,14"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <Button Content="Открыть форму"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource Crystal.Button.Primary}"
+                                    Command="{x:Static controls:DialogHost.OpenDialogCommand}" />
+                        </StackPanel>
+                    </Border>
+                </controls:DialogHost>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Настройка поведения (CloseOnClickAway, CloseOnEscape, AreTransitionsEnabled) -->
+        <localcontrols:DemoSection Title="Интерактивные настройки контейнера"
+                                   Description="Управление закрытием по клику вне окна (CloseOnClickAway), клавишей Esc (CloseOnEscape) и анимацией открытия (AreTransitionsEnabled)."
+                                   Margin="0,0,0,20"
+                                   Padding="0">
+            <localcontrols:DemoSection.HeaderContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="ClickAwayCheckBox"
+                              Content="CloseOnClickAway"
+                              IsChecked="True"
+                              Margin="0,0,14,0"
+                              VerticalAlignment="Center" />
+                    <CheckBox x:Name="EscapeCheckBox"
+                              Content="CloseOnEscape"
+                              IsChecked="True"
+                              Margin="0,0,14,0"
+                              VerticalAlignment="Center" />
+                    <CheckBox x:Name="TransitionsCheckBox"
+                              Content="AreTransitionsEnabled"
+                              IsChecked="True"
+                              VerticalAlignment="Center" />
+                </StackPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <smtx:XamlDisplay UniqueKey="DialogHost_InteractiveOptions"
+                              HorizontalAlignment="Stretch">
+                <controls:DialogHost Identifier="OptionsDialogHost"
+                                     CloseOnClickAway="{Binding IsChecked, ElementName=ClickAwayCheckBox}"
+                                     CloseOnEscape="{Binding IsChecked, ElementName=EscapeCheckBox}"
+                                     AreTransitionsEnabled="{Binding IsChecked, ElementName=TransitionsCheckBox}">
+                    <controls:DialogHost.DialogContent>
+                        <controls:DialogHostControl Title="Проверка параметров"
+                                                    Message="Попробуйте кликнуть по затемнённому фону или нажать клавишу Esc в зависимости от выбранных чекбоксов."
+                                                    DialogLevelType="Info"
+                                                    AcceptButtonLabel="Закрыть"
+                                                    ShowCancelButton="False"
+                                                    ShowRejectButton="False" />
+                    </controls:DialogHost.DialogContent>
+
+                    <Border Style="{StaticResource HostSurfaceBorderStyle}">
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Переключайте флажки в заголовке карточки и проверяйте поведение модального окна"
+                                       Margin="0,0,0,14"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <Button Content="Проверить диалог"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Command="{x:Static controls:DialogHost.OpenDialogCommand}" />
+                        </StackPanel>
+                    </Border>
+                </controls:DialogHost>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Программный вызов DialogHost.Show из ViewModel -->
+        <localcontrols:DemoSection Title="Асинхронный вызов из ViewModel (DialogHost.Show)"
+                                   Description="Вызов статического метода DialogHost.Show(content, identifier) из команды ViewModel с ожиданием результата закрытия."
+                                   Padding="0">
+            <localcontrols:DemoSection.HeaderContent>
+                <TextBlock Text="{Binding LastResultText}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="{DynamicResource Crystal.Brush.Primary}"
+                           VerticalAlignment="Center" />
+            </localcontrols:DemoSection.HeaderContent>
+
+            <smtx:XamlDisplay UniqueKey="DialogHost_AsyncShow"
+                              HorizontalAlignment="Stretch">
+                <controls:DialogHost Identifier="{x:Static vm:DialogHostViewModel.AsyncHostId}"
+                                     CloseOnClickAway="True"
+                                     CloseOnEscape="True">
+                    <Border Style="{StaticResource HostSurfaceBorderStyle}">
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Хост зарегистрирован с Identifier=&quot;DemoAsyncDialogHost&quot;"
+                                       Margin="0,0,0,14"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center">
+                                <Button Content="Вызвать подтверждение (Show)"
+                                        Command="{Binding ShowConfirmDialogCommand}"
+                                        Style="{StaticResource Crystal.Button.Primary}"
+                                        Margin="0,0,10,0" />
+                                <Button Content="Вызвать с деталями лога"
+                                        Command="{Binding ShowDestructiveDialogCommand}"
+                                        Style="{StaticResource Crystal.Button.Destructive}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </controls:DialogHost>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

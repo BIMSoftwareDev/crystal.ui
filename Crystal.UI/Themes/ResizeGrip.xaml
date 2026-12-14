@@ -1,0 +1,252 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+                    mc:Ignorable="po">
+
+    <StreamGeometry x:Key="Crystal.Geometry.ResizeGrip.Dots.Sm" po:Freeze="True">M 4,0 H 6 V 2 H 4 Z M 4,4 H 6 V 6 H 4 Z M 0,4 H 2 V 6 H 0 Z</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.ResizeGrip.Dots.Md" po:Freeze="True">M 8,0 H 10 V 2 H 8 Z M 4,4 H 6 V 6 H 4 Z M 8,4 H 10 V 6 H 8 Z M 0,8 H 2 V 10 H 0 Z M 4,8 H 6 V 10 H 4 Z M 8,8 H 10 V 10 H 8 Z</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.ResizeGrip.Dots.Lg" po:Freeze="True">M 10,0 H 12 V 2 H 10 Z M 5,5 H 7 V 7 H 5 Z M 10,5 H 12 V 7 H 10 Z M 0,10 H 2 V 12 H 0 Z M 5,10 H 7 V 12 H 5 Z M 10,10 H 12 V 12 H 10 Z</StreamGeometry>
+
+    <StreamGeometry x:Key="Crystal.Geometry.ResizeGrip.Lines" po:Freeze="True">M 7.5,0.5 L 0.5,7.5 M 7.5,4.5 L 4.5,7.5</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.ResizeGrip.Corner" po:Freeze="True">M 7.5,1.5 L 7.5,5.5 C 7.5,6.60457 6.60457,7.5 5.5,7.5 L 1.5,7.5</StreamGeometry>
+
+    <ScaleTransform x:Key="Crystal.Transform.ResizeGrip.FlipX" ScaleX="-1" ScaleY="1" po:Freeze="True" />
+    <ScaleTransform x:Key="Crystal.Transform.ResizeGrip.FlipY" ScaleX="1" ScaleY="-1" po:Freeze="True" />
+    <ScaleTransform x:Key="Crystal.Transform.ResizeGrip.FlipXY" ScaleX="-1" ScaleY="-1" po:Freeze="True" />
+
+    <Style x:Key="Crystal.ResizeGrip" TargetType="{x:Type ResizeGrip}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Pale.Foreground}" />
+        <Setter Property="Width" Value="{DynamicResource Crystal.Icon.Size}" />
+        <Setter Property="Height" Value="{DynamicResource Crystal.Icon.Size}" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Cursor" Value="SizeNWSE" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="controls:ResizeGripAssist.Variant" Value="Dots" />
+        <Setter Property="controls:ResizeGripAssist.Size" Value="Md" />
+        <Setter Property="controls:ResizeGripAssist.Corner" Value="BottomRight" />
+        <Setter Property="controls:ResizeGripAssist.Direction" Value="Both" />
+        <Setter Property="controls:ResizeGripAssist.Mode" Value="Auto" />
+        <Setter Property="controls:ResizeGripAssist.HoverForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="controls:ResizeGripAssist.ActiveForeground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ResizeGrip}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            TextElement.Foreground="{TemplateBinding Foreground}"
+                            UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <Path x:Name="PART_Glyph"
+                              Width="10"
+                              Height="10"
+                              Stretch="None"
+                              IsHitTestVisible="False"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Bottom"
+                              RenderTransformOrigin="0.5,0.5"
+                              Data="{StaticResource Crystal.Geometry.ResizeGrip.Dots.Md}"
+                              Fill="{Binding Path=(TextElement.Foreground), ElementName=PART_Root}"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="controls:ResizeGripAssist.Size" Value="Sm">
+                            <Setter TargetName="PART_Glyph" Property="Data" Value="{StaticResource Crystal.Geometry.ResizeGrip.Dots.Sm}" />
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="6" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="6" />
+                        </Trigger>
+                        <Trigger Property="controls:ResizeGripAssist.Size" Value="Lg">
+                            <Setter TargetName="PART_Glyph" Property="Data" Value="{StaticResource Crystal.Geometry.ResizeGrip.Dots.Lg}" />
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="12" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="12" />
+                        </Trigger>
+
+                        <Trigger Property="controls:ResizeGripAssist.Variant" Value="Lines">
+                            <Setter TargetName="PART_Glyph" Property="Data" Value="{StaticResource Crystal.Geometry.ResizeGrip.Lines}" />
+                            <Setter TargetName="PART_Glyph" Property="Fill" Value="{x:Null}" />
+                            <Setter TargetName="PART_Glyph" Property="Stroke" Value="{Binding Path=(TextElement.Foreground), ElementName=PART_Root}" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="1.35" />
+                            <Setter TargetName="PART_Glyph" Property="Stretch" Value="Uniform" />
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="8" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="8" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ResizeGripAssist.Variant" Value="Lines" />
+                                <Condition Property="controls:ResizeGripAssist.Size" Value="Sm" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="6" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="6" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="1.2" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ResizeGripAssist.Variant" Value="Lines" />
+                                <Condition Property="controls:ResizeGripAssist.Size" Value="Lg" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="10" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="10" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="{DynamicResource Crystal.Icon.StrokeThickness}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="controls:ResizeGripAssist.Variant" Value="Corner">
+                            <Setter TargetName="PART_Glyph" Property="Data" Value="{StaticResource Crystal.Geometry.ResizeGrip.Corner}" />
+                            <Setter TargetName="PART_Glyph" Property="Fill" Value="{x:Null}" />
+                            <Setter TargetName="PART_Glyph" Property="Stroke" Value="{Binding Path=(TextElement.Foreground), ElementName=PART_Root}" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="1.4" />
+                            <Setter TargetName="PART_Glyph" Property="Stretch" Value="Uniform" />
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="8" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="8" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ResizeGripAssist.Variant" Value="Corner" />
+                                <Condition Property="controls:ResizeGripAssist.Size" Value="Sm" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="6" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="6" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="1.25" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ResizeGripAssist.Variant" Value="Corner" />
+                                <Condition Property="controls:ResizeGripAssist.Size" Value="Lg" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Glyph" Property="Width" Value="10" />
+                            <Setter TargetName="PART_Glyph" Property="Height" Value="10" />
+                            <Setter TargetName="PART_Glyph" Property="StrokeThickness" Value="{DynamicResource Crystal.Icon.StrokeThickness}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="controls:ResizeGripAssist.Corner" Value="BottomLeft">
+                            <Setter TargetName="PART_Glyph" Property="HorizontalAlignment" Value="Left" />
+                            <Setter TargetName="PART_Glyph" Property="VerticalAlignment" Value="Bottom" />
+                            <Setter TargetName="PART_Glyph" Property="RenderTransform" Value="{StaticResource Crystal.Transform.ResizeGrip.FlipX}" />
+                        </Trigger>
+                        <Trigger Property="controls:ResizeGripAssist.Corner" Value="TopRight">
+                            <Setter TargetName="PART_Glyph" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="PART_Glyph" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_Glyph" Property="RenderTransform" Value="{StaticResource Crystal.Transform.ResizeGrip.FlipY}" />
+                        </Trigger>
+                        <Trigger Property="controls:ResizeGripAssist.Corner" Value="TopLeft">
+                            <Setter TargetName="PART_Glyph" Property="HorizontalAlignment" Value="Left" />
+                            <Setter TargetName="PART_Glyph" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_Glyph" Property="RenderTransform" Value="{StaticResource Crystal.Transform.ResizeGrip.FlipXY}" />
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Root"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding Path=(controls:ResizeGripAssist.HoverForeground), RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="controls:ResizeGripAssist.IsDragging" Value="True">
+                            <Setter TargetName="PART_Root"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding Path=(controls:ResizeGripAssist.ActiveForeground), RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="controls:ResizeGripAssist.Size" Value="Sm">
+                <Setter Property="Width" Value="{DynamicResource Crystal.Icon.Size.Xs}" />
+                <Setter Property="Height" Value="{DynamicResource Crystal.Icon.Size.Xs}" />
+                <Setter Property="Padding" Value="2" />
+            </Trigger>
+            <Trigger Property="controls:ResizeGripAssist.Size" Value="Lg">
+                <Setter Property="Width" Value="20" />
+                <Setter Property="Height" Value="20" />
+                <Setter Property="Padding" Value="4" />
+            </Trigger>
+
+            <Trigger Property="controls:ResizeGripAssist.Corner" Value="BottomLeft">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+                <Setter Property="Cursor" Value="SizeNESW" />
+            </Trigger>
+            <Trigger Property="controls:ResizeGripAssist.Corner" Value="TopRight">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Cursor" Value="SizeNESW" />
+            </Trigger>
+            <Trigger Property="controls:ResizeGripAssist.Corner" Value="TopLeft">
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Cursor" Value="SizeNWSE" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="FlowDirection" Value="RightToLeft" />
+                    <Condition Property="controls:ResizeGripAssist.Corner" Value="BottomRight" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Cursor" Value="SizeNESW" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="FlowDirection" Value="RightToLeft" />
+                    <Condition Property="controls:ResizeGripAssist.Corner" Value="TopLeft" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Cursor" Value="SizeNESW" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="FlowDirection" Value="RightToLeft" />
+                    <Condition Property="controls:ResizeGripAssist.Corner" Value="BottomLeft" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Cursor" Value="SizeNWSE" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="FlowDirection" Value="RightToLeft" />
+                    <Condition Property="controls:ResizeGripAssist.Corner" Value="TopRight" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Cursor" Value="SizeNWSE" />
+            </MultiTrigger>
+
+            <Trigger Property="controls:ResizeGripAssist.Direction" Value="Horizontal">
+                <Setter Property="Cursor" Value="SizeWE" />
+            </Trigger>
+            <Trigger Property="controls:ResizeGripAssist.Direction" Value="Vertical">
+                <Setter Property="Cursor" Value="SizeNS" />
+            </Trigger>
+
+            <Trigger Property="controls:ResizeGripAssist.Mode" Value="VisualOnly">
+                <Setter Property="Cursor" Value="{x:Null}" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </Trigger>
+
+            <Trigger Property="controls:ResizeGripAssist.IsWindowResizeSuppressed" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type ResizeGrip}" BasedOn="{StaticResource Crystal.ResizeGrip}" />
+
+    <Style x:Key="Crystal.LinesResizeGrip" TargetType="{x:Type ResizeGrip}" BasedOn="{StaticResource Crystal.ResizeGrip}">
+        <Setter Property="controls:ResizeGripAssist.Variant" Value="Lines" />
+    </Style>
+</ResourceDictionary>

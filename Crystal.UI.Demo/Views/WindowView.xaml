@@ -1,0 +1,169 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.WindowView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:WindowViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,16,8" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Модальные окна CrystalWindows (CrystalDialog и CrystalErrorDialog) -->
+        <localcontrols:DemoSection Title="Модальные окна (CrystalWindows / CrystalDialog / CrystalErrorDialog)"
+                                   Description="Показ нативных модальных окон с автоматическим привязыванием к активному CrystalWindow и включением режима затемнения (IsModalActive)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="CrystalWindows_SimpleDialog">
+                        <Button Content="Подтверждение (OK / Отмена)"
+                                Command="{Binding ShowSimpleDialogCommand}"
+                                Style="{StaticResource Crystal.Button.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowCrystalDialog (bool?)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="CrystalWindows_ThreeButtons">
+                        <Button Content="Выбор из 3 вариантов"
+                                Command="{Binding ShowThreeButtonsDialogCommand}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Accept / Reject / Cancel" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="CrystalWindows_Destructive">
+                        <Button Content="Опасное действие"
+                                Command="{Binding ShowDestructiveDialogCommand}"
+                                Style="{StaticResource Crystal.Button.Outline}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="AcceptButtonType.Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="CrystalWindows_ErrorDialog">
+                        <Button Content="Диалог ошибки (Exception)"
+                                Command="{Binding ShowErrorDialogCommand}"
+                                Style="{StaticResource Crystal.Button.Destructive}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowCrystalErrorDialog" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Оверлейные диалоги (DialogHost) -->
+        <localcontrols:DemoSection Title="Внутриоконный DialogHost"
+                                   Description="Отображение диалогов поверх контента без создания отдельного окна Windows. Поддерживается как статический вызов DialogHost.Show, так и RoutedCommands."
+                                   Margin="0,0,0,20">
+            <Button Content="Открыть в PART_DialogHost окна"
+                    Command="{Binding ShowWindowDialogHostCommand}"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource Crystal.Button.Secondary}" />
+        </localcontrols:DemoSection>
+
+        <!-- 3. Встроенный Banner главного окна (CrystalWindow.ShowBanner) -->
+        <localcontrols:DemoSection Title="Встроенный баннер окна (CrystalWindow.ShowBanner)"
+                                   Description="CrystalWindow содержит PART_Banner сразу под шапкой окна. Метод ShowBanner использует SetCurrentValue, не разрушая привязки MVVM."
+                                   Margin="0,0,0,20">
+            <localcontrols:DemoSection.HeaderContent>
+                <Button Content="Скрыть баннер (CloseBanner)"
+                        Command="{Binding CloseWindowBannerCommand}"
+                        Style="{StaticResource Crystal.Button.Ghost}" />
+            </localcontrols:DemoSection.HeaderContent>
+
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="WindowBanner_Info">
+                        <Button Content="Info (Subtle)"
+                                Command="{Binding ShowInfoBannerCommand}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BannerColor.Info" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="WindowBanner_Success">
+                        <Button Content="Success (Subtle)"
+                                Command="{Binding ShowSuccessBannerCommand}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BannerColor.Success" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="WindowBanner_Warning">
+                        <Button Content="Warning (Subtle)"
+                                Command="{Binding ShowWarningBannerCommand}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BannerColor.Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="WindowBanner_ErrorFilled">
+                        <Button Content="Error (Filled)"
+                                Command="{Binding ShowErrorFilledBannerCommand}"
+                                Style="{StaticResource Crystal.Button.Destructive}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="BannerVariant.Filled" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Snackbar и модальное затемнение CrystalWindow -->
+        <localcontrols:DemoSection Title="Очередь уведомлений (Snackbar) и модальный скоуп (EnterModal)"
+                                   Description="Управление встроенным PART_Snackbar в верхней части окна и проверка работы счётчика модальности CrystalWindow.EnterModal().">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Window_ShowSnackbar">
+                        <Button Content="Отправить Snackbar"
+                                Command="{Binding ShowSnackbarCommand}"
+                                Style="{StaticResource Crystal.Button.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="window.ShowSnackbar(...)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Window_ClearSnackbars">
+                        <Button Content="Очистить очередь"
+                                Command="{Binding ClearSnackbarsCommand}"
+                                Style="{StaticResource Crystal.Button.Outline}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="window.CloseAllSnackbars()" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Window_EnterModal">
+                        <Button Content="Тест EnterModal() на 1.5 сек"
+                                Command="{Binding PreviewModalDimmingCommand}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsModalActive = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

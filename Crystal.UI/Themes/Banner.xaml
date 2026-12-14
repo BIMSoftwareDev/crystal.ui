@@ -1,0 +1,313 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="Crystal.Banner.CloseButton" TargetType="{x:Type Button}" BasedOn="{StaticResource Crystal.Button.Ghost}">
+        <Setter Property="Command" Value="{x:Static controls:Banner.DismissCommand}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Pale.Foreground}" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="AutomationProperties.Name" Value="Close" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="controls:ButtonAssist.Size" Value="IconXs" />
+        <Setter Property="controls:ButtonAssist.HasLeadingIcon" Value="True" />
+        <Setter Property="controls:ButtonAssist.LeadingIcon" Value="X" />
+    </Style>
+
+    <Style x:Key="Crystal.Banner" TargetType="{x:Type controls:Banner}">
+        <Setter Property="MinHeight" Value="{StaticResource Crystal.ControlHeight.Lg}" />
+        <Setter Property="Padding" Value="20,6" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontFamily" Value="{StaticResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Caption}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Foreground}" />
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Border}" />
+        <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Icon}" />
+        <Setter Property="IconSize" Value="{StaticResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource Crystal.Banner.CloseButton}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Banner}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="PART_ContentGrid"
+                                  Grid.Column="0"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <controls:PackIcon x:Name="PART_Icon"
+                                                   Grid.Row="0"
+                                                   Grid.RowSpan="2"
+                                                   Grid.Column="0"
+                                                   Width="{TemplateBinding IconSize}"
+                                                   Height="{TemplateBinding IconSize}"
+                                                   Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"
+                                                   Kind="{TemplateBinding IconKind}"
+                                                   Foreground="{TemplateBinding IconForeground}" />
+
+                                <ContentPresenter x:Name="PART_Header"
+                                                  Grid.Row="0"
+                                                  Grid.Column="1"
+                                                  Margin="0,0,12,0"
+                                                  VerticalAlignment="Center"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                                                  RecognizesAccessKey="False"
+                                                  TextElement.FontWeight="{StaticResource Crystal.FontWeight.Heading}">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+
+                                <ContentPresenter x:Name="PART_Content"
+                                                  Grid.Row="0"
+                                                  Grid.Column="2"
+                                                  VerticalAlignment="Center"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                  RecognizesAccessKey="False">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Grid>
+
+                            <ContentPresenter x:Name="PART_Action"
+                                              Grid.Column="1"
+                                              Margin="12,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding ActionContent}"
+                                              ContentTemplate="{TemplateBinding ActionContentTemplate}" />
+
+                            <Button x:Name="PART_CloseButton"
+                                    Grid.Column="2"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{TemplateBinding CloseButtonStyle}" />
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Size" Value="Large">
+                            <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,12,0" />
+                            <Setter TargetName="PART_Header" Property="Margin" Value="0,0,20,0" />
+                        </Trigger>
+
+                        <Trigger Property="Layout" Value="Stacked">
+                            <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_Icon" Property="Margin" Value="0,2,12,0" />
+                            <Setter TargetName="PART_Header" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="PART_Header" Property="Margin" Value="0,0,0,4" />
+                            <Setter TargetName="PART_Content" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_Content" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="PART_Content" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Banner.Description}" />
+                            <Setter TargetName="PART_CloseButton" Property="VerticalAlignment" Value="Top" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Layout" Value="Stacked" />
+                                <Condition Property="Variant" Value="Filled" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_Content" Property="Opacity" Value="0.9" />
+                        </MultiTrigger>
+
+                        <Trigger Property="ShowIcon" Value="False">
+                            <Setter TargetName="PART_Icon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IconKind" Value="None">
+                            <Setter TargetName="PART_Icon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HasHeader" Value="False">
+                            <Setter TargetName="PART_Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="PART_Content" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Header" Property="Margin" Value="0" />
+                        </Trigger>
+                        <Trigger Property="HasActionContent" Value="False">
+                            <Setter TargetName="PART_Action" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsClosable" Value="False">
+                            <Setter TargetName="PART_CloseButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="{StaticResource Crystal.Opacity.Disabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="IsOpen" Value="False">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="MinHeight" Value="52" />
+                <Setter Property="Padding" Value="24,10" />
+                <Setter Property="IconSize" Value="{StaticResource Crystal.Icon.Size.Sm}" />
+                <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Body}" />
+            </Trigger>
+
+            <Trigger Property="Layout" Value="Stacked">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="{StaticResource Crystal.Padding.Card}" />
+                <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Body}" />
+            </Trigger>
+
+            <Trigger Property="Color" Value="Info">
+                <Setter Property="IconKind" Value="Info" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Info.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Info.Subtle.Border}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Info.Icon}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Success">
+                <Setter Property="IconKind" Value="Check" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Success.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Success.Subtle.Border}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Success.Icon}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Warning">
+                <Setter Property="IconKind" Value="TriangleAlert" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Warning.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Warning.Subtle.Border}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Warning.Icon}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Error">
+                <Setter Property="IconKind" Value="X" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Error.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Error.Subtle.Border}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Error.Icon}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Done">
+                <Setter Property="IconKind" Value="Check" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Done.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Done.Subtle.Border}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Done.Icon}" />
+            </Trigger>
+
+            <Trigger Property="Variant" Value="Outline">
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Outline}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Foreground}" />
+                <Setter Property="BorderThickness" Value="{StaticResource Crystal.BorderThickness}" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="None" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Info" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Info.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Info.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Info.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Info.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Success.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Success.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Success.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Success.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Warning.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Warning.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Warning.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Warning.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Error" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Error.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Error.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Error.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Error.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Done.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Done.Filled.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Done.Filled.Foreground}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Done.Filled.Foreground}" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type controls:Banner}" BasedOn="{StaticResource Crystal.Banner}" />
+
+    <Style x:Key="Crystal.LargeBanner" TargetType="{x:Type controls:Banner}" BasedOn="{StaticResource Crystal.Banner}">
+        <Setter Property="Size" Value="Large" />
+    </Style>
+</ResourceDictionary>

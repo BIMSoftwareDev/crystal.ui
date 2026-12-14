@@ -1,0 +1,275 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    mc:Ignorable="po">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Palette/Palette.Dark.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="Crystal.Brush.Background"              Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Background.Inset"        Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Foreground"              Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Card"                    Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Card.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Popover"                 Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Popover.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Overlay"                 Color="#000000"                                     po:Freeze="True" Opacity="0.65" />
+
+    <!-- Primary -->
+    <SolidColorBrush x:Key="Crystal.Brush.Primary"                 Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Primary.Hover"           Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" Opacity="0.3" />
+    <SolidColorBrush x:Key="Crystal.Brush.Primary.Pressed"         Color="{StaticResource Crystal.Palette.Blue.2}"     po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Primary.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Secondary -->
+    <SolidColorBrush x:Key="Crystal.Brush.Secondary"               Color="{StaticResource Crystal.Palette.Neutral.3}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Secondary.Hover"         Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.12" />
+    <SolidColorBrush x:Key="Crystal.Brush.Secondary.Pressed"       Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.20" />
+    <SolidColorBrush x:Key="Crystal.Brush.Secondary.Selected"      Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.20" />
+    <SolidColorBrush x:Key="Crystal.Brush.Secondary.Foreground"    Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
+
+    <!-- Destructive -->
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive"             Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Hover"       Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" Opacity="0.3" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Pressed"     Color="{StaticResource Crystal.Palette.Red.2}"      po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Subtle"      Color="{StaticResource Crystal.Palette.Red.9}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Foreground"  Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Muted / Pale / Accent -->
+    <SolidColorBrush x:Key="Crystal.Brush.Muted"                   Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Muted.Foreground"        Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Pale.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Accent"                  Color="{StaticResource Crystal.Palette.Blue.9}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Accent.Foreground"       Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+
+    <!-- Statuses -->
+    <SolidColorBrush x:Key="Crystal.Brush.Success"                 Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Hover"           Color="{StaticResource Crystal.Palette.Green.2}"    po:Freeze="True" Opacity="0.3" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Pressed"         Color="{StaticResource Crystal.Palette.Green.1}"    po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Emphasis"        Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Emphasis.Border" Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Subtle"          Color="{StaticResource Crystal.Palette.Green.9}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Success.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Warning"                 Color="{StaticResource Crystal.Palette.Yellow.3}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Warning.Emphasis"        Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Warning.Subtle"          Color="{StaticResource Crystal.Palette.Yellow.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Warning.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Done"                    Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Done.Emphasis"           Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Done.Subtle"             Color="{StaticResource Crystal.Palette.Purple.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Done.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+
+    <!-- Borders & Focus -->
+    <SolidColorBrush x:Key="Crystal.Brush.Border"                  Color="{StaticResource Crystal.Palette.Neutral.6}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Border.Primary"          Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Border.Muted"            Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Accent.Border"           Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Input"                   Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Ring"                    Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Success"       Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Warning"       Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Destructive"   Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" Opacity="0.5" />
+
+    <!-- Banner — Base / Neutral -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner"                           Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Border"                    Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Foreground"                Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Description"               Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Icon"                      Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Outline"                   Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Filled"                    Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Filled.Border"             Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Filled.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Inverted.Icon"             Color="{StaticResource Crystal.Palette.Neutral.6}"  po:Freeze="True" />
+
+    <!-- Banner — Info -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Subtle"               Color="{StaticResource Crystal.Palette.Blue.9}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Subtle.Border"        Color="{StaticResource Crystal.Palette.Blue.7}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Icon"                 Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Filled"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Filled.Border"        Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Filled.Foreground"    Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Info.Inverted.Icon"        Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" />
+
+    <!-- Banner — Success -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Subtle"            Color="{StaticResource Crystal.Palette.Green.9}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Subtle.Border"     Color="{StaticResource Crystal.Palette.Green.7}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Icon"              Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Filled"            Color="{StaticResource Crystal.Palette.Green.5}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Filled.Border"     Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Filled.Foreground" Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Success.Inverted.Icon"     Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+
+    <!-- Banner — Warning -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Subtle"            Color="{StaticResource Crystal.Palette.Yellow.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Subtle.Border"     Color="{StaticResource Crystal.Palette.Yellow.7}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Icon"              Color="{StaticResource Crystal.Palette.Yellow.3}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled"            Color="{StaticResource Crystal.Palette.Yellow.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled.Border"     Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled.Foreground" Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Inverted.Icon"     Color="{StaticResource Crystal.Palette.Yellow.2}"   po:Freeze="True" />
+
+    <!-- Banner — Error -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Subtle"              Color="{StaticResource Crystal.Palette.Red.9}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Subtle.Border"       Color="{StaticResource Crystal.Palette.Red.7}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Icon"                Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Filled"              Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Filled.Border"       Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Filled.Foreground"   Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Error.Inverted.Icon"       Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" />
+
+    <!-- Banner — Done -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Subtle"               Color="{StaticResource Crystal.Palette.Purple.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Subtle.Border"        Color="{StaticResource Crystal.Palette.Purple.7}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Icon"                 Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Filled"               Color="{StaticResource Crystal.Palette.Purple.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Filled.Border"        Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Filled.Foreground"    Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Done.Inverted.Icon"        Color="{StaticResource Crystal.Palette.Purple.3}"   po:Freeze="True" />
+
+    <!-- Banner — Close Button States -->
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Hover"               Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.16" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Pressed"             Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.26" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Hover"        Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.16" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Pressed"      Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.26" />
+
+    <!-- Actionbar (приподнятая тёмная всплывающая поверхность) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar"                        Color="{StaticResource Crystal.Palette.Neutral.3}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Border"                 Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Foreground"             Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.MutedForeground"        Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Hover"                  Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.10" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Pressed"                Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.18" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Foreground" Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Hover"      Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.20" />
+    <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Pressed"    Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.30" />
+
+    <!-- ActionList / Menu -->
+    <SolidColorBrush x:Key="Crystal.Brush.Hover"                   Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.12" />
+    <SolidColorBrush x:Key="Crystal.Brush.Selected"                Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.20" />
+
+    <!-- ScrollBar -->
+    <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Track"         Color="Transparent"                                 po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Thumb"         Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Separator"     Color="{StaticResource Crystal.Palette.Neutral.5}"  po:Freeze="True" />
+
+    <!-- ToolTip (компактная инверсная светлая поверхность; Rich-вариант использует Popover) -->
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip"                 Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Border"          Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.MutedForeground" Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Kbd"             Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Kbd.Border"      Color="{StaticResource Crystal.Palette.Neutral.10}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Kbd.Foreground"  Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+
+    <!-- Header / Sidebar -->
+    <SolidColorBrush x:Key="Crystal.Brush.Header"                     Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar"                    Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Primary"            Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Primary.Foreground" Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Accent"             Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Accent.Foreground"  Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Border"             Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Sidebar.Ring"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+
+    <!-- Charts -->
+    <SolidColorBrush x:Key="Crystal.Brush.Chart.1" Color="{StaticResource Crystal.Palette.Display.Blue.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Chart.2" Color="{StaticResource Crystal.Palette.Display.Green.5}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Chart.3" Color="{StaticResource Crystal.Palette.Display.Purple.5}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Chart.4" Color="{StaticResource Crystal.Palette.Display.Orange.5}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Chart.5" Color="{StaticResource Crystal.Palette.Display.Red.5}"    po:Freeze="True" />
+
+    <!-- Tag — Base / Neutral & Interactive Overlays -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Outline"                       Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Outline.Border"                Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Outline.Foreground"            Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Subtle"                        Color="{StaticResource Crystal.Palette.Neutral.3}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Subtle.Border"                 Color="{StaticResource Crystal.Palette.Neutral.6}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Subtle.Foreground"             Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Dot"                           Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Filled"                        Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Filled.Border"                 Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Filled.Foreground"             Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
+
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Hover"                         Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.14" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pressed"                       Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.24" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Filled.Hover"                  Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.16" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Filled.Pressed"                Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.26" />
+
+    <!-- Tag — Primary (Blue) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Subtle"                Color="{StaticResource Crystal.Palette.Blue.9}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Subtle.Border"         Color="{StaticResource Crystal.Palette.Blue.7}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Foreground"            Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Dot"                   Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Filled"                Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Filled.Border"         Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Primary.Filled.Foreground"     Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Success (Green) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Subtle"                Color="{StaticResource Crystal.Palette.Green.9}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Subtle.Border"         Color="{StaticResource Crystal.Palette.Green.7}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Foreground"            Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Dot"                   Color="{StaticResource Crystal.Palette.Green.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Filled"                Color="{StaticResource Crystal.Palette.Green.5}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Filled.Border"         Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Success.Filled.Foreground"     Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Warning (Yellow) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Subtle"                Color="{StaticResource Crystal.Palette.Yellow.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Subtle.Border"         Color="{StaticResource Crystal.Palette.Yellow.7}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Foreground"            Color="{StaticResource Crystal.Palette.Yellow.2}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Dot"                   Color="{StaticResource Crystal.Palette.Yellow.3}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Filled"                Color="{StaticResource Crystal.Palette.Yellow.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Filled.Border"         Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Warning.Filled.Foreground"     Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Destructive (Red) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Subtle"            Color="{StaticResource Crystal.Palette.Red.9}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Subtle.Border"     Color="{StaticResource Crystal.Palette.Red.7}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Foreground"        Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Dot"               Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Filled"            Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Filled.Border"     Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Destructive.Filled.Foreground" Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Done (Purple) -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Subtle"                   Color="{StaticResource Crystal.Palette.Purple.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Subtle.Border"            Color="{StaticResource Crystal.Palette.Purple.7}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Foreground"               Color="{StaticResource Crystal.Palette.Purple.3}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Dot"                      Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Filled"                   Color="{StaticResource Crystal.Palette.Purple.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Filled.Border"            Color="{StaticResource Crystal.Palette.Purple.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Done.Filled.Foreground"        Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Orange -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Subtle"                 Color="{StaticResource Crystal.Palette.Orange.9}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Subtle.Border"          Color="{StaticResource Crystal.Palette.Orange.7}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Foreground"             Color="{StaticResource Crystal.Palette.Orange.2}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Dot"                    Color="{StaticResource Crystal.Palette.Orange.3}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Filled"                 Color="{StaticResource Crystal.Palette.Orange.5}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Filled.Border"          Color="{StaticResource Crystal.Palette.Orange.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Orange.Filled.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Pink -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Subtle"                   Color="{StaticResource Crystal.Palette.Pink.9}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Subtle.Border"            Color="{StaticResource Crystal.Palette.Pink.7}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Foreground"               Color="{StaticResource Crystal.Palette.Pink.3}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Dot"                      Color="{StaticResource Crystal.Palette.Pink.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Filled"                   Color="{StaticResource Crystal.Palette.Pink.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Filled.Border"            Color="{StaticResource Crystal.Palette.Pink.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Pink.Filled.Foreground"        Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Tag — Coral -->
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Subtle"                  Color="{StaticResource Crystal.Palette.Coral.9}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Subtle.Border"           Color="{StaticResource Crystal.Palette.Coral.7}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Foreground"              Color="{StaticResource Crystal.Palette.Coral.3}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Dot"                     Color="{StaticResource Crystal.Palette.Coral.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled"                  Color="{StaticResource Crystal.Palette.Coral.5}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Border"           Color="{StaticResource Crystal.Palette.Coral.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground"       Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+</ResourceDictionary>

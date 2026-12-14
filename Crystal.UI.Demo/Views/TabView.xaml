@@ -1,0 +1,390 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.TabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:TabViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="TabContentSurfaceStyle" TargetType="Border">
+                <Setter Property="Padding" Value="16,14" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+
+            <Style x:Key="SectionSubHeaderStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,8" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Варианты оформления (Variant) -->
+        <localcontrols:DemoSection Title="Варианты оформления (Variant)"
+                                   Description="Три базовых стиля TabControl: Underlined (с нижней линией), Segmented (переключатель на подложке) и Pills (капсулы)."
+                                   Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Underlined -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Underlined (по умолчанию)" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Variant_Underlined" HorizontalAlignment="Stretch">
+                        <TabControl Style="{StaticResource Crystal.TabControl.Underlined}">
+                            <TabItem Header="Обзор" IsSelected="True">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Вкладки с нижней акцентной линией и общей границей полосы." TextWrapping="Wrap" />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Метрики">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Раздел метрик производительности." />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Настройки">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Параметры конфигурации." />
+                                </Border>
+                            </TabItem>
+                        </TabControl>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Segmented -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Segmented" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Variant_Segmented" HorizontalAlignment="Stretch">
+                        <TabControl Style="{StaticResource Crystal.TabControl.Segmented}">
+                            <TabItem Header="День" IsSelected="True">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Сегментированный переключатель с выделенной карточкой активного таба." TextWrapping="Wrap" />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Неделя">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Статистика за неделю." />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Месяц">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Статистика за месяц." />
+                                </Border>
+                            </TabItem>
+                        </TabControl>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Pills -->
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Pills" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Variant_Pills" HorizontalAlignment="Stretch">
+                        <TabControl Style="{StaticResource Crystal.TabControl.Pills}">
+                            <TabItem Header="Все" IsSelected="True">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Капсульные вкладки без общей нижней линии — удобны для быстрых фильтров." TextWrapping="Wrap" />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Активные">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Только активные записи." />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Архив" IsEnabled="False" />
+                        </TabControl>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </Grid>
+        </localcontrols:DemoSection>
+
+        <!-- 2. Иконки, счётчики и кастомные слоты (TabItemAssist) -->
+        <localcontrols:DemoSection Title="Иконки, счётчики и кастомный контент (TabItemAssist)"
+                                   Description="Поддержка LeadingIcon, TrailingIcon, встроенных капсул Counter (с кастомными кистями) и произвольного контента в заголовке."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="Tab_Icons_And_Counters" HorizontalAlignment="Stretch">
+                <TabControl controls:TabAssist.Variant="Underlined">
+                    <TabItem Header="Входящие"
+                             IsSelected="True"
+                             controls:TabItemAssist.LeadingIcon="Inbox"
+                             controls:TabItemAssist.Counter="24">
+                        <Border Style="{StaticResource TabContentSurfaceStyle}">
+                            <TextBlock Text="Вкладка с иконкой слева (LeadingIcon) и стандартным счётчиком (Counter)." />
+                        </Border>
+                    </TabItem>
+
+                    <TabItem Header="Инциденты"
+                             controls:TabItemAssist.LeadingIcon="TriangleAlert"
+                             controls:TabItemAssist.Counter="3"
+                             controls:TabItemAssist.CounterBackground="{DynamicResource Crystal.Brush.Destructive}"
+                             controls:TabItemAssist.CounterForeground="{DynamicResource Crystal.Brush.Destructive.Foreground}">
+                        <Border Style="{StaticResource TabContentSurfaceStyle}">
+                            <TextBlock Text="Счётчик с акцентной заливкой через CounterBackground и CounterForeground." />
+                        </Border>
+                    </TabItem>
+
+                    <TabItem Header="Сборки"
+                             controls:TabItemAssist.LeadingIcon="Package">
+                        <controls:TabItemAssist.TrailingContent>
+                            <controls:Badge IsDot="True" Variant="Success" />
+                        </controls:TabItemAssist.TrailingContent>
+                        <Border Style="{StaticResource TabContentSurfaceStyle}">
+                            <TextBlock Text="Произвольный элемент (Badge IsDot) внутри слота TabItemAssist.TrailingContent." />
+                        </Border>
+                    </TabItem>
+
+                    <TabItem Header="Внешний ресурс"
+                             controls:TabItemAssist.TrailingIcon="ExternalLink">
+                        <Border Style="{StaticResource TabContentSurfaceStyle}">
+                            <TextBlock Text="Вкладка с замыкающей иконкой справа (TrailingIcon)." />
+                        </Border>
+                    </TabItem>
+                </TabControl>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 3. Размеры (Sm, Md, Lg) и растягивание (IsFullWidth) -->
+        <localcontrols:DemoSection Title="Размерная шкала (Size) и режим IsFullWidth"
+                                   Description="Три размера вкладок (Sm, Md, Lg) и равномерное заполнение доступной ширины через CrystalTabStripPanel (IsFullWidth=True)."
+                                   Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Размеры -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Размеры: Sm / Md / Lg" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Sizes" HorizontalAlignment="Stretch">
+                        <StackPanel>
+                            <TabControl Style="{StaticResource Crystal.TabControl.Segmented}"
+                                        controls:TabAssist.Size="Sm"
+                                        Padding="0"
+                                        Margin="0,0,0,10">
+                                <TabItem Header="Small (Sm)" IsSelected="True" controls:TabItemAssist.Counter="4" />
+                                <TabItem Header="Вторая" />
+                                <TabItem Header="Третья" />
+                            </TabControl>
+
+                            <TabControl Style="{StaticResource Crystal.TabControl.Segmented}"
+                                        controls:TabAssist.Size="Md"
+                                        Padding="0"
+                                        Margin="0,0,0,10">
+                                <TabItem Header="Medium (Md)" IsSelected="True" controls:TabItemAssist.Counter="8" />
+                                <TabItem Header="Вторая" />
+                                <TabItem Header="Третья" />
+                            </TabControl>
+
+                            <TabControl Style="{StaticResource Crystal.TabControl.Segmented}"
+                                        controls:TabAssist.Size="Lg"
+                                        Padding="0">
+                                <TabItem Header="Large (Lg)" IsSelected="True" controls:TabItemAssist.Counter="16" />
+                                <TabItem Header="Вторая" />
+                                <TabItem Header="Третья" />
+                            </TabControl>
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- IsFullWidth -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Равномерная ширина (TabAssist.IsFullWidth = True)" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_FullWidth" HorizontalAlignment="Stretch">
+                        <StackPanel>
+                            <TabControl Style="{StaticResource Crystal.TabControl.Segmented}"
+                                        controls:TabAssist.IsFullWidth="True"
+                                        Margin="0,0,0,12">
+                                <TabItem Header="Профиль" IsSelected="True">
+                                    <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                        <TextBlock Text="Вкладки делят всю ширину контейнера без обрезки длинных заголовков." TextWrapping="Wrap" />
+                                    </Border>
+                                </TabItem>
+                                <TabItem Header="Безопасность и доступ">
+                                    <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                        <TextBlock Text="Настройки двухфакторной аутентификации." />
+                                    </Border>
+                                </TabItem>
+                                <TabItem Header="Логи">
+                                    <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                        <TextBlock Text="Журнал событий." />
+                                    </Border>
+                                </TabItem>
+                            </TabControl>
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </Grid>
+        </localcontrols:DemoSection>
+
+        <!-- 4. Вертикальная навигация и расположение полосы -->
+        <localcontrols:DemoSection Title="Вертикальные вкладки и боковой индикатор"
+                                   Description="Стиль Crystal.TabControl.Navigation (TabStripPlacement=Left, Variant=Pills) с боковым индикатором выбора (ShowSelectionIndicator)."
+                                   Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Navigation (Pills Left) -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Crystal.TabControl.Navigation (Left + Pills)" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Vertical_Navigation" HorizontalAlignment="Stretch">
+                        <TabControl Style="{StaticResource Crystal.TabControl.Navigation}"
+                                    Height="160">
+                            <TabItem Header="Общие"
+                                     IsSelected="True"
+                                     controls:TabItemAssist.LeadingIcon="Settings">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Вертикальная навигация в стиле бокового меню с индикатором слева." TextWrapping="Wrap" />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Участники"
+                                     controls:TabItemAssist.LeadingIcon="Users"
+                                     controls:TabItemAssist.Counter="12">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Управление правами участников команды." />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Интеграции"
+                                     controls:TabItemAssist.LeadingIcon="Plug">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Подключённые внешние сервисы и вебхуки." />
+                                </Border>
+                            </TabItem>
+                        </TabControl>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Underlined Left -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Underlined (TabStripPlacement = Left, ShowSelectionIndicator = False)" Style="{StaticResource SectionSubHeaderStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tab_Vertical_Underlined" HorizontalAlignment="Stretch">
+                        <TabControl Style="{StaticResource Crystal.TabControl.Underlined}"
+                                    TabStripPlacement="Left"
+                                    controls:TabAssist.ShowSelectionIndicator="False"
+                                    Height="160">
+                            <TabItem Header="Архитектура" IsSelected="True">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Классическая вертикальная линия вдоль разделителя полосы вкладок." TextWrapping="Wrap" />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="База данных">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Схема таблиц и миграции." />
+                                </Border>
+                            </TabItem>
+                            <TabItem Header="Кэширование">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <TextBlock Text="Политики инвалидации кэша." />
+                                </Border>
+                            </TabItem>
+                        </TabControl>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </Grid>
+        </localcontrols:DemoSection>
+
+        <!-- 5. Прокрутка при переполнении и дополнительные слоты шапки -->
+        <localcontrols:DemoSection Title="Прокрутка полосы (IsScrollable) и слоты шапки"
+                                   Description="При переполнении автоматически появляются кнопки прокрутки и работает колесо мыши. Слева и справа от полосы доступны слоты HeaderLeadingContent и HeaderTrailingContent."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="Tab_Scrollable_And_HeaderSlots" HorizontalAlignment="Stretch">
+                <TabControl controls:TabAssist.IsScrollable="True">
+                    <controls:TabAssist.HeaderLeadingContent>
+                        <controls:Badge Value="PRO" Variant="Primary" />
+                    </controls:TabAssist.HeaderLeadingContent>
+
+                    <controls:TabAssist.HeaderTrailingContent>
+                        <Button Content="Фильтр"
+                                Style="{StaticResource Crystal.Button.Outline}"
+                                controls:ButtonAssist.Size="Sm" />
+                    </controls:TabAssist.HeaderTrailingContent>
+
+                    <TabItem Header="Раздел 1: Сводка" IsSelected="True">
+                        <Border Style="{StaticResource TabContentSurfaceStyle}">
+                            <TextBlock Text="Наведите курсор на полосу вкладок и прокрутите колесом мыши или используйте стрелки навигации по краям." TextWrapping="Wrap" />
+                        </Border>
+                    </TabItem>
+                    <TabItem Header="Раздел 2: Архитектура" />
+                    <TabItem Header="Раздел 3: Модули UI" />
+                    <TabItem Header="Раздел 4: Темизация" />
+                    <TabItem Header="Раздел 5: Токены палитры" />
+                    <TabItem Header="Раздел 6: Автотесты" />
+                    <TabItem Header="Раздел 7: Публикация NuGet" />
+                    <TabItem Header="Раздел 8: Примечания к релизу" />
+                    <TabItem Header="Раздел 9: Дорожная карта" />
+                </TabControl>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- 6. Динамические вкладки: закрытие и добавление (MVVM) -->
+        <localcontrols:DemoSection Title="Закрываемые и динамические вкладки (AreTabsClosable / CanUserAddTab)"
+                                   Description="Поддерживается закрытие кнопкой крестика, кликом средней кнопкой мыши (CloseOnMiddleClick=True) и добавление через кнопку «+» (CanUserAddTab=True).">
+            <localcontrols:DemoSection.HeaderContent>
+                <Button Content="Восстановить вкладки"
+                        Command="{Binding ResetTabsCommand}"
+                        Style="{StaticResource Crystal.Button.Outline}"
+                        controls:ButtonAssist.Size="Sm" />
+            </localcontrols:DemoSection.HeaderContent>
+
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Tab_Dynamic_Closable" HorizontalAlignment="Stretch">
+                    <TabControl ItemsSource="{Binding Tabs}"
+                                SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                                controls:TabAssist.Variant="Pills"
+                                controls:TabAssist.AreTabsClosable="True"
+                                controls:TabAssist.CloseButtonDisplay="HoverOrSelected"
+                                controls:TabAssist.CloseCommand="{Binding CloseTabCommand}"
+                                controls:TabAssist.CanUserAddTab="True"
+                                controls:TabAssist.AddTabCommand="{Binding AddTabCommand}"
+                                controls:TabAssist.AddTabToolTip="Создать новую вкладку">
+                        <TabControl.ItemContainerStyle>
+                            <Style TargetType="TabItem" BasedOn="{StaticResource Crystal.TabItem.Pills}">
+                                <Setter Property="Header" Value="{Binding Title}" />
+                                <Setter Property="controls:TabItemAssist.Counter" Value="{Binding Counter}" />
+                                <Setter Property="controls:TabItemAssist.CloseToolTip" Value="Закрыть вкладку (СКМ)" />
+                            </Style>
+                        </TabControl.ItemContainerStyle>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate DataType="{x:Type vm:ClosableTabItemModel}">
+                                <Border Style="{StaticResource TabContentSurfaceStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontWeight="SemiBold"
+                                                   Margin="0,0,0,4" />
+                                        <TextBlock Text="{Binding Content}"
+                                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

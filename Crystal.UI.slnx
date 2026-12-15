@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/Элементы решения/">
     <File Path="LICENSE.txt" />
+    <File Path="README-nuget-eng.md" />
     <File Path="README.md" />
   </Folder>
 </Solution>

@@ -1,6 +1,12 @@
 <Solution>
   <File Path="/docs/logo.svg" />
   <Folder Name="/docs/">
+    <File Path="docs/1.png" />
+    <File Path="docs/2.png" />
+    <File Path="docs/3.png" />
+    <File Path="docs/4.png" />
+    <File Path="docs/5.png" />
+    <File Path="docs/6.png" />
     <File Path="docs/logo.svg" />
   </Folder>
   <Folder Name="/src/">

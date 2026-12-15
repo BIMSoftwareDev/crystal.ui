@@ -1,0 +1,834 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <Style x:Key="Crystal.Tag.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border Margin="-3"
+                                BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
+                                CornerRadius="{Binding AdornedElement.(controls:Tag.FocusRingCornerRadius), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Adorner}}}"
+                                BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Tag.CloseButton" TargetType="{x:Type ButtonBase}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Command" Value="{x:Static controls:Tag.DismissCommand}" />
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="AutomationProperties.Name" Value="Remove" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Grid Background="Transparent">
+                        <Border x:Name="PART_Surface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8" />
+                        <controls:PackIcon x:Name="PART_CloseIcon"
+                                           Width="9"
+                                           Height="9"
+                                           Kind="X"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           Opacity="0.72" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Width" Value="14">
+                            <Setter TargetName="PART_Surface" Property="CornerRadius" Value="7" />
+                            <Setter TargetName="PART_CloseIcon" Property="Width" Value="9" />
+                            <Setter TargetName="PART_CloseIcon" Property="Height" Value="9" />
+                        </Trigger>
+                        <Trigger Property="Width" Value="18">
+                            <Setter TargetName="PART_Surface" Property="CornerRadius" Value="9" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_CloseIcon" Property="Opacity" Value="1.0" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_CloseIcon" Property="Opacity" Value="1.0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Tag.CloseButton.Filled"
+           TargetType="{x:Type ButtonBase}"
+           BasedOn="{StaticResource Crystal.Tag.CloseButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Grid Background="Transparent">
+                        <Border x:Name="PART_Surface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8" />
+                        <controls:PackIcon x:Name="PART_CloseIcon"
+                                           Width="9"
+                                           Height="9"
+                                           Kind="X"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           Opacity="0.82" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Width" Value="14">
+                            <Setter TargetName="PART_Surface" Property="CornerRadius" Value="7" />
+                            <Setter TargetName="PART_CloseIcon" Property="Width" Value="9" />
+                            <Setter TargetName="PART_CloseIcon" Property="Height" Value="9" />
+                        </Trigger>
+                        <Trigger Property="Width" Value="18">
+                            <Setter TargetName="PART_Surface" Property="CornerRadius" Value="9" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_CloseIcon" Property="Opacity" Value="1.0" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_CloseIcon" Property="Opacity" Value="1.0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="Crystal.Tag.Template" TargetType="{x:Type controls:Tag}">
+        <Border x:Name="PART_Surface"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding EffectiveCornerRadius}"
+                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+            <Grid>
+                <Border x:Name="PART_HoverLayer"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False"
+                        Background="{TemplateBinding HoverBackground}"
+                        CornerRadius="{TemplateBinding InnerCornerRadius}" />
+
+                <Border x:Name="PART_PressedLayer"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False"
+                        Background="{TemplateBinding PressedBackground}"
+                        CornerRadius="{TemplateBinding InnerCornerRadius}" />
+
+                <Grid Margin="{TemplateBinding Padding}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Viewbox x:Name="PART_Checkmark"
+                             Grid.Column="0"
+                             Width="{TemplateBinding IconSize}"
+                             Height="{TemplateBinding IconSize}"
+                             Margin="0,0,4,0"
+                             VerticalAlignment="Center"
+                             Visibility="Collapsed">
+                        <Canvas Width="12" Height="12">
+                            <Path Data="M 2,6.2 L 4.8,9 L 10.2,3.2"
+                                  Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="1.75"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" />
+                        </Canvas>
+                    </Viewbox>
+
+                    <Ellipse x:Name="PART_Dot"
+                             Grid.Column="1"
+                             Width="6"
+                             Height="6"
+                             Margin="0,0,5,0"
+                             VerticalAlignment="Center"
+                             Fill="{TemplateBinding DotBrush}"
+                             Visibility="Collapsed" />
+
+                    <controls:PackIcon x:Name="PART_LeadingIcon"
+                                       Grid.Column="2"
+                                       Width="{TemplateBinding IconSize}"
+                                       Height="{TemplateBinding IconSize}"
+                                       Margin="0,0,4,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Kind="{TemplateBinding LeadingIcon}"
+                                       Visibility="Collapsed" />
+
+                    <ContentPresenter x:Name="PART_LeftPresenter"
+                                      Grid.Column="3"
+                                      Margin="0,0,4,0"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding LeftContent}"
+                                      ContentTemplate="{TemplateBinding LeftContentTemplate}"
+                                      ContentStringFormat="{TemplateBinding LeftContentStringFormat}"
+                                      RecognizesAccessKey="False"
+                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                      Visibility="Collapsed" />
+
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Grid.Column="4"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                      ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                      RecognizesAccessKey="False"
+                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <ContentPresenter.Resources>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="TextWrapping" Value="NoWrap" />
+                            </Style>
+                        </ContentPresenter.Resources>
+                    </ContentPresenter>
+
+                    <ContentPresenter x:Name="PART_RightPresenter"
+                                      Grid.Column="5"
+                                      Margin="5,0,0,0"
+                                      VerticalAlignment="Center"
+                                      Opacity="0.68"
+                                      TextElement.FontSize="{DynamicResource Crystal.FontSize.Kbd}"
+                                      Content="{TemplateBinding RightContent}"
+                                      ContentTemplate="{TemplateBinding RightContentTemplate}"
+                                      ContentStringFormat="{TemplateBinding RightContentStringFormat}"
+                                      RecognizesAccessKey="False"
+                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                      Visibility="Collapsed" />
+
+                    <Button x:Name="PART_CloseButton"
+                            Grid.Column="6"
+                            Margin="4,0,-2,0"
+                            VerticalAlignment="Center"
+                            Foreground="{TemplateBinding Foreground}"
+                            Style="{TemplateBinding CloseButtonStyle}"
+                            ToolTip="{TemplateBinding CloseButtonToolTip}"
+                            Visibility="Collapsed" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <ControlTemplate.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsCheckable" Value="True" />
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="ShowSelectionCheckmark" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="PART_Checkmark" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+
+            <Trigger Property="ShowDot" Value="True">
+                <Setter TargetName="PART_Dot" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="HasLeadingIcon" Value="True">
+                <Setter TargetName="PART_LeadingIcon" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="HasIconForeground" Value="True">
+                <Setter TargetName="PART_LeadingIcon"
+                        Property="Foreground"
+                        Value="{Binding IconForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+            </Trigger>
+
+            <Trigger Property="HasLeftContent" Value="True">
+                <Setter TargetName="PART_LeftPresenter" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="HasRightContent" Value="True">
+                <Setter TargetName="PART_RightPresenter" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="ShowCloseButton" Value="True">
+                <Setter TargetName="PART_CloseButton" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Sm">
+                <Setter TargetName="PART_Dot" Property="Width" Value="5" />
+                <Setter TargetName="PART_Dot" Property="Height" Value="5" />
+                <Setter TargetName="PART_Dot" Property="Margin" Value="0,0,4,0" />
+                <Setter TargetName="PART_Checkmark" Property="Margin" Value="0,0,3,0" />
+                <Setter TargetName="PART_LeadingIcon" Property="Margin" Value="0,0,3,0" />
+                <Setter TargetName="PART_LeftPresenter" Property="Margin" Value="0,0,3,0" />
+                <Setter TargetName="PART_RightPresenter" Property="Margin" Value="4,0,0,0" />
+                <Setter TargetName="PART_CloseButton" Property="Width" Value="14" />
+                <Setter TargetName="PART_CloseButton" Property="Height" Value="14" />
+                <Setter TargetName="PART_CloseButton" Property="Margin" Value="3,0,-2,0" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Lg">
+                <Setter TargetName="PART_Dot" Property="Width" Value="7" />
+                <Setter TargetName="PART_Dot" Property="Height" Value="7" />
+                <Setter TargetName="PART_Dot" Property="Margin" Value="0,0,6,0" />
+                <Setter TargetName="PART_Checkmark" Property="Margin" Value="0,0,5,0" />
+                <Setter TargetName="PART_LeadingIcon" Property="Margin" Value="0,0,5,0" />
+                <Setter TargetName="PART_LeftPresenter" Property="Margin" Value="0,0,5,0" />
+                <Setter TargetName="PART_RightPresenter" Property="Margin" Value="6,0,0,0" />
+                <Setter TargetName="PART_RightPresenter" Property="TextElement.FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+                <Setter TargetName="PART_CloseButton" Property="Width" Value="18" />
+                <Setter TargetName="PART_CloseButton" Property="Height" Value="18" />
+                <Setter TargetName="PART_CloseButton" Property="Margin" Value="5,0,-3,0" />
+            </Trigger>
+
+            <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_Checkmark" Property="Margin" Value="0" />
+                <Setter TargetName="PART_Dot" Property="Margin" Value="0" />
+                <Setter TargetName="PART_LeadingIcon" Property="Margin" Value="0" />
+                <Setter TargetName="PART_LeftPresenter" Property="Margin" Value="0" />
+            </Trigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Surface" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.Tag" TargetType="{x:Type controls:Tag}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Outline}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Outline.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Outline.Foreground}" />
+        <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Dot}" />
+        <Setter Property="HoverBackground" Value="{DynamicResource Crystal.Brush.Tag.Hover}" />
+        <Setter Property="PressedBackground" Value="{DynamicResource Crystal.Brush.Tag.Pressed}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Crystal.Radius.Md}" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Tag}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Xs}" />
+        <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Xs}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.Tag.FocusVisual}" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource Crystal.Tag.CloseButton}" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="{DynamicResource Crystal.ToolTip.InitialShowDelay}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Crystal.Tag.Template}" />
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Sm">
+                <Setter Property="MinHeight" Value="{DynamicResource Crystal.Tag.Height.Sm}" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Tag.Sm}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Kbd}" />
+                <Setter Property="CornerRadius" Value="{DynamicResource Crystal.Radius.Sm}" />
+                <Setter Property="IconSize" Value="11" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Lg">
+                <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Sm}" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Tag.Lg}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+                <Setter Property="CornerRadius" Value="{DynamicResource Crystal.Radius.Lg}" />
+                <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPill" Value="True" />
+                    <Condition Property="Size" Value="Sm" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Padding" Value="8,1,8,1" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPill" Value="True" />
+                    <Condition Property="Size" Value="Md" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Padding" Value="10,2,10,2" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPill" Value="True" />
+                    <Condition Property="Size" Value="Lg" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Padding" Value="12,3,12,3" />
+            </MultiTrigger>
+
+            <Trigger Property="IsInteractive" Value="True">
+                <Setter Property="Focusable" Value="True" />
+                <Setter Property="IsTabStop" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Trigger>
+
+            <Trigger Property="Color" Value="Primary">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Success">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Success.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Warning">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Warning.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Destructive">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Done">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Done.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Orange">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Orange.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Pink">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Pink.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Dot}" />
+            </Trigger>
+            <Trigger Property="Color" Value="Coral">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Coral.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Dot}" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Neutral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Subtle.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Neutral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Subtle}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Primary" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Primary" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Success.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Success.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Warning.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Warning.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Done.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Done.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Orange" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Orange.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Orange" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Orange.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Pink" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Pink.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Pink" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Pink.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Subtle" />
+                    <Condition Property="Color" Value="Coral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Coral.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Coral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Coral.Subtle}" />
+            </MultiTrigger>
+
+            <Trigger Property="Variant" Value="Soft">
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Subtle}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Primary" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Orange" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Pink" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Subtle}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Soft" />
+                    <Condition Property="Color" Value="Coral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Subtle}" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Neutral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Primary}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Primary" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Primary.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Success.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Warning.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Done.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Orange" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Orange.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Pink" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Pink.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Dot}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="Color" Value="Coral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Coral.Subtle}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Dot}" />
+            </MultiTrigger>
+
+            <Trigger Property="Variant" Value="Filled">
+                <Setter Property="HoverBackground" Value="{DynamicResource Crystal.Brush.Tag.Filled.Hover}" />
+                <Setter Property="PressedBackground" Value="{DynamicResource Crystal.Brush.Tag.Filled.Pressed}" />
+                <Setter Property="CloseButtonStyle" Value="{StaticResource Crystal.Tag.CloseButton.Filled}" />
+            </Trigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Neutral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Primary" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Primary.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Primary.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Primary.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Success" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Success.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Success.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Success.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Warning" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Warning.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Warning.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Warning.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Destructive.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Done" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Done.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Done.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Done.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Orange" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Orange.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Orange.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Orange.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Pink" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Pink.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Pink.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Pink.Filled.Foreground}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Variant" Value="Filled" />
+                    <Condition Property="Color" Value="Coral" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Tag.Coral.Filled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Filled}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Coral.Filled.Foreground}" />
+                <Setter Property="DotBrush" Value="{DynamicResource Crystal.Brush.Tag.Coral.Filled.Foreground}" />
+            </MultiTrigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.Tag.Subtle" TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}">
+        <Setter Property="Variant" Value="Subtle" />
+    </Style>
+
+    <Style x:Key="Crystal.Tag.Soft" TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}">
+        <Setter Property="Variant" Value="Soft" />
+    </Style>
+
+    <Style x:Key="Crystal.Tag.Filled" TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}">
+        <Setter Property="Variant" Value="Filled" />
+    </Style>
+
+    <Style x:Key="Crystal.Tag.Pill" TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}">
+        <Setter Property="IsPill" Value="True" />
+    </Style>
+
+    <Style x:Key="Crystal.Tag.Filter" TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}">
+        <Setter Property="IsCheckable" Value="True" />
+        <Setter Property="IsPill" Value="True" />
+    </Style>
+
+    <Style TargetType="{x:Type controls:Tag}" BasedOn="{StaticResource Crystal.Tag}" />
+</ResourceDictionary>

@@ -1,0 +1,421 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.PackIconView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:PackIconViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,28,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,10,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <Button Content="Открыть сайт Lucide Icons"
+                Command="{Binding OpenLucideWebsiteCommand}"
+                HorizontalAlignment="Left"
+                Padding="0"
+                ToolTip="https://lucide.dev/icons"
+                Style="{StaticResource Crystal.Button.Link}" />
+
+        <localcontrols:DemoSection Title="Размеры и пресеты (Size &amp; Styles)"
+                                   Description="Размер задаётся свойством Size, пресетами стилей (Xs..Xl) или наследуемым свойством PackIcon.DefaultSize на родительском контейнере."
+                                   Margin="0,20,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Xs">
+                        <controls:PackIcon Kind="Sparkles" Style="{StaticResource Crystal.PackIcon.Xs}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Xs (12px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Sm">
+                        <controls:PackIcon Kind="Sparkles" Style="{StaticResource Crystal.PackIcon.Sm}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Sm (14px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Md">
+                        <controls:PackIcon Kind="Sparkles" Style="{StaticResource Crystal.PackIcon.Md}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Md (16px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Lg">
+                        <controls:PackIcon Kind="Sparkles" Style="{StaticResource Crystal.PackIcon.Lg}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Lg (20px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Xl">
+                        <controls:PackIcon Kind="Sparkles" Style="{StaticResource Crystal.PackIcon.Xl}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Xl (24px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Size_Custom">
+                        <controls:PackIcon Kind="Rocket"
+                                           Size="32"
+                                           Foreground="{DynamicResource Crystal.Brush.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = 32" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_MarkupExtension">
+                        <Button Content="{controls:PackIcon Kind=Bell, Size=16}"
+                                Style="{StaticResource Crystal.Button.Secondary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="{}{controls:PackIcon}" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Трансформации и вращение (Flip, Rotation, Spin)"
+                                   Description="Отражение по осям (Flip), статический поворот (Rotation) и аппаратная анимация вращения (Spin, SpinDuration, SpinAutoReverse)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Flip_None">
+                        <controls:PackIcon Kind="ThumbsUp" Size="22" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Flip = None" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Flip_Horizontal">
+                        <controls:PackIcon Kind="ThumbsUp" Size="22" Flip="Horizontal" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Flip = Horizontal" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Flip_Vertical">
+                        <controls:PackIcon Kind="ThumbsUp" Size="22" Flip="Vertical" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Flip = Vertical" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Rotation">
+                        <controls:PackIcon Kind="Plane" Size="22" Rotation="45" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Rotation = 45°" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Spin_Loader">
+                        <controls:PackIcon Kind="LoaderCircle"
+                                           Size="22"
+                                           Spin="True"
+                                           SpinDuration="1.0"
+                                           Foreground="{DynamicResource Crystal.Brush.Primary}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Spin (1.0s)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Spin_Slow">
+                        <controls:PackIcon Kind="Settings"
+                                           Size="22"
+                                           Spin="True"
+                                           SpinDuration="3.0"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Spin (3.0s)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="PackIcon_Spin_AutoReverse">
+                        <controls:PackIcon Kind="RefreshCw"
+                                           Size="22"
+                                           Spin="True"
+                                           SpinDuration="1.5"
+                                           SpinAutoReverse="True"
+                                           Foreground="{DynamicResource Crystal.Brush.Success}" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="SpinAutoReverse" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Контейнер иконки: Варианты (PackIconContainer.Variant)"
+                                   Description="Пять вариантов оформления поверхности контейнера: Outline, Subtle, Soft, Filled и Ghost."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Variant_Outline">
+                        <controls:PackIconContainer Kind="Layers"
+                                                    Variant="Outline"
+                                                    ColorScheme="Primary"
+                                                    Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Outline" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Variant_Subtle">
+                        <controls:PackIconContainer Kind="Layers"
+                                                    Variant="Subtle"
+                                                    ColorScheme="Primary"
+                                                    Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Subtle" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Variant_Soft">
+                        <controls:PackIconContainer Kind="Layers"
+                                                    Variant="Soft"
+                                                    ColorScheme="Primary"
+                                                    Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Soft" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Variant_Filled">
+                        <controls:PackIconContainer Kind="Layers"
+                                                    Variant="Filled"
+                                                    ColorScheme="Primary"
+                                                    Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Filled" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Variant_Ghost">
+                        <controls:PackIconContainer Kind="Layers"
+                                                    Variant="Ghost"
+                                                    ColorScheme="Primary"
+                                                    Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Ghost" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Контейнер иконки: Цветовые схемы (ColorScheme)"
+                                   Description="Девять преднастроенных семантических палитр. Автоматически адаптируют фон, рамку и цвет глифа."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,16">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Neutral">
+                            <controls:PackIconContainer Kind="Terminal" Variant="Subtle" ColorScheme="Neutral" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Neutral" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Primary">
+                            <controls:PackIconContainer Kind="Zap" Variant="Subtle" ColorScheme="Primary" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Primary" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Success">
+                            <controls:PackIconContainer Kind="ShieldCheck" Variant="Subtle" ColorScheme="Success" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Warning">
+                            <controls:PackIconContainer Kind="TriangleAlert" Variant="Subtle" ColorScheme="Warning" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Destructive">
+                            <controls:PackIconContainer Kind="Flame" Variant="Subtle" ColorScheme="Destructive" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Done">
+                            <controls:PackIconContainer Kind="GitMerge" Variant="Subtle" ColorScheme="Done" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Done" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Orange">
+                            <controls:PackIconContainer Kind="Cpu" Variant="Subtle" ColorScheme="Orange" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Orange" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Pink">
+                            <controls:PackIconContainer Kind="Heart" Variant="Subtle" ColorScheme="Pink" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Pink" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Color_Coral">
+                            <controls:PackIconContainer Kind="Award" Variant="Subtle" ColorScheme="Coral" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Coral" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Neutral">
+                            <controls:PackIconContainer Kind="Terminal" Variant="Filled" ColorScheme="Neutral" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Neutral" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Primary">
+                            <controls:PackIconContainer Kind="Zap" Variant="Filled" ColorScheme="Primary" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Primary" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Success">
+                            <controls:PackIconContainer Kind="ShieldCheck" Variant="Filled" ColorScheme="Success" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Success" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Warning">
+                            <controls:PackIconContainer Kind="TriangleAlert" Variant="Filled" ColorScheme="Warning" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Destructive">
+                            <controls:PackIconContainer Kind="Flame" Variant="Filled" ColorScheme="Destructive" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Done">
+                            <controls:PackIconContainer Kind="GitMerge" Variant="Filled" ColorScheme="Done" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Done" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Orange">
+                            <controls:PackIconContainer Kind="Cpu" Variant="Filled" ColorScheme="Orange" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Orange" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Pink">
+                            <controls:PackIconContainer Kind="Heart" Variant="Filled" ColorScheme="Pink" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Pink" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                        <smtx:XamlDisplay UniqueKey="Container_Filled_Coral">
+                            <controls:PackIconContainer Kind="Award" Variant="Filled" ColorScheme="Coral" Size="Lg" />
+                        </smtx:XamlDisplay>
+                        <TextBlock Text="Filled Coral" Style="{StaticResource DemoItemLabelStyle}" />
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Контейнер иконки: Размеры и Форма (Size &amp; Shape)"
+                                   Description="Пять размерных пресетов (Xs 24px .. Xl 44px) и три геометрические формы (Rounded, Circle, Square)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Size_Xs">
+                        <controls:PackIconContainer Kind="Box" Size="Xs" Variant="Subtle" ColorScheme="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Xs (24×24)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Size_Sm">
+                        <controls:PackIconContainer Kind="Box" Size="Sm" Variant="Subtle" ColorScheme="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Sm (28×28)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Size_Md">
+                        <controls:PackIconContainer Kind="Box" Size="Md" Variant="Subtle" ColorScheme="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Md (32×32)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Size_Lg">
+                        <controls:PackIconContainer Kind="Box" Size="Lg" Variant="Subtle" ColorScheme="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Lg (36×36)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Size_Xl">
+                        <controls:PackIconContainer Kind="Box" Size="Xl" Variant="Subtle" ColorScheme="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Xl (44×44)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Shape_Rounded">
+                        <controls:PackIconContainer Kind="Compass" Size="Lg" Shape="Rounded" Variant="Soft" ColorScheme="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Shape = Rounded" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Shape_Circle">
+                        <controls:PackIconContainer Kind="Compass" Size="Lg" Shape="Circle" Variant="Soft" ColorScheme="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Shape = Circle" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Container_Shape_Square">
+                        <controls:PackIconContainer Kind="Compass" Size="Lg" Shape="Square" Variant="Soft" ColorScheme="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Shape = Square" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

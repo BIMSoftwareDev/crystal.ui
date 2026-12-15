@@ -1,0 +1,215 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ActionbarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:demo="clr-namespace:Crystal.UI.Demo"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:showMeTheXaml="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ActionbarViewModel, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1440"
+             d:DesignHeight="900">
+
+    <StackPanel MaxWidth="1120">
+        <!-- Пример 1: Интерактивный список (DataGrid) с появлением Actionbar внизу при выборе чекбоксов -->
+        <localcontrols:DemoSection Title="Контекстная панель при выборе элементов в таблице (DataGrid)"
+                                   Description="При выделении одного или нескольких чекбоксов в нижней части таблицы плавно появляется Actionbar со счётчиком выбранных строк. Нажатие на крестик (×) или клавишу Esc сбрасывает выбор."
+                                   Margin="0,0,0,20"
+                                   Padding="0">
+            <localcontrols:DemoSection.HeaderContent>
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Content="Сбросить выбор"
+                            Command="{Binding ClearSelectionCommand}"
+                            Style="{StaticResource Crystal.Button.Outline}"
+                            controls:ButtonAssist.Size="Sm" />
+                </WrapPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <showMeTheXaml:XamlDisplay UniqueKey="Actionbar_DataGridSelection"
+                                       demo:XamlDisplayEx.Header="DataGrid с всплывающим внизу Actionbar">
+                <Grid Height="344">
+                    <DataGrid ItemsSource="{Binding Items}"
+                              SelectionMode="Extended"
+                              SelectionUnit="FullRow"
+                              Style="{StaticResource Crystal.DataGrid.Flat}"
+                              controls:DataGridAssist.EditTextOnSingleClick="False"
+                              controls:DataGridAssist.FooterPadding="16,40,16,12"
+                              controls:DataGridAssist.FooterContent="Всего комплектов в реестре: 6">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="48"
+                                                    CanUserResize="False"
+                                                    CanUserSort="False"
+                                                    IsReadOnly="True">
+                                <DataGridTemplateColumn.HeaderTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsThreeState="False"
+                                                  Margin="1 0"
+                                                  ToolTip="Выбрать все / Снять выделение"
+                                                  IsChecked="{Binding DataContext.SelectAllState, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.HeaderTemplate>
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Шифр"
+                                                Width="120"
+                                                IsReadOnly="True"
+                                                Binding="{Binding Code}" />
+
+                            <DataGridTextColumn Header="Наименование комплекта"
+                                                Width="*"
+                                                IsReadOnly="True"
+                                                Binding="{Binding Title}" />
+
+                            <DataGridTextColumn Header="Раздел"
+                                                Width="100"
+                                                IsReadOnly="True"
+                                                Binding="{Binding Section}" />
+
+                            <DataGridTextColumn Header="ГИП / Автор"
+                                                Width="160"
+                                                IsReadOnly="True"
+                                                Binding="{Binding Author}" />
+
+                            <DataGridTextColumn Header="Размер"
+                                                Width="100"
+                                                IsReadOnly="True"
+                                                Binding="{Binding Size}"
+                                                ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Numeric}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <controls:Actionbar IsOpen="{Binding IsListActionbarOpen, Mode=TwoWay}"
+                                        SelectionCount="{Binding SelectedItemsCount}"
+                                        SelectionStringFormat="Выбрано: {0}"
+                                        ShowCloseButton="True"
+                                        CloseOnEscape="{Binding CloseOnEscape}"
+                                        IsAnimationEnabled="{Binding IsAnimationEnabled}"
+                                        CloseCommand="{Binding ClearSelectionCommand}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,14">
+                        <Button Content="Согласовать"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+
+                        <Button Content="Скачать архивом"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Download" />
+
+                        <Button Content="Передать в работу"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Send" />
+
+                        <Separator />
+
+                        <Button Content="Удалить"
+                                Style="{StaticResource Crystal.Actionbar.DestructiveButton}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Trash2" />
+                    </controls:Actionbar>
+                </Grid>
+            </showMeTheXaml:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <!-- Пример 2: Существующий пример с произвольным Header -->
+        <localcontrols:DemoSection Title="Произвольный заголовок (Header) и дополнительные команды"
+                                   Description="Свойство Header переопределяет текстовый счётчик и позволяет разместить индикатор статуса или любой UI-контент слева от команд."
+                                   Margin="0,0,0,20">
+            <localcontrols:DemoSection.HeaderContent>
+                <WrapPanel VerticalAlignment="Center">
+                    <CheckBox Content="Открыта"
+                              IsChecked="{Binding IsActionbarOpen, Mode=TwoWay}"
+                              Margin="0,0,16,0"
+                              Style="{StaticResource Crystal.SwitchCheckBox}" />
+
+                    <CheckBox Content="Анимация"
+                              IsChecked="{Binding IsAnimationEnabled, Mode=TwoWay}"
+                              Margin="0,0,16,0"
+                              Style="{StaticResource Crystal.SwitchCheckBox}" />
+
+                    <CheckBox Content="Кнопка ×"
+                              IsChecked="{Binding ShowCloseButton, Mode=TwoWay}"
+                              Margin="0,0,16,0"
+                              Style="{StaticResource Crystal.SwitchCheckBox}" />
+
+                    <CheckBox Content="Закрывать по Esc"
+                              IsChecked="{Binding CloseOnEscape, Mode=TwoWay}"
+                              Style="{StaticResource Crystal.SwitchCheckBox}" />
+                </WrapPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <showMeTheXaml:XamlDisplay UniqueKey="Actionbar_CustomHeader"
+                                       MinHeight="68"
+                                       VerticalAlignment="Center"
+                                       demo:XamlDisplayEx.Header="Actionbar с Header и PopupBox">
+                <controls:Actionbar IsOpen="{Binding IsActionbarOpen, Mode=TwoWay}"
+                                    IsAnimationEnabled="{Binding IsAnimationEnabled}"
+                                    CloseOnEscape="{Binding CloseOnEscape}"
+                                    ShowCloseButton="{Binding ShowCloseButton}"
+                                    Margin="0">
+                    <controls:Actionbar.Header>
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     Fill="{DynamicResource Crystal.Brush.Success}" />
+
+                            <TextBlock Text="Режим редактирования"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:Actionbar}}}"
+                                       Style="{StaticResource Crystal.TextBlock.Base}" />
+                        </StackPanel>
+                    </controls:Actionbar.Header>
+
+                    <Button Content="Экспорт"
+                            Command="{Binding ExecuteActionCommand}"
+                            CommandParameter="Экспорт" />
+
+                    <Button Content="В архив"
+                            Command="{Binding ExecuteActionCommand}"
+                            CommandParameter="В архив" />
+
+                    <Separator />
+
+                    <Button Content="Удалить"
+                            Style="{StaticResource Crystal.Actionbar.DestructiveButton}"
+                            Command="{Binding ExecuteActionCommand}"
+                            CommandParameter="Удалить"
+                            controls:ButtonAssist.HasLeadingIcon="True"
+                            controls:ButtonAssist.LeadingIcon="Trash2" />
+
+                    <controls:PopupBox Style="{StaticResource Crystal.ActionbarPopupBox}">
+                        <StackPanel MinWidth="185">
+                            <Button Content="Дублировать выбранные"
+                                    Command="{Binding ExecuteActionCommand}"
+                                    CommandParameter="Дублировать выбранные"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:Actionbar}}}"
+                                    Style="{StaticResource Crystal.PopupBox.MenuButton}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Plus" />
+
+                            <Button Content="Скопировать марки"
+                                    Command="{Binding ExecuteActionCommand}"
+                                    CommandParameter="Скопировать марки"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:Actionbar}}}"
+                                    Style="{StaticResource Crystal.PopupBox.MenuButton}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Copy" />
+                        </StackPanel>
+                    </controls:PopupBox>
+                </controls:Actionbar>
+            </showMeTheXaml:XamlDisplay>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

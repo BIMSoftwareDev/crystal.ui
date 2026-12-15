@@ -1,0 +1,16 @@
+﻿<Application x:Class="Crystal.UI.Demo.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme IncludeControls="False" />
+
+                <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Crystal.Defaults.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

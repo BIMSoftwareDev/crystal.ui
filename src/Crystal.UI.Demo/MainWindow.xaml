@@ -1,0 +1,165 @@
+﻿<controls:CrystalWindow x:Class="Crystal.UI.Demo.MainWindow"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                        xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+                        xmlns:viewmodels="clr-namespace:Crystal.UI.Demo.ViewModels"
+                        d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
+                        mc:Ignorable="d"
+                        Style="{DynamicResource Crystal.Window}"
+                        Title="Crystal UI"
+                        Version="Version"
+                        LeftMargin="0"
+                        RightMargin="0"
+                        MinHeight="600" MinWidth="800"
+                        Height="900" Width="1440">
+
+    <controls:CrystalWindow.LeftCommands>
+        <controls:CrystalWindowCommands>
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="RefreshCcw" />
+        </controls:CrystalWindowCommands>
+    </controls:CrystalWindow.LeftCommands>
+
+    <controls:CrystalWindow.RightCommands>
+        <controls:CrystalWindowCommands>
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="BookOpen" />
+
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="Settings" />
+        </controls:CrystalWindowCommands>
+    </controls:CrystalWindow.RightCommands>
+
+    <controls:DrawerHost IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
+        <controls:DrawerHost.LeftDrawerContent>
+            <DockPanel MinWidth="220">
+                <ListView Padding="8 16"
+                          ScrollViewer.CanContentScroll="False"
+                          ItemsSource="{Binding DemoItems}"
+                          SelectedIndex="{Binding SelectedIndex}"
+                          SelectedItem="{Binding SelectedItem, UpdateSourceTrigger=PropertyChanged}"
+                          PreviewMouseLeftButtonUp="OnPreviewMouseLeftButtonUp"
+                          DisplayMemberPath="Title"
+                          FontWeight="Medium"
+                          controls:ListViewAssist.ShowSelectionIndicator="True"
+                          controls:ListViewAssist.ListViewItemPadding="8"
+                          controls:ListViewItemAssist.SelectedFontWeight="Medium" />
+            </DockPanel>
+        </controls:DrawerHost.LeftDrawerContent>
+
+        <DockPanel>
+            <Border Padding="12"
+                    DockPanel.Dock="Top"
+                    BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                    BorderThickness="0 0 0 1"
+                    controls:ElevationAssist.Elevation="Large">
+                <Grid>
+                    <TextBlock Text="Crystal XAML ToolKit"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                               FontSize="{DynamicResource Crystal.FontSize.Title}"
+                               FontWeight="Medium" />
+
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ToggleButton x:Name="MenuToggleButton"
+                                          Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                          controls:ButtonAssist.Size="Icon"
+                                          controls:ButtonAssist.HasLeadingIcon="True"
+                                          controls:ButtonAssist.LeadingIcon="Menu"
+                                          Style="{StaticResource Crystal.Button.Ghost}" />
+
+                            <Button ToolTip="Предыдущий слайд"
+                                    Margin="6 0 0 0"
+                                    Command="{Binding MovePrevCommand}"
+                                    Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                    controls:ButtonAssist.Size="Icon"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="ArrowLeft"
+                                    Style="{StaticResource Crystal.Button.Ghost}" />
+
+                            <Button ToolTip="Следующий слайд"
+                                    Margin="6 0 0 0"
+                                    Command="{Binding MoveNextCommand}"
+                                    Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                    controls:ButtonAssist.Size="Icon"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="ArrowRight"
+                                    Style="{StaticResource Crystal.Button.Ghost}" />
+
+                            <Button ToolTip="На главную страницу"
+                                    Margin="6 0 0 0"
+                                    Command="{Binding HomeCommand}"
+                                    Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                    controls:ButtonAssist.Size="Icon"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="House"
+                                    Style="{StaticResource Crystal.Button.Ghost}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                ToolTip="Переключить тему">
+                        <controls:PackIcon Kind="Sun"
+                                           Style="{StaticResource Crystal.PackIcon.Sm}" />
+
+                        <CheckBox Margin="8 0 8 0"
+                                  IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
+                                  Style="{StaticResource Crystal.SwitchCheckBox}" />
+
+                        <controls:PackIcon Kind="Moon"
+                                           Style="{StaticResource Crystal.PackIcon.Sm}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Margin="20 12 20 0"
+                        BorderThickness="0 0 0 1"
+                        Visibility="{Binding SelectedItem.Title, Converter={StaticResource TextVisibilityConverter}}">
+                    <StackPanel MaxWidth="1120">
+                        <TextBlock Text="{Binding SelectedItem.Title}"
+                                   FontSize="21"
+                                   FontWeight="Bold" />
+
+                        <TextBlock Text="{Binding SelectedItem.Description}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="20"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                   Margin="0 8 0 0"
+                                   Visibility="{Binding SelectedItem.Description, Converter={StaticResource TextVisibilityConverter}}" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer x:Name="MainScrollViewer"
+                              Grid.Row="1"
+                              HorizontalScrollBarVisibility="{Binding SelectedItem.HorizontalScrollBarVisibilityRequirement}"
+                              VerticalScrollBarVisibility="{Binding SelectedItem.VerticalScrollBarVisibilityRequirement}">
+                    <ContentControl Content="{Binding Content}"
+                                    DataContext="{Binding SelectedItem}"
+                                    Margin="20"
+                                    DataContextChanged="OnSelectedItemChanged" />
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </controls:DrawerHost>
+</controls:CrystalWindow>

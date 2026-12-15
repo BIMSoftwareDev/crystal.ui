@@ -1,0 +1,395 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ScrollViewerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,24,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+
+            <Style x:Key="DemoViewportFrameStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="ClipToBounds" Value="True" />
+            </Style>
+
+            <Style x:Key="DemoRowItemStyle" TargetType="Border">
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="Padding" Value="10,7" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+
+            <Style x:Key="DemoChipItemStyle" TargetType="Border">
+                <Setter Property="Width" Value="120" />
+                <Setter Property="Height" Value="68" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <!-- 1. Режимы размещения и автоскрытие -->
+        <localcontrols:DemoSection Title="Размещение (Placement) и автоскрытие (IsAutoHideEnabled)"
+                                   Description="Overlay накладывает полосу поверх контента, Docked выделяет под неё отдельную колонку. IsAutoHideEnabled плавно скрывает полосы, когда курсор вне области."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Overlay_AutoHide">
+                        <Border Width="280" Height="170" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.Placement="Overlay"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="True">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #1" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #2" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #3" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #4" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #5" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #6" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="Элемент списка #7" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Overlay + AutoHide (По умолчанию)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Docked_Visible">
+                        <Border Width="280" Height="170" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.Placement="Docked"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="False">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #1" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #2" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #3" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #4" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #5" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #6" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="Элемент списка #7" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Docked + IsAutoHideEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="0">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Compact_Separators">
+                        <Border Width="280" Height="170" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.IsCompact="True"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="False"
+                                          controls:ScrollViewerAssist.ShowSeparators="True">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Прокрутите вниз/вверх" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #2" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #3" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #4" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #5" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Элемент списка #6" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="Элемент списка #7" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsCompact + ShowSeparators" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Горизонтальная прокрутка (SupportHorizontalScroll)"
+                                   Description="Включает прокрутку по горизонтали через Shift + колесо мыши или боковой наклон колеса (WM_MOUSEHWHEEL)."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="ScrollViewer_Horizontal_ShiftWheel"
+                              HorizontalAlignment="Stretch">
+                <Border Style="{StaticResource DemoViewportFrameStyle}">
+                    <ScrollViewer Padding="14"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  controls:ScrollViewerAssist.IsAutoHideEnabled="False"
+                                  controls:ScrollViewerAssist.SupportHorizontalScroll="True">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 01" FontWeight="SemiBold" />
+                                    <TextBlock Text="Shift + Wheel" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 02" FontWeight="SemiBold" />
+                                    <TextBlock Text="Горизонтально" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 03" FontWeight="SemiBold" />
+                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 04" FontWeight="SemiBold" />
+                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 05" FontWeight="SemiBold" />
+                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 06" FontWeight="SemiBold" />
+                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 07" FontWeight="SemiBold" />
+                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource DemoChipItemStyle}" Margin="0">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Секция 08" FontWeight="SemiBold" />
+                                    <TextBlock Text="Конец ленты" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Цепочка прокрутки во вложенных контейнерах (OverscrollBehavior)"
+                                   Description="Contain запирает скролл внутри контейнера даже на границах; Auto передаёт вращение колеса родительской странице при достижении края; None полностью изолирует колесо."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Overscroll_Contain">
+                        <Border Width="280" Height="160" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.OverscrollBehavior="Contain"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="False">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Contain: страница не скроллится" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="при упоре в край списка" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #3" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #4" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #5" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="Строка #6" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="OverscrollBehavior = Contain" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Overscroll_Auto">
+                        <Border Width="280" Height="160" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.OverscrollBehavior="Auto"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="False">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Auto: на границе колесо" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="передаётся родительской странице" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #3" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #4" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="Строка #5" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="Строка #6" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="OverscrollBehavior = Auto" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="0">
+                    <smtx:XamlDisplay UniqueKey="ScrollViewer_Overscroll_None">
+                        <Border Width="280" Height="160" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollViewer Padding="12"
+                                          controls:ScrollViewerAssist.OverscrollBehavior="None"
+                                          controls:ScrollViewerAssist.IsAutoHideEnabled="False">
+                                <StackPanel>
+                                    <Border Style="{StaticResource DemoRowItemStyle}">
+                                        <TextBlock Text="None: полная изоляция" />
+                                    </Border>
+                                    <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
+                                        <TextBlock Text="(даже без собственного скролла)" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="OverscrollBehavior = None" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Кастомизация полосы прокрутки (ScrollBarAssist)"
+                                   Description="Прикрепляемые свойства для управления базовой толщиной ползунка, толщиной при наведении, радиусом скругления и расширением."
+                                   Margin="0,0,0,0">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollBar_Default">
+                        <Border Height="140" Padding="16,8" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollBar Orientation="Vertical"
+                                       Minimum="0"
+                                       Maximum="100"
+                                       ViewportSize="40"
+                                       Value="25" />
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Standard (4 → 8 px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollBar_Compact">
+                        <Border Height="140" Padding="16,8" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollBar Style="{StaticResource Crystal.CompactScrollBar}"
+                                       Orientation="Vertical"
+                                       Minimum="0"
+                                       Maximum="100"
+                                       ViewportSize="40"
+                                       Value="45" />
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Compact (3 → 6 px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ScrollBar_NoExpand">
+                        <Border Height="140" Padding="16,8" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollBar Orientation="Vertical"
+                                       Minimum="0"
+                                       Maximum="100"
+                                       ViewportSize="40"
+                                       Value="60"
+                                       Width="14"
+                                       controls:ScrollBarAssist.ThumbThickness="6"
+                                       controls:ScrollBarAssist.ThumbCornerRadius="3"
+                                       controls:ScrollBarAssist.IsExpandOnHoverEnabled="False" />
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsExpandOnHoverEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="0">
+                    <smtx:XamlDisplay UniqueKey="ScrollBar_SquareThumb">
+                        <Border Height="140" Padding="16,8" Style="{StaticResource DemoViewportFrameStyle}">
+                            <ScrollBar Orientation="Vertical"
+                                       Minimum="0"
+                                       Maximum="100"
+                                       ViewportSize="40"
+                                       Value="30"
+                                       Width="16"
+                                       Foreground="{DynamicResource Crystal.Brush.Primary}"
+                                       controls:ScrollBarAssist.ThumbThickness="4"
+                                       controls:ScrollBarAssist.ThumbHoverThickness="10"
+                                       controls:ScrollBarAssist.ThumbCornerRadius="0" />
+                        </Border>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Кастомный (4 → 10 px, Radius = 0)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

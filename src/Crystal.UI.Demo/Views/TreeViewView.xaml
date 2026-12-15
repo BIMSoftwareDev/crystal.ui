@@ -1,0 +1,392 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.TreeViewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:TreeViewViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoTreeCardContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,28,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+
+            <Style x:Key="DemoTreeLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,8" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Варианты оформления (Variant и Bordered)"
+                                   Description="Subtle выделяет строку нейтральной подложкой и левым индикатором; Accent закрашивает строку акцентным цветом; стиль Crystal.TreeView.Bordered помещает дерево в карточку."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Subtle (По умолчанию)" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Variant_Subtle">
+                        <TreeView Width="260"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}">
+                            <TreeViewItem Header="Crystal.UI"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                <TreeViewItem Header="Controls"
+                                              IsExpanded="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                              controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                    <TreeViewItem Header="Badge.cs"
+                                                  IsSelected="True"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                                    <TreeViewItem Header="TreeViewAssist.cs"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                                </TreeViewItem>
+                                <TreeViewItem Header="Themes"
+                                              controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                              controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                    <TreeViewItem Header="TreeView.xaml"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileText" />
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Accent" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Variant_Accent">
+                        <TreeView Width="260"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.Variant="Accent"
+                                  controls:TreeViewAssist.ShowSelectionIndicator="False">
+                            <TreeViewItem Header="Crystal.UI"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                <TreeViewItem Header="Controls"
+                                              IsExpanded="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                              controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                    <TreeViewItem Header="Badge.cs"
+                                                  IsSelected="True"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                                    <TreeViewItem Header="TreeViewAssist.cs"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                                </TreeViewItem>
+                                <TreeViewItem Header="Themes"
+                                              controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                              controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                    <TreeViewItem Header="TreeView.xaml"
+                                                  controls:TreeViewItemAssist.LeadingIcon="FileText" />
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Без направляющих + ExpandOnClick" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_NoGuides_ExpandOnClick">
+                        <TreeView Width="260"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.ShowIndentGuides="False"
+                                  controls:TreeViewAssist.ExpandOnClick="True">
+                            <TreeViewItem Header="Настройки приложения"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Settings">
+                                <TreeViewItem Header="Внешний вид"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="Palette" />
+                                <TreeViewItem Header="Горячие клавиши"
+                                              controls:TreeViewItemAssist.LeadingIcon="Keyboard" />
+                                <TreeViewItem Header="Безопасность (Disabled)"
+                                              IsEnabled="False"
+                                              controls:TreeViewItemAssist.LeadingIcon="Lock" />
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Размерная шкала (Size)"
+                                   Description="Три предустановленных размера строк, иконок и отступов иерархии: Sm, Md и Lg."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Sm (Compact)" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Size_Sm">
+                        <TreeView Width="240"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.Size="Sm">
+                            <TreeViewItem Header="Workspace"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                <TreeViewItem Header="App.xaml"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode"
+                                              controls:TreeViewItemAssist.Counter="2" />
+                                <TreeViewItem Header="MainWindow.xaml"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Md (Default)" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Size_Md">
+                        <TreeView Width="240"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.Size="Md">
+                            <TreeViewItem Header="Workspace"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                <TreeViewItem Header="App.xaml"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode"
+                                              controls:TreeViewItemAssist.Counter="2" />
+                                <TreeViewItem Header="MainWindow.xaml"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Lg (Spacious)" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Size_Lg">
+                        <TreeView Width="240"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.Size="Lg">
+                            <TreeViewItem Header="Workspace"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen">
+                                <TreeViewItem Header="App.xaml"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode"
+                                              controls:TreeViewItemAssist.Counter="2" />
+                                <TreeViewItem Header="MainWindow.xaml"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode" />
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Иконки, счётчики (Counter) и слот действий (TrailingContent)"
+                                   Description="Настройка цветных иконок, бейджей-счётчиков и контекстных кнопок, появляющихся при наведении на узел (TrailingContentDisplay=HoverOrSelected)."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Счётчики и цветные иконки" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_Counters_And_Icons">
+                        <TreeView Width="320"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}">
+                            <TreeViewItem Header="Задачи релиза v2.4"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Folder"
+                                          controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen"
+                                          controls:TreeViewItemAssist.Counter="14">
+                                <TreeViewItem Header="Критические баги"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="CircleAlert"
+                                              controls:TreeViewItemAssist.LeadingIconForeground="{DynamicResource Crystal.Brush.Destructive}"
+                                              controls:TreeViewItemAssist.Counter="3"
+                                              controls:TreeViewItemAssist.CounterBackground="{DynamicResource Crystal.Brush.Destructive.Subtle}"
+                                              controls:TreeViewItemAssist.CounterForeground="{DynamicResource Crystal.Brush.Tag.Destructive.Foreground}" />
+                                <TreeViewItem Header="В проверке (Review)"
+                                              controls:TreeViewItemAssist.LeadingIcon="Clock"
+                                              controls:TreeViewItemAssist.LeadingIconForeground="{DynamicResource Crystal.Brush.Warning}"
+                                              controls:TreeViewItemAssist.Counter="4" />
+                                <TreeViewItem Header="Завершено"
+                                              controls:TreeViewItemAssist.LeadingIcon="CircleCheck"
+                                              controls:TreeViewItemAssist.LeadingIconForeground="{DynamicResource Crystal.Brush.Success}"
+                                              controls:TreeViewItemAssist.TrailingIcon="Check"
+                                              controls:TreeViewItemAssist.TrailingIconForeground="{DynamicResource Crystal.Brush.Success}"
+                                              controls:TreeViewItemAssist.Counter="7" />
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoTreeCardContainerStyle}">
+                    <TextBlock Text="Контекстные действия (HoverOrSelected)" Style="{StaticResource DemoTreeLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="TreeView_TrailingActions">
+                        <TreeView Width="320"
+                                  Style="{StaticResource Crystal.TreeView.Bordered}"
+                                  controls:TreeViewAssist.TrailingContentDisplay="HoverOrSelected">
+                            <TreeViewItem Header="Компоненты"
+                                          IsExpanded="True"
+                                          controls:TreeViewItemAssist.LeadingIcon="Layers">
+                                <controls:TreeViewItemAssist.TrailingContent>
+                                    <Button Style="{StaticResource Crystal.Button.Ghost}"
+                                            ToolTip="Добавить файл"
+                                            controls:ButtonAssist.Size="IconXs"
+                                            controls:ButtonAssist.HasLeadingIcon="True"
+                                            controls:ButtonAssist.LeadingIcon="Plus" />
+                                </controls:TreeViewItemAssist.TrailingContent>
+
+                                <TreeViewItem Header="BadgeView.xaml"
+                                              IsSelected="True"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode">
+                                    <controls:TreeViewItemAssist.TrailingContent>
+                                        <Button Style="{StaticResource Crystal.Button.Ghost}"
+                                                ToolTip="Дополнительно"
+                                                controls:ButtonAssist.Size="IconXs"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Ellipsis" />
+                                    </controls:TreeViewItemAssist.TrailingContent>
+                                </TreeViewItem>
+
+                                <TreeViewItem Header="TreeViewView.xaml"
+                                              controls:TreeViewItemAssist.LeadingIcon="FileCode">
+                                    <controls:TreeViewItemAssist.TrailingContent>
+                                        <Button Style="{StaticResource Crystal.Button.Ghost}"
+                                                ToolTip="Дополнительно"
+                                                controls:ButtonAssist.Size="IconXs"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Ellipsis" />
+                                    </controls:TreeViewItemAssist.TrailingContent>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Чекбоксы и каскадный выбор (IsCheckBoxCascading)"
+                                   Description="При включении IsCheckBoxCascading и IsThreeState отметка родительского узла автоматически отмечает все дочерние, а частичный выбор переводит родителя в неопределённое состояние."
+                                   Margin="0,0,0,20">
+            <smtx:XamlDisplay UniqueKey="TreeView_Cascading_CheckBoxes"
+                              HorizontalAlignment="Left">
+                <TreeView Width="340"
+                          Style="{StaticResource Crystal.TreeView.Bordered}"
+                          controls:TreeViewAssist.IsCheckBoxVisible="True"
+                          controls:TreeViewAssist.IsCheckBoxCascading="True">
+                    <TreeViewItem Header="Разрешения роли (Admin)"
+                                  IsExpanded="True"
+                                  controls:TreeViewItemAssist.LeadingIcon="Shield"
+                                  controls:TreeViewItemAssist.IsChecked="{x:Null}">
+                        <TreeViewItem Header="Пользователи"
+                                      IsExpanded="True"
+                                      controls:TreeViewItemAssist.LeadingIcon="Users"
+                                      controls:TreeViewItemAssist.IsChecked="{x:Null}">
+                            <TreeViewItem Header="Просмотр списка"
+                                          controls:TreeViewItemAssist.IsChecked="True" />
+                            <TreeViewItem Header="Редактирование профилей"
+                                          controls:TreeViewItemAssist.IsChecked="True" />
+                            <TreeViewItem Header="Удаление аккаунтов"
+                                          controls:TreeViewItemAssist.IsChecked="False" />
+                        </TreeViewItem>
+                        <TreeViewItem Header="Отчёты и аналитика"
+                                      IsExpanded="True"
+                                      controls:TreeViewItemAssist.LeadingIcon="ChartBar"
+                                      controls:TreeViewItemAssist.IsChecked="True">
+                            <TreeViewItem Header="Экспорт в Excel"
+                                          controls:TreeViewItemAssist.IsChecked="True" />
+                            <TreeViewItem Header="Финансовые сводки"
+                                          controls:TreeViewItemAssist.IsChecked="True" />
+                        </TreeViewItem>
+                    </TreeViewItem>
+                </TreeView>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="MVVM: Привязка SelectedItem и CheckCommand"
+                                   Description="Свойство TreeViewAssist.SelectedItem поддерживает TwoWay-привязку из коробки, включая программный выбор вложенного узла из ViewModel.">
+            <localcontrols:DemoSection.HeaderContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Выбрать README.md"
+                            Command="{Binding SelectReadmeCommand}"
+                            Style="{StaticResource Crystal.Button.Secondary}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Сбросить выбор"
+                            Command="{Binding ClearSelectionCommand}"
+                            Style="{StaticResource Crystal.Button.Outline}" />
+                </StackPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <WrapPanel VerticalAlignment="Top">
+                <smtx:XamlDisplay UniqueKey="TreeView_MVVM_Binding"
+                                  Margin="0,0,28,0">
+                    <TreeView Width="340"
+                              ItemsSource="{Binding Nodes}"
+                              Style="{StaticResource Crystal.TreeView.Bordered}"
+                              controls:TreeViewAssist.SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                              controls:TreeViewAssist.IsCheckBoxVisible="True"
+                              controls:TreeViewAssist.IsCheckBoxCascading="True"
+                              controls:TreeViewAssist.CheckCommand="{Binding NodeCheckedCommand}">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="{x:Type TreeViewItem}"
+                                   BasedOn="{StaticResource Crystal.TreeViewItem}">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="controls:TreeViewItemAssist.IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
+                                <Setter Property="controls:TreeViewItemAssist.Counter" Value="{Binding Counter}" />
+                                <Setter Property="controls:TreeViewItemAssist.LeadingIcon" Value="FileText" />
+                                <Style.Triggers>
+                                    <Trigger Property="HasItems" Value="True">
+                                        <Setter Property="controls:TreeViewItemAssist.LeadingIcon" Value="Folder" />
+                                        <Setter Property="controls:TreeViewItemAssist.ExpandedLeadingIcon" Value="FolderOpen" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <TextBlock Text="{Binding Name}" />
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </smtx:XamlDisplay>
+
+                <Border Padding="16,12"
+                        MinWidth="260"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Состояние ViewModel"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                            <TextBlock Text="SelectedNode: "
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="{Binding SelectedNode.Name, TargetNullValue='(нет)'}"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="CheckCommand: "
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="{Binding LastCheckedText}"
+                                       FontWeight="Medium" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

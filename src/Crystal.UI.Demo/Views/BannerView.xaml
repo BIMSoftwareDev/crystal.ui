@@ -1,0 +1,262 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.BannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:BannerViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="BannerDisplayStyle"
+                   TargetType="{x:Type smtx:XamlDisplay}"
+                   BasedOn="{StaticResource Crystal.XamlDisplay.Popup}">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Семантические цвета (Color)"
+                                   Description="Шесть цветовых схем в базовом варианте Subtle. Иконка подбирается автоматически по выбранному цвету."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Banner_Color_None" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="None"
+                                     IconKind="Info"
+                                     CornerRadius="6"
+                                     Header="Нейтральное уведомление"
+                                     Content="Плановое техническое обслуживание пройдёт в воскресенье с 02:00 до 04:00." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Color_Info" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Info"
+                                     CornerRadius="6"
+                                     Header="Информация"
+                                     Content="Доступна новая версия клиентского приложения с улучшенной производительностью." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Color_Success" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Success"
+                                     CornerRadius="6"
+                                     Header="Успешно"
+                                     Content="Конфигурация проекта сохранена и синхронизирована с облачным хранилищем." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Color_Warning" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Warning"
+                                     CornerRadius="6"
+                                     Header="Внимание"
+                                     Content="Срок действия сертификата безопасности истекает через 3 дня." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Color_Error" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Error"
+                                     CornerRadius="6"
+                                     Header="Ошибка подключения"
+                                     Content="Не удалось установить соединение с сервером телеметрии. Повторная попытка через 30 секунд." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Color_Done" Style="{StaticResource BannerDisplayStyle}" Margin="0">
+                    <controls:Banner Color="Done"
+                                     CornerRadius="6"
+                                     Header="Завершено"
+                                     Content="Миграция базы данных полностью завершена без предупреждений." />
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Варианты оформления (Variant)"
+                                   Description="Сравнение стилей Subtle (мягкий фон), Filled (контрастная заливка) и Outline (контурный на чистом фоне)."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Banner_Variant_Subtle" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Variant="Subtle"
+                                     Color="Info"
+                                     CornerRadius="6"
+                                     Header="Subtle"
+                                     Content="Мягкая тонированная подложка для ненавязчивых контекстных подсказок." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Variant_Filled_Info" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Variant="Filled"
+                                     Color="Info"
+                                     CornerRadius="6"
+                                     Header="Filled (Info)"
+                                     Content="Насыщенная акцентная заливка для важных общесистемных объявлений." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Variant_Filled_Error" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Variant="Filled"
+                                     Color="Error"
+                                     CornerRadius="6"
+                                     Header="Filled (Error)"
+                                     Content="Критическая ошибка сборки пакета. Проверьте журнал зависимостей." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Variant_Filled_None" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Variant="Filled"
+                                     Color="None"
+                                     IconKind="Info"
+                                     CornerRadius="6"
+                                     Header="Filled (None)"
+                                     Content="Инверсная тёмная поверхность для высококонтрастных уведомлений." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Variant_Outline" Style="{StaticResource BannerDisplayStyle}" Margin="0">
+                    <controls:Banner Variant="Outline"
+                                     Color="Warning"
+                                     CornerRadius="6"
+                                     Header="Outline"
+                                     Content="Прозрачный фон с тонкой рамкой и семантическим цветом иконки." />
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Компоновка (Layout) и размер (Size)"
+                                   Description="Режим Inline выстраивает заголовок и текст в одну строку; режим Stacked располагает описание под заголовком и растягивает контент по ширине."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Banner_Size_Default" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Info"
+                                     Size="Default"
+                                     Layout="Inline"
+                                     CornerRadius="6"
+                                     Header="Size = Default (Inline)"
+                                     Content="Компактная однострочная подача для панелей инструментов и верхних полос." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Size_Large" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Success"
+                                     Size="Large"
+                                     Layout="Inline"
+                                     CornerRadius="8"
+                                     Header="Size = Large (Inline)"
+                                     Content="Увеличенная высота (MinHeight = 52) и основной кегль текста для акцентных секций." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Layout_Stacked_Subtle" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Warning"
+                                     Layout="Stacked"
+                                     CornerRadius="8"
+                                     IsClosable="True"
+                                     Header="Layout = Stacked (Subtle)"
+                                     Content="Двухстрочная карточная компоновка подходит для развёрнутых пояснений, предупреждений безопасности и инструкций из нескольких предложений." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Layout_Stacked_Filled" Style="{StaticResource BannerDisplayStyle}" Margin="0">
+                    <controls:Banner Color="Done"
+                                     Variant="Filled"
+                                     Layout="Stacked"
+                                     CornerRadius="8"
+                                     IsClosable="True"
+                                     Header="Layout = Stacked (Filled)"
+                                     Content="В режиме Filled описание автоматически наследует контрастный цвет текста с лёгким приглушением прозрачности (Opacity = 0.9)." />
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Действия (ActionContent), иконки и состояния"
+                                   Description="Свойство ActionContent позволяет встроить кнопки действий справа от текста. Иконку можно отключить через ShowIcon=False."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Banner_With_ActionContent" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Info"
+                                     Layout="Stacked"
+                                     CornerRadius="8"
+                                     IsClosable="True"
+                                     Header="Доступно обновление SDK 8.0.4"
+                                     Content="Обновление включает исправления рендеринга и оптимизацию потребления памяти.">
+                        <controls:Banner.ActionContent>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Обновить"
+                                        Style="{StaticResource Crystal.Button.Primary}"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Подробнее"
+                                        Style="{StaticResource Crystal.Button.Outline}" />
+                            </StackPanel>
+                        </controls:Banner.ActionContent>
+                    </controls:Banner>
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Without_Icon" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Info"
+                                     ShowIcon="False"
+                                     CornerRadius="6"
+                                     Header="Без иконки (ShowIcon = False)"
+                                     Content="Лаконичный текстовый вариант без левого графического индикатора." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Disabled" Style="{StaticResource BannerDisplayStyle}" Margin="0">
+                    <controls:Banner Color="Warning"
+                                     IsEnabled="False"
+                                     IsClosable="True"
+                                     CornerRadius="6"
+                                     Header="Неактивное состояние (IsEnabled = False)"
+                                     Content="При отключении контрол снижает непрозрачность и блокирует кнопку закрытия." />
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Интерактивное закрытие (IsClosable и двусторонняя привязка IsOpen)"
+                                   Description="Нажмите на крестик справа у любого баннера, чтобы выполнить DismissCommand и скрыть его. Кнопка в заголовке секции возвращает все баннеры обратно.">
+            <localcontrols:DemoSection.HeaderContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"
+                               FontSize="12"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <Button Content="Восстановить все"
+                            Command="{Binding ResetBannersCommand}"
+                            Style="{StaticResource Crystal.Button.Secondary}" />
+                </StackPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <StackPanel>
+                <smtx:XamlDisplay UniqueKey="Banner_Interactive_Info" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Info"
+                                     CornerRadius="6"
+                                     IsClosable="True"
+                                     IsOpen="{Binding IsInfoOpen}"
+                                     CloseCommand="{Binding BannerClosedCommand}"
+                                     CloseCommandParameter="Info"
+                                     Header="Совет дня"
+                                     Content="Используйте горячие клавиши Ctrl+K для быстрого перехода к любому компоненту галереи." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Interactive_Warning" Style="{StaticResource BannerDisplayStyle}">
+                    <controls:Banner Color="Warning"
+                                     CornerRadius="6"
+                                     IsClosable="True"
+                                     IsOpen="{Binding IsWarningOpen}"
+                                     CloseCommand="{Binding BannerClosedCommand}"
+                                     CloseCommandParameter="Warning"
+                                     Header="Несохранённые изменения"
+                                     Content="В текущем профиле темы есть неприменённые правки токенов." />
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="Banner_Interactive_Error" Style="{StaticResource BannerDisplayStyle}" Margin="0">
+                    <controls:Banner Color="Error"
+                                     Variant="Filled"
+                                     CornerRadius="6"
+                                     IsClosable="True"
+                                     IsOpen="{Binding IsErrorOpen}"
+                                     CloseCommand="{Binding BannerClosedCommand}"
+                                     CloseCommandParameter="Error (Filled)"
+                                     Header="Квота хранилища превышена"
+                                     Content="Очистите временные артефакты сборки или увеличьте лимит в настройках проекта." />
+                </smtx:XamlDisplay>
+            </StackPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

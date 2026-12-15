@@ -1,0 +1,199 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <ControlTemplate x:Key="Crystal.PackIcon.Template" TargetType="{x:Type controls:PackIcon}">
+        <Border x:Name="PART_Root"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}"
+                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+            <Path x:Name="PART_Path"
+                  Data="{TemplateBinding DataGeometry}"
+                  Fill="{TemplateBinding Foreground}"
+                  FlowDirection="{TemplateBinding FlowDirection}"
+                  Stretch="Uniform"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  SnapsToDevicePixels="False"
+                  UseLayoutRounding="False" />
+        </Border>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="Kind" Value="None">
+                <Setter TargetName="PART_Path" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Root" Property="Opacity" Value="0.5" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.PackIcon" TargetType="{x:Type controls:PackIcon}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="Padding" Value="1" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Crystal.PackIcon.Template}" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIcon.Xs" TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}">
+        <Setter Property="Size" Value="12" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIcon.Sm" TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}">
+        <Setter Property="Size" Value="14" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIcon.Md" TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}">
+        <Setter Property="Size" Value="16" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIcon.Lg" TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}">
+        <Setter Property="Size" Value="20" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIcon.Xl" TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}">
+        <Setter Property="Size" Value="24" />
+    </Style>
+
+    <Style TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}" />
+
+    <ControlTemplate x:Key="Crystal.PackIconContainer.Template" TargetType="{x:Type controls:PackIconContainer}">
+        <controls:PackIconContainerSurface x:Name="PART_Surface"
+                                           Variant="{TemplateBinding Variant}"
+                                           ColorScheme="{TemplateBinding ColorScheme}"
+                                           ExplicitBackground="{TemplateBinding Background}"
+                                           ExplicitBorderBrush="{TemplateBinding BorderBrush}"
+                                           ExplicitForeground="{TemplateBinding Foreground}"
+                                           HasExplicitForeground="{TemplateBinding HasExplicitForeground}"
+                                           BorderThickness="{TemplateBinding BorderThickness}"
+                                           CornerRadius="{TemplateBinding CornerRadius}"
+                                           Padding="{TemplateBinding Padding}"
+                                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+            <controls:PackIcon x:Name="PART_Icon"
+                               Kind="{TemplateBinding Kind}"
+                               Size="{TemplateBinding IconSize}"
+                               Margin="{TemplateBinding IconMargin}"
+                               Flip="{TemplateBinding Flip}"
+                               Rotation="{TemplateBinding Rotation}"
+                               Spin="{TemplateBinding Spin}"
+                               SpinDuration="{TemplateBinding SpinDuration}"
+                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                               Foreground="{Binding ResolvedForeground, ElementName=PART_Surface, FallbackValue={x:Static Brushes.Gray}}" />
+        </controls:PackIconContainerSurface>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PART_Surface" Property="Opacity" Value="0.5" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.PackIconContainer" TargetType="{x:Type controls:PackIconContainer}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="Variant" Value="Outline" />
+        <Setter Property="ColorScheme" Value="Neutral" />
+        <Setter Property="Size" Value="Sm" />
+        <Setter Property="Shape" Value="Rounded" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="IconSize" Value="16" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Crystal.PackIconContainer.Template}" />
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Xs">
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="IconSize" Value="12" />
+                <Setter Property="CornerRadius" Value="4" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Sm">
+                <Setter Property="Width" Value="28" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="IconSize" Value="16" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Md">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="IconSize" Value="16" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Lg">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="IconSize" Value="20" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Trigger>
+
+            <Trigger Property="Size" Value="Xl">
+                <Setter Property="Width" Value="44" />
+                <Setter Property="Height" Value="44" />
+                <Setter Property="IconSize" Value="24" />
+                <Setter Property="CornerRadius" Value="10" />
+            </Trigger>
+
+            <Trigger Property="Shape" Value="Circle">
+                <Setter Property="CornerRadius" Value="999" />
+            </Trigger>
+
+            <Trigger Property="Shape" Value="Square">
+                <Setter Property="CornerRadius" Value="0" />
+            </Trigger>
+
+            <Trigger Property="Variant" Value="Soft">
+                <Setter Property="BorderThickness" Value="0" />
+            </Trigger>
+
+            <Trigger Property="Variant" Value="Ghost">
+                <Setter Property="BorderThickness" Value="0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.PackIconContainer.Subtle" TargetType="{x:Type controls:PackIconContainer}" BasedOn="{StaticResource Crystal.PackIconContainer}">
+        <Setter Property="Variant" Value="Subtle" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIconContainer.Soft" TargetType="{x:Type controls:PackIconContainer}" BasedOn="{StaticResource Crystal.PackIconContainer}">
+        <Setter Property="Variant" Value="Soft" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIconContainer.Filled" TargetType="{x:Type controls:PackIconContainer}" BasedOn="{StaticResource Crystal.PackIconContainer}">
+        <Setter Property="Variant" Value="Filled" />
+    </Style>
+
+    <Style x:Key="Crystal.PackIconContainer.Circle" TargetType="{x:Type controls:PackIconContainer}" BasedOn="{StaticResource Crystal.PackIconContainer}">
+        <Setter Property="Shape" Value="Circle" />
+    </Style>
+
+    <Style TargetType="{x:Type controls:PackIconContainer}" BasedOn="{StaticResource Crystal.PackIconContainer}" />
+</ResourceDictionary>

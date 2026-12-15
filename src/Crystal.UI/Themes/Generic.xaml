@@ -1,0 +1,17 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Actionbar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Badge.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Banner.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Card.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/DialogHost.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Divider.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/DrawerHost.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Logo.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/PackIcon.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/PopupBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Snackbar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tag.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

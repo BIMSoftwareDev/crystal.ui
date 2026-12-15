@@ -1,0 +1,358 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ProgressBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:ProgressBarViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,28,16" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+
+            <Style x:Key="DemoCenteredLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource DemoItemLabelStyle}">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Цветовые варианты (ProgressBarAssist.Variant)"
+                                   Description="Шесть семантических цветовых схем для отражения статуса процесса."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Default">
+                        <ProgressBar Width="260"
+                                     Value="65"
+                                     controls:ProgressBarAssist.Variant="Default" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Default (Primary)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Secondary">
+                        <ProgressBar Width="260"
+                                     Value="50"
+                                     controls:ProgressBarAssist.Variant="Secondary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Secondary" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Success">
+                        <ProgressBar Width="260"
+                                     Value="100"
+                                     controls:ProgressBarAssist.Variant="Success" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Success" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Warning">
+                        <ProgressBar Width="260"
+                                     Value="75"
+                                     controls:ProgressBarAssist.Variant="Warning" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Warning" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Destructive">
+                        <ProgressBar Width="260"
+                                     Value="35"
+                                     controls:ProgressBarAssist.Variant="Destructive" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Destructive" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Variant_Done">
+                        <ProgressBar Width="260"
+                                     Value="90"
+                                     controls:ProgressBarAssist.Variant="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Done" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Размеры, геометрия скругления и состояния"
+                                   Description="Четыре предустановленных размера (Xs, Sm, Md, Lg), переключение между капсулой (IsPill) и фиксированным CornerRadius, а также состояния Indeterminate и Disabled."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Size_Xs">
+                        <ProgressBar Width="220"
+                                     Value="60"
+                                     controls:ProgressBarAssist.Size="Xs" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Xs (2px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Size_Sm">
+                        <ProgressBar Width="220"
+                                     Value="60"
+                                     controls:ProgressBarAssist.Size="Sm" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Sm (4px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Size_Md">
+                        <ProgressBar Width="220"
+                                     Value="60"
+                                     controls:ProgressBarAssist.Size="Md" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Md (6px, по умолчанию)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Size_Lg">
+                        <ProgressBar Width="220"
+                                     Value="60"
+                                     controls:ProgressBarAssist.Size="Lg" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Lg (10px)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Square_Corner">
+                        <ProgressBar Width="220"
+                                     Value="70"
+                                     controls:ProgressBarAssist.Size="Lg"
+                                     controls:ProgressBarAssist.IsPill="False"
+                                     controls:ProgressBarAssist.CornerRadius="2" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsPill = False, CornerRadius = 2" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Linear_Indeterminate">
+                        <ProgressBar Width="220"
+                                     IsIndeterminate="True" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsIndeterminate = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Linear_Disabled">
+                        <ProgressBar Width="220"
+                                     Value="55"
+                                     IsEnabled="False" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Vertical">
+                        <StackPanel Orientation="Horizontal" Height="64">
+                            <ProgressBar Orientation="Vertical"
+                                         Value="40"
+                                         Margin="0,0,12,0"
+                                         controls:ProgressBarAssist.Size="Sm" />
+                            <ProgressBar Orientation="Vertical"
+                                         Value="75"
+                                         Margin="0,0,12,0"
+                                         controls:ProgressBarAssist.Variant="Success" />
+                            <ProgressBar Orientation="Vertical"
+                                         Value="90"
+                                         controls:ProgressBarAssist.Size="Lg"
+                                         controls:ProgressBarAssist.Variant="Done" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Orientation = Vertical" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Круговой индикатор (Circular) и Спиннер (Spinner)"
+                                   Description="Стили Crystal.ProgressBar.Circular и Crystal.ProgressBar.Spinner поддерживают размеры Xs–Lg, настройку толщины линии (StrokeThickness) и все цветовые варианты."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Circular_Sizes">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="70"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Xs" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="70"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Sm" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="70"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Md" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="70"
+                                         controls:ProgressBarAssist.Size="Lg" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Circular (Xs, Sm, Md, Lg)" Style="{StaticResource DemoCenteredLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Circular_Variants">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="85"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Lg"
+                                         controls:ProgressBarAssist.Variant="Success" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="60"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Lg"
+                                         controls:ProgressBarAssist.Variant="Warning" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                         Value="30"
+                                         controls:ProgressBarAssist.Size="Lg"
+                                         controls:ProgressBarAssist.Variant="Destructive" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Семантические варианты" Style="{StaticResource DemoCenteredLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Spinner_Variants">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Spinner}"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Sm" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Spinner}"
+                                         Margin="0,0,14,0"
+                                         controls:ProgressBarAssist.Size="Md"
+                                         controls:ProgressBarAssist.Variant="Done" />
+                            <ProgressBar Style="{StaticResource Crystal.ProgressBar.Spinner}"
+                                         controls:ProgressBarAssist.Size="Lg"
+                                         controls:ProgressBarAssist.Variant="Secondary" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Crystal.ProgressBar.Spinner" Style="{StaticResource DemoCenteredLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="ProgressBar_Circular_CustomStroke">
+                        <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                     Width="44"
+                                     Height="44"
+                                     Value="78"
+                                     controls:ProgressBarAssist.StrokeThickness="5"
+                                     controls:ProgressBarAssist.Variant="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="StrokeThickness = 5" Style="{StaticResource DemoCenteredLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Составной контрол (ProgressControl)"
+                                   Description="Готовый блок индикации задачи с заголовком, поясняющим текстом, процентом выполнения, счётчиком и опциональной кнопкой отмены."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Margin="0,0,32,16">
+                    <smtx:XamlDisplay UniqueKey="ProgressControl_Standard">
+                        <controls:ProgressControl Width="380"
+                                                  Title="Компиляция ресурсов проекта"
+                                                  Message="Сборка XAML-словарей и оптимизация ассетов..."
+                                                  Value="68"
+                                                  Counter="17 из 25 файлов"
+                                                  Variant="Default" />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,16">
+                    <smtx:XamlDisplay UniqueKey="ProgressControl_Completed">
+                        <controls:ProgressControl Width="380"
+                                                  Title="Проверка целостности резервной копии"
+                                                  Message="Все контрольные суммы совпадают."
+                                                  Value="100"
+                                                  Counter="Завершено"
+                                                  Variant="Success" />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Плавная анимация значения (IsSmoothAnimationEnabled)"
+                                   Description="При изменении свойства Value линейный и круговой индикаторы плавно интерполируют ширину/угол дуги с CubicEase (EaseOut).">
+            <localcontrols:DemoSection.HeaderContent>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="−15%"
+                            Command="{Binding StepBackwardCommand}"
+                            Style="{StaticResource Crystal.Button.Outline}"
+                            Margin="0,0,6,0" />
+                    <Button Content="+15%"
+                            Command="{Binding StepForwardCommand}"
+                            Style="{StaticResource Crystal.Button.Primary}"
+                            Margin="0,0,6,0" />
+                    <Button Content="100%"
+                            Command="{Binding CompleteCommand}"
+                            Style="{StaticResource Crystal.Button.Secondary}"
+                            Margin="0,0,6,0" />
+                    <Button Content="Сброс"
+                            Command="{Binding ResetCommand}"
+                            Style="{StaticResource Crystal.Button.Ghost}" />
+                </StackPanel>
+            </localcontrols:DemoSection.HeaderContent>
+
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Margin="0,0,36,8" VerticalAlignment="Center">
+                    <smtx:XamlDisplay UniqueKey="Interactive_ProgressControl">
+                        <controls:ProgressControl Width="420"
+                                                  Title="Загрузка пакетов обновления"
+                                                  Message="{Binding TransferMessage}"
+                                                  Value="{Binding ProgressValue}"
+                                                  Counter="{Binding TransferCounter}"
+                                                  ShowCancelButton="True"
+                                                  CancelButtonContent="Отменить"
+                                                  CancelCommand="{Binding CancelTransferCommand}"
+                                                  IsSmoothAnimationEnabled="True" />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="0,0,28,8">
+                    <smtx:XamlDisplay UniqueKey="Interactive_Circular_Smooth">
+                        <ProgressBar Style="{StaticResource Crystal.ProgressBar.Circular}"
+                                     Value="{Binding ProgressValue}"
+                                     controls:ProgressBarAssist.Size="Lg"
+                                     controls:ProgressBarAssist.IsSmoothAnimationEnabled="True"
+                                     controls:ProgressBarAssist.Variant="Done" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Smooth = True" Style="{StaticResource DemoCenteredLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="0,0,0,8">
+                    <smtx:XamlDisplay UniqueKey="Interactive_Linear_Instant">
+                        <ProgressBar Width="200"
+                                     Value="{Binding ProgressValue}"
+                                     controls:ProgressBarAssist.Size="Lg"
+                                     controls:ProgressBarAssist.IsSmoothAnimationEnabled="False"
+                                     controls:ProgressBarAssist.Variant="Secondary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsSmoothAnimationEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

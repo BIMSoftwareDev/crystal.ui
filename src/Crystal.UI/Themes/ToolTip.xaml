@@ -1,0 +1,305 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <ControlTemplate x:Key="Crystal.ToolTip.Template" TargetType="{x:Type ToolTip}">
+        <Grid x:Name="PART_Root"
+              Margin="{x:Static controls:ToolTipAssist.ShadowBleedMargin}"
+              IsHitTestVisible="{Binding (controls:ToolTipAssist.IsInteractive), RelativeSource={RelativeSource TemplatedParent}}">
+
+            <Grid x:Name="PART_AnimatedRoot"
+                  Opacity="0"
+                  RenderTransformOrigin="0.5,1">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="PART_ScaleTransform" ScaleX="0.95" ScaleY="0.95" />
+                        <TranslateTransform x:Name="PART_TranslateTransform" X="0" Y="0" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+
+                <Border x:Name="PART_Shadow"
+                        Margin="0.5"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{Binding (controls:ToolTipAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                        Effect="{Binding (controls:ToolTipAssist.ShadowEffect), RelativeSource={RelativeSource TemplatedParent}}"
+                        IsHitTestVisible="False"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}" />
+
+                <Border x:Name="PART_Surface"
+                        MinHeight="{TemplateBinding MinHeight}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{Binding (controls:ToolTipAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                        Padding="{TemplateBinding Padding}"
+                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+                    <Border.MaxWidth>
+                        <MultiBinding Converter="{x:Static controls:ToolTipMaxWidthResolverConverter.Instance}">
+                            <Binding Path="(controls:ToolTipAssist.MaxWidth)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding Path="PlacementTarget.(controls:ToolTipAssist.MaxWidth)" RelativeSource="{RelativeSource TemplatedParent}" FallbackValue="NaN" />
+                            <Binding Path="MaxWidth" RelativeSource="{RelativeSource TemplatedParent}" />
+                        </MultiBinding>
+                    </Border.MaxWidth>
+
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border x:Name="PART_Icon"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="0,0,8,4"
+                                VerticalAlignment="Center">
+                            <ContentPresenter x:Name="PART_IconPresenter"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="False"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                <ContentPresenter.Content>
+                                    <MultiBinding Converter="{x:Static controls:ToolTipObjectResolverConverter.Instance}">
+                                        <Binding Path="(controls:ToolTipAssist.Icon)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="PlacementTarget.(controls:ToolTipAssist.Icon)" RelativeSource="{RelativeSource TemplatedParent}" FallbackValue="{x:Null}" />
+                                    </MultiBinding>
+                                </ContentPresenter.Content>
+                            </ContentPresenter>
+                        </Border>
+
+                        <Border x:Name="PART_Header"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Margin="0,0,0,4"
+                                VerticalAlignment="Center"
+                                TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Heading}"
+                                TextElement.Foreground="{TemplateBinding Foreground}">
+                            <ContentPresenter x:Name="PART_HeaderPresenter"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="False"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                <ContentPresenter.Content>
+                                    <MultiBinding Converter="{x:Static controls:ToolTipObjectResolverConverter.Instance}">
+                                        <Binding Path="(controls:ToolTipAssist.Header)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="PlacementTarget.(controls:ToolTipAssist.Header)" RelativeSource="{RelativeSource TemplatedParent}" FallbackValue="{x:Null}" />
+                                    </MultiBinding>
+                                </ContentPresenter.Content>
+                            </ContentPresenter>
+                        </Border>
+
+                        <Border x:Name="PART_Body"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                VerticalAlignment="Center"
+                                TextElement.Foreground="{Binding (controls:ToolTipAssist.DescriptionForeground), RelativeSource={RelativeSource TemplatedParent}}">
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                              RecognizesAccessKey="False"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
+
+                        <Border x:Name="PART_ShortcutBadge"
+                                Grid.Row="0"
+                                Grid.Column="2"
+                                Margin="8,0,0,4"
+                                Padding="{DynamicResource Crystal.Padding.Kbd}"
+                                VerticalAlignment="Center"
+                                Background="{Binding (controls:ToolTipAssist.KbdBackground), RelativeSource={RelativeSource TemplatedParent}}"
+                                BorderBrush="{Binding (controls:ToolTipAssist.KbdBorderBrush), RelativeSource={RelativeSource TemplatedParent}}"
+                                BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                                CornerRadius="{DynamicResource Crystal.Radius.Kbd}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                            <TextBlock x:Name="PART_ShortcutText"
+                                       VerticalAlignment="Center"
+                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                       FontSize="{DynamicResource Crystal.FontSize.Kbd}"
+                                       FontWeight="Medium"
+                                       Foreground="{Binding (controls:ToolTipAssist.KbdForeground), RelativeSource={RelativeSource TemplatedParent}}"
+                                       TextWrapping="NoWrap">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{x:Static controls:ToolTipObjectResolverConverter.Instance}">
+                                        <Binding Path="(controls:ToolTipAssist.Shortcut)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="PlacementTarget.(controls:ToolTipAssist.Shortcut)" RelativeSource="{RelativeSource TemplatedParent}" FallbackValue="{x:Null}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger SourceName="PART_IconPresenter" Property="Content" Value="{x:Null}">
+                <Setter TargetName="PART_Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+
+            <Trigger SourceName="PART_HeaderPresenter" Property="Content" Value="{x:Null}">
+                <Setter TargetName="PART_Header" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_Body" Property="Grid.ColumnSpan" Value="1" />
+                <Setter TargetName="PART_Body" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                <Setter TargetName="PART_ShortcutBadge" Property="Grid.Row" Value="1" />
+                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="8,0,0,0" />
+                <Setter TargetName="PART_Icon" Property="Grid.Row" Value="1" />
+                <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
+                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+            </Trigger>
+
+            <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="PART_Body" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PART_Header" Property="Margin" Value="0" />
+                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="8,0,0,0" />
+                <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
+                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+            </Trigger>
+
+            <Trigger SourceName="PART_ShortcutText" Property="Text" Value="">
+                <Setter TargetName="PART_ShortcutBadge" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+
+            <Trigger Property="controls:ToolTipAssist.ShowShadow" Value="False">
+                <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="PART_Shadow" Property="Effect" Value="{x:Null}">
+                <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="HasDropShadow" Value="False">
+                <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Crystal.ToolTip" TargetType="{x:Type ToolTip}">
+        <Style.Resources>
+            <PopupAnimation x:Key="{x:Static SystemParameters.ToolTipPopupAnimationKey}">None</PopupAnimation>
+        </Style.Resources>
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.ToolTip}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.ToolTip.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.ToolTip.Foreground}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.ToolTip}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Xs}" />
+        <Setter Property="MaxWidth" Value="{DynamicResource Crystal.ToolTip.MaxWidth}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Placement" Value="Custom" />
+        <Setter Property="HorizontalOffset" Value="0" />
+        <Setter Property="VerticalOffset" Value="0" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="controls:ToolTipAssist.IsManaged" Value="True" />
+        <Setter Property="controls:ToolTipAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.ToolTip}" />
+        <Setter Property="controls:ToolTipAssist.ShadowEffect" Value="{DynamicResource Crystal.Shadow.Sm}" />
+        <Setter Property="controls:ToolTipAssist.DescriptionForeground" Value="{DynamicResource Crystal.Brush.ToolTip.MutedForeground}" />
+        <Setter Property="controls:ToolTipAssist.KbdBackground" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd}" />
+        <Setter Property="controls:ToolTipAssist.KbdBorderBrush" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd.Border}" />
+        <Setter Property="controls:ToolTipAssist.KbdForeground" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd.Foreground}" />
+        <Setter Property="Template" Value="{StaticResource Crystal.ToolTip.Template}" />
+
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding PlacementTarget.(controls:ToolTipAssist.ShowShadow), RelativeSource={RelativeSource Self}, FallbackValue=True}" Value="False">
+                <Setter Property="controls:ToolTipAssist.ShowShadow" Value="False" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding PlacementTarget.(controls:ToolTipAssist.IsInteractive), RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="True">
+                <Setter Property="controls:ToolTipAssist.IsInteractive" Value="True" />
+            </DataTrigger>
+
+            <DataTrigger Binding="{Binding PlacementTarget.(controls:ToolTipAssist.Variant), RelativeSource={RelativeSource Self}, FallbackValue=Auto}" Value="Rich">
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Popover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Popover.Foreground}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.ToolTip.Extended}" />
+                <Setter Property="MaxWidth" Value="{DynamicResource Crystal.ToolTip.MaxWidth.Rich}" />
+                <Setter Property="controls:ToolTipAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.ToolTip.Rich}" />
+                <Setter Property="controls:ToolTipAssist.ShadowEffect" Value="{DynamicResource Crystal.Shadow.Md}" />
+                <Setter Property="controls:ToolTipAssist.DescriptionForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                <Setter Property="controls:ToolTipAssist.KbdBackground" Value="{DynamicResource Crystal.Brush.Secondary}" />
+                <Setter Property="controls:ToolTipAssist.KbdBorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="controls:ToolTipAssist.KbdForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </DataTrigger>
+
+            <Trigger Property="controls:ToolTipAssist.Variant" Value="Rich">
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Popover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Popover.Foreground}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.ToolTip.Extended}" />
+                <Setter Property="MaxWidth" Value="{DynamicResource Crystal.ToolTip.MaxWidth.Rich}" />
+                <Setter Property="controls:ToolTipAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.ToolTip.Rich}" />
+                <Setter Property="controls:ToolTipAssist.ShadowEffect" Value="{DynamicResource Crystal.Shadow.Md}" />
+                <Setter Property="controls:ToolTipAssist.DescriptionForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                <Setter Property="controls:ToolTipAssist.KbdBackground" Value="{DynamicResource Crystal.Brush.Secondary}" />
+                <Setter Property="controls:ToolTipAssist.KbdBorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+                <Setter Property="controls:ToolTipAssist.KbdForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Trigger>
+
+            <Trigger Property="controls:ToolTipAssist.Variant" Value="Compact">
+                <Setter Property="Background" Value="{DynamicResource Crystal.Brush.ToolTip}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.ToolTip.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.ToolTip.Foreground}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.ToolTip}" />
+                <Setter Property="MaxWidth" Value="{DynamicResource Crystal.ToolTip.MaxWidth}" />
+                <Setter Property="controls:ToolTipAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.ToolTip}" />
+                <Setter Property="controls:ToolTipAssist.ShadowEffect" Value="{DynamicResource Crystal.Shadow.Sm}" />
+                <Setter Property="controls:ToolTipAssist.DescriptionForeground" Value="{DynamicResource Crystal.Brush.ToolTip.MutedForeground}" />
+                <Setter Property="controls:ToolTipAssist.KbdBackground" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd}" />
+                <Setter Property="controls:ToolTipAssist.KbdBorderBrush" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd.Border}" />
+                <Setter Property="controls:ToolTipAssist.KbdForeground" Value="{DynamicResource Crystal.Brush.ToolTip.Kbd.Foreground}" />
+            </Trigger>
+
+            <Trigger Property="Placement" Value="Top">
+                <Setter Property="HorizontalOffset" Value="-16" />
+                <Setter Property="VerticalOffset" Value="10" />
+            </Trigger>
+            <Trigger Property="Placement" Value="Bottom">
+                <Setter Property="HorizontalOffset" Value="-16" />
+                <Setter Property="VerticalOffset" Value="-10" />
+            </Trigger>
+            <Trigger Property="Placement" Value="Left">
+                <Setter Property="HorizontalOffset" Value="10" />
+                <Setter Property="VerticalOffset" Value="-16" />
+            </Trigger>
+            <Trigger Property="Placement" Value="Right">
+                <Setter Property="HorizontalOffset" Value="-10" />
+                <Setter Property="VerticalOffset" Value="-16" />
+            </Trigger>
+            <Trigger Property="Placement" Value="Mouse">
+                <Setter Property="HorizontalOffset" Value="-12" />
+                <Setter Property="VerticalOffset" Value="-6" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.ToolTip.Rich"
+           TargetType="{x:Type ToolTip}"
+           BasedOn="{StaticResource Crystal.ToolTip}">
+        <Setter Property="controls:ToolTipAssist.Variant" Value="Rich" />
+    </Style>
+
+    <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource Crystal.ToolTip}" />
+</ResourceDictionary>

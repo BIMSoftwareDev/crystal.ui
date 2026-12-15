@@ -1,0 +1,364 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.TagView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <Style x:Key="DemoItemContainerStyle" TargetType="StackPanel">
+                <Setter Property="Margin" Value="0,0,24,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="DemoItemLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,8,0,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+
+            <Style x:Key="RowLabelStyle" TargetType="TextBlock">
+                <Setter Property="Width" Value="80" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Визуальные варианты (Variant)"
+                                   Description="Четыре базовых стиля поверхности: Outline (по умолчанию), Subtle (тонированный с рамкой), Soft (тонированный без рамки) и Filled (контрастная заливка)."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Variant_Outline">
+                        <controls:Tag Content="Outline"
+                                      Variant="Outline"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Outline" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Variant_Subtle">
+                        <controls:Tag Content="Subtle"
+                                      Variant="Subtle"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Subtle" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Variant_Soft">
+                        <controls:Tag Content="Soft"
+                                      Variant="Soft"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Soft" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Variant_Filled">
+                        <controls:Tag Content="Filled"
+                                      Variant="Filled"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Filled" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Цветовая семантика и палитра (Color)"
+                                   Description="Девять преднастроенных цветов в комбинации с вариантами Subtle, Outline и Filled."
+                                   Margin="0,0,0,20">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Subtle" Style="{StaticResource RowLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tag_Colors_Subtle">
+                        <WrapPanel>
+                            <controls:Tag Content="Neutral" Variant="Subtle" Color="Neutral" Margin="0,0,8,0" />
+                            <controls:Tag Content="Primary" Variant="Subtle" Color="Primary" Margin="0,0,8,0" />
+                            <controls:Tag Content="Success" Variant="Subtle" Color="Success" Margin="0,0,8,0" />
+                            <controls:Tag Content="Warning" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
+                            <controls:Tag Content="Destructive" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
+                            <controls:Tag Content="Done" Variant="Subtle" Color="Done" Margin="0,0,8,0" />
+                            <controls:Tag Content="Orange" Variant="Subtle" Color="Orange" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pink" Variant="Subtle" Color="Pink" Margin="0,0,8,0" />
+                            <controls:Tag Content="Coral" Variant="Subtle" Color="Coral" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <!-- Outline -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Outline" Style="{StaticResource RowLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tag_Colors_Outline">
+                        <WrapPanel>
+                            <controls:Tag Content="Neutral" Variant="Outline" Color="Neutral" Margin="0,0,8,0" />
+                            <controls:Tag Content="Primary" Variant="Outline" Color="Primary" Margin="0,0,8,0" />
+                            <controls:Tag Content="Success" Variant="Outline" Color="Success" Margin="0,0,8,0" />
+                            <controls:Tag Content="Warning" Variant="Outline" Color="Warning" Margin="0,0,8,0" />
+                            <controls:Tag Content="Destructive" Variant="Outline" Color="Destructive" Margin="0,0,8,0" />
+                            <controls:Tag Content="Done" Variant="Outline" Color="Done" Margin="0,0,8,0" />
+                            <controls:Tag Content="Orange" Variant="Outline" Color="Orange" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pink" Variant="Outline" Color="Pink" Margin="0,0,8,0" />
+                            <controls:Tag Content="Coral" Variant="Outline" Color="Coral" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Filled" Style="{StaticResource RowLabelStyle}" />
+                    <smtx:XamlDisplay UniqueKey="Tag_Colors_Filled">
+                        <WrapPanel>
+                            <controls:Tag Content="Neutral" Variant="Filled" Color="Neutral" Margin="0,0,8,0" />
+                            <controls:Tag Content="Primary" Variant="Filled" Color="Primary" Margin="0,0,8,0" />
+                            <controls:Tag Content="Success" Variant="Filled" Color="Success" Margin="0,0,8,0" />
+                            <controls:Tag Content="Warning" Variant="Filled" Color="Warning" Margin="0,0,8,0" />
+                            <controls:Tag Content="Destructive" Variant="Filled" Color="Destructive" Margin="0,0,8,0" />
+                            <controls:Tag Content="Done" Variant="Filled" Color="Done" Margin="0,0,8,0" />
+                            <controls:Tag Content="Orange" Variant="Filled" Color="Orange" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pink" Variant="Filled" Color="Pink" Margin="0,0,8,0" />
+                            <controls:Tag Content="Coral" Variant="Filled" Color="Coral" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </StackPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Размеры и форма (Size, IsPill)"
+                                   Description="Три ступени размерной шкалы (Sm, Md, Lg) и режим капсулы IsPill с автоматической оптической компенсацией боковых отступов."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Size_Sm">
+                        <controls:Tag Content="Small (Sm)"
+                                      Size="Sm"
+                                      Variant="Subtle"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Sm" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Size_Md">
+                        <controls:Tag Content="Medium (Md)"
+                                      Size="Md"
+                                      Variant="Subtle"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Md" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Size_Lg">
+                        <controls:Tag Content="Large (Lg)"
+                                      Size="Lg"
+                                      Variant="Subtle"
+                                      Color="Primary" />
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Size = Lg" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_IsPill">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="Pill Sm" Size="Sm" IsPill="True" Variant="Subtle" Color="Done" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pill Md" Size="Md" IsPill="True" Variant="Subtle" Color="Done" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pill Lg" Size="Lg" IsPill="True" Variant="Subtle" Color="Done" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsPill = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Индикатор-точка, иконки и слоты контента"
+                                   Description="Встроенная точка статуса (ShowDot), векторная иконка (LeadingIcon) и дополнительные слоты LeftContent / RightContent для счётчиков или метаданных."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_ShowDot">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="Активен" ShowDot="True" Variant="Subtle" Color="Success" Margin="0,0,8,0" />
+                            <controls:Tag Content="Ожидание" ShowDot="True" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
+                            <controls:Tag Content="Ошибка" ShowDot="True" Variant="Subtle" Color="Destructive" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowDot = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_LeadingIcon">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="v2.4.0"
+                                          LeadingIcon="CodeXml"
+                                          Variant="Outline"
+                                          Color="Primary"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Verified"
+                                          LeadingIcon="Check"
+                                          Variant="Soft"
+                                          Color="Success" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="LeadingIcon" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_RightContent">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="Pull Requests"
+                                          RightContent="18"
+                                          Variant="Subtle"
+                                          Color="Neutral"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Issues"
+                                          ShowDot="True"
+                                          RightContent="4"
+                                          Variant="Subtle"
+                                          Color="Done" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="RightContent (счётчик)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Интерактивные чипы и фильтры (Filter &amp; Action Chips)"
+                                   Description="Кликните по тегам: режим IsCheckable переключает состояние IsSelected с отображением галочки, а IsClickable включает визуальные состояния наведения и нажатия."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_FilterChips">
+                        <WrapPanel>
+                            <controls:Tag Content="Все задачи"
+                                          Style="{StaticResource Crystal.Tag.Filter}"
+                                          IsSelected="True"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="В работе"
+                                          Style="{StaticResource Crystal.Tag.Filter}"
+                                          Color="Primary"
+                                          IsSelected="True"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Готово"
+                                          Style="{StaticResource Crystal.Tag.Filter}"
+                                          Color="Success"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Критичные"
+                                          Style="{StaticResource Crystal.Tag.Filter}"
+                                          Color="Destructive" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="Filter Chips (IsCheckable = True)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Clickable">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="Кликабельный (Subtle)"
+                                          IsClickable="True"
+                                          Variant="Subtle"
+                                          Color="Primary"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Кликабельный (Filled)"
+                                          IsClickable="True"
+                                          Variant="Filled"
+                                          Color="Done" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsClickable = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_Disabled">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Tag Content="Disabled Subtle"
+                                          IsEnabled="False"
+                                          IsClickable="True"
+                                          Variant="Subtle"
+                                          Color="Primary"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Disabled Filled"
+                                          IsEnabled="False"
+                                          ShowCloseButton="True"
+                                          Variant="Filled"
+                                          Color="Neutral" />
+                        </StackPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="IsEnabled = False" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Удаляемые теги (ShowCloseButton)"
+                                   Description="Свойство ShowCloseButton добавляет кнопку закрытия (также срабатывает по клавишам Delete/Backspace при фокусе). При AutoCollapseOnClose=True тег автоматически скрывается по клику на крестик.">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_CloseButton_Variants">
+                        <WrapPanel>
+                            <controls:Tag Content="C# 12"
+                                          ShowCloseButton="True"
+                                          CloseButtonToolTip="Удалить тег"
+                                          Variant="Outline"
+                                          Color="Neutral"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="WPF (.NET 8)"
+                                          ShowCloseButton="True"
+                                          CloseButtonToolTip="Удалить тег"
+                                          Variant="Subtle"
+                                          Color="Primary"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Prism MVVM"
+                                          ShowCloseButton="True"
+                                          CloseButtonToolTip="Удалить тег"
+                                          Variant="Soft"
+                                          Color="Done"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Production"
+                                          ShowCloseButton="True"
+                                          CloseButtonToolTip="Удалить тег"
+                                          Variant="Filled"
+                                          Color="Success" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="ShowCloseButton = True" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoItemContainerStyle}">
+                    <smtx:XamlDisplay UniqueKey="Tag_AutoCollapse">
+                        <WrapPanel>
+                            <controls:Tag Content="Нажми крестик #1"
+                                          ShowCloseButton="True"
+                                          AutoCollapseOnClose="True"
+                                          Variant="Subtle"
+                                          Color="Orange"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Нажми крестик #2"
+                                          ShowCloseButton="True"
+                                          AutoCollapseOnClose="True"
+                                          Variant="Subtle"
+                                          Color="Pink"
+                                          Margin="0,0,8,0" />
+                            <controls:Tag Content="Нажми крестик #3"
+                                          ShowCloseButton="True"
+                                          AutoCollapseOnClose="True"
+                                          Variant="Subtle"
+                                          Color="Coral" />
+                        </WrapPanel>
+                    </smtx:XamlDisplay>
+                    <TextBlock Text="AutoCollapseOnClose = True (живое скрытие)" Style="{StaticResource DemoItemLabelStyle}" />
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

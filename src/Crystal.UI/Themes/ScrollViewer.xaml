@@ -1,0 +1,210 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+
+    <Style x:Key="Crystal.ScrollViewer" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="controls:ScrollViewerAssist.Placement" Value="Overlay" />
+        <Setter Property="controls:ScrollViewerAssist.IsCompact" Value="False" />
+        <Setter Property="controls:ScrollViewerAssist.IsAutoHideEnabled" Value="True" />
+        <Setter Property="controls:ScrollViewerAssist.OverscrollBehavior" Value="Contain" />
+        <Setter Property="controls:ScrollViewerAssist.CornerRectangleVisibility" Value="Collapsed" />
+        <Setter Property="controls:ScrollViewerAssist.IgnorePadding" Value="False" />
+        <Setter Property="controls:ScrollViewerAssist.ShowSeparators" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Grid x:Name="PART_Root"
+                          Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                Grid.Row="0"
+                                                Grid.RowSpan="2"
+                                                Grid.Column="0"
+                                                Grid.ColumnSpan="2"
+                                                Margin="{TemplateBinding Padding}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                CanHorizontallyScroll="False"
+                                                CanVerticallyScroll="False"
+                                                Content="{TemplateBinding Content}"
+                                                ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                KeyboardNavigation.DirectionalNavigation="Local" />
+
+                        <Border x:Name="PART_TopSeparator"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Height="1"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource Crystal.Brush.ScrollBar.Separator}"
+                                IsHitTestVisible="False"
+                                SnapsToDevicePixels="True"
+                                Visibility="Collapsed" />
+
+                        <Border x:Name="PART_BottomSeparator"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Height="1"
+                                VerticalAlignment="Bottom"
+                                Background="{DynamicResource Crystal.Brush.ScrollBar.Separator}"
+                                IsHitTestVisible="False"
+                                SnapsToDevicePixels="True"
+                                Visibility="Collapsed" />
+
+                        <Rectangle x:Name="PART_Corner"
+                                   Grid.Row="1"
+                                   Grid.Column="1"
+                                   Fill="{DynamicResource Crystal.Brush.ScrollBar.Track}"
+                                   Visibility="{Binding (controls:ScrollViewerAssist.CornerRectangleVisibility), RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Grid.Row="0"
+                                   Grid.Column="1"
+                                   AutomationProperties.AutomationId="VerticalScrollBar"
+                                   Cursor="Arrow"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   Minimum="0"
+                                   Orientation="Vertical"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                   Grid.Row="1"
+                                   Grid.Column="0"
+                                   AutomationProperties.AutomationId="HorizontalScrollBar"
+                                   Cursor="Arrow"
+                                   Maximum="{TemplateBinding ScrollableWidth}"
+                                   Minimum="0"
+                                   Orientation="Horizontal"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Background" Value="{x:Null}">
+                            <Setter TargetName="PART_Root" Property="Background" Value="Transparent" />
+                        </Trigger>
+
+                        <Trigger Property="controls:ScrollViewerAssist.Placement" Value="Docked">
+                            <Setter TargetName="PART_ScrollContentPresenter" Property="Grid.RowSpan" Value="1" />
+                            <Setter TargetName="PART_ScrollContentPresenter" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="PART_TopSeparator" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="PART_BottomSeparator" Property="Grid.ColumnSpan" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="controls:ScrollViewerAssist.IsCompact" Value="True">
+                            <Setter TargetName="PART_VerticalScrollBar" Property="Style" Value="{DynamicResource Crystal.CompactScrollBar}" />
+                            <Setter TargetName="PART_HorizontalScrollBar" Property="Style" Value="{DynamicResource Crystal.CompactScrollBar}" />
+                        </Trigger>
+
+                        <Trigger Property="controls:ScrollViewerAssist.IgnorePadding" Value="True">
+                            <Setter TargetName="PART_ScrollContentPresenter" Property="Margin" Value="0" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ScrollViewerAssist.ShowSeparators" Value="True" />
+                                <Condition Property="controls:ScrollViewerAssist.CanScrollUp" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_TopSeparator" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ScrollViewerAssist.ShowSeparators" Value="True" />
+                                <Condition Property="controls:ScrollViewerAssist.CanScrollDown" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_BottomSeparator" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:ScrollViewerAssist.IsAutoHideEnabled" Value="True" />
+                                <Condition Property="IsMouseOver" Value="False" />
+                                <Condition Property="IsMouseCaptureWithin" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_VerticalScrollBar" Property="IsHitTestVisible" Value="False" />
+                            <Setter TargetName="PART_HorizontalScrollBar" Property="IsHitTestVisible" Value="False" />
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.ComboBoxScrollViewer"
+           TargetType="{x:Type ScrollViewer}"
+           BasedOn="{StaticResource Crystal.ScrollViewer}">
+        <Setter Property="controls:ScrollViewerAssist.Placement" Value="Overlay" />
+        <Setter Property="controls:ScrollViewerAssist.IsCompact" Value="True" />
+        <Setter Property="controls:ScrollViewerAssist.IsAutoHideEnabled" Value="False" />
+        <Setter Property="controls:ScrollViewerAssist.OverscrollBehavior" Value="None" />
+    </Style>
+
+    <Style x:Key="Crystal.TextBoxScrollViewer"
+           TargetType="{x:Type ScrollViewer}"
+           BasedOn="{StaticResource Crystal.ScrollViewer}">
+        <Setter Property="controls:ScrollViewerAssist.Placement" Value="Docked" />
+        <Setter Property="controls:ScrollViewerAssist.IsAutoHideEnabled" Value="True" />
+    </Style>
+
+    <Style TargetType="{x:Type ScrollViewer}" BasedOn="{StaticResource Crystal.ScrollViewer}" />
+</ResourceDictionary>

@@ -1,0 +1,32 @@
+﻿using System.Windows;
+
+namespace Crystal.UI.Controls
+{
+    internal static class BadgePlacementHelper
+    {
+        public static Point CalculatePosition(
+            Size targetSize,
+            Size badgeSize,
+            BadgePlacementMode placement,
+            Point offset)
+        {
+            var anchorX = placement switch
+            {
+                BadgePlacementMode.TopLeft or BadgePlacementMode.Left or BadgePlacementMode.BottomLeft => 0.0,
+                BadgePlacementMode.Top or BadgePlacementMode.Bottom => targetSize.Width * 0.5,
+                _ => targetSize.Width
+            };
+
+            var anchorY = placement switch
+            {
+                BadgePlacementMode.TopLeft or BadgePlacementMode.Top or BadgePlacementMode.TopRight => 0.0,
+                BadgePlacementMode.Left or BadgePlacementMode.Right => targetSize.Height * 0.5,
+                _ => targetSize.Height
+            };
+
+            return new Point(
+                anchorX - (badgeSize.Width * 0.5) + offset.X,
+                anchorY - (badgeSize.Height * 0.5) + offset.Y);
+        }
+    }
+}

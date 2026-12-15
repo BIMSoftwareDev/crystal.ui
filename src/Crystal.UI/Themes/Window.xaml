@@ -23,6 +23,7 @@
     <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
 
     <Style TargetType="{x:Type controls:CrystalWindowCommands}">
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -152,7 +153,6 @@
                                               Margin="16,0,9,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
@@ -165,28 +165,57 @@
                                                            Visibility="{TemplateBinding ShowLabel, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                            IsActive="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" />
 
-                                            <TextBlock x:Name="Title"
-                                                       Grid.Column="1"
-                                                       Margin="0,1,0,0"
-                                                       VerticalAlignment="Center"
-                                                       FontFamily="{TemplateBinding TitleFontFamily}"
-                                                       FontSize="{DynamicResource Crystal.FontSize.Body}"
-                                                       FontWeight="{TemplateBinding TitleFontWeight}"
-                                                       Foreground="{DynamicResource Crystal.Brush.Foreground}"
-                                                       Text="{TemplateBinding Title}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Visibility="{TemplateBinding ShowTitle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Grid Grid.Column="1"
+                                                  HorizontalAlignment="Left">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                                            <ContentPresenter x:Name="LeftCommandsPresenter"
-                                                              Grid.Column="2"
-                                                              Margin="16,0,12,0"
-                                                              HorizontalAlignment="Left"
-                                                              VerticalAlignment="Center"
-                                                              MaxHeight="{TemplateBinding HeaderHeight}"
-                                                              WindowChrome.IsHitTestVisibleInChrome="True"
-                                                              Content="{TemplateBinding LeftCommands}" />
+                                                <TextBlock x:Name="Title"
+                                                           Grid.Column="0"
+                                                           Margin="0,1,0,0"
+                                                           VerticalAlignment="Center"
+                                                           FontFamily="{TemplateBinding TitleFontFamily}"
+                                                           FontSize="{DynamicResource Crystal.FontSize.Body}"
+                                                           FontWeight="{TemplateBinding TitleFontWeight}"
+                                                           Foreground="{DynamicResource Crystal.Brush.Foreground}"
+                                                           Text="{TemplateBinding Title}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Visibility="{TemplateBinding ShowTitle, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-                                            <StackPanel Grid.Column="3"
+                                                <Border x:Name="VersionBadge"
+                                                        Grid.Column="1"
+                                                        Height="{DynamicResource Crystal.Tag.Height.Sm}"
+                                                        Margin="10,0,0,0"
+                                                        Padding="{DynamicResource Crystal.Padding.Badge}"
+                                                        VerticalAlignment="Center"
+                                                        Background="{DynamicResource Crystal.Brush.Tag.Subtle}"
+                                                        BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
+                                                        BorderThickness="{DynamicResource Crystal.BorderThickness}"
+                                                        CornerRadius="4"
+                                                        IsHitTestVisible="False"
+                                                        SnapsToDevicePixels="True"
+                                                        Visibility="{TemplateBinding Version, Converter={StaticResource TextVisibilityConverter}}">
+                                                    <TextBlock VerticalAlignment="Center"
+                                                               FontFamily="{DynamicResource Crystal.FontFamily.Mono}"
+                                                               FontSize="{DynamicResource Crystal.FontSize.Badge}"
+                                                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                                               Text="{TemplateBinding Version}" />
+                                                </Border>
+
+                                                <ContentPresenter x:Name="LeftCommandsPresenter"
+                                                                  Grid.Column="2"
+                                                                  Margin="16,0,12,0"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"
+                                                                  MaxHeight="{TemplateBinding HeaderHeight}"
+                                                                  WindowChrome.IsHitTestVisibleInChrome="True"
+                                                                  Content="{TemplateBinding LeftCommands}" />
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="2"
                                                         VerticalAlignment="Center"
                                                         Orientation="Horizontal"
                                                         WindowChrome.IsHitTestVisibleInChrome="True">
@@ -311,6 +340,10 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsActive" Value="False">
                             <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <Setter TargetName="VersionBadge" Property="Opacity" Value="0.6" />
+                        </Trigger>
+                        <Trigger Property="ShowTitle" Value="False">
+                            <Setter TargetName="VersionBadge" Property="Margin" Value="0" />
                         </Trigger>
 
                         <MultiTrigger>

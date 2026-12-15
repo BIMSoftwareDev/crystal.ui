@@ -11,11 +11,10 @@
              prism:ViewModelLocator.AutoWireViewModel="True"
              d:DataContext="{d:DesignInstance Type=vm:DataGridViewModel}"
              mc:Ignorable="d"
-             d:DesignHeight="900"
+             d:DesignHeight="1300"
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Полнофункциональная таблица: Chrome + Автостили колонок + Редактирование -->
         <localcontrols:DemoSection Title="Интерактивная таблица, типы колонок и Chrome-слоты"
                                    Description="Поддерживает Label, Description, ToolbarContent и FooterContent. Включено редактирование ячеек в один клик (EnableEditBoxAssist) и автостилизация колонок Text, CheckBox, ComboBox и Hyperlink."
                                    Margin="0,0,0,20">
@@ -102,17 +101,11 @@
                                 </Style>
                             </DataGridCheckBoxColumn.HeaderStyle>
                         </DataGridCheckBoxColumn>
-
-                        <DataGridHyperlinkColumn Header="Профиль"
-                                                 Binding="{Binding GitHubUri}"
-                                                 ContentBinding="{Binding GitHubUri}"
-                                                 Width="190" />
                     </DataGrid.Columns>
                 </DataGrid>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 2. Режимы плотности (Density) и полосатые строки (Striped) -->
         <localcontrols:DemoSection Title="Плотность строк (Density) и стиль Striped"
                                    Description="Свойство DataGridAssist.Density управляет высотой строк, заголовков и внутренними отступами ячеек: Compact (32px), Standard (40px) и Comfortable (52px)."
                                    Margin="0,0,0,20">
@@ -147,7 +140,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 3. Состояния загрузки (IsLoading) и пустых данных (EmptyState) -->
         <localcontrols:DemoSection Title="Состояния загрузки (IsLoading) и пустой таблицы (EmptyState)"
                                    Description="При пустом ItemsSource таблица автоматически выводит EmptyText или кастомный EmptyContent под заголовками колонок. При IsLoading=True поверх строк отображается неблокирующий оверлей со спиннером."
                                    Margin="0,0,0,20">
@@ -186,7 +178,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Варианты поверхности: Elevated и Flat -->
         <localcontrols:DemoSection Title="Варианты поверхности (Elevated и Flat)"
                                    Description="Crystal.DataGrid.Elevated добавляет тень карточке таблицы, а Crystal.DataGrid.Flat убирает внешнюю рамку и скругление для встраивания внутрь других контейнеров.">
             <Grid>

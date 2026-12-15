@@ -23,7 +23,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Начертание линии и готовые базовые стили -->
         <localcontrols:DemoSection Title="Начертание линии (LineStyle) и базовые стили"
                                    Description="Поддерживаются режимы Solid, Dashed, Dotted, мягкий стиль Crystal.Divider.Muted и отступ линии Inset."
                                    Margin="0,0,0,20">
@@ -70,7 +69,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Готовые пресеты: Chip, Section и Icon -->
         <localcontrols:DemoSection Title="Готовые стили: Section, Chip и иконки"
                                    Description="Встроенные стили Crystal.Divider.Section для заголовков разделов, Crystal.Divider.Chip для капсул в разрыве линии и поддержка PackIcon."
                                    Margin="0,0,0,20">
@@ -115,7 +113,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Позиционирование заголовка (DividerHeaderPlacement) -->
         <localcontrols:DemoSection Title="Позиционирование заголовка (HeaderPlacement)"
                                    Description="Размещение заголовка в разрыве линии (Left, Center, Right с параметром EdgeLineLength), над линией (*Top) и под линией (*Bottom)."
                                    Margin="0,0,0,20">
@@ -169,7 +166,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Вертикальный разделитель (Orientation = Vertical) -->
         <localcontrols:DemoSection Title="Вертикальный режим (Crystal.Divider.Vertical)"
                                    Description="Применяется для разделения кнопок в тулбарах, хлебных крошках и боковых панелях, в том числе с текстом в разрыве."
                                    Margin="0,0,0,20">
@@ -222,7 +218,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Интерактивная песочница -->
         <localcontrols:DemoSection Title="Интерактивная проверка параметров"
                                    Description="Переключайте позицию заголовка и стиль линии в заголовке карточки.">
             <localcontrols:DemoSection.HeaderContent>

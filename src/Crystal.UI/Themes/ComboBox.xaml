@@ -930,7 +930,5 @@
         <Setter Property="controls:ComboBoxAssist.ShowFocusRing" Value="False" />
     </Style>
 
-    <Style x:Key="CrystalComboBox" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource Crystal.ComboBox.Outline}" />
-    <Style x:Key="CrystalDataGridComboBox" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource Crystal.ComboBox.DataGrid}" />
     <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource Crystal.ComboBox.Outline}" />
 </ResourceDictionary>

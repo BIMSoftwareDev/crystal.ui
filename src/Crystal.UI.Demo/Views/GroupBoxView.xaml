@@ -21,7 +21,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты стилей -->
         <localcontrols:DemoSection Title="Варианты стилей"
                                    Description="Четыре встроенных стиля: стандартный CrystalGroupBox (по умолчанию), CrystalInsetGroupBox, CrystalHeaderedGroupBox и облегчённый CrystalMiniGroupBox."
                                    Margin="0,0,0,20">
@@ -72,7 +71,6 @@
             </UniformGrid>
         </localcontrols:DemoSection>
 
-        <!-- 2. Расширения шапки: Icon, Description, Divider -->
         <localcontrols:DemoSection Title="Иконка, описание и разделитель (GroupBoxAssist)"
                                    Description="Прикрепляемые свойства Icon, Description и IsHeaderDividerVisible позволяют собирать информативные заголовки без переопределения HeaderTemplate."
                                    Margin="0,0,0,20">
@@ -112,7 +110,6 @@
             </UniformGrid>
         </localcontrols:DemoSection>
 
-        <!-- 3. Слот действий в шапке (HeaderAction) -->
         <localcontrols:DemoSection Title="Действия в заголовке (HeaderAction)"
                                    Description="Свойство GroupBoxAssist.HeaderAction размещает кнопки, бейджи или переключатели в правой части шапки."
                                    Margin="0,0,0,20">
@@ -155,7 +152,6 @@
             </UniformGrid>
         </localcontrols:DemoSection>
 
-        <!-- 4. Геометрия, только шапка и состояния -->
         <localcontrols:DemoSection Title="Скругления, компактный режим без контента и состояния"
                                    Description="Настройка UniformCornerRadius, отображение GroupBox без тела (HasContent = False) и состояние IsEnabled = False."
                                    Margin="0,0,0,0">

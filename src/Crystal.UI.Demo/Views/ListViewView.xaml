@@ -26,7 +26,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Базовый список и Навигационный стиль -->
         <localcontrols:DemoSection Title="Базовый список и навигационный режим (CrystalNavigationListView)"
                                    Description="Стиль по умолчанию (CrystalListView) и стиль с боковым индикатором активного пункта (CrystalNavigationListView)."
                                    Margin="0,0,0,20">
@@ -37,7 +36,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Стандартный ListView -->
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="CrystalListView (Default)" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_Default" HorizontalAlignment="Left">
@@ -56,7 +54,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Навигационный ListView -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="CrystalNavigationListView" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_Navigation" HorizontalAlignment="Left">
@@ -78,7 +75,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 2. Кастомизация индикатора и строк (ListViewAssist & ListViewItemAssist) -->
         <localcontrols:DemoSection Title="Кастомизация элементов и индикатора (ListViewItemAssist)"
                                    Description="Настройка геометрии бокового индикатора, индивидуального цвета индикатора для отдельных строк и кастомных кистей выделения."
                                    Margin="0,0,0,20">
@@ -89,7 +85,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Индивидуальные цвета индикатора на элементах -->
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Индивидуальная кисть и высота индикатора" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_PerItemIndicator" HorizontalAlignment="Left">
@@ -117,7 +112,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Кастомные цвета Selected / Hover и плотность -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Акцентное выделение и увеличенные отступы" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_CustomStates" HorizontalAlignment="Left">
@@ -143,7 +137,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 3. Табличное представление (GridView) -->
         <localcontrols:DemoSection Title="Табличный режим (GridView)"
                                    Description="Стилизованные заголовки колонок (CrystalGridViewColumnHeader) с разделителями для изменения ширины и автоматической синхронизацией горизонтальной прокрутки."
                                    Margin="0,0,0,20">
@@ -187,7 +180,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Режим только для чтения (Без Hover и Selection подсветки) -->
         <localcontrols:DemoSection Title="Статичный список (ShowHover=False, ShowSelected=False)"
                                    Description="Отключение визуальной реакции на наведение и выбор через ListViewAssist для информационных списков и логов.">
             <smtx:XamlDisplay UniqueKey="ListView_ReadOnly" HorizontalAlignment="Stretch">

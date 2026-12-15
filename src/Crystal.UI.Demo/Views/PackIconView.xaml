@@ -38,7 +38,6 @@
                 ToolTip="https://lucide.dev/icons"
                 Style="{StaticResource Crystal.Button.Link}" />
 
-        <!-- 1. Базовое использование и размеры (PackIcon) -->
         <localcontrols:DemoSection Title="Размеры и пресеты (Size &amp; Styles)"
                                    Description="Размер задаётся свойством Size, пресетами стилей (Xs..Xl) или наследуемым свойством PackIcon.DefaultSize на родительском контейнере."
                                    Margin="0,20,0,20">
@@ -97,7 +96,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Трансформации и анимация вращения -->
         <localcontrols:DemoSection Title="Трансформации и вращение (Flip, Rotation, Spin)"
                                    Description="Отражение по осям (Flip), статический поворот (Rotation) и аппаратная анимация вращения (Spin, SpinDuration, SpinAutoReverse)."
                                    Margin="0,0,0,20">
@@ -166,7 +164,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. PackIconContainer: Варианты (Variant) -->
         <localcontrols:DemoSection Title="Контейнер иконки: Варианты (PackIconContainer.Variant)"
                                    Description="Пять вариантов оформления поверхности контейнера: Outline, Subtle, Soft, Filled и Ghost."
                                    Margin="0,0,0,20">
@@ -223,7 +220,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. PackIconContainer: Цветовые схемы (ColorScheme) -->
         <localcontrols:DemoSection Title="Контейнер иконки: Цветовые схемы (ColorScheme)"
                                    Description="Девять преднастроенных семантических палитр. Автоматически адаптируют фон, рамку и цвет глифа."
                                    Margin="0,0,0,20">
@@ -293,7 +289,6 @@
                     </StackPanel>
                 </WrapPanel>
 
-                <!-- Вторая строка: те же цвета в варианте Filled -->
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                         <smtx:XamlDisplay UniqueKey="Container_Filled_Neutral">
@@ -361,7 +356,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. PackIconContainer: Размеры и Формы (Size & Shape) -->
         <localcontrols:DemoSection Title="Контейнер иконки: Размеры и Форма (Size &amp; Shape)"
                                    Description="Пять размерных пресетов (Xs 24px .. Xl 44px) и три геометрические формы (Rounded, Circle, Square)."
                                    Margin="0,0,0,20">

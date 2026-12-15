@@ -88,7 +88,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Использование PaletteBrush и DisplayPaletteBrush в XAML -->
         <localcontrols:DemoSection Title="Расширения разметки PaletteBrush и DisplayPaletteBrush"
                                    Description="Позволяют обращаться к любому оттенку базовой или Display-палитры прямо в XAML с автоматическим обновлением при смене темы."
                                    Margin="0,0,0,20">
@@ -147,7 +146,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Семантические поверхности и акценты -->
         <localcontrols:DemoSection Title="Семантические кисти (Crystal.Brush.*)"
                                    Description="Основные токены поверхностей, статусов и графиков, которые используются контролами библиотеки."
                                    Margin="0,0,0,20">
@@ -290,7 +288,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Базовая палитра (CrystalPaletteColor) -->
         <localcontrols:DemoSection Title="Базовая палитра (CrystalPaletteColor)"
                                    Description="Шкала Neutral (0..13) и 8 базовых цветовых шкал (0..9). Нажмите на оттенок, чтобы скопировать ключ ресурса Crystal.Brush.Palette.*."
                                    Margin="0,0,0,20">
@@ -304,7 +301,6 @@
                           ItemTemplate="{StaticResource ScaleGroupTemplate}" />
         </localcontrols:DemoSection>
 
-        <!-- 4. Display-палитра (CrystalDisplayPaletteColor) -->
         <localcontrols:DemoSection Title="Display-палитра (CrystalDisplayPaletteColor)"
                                    Description="19 расширенных цветовых шкал (0..9) для аватаров, графиков, меток и категоризации данных."
                                    Margin="0">

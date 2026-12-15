@@ -21,7 +21,7 @@
 **Crystal UI (`Crystal XAML ToolKit`)** — универсальный UI-кит для разработки современных корпоративных и десктопных WPF-приложений. Библиотека спроектирована с упором на чистую типографику, выверенные отступы, строгую систему семантических цветовых токенов и высокую производительность визуального дерева как на классическом **.NET Framework 4.8**, так и на **.NET 8**.
 
 В репозиторий входят два проекта:
-- **`Crystal.UI`** — основная библиотека тем, токенов, расширений разметки, Assist-свойств и элементов управления.
+- **`Crystal.UI`** — основная библиотека тем, токенов, расширений разметки, Assist-свойств и элементов управления (`net48`; `net8.0-windows`).
 - **`Crystal.UI.Demo`** — интерактивное демо-приложение (каталог компонентов с живым переключением темы, радиусов и просмотром XAML-кода).
 
 ---
@@ -29,25 +29,34 @@
 ## Ключевые особенности
 
 - **Эстетика shadcn/ui + паттерны Material Design** — аккуратные контуры, семантические поверхности (`Background`, `Inset`, `Card`, `Popover`, `Header`, `Actionbar`), ненавязчивые микро-анимации и привычные для WPF присоединённые свойства (`*Assist`).
+- **Единое пространство имён XAML** — все темы, контролы, расширения разметки и Assist-свойства доступны через общую схему `http://schemas.crystalui.dev/xaml` без нагромождения `clr-namespace`.
 - **Двухуровневая система цвета (`Light` & `Dark`)** — базовые шкалы (`Crystal.Palette.*`), расширенные палитры (`Crystal.Palette.Display.*`), семантические кисти (`Crystal.Brush.*`) и реактивные расширения разметки `PaletteBrush` / `DisplayPaletteBrush`.
 - **Динамическая шкала скруглений (`BaseRadius`)** — единое свойство `BaseRadius` в `CrystalTheme` автоматически пересчитывает всю геометрию интерфейса (`Sm`..`Xl4` и компонентные алиасы `Control`, `Card`, `Button`, `Window`) налету.
 - **Производительность из коробки** — заморозка кистей (`po:Freeze="True"`), автоматическая генерация замороженных `SolidColorBrush` для палитр и ленивое кэширование векторной геометрии иконок.
-- **Векторные иконки Lucide (`PackIcon`)** — встроенный набор иконок с поддержкой пресетов размеров, расширения разметки `{controls:PackIcon}`, трансформаций (`Flip`, `Rotation`, аппаратный `Spin`) и семантических подложек `PackIconContainer`.
-- **Полноценная оконная инфраструктура (`CrystalWindow`)** — кастомное окно со встроенными слотами под системный `Banner`, очередь уведомлений `Snackbar`, внутриоконный `DialogHost`, модальные окна `CrystalDialog` / `CrystalErrorDialog` и скоуп затемнения `EnterModal()`.
+- **Векторные иконки Lucide (`PackIcon`)** — встроенный набор иконок с поддержкой пресетов размеров, расширения разметки `{crystal:PackIcon}`, трансформаций (`Flip`, `Rotation`, аппаратный `Spin`) и семантических подложек `PackIconContainer`.
+- **Полноценная оконная инфраструктура (`CrystalWindow`)** — кастомное окно со встроенными слотами под системный `Banner`, очередь уведомлений `Snackbar`, внутриоконный `DialogHost`, модальные окна `CrystalDialog` / `CrystalErrorDialog`.
 
 ---
 
 ## Быстрый старт
 
-### 1. Подключение в `App.xaml`
+### 1. Установка пакета
 
-Подключите корневой словарь `CrystalTheme` — он автоматически загрузит метрики, тени, шкалу радиусов, выбранную тему (`Light` или `Dark`) и стили всех контролов:
+Установите пакет `Crystal.UI` через .NET CLI или диспетчер пакетов NuGet (целевой фреймворк `net48` или `net8.0-windows` выбирается автоматически):
+
+```bash
+dotnet add package Crystal.UI
+```
+
+### 2. Подключение в `App.xaml`
+
+Подключите корневой словарь `CrystalTheme` — он автоматически загрузит метрики, тени, шкалу радиусов, выбранную тему (`Light` или `Dark`) и при `IncludeControls="True"` применит базовые стили ко всем стандартным контролам WPF:
 
 ```xml
 <Application x:Class="MyApp.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:crystal="clr-namespace:Crystal.UI.Theming;assembly=Crystal.UI">
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -60,16 +69,57 @@
 </Application>
 ```
 
-### 2. Управление темой и радиусом из C#
+### 3. Использование окна и компонентов
+
+Для получения кастомного заголовка и встроенной инфраструктуры диалогов, баннеров и уведомлений используйте `CrystalWindow` в качестве корневого элемента окна:
+
+```xml
+<crystal:CrystalWindow x:Class="MyApp.MainWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:crystal="http://schemas.crystalui.dev/xaml"
+                       Title="My Application"
+                       Width="960"
+                       Height="640">
+    <Grid Margin="24">
+        <Button HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Content="Сохранить изменения" />
+    </Grid>
+</crystal:CrystalWindow>
+```
+
+> **Примечание:** убедитесь, что в code-behind (`MainWindow.xaml.cs`) базовый класс `Window` либо удалён из объявления `partial class MainWindow`, либо заменён на `CrystalWindow`.
+
+### 4. Управление темой и радиусом из C#
+
+Переключение цветовой схемы в рантайме:
 
 ```csharp
 using Crystal.UI.Theming;
 
-// Переключение темы в рантайме (Light / Dark)
+// Мгновенное переключение темы (Light / Dark)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
-При необходимости `CrystalTheme` можно инициализировать программно за один проход:
+Динамическое изменение базового радиуса скруглений (`BaseRadius`) через подключённый экземпляр `CrystalTheme`:
+
+```csharp
+using System.Linq;
+using System.Windows;
+using Crystal.UI.Theming;
+
+var crystalTheme = Application.Current.Resources.MergedDictionaries
+    .OfType<CrystalTheme>()
+    .FirstOrDefault();
+
+if (crystalTheme is not null)
+{
+    crystalTheme.BaseRadius = 10; // Пересчитывает всю шкалу Crystal.Radius.* налету
+}
+```
+
+При необходимости `CrystalTheme` можно инициализировать программно за один проход (например, при загрузке пользовательских настроек до показа главного окна):
 
 ```csharp
 var theme = new CrystalTheme(
@@ -79,6 +129,14 @@ var theme = new CrystalTheme(
 
 Application.Current.Resources.MergedDictionaries.Add(theme);
 ```
+
+---
+
+## Рекомендации по работе с ресурсами в WPF
+
+- **`DynamicResource` для тем и радиусов:** при создании собственных шаблонов и контейнеров обращайтесь к семантическим кистям (`Crystal.Brush.*`) и токенам скруглений (`Crystal.Radius.*`) через `{DynamicResource ...}`. Использование `{StaticResource ...}` зафиксирует значение на момент загрузки XAML, и элементы не обновятся при вызове `ThemeManager.SetTheme(...)` или изменении `BaseRadius`.
+- **Расширения разметки палитр:** для прямой привязки к оттенкам цветовых шкал с автоматической реакцией на смену темы используйте `{crystal:PaletteBrush ...}` и `{crystal:DisplayPaletteBrush ...}` вместо ручного дублирования триггеров темы.
+- **Модульное подключение:** если вам нужны только дизайн-токены и палитры без переопределения неявных стилей стандартных элементов WPF, установите `IncludeControls="False"` в `CrystalTheme`.
 
 ---
 
@@ -97,7 +155,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 | **DrawerHost** | Выдвижные боковые панели навигации и контекстных инспекторов поверх контента. |
 | **Actionbar** | Всплывающая инверсная панель пакетных и контекстных действий со счётчиком выбора, анимацией и закрытием по `Esc`. |
 | **Banner & Snackbar** | Системные информационные полосы (`Subtle`, `Filled`, `Outline`; `Inline` / `Stacked`) и очередь всплывающих уведомлений. |
-| **PackIcon** | Векторные иконки Lucide, расширение разметки `{controls:PackIcon}` и контейнер `PackIconContainer` (`Outline`, `Subtle`, `Soft`, `Filled`, `Ghost`). |
+| **PackIcon** | Векторные иконки Lucide, расширение разметки `{crystal:PackIcon}` и контейнер `PackIconContainer` (`Outline`, `Subtle`, `Soft`, `Filled`, `Ghost`). |
 | **Button** | Кнопки различных вариантов и размеров, иконочные кнопки и настройка через `ButtonAssist`. |
 | **Input** | Поля ввода, селекторы и текстовые контролы с поддержкой подсказок, иконок и состояний валидации. |
 | **Card / GroupBox / Expander** | Карточки поверхностей с управлением скруглением и тенями (`ElevationAssist`), группирующие и сворачиваемые блоки. |
@@ -128,17 +186,25 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 
 ## Требования и сборка
 
-- **ОС:** Windows 10 / Windows 11
-- **IDE:** Visual Studio 2022 (версия **17.10+** для поддержки формата `.slnx`) или JetBrains Rider 2024.2+
-- **SDK:** .NET 8 SDK и .NET Framework 4.8 Developer Pack
+### Для использования пакета в приложении
+- **ОС:** Windows 10 / Windows 11 (или Windows Server с поддержкой Desktop Experience)
+- **Целевой фреймворк:** `.NET Framework 4.8` или `.NET 8.0+` (`net8.0-windows`)
+
+### Для сборки репозитория из исходников
+- **IDE:** Visual Studio 2022 (**17.13+** или **17.10+** с включённой поддержкой `.slnx`) либо JetBrains Rider **2024.2+**
+- **SDK:** `.NET Framework 4.8 Developer Pack` и `.NET 8 SDK` (для CLI-сборки файла `.slnx` напрямую рекомендуется **.NET SDK 9.0.200+**)
 
 Клонирование и запуск демо-приложения из командной строки:
 
 ```bash
-git clone https://github.com/<your-account>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/andreev777/Crystal.UI.git
+cd Crystal.UI
+
+# Сборка решения (при наличии .NET SDK 9.0.200+)
 dotnet build Crystal.UI.slnx -c Release
-dotnet run --project Crystal.UI.Demo -f net8.0-windows
+
+# Либо сборка и запуск напрямую через проект (если установлен только .NET 8 SDK)
+dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 
 ---

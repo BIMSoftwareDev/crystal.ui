@@ -39,7 +39,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 3. Типографика (Metrics.xaml) -->
         <localcontrols:DemoSection Title="Типографика (Typography)"
                                    Description="Шрифтовые гарнитуры (#Inter для интерфейса и #Comfortaa для заголовков) и шкала кеглей из Metrics.xaml."
                                    Margin="0,0,0,20">
@@ -107,7 +106,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Шкала радиусов скругления (CrystalTheme.BaseRadius) -->
         <localcontrols:DemoSection Title="Шкала скруглений (Radius Scale)"
                                    Description="Вычисляется динамически в CrystalTheme на основе BaseRadius (по умолчанию 6): Sm (0.6x), Md (0.8x), Lg (1.0x), Xl (1.4x), Xl2 (1.8x), Xl3 (2.2x), Xl4 (2.6x)."
                                    Margin="0,0,0,20">
@@ -203,7 +201,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 5. Шкала отступов и Высоты контролов -->
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -211,7 +208,6 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Spacing -->
             <localcontrols:DemoSection Grid.Column="0"
                                        Title="Шкала отступов (Spacing)"
                                        Description="Токены Crystal.Spacing.* (4, 8, 12, 16, 24, 32 px).">
@@ -254,7 +250,6 @@
                 </StackPanel>
             </localcontrols:DemoSection>
 
-            <!-- Control Heights -->
             <localcontrols:DemoSection Grid.Column="2"
                                        Title="Высоты контролов (ControlHeight)"
                                        Description="Стандартные высоты интерактивных элементов (24, 28, 32, 36 px).">

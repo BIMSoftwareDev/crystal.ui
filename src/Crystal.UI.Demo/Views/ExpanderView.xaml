@@ -21,7 +21,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты стилей -->
         <localcontrols:DemoSection Title="Варианты оформления (Styles)"
                                    Description="Пять встроенных стилей: базовый прозрачный (Crystal.Expander), карточный (Outlined), с выделенной шапкой (Headered), утопленный (Inset) и минималистичный (Accordion)."
                                    Margin="0,0,0,20">
@@ -61,7 +60,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Слоты шапки: LeadingIcon, Description, HeaderAction -->
         <localcontrols:DemoSection Title="Расширенная шапка (LeadingIcon, Description, HeaderAction)"
                                    Description="Присоединённые свойства ExpanderAssist позволяют добавлять иконку слева, двухстрочное описание и интерактивные элементы в правую часть шапки."
                                    Margin="0,0,0,20">
@@ -98,7 +96,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Аккордеон с группировкой (GroupName + Crystal.Expander.Accordion) -->
         <localcontrols:DemoSection Title="Аккордеон с одиночным раскрытием (ExpanderAssist.GroupName)"
                                    Description="Элементы с одинаковым ExpanderAssist.GroupName автоматически сворачивают соседние секции при открытии активной."
                                    Margin="0,0,0,20">
@@ -132,7 +129,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Индикатор раскрытия (ToggleKind и TogglePlacement) -->
         <localcontrols:DemoSection Title="Вид и позиция индикатора (ToggleKind &amp; TogglePlacement)"
                                    Description="Управление иконкой (Chevron, PlusMinus, None) и её расположением в шапке (Right, Left, Inline)."
                                    Margin="0,0,0,20">
@@ -186,7 +182,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 5. Направление раскрытия (ExpandDirection) -->
         <localcontrols:DemoSection Title="Направления раскрытия (ExpandDirection)"
                                    Description="Поддержка раскрытия вверх (Up) и в стороны (Right / Left) с вертикальной ориентацией шапки."
                                    Margin="0,0,0,0">

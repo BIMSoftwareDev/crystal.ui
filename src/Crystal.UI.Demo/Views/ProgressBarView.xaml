@@ -35,7 +35,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Цветовые варианты (CrystalProgressVariant) -->
         <localcontrols:DemoSection Title="Цветовые варианты (ProgressBarAssist.Variant)"
                                    Description="Шесть семантических цветовых схем для отражения статуса процесса."
                                    Margin="0,0,0,20">
@@ -96,7 +95,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Размеры, Форма (IsPill) и Состояния -->
         <localcontrols:DemoSection Title="Размеры, геометрия скругления и состояния"
                                    Description="Четыре предустановленных размера (Xs, Sm, Md, Lg), переключение между капсулой (IsPill) и фиксированным CornerRadius, а также состояния Indeterminate и Disabled."
                                    Margin="0,0,0,20">
@@ -187,7 +185,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Круговой индикатор (Circular) и Спиннер (Spinner) -->
         <localcontrols:DemoSection Title="Круговой индикатор (Circular) и Спиннер (Spinner)"
                                    Description="Стили Crystal.ProgressBar.Circular и Crystal.ProgressBar.Spinner поддерживают размеры Xs–Lg, настройку толщины линии (StrokeThickness) и все цветовые варианты."
                                    Margin="0,0,0,20">
@@ -269,7 +266,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Составной контрол ProgressControl -->
         <localcontrols:DemoSection Title="Составной контрол (ProgressControl)"
                                    Description="Готовый блок индикации задачи с заголовком, поясняющим текстом, процентом выполнения, счётчиком и опциональной кнопкой отмены."
                                    Margin="0,0,0,20">
@@ -298,7 +294,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Интерактивная демонстрация плавной анимации (IsSmoothAnimationEnabled) -->
         <localcontrols:DemoSection Title="Плавная анимация значения (IsSmoothAnimationEnabled)"
                                    Description="При изменении свойства Value линейный и круговой индикаторы плавно интерполируют ширину/угол дуги с CubicEase (EaseOut).">
             <localcontrols:DemoSection.HeaderContent>

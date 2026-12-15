@@ -20,7 +20,7 @@ namespace Crystal.UI.Demo.ViewModels
 
             DemoItems =
             [
-                CreatePage<HomeView>("Home", "Home"),
+                CreatePage<HomeView>("Home"),
                 .. GenerateDemoItems(),
             ];
 
@@ -133,7 +133,7 @@ namespace Crystal.UI.Demo.ViewModels
 
         private DemoItem CreatePage<TView>(
             string name,
-            string title,
+            string? title = null,
             string? description = null,
             ScrollBarVisibility horizontalScrollBarVisibilityRequirement = ScrollBarVisibility.Disabled,
             ScrollBarVisibility verticalScrollBarVisibilityRequirement = ScrollBarVisibility.Auto)
@@ -150,7 +150,7 @@ namespace Crystal.UI.Demo.ViewModels
 
         private DemoItem CreatePage<TView, TViewModel>(
             string name,
-            string title,
+            string? title = null,
             string? description = null,
             ScrollBarVisibility horizontalScrollBarVisibilityRequirement = ScrollBarVisibility.Disabled,
             ScrollBarVisibility verticalScrollBarVisibilityRequirement = ScrollBarVisibility.Auto)

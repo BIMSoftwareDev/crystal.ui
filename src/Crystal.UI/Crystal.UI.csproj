@@ -9,7 +9,7 @@
 	  <AssemblyName>Crystal.UI</AssemblyName>
 	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
 	  <PackageId>Crystal.UI</PackageId>
-	  <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 	  <Title>Crystal.UI</Title>
 	  <Company>andreev777</Company>
 	  <Product>Crystal.UI</Product>
@@ -18,6 +18,9 @@
 	  <Description>WPF UI-kit</Description>
 	  <PackageProjectUrl></PackageProjectUrl>
 	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
+	  <PackageIcon>crystal-256.png</PackageIcon>
+	  <Version>1.0.0</Version>
+	  <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +32,14 @@
   <ItemGroup>
     <Resource Include="Themes\Resources\Comfortaa.ttf" />
     <EmbeddedResource Include="Themes\Resources\Icons.json" />
+    <None Include="..\..\crystal-256.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="..\..\README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
     <Resource Include="Themes\Resources\GeistMono.ttf" />
     <Resource Include="Themes\Resources\Inter.ttf" />
   </ItemGroup>

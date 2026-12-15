@@ -27,7 +27,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Базовые варианты и горячие клавиши (Compact + Shortcut) -->
         <localcontrols:DemoSection Title="Компактные подсказки и хоткеи (Compact &amp; Shortcut)"
                                    Description="По умолчанию используется контрастный вариант Compact. Свойство ToolTipAssist.Shortcut добавляет стилизованный Kbd-бейдж прямо с целевого контрола."
                                    Margin="0,0,0,20">
@@ -80,7 +79,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Расширенный вариант (Rich Variant) -->
         <localcontrols:DemoSection Title="Расширенные подсказки (Variant = Rich)"
                                    Description="Режим Rich использует светлую/поверхностную палитру Popover и подходит для подробных пояснений с заголовком, иконкой и многострочным описанием."
                                    Margin="0,0,0,20">
@@ -132,7 +130,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Сторона появления (ToolTipPlacement) -->
         <localcontrols:DemoSection Title="Позиционирование (ToolTipPlacement)"
                                    Description="Предпочтительная сторона появления подсказки относительно контрола (Top, Bottom, Left, Right) с автоматическим переворотом у границ экрана."
                                    Margin="0,0,0,20">
@@ -179,7 +176,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Выравнивание вдоль грани и отступ (Alignment & SideOffset) -->
         <localcontrols:DemoSection Title="Выравнивание и дистанция (Alignment &amp; SideOffset)"
                                    Description="Выравнивание подсказки по началу (Start), центру (Center) или концу (End) целевого контрола, а также настройка отступа SideOffset."
                                    Margin="0,0,0,20">
@@ -232,7 +228,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Настройки поведения и состояний -->
         <localcontrols:DemoSection Title="Параметры отображения и состояния"
                                    Description="Ограничение ширины (MaxWidth), отключение тени (ShowShadow), отключение анимации (IsAnimationEnabled) и показ на неактивном контроле (ShowOnDisabled).">
             <WrapPanel VerticalAlignment="Center">

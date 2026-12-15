@@ -103,7 +103,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Форматирование, Точка и Форма -->
         <localcontrols:DemoSection Title="Форматирование, лимиты и форма"
                                    Description="Сокращение чисел сверх MaxValue, управление отображением нуля (ShowZero), компактный режим точки (IsDot) и переключение капсулы (IsPill)."
                                    Margin="0,0,0,20">
@@ -153,7 +152,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Обёртка Badged и Вырез (ShowCutout) -->
         <localcontrols:DemoSection Title="Контейнер Badged и контурный вырез (ShowCutout)"
                                    Description="Контрол Badged оборачивает произвольный контент. Свойство ShowCutout создаёт контрастную рамку в цвет фона вокруг бейджа."
                                    Margin="0,0,0,20">
@@ -218,7 +216,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Прикрепляемые свойства BadgeAssist (Adorner) -->
         <localcontrols:DemoSection Title="Прикрепляемый бейдж (BadgeAssist)"
                                    Description="Позволяет навесить бейдж на любой FrameworkElement через AdornerLayer без оборачивания в дополнительный контейнер."
                                    Margin="0,0,0,20">
@@ -259,7 +256,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Позиционирование (BadgePlacementMode) -->
         <localcontrols:DemoSection Title="Позиционирование (BadgePlacementMode)"
                                    Description="Восемь опорных точек размещения индикатора относительно целевого элемента."
                                    Margin="0,0,0,20">
@@ -346,7 +342,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 6. Интерактивная проверка динамики и анимации -->
         <localcontrols:DemoSection Title="Динамическое обновление и анимация (AnimateOnChange)"
                                    Description="При изменении значения срабатывает импульсная анимация масштабирования. При значении 0 бейдж со ShowZero=False автоматически скрывается.">
             <localcontrols:DemoSection.HeaderContent>

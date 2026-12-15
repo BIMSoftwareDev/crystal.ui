@@ -163,7 +163,7 @@ namespace Crystal.UI.Demo
 
         private static void OnCopyApplicationCommandCanExecute(object sender, CanExecuteRoutedEventArgs e)
         {
-            string? text = e.Parameter as string ?? (sender as XamlDisplay)?.Xaml;
+            var text = e.Parameter as string ?? (sender as XamlDisplay)?.Xaml;
             e.CanExecute = !string.IsNullOrEmpty(text);
             e.Handled = true;
         }
@@ -220,7 +220,7 @@ namespace Crystal.UI.Demo
         private static bool TrySetClipboardText(string text)
         {
             // Защита от кратковременной блокировки буфера обмена Win32 (CLIPBRD_E_CANT_OPEN)
-            for (int attempt = 0; attempt < 4; attempt++)
+            for (var attempt = 0; attempt < 4; attempt++)
             {
                 try
                 {
@@ -372,13 +372,13 @@ namespace Crystal.UI.Demo
             var monoFont = editor.TryFindResource("XamlDisplay.Font.Mono") as FontFamily ?? _fallbackMonoFont;
             editor.FontFamily = monoFont;
 
-            Color accentColor = TryGetColor(editor, "Crystal.Brush.Ring", Color.FromRgb(0x09, 0x69, 0xDA));
+            var accentColor = TryGetColor(editor, "Crystal.Brush.Ring", Color.FromRgb(0x09, 0x69, 0xDA));
             var selectionBrush = new SolidColorBrush(Color.FromArgb(0x38, accentColor.R, accentColor.G, accentColor.B));
             selectionBrush.Freeze();
             editor.TextArea.SelectionBrush = selectionBrush;
 
-            bool isDark = ThemeManager.Theme == CrystalThemeVariant.Dark;
-            ref IHighlightingDefinition? cacheSlot = ref (isDark ? ref _sDarkHighlighting : ref _sLightHighlighting);
+            var isDark = ThemeManager.Theme == CrystalThemeVariant.Dark;
+            ref var cacheSlot = ref (isDark ? ref _sDarkHighlighting : ref _sLightHighlighting);
             cacheSlot ??= BuildCrystalXamlHighlighting(editor, isDark);
 
             editor.SyntaxHighlighting = cacheSlot;
@@ -389,12 +389,12 @@ namespace Crystal.UI.Demo
             if (e.Handled || sender is not TextEditor editor || Keyboard.Modifiers != ModifierKeys.None)
                 return;
 
-            ScrollViewer? innerScroll = FindDescendantScrollViewer(editor);
+            var innerScroll = FindDescendantScrollViewer(editor);
             if (innerScroll is null)
                 return;
 
-            bool canScrollDown = e.Delta < 0 && innerScroll.VerticalOffset < innerScroll.ScrollableHeight;
-            bool canScrollUp = e.Delta > 0 && innerScroll.VerticalOffset > 0.0;
+            var canScrollDown = e.Delta < 0 && innerScroll.VerticalOffset < innerScroll.ScrollableHeight;
+            var canScrollUp = e.Delta > 0 && innerScroll.VerticalOffset > 0.0;
 
             if (canScrollDown || canScrollUp)
                 return;
@@ -414,14 +414,14 @@ namespace Crystal.UI.Demo
 
         private static ScrollViewer? FindDescendantScrollViewer(DependencyObject root)
         {
-            int count = VisualTreeHelper.GetChildrenCount(root);
-            for (int i = 0; i < count; i++)
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
             {
-                DependencyObject child = VisualTreeHelper.GetChild(root, i);
+                var child = VisualTreeHelper.GetChild(root, i);
                 if (child is ScrollViewer sv)
                     return sv;
 
-                ScrollViewer? nested = FindDescendantScrollViewer(child);
+                var nested = FindDescendantScrollViewer(child);
                 if (nested is not null)
                     return nested;
             }
@@ -441,23 +441,23 @@ namespace Crystal.UI.Demo
 
                 using var stringReader = new StringReader(_crystalXamlXshd);
                 using var xmlReader = XmlReader.Create(stringReader, settings);
-                IHighlightingDefinition definition = HighlightingLoader.Load(xmlReader, HighlightingManager.Instance);
+                var definition = HighlightingLoader.Load(xmlReader, HighlightingManager.Instance);
 
                 // Разрешаем цвета из семантических токенов Crystal.Brush.* с фоллбэками по шкале Primer/Crystal
-                Color comment = TryGetColor(context, "Crystal.Brush.Muted.Foreground",
+                var comment = TryGetColor(context, "Crystal.Brush.Muted.Foreground",
                     isDark ? Color.FromRgb(0x8B, 0x94, 0x9E) : Color.FromRgb(0x59, 0x63, 0x6E));
-                Color delimiter = TryGetColor(context, "Crystal.Brush.Pale.Foreground",
+                var delimiter = TryGetColor(context, "Crystal.Brush.Pale.Foreground",
                     isDark ? Color.FromRgb(0x65, 0x6C, 0x76) : Color.FromRgb(0x81, 0x8B, 0x98));
-                Color tag = TryGetColor(context, "Crystal.Brush.Tag.Success.Foreground",
+                var tag = TryGetColor(context, "Crystal.Brush.Tag.Success.Foreground",
                     isDark ? Color.FromRgb(0x3F, 0xB9, 0x50) : Color.FromRgb(0x11, 0x63, 0x29));
-                Color attrName = TryGetColor(context, "Crystal.Brush.Tag.Primary.Foreground",
+                var attrName = TryGetColor(context, "Crystal.Brush.Tag.Primary.Foreground",
                     isDark ? Color.FromRgb(0x79, 0xC0, 0xFF) : Color.FromRgb(0x05, 0x50, 0xAE));
-                Color attrValue = isDark
+                var attrValue = isDark
                     ? TryGetPaletteColor(context, "Crystal.Palette.Blue.1", Color.FromRgb(0xA5, 0xD6, 0xFF))
                     : TryGetPaletteColor(context, "Crystal.Palette.Blue.8", Color.FromRgb(0x0A, 0x30, 0x69));
-                Color markupKeyword = TryGetColor(context, "Crystal.Brush.Tag.Done.Foreground",
+                var markupKeyword = TryGetColor(context, "Crystal.Brush.Tag.Done.Foreground",
                     isDark ? Color.FromRgb(0xD2, 0xA8, 0xFF) : Color.FromRgb(0x66, 0x39, 0xBA));
-                Color markupParam = TryGetColor(context, "Crystal.Brush.Tag.Orange.Foreground",
+                var markupParam = TryGetColor(context, "Crystal.Brush.Tag.Orange.Foreground",
                     isDark ? Color.FromRgb(0xFF, 0xA6, 0x57) : Color.FromRgb(0x95, 0x38, 0x00));
 
                 ConfigureHighlightColor(definition, "Comment", comment, FontStyles.Italic);
@@ -487,7 +487,7 @@ namespace Crystal.UI.Demo
             Color color,
             FontStyle? fontStyle = null)
         {
-            HighlightingColor? named = definition.GetNamedColor(name);
+            var named = definition.GetNamedColor(name);
             if (named is null)
                 return;
 

@@ -5,6 +5,10 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/CheckBox.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <StreamGeometry x:Key="Crystal.Geometry.DataGrid.CheckMark" po:Freeze="True">M 1,4.5 L 3.8,7.3 L 9.5,1.5</StreamGeometry>
     <StreamGeometry x:Key="Crystal.Geometry.DataGrid.IndeterminateMark" po:Freeze="True">M 0,0 L 1,0</StreamGeometry>
     <StreamGeometry x:Key="Crystal.Geometry.DataGrid.SortAsc" po:Freeze="True">M 6,2.5 L 6,11.5 M 2.5,6 L 6,2.5 L 9.5,6</StreamGeometry>
@@ -340,87 +344,10 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style x:Key="Crystal.DataGrid.CheckBox" TargetType="{x:Type CheckBox}">
-        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Input}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+    <Style x:Key="Crystal.DataGrid.CheckBox" TargetType="{x:Type CheckBox}" BasedOn="{StaticResource Crystal.CheckBox}">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type CheckBox}">
-                    <Grid Width="{TemplateBinding Width}"
-                          Height="{TemplateBinding Height}"
-                          Background="Transparent"
-                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
-                        <Border x:Name="PART_FocusRing"
-                                Margin="-2.5"
-                                IsHitTestVisible="False"
-                                Visibility="Collapsed"
-                                BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
-                                BorderThickness="1.5"
-                                CornerRadius="6" />
-
-                        <Border x:Name="PART_Box"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
-                                UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
-                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-
-                        <Path x:Name="PART_Glyph"
-                              Width="9.5"
-                              Height="7"
-                              Visibility="Collapsed"
-                              IsHitTestVisible="False"
-                              Stretch="Uniform"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
-                              Data="{StaticResource Crystal.Geometry.DataGrid.CheckMark}"
-                              Stroke="{DynamicResource Crystal.Brush.Primary.Foreground}"
-                              StrokeThickness="1.4"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              StrokeLineJoin="Round" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="PART_Box" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Ring}" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="PART_Box" Property="BorderThickness" Value="0" />
-                            <Setter TargetName="PART_Box" Property="Background" Value="{DynamicResource Crystal.Brush.Primary}" />
-                            <Setter TargetName="PART_Glyph" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="{x:Null}">
-                            <Setter TargetName="PART_Box" Property="BorderThickness" Value="0" />
-                            <Setter TargetName="PART_Box" Property="Background" Value="{DynamicResource Crystal.Brush.Primary}" />
-                            <Setter TargetName="PART_Glyph" Property="Data" Value="{StaticResource Crystal.Geometry.DataGrid.IndeterminateMark}" />
-                            <Setter TargetName="PART_Glyph" Property="Stretch" Value="Fill" />
-                            <Setter TargetName="PART_Glyph" Property="Width" Value="8" />
-                            <Setter TargetName="PART_Glyph" Property="Height" Value="1.4" />
-                            <Setter TargetName="PART_Glyph" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="Crystal.DataGrid.ComboBox.Display" TargetType="{x:Type ComboBox}">
@@ -524,6 +451,10 @@
                     </Border>
 
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground"
+                                    Value="{Binding Path=(controls:DataGridAssist.SelectedForeground), RelativeSource={RelativeSource Self}}" />
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="PART_CellBorder"
                                     Property="BorderBrush"
@@ -889,7 +820,7 @@
 
     <Style x:Key="Crystal.DataGrid" TargetType="{x:Type DataGrid}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
-        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Card.Foreground}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
         <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
         <Setter Property="RowBackground" Value="Transparent" />
@@ -933,6 +864,7 @@
         <Setter Property="controls:DataGridAssist.HeaderBackground" Value="{DynamicResource Crystal.Brush.Header}" />
         <Setter Property="controls:DataGridAssist.HoverBackground" Value="{DynamicResource Crystal.Brush.Hover}" />
         <Setter Property="controls:DataGridAssist.SelectedBackground" Value="{DynamicResource Crystal.Brush.Selected}" />
+        <Setter Property="controls:DataGridAssist.SelectedForeground" Value="{DynamicResource Crystal.Brush.Foreground}" />
         <Setter Property="controls:DataGridAssist.SelectionIndicatorBrush" Value="{DynamicResource Crystal.Brush.Primary}" />
         <Setter Property="controls:DataGridAssist.ShowRowHover" Value="True" />
         <Setter Property="controls:DataGridAssist.ShowSelectionIndicator" Value="False" />

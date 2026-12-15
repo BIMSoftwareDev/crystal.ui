@@ -9,10 +9,37 @@
                         mc:Ignorable="d"
                         Style="{DynamicResource Crystal.Window}"
                         Title="Crystal UI"
+                        Version="Version"
                         LeftMargin="0"
                         RightMargin="0"
                         MinHeight="600" MinWidth="800"
                         Height="900" Width="1440">
+
+    <controls:CrystalWindow.LeftCommands>
+        <controls:CrystalWindowCommands>
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="RefreshCcw" />
+        </controls:CrystalWindowCommands>
+    </controls:CrystalWindow.LeftCommands>
+
+    <controls:CrystalWindow.RightCommands>
+        <controls:CrystalWindowCommands>
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="BookOpen" />
+
+            <Button Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Пример кнопки"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="Settings" />
+        </controls:CrystalWindowCommands>
+    </controls:CrystalWindow.RightCommands>
 
     <controls:DrawerHost IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
         <controls:DrawerHost.LeftDrawerContent>
@@ -107,9 +134,10 @@
                 </Grid.RowDefinitions>
 
                 <Border Margin="20 12 20 0"
-                        BorderThickness="0 0 0 1">
+                        BorderThickness="0 0 0 1"
+                        Visibility="{Binding SelectedItem.Title, Converter={StaticResource TextVisibilityConverter}}">
                     <StackPanel MaxWidth="1120">
-                        <TextBlock Text="{Binding SelectedItem.Name}"
+                        <TextBlock Text="{Binding SelectedItem.Title}"
                                    FontSize="21"
                                    FontWeight="Bold" />
 

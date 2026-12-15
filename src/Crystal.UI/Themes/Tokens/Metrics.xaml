@@ -63,9 +63,9 @@
 
     <!-- Tag / Badge -->
     <sys:Double x:Key="Crystal.Tag.Height.Sm">20</sys:Double>
-    <Thickness x:Key="Crystal.Padding.Tag.Sm">6,1,6,1</Thickness>
-    <Thickness x:Key="Crystal.Padding.Tag">8,2,8,2</Thickness>
-    <Thickness x:Key="Crystal.Padding.Tag.Lg">10,3,10,3</Thickness>
+    <Thickness x:Key="Crystal.Padding.Tag.Sm">4,1,4,1</Thickness>
+    <Thickness x:Key="Crystal.Padding.Tag">6,2,6,2</Thickness>
+    <Thickness x:Key="Crystal.Padding.Tag.Lg">8,3,8,3</Thickness>
     <sys:Double x:Key="Crystal.Badge.DotSize">8</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Badge">11</sys:Double>
     <Thickness x:Key="Crystal.Padding.Badge">6,0,6,0</Thickness>

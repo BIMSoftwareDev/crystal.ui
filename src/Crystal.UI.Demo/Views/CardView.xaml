@@ -27,12 +27,10 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Анатомия карточки: Header, Content, Footer -->
         <localcontrols:DemoSection Title="Структура карточки (Header, Content, Footer)"
                                    Description="Карточка может состоять только из тела, иметь заголовок, подвал или все три секции одновременно."
                                    Margin="0,0,0,20">
             <WrapPanel>
-                <!-- Только Content -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_BodyOnly">
                         <controls:Card Width="300">
@@ -50,7 +48,6 @@
                     <TextBlock Text="Только Content" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
-                <!-- Header + Content -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_HeaderAndBody">
                         <controls:Card Width="300"
@@ -69,7 +66,6 @@
                     <TextBlock Text="Header + Content" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
-                <!-- Header + Content + Footer -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_FullStructure">
                         <controls:Card Width="300"
@@ -95,12 +91,10 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Разделители секций (Dividers) и Header-Only -->
         <localcontrols:DemoSection Title="Разделители секций и автоскрытие тела"
                                    Description="Свойства IsHeaderDividerVisible и IsFooterDividerVisible добавляют линии разделения и автоматически выравнивают внутренние отступы секций. Если Content не задан, PART_Body автоматически скрывается."
                                    Margin="0,0,0,20">
             <WrapPanel>
-                <!-- С разделителями -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_WithDividers">
                         <controls:Card Width="320"
@@ -141,7 +135,6 @@
                     <TextBlock Text="IsHeaderDividerVisible + IsFooterDividerVisible" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
-                <!-- Только Header (HasContent = False) -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_HeaderOnly">
                         <controls:Card Width="320">
@@ -167,12 +160,10 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Обрезка содержимого (ClipContent) и скругление (UniformCornerRadius) -->
         <localcontrols:DemoSection Title="Обрезка по контуру (ClipContent) и радиус углов"
                                    Description="При ClipContent=True внутренний контейнер обрезается по RectangleGeometry с учётом UniformCornerRadius и толщины рамки — идеально для баннеров и карточек с медиа-шапкой."
                                    Margin="0,0,0,20">
             <WrapPanel>
-                <!-- Карточка с баннером без отступов в шапке -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_ClipContent_Media">
                         <controls:Card Width="300"
@@ -211,7 +202,6 @@
                     <TextBlock Text="ClipContent = True (HeaderPadding = 0)" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
-                <!-- Увеличенный радиус скругления -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_CornerRadius_16">
                         <controls:Card Width="300"
@@ -226,7 +216,6 @@
                     <TextBlock Text="UniformCornerRadius = 16" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
-                <!-- Строгие прямые углы -->
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_CornerRadius_0">
                         <controls:Card Width="300"
@@ -242,7 +231,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Поверхность и тень (ElevationAssist & Surface) -->
         <localcontrols:DemoSection Title="Тень и варианты поверхности"
                                    Description="По умолчанию карточка имеет среднюю тень (Elevation=Medium). Для вложенных карточек или плоских панелей тень можно отключить (Elevation=None) и изменить кисть фона."
                                    Margin="0,0,0,20">
@@ -290,7 +278,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Интерактивная проверка свойств -->
         <localcontrols:DemoSection Title="Интерактивная настройка параметров"
                                    Description="Переключайте разделители секций и обрезку содержимого в реальном времени.">
             <localcontrols:DemoSection.HeaderContent>

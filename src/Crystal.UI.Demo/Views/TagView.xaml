@@ -35,7 +35,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Визуальные варианты (TagVariant) -->
         <localcontrols:DemoSection Title="Визуальные варианты (Variant)"
                                    Description="Четыре базовых стиля поверхности: Outline (по умолчанию), Subtle (тонированный с рамкой), Soft (тонированный без рамки) и Filled (контрастная заливка)."
                                    Margin="0,0,0,20">
@@ -78,12 +77,10 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Цветовая палитра (TagColor) -->
         <localcontrols:DemoSection Title="Цветовая семантика и палитра (Color)"
                                    Description="Девять преднастроенных цветов в комбинации с вариантами Subtle, Outline и Filled."
                                    Margin="0,0,0,20">
             <StackPanel>
-                <!-- Subtle -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Text="Subtle" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tag_Colors_Subtle">
@@ -119,7 +116,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Filled -->
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Filled" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tag_Colors_Filled">
@@ -139,7 +135,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Размеры и форма капсулы (Size & IsPill) -->
         <localcontrols:DemoSection Title="Размеры и форма (Size, IsPill)"
                                    Description="Три ступени размерной шкалы (Sm, Md, Lg) и режим капсулы IsPill с автоматической оптической компенсацией боковых отступов."
                                    Margin="0,0,0,20">
@@ -187,7 +182,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Точка статуса, иконки и дополнительные слоты -->
         <localcontrols:DemoSection Title="Индикатор-точка, иконки и слоты контента"
                                    Description="Встроенная точка статуса (ShowDot), векторная иконка (LeadingIcon) и дополнительные слоты LeftContent / RightContent для счётчиков или метаданных."
                                    Margin="0,0,0,20">
@@ -240,7 +234,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Интерактивные чипы и фильтрация (IsCheckable / IsClickable) -->
         <localcontrols:DemoSection Title="Интерактивные чипы и фильтры (Filter &amp; Action Chips)"
                                    Description="Кликните по тегам: режим IsCheckable переключает состояние IsSelected с отображением галочки, а IsClickable включает визуальные состояния наведения и нажатия."
                                    Margin="0,0,0,20">
@@ -307,7 +300,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 6. Закрываемые теги (ShowCloseButton & AutoCollapseOnClose) -->
         <localcontrols:DemoSection Title="Удаляемые теги (ShowCloseButton)"
                                    Description="Свойство ShowCloseButton добавляет кнопку закрытия (также срабатывает по клавишам Delete/Backspace при фокусе). При AutoCollapseOnClose=True тег автоматически скрывается по клику на крестик.">
             <WrapPanel VerticalAlignment="Center">

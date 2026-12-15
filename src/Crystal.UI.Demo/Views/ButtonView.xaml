@@ -27,7 +27,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты стилей (Variants) -->
         <localcontrols:DemoSection Title="Варианты стилей (Styles)"
                                    Description="Семь базовых стилей оформления. Стиль Crystal.Button.Primary применяется к Button по умолчанию."
                                    Margin="0,0,0,20">
@@ -90,7 +89,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Размеры текстовых кнопок (ButtonAssist.Size) -->
         <localcontrols:DemoSection Title="Размеры кнопок (ButtonAssist.Size)"
                                    Description="Четыре высотных габарита для текстовых кнопок: Xs, Sm, Default и Lg."
                                    Margin="0,0,0,20">
@@ -141,7 +139,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Кнопки с иконками (LeadingIcon & TrailingIcon) -->
         <localcontrols:DemoSection Title="Кнопки с иконками (LeadingIcon и TrailingIcon)"
                                    Description="Прикрепляемые свойства HasLeadingIcon / LeadingIcon и HasTrailingIcon / TrailingIcon позволяют добавлять иконки слева, справа или с обеих сторон без переопределения ContentTemplate."
                                    Margin="0,0,0,20">
@@ -190,7 +187,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Квадратные иконочные кнопки (Icon Sizes) -->
         <localcontrols:DemoSection Title="Иконочные кнопки (IconXs, IconSm, Icon, IconLg)"
                                    Description="При Content={x:Null} и выборе одного из иконочных размеров кнопка становится квадратной и автоматически обнуляет внешние отступы иконки."
                                    Margin="0,0,0,20">
@@ -257,7 +253,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Форма, скругление и подчёркивание (CornerRadius & UnderlineOnHover) -->
         <localcontrols:DemoSection Title="Кастомизация формы и эффектов (ButtonAssist)"
                                    Description="Настройка радиуса скругления через ButtonAssist.CornerRadius, подчёркивания текста при наведении (UnderlineOnHover) и теней (ElevationAssist)."
                                    Margin="0,0,0,20">
@@ -294,7 +289,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 6. Состояния активности (Enabled / Disabled) -->
         <localcontrols:DemoSection Title="Состояния активности (IsEnabled)"
                                    Description="При IsEnabled=False корневой контейнер кнопки автоматически снижает непрозрачность до Crystal.Opacity.Disabled и переключает курсор на стандартную стрелку.">
             <localcontrols:DemoSection.HeaderContent>

@@ -168,7 +168,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Горизонтальный скролл Shift + Wheel -->
         <localcontrols:DemoSection Title="Горизонтальная прокрутка (SupportHorizontalScroll)"
                                    Description="Включает прокрутку по горизонтали через Shift + колесо мыши или боковой наклон колеса (WM_MOUSEHWHEEL)."
                                    Margin="0,0,0,20">
@@ -235,7 +234,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 3. Поведение вложенной прокрутки (OverscrollBehavior) -->
         <localcontrols:DemoSection Title="Цепочка прокрутки во вложенных контейнерах (OverscrollBehavior)"
                                    Description="Contain запирает скролл внутри контейнера даже на границах; Auto передаёт вращение колеса родительской странице при достижении края; None полностью изолирует колесо."
                                    Margin="0,0,0,20">
@@ -326,7 +324,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Настройка ползунка ScrollBarAssist -->
         <localcontrols:DemoSection Title="Кастомизация полосы прокрутки (ScrollBarAssist)"
                                    Description="Прикрепляемые свойства для управления базовой толщиной ползунка, толщиной при наведении, радиусом скругления и расширением."
                                    Margin="0,0,0,0">

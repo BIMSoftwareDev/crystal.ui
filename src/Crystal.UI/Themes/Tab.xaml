@@ -763,16 +763,13 @@
         <Setter Property="controls:TabItemAssist.Variant" Value="Underlined" />
     </Style>
 
-    <Style x:Key="Crystal.TabItem.Segmented" TargetType="{x:Type TabItem}" BasedOn="{StaticResource Crystal.TabItem}">
+    <Style x:Key="Crystal.TabItem.Outlined" TargetType="{x:Type TabItem}" BasedOn="{StaticResource Crystal.TabItem}">
         <Setter Property="controls:TabItemAssist.Variant" Value="Segmented" />
     </Style>
 
     <Style x:Key="Crystal.TabItem.Pills" TargetType="{x:Type TabItem}" BasedOn="{StaticResource Crystal.TabItem}">
         <Setter Property="controls:TabItemAssist.Variant" Value="Pills" />
     </Style>
-
-    <Style x:Key="CrystalUnderlinedTabItem" TargetType="{x:Type TabItem}" BasedOn="{StaticResource Crystal.TabItem.Underlined}" />
-    <Style x:Key="CrystalOutlinedTabItem" TargetType="{x:Type TabItem}" BasedOn="{StaticResource Crystal.TabItem.Segmented}" />
 
     <ControlTemplate x:Key="Crystal.TabControl.Template" TargetType="{x:Type TabControl}">
         <DockPanel KeyboardNavigation.TabNavigation="Local"
@@ -1091,7 +1088,7 @@
                 <Setter Property="controls:TabAssist.ItemSpacing" Value="2" />
             </Trigger>
 
-            <Trigger Property="ItemContainerStyle" Value="{StaticResource CrystalOutlinedTabItem}">
+            <Trigger Property="ItemContainerStyle" Value="{StaticResource Crystal.TabItem.Outlined}">
                 <Setter Property="controls:TabAssist.Variant" Value="Segmented" />
             </Trigger>
         </Style.Triggers>

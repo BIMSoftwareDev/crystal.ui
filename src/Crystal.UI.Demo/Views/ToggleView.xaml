@@ -82,7 +82,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. CheckBox: HelperText, ContentPlacement и валидация -->
         <localcontrols:DemoSection Title="CheckBox — описания, расположение текста и ошибки"
                                    Description="Дополнительный поясняющий текст (HelperText), инверсия стороны подписи (ContentPlacement) и отображение ошибки (IsInvalid + ErrorText)."
                                    Margin="0,0,0,20">
@@ -115,7 +114,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Switch (Crystal.SwitchCheckBox) -->
         <localcontrols:DemoSection Title="Switch (Crystal.SwitchCheckBox)"
                                    Description="Переключатель-тумблер на базе CheckBox. Поддерживает размеры Sm/Md/Lg, промежуточное состояние, пояснения и кастомные цвета."
                                    Margin="0,0,0,20">
@@ -206,7 +204,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Switch (Crystal.SwitchCheckBox.GH) -->
         <localcontrols:DemoSection Title="Switch (Crystal.SwitchCheckBox.GH)"
                                    Description="Переключатель-тумблер на базе SwitchCheckBox в стиле GitHub. Поддерживает размеры Sm/Md/Lg, промежуточное состояние, пояснения и кастомные цвета."
                                    Margin="0,0,0,20">
@@ -297,7 +294,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. RadioButton: стандартный стиль -->
         <localcontrols:DemoSection Title="RadioButton — размеры, описания и состояния"
                                    Description="Одиночный выбор из группы опций с поддержкой RadioButtonAssist (Size, HelperText, ContentPlacement, IsInvalid)."
                                    Margin="0,0,0,20">
@@ -308,7 +304,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Размеры -->
                 <StackPanel Grid.Column="0" Margin="0,0,24,0">
                     <smtx:XamlDisplay UniqueKey="Toggle_Radio_Sizes" HorizontalAlignment="Left">
                         <StackPanel>
@@ -328,7 +323,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- С описанием HelperText -->
                 <StackPanel Grid.Column="1" Margin="0,0,24,0">
                     <smtx:XamlDisplay UniqueKey="Toggle_Radio_HelperText" HorizontalAlignment="Left">
                         <StackPanel>
@@ -349,7 +343,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Валидация -->
                 <StackPanel Grid.Column="2">
                     <smtx:XamlDisplay UniqueKey="Toggle_Radio_Validation" HorizontalAlignment="Left">
                         <StackPanel>
@@ -367,7 +360,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 6. Card RadioButton (CrystalCardRadioButton) -->
         <localcontrols:DemoSection Title="Карточные радиокнопки (CrystalCardRadioButton)"
                                    Description="Стиль CrystalCardRadioButton превращает RadioButton в полноценную интерактивную карточку с акцентной рамкой при выборе."
                                    Margin="0,0,0,20">

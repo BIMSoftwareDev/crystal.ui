@@ -46,7 +46,6 @@ namespace Crystal.UI.Controls
             SetCurrentValue(LeftCommandsProperty, new CrystalWindowCommands());
             SetCurrentValue(RightCommandsProperty, new CrystalWindowCommands());
             SetCurrentValue(InnerDrawerHostProperty, new DrawerHost());
-            //SetCurrentValue(SnackbarsProperty, new Snackbars());
             SetCurrentValue(DialogHostsProperty, new DialogHosts());
             SetCurrentValue(DialogIdentifierProperty, Guid.NewGuid().ToString("N"));
 

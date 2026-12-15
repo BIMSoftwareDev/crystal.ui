@@ -301,13 +301,5 @@
         <Setter Property="controls:ToolTipAssist.Variant" Value="Rich" />
     </Style>
 
-    <Style x:Key="CrystalToolTip"
-           TargetType="{x:Type ToolTip}"
-           BasedOn="{StaticResource Crystal.ToolTip}" />
-
-    <Style x:Key="CrystalLargeToolTip"
-           TargetType="{x:Type ToolTip}"
-           BasedOn="{StaticResource Crystal.ToolTip.Rich}" />
-
     <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource Crystal.ToolTip}" />
 </ResourceDictionary>

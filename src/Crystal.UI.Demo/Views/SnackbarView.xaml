@@ -42,11 +42,9 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- Основной скроллируемый контент страницы -->
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="1120">
-                <!-- 1. Интерактивная очередь сообщений (SnackbarMessageQueue) -->
                 <localcontrols:DemoSection Title="Интерактивная очередь (SnackbarMessageQueue)"
                                            Description="Очередь автоматически управляет временем показа, приостанавливает таймер при наведении мыши и продвигает ошибки (Error / Persistent) в начало."
                                            Margin="0,0,0,20">
@@ -63,7 +61,6 @@
                     </localcontrols:DemoSection.HeaderContent>
 
                     <StackPanel>
-                        <!-- Выбор Appearance для живого тоста -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                             <TextBlock Text="Стиль поверхности (Appearance):"
                                        VerticalAlignment="Center"
@@ -80,7 +77,6 @@
                             </ComboBox>
                         </StackPanel>
 
-                        <!-- Кнопки отправки по статусам -->
                         <WrapPanel>
                             <Button Content="Default"
                                     Command="{Binding ShowKindCommand}"
@@ -125,7 +121,6 @@
                     </StackPanel>
                 </localcontrols:DemoSection>
 
-                <!-- 2. Семантические виды (SnackbarKind) -->
                 <localcontrols:DemoSection Title="Семантические типы (SnackbarKind)"
                                            Description="Встроенные векторные иконки статусов и анимированный индикатор для фоновых задач (Loading)."
                                            Margin="0,0,0,20">
@@ -208,7 +203,6 @@
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <!-- 3. Стили оформления поверхности (SnackbarAppearance) -->
                 <localcontrols:DemoSection Title="Стили поверхности (SnackbarAppearance)"
                                            Description="Четыре визуальных режима: Surface (по умолчанию), Inverted (контрастный), Subtle (мягкий оттенок) и Filled (насыщенная заливка)."
                                            Margin="0,0,0,20">
@@ -275,7 +269,6 @@
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <!-- 4. Заголовок, Кнопки действия и Пользовательская иконка -->
                 <localcontrols:DemoSection Title="Заголовки, действия (ActionContent) и пользовательские иконки"
                                            Description="Автоматическое или принудительное размещение кнопки действия в одну строку (Inline) либо на нижней строке (SeparateLine)."
                                            Margin="0,0,0,20">
@@ -325,7 +318,6 @@
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <!-- 5. Позиционирование (SnackbarPlacement) -->
                 <localcontrols:DemoSection Title="Позиционирование (SnackbarPlacement)"
                                            Description="Нажмите на любую точку, чтобы показать всплывающее уведомление в соответствующей части области просмотра.">
                     <WrapPanel>
@@ -369,7 +361,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Хост для интерактивных уведомлений поверх страницы -->
         <controls:Snackbar x:Name="PageSnackbar"
                            MessageQueue="{Binding MessageQueue}"
                            Placement="{Binding SelectedPlacement}"

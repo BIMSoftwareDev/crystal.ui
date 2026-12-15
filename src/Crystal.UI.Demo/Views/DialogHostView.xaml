@@ -24,7 +24,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Готовые уровни DialogHostControl (Info, Success, Warning, Error) -->
         <localcontrols:DemoSection Title="Уровни диалогов (DialogHostControl)"
                                    Description="Передача готового экземпляра DialogHostControl через CommandParameter команды DialogHost.OpenDialogCommand."
                                    Margin="0,0,0,20"
@@ -43,7 +42,6 @@
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
 
                             <WrapPanel HorizontalAlignment="Center">
-                                <!-- Info -->
                                 <Button Content="Info"
                                         Margin="0,0,10,0"
                                         Style="{StaticResource Crystal.Button.Secondary}"
@@ -58,7 +56,6 @@
                                     </Button.CommandParameter>
                                 </Button>
 
-                                <!-- Success -->
                                 <Button Content="Success"
                                         Margin="0,0,10,0"
                                         Style="{StaticResource Crystal.Button.Success}"
@@ -73,7 +70,6 @@
                                     </Button.CommandParameter>
                                 </Button>
 
-                                <!-- Warning -->
                                 <Button Content="Warning"
                                         Margin="0,0,10,0"
                                         Style="{StaticResource Crystal.Button.Outline}"
@@ -89,7 +85,6 @@
                                     </Button.CommandParameter>
                                 </Button>
 
-                                <!-- Error + Destructive -->
                                 <Button Content="Error"
                                         Style="{StaticResource Crystal.Button.Destructive}"
                                         Command="{x:Static controls:DialogHost.OpenDialogCommand}">
@@ -112,7 +107,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 2. Произвольный контент в DialogContent -->
         <localcontrols:DemoSection Title="Произвольный контент (DialogContent)"
                                    Description="Внутрь DialogContent можно поместить любую XAML-разметку или форму и закрывать её через DialogHost.CloseDialogCommand."
                                    Margin="0,0,0,20"
@@ -173,7 +167,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 3. Настройка поведения (CloseOnClickAway, CloseOnEscape, AreTransitionsEnabled) -->
         <localcontrols:DemoSection Title="Интерактивные настройки контейнера"
                                    Description="Управление закрытием по клику вне окна (CloseOnClickAway), клавишей Esc (CloseOnEscape) и анимацией открытия (AreTransitionsEnabled)."
                                    Margin="0,0,0,20"
@@ -229,7 +222,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Программный вызов DialogHost.Show из ViewModel -->
         <localcontrols:DemoSection Title="Асинхронный вызов из ViewModel (DialogHost.Show)"
                                    Description="Вызов статического метода DialogHost.Show(content, identifier) из команды ViewModel с ожиданием результата закрытия."
                                    Padding="0">

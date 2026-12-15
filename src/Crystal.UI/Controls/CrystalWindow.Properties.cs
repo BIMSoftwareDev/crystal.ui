@@ -440,5 +440,22 @@ namespace Crystal.UI.Controls
         }
 
         #endregion Built-in Banner Properties
+
+        #region Version
+
+        public static readonly DependencyProperty VersionProperty
+            = DependencyProperty.Register(
+                nameof(Version),
+                typeof(string),
+                typeof(CrystalWindow),
+                new PropertyMetadata(null));
+
+        public string? Version
+        {
+            get => (string?)GetValue(VersionProperty);
+            set => SetValue(VersionProperty, value);
+        }
+
+        #endregion Version
     }
 }

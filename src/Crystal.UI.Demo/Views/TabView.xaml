@@ -34,7 +34,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты оформления (Variant) -->
         <localcontrols:DemoSection Title="Варианты оформления (Variant)"
                                    Description="Три базовых стиля TabControl: Underlined (с нижней линией), Segmented (переключатель на подложке) и Pills (капсулы)."
                                    Margin="0,0,0,20">
@@ -47,7 +46,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Underlined -->
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Underlined (по умолчанию)" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Variant_Underlined" HorizontalAlignment="Stretch">
@@ -71,7 +69,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Segmented -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Segmented" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Variant_Segmented" HorizontalAlignment="Stretch">
@@ -95,7 +92,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Pills -->
                 <StackPanel Grid.Column="4">
                     <TextBlock Text="Pills" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Variant_Pills" HorizontalAlignment="Stretch">
@@ -117,7 +113,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 2. Иконки, счётчики и кастомные слоты (TabItemAssist) -->
         <localcontrols:DemoSection Title="Иконки, счётчики и кастомный контент (TabItemAssist)"
                                    Description="Поддержка LeadingIcon, TrailingIcon, встроенных капсул Counter (с кастомными кистями) и произвольного контента в заголовке."
                                    Margin="0,0,0,20">
@@ -162,7 +157,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 3. Размеры (Sm, Md, Lg) и растягивание (IsFullWidth) -->
         <localcontrols:DemoSection Title="Размерная шкала (Size) и режим IsFullWidth"
                                    Description="Три размера вкладок (Sm, Md, Lg) и равномерное заполнение доступной ширины через CrystalTabStripPanel (IsFullWidth=True)."
                                    Margin="0,0,0,20">
@@ -173,7 +167,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Размеры -->
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Размеры: Sm / Md / Lg" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Sizes" HorizontalAlignment="Stretch">
@@ -207,7 +200,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- IsFullWidth -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Равномерная ширина (TabAssist.IsFullWidth = True)" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_FullWidth" HorizontalAlignment="Stretch">
@@ -237,7 +229,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 4. Вертикальная навигация и расположение полосы -->
         <localcontrols:DemoSection Title="Вертикальные вкладки и боковой индикатор"
                                    Description="Стиль Crystal.TabControl.Navigation (TabStripPlacement=Left, Variant=Pills) с боковым индикатором выбора (ShowSelectionIndicator)."
                                    Margin="0,0,0,20">
@@ -248,7 +239,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Navigation (Pills Left) -->
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Crystal.TabControl.Navigation (Left + Pills)" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Vertical_Navigation" HorizontalAlignment="Stretch">
@@ -278,7 +268,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Underlined Left -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Underlined (TabStripPlacement = Left, ShowSelectionIndicator = False)" Style="{StaticResource SectionSubHeaderStyle}" />
                     <smtx:XamlDisplay UniqueKey="Tab_Vertical_Underlined" HorizontalAlignment="Stretch">
@@ -307,7 +296,6 @@
             </Grid>
         </localcontrols:DemoSection>
 
-        <!-- 5. Прокрутка при переполнении и дополнительные слоты шапки -->
         <localcontrols:DemoSection Title="Прокрутка полосы (IsScrollable) и слоты шапки"
                                    Description="При переполнении автоматически появляются кнопки прокрутки и работает колесо мыши. Слева и справа от полосы доступны слоты HeaderLeadingContent и HeaderTrailingContent."
                                    Margin="0,0,0,20">
@@ -340,7 +328,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 6. Динамические вкладки: закрытие и добавление (MVVM) -->
         <localcontrols:DemoSection Title="Закрываемые и динамические вкладки (AreTabsClosable / CanUserAddTab)"
                                    Description="Поддерживается закрытие кнопкой крестика, кликом средней кнопкой мыши (CloseOnMiddleClick=True) и добавление через кнопку «+» (CanUserAddTab=True).">
             <localcontrols:DemoSection.HeaderContent>

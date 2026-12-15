@@ -26,7 +26,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Семантические цвета (Color) — Subtle -->
         <localcontrols:DemoSection Title="Семантические цвета (Color)"
                                    Description="Шесть цветовых схем в базовом варианте Subtle. Иконка подбирается автоматически по выбранному цвету."
                                    Margin="0,0,0,20">
@@ -76,7 +75,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Варианты оформления (Variant: Subtle, Filled, Outline) -->
         <localcontrols:DemoSection Title="Варианты оформления (Variant)"
                                    Description="Сравнение стилей Subtle (мягкий фон), Filled (контрастная заливка) и Outline (контурный на чистом фоне)."
                                    Margin="0,0,0,20">
@@ -124,7 +122,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Компоновка и размер (Layout: Inline / Stacked, Size: Default / Large) -->
         <localcontrols:DemoSection Title="Компоновка (Layout) и размер (Size)"
                                    Description="Режим Inline выстраивает заголовок и текст в одну строку; режим Stacked располагает описание под заголовком и растягивает контент по ширине."
                                    Margin="0,0,0,20">
@@ -168,7 +165,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Слот действий (ActionContent), иконки и состояние Disabled -->
         <localcontrols:DemoSection Title="Действия (ActionContent), иконки и состояния"
                                    Description="Свойство ActionContent позволяет встроить кнопки действий справа от текста. Иконку можно отключить через ShowIcon=False."
                                    Margin="0,0,0,20">
@@ -211,7 +207,6 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. Интерактивное закрытие и восстановление (IsClosable / IsOpen / CloseCommand) -->
         <localcontrols:DemoSection Title="Интерактивное закрытие (IsClosable и двусторонняя привязка IsOpen)"
                                    Description="Нажмите на крестик справа у любого баннера, чтобы выполнить DismissCommand и скрыть его. Кнопка в заголовке секции возвращает все баннеры обратно.">
             <localcontrols:DemoSection.HeaderContent>

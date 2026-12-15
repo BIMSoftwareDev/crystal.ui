@@ -159,7 +159,7 @@
                                                Margin="0,0,6,0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
-                            <TextBlock Text="Crystal XAML ToolKit  ·  .NET Framework 4.8 &amp; .NET 8"
+                            <TextBlock Text="Crystal UI XAML ToolKit  ·  NET Framework 4.8 &amp; NET 8"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                        FontWeight="Medium"
@@ -193,7 +193,7 @@
 
                         <Button Style="{StaticResource Home.GitHubActionButtonStyle}"
                                 Click="OnOpenGitHubClick"
-                                ToolTip="https://github.com/your-org/Crystal.UI">
+                                ToolTip="https://github.com/andreev777/Crystal.UI">
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <Path Width="24"
@@ -551,7 +551,7 @@
                                    IsActive="True"
                                    IconTemplate="{DynamicResource CrystalLogoIcon}" />
                     <TextBlock VerticalAlignment="Center"
-                               Text="Исходный код, документация и трекер задач доступны в репозитории проекта."
+                               Text="Исходный код и документация доступны в репозитории проекта."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />

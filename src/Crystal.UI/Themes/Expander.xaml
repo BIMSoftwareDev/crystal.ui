@@ -99,7 +99,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="CrystalExpanderPlusToggleButton"
+    <Style x:Key="Crystal.Expander.PlusToggleButton"
            TargetType="{x:Type ToggleButton}"
            BasedOn="{StaticResource Crystal.Expander.ArrowToggleButton}">
         <Setter Property="Template">

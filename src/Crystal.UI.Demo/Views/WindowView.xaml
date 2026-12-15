@@ -4,7 +4,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
              xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
              xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
              xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
@@ -31,7 +30,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Модальные окна CrystalWindows (CrystalDialog и CrystalErrorDialog) -->
         <localcontrols:DemoSection Title="Модальные окна (CrystalWindows / CrystalDialog / CrystalErrorDialog)"
                                    Description="Показ нативных модальных окон с автоматическим привязыванием к активному CrystalWindow и включением режима затемнения (IsModalActive)."
                                    Margin="0,0,0,20">
@@ -84,7 +82,6 @@
                     Style="{StaticResource Crystal.Button.Secondary}" />
         </localcontrols:DemoSection>
 
-        <!-- 3. Встроенный Banner главного окна (CrystalWindow.ShowBanner) -->
         <localcontrols:DemoSection Title="Встроенный баннер окна (CrystalWindow.ShowBanner)"
                                    Description="CrystalWindow содержит PART_Banner сразу под шапкой окна. Метод ShowBanner использует SetCurrentValue, не разрушая привязки MVVM."
                                    Margin="0,0,0,20">
@@ -133,7 +130,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Snackbar и модальное затемнение CrystalWindow -->
         <localcontrols:DemoSection Title="Очередь уведомлений (Snackbar) и модальный скоуп (EnterModal)"
                                    Description="Управление встроенным PART_Snackbar в верхней части окна и проверка работы счётчика модальности CrystalWindow.EnterModal().">
             <WrapPanel VerticalAlignment="Center">

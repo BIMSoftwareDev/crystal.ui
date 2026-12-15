@@ -3,8 +3,9 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Demo.Models
 {
-    public class DemoItem(string name,
-        string title,
+    public class DemoItem(
+        string name,
+        string? title,
         Func<object> contentFactory,
         string? description = null,
         ScrollBarVisibility horizontalScrollBarVisibilityRequirement = ScrollBarVisibility.Disabled,

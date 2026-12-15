@@ -1,9 +1,6 @@
-﻿// Проект: Crystal.UI.Demo (Demo)
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using Prism.Commands;
+﻿using Prism.Commands;
 using Prism.Mvvm;
+using System.Collections.ObjectModel;
 
 namespace Crystal.UI.Demo.ViewModels
 {
@@ -15,7 +12,6 @@ namespace Crystal.UI.Demo.ViewModels
         private string _department = string.Empty;
         private decimal _rate;
         private bool _isActive;
-        private Uri? _gitHubUri;
 
         public string Code
         {
@@ -51,12 +47,6 @@ namespace Crystal.UI.Demo.ViewModels
         {
             get => _isActive;
             set => SetProperty(ref _isActive, value);
-        }
-
-        public Uri? GitHubUri
-        {
-            get => _gitHubUri;
-            set => SetProperty(ref _gitHubUri, value);
         }
     }
 
@@ -99,13 +89,13 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-101",
-                FullName = "Андреев Александр",
+                FullName = "Иванов Александр",
                 Role = "Principal Architect",
                 Department = "Core UI",
                 Rate = 320000m,
-                IsActive = true,
-                GitHubUri = new Uri("https://github.com/andreev")
+                IsActive = true
             });
+
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-102",
@@ -113,9 +103,9 @@ namespace Crystal.UI.Demo.ViewModels
                 Role = "UI/UX Designer",
                 Department = "Design System",
                 Rate = 240000m,
-                IsActive = true,
-                GitHubUri = new Uri("https://github.com/sokolova")
+                IsActive = true
             });
+
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-103",
@@ -124,8 +114,8 @@ namespace Crystal.UI.Demo.ViewModels
                 Department = "Core UI",
                 Rate = 285000m,
                 IsActive = true,
-                GitHubUri = new Uri("https://github.com/morozov")
             });
+
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-104",
@@ -134,8 +124,8 @@ namespace Crystal.UI.Demo.ViewModels
                 Department = "Quality",
                 Rate = 195000m,
                 IsActive = false,
-                GitHubUri = new Uri("https://github.com/volkova")
             });
+
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-105",
@@ -144,7 +134,6 @@ namespace Crystal.UI.Demo.ViewModels
                 Department = "Infrastructure",
                 Rate = 260000m,
                 IsActive = true,
-                GitHubUri = new Uri("https://github.com/lebedev")
             });
 
             PopulateStateItems();
@@ -161,7 +150,8 @@ namespace Crystal.UI.Demo.ViewModels
 
         private void AddRow()
         {
-            int nextNumber = Employees.Count + 101;
+            var nextNumber = Employees.Count + 101;
+
             Employees.Add(new EmployeeRowItem
             {
                 Code = $"EMP-{nextNumber}",
@@ -170,7 +160,6 @@ namespace Crystal.UI.Demo.ViewModels
                 Department = "Core UI",
                 Rate = 250000m,
                 IsActive = true,
-                GitHubUri = new Uri("https://github.com/crystal-ui")
             });
         }
     }

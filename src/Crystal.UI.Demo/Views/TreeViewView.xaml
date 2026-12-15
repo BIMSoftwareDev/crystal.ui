@@ -31,7 +31,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты оформления (Subtle, Accent, Bordered) -->
         <localcontrols:DemoSection Title="Варианты оформления (Variant и Bordered)"
                                    Description="Subtle выделяет строку нейтральной подложкой и левым индикатором; Accent закрашивает строку акцентным цветом; стиль Crystal.TreeView.Bordered помещает дерево в карточку."
                                    Margin="0,0,0,20">
@@ -123,7 +122,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Размерная шкала (Sm, Md, Lg) -->
         <localcontrols:DemoSection Title="Размерная шкала (Size)"
                                    Description="Три предустановленных размера строк, иконок и отступов иерархии: Sm, Md и Lg."
                                    Margin="0,0,0,20">
@@ -193,7 +191,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. Иконки, счётчики и правый слот действий -->
         <localcontrols:DemoSection Title="Иконки, счётчики (Counter) и слот действий (TrailingContent)"
                                    Description="Настройка цветных иконок, бейджей-счётчиков и контекстных кнопок, появляющихся при наведении на узел (TrailingContentDisplay=HoverOrSelected)."
                                    Margin="0,0,0,20">
@@ -276,7 +273,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Каскадные чекбоксы (Tri-State Cascading) -->
         <localcontrols:DemoSection Title="Чекбоксы и каскадный выбор (IsCheckBoxCascading)"
                                    Description="При включении IsCheckBoxCascading и IsThreeState отметка родительского узла автоматически отмечает все дочерние, а частичный выбор переводит родителя в неопределённое состояние."
                                    Margin="0,0,0,20">
@@ -315,7 +311,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 5. MVVM: Двусторонняя привязка SelectedItem и CheckCommand -->
         <localcontrols:DemoSection Title="MVVM: Привязка SelectedItem и CheckCommand"
                                    Description="Свойство TreeViewAssist.SelectedItem поддерживает TwoWay-привязку из коробки, включая программный выбор вложенного узла из ViewModel.">
             <localcontrols:DemoSection.HeaderContent>

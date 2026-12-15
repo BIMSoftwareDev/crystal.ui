@@ -25,7 +25,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Горизонтальное меню (Menu Bar) -->
         <localcontrols:DemoSection Title="Горизонтальное меню (Menu)"
                                    Description="Стандартная строка меню с выпадающими подменю (TopLevelHeader), одиночными клик-пунктами (TopLevelItem), чекбоксами и вложенными уровнями (SubmenuHeader)."
                                    Margin="0,0,0,20">
@@ -116,7 +115,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 2. Клавиатурные бейджи (UseKbdShortcut) и заголовки секций (IsLabel) -->
         <localcontrols:DemoSection Title="Клавиши быстрого доступа (UseKbdShortcut) и группы (IsLabel)"
                                    Description="При установке MenuAssist.UseKbdShortcut=True на родительском Menu или ContextMenu сочетания клавиш оформляются в виде клавиш Kbd."
                                    Margin="0,0,0,20">
@@ -159,7 +157,6 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 3. Пункты с описанием (MenuAssist.Description) -->
         <localcontrols:DemoSection Title="Пункты со вторичным описанием (MenuAssist.Description)"
                                    Description="Позволяет добавить поясняющий подзаголовок к пунктам меню и вложенным группам."
                                    Margin="0,0,0,20">
@@ -210,12 +207,10 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <!-- 4. Контекстное меню (ContextMenu) и ограничение высоты (MaxDropDownHeight) -->
         <localcontrols:DemoSection Title="Контекстное меню (ContextMenu) и прокрутка (MaxDropDownHeight)"
                                    Description="Нажмите правой кнопкой мыши по карточкам ниже, чтобы открыть ContextMenu.">
             <WrapPanel VerticalAlignment="Center">
 
-                <!-- Стандартное контекстное меню с Kbd -->
                 <StackPanel Margin="0,0,24,0">
                     <smtx:XamlDisplay UniqueKey="ContextMenu_Standard">
                         <Border Style="{StaticResource ContextZoneBorderStyle}">
@@ -258,7 +253,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Контекстное меню с ограничением MaxDropDownHeight -->
                 <StackPanel>
                     <smtx:XamlDisplay UniqueKey="ContextMenu_Scrollable">
                         <Border Style="{StaticResource ContextZoneBorderStyle}">

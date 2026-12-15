@@ -20,7 +20,6 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Варианты поверхности (Surface Variants) -->
         <localcontrols:DemoSection Title="Варианты поверхности (Variants)"
                                    Description="Четыре базовых стиля оформления поля: Outline (по умолчанию), Inset, Filled и Ghost, а также состояния ReadOnly и Disabled."
                                    Margin="0,0,0,20">
@@ -128,7 +127,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 3. TextBox: Иконки, Префиксы/Суффиксы, Очистка и Счётчик -->
         <localcontrols:DemoSection Title="TextBox: Иконки, аддоны и счётчик символов"
                                    Description="Поддержка ведущих/замыкающих иконок, текстовых префиксов и суффиксов, кнопки очистки (HasClearButton), обязательных полей (IsRequired) и счётчика длины."
                                    Margin="0,0,0,20">
@@ -180,7 +178,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 4. Многострочный ввод (Textarea & ResizeDirection) -->
         <localcontrols:DemoSection Title="Многострочное поле (Textarea и ResizeDirection)"
                                    Description="Стиль Crystal.TextBox.Textarea включает перенос строк и перетаскивание размера за правый нижний угол (Vertical, Horizontal, Both, None)."
                                    Margin="0,0,0,20">
@@ -210,7 +207,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 5. PasswordBox -->
         <localcontrols:DemoSection Title="Поле пароля (PasswordBox)"
                                    Description="Поддерживает все визуальные свойства TextBoxAssist, встроенную кнопку показа пароля (CanRevealPassword), кнопку очистки и счётчик символов."
                                    Margin="0,0,0,20">
@@ -252,7 +248,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 6. ComboBox: Поиск, Редактирование, Спиннер и Пустое состояние -->
         <localcontrols:DemoSection Title="Выпадающий список (ComboBox и ComboBoxAssist)"
                                    Description="Поддержка встроенного поиска с фильтрацией в реальном времени (IsSearchEnabled), кнопки сброса, закреплённого футера, индикатора загрузки и размещения подписи слева."
                                    Margin="0,0,0,20">
@@ -269,7 +264,6 @@
             </localcontrols:DemoSection.HeaderContent>
 
             <WrapPanel>
-                <!-- Встроенный поиск (shadcn Combobox) -->
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_Searchable">
                         <ComboBox Width="250"
@@ -288,7 +282,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Редактируемый (IsEditable) -->
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_Editable">
                         <ComboBox Width="250"
@@ -305,7 +298,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- С закреплённым футером (PopupFooterContent) -->
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_WithFooter">
                         <ComboBox Width="250"
@@ -327,7 +319,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Интерактивная проверка ShowLoader / ShowNotFoundText -->
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_States_LoaderEmpty">
                         <ComboBox Width="250"
@@ -345,7 +336,6 @@
                     </smtx:XamlDisplay>
                 </StackPanel>
 
-                <!-- Размещение подписи слева (LabelPlacement = Left) -->
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_LabelLeft">
                         <ComboBox Width="280"
@@ -361,7 +351,6 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 7. Семантические состояния и Валидация (State: Success, Warning, Error) -->
         <localcontrols:DemoSection Title="Семантические состояния (State)"
                                    Description="Единообразная подсветка рамки, Focus Ring, текста подсказки и иконки ошибки (ShowValidationIcon) для TextBox, PasswordBox и ComboBox."
                                    Margin="0,0,0,0">

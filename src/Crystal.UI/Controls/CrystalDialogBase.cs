@@ -39,6 +39,8 @@ namespace Crystal.UI.Controls
         {
             CrystalThemeFallback.EnsureTheme(this);
 
+            WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
             SetCurrentValue(WindowChrome.WindowChromeProperty, new WindowChrome

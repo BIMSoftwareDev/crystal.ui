@@ -171,6 +171,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 - кнопка инспектора **`</>`** рядом с любым примером (на базе `ShowMeTheXAML` и `AvalonEdit`) для просмотра и копирования готовой XAML-разметки;
 - мгновенная проверка компонентов в темах **Light / Dark** и разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
+<img src="docs/1.png" alt="Screen 1" />
+<img src="docs/2.png" alt="Screen 2" />
+<img src="docs/3.png" alt="Screen 3" />
+<img src="docs/4.png" alt="Screen 4" />
+<img src="docs/5.png" alt="Screen 5" />
+<img src="docs/6.png" alt="Screen 6" />
 ---
 
 ## Структура репозитория

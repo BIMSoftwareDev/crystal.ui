@@ -12,8 +12,12 @@
 - `docs/COMPANY-THEME.md` — гайд по переопределению бренда через семантические кисти.
 - `docs/SEMVER.md` — политика версионирования и публичного API.
 - `docs/COMPONENTS.md` (генерируется `tools/gen_components_doc.py`) — индекс 121 раздела демо по компонентам.
-- `PublicApiSnapshotTests` + `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` — снимок публичного API (219 типов),
-  падает при любом расхождении контракта.
+- `PublicApiSnapshotTests` + `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` — снимок публичного API (279 типов),
+  падает при любом расхождении контракта; при расхождении пишет `PublicApi.snapshot.actual.txt` для артефакта CI.
+- Локализация `ru`/`en`: `Resources/Strings.resx` (нейтральный — русский) + `Strings.en.resx`,
+  публичный класс `Crystal.UI.Localization.CrystalStrings`; на него переведены подписи диалогов,
+  Actionbar, ComboBox, DataGrid, ProgressControl и XAML-строки `Копировать текст` (Window, DialogHost).
+  Язык — по `CultureInfo.CurrentUICulture`; `LocalizationTests` следят за паритетом ключей.
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

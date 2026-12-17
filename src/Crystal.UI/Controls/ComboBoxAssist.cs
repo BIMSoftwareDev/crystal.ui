@@ -10,6 +10,7 @@ using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using System.Xml;
 using Expression = System.Linq.Expressions.Expression;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -604,7 +605,7 @@ namespace Crystal.UI.Controls
                 "SearchHint",
                 typeof(object),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata("Поиск..."));
+                new PropertyMetadata(CrystalStrings.ComboBoxSearchHint));
 
         public static void SetSearchHint(DependencyObject element, object? value) => element.SetValue(SearchHintProperty, value);
         public static object? GetSearchHint(DependencyObject element) => element.GetValue(SearchHintProperty);
@@ -634,7 +635,7 @@ namespace Crystal.UI.Controls
                 "NotFoundText",
                 typeof(string),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata("Не найдено"));
+                new PropertyMetadata(CrystalStrings.ComboBoxNotFoundText));
 
         public static void SetNotFoundText(DependencyObject element, string? value) => element.SetValue(NotFoundTextProperty, value);
         public static string? GetNotFoundText(DependencyObject element) => (string?)element.GetValue(NotFoundTextProperty);

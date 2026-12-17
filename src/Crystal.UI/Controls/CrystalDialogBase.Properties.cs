@@ -1,14 +1,15 @@
 ﻿using Crystal.UI.Theming;
 using System.Windows;
 using System.Windows.Media;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
     public abstract partial class CrystalDialogBase
     {
-        private const string _acceptLabelDefault = "Принять";
-        private const string _rejectLabelDefault = "Нет";
-        private const string _cancelLabelDefault = "Отмена";
+        private static readonly string _acceptLabelDefault = CrystalStrings.DialogAccept;
+        private static readonly string _rejectLabelDefault = CrystalStrings.DialogReject;
+        private static readonly string _cancelLabelDefault = CrystalStrings.DialogCancel;
         private static readonly double _uniformCornerRadiusDefault = CrystalTheme.DefaultBaseRadius;
 
         #region Appearance & Layout

@@ -49,9 +49,15 @@ public class PublicApiSnapshotTests
                 diff.Add($"  - {e}\n  + {a}");
         }
 
+        // Фактический снимок кладём рядом: CI выкладывает его артефактом, чтобы обновить эталон одним коммитом.
+        var actualPath = Path.Combine(Path.GetDirectoryName(SnapshotPath)!, "PublicApi.snapshot.actual.txt");
+        File.WriteAllText(actualPath, actual, new UTF8Encoding(false));
+
         Assert.Fail(
             "Публичный API изменился относительно PublicApi.snapshot.txt.\n" +
-            "Намеренное изменение — обновите снимок и опишите в CHANGELOG (см. docs/SEMVER.md).\n" +
+            "Намеренное изменение — замените эталон содержимым PublicApi.snapshot.actual.txt " +
+            "и опишите изменение в CHANGELOG (см. docs/SEMVER.md).\n" +
+            "Фактический снимок записан: " + actualPath + "\n" +
             string.Join("\n", diff));
     }
 

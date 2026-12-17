@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -302,7 +303,7 @@ namespace Crystal.UI.Controls
                 nameof(AcceptButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata("Принять"));
+                new PropertyMetadata(CrystalStrings.DialogAccept));
 
         public string AcceptButtonLabel
         {
@@ -328,7 +329,7 @@ namespace Crystal.UI.Controls
                 nameof(RejectButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata("Нет"));
+                new PropertyMetadata(CrystalStrings.DialogReject));
 
         public string RejectButtonLabel
         {
@@ -354,7 +355,7 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata("Отмена"));
+                new PropertyMetadata(CrystalStrings.DialogCancel));
 
         public string CancelButtonLabel
         {

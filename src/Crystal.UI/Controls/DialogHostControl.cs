@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -123,8 +124,8 @@ namespace Crystal.UI.Controls
         public static Task<bool?> ShowConfirmDialogAsync(
             string title,
             string message,
-            string acceptLabel = "Подтвердить",
-            string cancelLabel = "Отмена",
+            string? acceptLabel = null,
+            string? cancelLabel = null,
             bool isDestructive = false,
             object? dialogIdentifier = null,
             CancellationToken cancellationToken = default)
@@ -137,8 +138,8 @@ namespace Crystal.UI.Controls
                 options.ShowIcon = isDestructive;
                 options.Title = title;
                 options.Message = message;
-                options.AcceptButtonLabel = acceptLabel;
-                options.CancelButtonLabel = cancelLabel;
+                options.AcceptButtonLabel = acceptLabel ?? CrystalStrings.DialogConfirm;
+                options.CancelButtonLabel = cancelLabel ?? CrystalStrings.DialogCancel;
                 options.ShowCancelButton = true;
             });
 

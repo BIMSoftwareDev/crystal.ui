@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -1052,7 +1053,7 @@ namespace Crystal.UI.Controls
                 "EmptyText",
                 typeof(string),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata("Нет данных для отображения", FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(CrystalStrings.DataGridEmptyText, FrameworkPropertyMetadataOptions.Inherits));
 
         public static string? GetEmptyText(DependencyObject element)
         {

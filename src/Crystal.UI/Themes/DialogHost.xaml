@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     mc:Ignorable="po">
 
     <StreamGeometry x:Key="Crystal.Geometry.Dialog.Close" po:Freeze="True">M 2,2 L 10,10 M 10,2 L 2,10</StreamGeometry>
@@ -462,7 +463,7 @@
                                             VerticalAlignment="Top"
                                             Visibility="Collapsed"
                                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
-                                            ToolTip="Скопировать текст"
+                                            ToolTip="{x:Static loc:CrystalStrings.DialogCopyTextToolTip}"
                                             AutomationProperties.Name="Copy details"
                                             Style="{DynamicResource Crystal.Button.Ghost}"
                                             controls:ButtonAssist.Size="IconXs">

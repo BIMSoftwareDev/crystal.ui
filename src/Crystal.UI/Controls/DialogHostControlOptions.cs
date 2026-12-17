@@ -1,5 +1,6 @@
 ﻿using System.Windows.Input;
 using System.Windows.Media;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -17,13 +18,13 @@ namespace Crystal.UI.Controls
         public bool ShowIcon { get; set; } = true;
         public bool IsDestructive { get; set; }
 
-        public string AcceptButtonLabel { get; set; } = "Принять";
+        public string AcceptButtonLabel { get; set; } = CrystalStrings.DialogAccept;
         public bool ShowAcceptButton { get; set; } = true;
 
-        public string RejectButtonLabel { get; set; } = "Нет";
+        public string RejectButtonLabel { get; set; } = CrystalStrings.DialogReject;
         public bool ShowRejectButton { get; set; }
 
-        public string CancelButtonLabel { get; set; } = "Отмена";
+        public string CancelButtonLabel { get; set; } = CrystalStrings.DialogCancel;
         public bool ShowCancelButton { get; set; }
 
         public bool ShowCloseButton { get; set; } = true;

@@ -2,12 +2,13 @@
 using Crystal.UI.Windows.Options;
 using System.Text;
 using System.Windows;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
     public class CrystalErrorDialog : CrystalDialogBase
     {
-        private const string _titleDefault = "Ошибка";
+        private static readonly string _titleDefault = CrystalStrings.DialogErrorTitle;
 
         static CrystalErrorDialog()
         {

@@ -57,6 +57,7 @@ jobs:
           path: |
             TestResults
             tests/Crystal.UI.Tests/PublicApi.snapshot.txt
+            tests/Crystal.UI.Tests/PublicApi.snapshot.actual.txt
           if-no-files-found: ignore
 
   pack:

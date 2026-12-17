@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -244,7 +245,7 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonContent),
                 typeof(object),
                 typeof(ProgressControl),
-                new PropertyMetadata("Отменить"));
+                new PropertyMetadata(CrystalStrings.ProgressCancel));
 
         public object? CancelButtonContent
         {

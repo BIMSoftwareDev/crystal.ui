@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -142,7 +143,7 @@ namespace Crystal.UI.Controls
                 nameof(SelectionStringFormat),
                 typeof(string),
                 typeof(Actionbar),
-                new PropertyMetadata("Выбрано: {0}", OnStatusPropertiesChanged));
+                new PropertyMetadata(CrystalStrings.ActionbarSelectionFormat, OnStatusPropertiesChanged));
 
         public string? SelectionStringFormat
         {
@@ -294,7 +295,7 @@ namespace Crystal.UI.Controls
                 nameof(CloseButtonToolTip),
                 typeof(object),
                 typeof(Actionbar),
-                new PropertyMetadata("Сбросить выбор (Esc)"));
+                new PropertyMetadata(CrystalStrings.ActionbarCloseButtonToolTip));
 
         public object? CloseButtonToolTip
         {

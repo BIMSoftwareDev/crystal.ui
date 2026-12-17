@@ -306,8 +306,8 @@
             </Trigger>
 
             <Trigger Property="controls:MenuAssist.IsDestructive" Value="True">
-                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Destructive}" />
-                <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
+                <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
 
             <MultiTrigger>

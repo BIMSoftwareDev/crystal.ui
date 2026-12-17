@@ -71,6 +71,7 @@
             public const string DestructivePressed = "Crystal.Brush.Destructive.Pressed";
             public const string DestructiveSubtle = "Crystal.Brush.Destructive.Subtle";
             public const string DestructiveForeground = "Crystal.Brush.Destructive.Foreground";
+            public const string DestructiveText = "Crystal.Brush.Destructive.Text";
 
             public const string Success = "Crystal.Brush.Success";
             public const string SuccessHover = "Crystal.Brush.Success.Hover";

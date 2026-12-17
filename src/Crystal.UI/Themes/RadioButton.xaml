@@ -263,7 +263,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:RadioButtonAssist.CheckedBackground" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:RadioButtonAssist.CheckedForeground" Value="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
-                <Setter Property="controls:RadioButtonAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="controls:RadioButtonAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -510,7 +510,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:RadioButtonAssist.CheckedBackground" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:RadioButtonAssist.CheckedForeground" Value="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
-                <Setter Property="controls:RadioButtonAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="controls:RadioButtonAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>

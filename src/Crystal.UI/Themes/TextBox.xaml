@@ -120,7 +120,7 @@
                                Margin="4,0,0,0"
                                FontSize="{TemplateBinding FontSize}"
                                FontWeight="{TemplateBinding controls:TextBoxAssist.LabelFontWeight}"
-                               Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                               Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                Visibility="{TemplateBinding controls:TextBoxAssist.IsRequired, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
 
@@ -265,7 +265,7 @@
                                                Height="{TemplateBinding controls:TextBoxAssist.TrailingIconSize}"
                                                Margin="6,0,0,0"
                                                VerticalAlignment="Center"
-                                               Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                                               Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                                Kind="TriangleAlert"
                                                Visibility="Collapsed" />
                         </StackPanel>
@@ -312,7 +312,7 @@
                                   Margin="{TemplateBinding controls:TextBoxAssist.HelperTextMargin}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                   TextElement.FontWeight="{TemplateBinding controls:TextBoxAssist.HelperTextFontWeight}"
-                                  TextElement.Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                                  TextElement.Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                   Visibility="Collapsed">
                     <ContentPresenter.Content>
                         <MultiBinding Converter="{x:Static controls:FirstValidationErrorConverter.Instance}">
@@ -455,7 +455,7 @@
             <Trigger Property="controls:TextBoxAssist.State" Value="Error">
                 <Setter TargetName="SurfaceBorder" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
-                <Setter TargetName="PART_HelperContent" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter TargetName="PART_HelperContent" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
 
             <Trigger Property="Validation.HasError" Value="True">

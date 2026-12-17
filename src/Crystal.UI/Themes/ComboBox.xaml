@@ -223,7 +223,7 @@
                                Margin="4,0,0,0"
                                FontSize="{TemplateBinding FontSize}"
                                FontWeight="{TemplateBinding controls:ComboBoxAssist.LabelFontWeight}"
-                               Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                               Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                Visibility="{TemplateBinding controls:ComboBoxAssist.IsRequired, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
 
@@ -371,7 +371,7 @@
                                                Margin="2,0,2,0"
                                                VerticalAlignment="Center"
                                                IsHitTestVisible="False"
-                                               Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                                               Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                                Kind="TriangleAlert"
                                                Visibility="Collapsed" />
                         </StackPanel>
@@ -566,7 +566,7 @@
                                   Margin="{TemplateBinding controls:ComboBoxAssist.HelperTextMargin}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                   TextElement.FontWeight="{TemplateBinding controls:ComboBoxAssist.HelperTextFontWeight}"
-                                  TextElement.Foreground="{DynamicResource Crystal.Brush.Destructive}"
+                                  TextElement.Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                   Visibility="Collapsed">
                     <ContentPresenter.Content>
                         <MultiBinding Converter="{x:Static controls:FirstValidationErrorConverter.Instance}">
@@ -746,7 +746,7 @@
             <Trigger Property="controls:ComboBoxAssist.State" Value="Error">
                 <Setter TargetName="SurfaceBorder" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
-                <Setter TargetName="PART_HelperContent" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter TargetName="PART_HelperContent" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
 
             <Trigger Property="Validation.HasError" Value="True">

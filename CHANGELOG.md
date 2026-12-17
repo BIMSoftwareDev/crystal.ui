@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+### Добавлено
+- `tools/contrast_audit.py` — WCAG-аудит пар «текст на фоне» для токенов Light/Dark (шаг в CI, порог AA 4.5:1).
+- `Crystal.Brush.Destructive.Text` — текстовый/иконочный деструктивный цвет для тёмной темы
+  (Light: Red.5, Dark: Red.3). Текстовые использования `Crystal.Brush.Destructive` в темах
+  переключены на него (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window).
+- `docs/COMPANY-THEME.md` — гайд по переопределению бренда через семантические кисти.
+
+### Исправлено
+- Контраст токенов (WCAG AA 4.5:1):
+  - `Crystal.Brush.Pale.Foreground`: Light Neutral.7 → Neutral.8 (3.45 → 5.30), Dark Neutral.8 → Neutral.9 (3.57 → 6.50);
+  - Light `Crystal.Brush.Warning.Foreground` → Neutral.0 (на `Warning`: 3.25 → 4.87);
+  - Light `Crystal.Brush.Banner.Warning.Filled.Foreground` → Neutral.13 (3.14 → 5.03);
+  - тёмная тема: деструктивный текст через `Destructive.Text` (4.11 → 7.51).
+
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 
 Первый релиз форка. База — upstream Crystal.UI 1.0.0 (коммит db199fa).

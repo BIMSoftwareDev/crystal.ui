@@ -317,7 +317,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:CheckBoxAssist.CheckedBackground" Value="{DynamicResource Crystal.Brush.Destructive}" />
                 <Setter Property="controls:CheckBoxAssist.CheckedForeground" Value="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
-                <Setter Property="controls:CheckBoxAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="controls:CheckBoxAssist.HelperTextForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>

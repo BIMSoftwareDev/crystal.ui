@@ -658,7 +658,7 @@
                     <Condition Property="DialogLevelType" Value="None" />
                     <Condition Property="AcceptButtonType" Value="Destructive" />
                 </MultiTrigger.Conditions>
-                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </MultiTrigger>
 
             <Trigger Property="DialogLevelType" Value="Info">
@@ -678,7 +678,7 @@
 
             <Trigger Property="DialogLevelType" Value="Error">
                 <Setter Property="IconKind" Value="TriangleAlert" />
-                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -692,7 +692,7 @@
         <Setter Property="DialogLevelType" Value="Error" />
         <Setter Property="IsFontMono" Value="True" />
         <Setter Property="IconKind" Value="TriangleAlert" />
-        <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+        <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
         <Setter Property="AcceptButtonType" Value="Destructive" />
         <Setter Property="AcceptButtonLabel" Value="Закрыть" />
         <Setter Property="ShowCancelButton" Value="False" />

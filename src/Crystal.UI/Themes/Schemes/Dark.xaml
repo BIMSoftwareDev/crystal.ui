@@ -37,11 +37,12 @@
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Pressed"     Color="{StaticResource Crystal.Palette.Red.2}"      po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Subtle"      Color="{StaticResource Crystal.Palette.Red.9}"      po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Foreground"  Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Text"        Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" />
 
     <!-- Muted / Pale / Accent -->
     <SolidColorBrush x:Key="Crystal.Brush.Muted"                   Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Muted.Foreground"        Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Pale.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Pale.Foreground"         Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Accent"                  Color="{StaticResource Crystal.Palette.Blue.9}"     po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Accent.Foreground"       Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
 

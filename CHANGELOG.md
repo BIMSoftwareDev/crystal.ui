@@ -10,6 +10,10 @@
   (Light: Red.5, Dark: Red.3). Текстовые использования `Crystal.Brush.Destructive` в темах
   переключены на него (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window).
 - `docs/COMPANY-THEME.md` — гайд по переопределению бренда через семантические кисти.
+- `docs/SEMVER.md` — политика версионирования и публичного API.
+- `docs/COMPONENTS.md` (генерируется `tools/gen_components_doc.py`) — индекс 121 раздела демо по компонентам.
+- `PublicApiSnapshotTests` + `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` — снимок публичного API (219 типов),
+  падает при любом расхождении контракта.
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

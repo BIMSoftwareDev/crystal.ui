@@ -54,7 +54,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: TestResults
+          path: |
+            TestResults
+            tests/Crystal.UI.Tests/PublicApi.snapshot.txt
+          if-no-files-found: ignore
 
   pack:
     name: Pack and release

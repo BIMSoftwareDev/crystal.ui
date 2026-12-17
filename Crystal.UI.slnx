@@ -13,6 +13,9 @@
     <Project Path="src/Crystal.UI.Demo/Crystal.UI.Demo.csproj" />
     <Project Path="src/Crystal.UI/Crystal.UI.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj" />
+  </Folder>
   <Folder Name="/Элементы решения/">
     <File Path="LICENSE.txt" />
     <File Path="README-nuget-eng.md" />

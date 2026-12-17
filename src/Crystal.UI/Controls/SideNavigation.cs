@@ -304,19 +304,27 @@ namespace Crystal.UI.Controls
 
         private async void SelectNavigationItemCommandHandlerAsync(object sender, ExecutedRoutedEventArgs args)
         {
-            var navigationItemToSelect = args.Parameter as INavigationItem;
-
-            WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
-            RaiseEvent(eventArgs);
-
-            if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
+            try
             {
-                WillSelectNavigationItemCommand.Execute(eventArgs);
+                var navigationItemToSelect = args.Parameter as INavigationItem;
+
+                WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
+                RaiseEvent(eventArgs);
+
+                if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
+                {
+                    WillSelectNavigationItemCommand.Execute(eventArgs);
+                }
+
+                if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || !(await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
+                {
+                    SelectedItem = navigationItemToSelect;
+                }
             }
-
-            if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || !(await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
+            catch (Exception ex)
             {
-                SelectedItem = navigationItemToSelect;
+                // async void: исключение в обработчике команд иначе уронит весь процесс.
+                System.Diagnostics.Trace.TraceError(ex.ToString());
             }
         }
 

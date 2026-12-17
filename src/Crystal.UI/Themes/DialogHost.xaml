@@ -29,8 +29,8 @@
         <Setter Property="DialogBorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
         <Setter Property="DialogBorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
         <Setter Property="DialogContentUniformCornerRadius" Value="{DynamicResource Crystal.Radius.Card.Value}" />
-        <Setter Property="OverlayBackground" Value="#000000" />
-        <Setter Property="OverlayOpacity" Value="0.5" />
+        <Setter Property="OverlayBackground" Value="{DynamicResource Crystal.Brush.Overlay}" />
+        <Setter Property="OverlayOpacity" Value="1.0" />
         <Setter Property="Placement" Value="Center" />
         <Setter Property="PopupStyle" Value="{StaticResource Crystal.DialogHost.Popup}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />

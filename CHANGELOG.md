@@ -1,0 +1,41 @@
+# Changelog
+
+Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
+
+## [Unreleased]
+
+## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
+
+Первый релиз форка. База — upstream Crystal.UI 1.0.0 (коммит db199fa).
+
+### Добавлено
+- Тестовый проект `tests/Crystal.UI.Tests` (xUnit, net8.0-windows): паритет ключей Light/Dark
+  (palette и schemes), разрешимость всех ссылок `{DynamicResource/StaticResource Crystal.*}`,
+  запрет сырых hex-цветов вне Palette/Schemes/Tokens, тесты конвертеров, `ThemeManager` и `BaseRadius`.
+- CI на GitHub Actions: сборка `net48` + `net8.0-windows` на Windows, тесты, упаковка по тегу `v*`
+  с GitHub Release и `.snupkg`.
+- `NOTICE.md` — атрибуция Lucide (ISC) и шрифтов Inter / Comfortaa / Geist Mono (OFL 1.1).
+- `.editorconfig`, `Directory.Build.props` (`Deterministic`, `ContinuousIntegrationBuild` в CI).
+- `CHANGELOG.md`, `CONTRIBUTING.md`, шаблоны issue и pull request.
+- XML-документация в NuGet-пакете (`GenerateDocumentationFile`), SourceLink, символы (`snupkg`).
+
+### Изменено
+- Пакет форка: `PackageId` → `BIMSoftwareDev.Crystal.UI`, `Authors` → `andreev777; BIMSoftwareDev`,
+  `Company` → `BIMSoftwareDev`, `RepositoryUrl`/`PackageProjectUrl` → форк, `Version` → 1.0.1.
+- `GeneratePackageOnBuild` выключен: пакет собирается только явным `dotnet pack` (или в CI по тегу).
+- `LICENSE.txt`: заполнен копирайт (`[year] [fullname]` → реальные правообладатели).
+- `DialogHost`: оверлей переведён с зашитого `#000000` на токен `Crystal.Brush.Overlay`
+  (`OverlayOpacity` в стиле — 1.0, прозрачность уже зашита в кисть; в Light визуал прежний,
+  в Dark — как у `DrawerHost`).
+
+### Исправлено
+- `CrystalDialogBase`: ретрай буфера обмена больше не блокирует UI-поток `Thread.Sleep(20)` →
+  `await Task.Delay(20)` (обработчик `OnCopyTextClick` стал async).
+- `SideNavigation`: `async void`-обработчик команды обёрнут в try/catch (исключение пишется в `Trace`,
+  а не роняет процесс).
+
+## [1.0.0] — 2025-12-15 (upstream andreev777)
+
+Первый публичный релиз Crystal.UI: дизайн-система (Palette → Schemes → Metrics, `CrystalTheme`,
+`BaseRadius`), 219 публичных типов, `CrystalWindow` с `DialogHost`/`Snackbar`/`Banner`, 59 конвертеров,
+1540 иконок Lucide, демо-приложение.

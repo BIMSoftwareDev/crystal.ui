@@ -7,6 +7,7 @@
 **Современная дизайн-система и библиотека XAML-компонентов для WPF**  
 Выразительность и удобные паттерны **Material Design** в сочетании с лаконичной инженерной эстетикой **shadcn/ui**.
 
+[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#требования-и-сборка)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#требования-и-сборка)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#ключевые-особенности)
@@ -15,6 +16,10 @@
 </div>
 
 ---
+
+> **Форк.** Это форк [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
+> Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
+> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудит и план — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## О проекте
 

@@ -8,22 +8,31 @@
 	  <LangVersion>latest</LangVersion>
 	  <AssemblyName>Crystal.UI</AssemblyName>
 	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
-	  <PackageId>Crystal.UI</PackageId>
-	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	  <PackageId>BIMSoftwareDev.Crystal.UI</PackageId>
+	  <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 	  <Title>Crystal.UI</Title>
-	  <Company>andreev777</Company>
+	  <Company>BIMSoftwareDev</Company>
 	  <Product>Crystal.UI</Product>
 	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
-	  <Authors>andreev777</Authors>
-	  <Description>Modern Design System and XAML Component Library for WPF</Description>
-	  <PackageProjectUrl></PackageProjectUrl>
-	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
+	  <Authors>andreev777; BIMSoftwareDev</Authors>
+	  <Description>Modern Design System and XAML Component Library for WPF (BIMSoftwareDev fork)</Description>
+	  <PackageProjectUrl>https://github.com/BIMSoftwareDev/crystal.ui</PackageProjectUrl>
+	  <RepositoryUrl>https://github.com/BIMSoftwareDev/crystal.ui</RepositoryUrl>
+	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
-	  <Version>1.0.0</Version>
+	  <Version>1.0.1</Version>
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
-	  <PackageTags>wpf;xaml;c#;design</PackageTags>
-	  <PackageOutputPath>$(SolutionDir)</PackageOutputPath>
+	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
+	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
+	  <NoWarn>$(NoWarn);1591</NoWarn>
+	  <IncludeSymbols>true</IncludeSymbols>
+	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	  <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="Themes\Resources\Comfortaa.ttf" />

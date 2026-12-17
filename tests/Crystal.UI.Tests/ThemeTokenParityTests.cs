@@ -1,0 +1,65 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Токены Light и Dark должны совпадать по составу ключей: иначе переключение темы
+/// оставит часть контролов без кисти.
+/// </summary>
+public class ThemeTokenParityTests
+{
+    private static readonly Regex _keyRegex = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
+    private static readonly Regex _paletteRefRegex = new(@"\{StaticResource\s+(Crystal\.Palette\.[A-Za-z0-9_.]+)\}", RegexOptions.Compiled);
+
+    private static HashSet<string> Keys(string relativePath)
+    {
+        var text = File.ReadAllText(RepoPaths.File(relativePath));
+        return _keyRegex.Matches(text).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static IEnumerable<string> Refs(string relativePath)
+    {
+        var text = File.ReadAllText(RepoPaths.File(relativePath));
+        return _paletteRefRegex.Matches(text).Select(m => m.Groups[1].Value);
+    }
+
+    [Fact]
+    public void Scheme_keys_are_identical_in_light_and_dark()
+    {
+        var light = Keys("Schemes/Light.xaml");
+        var dark = Keys("Schemes/Dark.xaml");
+
+        Assert.NotEmpty(light);
+        Assert.Equal(light.OrderBy(x => x), dark.OrderBy(x => x));
+    }
+
+    [Fact]
+    public void Palette_keys_are_identical_in_light_and_dark()
+    {
+        var light = Keys("Palette/Palette.Light.xaml");
+        var dark = Keys("Palette/Palette.Dark.xaml");
+
+        Assert.NotEmpty(light);
+        Assert.Equal(light.OrderBy(x => x), dark.OrderBy(x => x));
+    }
+
+    [Fact]
+    public void Light_scheme_only_references_light_palette_colors()
+    {
+        var palette = Keys("Palette/Palette.Light.xaml");
+        var missing = Refs("Schemes/Light.xaml").Where(k => !palette.Contains(k)).Distinct().ToList();
+
+        Assert.True(missing.Count == 0, "Light scheme references missing palette keys: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Dark_scheme_only_references_dark_palette_colors()
+    {
+        var palette = Keys("Palette/Palette.Dark.xaml");
+        var missing = Refs("Schemes/Dark.xaml").Where(k => !palette.Contains(k)).Distinct().ToList();
+
+        Assert.True(missing.Count == 0, "Dark scheme references missing palette keys: " + string.Join(", ", missing));
+    }
+}

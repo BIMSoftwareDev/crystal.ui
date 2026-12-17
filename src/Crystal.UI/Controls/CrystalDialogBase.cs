@@ -4,7 +4,6 @@ using Crystal.UI.Windows.Options;
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -204,13 +203,13 @@ namespace Crystal.UI.Controls
 
         #region Copy Text
 
-        private void OnCopyTextClick(object sender, RoutedEventArgs e)
+        private async void OnCopyTextClick(object sender, RoutedEventArgs e)
         {
             var text = BuildCopyableText();
             if (string.IsNullOrEmpty(text))
                 return;
 
-            if (TrySetClipboardText(text))
+            if (await TrySetClipboardTextAsync(text))
                 ShowCopyButtonFeedback();
         }
 
@@ -258,7 +257,7 @@ namespace Crystal.UI.Controls
             SetValue(_isTextCopiedPropertyKey, BooleanBoxes.FalseBox);
         }
 
-        private static bool TrySetClipboardText(string text)
+        private static async Task<bool> TrySetClipboardTextAsync(string text)
         {
             for (var attempt = 0; attempt < 5; attempt++)
             {
@@ -269,7 +268,8 @@ namespace Crystal.UI.Controls
                 }
                 catch (COMException)
                 {
-                    Thread.Sleep(20);
+                    // Буфер обмена может быть занят другим процессом — ждём без блокировки UI-потока.
+                    await Task.Delay(20);
                 }
             }
 

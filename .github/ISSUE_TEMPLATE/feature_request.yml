@@ -1,0 +1,30 @@
+name: Идея или улучшение
+description: Новый компонент, правило дизайн-системы или улучшение существующего
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу это решает
+      placeholder: "В плагине проверки коллизий нужно ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое решение
+      placeholder: "Компонент / токен / поведение ..."
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Рассмотренные альтернативы
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - "Компонент"
+        - "Токены / темы"
+        - "Инфраструктура (сборка, CI, пакет)"
+        - "Документация"
+        - "Другое"

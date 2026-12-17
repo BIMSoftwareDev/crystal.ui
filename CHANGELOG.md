@@ -24,7 +24,10 @@
   - `DrawerHost`: `DrawerHost.cs` (ядро 916) + `DrawerHost.Drawers.cs` (свойства Top/Left/Right/Bottom, 529)
     + `DrawerHost.Animation.cs` (движок анимаций, 534);
   - `DialogHost`: `DialogHost.cs` (ядро 529) + `DialogHost.Properties.cs` (DP + RestoreFocus, 371)
-    + `DialogHost.StaticApi.cs` (Static Show/Close API, 240) + `DialogHost.Input.cs` (Input & Commands, 167).
+    + `DialogHost.StaticApi.cs` (Static Show/Close API, 240) + `DialogHost.Input.cs` (Input & Commands, 167);
+  - `ComboBoxAssist`: 1780 → `ComboBoxAssist.cs` (206) + `.Properties.cs` (603) + `.Search.cs` (456) + `.Handlers.cs` (578);
+  - `DataGridAssist`: 1317 → `DataGridAssist.cs` (428) + `.Columns.cs` (368) + `.Properties.cs` (277) + `.Chrome.cs` (301);
+  - `ExpanderAssist`: 1258 → `ExpanderAssist.cs` (60) + `.Properties.cs` (504) + `.Header.cs` (499) + `.Motion.cs` (231).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

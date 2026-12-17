@@ -102,6 +102,15 @@
   - Light `Crystal.Brush.Warning.Foreground` → Neutral.0 (на `Warning`: 3.25 → 4.87);
   - Light `Crystal.Brush.Banner.Warning.Filled.Foreground` → Neutral.13 (3.14 → 5.03);
   - тёмная тема: деструктивный текст через `Destructive.Text` (4.11 → 7.51).
+- `Logo`: в стиль по умолчанию добавлен `IconTemplate` = встроенный `CrystalLogoIcon`.
+  Без него `ContentPresenter` шаблона отдавал сам контрол себе в контент и падал
+  `ArgumentException: Must disconnect specified child from current parent Visual`
+  (раньше работало только если `IconTemplate` задавали явно, как в демо).
+- Визуальные тесты хостят тему как реальное приложение: `StaRunner` создаёт одно `Application`
+  на STA-потоке, `VisualTestHost.UseTheme` кладёт `CrystalTheme` в `Application.Current.Resources`.
+  Без `Application` WPF не включает поиск implicit-стилей (`ShouldLookupImplicitStyles`),
+  неявный `Tag`-стиль не применяется, и рендер падает на `ThemeStyle` из `Themes/Generic.xaml`.
+  `ThemeManagerTests` теперь тоже на STA-потоке (`ThemeManager.VerifyAccess` проверяет диспетчер).
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

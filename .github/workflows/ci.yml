@@ -32,6 +32,8 @@ jobs:
             9.0.x
 
       - name: Contrast audit (WCAG AA)
+        env:
+          PYTHONUTF8: "1"
         run: python tools/contrast_audit.py
 
       - name: Restore

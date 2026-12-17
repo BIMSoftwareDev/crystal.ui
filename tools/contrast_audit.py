@@ -124,6 +124,10 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, str]) -> list[st
 
 
 def main() -> int:
+    # На Windows stdout по умолчанию cp1252 — русский вывод в отчёте роняет скрипт.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     pairs = [
         ("Light", "Palette/Palette.Light.xaml", "Schemes/Light.xaml"),
         ("Dark", "Palette/Palette.Dark.xaml", "Schemes/Dark.xaml"),

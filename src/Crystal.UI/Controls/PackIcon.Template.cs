@@ -1,0 +1,152 @@
+﻿using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+
+namespace Crystal.UI.Controls
+{
+    public partial class PackIcon : Control
+    {
+        #region Template & Transform Lifecycle
+
+        public override void OnApplyTemplate()
+        {
+            StopSpinAnimation();
+            base.OnApplyTemplate();
+
+            _pathElement = GetTemplateChild(PathPartName) as Path;
+            _flipTransform = null;
+            _rotateTransform = null;
+            _spinTransform = null;
+
+            SyncTransforms();
+            UpdateSpinAnimation(restartIfRunning: false);
+        }
+
+        private void UpdateSpinLifecycleSubscription(bool enableSpin)
+        {
+            if (enableSpin && !_spinEventsAttached)
+            {
+                Loaded += OnSpinLifecycleEvent;
+                Unloaded += OnSpinLifecycleEvent;
+                IsVisibleChanged += OnSpinVisibleChanged;
+                _spinEventsAttached = true;
+            }
+            else if (!enableSpin && _spinEventsAttached)
+            {
+                Loaded -= OnSpinLifecycleEvent;
+                Unloaded -= OnSpinLifecycleEvent;
+                IsVisibleChanged -= OnSpinVisibleChanged;
+                _spinEventsAttached = false;
+            }
+        }
+
+        private void OnSpinLifecycleEvent(object sender, RoutedEventArgs e)
+            => UpdateSpinAnimation(restartIfRunning: false);
+
+        private void OnSpinVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+            => UpdateSpinAnimation(restartIfRunning: false);
+
+        private void SyncTransforms()
+        {
+            if (_pathElement is null)
+                return;
+
+            var flip = Flip;
+            var rotation = Rotation;
+            var spin = Spin;
+
+            var needsAnyTransform = flip != PackIconFlipOrientation.None
+                                    || Math.Abs(rotation) > 0.0001
+                                    || spin;
+
+            if (!needsAnyTransform)
+            {
+                if (_flipTransform is not null || _rotateTransform is not null || _spinTransform is not null)
+                {
+                    _pathElement.RenderTransform = Transform.Identity;
+                    _flipTransform = null;
+                    _rotateTransform = null;
+                    _spinTransform = null;
+                }
+                return;
+            }
+
+            EnsureTransformGroup();
+
+            if (_flipTransform is not null)
+            {
+                _flipTransform.ScaleX = flip is PackIconFlipOrientation.Horizontal or PackIconFlipOrientation.Both ? -1.0 : 1.0;
+                _flipTransform.ScaleY = flip is PackIconFlipOrientation.Vertical or PackIconFlipOrientation.Both ? -1.0 : 1.0;
+            }
+
+            if (_rotateTransform is not null)
+            {
+                _rotateTransform.Angle = rotation;
+            }
+        }
+
+        private void EnsureTransformGroup()
+        {
+            if (_pathElement is null || _spinTransform is not null)
+                return;
+
+            _flipTransform = new ScaleTransform(1.0, 1.0);
+            _rotateTransform = new RotateTransform(0.0);
+            _spinTransform = new RotateTransform(0.0);
+
+            var group = new TransformGroup();
+            group.Children.Add(_flipTransform);
+            group.Children.Add(_rotateTransform);
+            group.Children.Add(_spinTransform);
+
+            _pathElement.RenderTransformOrigin = new Point(0.5, 0.5);
+            _pathElement.RenderTransform = group;
+        }
+
+        private void UpdateSpinAnimation(bool restartIfRunning)
+        {
+            var shouldSpin = Spin && _pathElement is not null && IsLoaded && IsVisible;
+
+            if (!shouldSpin)
+            {
+                StopSpinAnimation();
+                return;
+            }
+
+            if (_isSpinning && !restartIfRunning)
+                return;
+
+            EnsureTransformGroup();
+            if (_spinTransform is null)
+                return;
+
+            var animation = new DoubleAnimation(0.0, 360.0, new Duration(TimeSpan.FromSeconds(SpinDuration)))
+            {
+                RepeatBehavior = RepeatBehavior.Forever,
+                AutoReverse = SpinAutoReverse,
+                EasingFunction = SpinEasingFunction
+            };
+
+            _spinTransform.BeginAnimation(RotateTransform.AngleProperty, animation);
+            _isSpinning = true;
+        }
+
+        private void StopSpinAnimation()
+        {
+            if (!_isSpinning)
+                return;
+
+            _spinTransform?.BeginAnimation(RotateTransform.AngleProperty, null);
+            _isSpinning = false;
+        }
+
+        protected override AutomationPeer OnCreateAutomationPeer()
+            => new PackIconAutomationPeer(this);
+
+        #endregion Template & Transform Lifecycle
+    }
+}

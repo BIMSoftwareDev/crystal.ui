@@ -60,7 +60,21 @@
   - `Badge`: 495 → `Badge.cs` (222) + `.Properties.cs` (97) + `.Appearance.cs` (94) + `.Animation.cs` (55) + `.State.cs` (76);
   - `TabPrimitives`: 533 → `TabPrimitives.cs` (273, `CrystalTabStripPanel`) + `TabStripScrollViewer.cs` (269);
   - `TreeViewPrimitives`: 514 → `TreeViewPrimitives.cs` (253, `TreeViewIndentPresenter`) + `TreeItemsCollapseDecorator.cs` (270);
-  - `SnackbarMessageQueue`: 536 → `SnackbarMessageQueue.cs` (235) + `.Processing.cs` (310, цикл обработки очереди).
+  - `SnackbarMessageQueue`: 536 → `SnackbarMessageQueue.cs` (235) + `.Processing.cs` (310, цикл обработки очереди);
+  - `RadioButtonAssist`: 487 → `RadioButtonAssist.cs` (62) + `.Properties.cs` (107) + `.Indicator.cs` (114)
+    + `.Content.cs` (114) + `.Validation.cs` (137, включая internal-конвертеры);
+  - `PasswordBoxAssist`: 484 → `PasswordBoxAssist.cs` (63) + `.Properties.cs` (104) + `.Sync.cs` (203)
+    + `.Commands.cs` (151, включая Helpers);
+  - `PackIcon`: 484 → `PackIcon.cs` (51) + `.Properties.cs` (204) + `.Spin.cs` (92) + `.Template.cs` (152)
+    + `PackIconAutomationPeer.cs` (33);
+  - `ComboBoxAssist.Properties.cs` (603) → `ComboBoxAssist.Chrome.cs` (106) + `.Header.cs` (146)
+    + `.Addons.cs` (172) + `.States.cs` (231), исходный файл удалён;
+  - `DrawerHost.Drawers.cs` (529) → `DrawerHost.Drawer.Top.cs` / `.Left.cs` / `.Right.cs` / `.Bottom.cs` (по 141),
+    исходный файл удалён;
+  - `ExpanderAssist.Properties.cs` (504) → `.Properties.cs` (73) + `ExpanderAssist.Surface.cs` (284)
+    + `ExpanderAssist.Indicator.cs` (168);
+  - `ExpanderAssist.Header.cs` (499) → `.Header.cs` (194) + `ExpanderAssist.Description.cs` (157)
+    + `ExpanderAssist.HeaderAction.cs` (108) + `ExpanderAssist.HeaderDivider.cs` (71).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

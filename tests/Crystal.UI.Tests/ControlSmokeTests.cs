@@ -26,6 +26,7 @@ public class ControlSmokeTests
             try
             {
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
 
                 var host = new Border
                 {
@@ -33,7 +34,6 @@ public class ControlSmokeTests
                     Height = 200,
                     Background = Brushes.White,
                 };
-                host.Resources.MergedDictionaries.Add(theme);
 
                 var assembly = typeof(CrystalWindow).Assembly;
                 var controlTypes = assembly.GetExportedTypes()

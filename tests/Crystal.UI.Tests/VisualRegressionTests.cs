@@ -33,7 +33,8 @@ public class VisualRegressionTests
             try
             {
                 var theme = new CrystalTheme(variant, includeControls: true);
-                var root = VisualScene.BuildShowcase(theme);
+                VisualTestHost.UseTheme(theme);
+                var root = VisualScene.BuildShowcase();
                 var bitmap = VisualTestHost.Render(root, dpi);
                 png = VisualTestHost.EncodePng(bitmap);
             }

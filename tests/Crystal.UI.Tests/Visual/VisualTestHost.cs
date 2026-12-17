@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Tests.Visual;
 
@@ -11,6 +12,21 @@ namespace Crystal.UI.Tests.Visual;
 /// </summary>
 internal static class VisualTestHost
 {
+    /// <summary>
+    /// Кладёт тему в Application.Resources — как App.xaml демо-приложения.
+    /// Иначе WPF не включает поиск implicit-стилей, и контрол (например Tag) ищет
+    /// ThemeStyle по DefaultStyleKey в Themes/Generic.xaml, где Style задаёт
+    /// OverridesDefaultStyle — для theme style это запрещено.
+    /// </summary>
+    public static void UseTheme(CrystalTheme theme)
+    {
+        var app = Application.Current
+            ?? throw new InvalidOperationException("Application.Current is null: запускайте через StaRunner.Run.");
+
+        app.Resources.MergedDictionaries.Clear();
+        app.Resources.MergedDictionaries.Add(theme);
+    }
+
     /// <summary>Допустимая доля различающихся пикселей относительно общего числа.</summary>
     public const double AllowedDiffFraction = 0.002;
 

@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace Crystal.UI.Tests;
@@ -38,6 +39,14 @@ internal static class StaRunner
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
             dispatcher = Dispatcher.CurrentDispatcher;
+
+            // Одно Application на процесс, как App.xaml в реальном WPF-приложении:
+            // без Application.Current WPF не ищет implicit-стили в ресурсах приложения
+            // (ShouldLookupImplicitStyles), и контрол с DefaultStyleKey (например Tag) падает
+            // на ThemeStyle из Themes/Generic.xaml, где Style задаёт OverridesDefaultStyle.
+            if (System.Windows.Application.Current is null)
+                _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+
             ready.Set();
             Dispatcher.Run();
         })

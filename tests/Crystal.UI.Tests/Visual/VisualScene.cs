@@ -15,7 +15,7 @@ internal static class VisualScene
     public const double ShowcaseWidth = 640;
     public const double ShowcaseHeight = 360;
 
-    public static FrameworkElement BuildShowcase(CrystalTheme theme)
+    public static FrameworkElement BuildShowcase()
     {
         var root = new Border
         {
@@ -23,7 +23,6 @@ internal static class VisualScene
             Height = ShowcaseHeight,
             Padding = new Thickness(20),
         };
-        root.Resources.MergedDictionaries.Add(theme);
         root.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
 
         var stack = new StackPanel { Orientation = Orientation.Vertical };

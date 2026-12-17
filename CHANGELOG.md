@@ -27,7 +27,16 @@
     + `DialogHost.StaticApi.cs` (Static Show/Close API, 240) + `DialogHost.Input.cs` (Input & Commands, 167);
   - `ComboBoxAssist`: 1780 → `ComboBoxAssist.cs` (206) + `.Properties.cs` (603) + `.Search.cs` (456) + `.Handlers.cs` (578);
   - `DataGridAssist`: 1317 → `DataGridAssist.cs` (428) + `.Columns.cs` (368) + `.Properties.cs` (277) + `.Chrome.cs` (301);
-  - `ExpanderAssist`: 1258 → `ExpanderAssist.cs` (60) + `.Properties.cs` (504) + `.Header.cs` (499) + `.Motion.cs` (231).
+  - `ExpanderAssist`: 1258 → `ExpanderAssist.cs` (60) + `.Properties.cs` (504) + `.Header.cs` (499) + `.Motion.cs` (231);
+  - `PopupBox`: 1127 → `PopupBox.cs` (270, включая `PopupBoxAutomationPeer`) + `.Properties.cs` (333)
+    + `.Input.cs` (131) + `.Placement.cs` (318) + `.Capture.cs` (159);
+  - `TreeViewAssist`: 1096 → `TreeViewAssist.cs` (399) + `.Properties.cs` (342) + `.CheckBoxes.cs` (203) + `.Handlers.cs` (200);
+  - `Tag`: 1067 → `Tag.cs` (193, включая `TagAutomationPeer`) + `.Properties.cs` (399) + `.Interactive.cs` (326) + `.Input.cs` (203);
+  - `ToolTipAssist`: 1061 → `ToolTipAssist.cs` (207) + `.Properties.cs` (332) + `.Lifecycle.cs` (403) + `.Resolution.cs` (182);
+  - `Divider`: 1041 → `Divider.cs` (190) + `.Properties.cs` (243) + `DividerAutomationPeer.cs` (38)
+    + `DividerLine.cs` (207) + `DividerPanel.cs` (408);
+  - `TabAssist`: 1003 → `TabAssist.cs` (173) + `.Properties.cs` (341) + `.Closing.cs` (191)
+    + `.Header.cs` (134) + `.Pipeline.cs` (232).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

@@ -1,0 +1,89 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Crystal.UI.Tests.Visual;
+
+/// <summary>
+/// Offscreen-рендер WPF-элемента в PNG через <see cref="RenderTargetBitmap"/> и
+/// сравнение растров по пикселям. Никаких окон и видимого экрана — работает в CI.
+/// </summary>
+internal static class VisualTestHost
+{
+    /// <summary>Допустимая доля различающихся пикселей относительно общего числа.</summary>
+    public const double AllowedDiffFraction = 0.002;
+
+    /// <summary>Порог канала, ниже которого отличие считается шумом антиалиасинга.</summary>
+    public const int ChannelNoiseThreshold = 4;
+
+    public static BitmapSource Render(FrameworkElement root, int dpi)
+    {
+        var scale = dpi / 96.0;
+        var pixelWidth = Math.Max(1, (int)Math.Round(root.Width * scale));
+        var pixelHeight = Math.Max(1, (int)Math.Round(root.Height * scale));
+
+        root.Measure(new Size(root.Width, root.Height));
+        root.Arrange(new Rect(0, 0, root.Width, root.Height));
+        root.UpdateLayout();
+
+        var bitmap = new RenderTargetBitmap(pixelWidth, pixelHeight, dpi, dpi, PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    public static byte[] EncodePng(BitmapSource bitmap)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var ms = new MemoryStream();
+        encoder.Save(ms);
+        return ms.ToArray();
+    }
+
+    public static (int Width, int Height, byte[] Pixels) DecodePng(byte[] png)
+    {
+        using var ms = new MemoryStream(png);
+        var decoder = new PngBitmapDecoder(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        BitmapSource frame = decoder.Frames[0];
+        if (frame.Format != PixelFormats.Bgra32)
+            frame = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+
+        var width = frame.PixelWidth;
+        var height = frame.PixelHeight;
+        var pixels = new byte[width * height * 4];
+        frame.CopyPixels(pixels, width * 4, 0);
+        return (width, height, pixels);
+    }
+
+    /// <summary>
+    /// Возвращает число пикселей, у которых максимальное отклонение по каналу больше
+    /// <see cref="ChannelNoiseThreshold"/>, и максимальное наблюдаемое отклонение.
+    /// При несовпадении размеров возвращает -1.
+    /// </summary>
+    public static (long DiffPixels, int MaxDelta) Compare(byte[] a, int aw, int ah, byte[] b, int bw, int bh)
+    {
+        if (aw != bw || ah != bh)
+            return (-1, 255);
+
+        long diff = 0;
+        var max = 0;
+
+        for (var i = 0; i < a.Length; i += 4)
+        {
+            var d0 = Math.Abs(a[i] - b[i]);
+            var d1 = Math.Abs(a[i + 1] - b[i + 1]);
+            var d2 = Math.Abs(a[i + 2] - b[i + 2]);
+            var d3 = Math.Abs(a[i + 3] - b[i + 3]);
+            var d = Math.Max(Math.Max(d0, d1), Math.Max(d2, d3));
+
+            if (d > max)
+                max = d;
+            if (d > ChannelNoiseThreshold)
+                diff++;
+        }
+
+        return (diff, max);
+    }
+}

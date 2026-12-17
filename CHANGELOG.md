@@ -18,6 +18,16 @@
   публичный класс `Crystal.UI.Localization.CrystalStrings`; на него переведены подписи диалогов,
   Actionbar, ComboBox, DataGrid, ProgressControl и XAML-строки `Копировать текст` (Window, DialogHost).
   Язык — по `CultureInfo.CurrentUICulture`; `LocalizationTests` следят за паритетом ключей.
+- Визуальная регрессия (offscreen, без окон и экрана):
+  - `tests/Crystal.UI.Tests/Visual/VisualTestHost.cs` — рендер `FrameworkElement` в `RenderTargetBitmap`,
+    PNG-кодирование/декодирование и пиксельное сравнение с допуском на антиалиасинг;
+  - `tests/Crystal.UI.Tests/Visual/VisualScene.cs` — фиксированная сцена контролов (кнопки всех вариантов,
+    CheckBox/RadioButton, TextBox с Label/Hint, ComboBox, Badge, Tag, PackIcon, ProgressBar, Expander);
+  - `VisualRegressionTests` — 4 эталона `VisualBaselines/showcase-{light,dark}-{100,150}.png`
+    (Light/Dark × 100%/150% DPI); при расхождении пишет `*.actual.png` для артефакта CI;
+  - `ControlSmokeTests` — каждый публичный контрол из `Crystal.UI.Controls` создаётся, применяет
+    шаблон, измеряется/раскладывается и рендерится offscreen без исключений (страховка тем/шаблонов);
+  - CI выкладывает `tests/Crystal.UI.Tests/VisualBaselines` артефактом `test-results`.
 
 ### Изменено
 - Декомпозиция god-class'ов на partial-файлы (без изменения публичного API и поведения):

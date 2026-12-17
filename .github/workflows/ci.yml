@@ -58,6 +58,7 @@ jobs:
             TestResults
             tests/Crystal.UI.Tests/PublicApi.snapshot.txt
             tests/Crystal.UI.Tests/PublicApi.snapshot.actual.txt
+            tests/Crystal.UI.Tests/VisualBaselines
           if-no-files-found: ignore
 
   pack:

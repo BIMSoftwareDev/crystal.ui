@@ -15,13 +15,13 @@ public class ThemeTokenParityTests
 
     private static HashSet<string> Keys(string relativePath)
     {
-        var text = File.ReadAllText(RepoPaths.File(relativePath));
+        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
         return _keyRegex.Matches(text).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
     }
 
     private static IEnumerable<string> Refs(string relativePath)
     {
-        var text = File.ReadAllText(RepoPaths.File(relativePath));
+        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
         return _paletteRefRegex.Matches(text).Select(m => m.Groups[1].Value);
     }
 

@@ -9,7 +9,7 @@ internal static class RepoPaths
 
     public static string ThemesDir => Path.Combine(Root, "src", "Crystal.UI", "Themes");
 
-    public static string File(string relativeToThemes) => Path.Combine(ThemesDir, relativeToThemes);
+    public static string ThemesFile(string relativeToThemes) => Path.Combine(ThemesDir, relativeToThemes);
 
     private static string FindRoot()
     {

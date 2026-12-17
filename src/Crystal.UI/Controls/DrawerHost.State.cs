@@ -1,0 +1,312 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+
+namespace Crystal.UI.Controls
+{
+    public partial class DrawerHost : ContentControl
+    {
+        #region Обработка изменений состояний, Z-Index и фокуса
+
+        private static void OnOpenModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var host = (DrawerHost)d;
+            host.HandleOpenModeUpdated();
+        }
+
+        private static void OnDrawerSpecificOpenModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var host = (DrawerHost)d;
+            host.HandleOpenModeUpdated();
+        }
+
+        private void HandleOpenModeUpdated()
+        {
+            UpdateActualOpenModes();
+            RefreshZIndexes();
+            SyncAllDrawersImmediate();
+        }
+
+        private void UpdateActualOpenModes()
+        {
+            ActualLeftDrawerOpenMode = GetEffectiveOpenMode(Dock.Left);
+            ActualTopDrawerOpenMode = GetEffectiveOpenMode(Dock.Top);
+            ActualRightDrawerOpenMode = GetEffectiveOpenMode(Dock.Right);
+            ActualBottomDrawerOpenMode = GetEffectiveOpenMode(Dock.Bottom);
+        }
+
+        private static void IsTopDrawerOpenPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => OnIsDrawerOpenChanged((DrawerHost)d, e, Dock.Top);
+
+        private static void IsLeftDrawerOpenPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => OnIsDrawerOpenChanged((DrawerHost)d, e, Dock.Left);
+
+        private static void IsRightDrawerOpenPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => OnIsDrawerOpenChanged((DrawerHost)d, e, Dock.Right);
+
+        private static void IsBottomDrawerOpenPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => OnIsDrawerOpenChanged((DrawerHost)d, e, Dock.Bottom);
+
+        private static void OnIsDrawerOpenChanged(DrawerHost host, DependencyPropertyChangedEventArgs e, Dock dock)
+        {
+            if (host._suppressOpenStateCallback)
+                return;
+
+            var isOpening = (bool)e.NewValue;
+            var wasModalOpenBefore = host.IsAnyModalDrawerOpen;
+
+            if (!isOpening)
+            {
+                var closingArgs = new DrawerClosingEventArgs(dock, DrawerClosingEvent);
+                host.OnDrawerClosing(closingArgs);
+
+                if (closingArgs.IsCancelled)
+                {
+                    host._suppressOpenStateCallback = true;
+                    try
+                    {
+                        host.SetCurrentValue(e.Property, e.OldValue);
+                    }
+                    finally
+                    {
+                        host._suppressOpenStateCallback = false;
+                    }
+                    return;
+                }
+            }
+
+            if (isOpening && !host._lockZIndexes)
+                host.BringDrawerToFront(dock);
+
+            var useTransitions = host.ShouldUseTransitions();
+
+            host.UpdateAggregateFlagsAndModalIsolation(wasModalOpenBefore, isOpening ? dock : null, useTransitions);
+            host.AnimateOrSyncDrawer(dock, isOpening, useTransitions);
+            host.SyncOverlay();
+            host.UpdateVisualStates(useTransitions);
+
+            if (isOpening)
+                host.OnDrawerOpened(new DrawerOpenedEventArgs(dock, DrawerOpenedEvent));
+        }
+
+        private void UpdateAggregateFlagsAndModalIsolation(bool wasModalOpenBefore, Dock? newlyOpenedDock, bool useTransitions)
+        {
+            var anyOpen = IsLeftDrawerOpen || IsTopDrawerOpen || IsRightDrawerOpen || IsBottomDrawerOpen;
+            var anyModalOpen =
+                (IsLeftDrawerOpen && ActualLeftDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                (IsTopDrawerOpen && ActualTopDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                (IsRightDrawerOpen && ActualRightDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                (IsBottomDrawerOpen && ActualBottomDrawerOpenMode == DrawerHostOpenMode.Modal);
+
+            if (!wasModalOpenBefore && anyModalOpen && IsLoaded && Keyboard.FocusedElement is { } currentFocus)
+                _restoreFocusElement = new WeakReference<IInputElement>(currentFocus);
+
+            IsAnyDrawerOpen = anyOpen;
+            IsAnyModalDrawerOpen = anyModalOpen;
+
+            ApplyKeyboardIsolation(anyModalOpen);
+
+            if (newlyOpenedDock is { } openedDock && GetEffectiveOpenMode(openedDock) == DrawerHostOpenMode.Modal)
+            {
+                if (useTransitions)
+                {
+                    // Лёгкий фокус на сам контейнер без обхода дочерних контролов (чтобы Escape работал с 0-й мс без фриза анимации)
+                    FocusDrawerContainerOnly(openedDock);
+                }
+                else
+                {
+                    FocusDrawerContainerAndFirstElement(openedDock);
+                }
+            }
+            else if (wasModalOpenBefore && !anyModalOpen)
+            {
+                RestorePreviousFocus();
+            }
+            else if (anyModalOpen && newlyOpenedDock is null && TryGetTopmostOpenDrawer(modalOnly: true, out var remainingModal))
+            {
+                FocusDrawerContainerAndFirstElement(remainingModal);
+            }
+        }
+
+        private void ApplyKeyboardIsolation(bool isolateModal)
+        {
+            var bgMode = isolateModal ? KeyboardNavigationMode.None : KeyboardNavigationMode.Continue;
+
+            if (_mainContentElement is not null)
+            {
+                KeyboardNavigation.SetTabNavigation(_mainContentElement, bgMode);
+                KeyboardNavigation.SetControlTabNavigation(_mainContentElement, bgMode);
+                KeyboardNavigation.SetDirectionalNavigation(_mainContentElement, bgMode);
+            }
+
+            ConfigureDrawerKeyboardNavigation(_leftDrawerElement, IsLeftDrawerOpen, ActualLeftDrawerOpenMode, isolateModal);
+            ConfigureDrawerKeyboardNavigation(_topDrawerElement, IsTopDrawerOpen, ActualTopDrawerOpenMode, isolateModal);
+            ConfigureDrawerKeyboardNavigation(_rightDrawerElement, IsRightDrawerOpen, ActualRightDrawerOpenMode, isolateModal);
+            ConfigureDrawerKeyboardNavigation(_bottomDrawerElement, IsBottomDrawerOpen, ActualBottomDrawerOpenMode, isolateModal);
+        }
+
+        private static void ConfigureDrawerKeyboardNavigation(
+            FrameworkElement? drawer,
+            bool isDrawerOpen,
+            DrawerHostOpenMode mode,
+            bool anyModalOpen)
+        {
+            if (drawer is null)
+                return;
+
+            // Закрытые панели остаются в визуальном дереве, поэтому для них навигация строго None
+            KeyboardNavigationMode navMode;
+            if (!isDrawerOpen)
+            {
+                navMode = KeyboardNavigationMode.None;
+            }
+            else if (mode == DrawerHostOpenMode.Modal)
+            {
+                navMode = KeyboardNavigationMode.Cycle;
+            }
+            else
+            {
+                navMode = anyModalOpen ? KeyboardNavigationMode.None : KeyboardNavigationMode.Continue;
+            }
+
+            KeyboardNavigation.SetTabNavigation(drawer, navMode);
+            KeyboardNavigation.SetControlTabNavigation(drawer, navMode);
+            KeyboardNavigation.SetDirectionalNavigation(drawer, navMode);
+        }
+
+        private void FocusDrawerContainerOnly(Dock dock)
+        {
+            if (!IsLoaded)
+                return;
+
+            var drawer = GetDrawerElement(dock);
+            if (drawer is not null && !drawer.IsKeyboardFocusWithin)
+                drawer.Focus();
+        }
+
+        private void CompleteDrawerOpenFocus(Dock dock)
+        {
+            if (!IsLoaded || !IsDrawerOpen(dock) || GetEffectiveOpenMode(dock) != DrawerHostOpenMode.Modal)
+                return;
+
+            var drawer = GetDrawerElement(dock);
+            if (drawer is null)
+                return;
+
+            // Если пользователь сам не кликнул по конкретному полю во время выезда — переводим фокус на первый контрол
+            if (!drawer.IsKeyboardFocusWithin || ReferenceEquals(Keyboard.FocusedElement, drawer))
+            {
+                if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+                    drawer.Focus();
+            }
+        }
+
+        private void FocusDrawerContainerAndFirstElement(Dock dock)
+        {
+            if (!IsLoaded)
+                return;
+
+            var drawer = GetDrawerElement(dock);
+            if (drawer is null)
+                return;
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (!IsDrawerOpen(dock))
+                    return;
+
+                if (!drawer.IsKeyboardFocusWithin)
+                {
+                    if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+                        drawer.Focus();
+                }
+            }));
+        }
+
+        private void RestorePreviousFocus()
+        {
+            if (_restoreFocusElement is null)
+                return;
+
+            var targetRef = _restoreFocusElement;
+            _restoreFocusElement = null;
+
+            if (targetRef.TryGetTarget(out var element) && element is UIElement uiElement && uiElement.IsVisible && uiElement.IsEnabled)
+            {
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                {
+                    if (!IsAnyModalDrawerOpen)
+                        Keyboard.Focus(element);
+                }));
+            }
+        }
+
+        private void BringDrawerToFront(Dock dock)
+        {
+            var idx = Array.IndexOf(_dockOrder, dock);
+            if (idx < 0 || idx == 3)
+                return;
+
+            for (var i = idx; i < 3; i++)
+                _dockOrder[i] = _dockOrder[i + 1];
+
+            _dockOrder[3] = dock;
+            RefreshZIndexes();
+        }
+
+        private void RefreshZIndexes()
+        {
+            for (var i = 0; i < _dockOrder.Length; i++)
+            {
+                var dock = _dockOrder[i];
+                var baseZ = GetEffectiveOpenMode(dock) == DrawerHostOpenMode.Modal
+                    ? _modalBaseZIndex
+                    : _standardBaseZIndex;
+
+                var zIndex = baseZ + i;
+                switch (dock)
+                {
+                    case Dock.Left:
+                        LeftDrawerZIndex = zIndex;
+                        break;
+
+                    case Dock.Top:
+                        TopDrawerZIndex = zIndex;
+                        break;
+
+                    case Dock.Right:
+                        RightDrawerZIndex = zIndex;
+                        break;
+
+                    case Dock.Bottom:
+                        BottomDrawerZIndex = zIndex;
+                        break;
+                }
+            }
+        }
+
+        private bool TryGetTopmostOpenDrawer(bool modalOnly, out Dock result)
+        {
+            for (var i = _dockOrder.Length - 1; i >= 0; i--)
+            {
+                var candidate = _dockOrder[i];
+                if (!IsDrawerOpen(candidate))
+                    continue;
+
+                if (modalOnly && GetEffectiveOpenMode(candidate) != DrawerHostOpenMode.Modal)
+                    continue;
+
+                result = candidate;
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+
+        #endregion Обработка изменений состояний, Z-Index и фокуса
+    }
+}

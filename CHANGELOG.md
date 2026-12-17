@@ -51,7 +51,16 @@
   - `ScrollViewerAssist`: 673 → `ScrollViewerAssist.cs` (67) + `.Properties.cs` (93) + `.Indicators.cs` (140)
     + `.HorizontalScroll.cs` (262) + `.Overscroll.cs` (154);
   - `GroupBoxAssist`: 565 → `GroupBoxAssist.cs` (12) + `.Properties.cs` (58) + `.Header.cs` (132) + `.Icon.cs` (114)
-    + `.Description.cs` (122) + `.Action.cs` (147) + `.Validation.cs` (41).
+    + `.Description.cs` (122) + `.Action.cs` (147) + `.Validation.cs` (41);
+  - `DrawerHost` (остаток ядра): 916 → `DrawerHost.cs` (130) + `.Properties.cs` (113) + `.Events.cs` (97)
+    + `.Lifecycle.cs` (222) + `.State.cs` (312) + `.Commands.cs` (102);
+  - `DialogHost` (остаток ядра): 529 → `DialogHost.cs` (88) + `.Events.cs` (158) + `.Lifecycle.cs` (308);
+  - `DialogHostControlBase`: 565 → `DialogHostControlBase.cs` (93) + `.Properties.cs` (194) + `.Commands.cs` (173)
+    + `.Template.cs` (146);
+  - `Badge`: 495 → `Badge.cs` (222) + `.Properties.cs` (97) + `.Appearance.cs` (94) + `.Animation.cs` (55) + `.State.cs` (76);
+  - `TabPrimitives`: 533 → `TabPrimitives.cs` (273, `CrystalTabStripPanel`) + `TabStripScrollViewer.cs` (269);
+  - `TreeViewPrimitives`: 514 → `TreeViewPrimitives.cs` (253, `TreeViewIndentPresenter`) + `TreeItemsCollapseDecorator.cs` (270);
+  - `SnackbarMessageQueue`: 536 → `SnackbarMessageQueue.cs` (235) + `.Processing.cs` (310, цикл обработки очереди).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

@@ -36,7 +36,22 @@
   - `Divider`: 1041 → `Divider.cs` (190) + `.Properties.cs` (243) + `DividerAutomationPeer.cs` (38)
     + `DividerLine.cs` (207) + `DividerPanel.cs` (408);
   - `TabAssist`: 1003 → `TabAssist.cs` (173) + `.Properties.cs` (341) + `.Closing.cs` (191)
-    + `.Header.cs` (134) + `.Pipeline.cs` (232).
+    + `.Header.cs` (134) + `.Pipeline.cs` (232);
+  - `Snackbar`: 848 → `Snackbar.cs` (454) + `.Properties.cs` (104) + `.Appearance.cs` (234) + `.Animation.cs` (96);
+  - `ResizeGripAssist`: 803 → `ResizeGripAssist.cs` (102) + `.Properties.cs` (284) + `.Mouse.cs` (321) + `.Helpers.cs` (138);
+  - `TextBoxAssist`: 764 → `TextBoxAssist.cs` (65) + `.Properties.cs` (230) + `.Chrome.cs` (219) + `.Behavior.cs` (177)
+    + `TextBoxAssistConverters.cs` (118, пять singleton-конвертеров);
+  - `Actionbar`: 744 → `Actionbar.cs` (448) + `.Properties.cs` (302) + `ActionbarAutomationPeer.cs` (21);
+  - `TreeViewItemAssist`: 742 → `TreeViewItemAssist.cs` (14) + `.Properties.cs` (209) + `.CheckBox.cs` (100)
+    + `.Icons.cs` (207) + `.Content.cs` (129) + `.Counter.cs` (138);
+  - `PackIconContainer`: 731 → `PackIconContainer.cs` (114) + `.Properties.cs` (189)
+    + `PackIconContainerAutomationPeer.cs` (31) + `PackIconContainerSurface.cs` (423);
+  - `TabItemAssist`: 676 → `TabItemAssist.cs` (12) + `.Properties.cs` (109) + `.Indicator.cs` (137) + `.Icons.cs` (159)
+    + `.Content.cs` (94) + `.Counter.cs` (137) + `.Closing.cs` (90);
+  - `ScrollViewerAssist`: 673 → `ScrollViewerAssist.cs` (67) + `.Properties.cs` (93) + `.Indicators.cs` (140)
+    + `.HorizontalScroll.cs` (262) + `.Overscroll.cs` (154);
+  - `GroupBoxAssist`: 565 → `GroupBoxAssist.cs` (12) + `.Properties.cs` (58) + `.Header.cs` (132) + `.Icon.cs` (114)
+    + `.Description.cs` (122) + `.Action.cs` (147) + `.Validation.cs` (41).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

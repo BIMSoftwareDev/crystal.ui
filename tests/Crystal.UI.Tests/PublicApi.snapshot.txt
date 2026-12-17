@@ -5360,6 +5360,20 @@ type Crystal.UI.Internal.ClearText :: class static
   field System.Windows.Input.RoutedCommand ClearCommand
   method static System.Boolean GetHandlesClearCommand(System.Windows.DependencyObject obj)
   method static System.Void SetHandlesClearCommand(System.Windows.DependencyObject obj, System.Boolean value)
+type Crystal.UI.Localization.CrystalStrings :: class static
+  prop System.String ActionbarCloseButtonToolTip { get; }
+  prop System.String ActionbarSelectionFormat { get; }
+  prop System.String ComboBoxNotFoundText { get; }
+  prop System.String ComboBoxSearchHint { get; }
+  prop System.String DataGridEmptyText { get; }
+  prop System.String DialogAccept { get; }
+  prop System.String DialogCancel { get; }
+  prop System.String DialogConfirm { get; }
+  prop System.String DialogCopyText { get; }
+  prop System.String DialogCopyTextToolTip { get; }
+  prop System.String DialogErrorTitle { get; }
+  prop System.String DialogReject { get; }
+  prop System.String ProgressCancel { get; }
 type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Blue = 12

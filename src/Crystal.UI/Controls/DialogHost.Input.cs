@@ -1,0 +1,167 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace Crystal.UI.Controls
+{
+    public partial class DialogHost
+    {
+        #region Input & Commands
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            TryHandleEscapeKey(e);
+        }
+
+        private void OnDialogKeyDown(object sender, KeyEventArgs e)
+            => TryHandleEscapeKey(e);
+
+        private void TryHandleEscapeKey(KeyEventArgs e)
+        {
+            if (!e.Handled &&
+                e.Key == Key.Escape &&
+                CloseOnEscape &&
+                CurrentSession is { IsEnded: false })
+            {
+                InternalClose(CloseOnEscapeParameter);
+                e.Handled = true;
+            }
+        }
+
+        private void OnContentCoverMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _isCoverMouseDown = true;
+        }
+
+        private void OnContentCoverMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            var wasMouseDownOnCover = _isCoverMouseDown;
+            _isCoverMouseDown = false;
+
+            if (wasMouseDownOnCover && CloseOnClickAway && CurrentSession is { IsEnded: false })
+            {
+                InternalClose(CloseOnClickAwayParameter);
+                e.Handled = true;
+            }
+        }
+
+        private static void OnOpenDialogExecuted(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (e.Handled || sender is not DialogHost host)
+            {
+                return;
+            }
+
+            if (e.OriginalSource is DependencyObject sourceObj)
+            {
+                host._attachedDialogOpenedEventHandler = GetDialogOpenedAttached(sourceObj);
+                host._attachedDialogClosingEventHandler = GetDialogClosingAttached(sourceObj);
+                host._attachedDialogClosedEventHandler = GetDialogClosedAttached(sourceObj);
+            }
+
+            if (e.Parameter is not null)
+            {
+                host.AssertTargetableContent();
+
+                if (host._popupContentControl is not null)
+                {
+                    host._popupContentControl.DataContext = host.OpenDialogCommandDataContextSource switch
+                    {
+                        DialogHostOpenDialogCommandDataContextSource.SenderElement =>
+                            (e.OriginalSource as FrameworkElement)?.DataContext ??
+                            (e.OriginalSource as FrameworkContentElement)?.DataContext,
+                        DialogHostOpenDialogCommandDataContextSource.DialogHostInstance => host.DataContext,
+                        DialogHostOpenDialogCommandDataContextSource.None => null,
+                        _ => throw new ArgumentOutOfRangeException()
+                    };
+                    host._clearCommandDataContextOnPopupClosed = true;
+                }
+
+                host.DialogContent = e.Parameter;
+                host._clearDynamicContentOnPopupClosed = true;
+            }
+
+            host.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
+            e.Handled = true;
+        }
+
+        private static void OnCloseDialogCanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = sender is DialogHost { CurrentSession.IsEnded: false };
+            e.Handled = true;
+        }
+
+        private static void OnCloseDialogExecuted(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (e.Handled || sender is not DialogHost { CurrentSession.IsEnded: false } host)
+            {
+                return;
+            }
+
+            host.InternalClose(e.Parameter);
+            e.Handled = true;
+        }
+
+        protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+        {
+            if (Window.GetWindow(this) is { IsActive: false } window &&
+                window.OwnedWindows.OfType<Window>().All(x => !x.IsActive))
+            {
+                window.Activate();
+            }
+
+            base.OnPreviewMouseDown(e);
+        }
+
+        private string GetStateName() => IsOpen ? OpenStateName : ClosedStateName;
+
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            lock (_loadedInstancesLock)
+            {
+                var alreadyRegistered = false;
+                _loadedInstances.RemoveWhere(weakRef =>
+                {
+                    if (!weakRef.TryGetTarget(out var target))
+                    {
+                        return true;
+                    }
+
+                    if (ReferenceEquals(target, this))
+                    {
+                        alreadyRegistered = true;
+                    }
+
+                    return false;
+                });
+
+                if (!alreadyRegistered)
+                {
+                    _loadedInstances.Add(new WeakReference<DialogHost>(this));
+                }
+            }
+
+            if (IsOpen && _popup is { IsOpen: false } popup)
+            {
+                popup.IsOpen = true;
+            }
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            lock (_loadedInstancesLock)
+            {
+                _loadedInstances.RemoveWhere(weakRef =>
+                    !weakRef.TryGetTarget(out var target) || ReferenceEquals(target, this));
+            }
+        }
+
+        #endregion Input & Commands
+
+    }
+}

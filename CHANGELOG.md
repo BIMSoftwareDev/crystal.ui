@@ -19,6 +19,13 @@
   Actionbar, ComboBox, DataGrid, ProgressControl и XAML-строки `Копировать текст` (Window, DialogHost).
   Язык — по `CultureInfo.CurrentUICulture`; `LocalizationTests` следят за паритетом ключей.
 
+### Изменено
+- Декомпозиция god-class'ов на partial-файлы (без изменения публичного API и поведения):
+  - `DrawerHost`: `DrawerHost.cs` (ядро 916) + `DrawerHost.Drawers.cs` (свойства Top/Left/Right/Bottom, 529)
+    + `DrawerHost.Animation.cs` (движок анимаций, 534);
+  - `DialogHost`: `DialogHost.cs` (ядро 529) + `DialogHost.Properties.cs` (DP + RestoreFocus, 371)
+    + `DialogHost.StaticApi.cs` (Static Show/Close API, 240) + `DialogHost.Input.cs` (Input & Commands, 167).
+
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):
   - `Crystal.Brush.Pale.Foreground`: Light Neutral.7 → Neutral.8 (3.45 → 5.30), Dark Neutral.8 → Neutral.9 (3.57 → 6.50);

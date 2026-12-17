@@ -74,7 +74,17 @@
   - `ExpanderAssist.Properties.cs` (504) → `.Properties.cs` (73) + `ExpanderAssist.Surface.cs` (284)
     + `ExpanderAssist.Indicator.cs` (168);
   - `ExpanderAssist.Header.cs` (499) → `.Header.cs` (194) + `ExpanderAssist.Description.cs` (157)
-    + `ExpanderAssist.HeaderAction.cs` (108) + `ExpanderAssist.HeaderDivider.cs` (71).
+    + `ExpanderAssist.HeaderAction.cs` (108) + `ExpanderAssist.HeaderDivider.cs` (71);
+  - `CheckBoxAssist`: 471 → `CheckBoxAssist.cs` (28) + `.Properties.cs` (211) + `.Content.cs` (112)
+    + `.Validation.cs` (150, включая internal-конвертеры);
+  - `CrystalWindows`: 479 → `CrystalWindows.cs` (15) + `.Dialogs.cs` (123) + `.Error.cs` (88) + `.Hosting.cs` (294);
+  - `CrystalWindow.Properties.cs`: 460 → `.Properties.cs` (93) + `CrystalWindow.Header.cs` (131)
+    + `CrystalWindow.Overlays.cs` (66) + `CrystalWindow.Banner.cs` (185) + `CrystalWindow.Version.cs` (27);
+  - `Snackbar` (остаток): 454 → `Snackbar.cs` (179) + `Snackbar.VisualState.cs` (290);
+  - `ComboBoxAssist.Handlers.cs`: 578 → `.Handlers.cs` (257) + `ComboBoxAssist.Keyboard.cs` (278)
+    + `ComboBoxAssist.HandlerHelpers.cs` (81);
+  - `ComboBoxAssist.Search.cs`: 456 → `.Search.cs` (249) + `ComboBoxAssist.Search.Filtering.cs` (226);
+  - `DrawerHost.Animation.cs`: 534 → `.Animation.cs` (446) + `DrawerHost.Animation.Helpers.cs` (100).
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

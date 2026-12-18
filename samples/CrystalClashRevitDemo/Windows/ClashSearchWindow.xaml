@@ -159,11 +159,14 @@
                     </StackPanel>
 
                     <controls:Card.Footer>
-                        <TextBlock Text="Сравниваем набор A против набора B" />
-                        <Button Content="Новый набор" DockPanel.Dock="Right"
-                                Style="{StaticResource Crystal.Button.Link}"
-                                controls:ButtonAssist.HasLeadingIcon="True"
-                                controls:ButtonAssist.LeadingIcon="Plus" />
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="Сравниваем набор A против набора B"
+                                       VerticalAlignment="Center" />
+                            <Button Content="Новый набор" DockPanel.Dock="Right"
+                                    Style="{StaticResource Crystal.Button.Link}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Plus" />
+                        </DockPanel>
                     </controls:Card.Footer>
                 </controls:Card>
             </StackPanel>
@@ -206,10 +209,13 @@
                         <CheckBox Content="Учитывать группы и массивы" IsChecked="True" Margin="0,4" />
                     </StackPanel>
                     <controls:Card.Footer>
-                        <TextBlock Text="4 правила из сохранённого набора" />
-                        <Button Content="Изменить правила" DockPanel.Dock="Right"
-                                Style="{StaticResource Crystal.Button.Link}"
-                                Click="OnOpenRulesClick" />
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="4 правила из сохранённого набора"
+                                       VerticalAlignment="Center" />
+                            <Button Content="Изменить правила" DockPanel.Dock="Right"
+                                    Style="{StaticResource Crystal.Button.Link}"
+                                    Click="OnOpenRulesClick" />
+                        </DockPanel>
                     </controls:Card.Footer>
                 </controls:Card>
             </StackPanel>

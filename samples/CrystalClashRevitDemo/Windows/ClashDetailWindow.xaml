@@ -151,13 +151,15 @@
                         <TextBox Text="2026-06-19" />
                     </StackPanel>
                     <controls:Card.Footer>
-                        <Button Content="Закрыть" DockPanel.Dock="Right" Margin="8,0,0,0"
-                                Style="{StaticResource Crystal.Button.Secondary}"
-                                Click="OnCloseClick" />
-                        <Button Content="Сохранить" HorizontalAlignment="Right"
-                                Style="{StaticResource Crystal.Button.Primary}"
-                                controls:ButtonAssist.HasLeadingIcon="True"
-                                controls:ButtonAssist.LeadingIcon="Check" />
+                        <DockPanel LastChildFill="False">
+                            <Button Content="Сохранить" DockPanel.Dock="Right"
+                                    Style="{StaticResource Crystal.Button.Primary}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Check" />
+                            <Button Content="Закрыть" DockPanel.Dock="Right" Margin="8,0,8,0"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    Click="OnCloseClick" />
+                        </DockPanel>
                     </controls:Card.Footer>
                 </controls:Card>
             </StackPanel>

@@ -94,7 +94,7 @@
             <controls:DataGridAssist.ToolbarContent>
                 <StackPanel Orientation="Horizontal">
                     <TextBox Width="210" Margin="0,0,8,0"
-                             controls:TextBoxAssist.Header="Поиск по элементам" />
+                             controls:TextBoxAssist.Label="Поиск по элементам" />
                     <ComboBox Width="150" SelectedIndex="0" Margin="0,0,8,0">
                         <ComboBoxItem Content="Все статусы" />
                         <ComboBoxItem Content="Новые" />

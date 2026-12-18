@@ -147,6 +147,21 @@
   - `TextBox.xaml` 622 → `TextBox.xaml` (126) + `TextBox.Parts.xaml` (89) + `TextBox.Template.xaml` (430);
   - `Window.xaml` 703 → `Window.xaml` (388) + `Window.Dialog.xaml` (331, `Crystal.Dialog` / `Crystal.ErrorDialog`).
   Публичный API, имена входных файлов (`Crystal.Defaults.xaml` / `Generic.xaml`) и визуал не меняются.
+- Декомпозиция XAML темы, вторая волна (файлы 400–615 строк → части, те же `x:Key`, порядок и визуал):
+  - `DialogHost.xaml` 610 → `DialogHost.xaml` (325) + `DialogHost.Parts.xaml` (23)
+    + `DialogHost.Control.xaml` (284);
+  - `PasswordBox.xaml` 604 → `PasswordBox.xaml` (103) + `PasswordBox.Parts.xaml` (108)
+    + `PasswordBox.Template.xaml` (407);
+  - `TreeView.xaml` 592 → `TreeView.xaml` (112) + `TreeView.Parts.xaml` (99) + `TreeView.Item.xaml` (402);
+  - `Menu.xaml` 585 → `Menu.xaml` (141) + `Menu.Parts.xaml` (40) + `Menu.TopLevel.xaml` (159)
+    + `Menu.Submenu.xaml` (270);
+  - `RadioButton.xaml` 517 → `RadioButton.xaml` (275) + `RadioButton.Card.xaml` (248);
+  - `ListView.xaml` 410 → `ListView.xaml` (127) + `ListView.Columns.xaml` (104) + `ListView.Item.xaml` (191);
+  - `ProgressBar.xaml` 420 → `ProgressBar.xaml` (142) + `ProgressBar.Parts.xaml` (40)
+    + `ProgressBar.Linear.xaml` (163) + `ProgressBar.Circular.xaml` (99);
+  - `Tab.Item.xaml` 511 → `Tab.Item.xaml` (135) + `Tab.Item.Template.xaml` (387);
+  - `Expander.Header.xaml` 615 → `Expander.Header.xaml` (413) + `Expander.Header.Vertical.xaml` (211).
+  Самый крупный словарь темы теперь `ComboBox.Template.xaml` (631), остальные — ниже 530.
 - `ThemeDictionaryStructureTests`: бюджет размера словаря темы (≤ 700 строк), проверка что все
   `Source` в `MergedDictionaries` существуют, и что каждый файл темы кем-то подключён.
 

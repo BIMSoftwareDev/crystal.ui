@@ -1,0 +1,41 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters">
+
+    <controls:ElevationMarginConverter x:Key="Crystal.Menu.ElevationMarginConverter" />
+
+    <Style x:Key="Crystal.Menu.Separator" TargetType="{x:Type Separator}">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="{DynamicResource Crystal.Margin.Menu.Separator}" />
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Height="{TemplateBinding Height}"
+                            Background="{TemplateBinding Background}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}"
+           TargetType="{x:Type Separator}"
+           BasedOn="{StaticResource Crystal.Menu.Separator}" />
+
+    <ControlTemplate x:Key="Crystal.MenuItem.LabelTemplate" TargetType="{x:Type MenuItem}">
+        <Border Padding="{DynamicResource Crystal.Padding.Menu.Label}"
+                Background="Transparent"
+                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+            <ContentPresenter ContentSource="Header"
+                              RecognizesAccessKey="False"
+                              TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                              TextElement.Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+        </Border>
+    </ControlTemplate>
+</ResourceDictionary>

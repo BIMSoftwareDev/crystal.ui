@@ -1,0 +1,212 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.Header.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="Crystal.Expander.Header.Vertical"
+           TargetType="{x:Type controls:ExpanderHeaderToggleButton}"
+           BasedOn="{StaticResource Crystal.Expander.Header.Horizontal}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ExpanderHeaderToggleButton}">
+                    <Border x:Name="PART_HeaderSurface"
+                            Background="{TemplateBinding Background}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                            UseLayoutRounding="{TemplateBinding UseLayoutRounding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition From="Unchecked" To="Checked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="180"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+
+                                    <VisualTransition From="Checked" To="Unchecked">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="180"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Unchecked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         To="0"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static converters:ExpanderHeaderCornerRadiusConverter.Instance}">
+                                <Binding Path="(controls:ExpanderAssist.CornerRadius)" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                                <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="ExpandDirection" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="HasContent" RelativeSource="{RelativeSource AncestorType={x:Type Expander}}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+
+                        <Grid>
+                            <Border x:Name="PART_StateOverlay"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False"
+                                    CornerRadius="{Binding CornerRadius, ElementName=PART_HeaderSurface}" />
+
+                            <Grid Margin="{Binding Path=(controls:ExpanderAssist.VerticalHeaderPadding), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Border x:Name="PART_ChevronOrientation"
+                                        Grid.Row="0"
+                                        Margin="0,0,0,8"
+                                        HorizontalAlignment="Center"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </Border.RenderTransform>
+
+                                    <controls:PackIcon x:Name="PART_ChevronIcon"
+                                                       Width="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Height="{Binding Path=(controls:ExpanderAssist.ToggleSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Kind="ChevronDown"
+                                                       Foreground="{Binding Path=(controls:ExpanderAssist.ToggleForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       RenderTransformOrigin="0.5,0.5">
+                                        <controls:PackIcon.RenderTransform>
+                                            <RotateTransform x:Name="PART_ChevronRotate" Angle="0" />
+                                        </controls:PackIcon.RenderTransform>
+                                    </controls:PackIcon>
+                                </Border>
+
+                                <StackPanel x:Name="PART_VerticalHeaderContent"
+                                            Grid.Row="1"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top">
+                                    <StackPanel.LayoutTransform>
+                                        <RotateTransform Angle="-90" />
+                                    </StackPanel.LayoutTransform>
+
+                                    <controls:PackIcon x:Name="PART_LeadingIcon"
+                                                       Visibility="Collapsed"
+                                                       Width="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Height="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Margin="0,0,6,0"
+                                                       VerticalAlignment="Center"
+                                                       Kind="{Binding Path=(controls:ExpanderAssist.LeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                       Foreground="{Binding Path=(controls:ExpanderAssist.IconForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+
+                                    <ContentPresenter x:Name="PART_HeaderPresenter"
+                                                      VerticalAlignment="Center"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                      RecognizesAccessKey="True"
+                                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                      TextElement.FontSize="{Binding Path=(controls:ExpanderAssist.HeaderFontSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                      TextElement.FontWeight="{Binding Path=(controls:ExpanderAssist.HeaderFontWeight), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                                </StackPanel>
+
+                                <ContentPresenter x:Name="PART_HeaderActionPresenter"
+                                                  Grid.Row="2"
+                                                  Visibility="Collapsed"
+                                                  HorizontalAlignment="Center"
+                                                  Margin="0,8,0,0"
+                                                  Content="{Binding Path=(controls:ExpanderAssist.HeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplate="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  ContentTemplateSelector="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplateSelector), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
+                                                  RecognizesAccessKey="False" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ExpandDirection" Value="Left">
+                            <Setter TargetName="PART_ChevronOrientation" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="PART_VerticalHeaderContent" Property="LayoutTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="90" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.RotateVerticalHeader), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False">
+                            <Setter TargetName="PART_VerticalHeaderContent" Property="LayoutTransform" Value="{x:Static Transform.Identity}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderPresenter"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasLeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_LeadingIcon" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.HasHeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="True">
+                            <Setter TargetName="PART_HeaderActionPresenter" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.ToggleKind), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="None">
+                            <Setter TargetName="PART_ChevronOrientation" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderHoverBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_StateOverlay" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StateOverlay"
+                                    Property="Background"
+                                    Value="{Binding Path=(controls:ExpanderAssist.HeaderPressedBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

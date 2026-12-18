@@ -1,0 +1,41 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <Style x:Key="Crystal.ProgressBar.Base" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Primary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="controls:ProgressBarAssist.IsMonitoring" Value="True" />
+        <Setter Property="controls:ProgressBarAssist.CornerRadius" Value="{DynamicResource Crystal.Radius.Sm}" />
+
+        <Style.Triggers>
+            <Trigger Property="controls:ProgressBarAssist.Variant" Value="Secondary">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
+            </Trigger>
+            <Trigger Property="controls:ProgressBarAssist.Variant" Value="Success">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Success}" />
+            </Trigger>
+            <Trigger Property="controls:ProgressBarAssist.Variant" Value="Warning">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Warning}" />
+            </Trigger>
+            <Trigger Property="controls:ProgressBarAssist.Variant" Value="Destructive">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Destructive}" />
+            </Trigger>
+            <Trigger Property="controls:ProgressBarAssist.Variant" Value="Done">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Done}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

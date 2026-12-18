@@ -5,7 +5,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.Header.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.Header.Vertical.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.ToggleButton.xaml" />
     </ResourceDictionary.MergedDictionaries>
 

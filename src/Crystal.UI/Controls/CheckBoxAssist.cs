@@ -5,23 +5,56 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Size of a <c>CheckBox</c>.
+    /// </summary>
     public enum CheckBoxSize
     {
+        /// <summary>
+        /// Small size.
+        /// </summary>
         Sm,
+        /// <summary>
+        /// Medium (default) size.
+        /// </summary>
         Md,
+        /// <summary>
+        /// Large size.
+        /// </summary>
         Lg
     }
 
+    /// <summary>
+    /// Side of the check box indicator on which the content is placed.
+    /// </summary>
     public enum CheckBoxContentPlacement
     {
+        /// <summary>
+        /// Content is placed to the right of the indicator.
+        /// </summary>
         Right,
+        /// <summary>
+        /// Content is placed to the left of the indicator.
+        /// </summary>
         Left
     }
 
+    /// <summary>
+    /// Attached properties and converters that customize the size, geometry and brushes of <c>CheckBox</c> and its switch variant.
+    /// </summary>
     public static partial class CheckBoxAssist
     {
+        /// <summary>
+        /// Converter that adds the focus ring offset to a corner radius, so the focus visual follows the rounded indicator.
+        /// </summary>
         public static IValueConverter FocusRingRadiusConverter { get; } = new AddCornerRadiusConverter();
+        /// <summary>
+        /// Converter that halves a size, turning it into the corner radius of a circle.
+        /// </summary>
         public static IValueConverter HalfRadiusConverter { get; } = new HalfToCornerRadiusConverter();
+        /// <summary>
+        /// Multi-value converter that computes the horizontal offset of the switch thumb from its progress and the track width.
+        /// </summary>
         public static IMultiValueConverter ThumbOffsetConverter { get; } = new SwitchThumbOffsetMultiConverter();
 
 

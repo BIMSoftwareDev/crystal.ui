@@ -12,10 +12,12 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Dependency properties and routed events of the <c>Actionbar</c>: open state, selection counter, header, close button and corner radius.</summary>
     public partial class Actionbar : ItemsControl
     {
         #region IsOpen, Animation & Escape Behavior
 
+        /// <summary>Identifies the <c>IsOpen</c> dependency property.</summary>
         public static readonly DependencyProperty IsOpenProperty =
             DependencyProperty.Register(
                 nameof(IsOpen),
@@ -35,6 +37,7 @@ namespace Crystal.UI.Controls
             set => SetValue(IsOpenProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsAnimationEnabled</c> dependency property.</summary>
         public static readonly DependencyProperty IsAnimationEnabledProperty =
             DependencyProperty.Register(
                 nameof(IsAnimationEnabled),
@@ -51,6 +54,7 @@ namespace Crystal.UI.Controls
             set => SetValue(IsAnimationEnabledProperty, value);
         }
 
+        /// <summary>Identifies the <c>CloseOnEscape</c> dependency property.</summary>
         public static readonly DependencyProperty CloseOnEscapeProperty =
             DependencyProperty.Register(
                 nameof(CloseOnEscape),
@@ -70,6 +74,7 @@ namespace Crystal.UI.Controls
         #endregion IsOpen, Animation & Escape Behavior
         #region Selection Counter & Header
 
+        /// <summary>Identifies the <c>SelectionCount</c> dependency property.</summary>
         public static readonly DependencyProperty SelectionCountProperty =
             DependencyProperty.Register(
                 nameof(SelectionCount),
@@ -77,12 +82,14 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(0, OnStatusPropertiesChanged));
 
+        /// <summary>Number of selected items shown by the counter of the action bar; the text is built from <c>SelectionStringFormat</c>.</summary>
         public int SelectionCount
         {
             get => (int)GetValue(SelectionCountProperty);
             set => SetValue(SelectionCountProperty, value);
         }
 
+        /// <summary>Identifies the <c>SelectionStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty SelectionStringFormatProperty =
             DependencyProperty.Register(
                 nameof(SelectionStringFormat),
@@ -90,12 +97,14 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(CrystalStrings.ActionbarSelectionFormat, OnStatusPropertiesChanged));
 
+        /// <summary>Format string of the selection counter; defaults to the localized <c>Selected: {0}</c> text.</summary>
         public string? SelectionStringFormat
         {
             get => (string?)GetValue(SelectionStringFormatProperty);
             set => SetValue(SelectionStringFormatProperty, value);
         }
 
+        /// <summary>Identifies the <c>Header</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderProperty =
             DependencyProperty.Register(
                 nameof(Header),
@@ -114,6 +123,7 @@ namespace Crystal.UI.Controls
             set => SetValue(HeaderProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderTemplateProperty =
             DependencyProperty.Register(
                 nameof(HeaderTemplate),
@@ -121,6 +131,7 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(null));
 
+        /// <summary>Template that renders the <c>Header</c> content.</summary>
         public DataTemplate? HeaderTemplate
         {
             get => (DataTemplate?)GetValue(HeaderTemplateProperty);
@@ -134,9 +145,11 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(null));
 
+        /// <summary>Identifies the read-only <c>FormattedSelectionText</c> dependency property.</summary>
         public static readonly DependencyProperty FormattedSelectionTextProperty =
             _formattedSelectionTextPropertyKey.DependencyProperty;
 
+        /// <summary>Text of the selection counter: <c>SelectionCount</c> formatted with <c>SelectionStringFormat</c>.</summary>
         [Browsable(false)]
         public string? FormattedSelectionText
         {
@@ -151,8 +164,10 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>HasHeader</c> dependency property.</summary>
         public static readonly DependencyProperty HasHeaderProperty = _hasHeaderPropertyKey.DependencyProperty;
 
+        /// <summary>Whether the action bar shows a free-form header, which replaces the selection counter.</summary>
         [Browsable(false)]
         public bool HasHeader
         {
@@ -167,8 +182,10 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>HasSelectionText</c> dependency property.</summary>
         public static readonly DependencyProperty HasSelectionTextProperty = _hasSelectionTextPropertyKey.DependencyProperty;
 
+        /// <summary>Whether the selection counter text is shown: a non-empty counter while no header is set.</summary>
         [Browsable(false)]
         public bool HasSelectionText
         {
@@ -183,8 +200,10 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>HasStatusSection</c> dependency property.</summary>
         public static readonly DependencyProperty HasStatusSectionProperty = _hasStatusSectionPropertyKey.DependencyProperty;
 
+        /// <summary>Whether the status section of the action bar is shown: the header or the counter, together with the close button.</summary>
         [Browsable(false)]
         public bool HasStatusSection
         {
@@ -195,6 +214,7 @@ namespace Crystal.UI.Controls
         #endregion Selection Counter & Header
         #region Close / Clear Selection Button
 
+        /// <summary>Identifies the <c>ShowCloseButton</c> dependency property.</summary>
         public static readonly DependencyProperty ShowCloseButtonProperty =
             DependencyProperty.Register(
                 nameof(ShowCloseButton),
@@ -202,12 +222,14 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(false, OnStatusPropertiesChanged));
 
+        /// <summary>Whether the close button is shown at the right end of the action bar.</summary>
         public bool ShowCloseButton
         {
             get => (bool)GetValue(ShowCloseButtonProperty);
             set => SetValue(ShowCloseButtonProperty, value);
         }
 
+        /// <summary>Identifies the <c>CloseCommand</c> dependency property.</summary>
         public static readonly DependencyProperty CloseCommandProperty =
             DependencyProperty.Register(
                 nameof(CloseCommand),
@@ -215,12 +237,14 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(null));
 
+        /// <summary>Command invoked when the action bar is dismissed; <c>CloseCommandParameter</c> is passed as its argument.</summary>
         public ICommand? CloseCommand
         {
             get => (ICommand?)GetValue(CloseCommandProperty);
             set => SetValue(CloseCommandProperty, value);
         }
 
+        /// <summary>Identifies the <c>CloseCommandParameter</c> dependency property.</summary>
         public static readonly DependencyProperty CloseCommandParameterProperty =
             DependencyProperty.Register(
                 nameof(CloseCommandParameter),
@@ -228,12 +252,14 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(null));
 
+        /// <summary>Parameter passed to <c>CloseCommand</c> when the action bar is dismissed.</summary>
         public object? CloseCommandParameter
         {
             get => GetValue(CloseCommandParameterProperty);
             set => SetValue(CloseCommandParameterProperty, value);
         }
 
+        /// <summary>Identifies the <c>CloseButtonToolTip</c> dependency property.</summary>
         public static readonly DependencyProperty CloseButtonToolTipProperty =
             DependencyProperty.Register(
                 nameof(CloseButtonToolTip),
@@ -241,6 +267,7 @@ namespace Crystal.UI.Controls
                 typeof(Actionbar),
                 new PropertyMetadata(CrystalStrings.ActionbarCloseButtonToolTip));
 
+        /// <summary>Tooltip of the close button; defaults to the localized close text of the action bar.</summary>
         public object? CloseButtonToolTip
         {
             get => GetValue(CloseButtonToolTipProperty);
@@ -250,6 +277,7 @@ namespace Crystal.UI.Controls
         #endregion Close / Clear Selection Button
         #region UniformCornerRadius
 
+        /// <summary>Identifies the <c>UniformCornerRadius</c> dependency property.</summary>
         public static readonly DependencyProperty UniformCornerRadiusProperty =
             DependencyProperty.Register(
                 nameof(UniformCornerRadius),
@@ -258,6 +286,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(DefaultUniformCornerRadius),
                 IsValidCornerRadius);
 
+        /// <summary>Corner radius applied to all four corners of the action bar; defaults to 8.4.</summary>
         public double UniformCornerRadius
         {
             get => (double)GetValue(UniformCornerRadiusProperty);
@@ -267,24 +296,29 @@ namespace Crystal.UI.Controls
         #endregion UniformCornerRadius
         #region Routed Events
 
+        /// <summary>Identifies the <c>Opened</c> routed event.</summary>
         public static readonly RoutedEvent OpenedEvent =
             EventManager.RegisterRoutedEvent(nameof(Opened), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Actionbar));
 
+        /// <summary>Occurs when the action bar is opened.</summary>
         public event RoutedEventHandler Opened
         {
             add => AddHandler(OpenedEvent, value);
             remove => RemoveHandler(OpenedEvent, value);
         }
 
+        /// <summary>Identifies the <c>Closed</c> routed event.</summary>
         public static readonly RoutedEvent ClosedEvent =
             EventManager.RegisterRoutedEvent(nameof(Closed), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Actionbar));
 
+        /// <summary>Occurs when the action bar has closed.</summary>
         public event RoutedEventHandler Closed
         {
             add => AddHandler(ClosedEvent, value);
             remove => RemoveHandler(ClosedEvent, value);
         }
 
+        /// <summary>Identifies the <c>Dismissed</c> routed event.</summary>
         public static readonly RoutedEvent DismissedEvent =
             EventManager.RegisterRoutedEvent(nameof(Dismissed), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Actionbar));
 

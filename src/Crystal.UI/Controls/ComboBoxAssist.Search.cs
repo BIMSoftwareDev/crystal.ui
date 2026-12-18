@@ -14,6 +14,9 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that add a search field to the drop-down of a <c>ComboBox</c>.
+    /// </summary>
     public static partial class ComboBoxAssist
     {
         #region Search & Filtering Logic

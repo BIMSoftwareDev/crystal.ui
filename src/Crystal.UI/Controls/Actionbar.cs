@@ -12,16 +12,28 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Action bar that shows a compact row of items, an optional selection counter and a close button. It can be dismissed by the user or by the <c>DismissActionbarCommand</c> command.
+    /// </summary>
     [TemplatePart(Name = RootPartName, Type = typeof(UIElement))]
     public partial class Actionbar : ItemsControl
     {
+        /// <summary>
+        /// Name of the template part that is the root element of the action bar.
+        /// </summary>
         public const string RootPartName = "PART_Root";
+        /// <summary>
+        /// Corner radius used when all four corners of the action bar are rounded to the same value.
+        /// </summary>
         public const double DefaultUniformCornerRadius = 8.4;
 
         private const double _slideOffsetPixels = 16.0;
         private static readonly TimeSpan _openDuration = TimeSpan.FromMilliseconds(220);
         private static readonly TimeSpan _closeDuration = TimeSpan.FromMilliseconds(150);
 
+        /// <summary>
+        /// Command that dismisses (closes) the action bar.
+        /// </summary>
         public static readonly RoutedCommand DismissActionbarCommand = new(nameof(DismissActionbarCommand), typeof(Actionbar));
 
         private static readonly CubicEase _easeOut = CreateFrozenEase(EasingMode.EaseOut);
@@ -62,12 +74,18 @@ namespace Crystal.UI.Controls
                 new CommandBinding(DismissActionbarCommand, OnDismissCommandExecuted, OnCanExecuteDismissCommand));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>Actionbar</c> class.
+        /// </summary>
         public Actionbar()
         {
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
 
+        /// <summary>
+        /// Applies the control template: locates the root part, hookups the slide transform and syncs the open visual state.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -88,6 +106,9 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Dismisses the action bar: executes <c>CloseCommand</c> when it can, raises <c>DismissedEvent</c> and sets <c>IsOpen</c> to <c>false</c> unless the value is bound in one way.
+        /// </summary>
         public void Dismiss()
         {
             if (CloseCommand is { } command && command.CanExecute(CloseCommandParameter))
@@ -103,6 +124,9 @@ namespace Crystal.UI.Controls
                 SetCurrentValue(IsOpenProperty, false);
         }
 
+        /// <summary>
+        /// Creates the automation peer that exposes the action bar to UI automation.
+        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer() => new ActionbarAutomationPeer(this);
 
         private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

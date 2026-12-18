@@ -5,12 +5,18 @@ using System.Windows.Media.Effects;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Depth of the shadow an element casts, from none to the largest elevation of the design system.</summary>
     public enum Elevation
     {
+        /// <summary>No shadow.</summary>
         None,
+        /// <summary>Small shadow, for controls raised slightly off the surface.</summary>
         Small,
+        /// <summary>Medium shadow, for menus and popovers.</summary>
         Medium,
+        /// <summary>Large shadow, for dialogs and panels floating above the page.</summary>
         Large,
+        /// <summary>The largest shadow, for full overlay surfaces.</summary>
         Huge
     }
 
@@ -37,28 +43,36 @@ namespace Crystal.UI.Controls
             };
         }
 
+        /// <summary>Returns the shadow effect defined for the given elevation, or <c>null</c> for <c>None</c>.</summary>
         public static DropShadowEffect? GetDropShadow(Elevation elevation) => _shadowsDictionary[elevation];
     }
 
+    /// <summary>Attached properties that give an element the drop shadow of one of the elevation levels.</summary>
     public static class ElevationAssist
     {
         #region Elevation
 
+        /// <summary>Identifies the <c>Elevation</c> attached property.</summary>
         public static readonly DependencyProperty ElevationProperty
             = DependencyProperty.RegisterAttached("Elevation", typeof(Elevation), typeof(ElevationAssist),
                 new FrameworkPropertyMetadata(default(Elevation), FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Sets the value of the <c>Elevation</c> attached property on the specified element.</summary>
         public static void SetElevation(DependencyObject element, Elevation value) => element.SetValue(ElevationProperty, value);
 
+        /// <summary>Gets the value of the <c>Elevation</c> attached property for the specified element.</summary>
         public static Elevation GetElevation(DependencyObject element) => (Elevation)element.GetValue(ElevationProperty);
 
         #endregion Elevation
 
+        /// <summary>Returns the drop shadow effect of the given elevation level.</summary>
         public static DropShadowEffect? GetDropShadow(Elevation elevation) => ElevationInfo.GetDropShadow(elevation);
     }
 
+    /// <summary>Converter that turns an elevation into a margin wide enough to hold the blur of its shadow.</summary>
     public class ElevationMarginConverter : IValueConverter
     {
+        /// <summary>Returns a uniform margin as wide as the blur radius of the shadow, or zero for <c>None</c>.</summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is Elevation elevation && elevation != Elevation.None)
@@ -69,16 +83,20 @@ namespace Crystal.UI.Controls
             return new Thickness(0);
         }
 
+        /// <summary>Not supported: this converter is one-way.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }
     }
 
+    /// <summary>Converter that turns an elevation into the blur radius of its shadow.</summary>
     public class ElevationRadiusConverter : IValueConverter
     {
+        /// <summary>Factor applied to the blur radius of the shadow; defaults to 1.</summary>
         public double Multiplier { get; set; } = 1.0;
 
+        /// <summary>Returns the blur radius of the shadow multiplied by <c>Multiplier</c>, or zero for <c>None</c>.</summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is Elevation elevation && elevation != Elevation.None)
@@ -89,6 +107,7 @@ namespace Crystal.UI.Controls
             return 0;
         }
 
+        /// <summary>Not supported: this converter is one-way.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

@@ -69,6 +69,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `EnglishOnlyTests` — a guard that scans every text file of the repository for Cyrillic characters:
   Russian text may live only in `src/Crystal.UI/Resources/Strings.resx` (the localization file).
 
+- XML documentation for the entire public API (every public/protected type, member, enum value and interface member — about 4,250 doc blocks in 300 files). `<NoWarn>1591</NoWarn>` was replaced with `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`: an undocumented public member is now a build error. The generated `PackIconKind` enum (Lucide icon names, each with a `[Description]`) is exempt via `#pragma warning disable CS1591`.
+
 ### Changed
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,

@@ -8,10 +8,12 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents a host that shows dialogs in a popup layer above its content.</summary>
     public partial class DialogHost : ContentControl
     {
         #region Lifecycle & State Transitions
 
+        /// <summary>Attaches the handlers of the popup, the content cover and the dialog content to the parts of the applied template and starts the transition of the current dialog state.</summary>
         public override void OnApplyTemplate()
         {
             if (_contentCoverGrid is not null)

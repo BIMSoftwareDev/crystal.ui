@@ -7,8 +7,14 @@ namespace Crystal.UI.Converters
 {
     internal class DoubleToThicknessConverter : IValueConverter
     {
+        /// <summary>
+        /// Base value added to the converted double before it becomes the thickness of the edge.
+        /// </summary>
         public double InitialOffset { get; set; }
 
+        /// <summary>
+        /// Turns a double into a thickness on the edge named by the parameter, with <c>InitialOffset</c> added to it.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return (Dock)(parameter ?? throw new ArgumentNullException(nameof(parameter))) switch
@@ -21,6 +27,9 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

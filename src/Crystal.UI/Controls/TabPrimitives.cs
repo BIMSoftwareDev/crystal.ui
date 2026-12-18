@@ -16,6 +16,7 @@ namespace Crystal.UI.Controls
         private readonly List<UIElement> _visibleChildren = new(8);
         private double[] _allocatedLengths = [];
 
+        /// <summary>Identifies the <c>Placement</c> dependency property.</summary>
         public static readonly DependencyProperty PlacementProperty =
             DependencyProperty.Register(
                 nameof(Placement),
@@ -25,12 +26,17 @@ namespace Crystal.UI.Controls
                     Dock.Top,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>
+        /// Edge of the control the tab strip is placed on; tabs flow horizontally for <c>Top</c> and <c>Bottom</c>
+        /// and vertically for <c>Left</c> and <c>Right</c>. <c>Top</c> by default.
+        /// </summary>
         public Dock Placement
         {
             get => (Dock)GetValue(PlacementProperty);
             set => SetValue(PlacementProperty, value);
         }
 
+        /// <summary>Identifies the <c>ItemSpacing</c> dependency property.</summary>
         public static readonly DependencyProperty ItemSpacingProperty =
             DependencyProperty.Register(
                 nameof(ItemSpacing),
@@ -40,12 +46,14 @@ namespace Crystal.UI.Controls
                     4.0,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gap between two neighbouring tabs, in device-independent pixels; 4 by default.</summary>
         public double ItemSpacing
         {
             get => (double)GetValue(ItemSpacingProperty);
             set => SetValue(ItemSpacingProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsFullWidth</c> dependency property.</summary>
         public static readonly DependencyProperty IsFullWidthProperty =
             DependencyProperty.Register(
                 nameof(IsFullWidth),
@@ -55,6 +63,7 @@ namespace Crystal.UI.Controls
                     TabAssist.BooleanBoxes.FalseBox,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Stretches the tabs over the whole width of the strip, sharing the free space between them; <c>false</c> by default.</summary>
         public bool IsFullWidth
         {
             get => (bool)GetValue(IsFullWidthProperty);
@@ -63,6 +72,10 @@ namespace Crystal.UI.Controls
 
         private bool IsHorizontal => Placement is Dock.Top or Dock.Bottom;
 
+        /// <summary>
+        /// Measures the visible tabs, applies the item spacing and, when <c>IsFullWidth</c> is set, distributes the free space
+        /// between the tabs before returning their total size.
+        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             _visibleChildren.Clear();
@@ -148,6 +161,10 @@ namespace Crystal.UI.Controls
                 : new Size(maxCross, totalMain);
         }
 
+        /// <summary>
+        /// Places the visible tabs one after another with the configured spacing, stretching them over the whole strip
+        /// when <c>IsFullWidth</c> is set.
+        /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var count = _visibleChildren.Count;

@@ -8,6 +8,9 @@ using System.Windows.Interop;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Static entry points for showing Crystal dialog windows, modally or inside the owner window.
+    /// </summary>
     public static partial class CrystalWindows
     {
         #region Core Hosting & Win32 Interop
@@ -64,6 +67,9 @@ namespace Crystal.UI.Controls
             target.ShowCopyTextButton = source.ShowCopyTextButton;
         }
 
+        /// <summary>
+        /// Shows the given window modally on the UI thread. The owner is resolved from <c>explicitOwner</c>, from <c>explicitOwnerHandle</c>, or from the currently active window. Returns the dialog result, or <c>null</c> when the window was closed without one.
+        /// </summary>
         public static bool? ShowModal(Window dialog, Window? explicitOwner = null, IntPtr explicitOwnerHandle = default)
         {
             if (dialog is null)
@@ -247,18 +253,42 @@ namespace Crystal.UI.Controls
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT
         {
+            /// <summary>
+            /// Left coordinate of the rectangle, in screen pixels.
+            /// </summary>
             public int Left;
+            /// <summary>
+            /// Top coordinate of the rectangle, in screen pixels.
+            /// </summary>
             public int Top;
+            /// <summary>
+            /// Right coordinate of the rectangle, in screen pixels.
+            /// </summary>
             public int Right;
+            /// <summary>
+            /// Bottom coordinate of the rectangle, in screen pixels.
+            /// </summary>
             public int Bottom;
         }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct MONITORINFO
         {
+            /// <summary>
+            /// Size of the structure in bytes; it must be assigned before the structure is passed to <c>GetMonitorInfoW</c>.
+            /// </summary>
             public int cbSize;
+            /// <summary>
+            /// Bounding rectangle of the monitor, in virtual screen coordinates.
+            /// </summary>
             public RECT rcMonitor;
+            /// <summary>
+            /// Bounding rectangle of the monitor work area, which excludes the taskbar and other docked toolbars.
+            /// </summary>
             public RECT rcWork;
+            /// <summary>
+            /// Monitor flags reported by the system; the primary monitor has <c>MONITORINFOF_PRIMARY</c> set.
+            /// </summary>
             public uint dwFlags;
         }
 

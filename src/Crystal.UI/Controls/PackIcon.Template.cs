@@ -8,10 +8,16 @@ using System.Windows.Shapes;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Control that draws a vector icon and applies flip, rotation and spin transforms to it.
+    /// </summary>
     public partial class PackIcon : Control
     {
         #region Template & Transform Lifecycle
 
+        /// <summary>
+        /// Stops the spin animation, binds the path part of the template, resets the cached transforms and restarts the animation when the icon spins.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             StopSpinAnimation();
@@ -144,6 +150,9 @@ namespace Crystal.UI.Controls
             _isSpinning = false;
         }
 
+        /// <summary>
+        /// Creates the automation peer that exposes this icon to UI automation clients.
+        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer()
             => new PackIconAutomationPeer(this);
 

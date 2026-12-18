@@ -7,6 +7,9 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that customize the size, content placement and focus visuals of a <c>RadioButton</c>.
+    /// </summary>
     public static partial class RadioButtonAssist
     {
         #region FocusVisible (:focus-visible)
@@ -18,9 +21,15 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Identifies the read-only attached property that tells whether the focus ring should be shown, following the focus-visible behaviour of the web.
+        /// </summary>
         public static readonly DependencyProperty IsFocusVisibleProperty =
             IsFocusVisiblePropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets a value indicating whether the focus ring of the radio button should be visible.
+        /// </summary>
         public static bool GetIsFocusVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -64,6 +73,10 @@ namespace Crystal.UI.Controls
         #endregion FocusVisible (:focus-visible)
         #region Size & Layout
 
+        /// <summary>
+        /// Identifies the <c>Size</c> attached property.
+        /// Default is <c>RadioButtonSize.Md</c>.
+        /// </summary>
         public static readonly DependencyProperty SizeProperty =
             DependencyProperty.RegisterAttached(
                 "Size",
@@ -71,18 +84,28 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new FrameworkPropertyMetadata(RadioButtonSize.Md));
 
+        /// <summary>
+        /// Gets the value of the <c>Size</c> attached property for the specified element.
+        /// </summary>
         public static RadioButtonSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (RadioButtonSize)element.GetValue(SizeProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>Size</c> attached property.
+        /// </summary>
         public static void SetSize(DependencyObject element, RadioButtonSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(SizeProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>ContentPlacement</c> attached property.
+        /// Default is <c>RadioButtonContentPlacement.Right</c>.
+        /// </summary>
         public static readonly DependencyProperty ContentPlacementProperty =
             DependencyProperty.RegisterAttached(
                 "ContentPlacement",
@@ -90,12 +113,18 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new FrameworkPropertyMetadata(RadioButtonContentPlacement.Right));
 
+        /// <summary>
+        /// Gets the value of the <c>ContentPlacement</c> attached property for the specified element.
+        /// </summary>
         public static RadioButtonContentPlacement GetContentPlacement(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (RadioButtonContentPlacement)element.GetValue(ContentPlacementProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>ContentPlacement</c> attached property.
+        /// </summary>
         public static void SetContentPlacement(DependencyObject element, RadioButtonContentPlacement value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

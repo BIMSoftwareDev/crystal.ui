@@ -9,6 +9,9 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and mouse handling that let a <c>ResizeGrip</c> resize its parent window or a target element, including the drag session.
+    /// </summary>
     public static partial class ResizeGripAssist
     {
         #region Mouse & Resize Handling

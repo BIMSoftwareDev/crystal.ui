@@ -5,10 +5,13 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>Converts a drawer offset and a dock side to the margin that moves the drawer out of view.</summary>
     public sealed class DrawerOffsetConverter : IValueConverter
     {
+        /// <summary>Gets the shared instance of the converter, for use in XAML.</summary>
         public static DrawerOffsetConverter Instance { get; } = new();
 
+        /// <summary>Returns a margin that pushes the drawer out of view along the given dock side by the given offset; the parameter selects the dock side and defaults to the left.</summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             var offset = value is double d && !double.IsNaN(d) && !double.IsInfinity(d) ? d : 0d;
@@ -23,6 +26,7 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>Not supported; the conversion calls <c>Binding.DoNothing</c>.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }

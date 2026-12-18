@@ -3,6 +3,9 @@ using System.Windows;
 
 namespace Crystal.UI.Theming
 {
+    /// <summary>
+    /// Resource dictionary that loads each source URI once per thread and shares the loaded dictionary between all instances that ask for the same URI.
+    /// </summary>
     public sealed class SharedResourceDictionary : ResourceDictionary
     {
         [ThreadStatic]
@@ -10,6 +13,9 @@ namespace Crystal.UI.Theming
 
         private static readonly DependencyObject _designModeProbe = new();
 
+        /// <summary>
+        /// Gets or sets the URI of the dictionary. A dictionary already loaded for the same URI on this thread is merged into <c>MergedDictionaries</c> instead of being loaded again; in design mode the dictionary is loaded directly.
+        /// </summary>
         public new Uri? Source
         {
             get;

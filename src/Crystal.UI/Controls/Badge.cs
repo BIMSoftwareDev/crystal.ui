@@ -7,34 +7,54 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Colour variants of the <c>Badge</c> control.</summary>
     public enum CrystalBadgeVariant
     {
+        /// <summary>Destructive red variant, for errors and counts that need attention.</summary>
         Destructive,
+        /// <summary>Primary accent variant.</summary>
         Primary,
+        /// <summary>Secondary variant on the muted surface.</summary>
         Secondary,
+        /// <summary>Neutral grey variant.</summary>
         Neutral,
+        /// <summary>Success green variant.</summary>
         Success,
+        /// <summary>Warning yellow variant.</summary>
         Warning,
+        /// <summary>Done blue variant, marking completed work.</summary>
         Done,
+        /// <summary>Outlined variant with a transparent background.</summary>
         Outline
     }
 
+    /// <summary>Position of the badge around the content it is attached to.</summary>
     public enum BadgePlacementMode
     {
+        /// <summary>Above and to the left of the content.</summary>
         TopLeft,
+        /// <summary>Above and centred on the content.</summary>
         Top,
+        /// <summary>Above and to the right of the content.</summary>
         TopRight,
+        /// <summary>To the right of the content.</summary>
         Right,
+        /// <summary>Below and to the right of the content.</summary>
         BottomRight,
+        /// <summary>Below and centred on the content.</summary>
         Bottom,
+        /// <summary>Below and to the left of the content.</summary>
         BottomLeft,
+        /// <summary>To the left of the content.</summary>
         Left
     }
 
     [ContentProperty(nameof(Value))]
     [TemplatePart(Name = RootPartName, Type = typeof(FrameworkElement))]
+    /// <summary>Small count or status label shown over the item it marks, such as an icon, a tab or a navigation entry.</summary>
     public partial class Badge : Control
     {
+        /// <summary>Name of the badge surface template part (<c>PART_Root</c>).</summary>
         public const string RootPartName = "PART_Root";
 
         private FrameworkElement? _rootElement;
@@ -47,12 +67,14 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(Badge)));
         }
 
+        /// <summary>Initializes a new instance of the <c>Badge</c> class and derives its visible text from the current property values.</summary>
         public Badge()
         {
             UpdateBadgeState(triggerAnimation: false);
         }
 
 
+        /// <summary>Finds the root template part, refreshes the corner radii and plays a change animation that was deferred until the template was applied.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -66,6 +88,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Recomputes the inner and outer corner radii for the new size so the pill shape and the cutout stay in sync.</summary>
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);

@@ -2,8 +2,13 @@
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Vertical navigation rail: a narrow <c>SideNavigation</c> whose items are <c>FirstLevelNavigationItem</c> entries shown as icons.</summary>
     public class NavigationRail : SideNavigation
     {
+        /// <summary>
+        /// Fills the items control with the given first level navigation items and restores the selection,
+        /// throwing a <c>NotSupportedException</c> for any other item type.
+        /// </summary>
         protected override void InitItems(IList? values)
         {
             if (NavigationItemsControl == null)

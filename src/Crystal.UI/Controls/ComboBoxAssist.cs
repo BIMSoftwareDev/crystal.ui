@@ -14,28 +14,45 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Validation state of the combo box field; the border and the hint text take its colour.</summary>
     public enum ComboBoxState
     {
+        /// <summary>No validation state; the field uses its normal look.</summary>
         None,
+        /// <summary>Error state: the border and the hint use the destructive colour.</summary>
         Error,
+        /// <summary>Warning state: the border and the hint use the warning colour.</summary>
         Warning,
+        /// <summary>Success state: the border and the hint use the success colour.</summary>
         Success
     }
 
+    /// <summary>Size scale of the combo box field.</summary>
     public enum ComboBoxSize
     {
+        /// <summary>Extra small size.</summary>
         Xs,
+        /// <summary>Small size.</summary>
         Sm,
+        /// <summary>Default size.</summary>
         Md,
+        /// <summary>Large size.</summary>
         Lg
     }
 
+    /// <summary>Placement of the field label relative to the input.</summary>
     public enum LabelPlacement
     {
+        /// <summary>The label is placed above the input.</summary>
         Top,
+        /// <summary>The label is placed to the left of the input.</summary>
         Left
     }
 
+    /// <summary>
+    /// Attached properties and behaviors of a <c>ComboBox</c>: field sizes, validation states, the placeholder hint,
+    /// search inside the drop-down, the clear commands and smart popup placement.
+    /// </summary>
     public static partial class ComboBoxAssist
     {
         internal const string EditableTextBoxPartName = "PART_EditableTextBox";
@@ -45,9 +62,11 @@ namespace Crystal.UI.Controls
         internal const string PopupScrollViewerPartName = "PART_PopupScrollViewer";
         internal const string FieldRootPartName = "PART_FieldRoot";
 
+        /// <summary>The routed command that clears the selected item and the text of the combo box.</summary>
         public static readonly RoutedUICommand ClearCommand =
             new("Clear", nameof(ClearCommand), typeof(ComboBoxAssist));
 
+        /// <summary>The routed command that clears the search text of the combo box drop-down.</summary>
         public static readonly RoutedUICommand ClearSearchCommand =
             new("ClearSearch", nameof(ClearSearchCommand), typeof(ComboBoxAssist));
 
@@ -55,14 +74,23 @@ namespace Crystal.UI.Controls
 
         private sealed class SearchSessionState
         {
+            /// <summary>The selected item saved while the user searches in the drop-down, restored when the search ends without a choice.</summary>
             public object? SavedSelectedItem;
+            /// <summary>Whether a selected item was saved for the current search session.</summary>
             public bool HasSavedSelection;
+            /// <summary>Whether the user chose an item during the current search session.</summary>
             public bool UserCommittedSelection;
+            /// <summary>Whether the filter of the drop-down list is being updated; guards against re-entrant handling.</summary>
             public bool IsUpdatingFilter;
+            /// <summary>Whether the search text is being synchronised from the filter; guards against re-entrant handling.</summary>
             public bool IsSyncingSearchText;
+            /// <summary>Whether drop-down items may take keyboard focus during the current interaction.</summary>
             public bool AllowItemKeyboardFocus;
+            /// <summary>Whether the user is editing the text of the editable combo box.</summary>
             public bool UserEditingEditableText;
+            /// <summary>The popup the search session is currently subscribed to, if any.</summary>
             public Popup? SubscribedPopup;
+            /// <summary>Handler subscribed to the open event of that popup.</summary>
             public EventHandler? PopupOpenedHandler;
         }
 

@@ -5,10 +5,17 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that customize the thumb of a scroll bar: its corner radius, thickness, minimum length and its expansion on hover.
+    /// </summary>
     public static class ScrollBarAssist
     {
         #region ThumbCornerRadius
 
+        /// <summary>
+        /// Identifies the <c>ThumbCornerRadius</c> attached property.
+        /// Corner radius of the scroll bar thumb; <c>4</c> by default.
+        /// </summary>
         public static readonly DependencyProperty ThumbCornerRadiusProperty =
             DependencyProperty.RegisterAttached(
                 "ThumbCornerRadius",
@@ -16,9 +23,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(new CornerRadius(4d)));
 
+        /// <summary>
+        /// Sets the value of the <c>ThumbCornerRadius</c> attached property.
+        /// </summary>
         public static void SetThumbCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(ThumbCornerRadiusProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>ThumbCornerRadius</c> attached property for the specified element.
+        /// </summary>
         public static CornerRadius GetThumbCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(ThumbCornerRadiusProperty);
 
@@ -26,6 +39,10 @@ namespace Crystal.UI.Controls
 
         #region ThumbThickness
 
+        /// <summary>
+        /// Identifies the <c>ThumbThickness</c> attached property.
+        /// Thickness of the thumb in the resting state, <c>4</c> by default.
+        /// </summary>
         public static readonly DependencyProperty ThumbThicknessProperty =
             DependencyProperty.RegisterAttached(
                 "ThumbThickness",
@@ -33,9 +50,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(4d));
 
+        /// <summary>
+        /// Sets the value of the <c>ThumbThickness</c> attached property.
+        /// </summary>
         public static void SetThumbThickness(DependencyObject element, double value)
             => element.SetValue(ThumbThicknessProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>ThumbThickness</c> attached property for the specified element.
+        /// </summary>
         public static double GetThumbThickness(DependencyObject element)
             => (double)element.GetValue(ThumbThicknessProperty);
 
@@ -43,6 +66,10 @@ namespace Crystal.UI.Controls
 
         #region ThumbHoverThickness
 
+        /// <summary>
+        /// Identifies the <c>ThumbHoverThickness</c> attached property.
+        /// Thickness the thumb grows to while the pointer is over it, <c>8</c> by default.
+        /// </summary>
         public static readonly DependencyProperty ThumbHoverThicknessProperty =
             DependencyProperty.RegisterAttached(
                 "ThumbHoverThickness",
@@ -50,9 +77,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(8d));
 
+        /// <summary>
+        /// Sets the value of the <c>ThumbHoverThickness</c> attached property.
+        /// </summary>
         public static void SetThumbHoverThickness(DependencyObject element, double value)
             => element.SetValue(ThumbHoverThicknessProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>ThumbHoverThickness</c> attached property for the specified element.
+        /// </summary>
         public static double GetThumbHoverThickness(DependencyObject element)
             => (double)element.GetValue(ThumbHoverThicknessProperty);
 
@@ -60,6 +93,10 @@ namespace Crystal.UI.Controls
 
         #region ThumbMinLength
 
+        /// <summary>
+        /// Identifies the <c>ThumbMinLength</c> attached property.
+        /// Smallest length of the thumb along the scroll axis, <c>24</c> by default.
+        /// </summary>
         public static readonly DependencyProperty ThumbMinLengthProperty =
             DependencyProperty.RegisterAttached(
                 "ThumbMinLength",
@@ -67,9 +104,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(24d));
 
+        /// <summary>
+        /// Sets the value of the <c>ThumbMinLength</c> attached property.
+        /// </summary>
         public static void SetThumbMinLength(DependencyObject element, double value)
             => element.SetValue(ThumbMinLengthProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>ThumbMinLength</c> attached property for the specified element.
+        /// </summary>
         public static double GetThumbMinLength(DependencyObject element)
             => (double)element.GetValue(ThumbMinLengthProperty);
 
@@ -77,6 +120,10 @@ namespace Crystal.UI.Controls
 
         #region IsExpandOnHoverEnabled
 
+        /// <summary>
+        /// Identifies the <c>IsExpandOnHoverEnabled</c> attached property.
+        /// Indicates whether the thumb thickens while hovered; <c>true</c> by default.
+        /// </summary>
         public static readonly DependencyProperty IsExpandOnHoverEnabledProperty =
             DependencyProperty.RegisterAttached(
                 "IsExpandOnHoverEnabled",
@@ -84,9 +131,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(true));
 
+        /// <summary>
+        /// Sets the value of the <c>IsExpandOnHoverEnabled</c> attached property.
+        /// </summary>
         public static void SetIsExpandOnHoverEnabled(DependencyObject element, bool value)
             => element.SetValue(IsExpandOnHoverEnabledProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>IsExpandOnHoverEnabled</c> attached property for the specified element.
+        /// </summary>
         public static bool GetIsExpandOnHoverEnabled(DependencyObject element)
             => (bool)element.GetValue(IsExpandOnHoverEnabledProperty);
 
@@ -107,10 +160,16 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(0d));
 
         [EditorBrowsable(EditorBrowsableState.Never)]
+        /// <summary>
+        /// Sets the expansion progress of the thumb (0 to 1), used by the storyboard of the scroll bar template.
+        /// </summary>
         public static void SetExpandProgress(DependencyObject element, double value)
             => element.SetValue(ExpandProgressProperty, value);
 
         [EditorBrowsable(EditorBrowsableState.Never)]
+        /// <summary>
+        /// Gets the expansion progress of the thumb (0 to 1).
+        /// </summary>
         public static double GetExpandProgress(DependencyObject element)
             => (double)element.GetValue(ExpandProgressProperty);
 
@@ -123,12 +182,18 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ScrollBarThumbThicknessConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Gets the shared converter instance.
+        /// </summary>
         public static ScrollBarThumbThicknessConverter Instance { get; } = new();
 
         private ScrollBarThumbThicknessConverter()
         {
         }
 
+        /// <summary>
+        /// Returns the thumb thickness interpolated between the base thickness and the hover thickness by the expansion progress. Falls back to <c>4</c> for unexpected input.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length < 4 ||
@@ -155,6 +220,9 @@ namespace Crystal.UI.Controls
             return baseThickness + ((hoverThickness - baseThickness) * progress);
         }
 
+        /// <summary>
+        /// Not supported; the thumb thickness is computed one way only.
+        /// </summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

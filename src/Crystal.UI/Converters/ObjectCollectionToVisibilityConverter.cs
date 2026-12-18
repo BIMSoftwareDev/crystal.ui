@@ -6,10 +6,15 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Value converter that makes an element visible only when the bound collection has at least one item.
+    /// </summary>
     public class ObjectCollectionToVisibilityConverter : IValueConverter
     {
+        /// <summary>Visibility returned when the bound collection is empty or is not a collection. Default is <c>Visibility.Collapsed</c>.</summary>
         public Visibility EmptyValue { get; set; } = Visibility.Collapsed;
 
+        /// <summary>Returns <c>Visibility.Visible</c> for a non-empty collection, <c>EmptyValue</c> otherwise.</summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value is ICollection { Count: > 0 } or Collection<object> { Count: > 0 }
@@ -17,6 +22,7 @@ namespace Crystal.UI.Converters
                 : EmptyValue;
         }
 
+        /// <summary>Not supported: always returns <c>Binding.DoNothing</c>.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

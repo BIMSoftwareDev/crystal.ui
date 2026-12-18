@@ -10,6 +10,7 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Lookup of the SVG path data of every <c>PackIconKind</c>, loaded from the embedded icon resource.</summary>
     public static class PackIconDataFactory
     {
         private static readonly Lazy<Dictionary<PackIconKind, string>> _dataIndex =
@@ -22,8 +23,10 @@ namespace Crystal.UI.Controls
 
         private static Lazy<KeyValuePair<PackIconKind, string>[]>? _searchIndex;
 
+        /// <summary>Path data of every icon, keyed by icon kind; the index is loaded on first use.</summary>
         public static IReadOnlyDictionary<PackIconKind, string> Icons => _dataIndex.Value;
 
+        /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()
         {
             using var stream = typeof(PackIconDataFactory).Assembly.OpenResourceStream("Icons.json");
@@ -34,6 +37,7 @@ namespace Crystal.UI.Controls
             return ParseIconsJson(reader);
         }
 
+        /// <summary>Tries to get the path data of the given icon kind; returns <c>false</c> for <c>None</c> and for icons without path data.</summary>
         public static bool TryGetPathData(PackIconKind kind, out string? pathData)
         {
             if (kind == PackIconKind.None)
@@ -358,12 +362,15 @@ namespace Crystal.UI.Controls
     /// </summary>
     public static class PackIconKindExtensions
     {
+        /// <summary>Returns the SVG path data of the icon kind, or <c>null</c> when it has none.</summary>
         public static string? GetPathData(this PackIconKind kind)
             => PackIconDataFactory.TryGetPathData(kind, out var data) ? data : null;
 
+        /// <summary>Returns the cached geometry of the icon kind, or <c>null</c> when it has no path data.</summary>
         public static Geometry? GetGeometry(this PackIconKind kind)
             => PackIconDataFactory.GetOrCreateGeometry(kind);
 
+        /// <summary>Returns the description of the icon kind, or an empty string when it has none.</summary>
         public static string GetDescription(this PackIconKind kind)
         {
             var field = typeof(PackIconKind).GetField(kind.ToString(), BindingFlags.Public | BindingFlags.Static);

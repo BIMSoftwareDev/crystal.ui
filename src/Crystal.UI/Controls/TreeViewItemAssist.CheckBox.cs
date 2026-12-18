@@ -6,10 +6,16 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that give a <c>TreeViewItem</c> a check box for selecting nodes, with cascading to the children.
+    /// </summary>
     public static partial class TreeViewItemAssist
     {
         #region Node CheckBox
 
+        /// <summary>
+        /// Whether the tree view item shows a check box. <c>false</c> by default.
+        /// </summary>
         public static readonly DependencyProperty IsCheckBoxVisibleProperty =
             DependencyProperty.RegisterAttached(
                 "IsCheckBoxVisible",
@@ -17,18 +23,27 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewItemAssist),
                 new PropertyMetadata(TreeViewAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Gets the value of the <c>IsCheckBoxVisible</c> attached property for the specified element.
+        /// </summary>
         public static bool GetIsCheckBoxVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsCheckBoxVisibleProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>IsCheckBoxVisible</c> attached property.
+        /// </summary>
         public static void SetIsCheckBoxVisible(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsCheckBoxVisibleProperty, TreeViewAssist.BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Checked state of the check box of the tree view item: <c>true</c>, <c>false</c>, or <c>null</c> when the children are only partly checked.
+        /// </summary>
         public static readonly DependencyProperty IsCheckedProperty =
             DependencyProperty.RegisterAttached(
                 "IsChecked",
@@ -39,12 +54,18 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     OnIsCheckedChanged));
 
+        /// <summary>
+        /// Gets the value of the <c>IsChecked</c> attached property for the specified element.
+        /// </summary>
         public static bool? GetIsChecked(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool?)element.GetValue(IsCheckedProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>IsChecked</c> attached property.
+        /// </summary>
         public static void SetIsChecked(DependencyObject element, bool? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -57,6 +78,9 @@ namespace Crystal.UI.Controls
                 TreeViewAssist.NotifyItemCheckedChanged(treeViewItem, (bool?)e.NewValue);
         }
 
+        /// <summary>
+        /// Command executed when the check box of the tree view item changes state.
+        /// </summary>
         public static readonly DependencyProperty CheckCommandProperty =
             DependencyProperty.RegisterAttached(
                 "CheckCommand",
@@ -64,18 +88,27 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewItemAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>CheckCommand</c> attached property for the specified element.
+        /// </summary>
         public static ICommand? GetCheckCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (ICommand?)element.GetValue(CheckCommandProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>CheckCommand</c> attached property.
+        /// </summary>
         public static void SetCheckCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(CheckCommandProperty, value);
         }
 
+        /// <summary>
+        /// Parameter passed to <c>CheckCommand</c> when the check box changes state.
+        /// </summary>
         public static readonly DependencyProperty CheckCommandParameterProperty =
             DependencyProperty.RegisterAttached(
                 "CheckCommandParameter",
@@ -83,12 +116,18 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewItemAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>CheckCommandParameter</c> attached property for the specified element.
+        /// </summary>
         public static object? GetCheckCommandParameter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(CheckCommandParameterProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>CheckCommandParameter</c> attached property.
+        /// </summary>
         public static void SetCheckCommandParameter(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

@@ -4,14 +4,19 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Placeholder hint of an input control: it shows the hint while the field is empty and not focused, and hides it as soon as the user types.</summary>
     [TemplatePart(Name = HintPresenterPartName, Type = typeof(ContentPresenter))]
     [TemplateVisualState(GroupName = ContentStatesGroupName, Name = HintVisibleStateName)]
     [TemplateVisualState(GroupName = ContentStatesGroupName, Name = HintHiddenStateName)]
     public class SmartHint : Control
     {
+        /// <summary>Name of the template content presenter that shows the hint (<c>PART_HintPresenter</c>).</summary>
         public const string HintPresenterPartName = "PART_HintPresenter";
+        /// <summary>Name of the visual state group of the hint (<c>ContentStates</c>).</summary>
         public const string ContentStatesGroupName = "ContentStates";
+        /// <summary>Name of the visual state shown while the hint is visible (<c>HintVisible</c>).</summary>
         public const string HintVisibleStateName = "HintVisible";
+        /// <summary>Name of the visual state shown while the hint is hidden (<c>HintHidden</c>).</summary>
         public const string HintHiddenStateName = "HintHidden";
 
         private IHintProxy? _autoProxy;
@@ -26,6 +31,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(SmartHint)));
         }
 
+        /// <summary>Initializes a new instance of the <c>SmartHint</c> class and follows the load and unload events of the element.</summary>
         public SmartHint()
         {
             Loaded += OnLoaded;
@@ -45,6 +51,7 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(null, OnTargetChanged));
 
+        /// <summary>Control the hint belongs to; setting it creates the hint proxy through <c>HintProxyFabric</c>.</summary>
         public Control? Target
         {
             get => (Control?)GetValue(TargetProperty);
@@ -61,6 +68,7 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(null, OnHintProxyChanged));
 
+        /// <summary>Explicit hint proxy for custom scenarios; when set, it takes priority over <c>Target</c>.</summary>
         public IHintProxy? HintProxy
         {
             get => (IHintProxy?)GetValue(HintProxyProperty);
@@ -71,6 +79,7 @@ namespace Crystal.UI.Controls
 
         #region Hint Presentation
 
+        /// <summary>Identifies the <c>Hint</c> dependency property.</summary>
         public static readonly DependencyProperty HintProperty =
             DependencyProperty.Register(
                 nameof(Hint),
@@ -78,12 +87,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(null, OnHintChanged));
 
+        /// <summary>Text or content shown as the hint while the field is empty.</summary>
         public object? Hint
         {
             get => GetValue(HintProperty);
             set => SetValue(HintProperty, value);
         }
 
+        /// <summary>Identifies the <c>HintTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty HintTemplateProperty =
             DependencyProperty.Register(
                 nameof(HintTemplate),
@@ -91,12 +102,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(null));
 
+        /// <summary>Template that renders the <c>Hint</c> content.</summary>
         public DataTemplate? HintTemplate
         {
             get => (DataTemplate?)GetValue(HintTemplateProperty);
             set => SetValue(HintTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>HintStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty HintStringFormatProperty =
             DependencyProperty.Register(
                 nameof(HintStringFormat),
@@ -104,12 +117,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(null));
 
+        /// <summary>Format string applied when the hint content is shown as text.</summary>
         public string? HintStringFormat
         {
             get => (string?)GetValue(HintStringFormatProperty);
             set => SetValue(HintStringFormatProperty, value);
         }
 
+        /// <summary>Identifies the <c>HintOpacity</c> dependency property.</summary>
         public static readonly DependencyProperty HintOpacityProperty =
             DependencyProperty.Register(
                 nameof(HintOpacity),
@@ -117,12 +132,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(1.0));
 
+        /// <summary>Opacity of the hint text; 1 by default.</summary>
         public double HintOpacity
         {
             get => (double)GetValue(HintOpacityProperty);
             set => SetValue(HintOpacityProperty, value);
         }
 
+        /// <summary>Identifies the <c>HideOnFocus</c> dependency property.</summary>
         public static readonly DependencyProperty HideOnFocusProperty =
             DependencyProperty.Register(
                 nameof(HideOnFocus),
@@ -130,12 +147,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(false, OnHideOnFocusChanged));
 
+        /// <summary>Whether the hint is hidden while the field has keyboard focus; off by default, so the hint stays visible until text is entered.</summary>
         public bool HideOnFocus
         {
             get => (bool)GetValue(HideOnFocusProperty);
             set => SetValue(HideOnFocusProperty, value);
         }
 
+        /// <summary>Identifies the <c>TextAlignment</c> dependency property.</summary>
         public static readonly DependencyProperty TextAlignmentProperty =
             DependencyProperty.Register(
                 nameof(TextAlignment),
@@ -143,12 +162,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(TextAlignment.Left));
 
+        /// <summary>Horizontal alignment of the hint text; left by default.</summary>
         public TextAlignment TextAlignment
         {
             get => (TextAlignment)GetValue(TextAlignmentProperty);
             set => SetValue(TextAlignmentProperty, value);
         }
 
+        /// <summary>Identifies the <c>TextWrapping</c> dependency property.</summary>
         public static readonly DependencyProperty TextWrappingProperty =
             DependencyProperty.Register(
                 nameof(TextWrapping),
@@ -156,12 +177,14 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(TextWrapping.NoWrap));
 
+        /// <summary>How the hint text wraps when it is longer than the field; no wrapping by default.</summary>
         public TextWrapping TextWrapping
         {
             get => (TextWrapping)GetValue(TextWrappingProperty);
             set => SetValue(TextWrappingProperty, value);
         }
 
+        /// <summary>Identifies the <c>TextTrimming</c> dependency property.</summary>
         public static readonly DependencyProperty TextTrimmingProperty =
             DependencyProperty.Register(
                 nameof(TextTrimming),
@@ -169,6 +192,7 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(TextTrimming.None));
 
+        /// <summary>How the hint text is trimmed when it does not fit; no trimming by default.</summary>
         public TextTrimming TextTrimming
         {
             get => (TextTrimming)GetValue(TextTrimmingProperty);
@@ -186,8 +210,10 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>HasHint</c> dependency property.</summary>
         public static readonly DependencyProperty HasHintProperty = HasHintPropertyKey.DependencyProperty;
 
+        /// <summary>Whether a non-empty hint is set on the control.</summary>
         public bool HasHint
         {
             get => (bool)GetValue(HasHintProperty);
@@ -201,8 +227,10 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(true));
 
+        /// <summary>Identifies the read-only <c>IsContentNullOrEmpty</c> dependency property.</summary>
         public static readonly DependencyProperty IsContentNullOrEmptyProperty = IsContentNullOrEmptyPropertyKey.DependencyProperty;
 
+        /// <summary>Whether the field the hint belongs to is empty, so the hint may be shown.</summary>
         public bool IsContentNullOrEmpty
         {
             get => (bool)GetValue(IsContentNullOrEmptyProperty);
@@ -216,8 +244,10 @@ namespace Crystal.UI.Controls
                 typeof(SmartHint),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>IsHintVisible</c> dependency property.</summary>
         public static readonly DependencyProperty IsHintVisibleProperty = IsHintVisiblePropertyKey.DependencyProperty;
 
+        /// <summary>Whether the hint is currently shown: it has content, the field is empty and, when <c>HideOnFocus</c> is set, the field is not focused.</summary>
         public bool IsHintVisible
         {
             get => (bool)GetValue(IsHintVisibleProperty);
@@ -228,6 +258,7 @@ namespace Crystal.UI.Controls
 
         private IHintProxy? ActiveProxy => HintProxy ?? _autoProxy;
 
+        /// <summary>Finds the hint presenter, attaches the hint proxy and switches the visual state to the current visibility of the hint.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -368,9 +399,11 @@ namespace Crystal.UI.Controls
             proxy.FocusedChanged -= OnProxyFocusedChanged;
         }
 
+        /// <summary>Refreshes the visible state of the hint when the content of the field changes.</summary>
         protected virtual void OnProxyContentChanged(object? sender, EventArgs e)
             => UpdateState(useTransitions: IsLoaded);
 
+        /// <summary>Refreshes the visible state of the hint when the focus of the field changes, while <c>HideOnFocus</c> is set.</summary>
         protected virtual void OnProxyFocusedChanged(object? sender, EventArgs e)
         {
             if (HideOnFocus)
@@ -379,9 +412,11 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Refreshes the visible state of the hint when the field is loaded.</summary>
         protected virtual void OnProxyLoaded(object? sender, EventArgs e)
             => UpdateState(useTransitions: false);
 
+        /// <summary>Refreshes the visible state of the hint when the visibility of the field changes.</summary>
         protected virtual void OnProxyIsVisibleChanged(object? sender, EventArgs e)
             => UpdateState(useTransitions: false);
 

@@ -5,10 +5,16 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that show a small counter chip in the header of a <c>TabItem</c>.
+    /// </summary>
     public static partial class TabItemAssist
     {
         #region Counter
 
+        /// <summary>
+        /// Whether the tab item shows the counter chip. <c>false</c> by default.
+        /// </summary>
         public static readonly DependencyProperty HasCounterProperty =
             DependencyProperty.RegisterAttached(
                 "HasCounter",
@@ -16,18 +22,27 @@ namespace Crystal.UI.Controls
                 typeof(TabItemAssist),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Gets the value of the <c>HasCounter</c> attached property for the specified element.
+        /// </summary>
         public static bool GetHasCounter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(HasCounterProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>HasCounter</c> attached property.
+        /// </summary>
         public static void SetHasCounter(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(HasCounterProperty, TabAssist.BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Text of the counter chip of the tab item, for example a number of open documents.
+        /// </summary>
         public static readonly DependencyProperty CounterProperty =
             DependencyProperty.RegisterAttached(
                 "Counter",
@@ -35,12 +50,18 @@ namespace Crystal.UI.Controls
                 typeof(TabItemAssist),
                 new PropertyMetadata(null, OnCounterChanged));
 
+        /// <summary>
+        /// Gets the value of the <c>Counter</c> attached property for the specified element.
+        /// </summary>
         public static string? GetCounter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(CounterProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>Counter</c> attached property.
+        /// </summary>
         public static void SetCounter(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -63,9 +84,15 @@ namespace Crystal.UI.Controls
                 typeof(TabItemAssist),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Identifies the <c>HasCounterBackground</c> attached property.
+        /// </summary>
         public static readonly DependencyProperty HasCounterBackgroundProperty =
             _hasCounterBackgroundPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>HasCounterBackground</c> attached property for the specified element.
+        /// </summary>
         [Browsable(false)]
         public static bool GetHasCounterBackground(DependencyObject element)
         {
@@ -73,6 +100,9 @@ namespace Crystal.UI.Controls
             return (bool)element.GetValue(HasCounterBackgroundProperty);
         }
 
+        /// <summary>
+        /// Background brush of the counter chip; when <c>null</c> the theme chip brush is used.
+        /// </summary>
         public static readonly DependencyProperty CounterBackgroundProperty =
             DependencyProperty.RegisterAttached(
                 "CounterBackground",
@@ -82,12 +112,18 @@ namespace Crystal.UI.Controls
                     null,
                     (d, e) => d.SetValue(_hasCounterBackgroundPropertyKey, TabAssist.BooleanBoxes.Box(e.NewValue is not null))));
 
+        /// <summary>
+        /// Gets the value of the <c>CounterBackground</c> attached property for the specified element.
+        /// </summary>
         public static Brush? GetCounterBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Brush?)element.GetValue(CounterBackgroundProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>CounterBackground</c> attached property.
+        /// </summary>
         public static void SetCounterBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -101,9 +137,15 @@ namespace Crystal.UI.Controls
                 typeof(TabItemAssist),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Identifies the <c>HasCounterForeground</c> attached property.
+        /// </summary>
         public static readonly DependencyProperty HasCounterForegroundProperty =
             _hasCounterForegroundPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>HasCounterForeground</c> attached property for the specified element.
+        /// </summary>
         [Browsable(false)]
         public static bool GetHasCounterForeground(DependencyObject element)
         {
@@ -111,6 +153,9 @@ namespace Crystal.UI.Controls
             return (bool)element.GetValue(HasCounterForegroundProperty);
         }
 
+        /// <summary>
+        /// Foreground brush of the counter chip text; when <c>null</c> the theme foreground is used.
+        /// </summary>
         public static readonly DependencyProperty CounterForegroundProperty =
             DependencyProperty.RegisterAttached(
                 "CounterForeground",
@@ -120,12 +165,18 @@ namespace Crystal.UI.Controls
                     null,
                     (d, e) => d.SetValue(_hasCounterForegroundPropertyKey, TabAssist.BooleanBoxes.Box(e.NewValue is not null))));
 
+        /// <summary>
+        /// Gets the value of the <c>CounterForeground</c> attached property for the specified element.
+        /// </summary>
         public static Brush? GetCounterForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Brush?)element.GetValue(CounterForegroundProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>CounterForeground</c> attached property.
+        /// </summary>
         public static void SetCounterForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

@@ -3,6 +3,9 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Draws a circular arc inside its layout bounds, optionally over a full track ring; used for gauges and circular progress indicators.
+    /// </summary>
     public sealed class Arc : FrameworkElement
     {
         private Pen? _cachedForegroundPen;
@@ -10,6 +13,9 @@ namespace Crystal.UI.Controls
 
         #region Stroke
 
+        /// <summary>
+        /// Identifies the <c>Stroke</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty StrokeProperty =
             DependencyProperty.Register(
                 nameof(Stroke),
@@ -20,6 +26,9 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender,
                     OnPenInvalidated));
 
+        /// <summary>
+        /// Gets or sets the brush of the arc itself, that is the filled (foreground) part of the ring. When <c>null</c> only the track is drawn.
+        /// </summary>
         public Brush? Stroke
         {
             get => (Brush?)GetValue(StrokeProperty);
@@ -30,6 +39,9 @@ namespace Crystal.UI.Controls
 
         #region TrackStroke
 
+        /// <summary>
+        /// Identifies the <c>TrackStroke</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty TrackStrokeProperty =
             DependencyProperty.Register(
                 nameof(TrackStroke),
@@ -40,6 +52,9 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender,
                     OnTrackPenInvalidated));
 
+        /// <summary>
+        /// Gets or sets the brush of the full background track ring drawn behind the arc. When <c>null</c> no track is drawn.
+        /// </summary>
         public Brush? TrackStroke
         {
             get => (Brush?)GetValue(TrackStrokeProperty);
@@ -50,6 +65,9 @@ namespace Crystal.UI.Controls
 
         #region StrokeThickness
 
+        /// <summary>
+        /// Identifies the <c>StrokeThickness</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty StrokeThicknessProperty =
             DependencyProperty.Register(
                 nameof(StrokeThickness),
@@ -60,6 +78,9 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsRender,
                     OnAllPensInvalidated));
 
+        /// <summary>
+        /// Gets or sets the thickness of the arc and of the track stroke in device-independent pixels. Default is <c>2.5</c>.
+        /// </summary>
         public double StrokeThickness
         {
             get => (double)GetValue(StrokeThicknessProperty);
@@ -70,6 +91,9 @@ namespace Crystal.UI.Controls
 
         #region StrokeLineCap
 
+        /// <summary>
+        /// Identifies the <c>StrokeLineCap</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty StrokeLineCapProperty =
             DependencyProperty.Register(
                 nameof(StrokeLineCap),
@@ -80,6 +104,9 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsRender,
                     OnPenInvalidated));
 
+        /// <summary>
+        /// Gets or sets the line cap applied to both ends of the arc stroke. Default is <c>PenLineCap.Round</c>.
+        /// </summary>
         public PenLineCap StrokeLineCap
         {
             get => (PenLineCap)GetValue(StrokeLineCapProperty);
@@ -90,6 +117,9 @@ namespace Crystal.UI.Controls
 
         #region StartAngle
 
+        /// <summary>
+        /// Identifies the <c>StartAngle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty StartAngleProperty =
             DependencyProperty.Register(
                 nameof(StartAngle),
@@ -110,6 +140,9 @@ namespace Crystal.UI.Controls
 
         #region SweepAngle
 
+        /// <summary>
+        /// Identifies the <c>SweepAngle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SweepAngleProperty =
             DependencyProperty.Register(
                 nameof(SweepAngle),
@@ -131,6 +164,9 @@ namespace Crystal.UI.Controls
 
         #region Minimum / Maximum / Value
 
+        /// <summary>
+        /// Identifies the <c>Minimum</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty MinimumProperty =
             DependencyProperty.Register(
                 nameof(Minimum),
@@ -138,12 +174,18 @@ namespace Crystal.UI.Controls
                 typeof(Arc),
                 new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Gets or sets the lower bound of the range used to derive the sweep angle when <c>SweepAngle</c> is <c>NaN</c>. Default is <c>0</c>.
+        /// </summary>
         public double Minimum
         {
             get => (double)GetValue(MinimumProperty);
             set => SetValue(MinimumProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Maximum</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty MaximumProperty =
             DependencyProperty.Register(
                 nameof(Maximum),
@@ -151,12 +193,18 @@ namespace Crystal.UI.Controls
                 typeof(Arc),
                 new FrameworkPropertyMetadata(100.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Gets or sets the upper bound of the range used to derive the sweep angle when <c>SweepAngle</c> is <c>NaN</c>. Default is <c>100</c>.
+        /// </summary>
         public double Maximum
         {
             get => (double)GetValue(MaximumProperty);
             set => SetValue(MaximumProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Value</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ValueProperty =
             DependencyProperty.Register(
                 nameof(Value),
@@ -164,6 +212,9 @@ namespace Crystal.UI.Controls
                 typeof(Arc),
                 new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Gets or sets the current value inside the <c>Minimum</c> to <c>Maximum</c> range. The fraction of the range is mapped to a full turn of 360 degrees when <c>SweepAngle</c> is not set.
+        /// </summary>
         public double Value
         {
             get => (double)GetValue(ValueProperty);
@@ -172,6 +223,9 @@ namespace Crystal.UI.Controls
 
         #endregion Minimum / Maximum / Value
 
+        /// <summary>
+        /// Draws the track ring and the foreground arc for the current start and sweep angles, caching the pens created from the brushes.
+        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             base.OnRender(drawingContext);

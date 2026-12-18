@@ -9,6 +9,9 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and helpers that let a <c>ResizeGrip</c> resize a target from its window or from a layout panel.
+    /// </summary>
     public static partial class ResizeGripAssist
     {
         #region Helpers & Interop
@@ -20,6 +23,9 @@ namespace Crystal.UI.Controls
             private readonly KeyEventHandler _keyDownHandler;
             private readonly RoutedEventHandler _unloadedHandler;
 
+            /// <summary>
+            /// Starts a resize session for the given grip: remembers the target, its size and the pointer position the resize began at.
+            /// </summary>
             public ElementDragSession(
                 ResizeGrip grip,
                 FrameworkElement target,
@@ -49,22 +55,55 @@ namespace Crystal.UI.Controls
                 _unloadedHandler = OnGripUnloaded;
             }
 
+            /// <summary>
+            /// Element the resize applies to.
+            /// </summary>
             public FrameworkElement Target { get; }
+            /// <summary>
+            /// Screen point at which the drag started, in device-independent pixels.
+            /// </summary>
             public Point StartScreenPoint { get; }
+            /// <summary>
+            /// Explicit width of the target before the resize began, or <c>NaN</c> when it was measured.
+            /// </summary>
             public double OriginalExplicitWidth { get; }
+            /// <summary>
+            /// Explicit height of the target before the resize began, or <c>NaN</c> when it was measured.
+            /// </summary>
             public double OriginalExplicitHeight { get; }
+            /// <summary>
+            /// Width the target had when the resize began.
+            /// </summary>
             public double StartActualWidth { get; }
+            /// <summary>
+            /// Height the target had when the resize began.
+            /// </summary>
             public double StartActualHeight { get; }
+            /// <summary>
+            /// Direction the grip resizes in, which decides the edges that move.
+            /// </summary>
             public ResizeGripDirection Direction { get; }
+            /// <summary>
+            /// Sign applied to the horizontal delta: positive when dragging right grows the target, negative when it shrinks it.
+            /// </summary>
             public double HorizontalSign { get; }
+            /// <summary>
+            /// Sign applied to the vertical delta: positive when dragging down grows the target, negative when it shrinks it.
+            /// </summary>
             public double VerticalSign { get; }
 
+            /// <summary>
+            /// Hooks the keyboard handler of the root visual and the unload handler of the grip.
+            /// </summary>
             public void AttachHandlers()
             {
                 _rootVisual?.AddHandler(UIElement.PreviewKeyDownEvent, _keyDownHandler, handledEventsToo: false);
                 _grip.Unloaded += _unloadedHandler;
             }
 
+            /// <summary>
+            /// Removes the handlers added by <c>AttachHandlers</c>.
+            /// </summary>
             public void DetachHandlers()
             {
                 _rootVisual?.RemoveHandler(UIElement.PreviewKeyDownEvent, _keyDownHandler);
@@ -88,6 +127,9 @@ namespace Crystal.UI.Controls
 
         private sealed class WindowStateAndResizeModeMultiConverter : IMultiValueConverter
         {
+            /// <summary>
+            /// Returns whether the grip should be shown for the given window state, resize mode and resize direction.
+            /// </summary>
             public object Convert(object[]? values, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (values is null || values.Length < 2)
@@ -108,6 +150,9 @@ namespace Crystal.UI.Controls
                 return BooleanBoxes.FalseBox;
             }
 
+            /// <summary>
+            /// Converts back is not supported; the conversion is one way.
+            /// </summary>
             public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture)
                 => throw new NotSupportedException();
         }

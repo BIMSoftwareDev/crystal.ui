@@ -9,6 +9,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>TreeViewAssist part that handles the mouse, keyboard and focus input of tree items.</summary>
     public static partial class TreeViewAssist
     {
         #region Class Event Handlers

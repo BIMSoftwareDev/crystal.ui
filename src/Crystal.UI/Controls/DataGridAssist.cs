@@ -12,13 +12,21 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Row density of the data grid; the theme derives the row height, cell padding and header size from it.</summary>
     public enum DataGridDensity
     {
+        /// <summary>Compact rows (32 units high) with the caption font size and narrower cell padding.</summary>
         Compact,
+        /// <summary>Default row height and cell padding.</summary>
         Standard,
+        /// <summary>Comfortable rows (52 units high) with wider cell padding.</summary>
         Comfortable
     }
 
+    /// <summary>
+    /// Attached properties and behaviors of a <c>DataGrid</c>: density, direct editing, scroll stabilisation
+    /// and column styles.
+    /// </summary>
     public static partial class DataGridAssist
     {
         private static readonly object _trueBox = true;
@@ -32,8 +40,10 @@ namespace Crystal.UI.Controls
         private sealed class ColumnStyleSubscription(DataGrid owner)
         {
             private readonly WeakReference<DataGrid> _owner = new(owner);
+            /// <summary>The columns collection the subscription is currently attached to.</summary>
             public INotifyCollectionChanged? SubscribedCollection;
 
+            /// <summary>Applies the configured styles to the columns that were added, or to all columns when the collection was reset.</summary>
             public void OnColumnsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 if (!_owner.TryGetTarget(out var dataGrid) || !GetApplyColumnStyles(dataGrid))
@@ -88,6 +98,7 @@ namespace Crystal.UI.Controls
 
         #region Direct Editing & Scroll Stabilization
 
+        /// <summary>Identifies the attached property that starts editing on a single click in a cell and on the Space key. The default is <c>false</c>.</summary>
         public static readonly DependencyProperty EnableEditBoxAssistProperty =
             DependencyProperty.RegisterAttached(
                 "EnableEditBoxAssist",
@@ -95,12 +106,14 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(_falseBox, OnEnableEditBoxAssistChanged));
 
+        /// <summary>Gets whether the edit box assist is enabled for the data grid.</summary>
         public static bool GetEnableEditBoxAssist(DataGrid element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(EnableEditBoxAssistProperty);
         }
 
+        /// <summary>Sets whether the edit box assist is enabled for the data grid.</summary>
         public static void SetEnableEditBoxAssist(DataGrid element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -118,12 +131,14 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(_trueBox));
 
+        /// <summary>Gets whether a single click starts editing of a text cell (F2, double click and typing always do).</summary>
         public static bool GetEditTextOnSingleClick(DataGrid element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(EditTextOnSingleClickProperty);
         }
 
+        /// <summary>Sets whether a single click starts editing of a text cell.</summary>
         public static void SetEditTextOnSingleClick(DataGrid element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -140,12 +155,14 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>Gets whether the automatic horizontal scroll to the start of a wide row is suppressed on click.</summary>
         public static bool GetPreventHorizontalJumpOnClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(PreventHorizontalJumpOnClickProperty);
         }
 
+        /// <summary>Sets whether the automatic horizontal scroll to the start of a wide row is suppressed on click.</summary>
         public static void SetPreventHorizontalJumpOnClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -330,6 +347,7 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DataGridHeaderPanel : Panel
     {
+        /// <summary>Measures the header content and the sort icon; the content receives the width that is left by the icon.</summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             var count = InternalChildren.Count;
@@ -366,6 +384,7 @@ namespace Crystal.UI.Controls
             return new Size(contentWidth + iconWidth, Math.Max(contentHeight, iconHeight));
         }
 
+        /// <summary>Places the header content first and the sort icon right after it, both centred vertically.</summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var count = InternalChildren.Count;
@@ -405,12 +424,14 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DataGridValueToVisibilityConverter : IValueConverter
     {
+        /// <summary>Shared instance of the converter.</summary>
         public static DataGridValueToVisibilityConverter Instance { get; } = new();
 
         private DataGridValueToVisibilityConverter()
         {
         }
 
+        /// <summary>Returns <c>Visibility.Visible</c> when the value is not null and not an empty string, <c>Visibility.Collapsed</c> otherwise.</summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             var hasValue = value switch
@@ -423,6 +444,7 @@ namespace Crystal.UI.Controls
             return hasValue ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        /// <summary>Not supported: always throws <c>NotSupportedException</c>.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

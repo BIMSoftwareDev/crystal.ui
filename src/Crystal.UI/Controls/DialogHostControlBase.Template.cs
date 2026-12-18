@@ -8,10 +8,12 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Base class of the dialog content controls: binds the buttons of the template and closes the dialog that hosts them.</summary>
     public abstract partial class DialogHostControlBase : Control
     {
         #region Template & Interaction
 
+        /// <summary>Finds the copy, accept, reject, cancel and close buttons of the template and hooks their click handlers.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -91,6 +93,7 @@ namespace Crystal.UI.Controls
             _copyResetTimer.Start();
         }
 
+        /// <summary>Runs the accept command, if any, and closes the owning dialog with a <c>true</c> result.</summary>
         protected virtual void AcceptButtonClick(object sender, RoutedEventArgs args)
         {
             if (AcceptCommand is { } command && command.CanExecute(null))
@@ -101,6 +104,7 @@ namespace Crystal.UI.Controls
             CloseOwningDialog(true);
         }
 
+        /// <summary>Runs the reject command, if any, and closes the owning dialog with a <c>false</c> result.</summary>
         protected virtual void RejectButtonClick(object sender, RoutedEventArgs args)
         {
             if (RejectCommand is { } command && command.CanExecute(null))
@@ -111,11 +115,13 @@ namespace Crystal.UI.Controls
             CloseOwningDialog(false);
         }
 
+        /// <summary>Closes the owning dialog without a result.</summary>
         protected virtual void CancelButtonClick(object sender, RoutedEventArgs args)
         {
             CloseOwningDialog(null);
         }
 
+        /// <summary>Closes the dialog host that contains this control with the given result, unless its session has already ended.</summary>
         protected void CloseOwningDialog(object? result)
         {
             if (GetDialogHost() is { CurrentSession.IsEnded: false } host)
@@ -124,6 +130,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Walks up the visual and the logical tree and returns the dialog host that contains this control, or <c>null</c>.</summary>
         protected DialogHost? GetDialogHost()
         {
             DependencyObject? current = this;

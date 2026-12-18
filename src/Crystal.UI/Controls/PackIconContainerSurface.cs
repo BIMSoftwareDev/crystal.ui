@@ -20,10 +20,15 @@ namespace Crystal.UI.Controls
             Brush filledBg,
             Brush filledBorder)
         {
+            /// <summary>Background brush of the subtle variant of this color scheme.</summary>
             public readonly Brush SubtleBg = subtleBg;
+            /// <summary>Border brush of the subtle variant of this color scheme.</summary>
             public readonly Brush SubtleBorder = subtleBorder;
+            /// <summary>Foreground brush of this color scheme, used for the icon.</summary>
             public readonly Brush Foreground = foreground;
+            /// <summary>Background brush of the filled variant of this color scheme.</summary>
             public readonly Brush FilledBg = filledBg;
+            /// <summary>Border brush of the filled variant of this color scheme.</summary>
             public readonly Brush FilledBorder = filledBorder;
         }
 
@@ -76,11 +81,13 @@ namespace Crystal.UI.Controls
         private static readonly PropertyChangedCallback _visualSyncCallback =
             static (d, _) => ((PackIconContainerSurface)d).SyncVisuals();
 
+        /// <summary>Initializes a new instance of the <c>PackIconContainerSurface</c> class and resolves the brushes of the current preset.</summary>
         public PackIconContainerSurface()
         {
             OnPresetChanged();
         }
 
+        /// <summary>Identifies the <c>Variant</c> dependency property.</summary>
         public static readonly DependencyProperty VariantProperty =
             DependencyProperty.Register(
                 nameof(Variant),
@@ -88,12 +95,14 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(PackIconContainerVariant.Outline, _presetChangedCallback));
 
+        /// <summary>Gets or sets the variant of the surface, outlined or filled; outlined by default.</summary>
         public PackIconContainerVariant Variant
         {
             get => (PackIconContainerVariant)GetValue(VariantProperty);
             set => SetValue(VariantProperty, value);
         }
 
+        /// <summary>Identifies the <c>ColorScheme</c> dependency property.</summary>
         public static readonly DependencyProperty ColorSchemeProperty =
             DependencyProperty.Register(
                 nameof(ColorScheme),
@@ -101,12 +110,14 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(PackIconContainerColor.Neutral, _presetChangedCallback));
 
+        /// <summary>Gets or sets the color scheme whose theme brushes the surface resolves; neutral by default.</summary>
         public PackIconContainerColor ColorScheme
         {
             get => (PackIconContainerColor)GetValue(ColorSchemeProperty);
             set => SetValue(ColorSchemeProperty, value);
         }
 
+        /// <summary>Identifies the <c>ExplicitBackground</c> dependency property.</summary>
         public static readonly DependencyProperty ExplicitBackgroundProperty =
             DependencyProperty.Register(
                 nameof(ExplicitBackground),
@@ -114,12 +125,14 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(null, _visualSyncCallback));
 
+        /// <summary>Gets or sets the background brush that overrides the brush of the color scheme.</summary>
         public Brush? ExplicitBackground
         {
             get => (Brush?)GetValue(ExplicitBackgroundProperty);
             set => SetValue(ExplicitBackgroundProperty, value);
         }
 
+        /// <summary>Identifies the <c>ExplicitBorderBrush</c> dependency property.</summary>
         public static readonly DependencyProperty ExplicitBorderBrushProperty =
             DependencyProperty.Register(
                 nameof(ExplicitBorderBrush),
@@ -127,12 +140,14 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(null, _visualSyncCallback));
 
+        /// <summary>Gets or sets the border brush that overrides the brush of the color scheme.</summary>
         public Brush? ExplicitBorderBrush
         {
             get => (Brush?)GetValue(ExplicitBorderBrushProperty);
             set => SetValue(ExplicitBorderBrushProperty, value);
         }
 
+        /// <summary>Identifies the <c>ExplicitForeground</c> dependency property.</summary>
         public static readonly DependencyProperty ExplicitForegroundProperty =
             DependencyProperty.Register(
                 nameof(ExplicitForeground),
@@ -140,12 +155,14 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(null, _visualSyncCallback));
 
+        /// <summary>Gets or sets the foreground brush that overrides the brush of the color scheme.</summary>
         public Brush? ExplicitForeground
         {
             get => (Brush?)GetValue(ExplicitForegroundProperty);
             set => SetValue(ExplicitForegroundProperty, value);
         }
 
+        /// <summary>Identifies the <c>HasExplicitForeground</c> dependency property.</summary>
         public static readonly DependencyProperty HasExplicitForegroundProperty =
             DependencyProperty.Register(
                 nameof(HasExplicitForeground),
@@ -153,6 +170,7 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(PackIcon.BooleanBoxes.FalseBox, _visualSyncCallback));
 
+        /// <summary>Gets or sets a value indicating whether a foreground brush is set explicitly, so that the container forwards it instead of using the scheme foreground.</summary>
         public bool HasExplicitForeground
         {
             get => (bool)GetValue(HasExplicitForegroundProperty);
@@ -187,9 +205,11 @@ namespace Crystal.UI.Controls
                 typeof(PackIconContainerSurface),
                 new FrameworkPropertyMetadata(_mutedFgFallback));
 
+        /// <summary>Identifies the read only <c>ResolvedForeground</c> dependency property.</summary>
         public static readonly DependencyProperty ResolvedForegroundProperty =
             _resolvedForegroundPropertyKey.DependencyProperty;
 
+        /// <summary>Gets the foreground brush the surface has resolved from its explicit foreground or from its color scheme.</summary>
         public Brush ResolvedForeground => (Brush)GetValue(ResolvedForegroundProperty);
 
         private void OnPresetChanged()

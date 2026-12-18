@@ -14,6 +14,7 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties, commands and events for the ComboBox drop-down: the search box that filters the items as the user types.</summary>
     public static partial class ComboBoxAssist
     {
         private static void ApplySearchFilter(ComboBox comboBox)

@@ -8,10 +8,16 @@ using System.Windows.Shapes;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Control that draws a vector icon and can rotate it as a busy indicator.
+    /// </summary>
     public partial class PackIcon : Control
     {
         #region Spin Animation
 
+        /// <summary>
+        /// Identifies the <c>Spin</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SpinProperty =
             DependencyProperty.Register(
                 nameof(Spin),
@@ -19,12 +25,18 @@ namespace Crystal.UI.Controls
                 typeof(PackIcon),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, OnSpinChanged));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the icon rotates continuously. Default is <c>false</c>.
+        /// </summary>
         public bool Spin
         {
             get => (bool)GetValue(SpinProperty);
             set => SetValue(SpinProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Identifies the <c>SpinDuration</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SpinDurationProperty =
             DependencyProperty.Register(
                 nameof(SpinDuration),
@@ -40,6 +52,9 @@ namespace Crystal.UI.Controls
             set => SetValue(SpinDurationProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>SpinAutoReverse</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SpinAutoReverseProperty =
             DependencyProperty.Register(
                 nameof(SpinAutoReverse),
@@ -47,12 +62,18 @@ namespace Crystal.UI.Controls
                 typeof(PackIcon),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, OnSpinParameterChanged));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the rotation reverses direction after every turn. Default is <c>false</c>.
+        /// </summary>
         public bool SpinAutoReverse
         {
             get => (bool)GetValue(SpinAutoReverseProperty);
             set => SetValue(SpinAutoReverseProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Identifies the <c>SpinEasingFunction</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SpinEasingFunctionProperty =
             DependencyProperty.Register(
                 nameof(SpinEasingFunction),
@@ -60,6 +81,9 @@ namespace Crystal.UI.Controls
                 typeof(PackIcon),
                 new FrameworkPropertyMetadata(null, OnSpinParameterChanged));
 
+        /// <summary>
+        /// Gets or sets the easing function applied to each turn of the spin animation.
+        /// </summary>
         public IEasingFunction? SpinEasingFunction
         {
             get => (IEasingFunction?)GetValue(SpinEasingFunctionProperty);

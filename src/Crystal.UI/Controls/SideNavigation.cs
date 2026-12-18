@@ -8,17 +8,29 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Vertical navigation control that shows a list of navigation items with an icon and a label and keeps one of them selected.
+    /// </summary>
     public class SideNavigation : Control
     {
         private const string _navigationItemsControlName = "PART_NavigationItemsControl";
 
+        /// <summary>
+        /// Items control of the template that hosts the navigation items; filled from <c>Items</c>.
+        /// </summary>
         protected ItemsControl? NavigationItemsControl;
 
         #region IconForegroundProperty
 
+        /// <summary>
+        /// Identifies the <c>IconForeground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconForegroundProperty
             = DependencyProperty.Register(nameof(IconForeground), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Brush of the navigation item icons; when <c>null</c> the theme foreground is used.
+        /// </summary>
         public Brush IconForeground
         {
             get => (Brush)GetValue(IconForegroundProperty);
@@ -29,9 +41,15 @@ namespace Crystal.UI.Controls
 
         #region LabelFontSizeProperty
 
+        /// <summary>
+        /// Identifies the <c>LabelFontSize</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LabelFontSizeProperty
             = DependencyProperty.Register(nameof(LabelFontSize), typeof(double), typeof(SideNavigation), new PropertyMetadata(13.0, null));
 
+        /// <summary>
+        /// Font size of the navigation item labels, in device-independent pixels. 13 by default.
+        /// </summary>
         public double LabelFontSize
         {
             get => (double)GetValue(LabelFontSizeProperty);
@@ -42,9 +60,15 @@ namespace Crystal.UI.Controls
 
         #region LabelForegroundProperty
 
+        /// <summary>
+        /// Identifies the <c>LabelForeground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LabelForegroundProperty
             = DependencyProperty.Register(nameof(LabelForeground), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Brush of the navigation item labels; when <c>null</c> the theme foreground is used.
+        /// </summary>
         public Brush LabelForeground
         {
             get => (Brush)GetValue(LabelForegroundProperty);
@@ -55,9 +79,15 @@ namespace Crystal.UI.Controls
 
         #region NavigationItemFeedback
 
+        /// <summary>
+        /// Identifies the <c>NavigationItemFeedback</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty NavigationItemFeedbackProperty
             = DependencyProperty.Register(nameof(NavigationItemFeedback), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Brush of the hover feedback behind a navigation item; when <c>null</c> the theme hover brush is used.
+        /// </summary>
         public Brush NavigationItemFeedback
         {
             get => (Brush)GetValue(NavigationItemFeedbackProperty);
@@ -68,9 +98,15 @@ namespace Crystal.UI.Controls
 
         #region SelectionBackground
 
+        /// <summary>
+        /// Identifies the <c>SelectionBackground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectionBackgroundProperty
             = DependencyProperty.Register(nameof(SelectionBackground), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Brush of the background of the selected navigation item; when <c>null</c> the theme accent brush is used.
+        /// </summary>
         public Brush SelectionBackground
         {
             get => (Brush)GetValue(SelectionBackgroundProperty);
@@ -81,9 +117,15 @@ namespace Crystal.UI.Controls
 
         #region SelectionBackgroundOpacity
 
+        /// <summary>
+        /// Identifies the <c>SelectionBackgroundOpacity</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectionBackgroundOpacityProperty
             = DependencyProperty.Register(nameof(SelectionBackgroundOpacity), typeof(double), typeof(SideNavigation), new PropertyMetadata(0.08, null));
 
+        /// <summary>
+        /// Opacity of <c>SelectionBackground</c> on the selected item. 0.08 by default.
+        /// </summary>
         public double SelectionBackgroundOpacity
         {
             get => (double)GetValue(SelectionBackgroundOpacityProperty);
@@ -94,9 +136,15 @@ namespace Crystal.UI.Controls
 
         #region SelectionCornerRadius
 
+        /// <summary>
+        /// Identifies the <c>SelectionCornerRadius</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectionCornerRadiusProperty
             = DependencyProperty.Register(nameof(SelectionCornerRadius), typeof(CornerRadius), typeof(SideNavigation), new PropertyMetadata(new CornerRadius(8), null));
 
+        /// <summary>
+        /// Corner radius of the selection marker of the selected navigation item. 8 by default.
+        /// </summary>
         public CornerRadius SelectionCornerRadius
         {
             get => (CornerRadius)GetValue(SelectionCornerRadiusProperty);
@@ -107,9 +155,15 @@ namespace Crystal.UI.Controls
 
         #region SelectionForeground
 
+        /// <summary>
+        /// Identifies the <c>SelectionForeground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectionForegroundProperty
             = DependencyProperty.Register(nameof(SelectionForeground), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Brush of the icon and label of the selected navigation item; when <c>null</c> the theme accent foreground is used.
+        /// </summary>
         public Brush SelectionForeground
         {
             get => (Brush)GetValue(SelectionForegroundProperty);
@@ -120,9 +174,15 @@ namespace Crystal.UI.Controls
 
         #region SelectionMargin
 
+        /// <summary>
+        /// Identifies the <c>SelectionMargin</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectionMarginProperty
             = DependencyProperty.Register(nameof(SelectionMargin), typeof(Thickness), typeof(SideNavigation), new PropertyMetadata(new Thickness(0), null));
 
+        /// <summary>
+        /// Margin of the selection marker inside the navigation item.
+        /// </summary>
         public Thickness SelectionMargin
         {
             get => (Thickness)GetValue(SelectionMarginProperty);
@@ -133,9 +193,15 @@ namespace Crystal.UI.Controls
 
         #region Items
 
+        /// <summary>
+        /// Identifies the <c>Items</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ItemsProperty
             = DependencyProperty.Register(nameof(Items), typeof(IList), typeof(SideNavigation), new PropertyMetadata(null, ItemsChangedHandler));
 
+        /// <summary>
+        /// Navigation items shown by the control.
+        /// </summary>
         public IList Items
         {
             get => (IList)GetValue(ItemsProperty);
@@ -146,9 +212,15 @@ namespace Crystal.UI.Controls
 
         #region SelectedItem
 
+        /// <summary>
+        /// Identifies the <c>SelectedItem</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectedItemProperty
             = DependencyProperty.Register(nameof(SelectedItem), typeof(INavigationItem), typeof(SideNavigation), new PropertyMetadata(null, SelectedItemChangedHandler));
 
+        /// <summary>
+        /// Navigation item that is currently selected, or <c>null</c> when nothing is selected.
+        /// </summary>
         public INavigationItem? SelectedItem
         {
             get => (INavigationItem)GetValue(SelectedItemProperty);
@@ -159,9 +231,15 @@ namespace Crystal.UI.Controls
 
         #region NavigationItemSelectedCommand
 
+        /// <summary>
+        /// Identifies the <c>NavigationItemSelectedCommand</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty NavigationItemSelectedCommandProperty
             = DependencyProperty.Register(nameof(NavigationItemSelectedCommand), typeof(ICommand), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Command executed with the selected navigation item as its parameter after the selection has changed.
+        /// </summary>
         public ICommand NavigationItemSelectedCommand
         {
             get => (ICommand)GetValue(NavigationItemSelectedCommandProperty);
@@ -172,11 +250,20 @@ namespace Crystal.UI.Controls
 
         #region WillSelectNavigationItemCommand
 
+        /// <summary>
+        /// Asynchronous callback that runs before the selection changes; returning <c>false</c> cancels the selection.
+        /// </summary>
         public WillSelectNavigationItemCallbackAsync? WillSelectNavigationItemCallbackAsync { get; set; }
 
+        /// <summary>
+        /// Identifies the <c>WillSelectNavigationItemCommand</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty WillSelectNavigationItemCommandProperty
             = DependencyProperty.Register(nameof(WillSelectNavigationItemCommand), typeof(ICommand), typeof(SideNavigation), new PropertyMetadata(null, null));
 
+        /// <summary>
+        /// Command executed before the selection changes; it receives the <c>WillSelectNavigationItemEventArgs</c> of the pending selection.
+        /// </summary>
         public ICommand WillSelectNavigationItemCommand
         {
             get => (ICommand)GetValue(WillSelectNavigationItemCommandProperty);
@@ -187,9 +274,15 @@ namespace Crystal.UI.Controls
 
         #region NavigationItemSelectedEvent
 
+        /// <summary>
+        /// Identifies the <c>NavigationItemSelected</c> routed event.
+        /// </summary>
         public static readonly RoutedEvent NavigationItemSelectedEvent
             = EventManager.RegisterRoutedEvent(nameof(NavigationItemSelected), RoutingStrategy.Bubble, typeof(NavigationItemSelectedEventHandler), typeof(SideNavigation));
 
+        /// <summary>
+        /// Occurs after a navigation item has been selected.
+        /// </summary>
         public event NavigationItemSelectedEventHandler NavigationItemSelected
         {
             add => AddHandler(NavigationItemSelectedEvent, value);
@@ -200,9 +293,15 @@ namespace Crystal.UI.Controls
 
         #region WillSelectNavigationItemEvent
 
+        /// <summary>
+        /// Identifies the <c>WillSelectNavigationItem</c> routed event.
+        /// </summary>
         public static readonly RoutedEvent WillSelectNavigationItemEvent
             = EventManager.RegisterRoutedEvent(nameof(WillSelectNavigationItem), RoutingStrategy.Bubble, typeof(WillSelectNavigationItemEventHandler), typeof(SideNavigation));
 
+        /// <summary>
+        /// Occurs before the selection changes; the handler can cancel the pending selection.
+        /// </summary>
         public event WillSelectNavigationItemEventHandler WillSelectNavigationItem
         {
             add => AddHandler(WillSelectNavigationItemEvent, value);
@@ -216,6 +315,9 @@ namespace Crystal.UI.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(SideNavigation), new FrameworkPropertyMetadata(typeof(SideNavigation)));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>SideNavigation</c> class and binds the selection command.
+        /// </summary>
         public SideNavigation()
         {
             Loaded += LoadedHandler;
@@ -224,6 +326,9 @@ namespace Crystal.UI.Controls
             CommandBindings.Add(new CommandBinding(SideNavigationCommands.SelectNavigationItemCommand, SelectNavigationItemCommandHandlerAsync));
         }
 
+        /// <summary>
+        /// Applies the control template: finds the items control and fills it with the navigation items of the template.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -328,6 +433,9 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Fills the navigation items control with the given items and hooks their selection callback.
+        /// </summary>
         protected virtual void InitItems(IList? values)
         {
             if (NavigationItemsControl == null)
@@ -364,6 +472,9 @@ namespace Crystal.UI.Controls
         }
     }
 
+    /// <summary>
+    /// Arguments of the event raised before the selection of a navigation item changes.
+    /// </summary>
     public class WillSelectNavigationItemEventArgs(
         RoutedEvent routedEvent,
         object source,
@@ -371,20 +482,44 @@ namespace Crystal.UI.Controls
         INavigationItem? navigationToSelect)
         : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>
+        /// Whether the pending selection is cancelled; set it to <c>true</c> to keep the current item.
+        /// </summary>
         public bool Cancel { get; set; } = false;
+        /// <summary>
+        /// Navigation item that is currently selected.
+        /// </summary>
         public INavigationItem? CurrentNavigationItem { get; private set; } = currentNavigationItem;
+        /// <summary>
+        /// Navigation item the selection is about to move to.
+        /// </summary>
         public INavigationItem? NavigationItemToSelect { get; private set; } = navigationToSelect;
     }
 
+    /// <summary>
+    /// Handler of the event raised before the selection of a navigation item changes.
+    /// </summary>
     public delegate void WillSelectNavigationItemEventHandler(object sender, WillSelectNavigationItemEventArgs args);
 
+    /// <summary>
+    /// Asynchronous callback that decides whether a navigation item may be selected: it receives the current and the pending item and returns whether to proceed.
+    /// </summary>
     public delegate Task<bool> WillSelectNavigationItemCallbackAsync(INavigationItem? currentNavigationItem, INavigationItem? navigationToSelect);
 
+    /// <summary>
+    /// Arguments of the event raised after a navigation item has been selected.
+    /// </summary>
     public class NavigationItemSelectedEventArgs(RoutedEvent routedEvent, object source, INavigationItem navigationItem)
         : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>
+        /// Navigation item that was selected.
+        /// </summary>
         public INavigationItem NavigationItem { get; private set; } = navigationItem;
     }
 
+    /// <summary>
+    /// Handler of the event raised after a navigation item has been selected.
+    /// </summary>
     public delegate void NavigationItemSelectedEventHandler(object sender, NavigationItemSelectedEventArgs args);
 }

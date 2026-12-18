@@ -7,10 +7,17 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that add scroll indicators and offset synchronization to a <c>ScrollViewer</c>.
+    /// </summary>
     public static partial class ScrollViewerAssist
     {
         #region ShowSeparators & CanScrollUp / CanScrollDown
 
+        /// <summary>
+        /// Identifies the <c>ShowSeparators</c> attached property.
+        /// When <c>true</c>, the scroll viewer keeps the <c>CanScrollUp</c> and <c>CanScrollDown</c> flags up to date so the template can show or hide its separators. Default is <c>false</c>.
+        /// </summary>
         public static readonly DependencyProperty ShowSeparatorsProperty =
             DependencyProperty.RegisterAttached(
                 "ShowSeparators",
@@ -18,9 +25,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(false, OnShowSeparatorsChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>ShowSeparators</c> attached property.
+        /// </summary>
         public static void SetShowSeparators(DependencyObject element, bool value)
             => element.SetValue(ShowSeparatorsProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>ShowSeparators</c> attached property for the specified element.
+        /// </summary>
         public static bool GetShowSeparators(DependencyObject element)
             => (bool)element.GetValue(ShowSeparatorsProperty);
 
@@ -31,8 +44,14 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>
+        /// Identifies the read-only <c>CanScrollUp</c> attached property, updated while <c>ShowSeparators</c> is <c>true</c>.
+        /// </summary>
         public static readonly DependencyProperty CanScrollUpProperty = _canScrollUpPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets a value indicating whether the content can still be scrolled up; templates use it to show the top separator.
+        /// </summary>
         public static bool GetCanScrollUp(DependencyObject element)
             => (bool)element.GetValue(CanScrollUpProperty);
 
@@ -43,8 +62,14 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>
+        /// Identifies the read-only <c>CanScrollDown</c> attached property, updated while <c>ShowSeparators</c> is <c>true</c>.
+        /// </summary>
         public static readonly DependencyProperty CanScrollDownProperty = _canScrollDownPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets a value indicating whether the content can still be scrolled down; templates use it to show the bottom separator.
+        /// </summary>
         public static bool GetCanScrollDown(DependencyObject element)
             => (bool)element.GetValue(CanScrollDownProperty);
 
@@ -97,6 +122,10 @@ namespace Crystal.UI.Controls
         #endregion ShowSeparators & CanScrollUp / CanScrollDown
         #region SyncHorizontalOffset & SyncVerticalOffset
 
+        /// <summary>
+        /// Identifies the <c>SyncHorizontalOffset</c> attached property.
+        /// Assigning it scrolls the viewer to that horizontal offset.
+        /// </summary>
         public static readonly DependencyProperty SyncHorizontalOffsetProperty =
             DependencyProperty.RegisterAttached(
                 "SyncHorizontalOffset",
@@ -104,9 +133,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(0d, OnSyncHorizontalOffsetChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>SyncHorizontalOffset</c> attached property, which scrolls the viewer to that horizontal offset.
+        /// </summary>
         public static void SetSyncHorizontalOffset(DependencyObject element, double value)
             => element.SetValue(SyncHorizontalOffsetProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>SyncHorizontalOffset</c> attached property for the specified element.
+        /// </summary>
         public static double GetSyncHorizontalOffset(DependencyObject element)
             => (double)element.GetValue(SyncHorizontalOffsetProperty);
 
@@ -116,6 +151,10 @@ namespace Crystal.UI.Controls
                 scrollViewer.ScrollToHorizontalOffset((double)e.NewValue);
         }
 
+        /// <summary>
+        /// Identifies the <c>SyncVerticalOffset</c> attached property.
+        /// Assigning it scrolls the viewer to that vertical offset.
+        /// </summary>
         public static readonly DependencyProperty SyncVerticalOffsetProperty =
             DependencyProperty.RegisterAttached(
                 "SyncVerticalOffset",
@@ -123,9 +162,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(0d, OnSyncVerticalOffsetChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>SyncVerticalOffset</c> attached property, which scrolls the viewer to that vertical offset.
+        /// </summary>
         public static void SetSyncVerticalOffset(DependencyObject element, double value)
             => element.SetValue(SyncVerticalOffsetProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>SyncVerticalOffset</c> attached property for the specified element.
+        /// </summary>
         public static double GetSyncVerticalOffset(DependencyObject element)
             => (double)element.GetValue(SyncVerticalOffsetProperty);
 

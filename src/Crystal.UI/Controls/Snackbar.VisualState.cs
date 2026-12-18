@@ -9,6 +9,9 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Snackbar part that switches the visual state of the toast and plays its enter and exit animations.
+    /// </summary>
     public partial class Snackbar : Control
     {
         private void ApplyVisualState(bool active, bool animate)

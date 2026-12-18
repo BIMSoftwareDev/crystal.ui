@@ -7,6 +7,11 @@ namespace Crystal.UI.Converters
 {
     internal class BorderClipConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Builds the rounded-rectangle clip geometry from the width and height in the values array,
+        /// optionally rounded by a corner radius and shrunk by the border thickness.
+        /// Returns <c>DependencyProperty.UnsetValue</c> when the sizes are not available.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length <= 1 || values[0] is not double width || values[1] is not double height)
@@ -34,6 +39,7 @@ namespace Crystal.UI.Converters
             return geometry;
         }
 
+        /// <summary>Not supported; the clip geometry is one-way only.</summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

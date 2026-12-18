@@ -7,10 +7,15 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Host of the four overlay drawers of a window: its routed open and close events, the per-drawer state queries
+    /// and the methods that open, close and toggle a drawer.
+    /// </summary>
     public partial class DrawerHost : ContentControl
     {
         #region Events (Opened / Closing / Closed)
 
+        /// <summary>Identifies the <c>DrawerOpened</c> routed event.</summary>
         public static readonly RoutedEvent DrawerOpenedEvent =
             EventManager.RegisterRoutedEvent(
                 nameof(DrawerOpened),
@@ -18,14 +23,17 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<DrawerOpenedEventArgs>),
                 typeof(DrawerHost));
 
+        /// <summary>Occurs after a drawer has finished opening.</summary>
         public event EventHandler<DrawerOpenedEventArgs> DrawerOpened
         {
             add => AddHandler(DrawerOpenedEvent, value);
             remove => RemoveHandler(DrawerOpenedEvent, value);
         }
 
+        /// <summary>Raises the <c>DrawerOpened</c> routed event.</summary>
         protected virtual void OnDrawerOpened(DrawerOpenedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
+        /// <summary>Identifies the <c>DrawerClosing</c> routed event.</summary>
         public static readonly RoutedEvent DrawerClosingEvent =
             EventManager.RegisterRoutedEvent(
                 nameof(DrawerClosing),
@@ -33,14 +41,17 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<DrawerClosingEventArgs>),
                 typeof(DrawerHost));
 
+        /// <summary>Occurs while a drawer is closing; a handler can cancel the closing.</summary>
         public event EventHandler<DrawerClosingEventArgs> DrawerClosing
         {
             add => AddHandler(DrawerClosingEvent, value);
             remove => RemoveHandler(DrawerClosingEvent, value);
         }
 
+        /// <summary>Raises the <c>DrawerClosing</c> routed event.</summary>
         protected virtual void OnDrawerClosing(DrawerClosingEventArgs eventArgs) => RaiseEvent(eventArgs);
 
+        /// <summary>Identifies the <c>DrawerClosed</c> routed event.</summary>
         public static readonly RoutedEvent DrawerClosedEvent =
             EventManager.RegisterRoutedEvent(
                 nameof(DrawerClosed),
@@ -48,17 +59,23 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<DrawerClosedEventArgs>),
                 typeof(DrawerHost));
 
+        /// <summary>Occurs after a drawer has closed.</summary>
         public event EventHandler<DrawerClosedEventArgs> DrawerClosed
         {
             add => AddHandler(DrawerClosedEvent, value);
             remove => RemoveHandler(DrawerClosedEvent, value);
         }
 
+        /// <summary>Raises the <c>DrawerClosed</c> routed event.</summary>
         protected virtual void OnDrawerClosed(DrawerClosedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         #endregion Events (Opened / Closing / Closed)
         #region Public control methods
 
+        /// <summary>
+        /// Returns a value indicating whether the drawer at the given edge of the host is open; throws
+        /// <c>ArgumentOutOfRangeException</c> for any value that is not a side of the dock.
+        /// </summary>
         public bool IsDrawerOpen(Dock dock) => dock switch
         {
             Dock.Left => IsLeftDrawerOpen,
@@ -68,6 +85,10 @@ namespace Crystal.UI.Controls
             _ => throw new ArgumentOutOfRangeException(nameof(dock), dock, null)
         };
 
+        /// <summary>
+        /// Returns the open mode the drawer at the given edge is shown with: the mode set for that drawer,
+        /// or the host-wide one when it has none.
+        /// </summary>
         public DrawerHostOpenMode GetEffectiveOpenMode(Dock dock)
         {
             var specific = dock switch
@@ -84,12 +105,16 @@ namespace Crystal.UI.Controls
                 : DrawerHostOpenMode.Modal;
         }
 
+        /// <summary>Opens the drawer at the given edge of the host.</summary>
         public void OpenDrawer(Dock dock) => SetDrawerOpen(dock, true);
 
+        /// <summary>Closes the drawer at the given edge of the host.</summary>
         public void CloseDrawer(Dock dock) => SetDrawerOpen(dock, false);
 
+        /// <summary>Opens the drawer at the given edge of the host when it is closed and closes it otherwise.</summary>
         public void ToggleDrawer(Dock dock) => SetDrawerOpen(dock, !IsDrawerOpen(dock));
 
+        /// <summary>Closes every open drawer of the host.</summary>
         public void CloseAllDrawers() => SetAllDrawersOpen(false);
 
         #endregion Public control methods

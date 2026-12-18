@@ -5,9 +5,11 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Content surface with an optional header and footer, each separated from the body by a thin divider.</summary>
     [TemplatePart(Name = ClipBorderPartName, Type = typeof(Border))]
     public class Card : HeaderedContentControl
     {
+        /// <summary>Name of the border template part whose size defines the content clip (<c>PART_ClipBorder</c>).</summary>
         public const string ClipBorderPartName = "PART_ClipBorder";
         private const double _defaultUniformCornerRadius = 8.4;
 
@@ -26,6 +28,7 @@ namespace Crystal.UI.Controls
 
         #region UniformCornerRadius & EffectiveCornerRadius
 
+        /// <summary>Identifies the <c>UniformCornerRadius</c> dependency property.</summary>
         public static readonly DependencyProperty UniformCornerRadiusProperty =
             DependencyProperty.Register(
                 nameof(UniformCornerRadius),
@@ -37,6 +40,7 @@ namespace Crystal.UI.Controls
                     OnUniformCornerRadiusChanged),
                 IsValidCornerRadius);
 
+        /// <summary>Corner radius applied to all four corners of the card; defaults to 8.4.</summary>
         public double UniformCornerRadius
         {
             get => (double)GetValue(UniformCornerRadiusProperty);
@@ -52,9 +56,11 @@ namespace Crystal.UI.Controls
                     new CornerRadius(_defaultUniformCornerRadius),
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Identifies the read-only <c>EffectiveCornerRadius</c> dependency property.</summary>
         public static readonly DependencyProperty EffectiveCornerRadiusProperty =
             _effectiveCornerRadiusPropertyKey.DependencyProperty;
 
+        /// <summary>Corner radius of the card as a <c>CornerRadius</c> value built from <c>UniformCornerRadius</c>.</summary>
         [Browsable(false)]
         public CornerRadius EffectiveCornerRadius
         {
@@ -80,6 +86,7 @@ namespace Crystal.UI.Controls
 
         #region ClipContent & ContentClip
 
+        /// <summary>Identifies the <c>ClipContent</c> dependency property.</summary>
         public static readonly DependencyProperty ClipContentProperty =
             DependencyProperty.Register(
                 nameof(ClipContent),
@@ -90,6 +97,7 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsRender,
                     OnClipContentChanged));
 
+        /// <summary>Whether the content of the card is clipped to its rounded shape, so child surfaces do not spill over the corners; off by default.</summary>
         public bool ClipContent
         {
             get => (bool)GetValue(ClipContentProperty);
@@ -103,9 +111,11 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new PropertyMetadata(null));
 
+        /// <summary>Identifies the read-only <c>ContentClip</c> dependency property.</summary>
         public static readonly DependencyProperty ContentClipProperty =
             _contentClipPropertyKey.DependencyProperty;
 
+        /// <summary>Geometry that clips the content to the rounded card, computed from the border size, border thickness and corner radius; <c>null</c> when clipping is off.</summary>
         [Browsable(false)]
         public Geometry? ContentClip
         {
@@ -137,6 +147,7 @@ namespace Crystal.UI.Controls
 
         #region Footer
 
+        /// <summary>Identifies the <c>Footer</c> dependency property.</summary>
         public static readonly DependencyProperty FooterProperty =
             DependencyProperty.Register(
                 nameof(Footer),
@@ -144,6 +155,7 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(null, OnFooterChanged));
 
+        /// <summary>Content shown in the footer section of the card.</summary>
         [Bindable(true)]
         [Category("Content")]
         public object? Footer
@@ -159,9 +171,11 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(false));
 
+        /// <summary>Identifies the read-only <c>HasFooter</c> dependency property.</summary>
         public static readonly DependencyProperty HasFooterProperty =
             _hasFooterPropertyKey.DependencyProperty;
 
+        /// <summary>Whether the card has a footer, which shows or hides the footer section of the template.</summary>
         [Browsable(false)]
         public bool HasFooter
         {
@@ -169,6 +183,7 @@ namespace Crystal.UI.Controls
             private set => SetValue(_hasFooterPropertyKey, value);
         }
 
+        /// <summary>Identifies the <c>FooterTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty FooterTemplateProperty =
             DependencyProperty.Register(
                 nameof(FooterTemplate),
@@ -176,6 +191,7 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Template that renders the <c>Footer</c> content.</summary>
         [Bindable(true)]
         [Category("Content")]
         public DataTemplate? FooterTemplate
@@ -184,6 +200,7 @@ namespace Crystal.UI.Controls
             set => SetValue(FooterTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>FooterTemplateSelector</c> dependency property.</summary>
         public static readonly DependencyProperty FooterTemplateSelectorProperty =
             DependencyProperty.Register(
                 nameof(FooterTemplateSelector),
@@ -191,6 +208,7 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Selector that chooses the template of the footer at run time.</summary>
         [Bindable(true)]
         [Category("Content")]
         public DataTemplateSelector? FooterTemplateSelector
@@ -199,6 +217,7 @@ namespace Crystal.UI.Controls
             set => SetValue(FooterTemplateSelectorProperty, value);
         }
 
+        /// <summary>Identifies the <c>FooterStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty FooterStringFormatProperty =
             DependencyProperty.Register(
                 nameof(FooterStringFormat),
@@ -206,6 +225,7 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Format string applied when the footer content is shown as text.</summary>
         [Bindable(true)]
         [Category("Content")]
         public string? FooterStringFormat
@@ -231,6 +251,7 @@ namespace Crystal.UI.Controls
 
         #region Section Paddings & Dividers
 
+        /// <summary>Identifies the <c>HeaderPadding</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderPaddingProperty =
             DependencyProperty.Register(
                 nameof(HeaderPadding),
@@ -238,12 +259,14 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+        /// <summary>Padding around the header section of the card.</summary>
         public Thickness HeaderPadding
         {
             get => (Thickness)GetValue(HeaderPaddingProperty);
             set => SetValue(HeaderPaddingProperty, value);
         }
 
+        /// <summary>Identifies the <c>FooterPadding</c> dependency property.</summary>
         public static readonly DependencyProperty FooterPaddingProperty =
             DependencyProperty.Register(
                 nameof(FooterPadding),
@@ -251,12 +274,14 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+        /// <summary>Padding around the footer section of the card.</summary>
         public Thickness FooterPadding
         {
             get => (Thickness)GetValue(FooterPaddingProperty);
             set => SetValue(FooterPaddingProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsHeaderDividerVisible</c> dependency property.</summary>
         public static readonly DependencyProperty IsHeaderDividerVisibleProperty =
             DependencyProperty.Register(
                 nameof(IsHeaderDividerVisible),
@@ -264,12 +289,14 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+        /// <summary>Whether the divider line under the header is shown; off by default.</summary>
         public bool IsHeaderDividerVisible
         {
             get => (bool)GetValue(IsHeaderDividerVisibleProperty);
             set => SetValue(IsHeaderDividerVisibleProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsFooterDividerVisible</c> dependency property.</summary>
         public static readonly DependencyProperty IsFooterDividerVisibleProperty =
             DependencyProperty.Register(
                 nameof(IsFooterDividerVisible),
@@ -277,6 +304,7 @@ namespace Crystal.UI.Controls
                 typeof(Card),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+        /// <summary>Whether the divider line above the footer is shown; off by default.</summary>
         public bool IsFooterDividerVisible
         {
             get => (bool)GetValue(IsFooterDividerVisibleProperty);
@@ -285,6 +313,7 @@ namespace Crystal.UI.Controls
 
         #endregion Section Paddings & Dividers
 
+        /// <summary>Finds the clip border template part and refreshes the content clipping geometry.</summary>
         public override void OnApplyTemplate()
         {
             if (_clipBorder is not null)

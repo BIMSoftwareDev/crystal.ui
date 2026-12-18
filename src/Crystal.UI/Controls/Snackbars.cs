@@ -3,6 +3,7 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Items control that stacks the snackbar messages shown in a window.</summary>
     public class Snackbars : ItemsControl
     {
         private static readonly DependencyPropertyKey _parentWindowPropertyKey =
@@ -12,6 +13,7 @@ namespace Crystal.UI.Controls
                 typeof(Snackbars),
                 new PropertyMetadata(null));
 
+        /// <summary>Identifies the read-only <c>ParentWindow</c> dependency property.</summary>
         public static readonly DependencyProperty ParentWindowProperty = _parentWindowPropertyKey.DependencyProperty;
 
         static Snackbars()
@@ -21,16 +23,20 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(Snackbars)));
         }
 
+        /// <summary>Gets the Crystal window whose snackbars these are, resolved from the visual tree when it has not been set.</summary>
         public CrystalWindow? ParentWindow
         {
             get => (CrystalWindow?)GetValue(ParentWindowProperty);
             internal set => SetValue(_parentWindowPropertyKey, value);
         }
 
+        /// <summary>Returns <c>true</c> when the item is already a <c>Snackbar</c>.</summary>
         protected override bool IsItemItsOwnContainerOverride(object item) => item is Snackbar;
 
+        /// <summary>Creates a <c>Snackbar</c> container for each message.</summary>
         protected override DependencyObject GetContainerForItemOverride() => new Snackbar();
 
+        /// <summary>Resolves the parent window from the visual tree once the control is attached to one.</summary>
         protected override void OnVisualParentChanged(DependencyObject oldParent)
         {
             base.OnVisualParentChanged(oldParent);

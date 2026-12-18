@@ -22,12 +22,18 @@ namespace Crystal.UI.Controls
         private double _cachedThickness;
         private DividerLineStyle _cachedStyle;
 
+        /// <summary>
+        /// Initializes a new instance of the <c>DividerLine</c> class.
+        /// </summary>
         public DividerLine()
         {
             IsHitTestVisible = false;
             Focusable = false;
         }
 
+        /// <summary>
+        /// Identifies the <c>Stroke</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty StrokeProperty =
             DependencyProperty.Register(
                 nameof(Stroke),
@@ -35,12 +41,18 @@ namespace Crystal.UI.Controls
                 typeof(DividerLine),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Brush of the line; when <c>null</c> the theme divider brush is used.
+        /// </summary>
         public Brush? Stroke
         {
             get => (Brush?)GetValue(StrokeProperty);
             set => SetValue(StrokeProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>LineThickness</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LineThicknessProperty =
             DependencyProperty.Register(
                 nameof(LineThickness),
@@ -50,12 +62,18 @@ namespace Crystal.UI.Controls
                     1.0,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Thickness of the line in device-independent pixels. 1 by default.
+        /// </summary>
         public double LineThickness
         {
             get => (double)GetValue(LineThicknessProperty);
             set => SetValue(LineThicknessProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Orientation</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty OrientationProperty =
             DependencyProperty.Register(
                 nameof(Orientation),
@@ -65,12 +83,18 @@ namespace Crystal.UI.Controls
                     Orientation.Horizontal,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Direction of the line: horizontal stretches across its container, vertical stretches down it. Horizontal by default.
+        /// </summary>
         public Orientation Orientation
         {
             get => (Orientation)GetValue(OrientationProperty);
             set => SetValue(OrientationProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>LineStyle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LineStyleProperty =
             DependencyProperty.Register(
                 nameof(LineStyle),
@@ -80,12 +104,18 @@ namespace Crystal.UI.Controls
                     DividerLineStyle.Solid,
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Stroke pattern of the line: solid, dashed or dotted. Solid by default.
+        /// </summary>
         public DividerLineStyle LineStyle
         {
             get => (DividerLineStyle)GetValue(LineStyleProperty);
             set => SetValue(LineStyleProperty, value);
         }
 
+        /// <summary>
+        /// Measures the line: it takes the available length along its direction and only <c>LineThickness</c> across it.
+        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             var t = LineThickness;
@@ -97,6 +127,9 @@ namespace Crystal.UI.Controls
                 : new Size(t, 0.0);
         }
 
+        /// <summary>
+        /// Draws the line with the current stroke, thickness, orientation and style.
+        /// </summary>
         protected override void OnRender(DrawingContext dc)
         {
             if (RenderSize.Width <= 0.0 || RenderSize.Height <= 0.0)

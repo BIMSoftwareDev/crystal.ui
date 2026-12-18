@@ -45,6 +45,7 @@ namespace Crystal.UI.Controls
         Docked
     }
 
+    /// <summary>Provides attached properties for the scrolling behavior of a scroll viewer, its scrollbars and the way the mouse wheel moves nested scroll viewers.</summary>
     public static partial class ScrollViewerAssist
     {
         static ScrollViewerAssist()

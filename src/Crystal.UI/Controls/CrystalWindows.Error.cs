@@ -8,10 +8,12 @@ using System.Windows.Interop;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Provides static methods that show standard themed dialogs and message boxes over the windows of the application.</summary>
     public static partial class CrystalWindows
     {
         #region Error
 
+        /// <summary>Shows a modal error dialog with the given message and returns the result of the dialog.</summary>
         public static bool? ShowCrystalErrorDialog(string message, Action<CrystalDialogOptions>? options = null)
             => ShowErrorInternal(
                 opts =>
@@ -20,6 +22,7 @@ namespace Crystal.UI.Controls
                     options?.Invoke(opts);
                 });
 
+        /// <summary>Shows a modal error dialog with the given title and message and returns the result of the dialog.</summary>
         public static bool? ShowCrystalErrorDialog(string title, string message, Action<CrystalDialogOptions>? options = null)
             => ShowErrorInternal(
                 opts =>
@@ -29,6 +32,7 @@ namespace Crystal.UI.Controls
                     options?.Invoke(opts);
                 });
 
+        /// <summary>Shows a modal error dialog with the given title, message and additional message and returns the result of the dialog.</summary>
         public static bool? ShowCrystalErrorDialog(
             string title,
             string message,
@@ -43,6 +47,7 @@ namespace Crystal.UI.Controls
                     options?.Invoke(opts);
                 });
 
+        /// <summary>Shows a modal error dialog for the given exception, including the details of the exception as additional message.</summary>
         public static bool? ShowCrystalErrorDialog(Exception exception, Action<CrystalDialogOptions>? options = null)
         {
             if (exception is null)
@@ -57,6 +62,7 @@ namespace Crystal.UI.Controls
                 });
         }
 
+        /// <summary>Shows a modal error dialog for the given exception under the given title, including the details of the exception as additional message.</summary>
         public static bool? ShowCrystalErrorDialog(
             string title,
             Exception exception,
@@ -75,6 +81,7 @@ namespace Crystal.UI.Controls
                 });
         }
 
+        /// <summary>Shows a modal error dialog configured by the given callback and returns the result of the dialog.</summary>
         public static bool? ShowCrystalErrorDialog(Action<CrystalDialogOptions> options)
         {
             if (options is null)

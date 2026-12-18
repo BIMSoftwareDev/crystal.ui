@@ -8,17 +8,38 @@ using System.Windows.Shapes;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// How the glyph of a <c>PackIcon</c> is flipped.
+    /// </summary>
     public enum PackIconFlipOrientation
     {
+        /// <summary>
+        /// The glyph is not flipped.
+        /// </summary>
         None,
+        /// <summary>
+        /// The glyph is flipped horizontally (mirrored left to right).
+        /// </summary>
         Horizontal,
+        /// <summary>
+        /// The glyph is flipped vertically (mirrored top to bottom).
+        /// </summary>
         Vertical,
+        /// <summary>
+        /// The glyph is flipped both horizontally and vertically.
+        /// </summary>
         Both
     }
 
+    /// <summary>
+    /// Control that draws a glyph of the bundled icon set, colored by <c>Foreground</c>.
+    /// </summary>
     [TemplatePart(Name = PathPartName, Type = typeof(Path))]
     public partial class PackIcon : Control
     {
+        /// <summary>
+        /// Name of the template part that carries the glyph geometry.
+        /// </summary>
         public const string PathPartName = "PART_Path";
 
         internal static class BooleanBoxes

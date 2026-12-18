@@ -9,35 +9,89 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Look of the handle drawn by a <c>ResizeGrip</c>.
+    /// </summary>
     public enum ResizeGripVariant
     {
+        /// <summary>
+        /// A diagonal group of dots.
+        /// </summary>
         Dots,
+        /// <summary>
+        /// A diagonal group of lines.
+        /// </summary>
         Lines,
+        /// <summary>
+        /// A single corner bracket in the outer corner.
+        /// </summary>
         Corner
     }
 
+    /// <summary>
+    /// Size of the handle drawn by a <c>ResizeGrip</c>.
+    /// </summary>
     public enum ResizeGripSize
     {
+        /// <summary>
+        /// Small size.
+        /// </summary>
         Sm,
+        /// <summary>
+        /// Medium (default) size.
+        /// </summary>
         Md,
+        /// <summary>
+        /// Large size.
+        /// </summary>
         Lg
     }
 
+    /// <summary>
+    /// Corner of the element in which the grip is drawn and from which the resize starts.
+    /// </summary>
     public enum ResizeGripCorner
     {
+        /// <summary>
+        /// Bottom-right corner.
+        /// </summary>
         BottomRight,
+        /// <summary>
+        /// Bottom-left corner.
+        /// </summary>
         BottomLeft,
+        /// <summary>
+        /// Top-right corner.
+        /// </summary>
         TopRight,
+        /// <summary>
+        /// Top-left corner.
+        /// </summary>
         TopLeft
     }
 
+    /// <summary>
+    /// Directions in which a resize grip can change the size of its target.
+    /// </summary>
     public enum ResizeGripDirection
     {
+        /// <summary>
+        /// Horizontally and vertically.
+        /// </summary>
         Both,
+        /// <summary>
+        /// Horizontally only.
+        /// </summary>
         Horizontal,
+        /// <summary>
+        /// Vertically only.
+        /// </summary>
         Vertical
     }
 
+    /// <summary>
+    /// How a resize grip reacts to the mouse and which element it resizes.
+    /// </summary>
     public enum ResizeGripMode
     {
         /// <summary>
@@ -61,6 +115,9 @@ namespace Crystal.UI.Controls
         VisualOnly
     }
 
+    /// <summary>
+    /// Attached properties and mouse handling that let a <c>ResizeGrip</c> resize its parent window or a target element.
+    /// </summary>
     public static partial class ResizeGripAssist
     {
         private const double _minimumFallbackSize = 16.0;

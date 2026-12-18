@@ -14,10 +14,16 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Control that shows a popup next to a toggle button; this part handles keyboard and mouse input for it.
+    /// </summary>
     public partial class PopupBox : ContentControl
     {
         #region Keyboard & Focus
 
+        /// <summary>
+        /// Closes the popup on Escape and toggles it on F4 or on a system key combined with the down or up arrow.
+        /// </summary>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -54,6 +60,9 @@ namespace Crystal.UI.Controls
                 _toggleButton.Focus();
         }
 
+        /// <summary>
+        /// Closes the popup when keyboard focus leaves the control, unless <c>StaysOpen</c> is set or focus moved into the popup itself.
+        /// </summary>
         protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnIsKeyboardFocusWithinChanged(e);
@@ -72,6 +81,9 @@ namespace Crystal.UI.Controls
 
         #region Mouse Hover & Click
 
+        /// <summary>
+        /// Opens the popup when the pointer enters the control while the popup mode is <c>MouseOver</c> or <c>MouseOverEager</c>, ignoring a pointer that only grazes the edge.
+        /// </summary>
         protected override void OnMouseEnter(MouseEventArgs e)
         {
             if (IsEnabled && IsLoaded
@@ -97,6 +109,9 @@ namespace Crystal.UI.Controls
             base.OnMouseEnter(e);
         }
 
+        /// <summary>
+        /// Closes the popup when the pointer leaves the control while the popup mode is <c>MouseOver</c> or <c>MouseOverEager</c>.
+        /// </summary>
         protected override void OnMouseLeave(MouseEventArgs e)
         {
             if (PopupMode is PopupBoxPopupMode.MouseOverEager or PopupBoxPopupMode.MouseOver)

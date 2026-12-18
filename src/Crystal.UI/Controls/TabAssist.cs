@@ -9,6 +9,7 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Visual variant of the tabs of a <c>TabControl</c>.</summary>
     public enum CrystalTabVariant
     {
         /// <summary>
@@ -32,8 +33,11 @@ namespace Crystal.UI.Controls
     /// </summary>
     public enum CrystalTabSize
     {
+        /// <summary>Small tab size.</summary>
         Sm = 0,
+        /// <summary>Default tab size.</summary>
         Md = 1,
+        /// <summary>Large tab size.</summary>
         Lg = 2
     }
 
@@ -64,10 +68,13 @@ namespace Crystal.UI.Controls
     public sealed class TabItemClosingEventArgs(RoutedEvent routedEvent, object source, TabItem tabItem, object? item)
         : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>Gets the tab item that is about to be closed.</summary>
         public TabItem TabItem { get; } = tabItem ?? throw new ArgumentNullException(nameof(tabItem));
 
+        /// <summary>Gets the data item of that tab item.</summary>
         public object? Item { get; } = item;
 
+        /// <summary>Gets or sets whether the close of the tab is cancelled.</summary>
         public bool Cancel { get; set; }
     }
 
@@ -77,8 +84,10 @@ namespace Crystal.UI.Controls
     public sealed class TabItemClosedEventArgs(RoutedEvent routedEvent, object source, TabItem tabItem, object? item)
         : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>Gets the tab item that was closed.</summary>
         public TabItem TabItem { get; } = tabItem ?? throw new ArgumentNullException(nameof(tabItem));
 
+        /// <summary>Gets the data item of that tab item.</summary>
         public object? Item { get; } = item;
     }
 
@@ -102,6 +111,7 @@ namespace Crystal.UI.Controls
 
         private static readonly WeakReference<TabItem?> _middlePressedTab = new(null);
 
+        /// <summary>The routed command that closes the tab item it is executed on.</summary>
         public static readonly RoutedUICommand CloseTabCommand =
             new("Close Tab", nameof(CloseTabCommand), typeof(TabAssist));
 
@@ -126,6 +136,7 @@ namespace Crystal.UI.Controls
 
         #region Routed Events (TabItemClosing / TabItemClosed)
 
+        /// <summary>The routed event raised before a tab is closed; a handler may cancel the close.</summary>
         public static readonly RoutedEvent TabItemClosingEvent =
             EventManager.RegisterRoutedEvent(
                 "TabItemClosing",
@@ -133,18 +144,21 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<TabItemClosingEventArgs>),
                 typeof(TabAssist));
 
+        /// <summary>Adds a handler for the tab item closing event to the specified element.</summary>
         public static void AddTabItemClosingHandler(DependencyObject element, EventHandler<TabItemClosingEventArgs> handler)
         {
             if (element is UIElement uiElement)
                 uiElement.AddHandler(TabItemClosingEvent, handler);
         }
 
+        /// <summary>Removes a handler for the tab item closing event from the specified element.</summary>
         public static void RemoveTabItemClosingHandler(DependencyObject element, EventHandler<TabItemClosingEventArgs> handler)
         {
             if (element is UIElement uiElement)
                 uiElement.RemoveHandler(TabItemClosingEvent, handler);
         }
 
+        /// <summary>The routed event raised after a tab has been closed.</summary>
         public static readonly RoutedEvent TabItemClosedEvent =
             EventManager.RegisterRoutedEvent(
                 "TabItemClosed",
@@ -152,12 +166,14 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<TabItemClosedEventArgs>),
                 typeof(TabAssist));
 
+        /// <summary>Adds a handler for the tab item closed event to the specified element.</summary>
         public static void AddTabItemClosedHandler(DependencyObject element, EventHandler<TabItemClosedEventArgs> handler)
         {
             if (element is UIElement uiElement)
                 uiElement.AddHandler(TabItemClosedEvent, handler);
         }
 
+        /// <summary>Removes a handler for the tab item closed event from the specified element.</summary>
         public static void RemoveTabItemClosedHandler(DependencyObject element, EventHandler<TabItemClosedEventArgs> handler)
         {
             if (element is UIElement uiElement)

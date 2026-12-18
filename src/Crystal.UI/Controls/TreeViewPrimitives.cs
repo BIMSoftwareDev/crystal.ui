@@ -18,6 +18,7 @@ namespace Crystal.UI.Controls
         private Brush? _cachedBrush;
         private double _cachedThickness;
 
+        /// <summary>Initializes a new instance of the <c>TreeViewIndentPresenter</c> class.</summary>
         public TreeViewIndentPresenter()
         {
             IsHitTestVisible = false;
@@ -26,6 +27,7 @@ namespace Crystal.UI.Controls
             Unloaded += OnUnloaded;
         }
 
+        /// <summary>Identifies the <c>IndentSize</c> dependency property.</summary>
         public static readonly DependencyProperty IndentSizeProperty =
             DependencyProperty.Register(
                 nameof(IndentSize),
@@ -35,12 +37,14 @@ namespace Crystal.UI.Controls
                     16.0,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets or sets the width of one indentation level in device-independent units. Default is <c>16.0</c>.</summary>
         public double IndentSize
         {
             get => (double)GetValue(IndentSizeProperty);
             set => SetValue(IndentSizeProperty, value);
         }
 
+        /// <summary>Identifies the <c>ShowIndentGuides</c> dependency property.</summary>
         public static readonly DependencyProperty ShowIndentGuidesProperty =
             DependencyProperty.Register(
                 nameof(ShowIndentGuides),
@@ -50,12 +54,14 @@ namespace Crystal.UI.Controls
                     TreeViewAssist.BooleanBoxes.TrueBox,
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets or sets whether the vertical guide lines of the levels are drawn. The default is <c>true</c>.</summary>
         public bool ShowIndentGuides
         {
             get => (bool)GetValue(ShowIndentGuidesProperty);
             set => SetValue(ShowIndentGuidesProperty, TreeViewAssist.BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>IndentGuideBrush</c> dependency property.</summary>
         public static readonly DependencyProperty IndentGuideBrushProperty =
             DependencyProperty.Register(
                 nameof(IndentGuideBrush),
@@ -65,12 +71,14 @@ namespace Crystal.UI.Controls
                     null,
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets or sets the brush of the vertical indent guide lines; no lines are drawn when it is <c>null</c>.</summary>
         public Brush? IndentGuideBrush
         {
             get => (Brush?)GetValue(IndentGuideBrushProperty);
             set => SetValue(IndentGuideBrushProperty, value);
         }
 
+        /// <summary>Identifies the <c>IndentGuideThickness</c> dependency property.</summary>
         public static readonly DependencyProperty IndentGuideThicknessProperty =
             DependencyProperty.Register(
                 nameof(IndentGuideThickness),
@@ -80,12 +88,14 @@ namespace Crystal.UI.Controls
                     1.0,
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets or sets the thickness of the indent guide lines in device-independent units. Default is <c>1.0</c>.</summary>
         public double IndentGuideThickness
         {
             get => (double)GetValue(IndentGuideThicknessProperty);
             set => SetValue(IndentGuideThicknessProperty, value);
         }
 
+        /// <summary>Identifies the <c>ExpanderColumnWidth</c> dependency property.</summary>
         public static readonly DependencyProperty ExpanderColumnWidthProperty =
             DependencyProperty.Register(
                 nameof(ExpanderColumnWidth),
@@ -95,6 +105,7 @@ namespace Crystal.UI.Controls
                     18.0,
                     FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets or sets the width of the expander column the guide lines are centred under. Default is <c>18.0</c>.</summary>
         public double ExpanderColumnWidth
         {
             get => (double)GetValue(ExpanderColumnWidthProperty);
@@ -145,6 +156,10 @@ namespace Crystal.UI.Controls
                 InvalidateMeasure();
         }
 
+        /// <summary>
+        /// Measures one indentation width per level of the owning tree item and stores the depth it found
+        /// in the depth attached property of the item.
+        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             AttachOwner();
@@ -163,6 +178,7 @@ namespace Crystal.UI.Controls
             return new Size(depth * indent, 0.0);
         }
 
+        /// <summary>Draws the vertical guide line of every ancestor level of the owning tree item.</summary>
         protected override void OnRender(DrawingContext dc)
         {
             var depth = _cachedDepth;

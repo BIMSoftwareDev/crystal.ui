@@ -5,10 +5,12 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties of a <c>GroupBox</c> that set the corner radius of its frame.</summary>
     public static partial class GroupBoxAssist
     {
         #region CornerRadius & UniformCornerRadius
 
+        /// <summary>Identifies the attached property that holds the corner radius of the group box frame.</summary>
         public static readonly DependencyProperty CornerRadiusProperty =
             DependencyProperty.RegisterAttached(
                 "CornerRadius",
@@ -19,12 +21,15 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
                 IsValidCornerRadiusStruct);
 
+        /// <summary>Gets the corner radius of the group box frame.</summary>
         public static CornerRadius GetCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
+        /// <summary>Sets the corner radius of the group box frame.</summary>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(CornerRadiusProperty, value);
 
+        /// <summary>Identifies the attached property that sets the same corner radius on all four corners of the group box frame.</summary>
         public static readonly DependencyProperty UniformCornerRadiusProperty =
             DependencyProperty.RegisterAttached(
                 "UniformCornerRadius",
@@ -36,9 +41,11 @@ namespace Crystal.UI.Controls
                     OnUniformCornerRadiusChanged),
                 IsValidUniformCornerRadius);
 
+        /// <summary>Gets the uniform corner radius of the group box frame.</summary>
         public static double GetUniformCornerRadius(DependencyObject element)
             => (double)element.GetValue(UniformCornerRadiusProperty);
 
+        /// <summary>Sets the uniform corner radius of the group box frame and copies it to the <c>CornerRadius</c> property.</summary>
         public static void SetUniformCornerRadius(DependencyObject element, double value)
             => element.SetValue(UniformCornerRadiusProperty, value);
 

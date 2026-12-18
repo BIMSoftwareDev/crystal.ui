@@ -5,6 +5,9 @@ using System.Windows.Media.Effects;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that animate the darkening of a drop shadow and propagate the cache mode and the animation duration down the visual tree.
+    /// </summary>
     public static class ShadowAssist
     {
         #region LocalInfoPropertyKey
@@ -18,8 +21,14 @@ namespace Crystal.UI.Controls
 
         private class ShadowLocalInfo
         {
+            /// <summary>
+            /// Initializes a new instance of the <c>ShadowLocalInfo</c> class that remembers the opacity the shadow had before it was darkened.
+            /// </summary>
             public ShadowLocalInfo(double standardOpacity) => StandardOpacity = standardOpacity;
 
+            /// <summary>
+            /// Gets the opacity of the drop shadow before it was darkened.
+            /// </summary>
             public double StandardOpacity { get; }
         }
 
@@ -27,6 +36,9 @@ namespace Crystal.UI.Controls
 
         #region DarkenProperty
 
+        /// <summary>
+        /// Identifies the <c>Darken</c> attached property, which animates the opacity of the <c>DropShadowEffect</c> of an element to full opacity while it is set to <c>true</c>.
+        /// </summary>
         public static readonly DependencyProperty DarkenProperty
             = DependencyProperty.RegisterAttached("Darken", typeof(bool), typeof(ShadowAssist),
                 new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, DarkenPropertyChangedCallback));
@@ -71,32 +83,56 @@ namespace Crystal.UI.Controls
             dropShadowEffect.BeginAnimation(DropShadowEffect.OpacityProperty, doubleAnimation);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>Darken</c> attached property.
+        /// </summary>
         public static void SetDarken(DependencyObject element, bool value) => element.SetValue(DarkenProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>Darken</c> attached property for the specified element.
+        /// </summary>
         public static bool GetDarken(DependencyObject element) => (bool)element.GetValue(DarkenProperty);
 
         #endregion DarkenProperty
 
         #region CacheModeProperty
 
+        /// <summary>
+        /// Identifies the <c>CacheMode</c> attached property. The value is inherited down the visual tree and defaults to a bitmap cache with ClearType and pixel snapping enabled.
+        /// </summary>
         public static readonly DependencyProperty CacheModeProperty
             = DependencyProperty.RegisterAttached("CacheMode", typeof(CacheMode), typeof(ShadowAssist),
                 new FrameworkPropertyMetadata(new BitmapCache { EnableClearType = true, SnapsToDevicePixels = true }, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Sets the value of the <c>CacheMode</c> attached property.
+        /// </summary>
         public static void SetCacheMode(DependencyObject element, CacheMode value) => element.SetValue(CacheModeProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>CacheMode</c> attached property for the specified element.
+        /// </summary>
         public static CacheMode GetCacheMode(DependencyObject element) => (CacheMode)element.GetValue(CacheModeProperty);
 
         #endregion CacheModeProperty
 
         #region ShadowAnimationDurationProperty
 
+        /// <summary>
+        /// Identifies the <c>ShadowAnimationDuration</c> attached property: the duration of the darken animation, 180 ms by default, inherited down the visual tree.
+        /// </summary>
         public static readonly DependencyProperty ShadowAnimationDurationProperty
             = DependencyProperty.RegisterAttached(name: "ShadowAnimationDuration", propertyType: typeof(TimeSpan), ownerType: typeof(ShadowAssist), defaultMetadata:
                 new FrameworkPropertyMetadata(defaultValue: new TimeSpan(0, 0, 0, 0, 180), flags: FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Gets the value of the <c>ShadowAnimationDuration</c> attached property for the specified element.
+        /// </summary>
         public static TimeSpan GetShadowAnimationDuration(DependencyObject element) => (TimeSpan)element.GetValue(ShadowAnimationDurationProperty);
 
+        /// <summary>
+        /// Sets the value of the <c>ShadowAnimationDuration</c> attached property.
+        /// </summary>
         public static void SetShadowAnimationDuration(DependencyObject element, TimeSpan value) => element.SetValue(ShadowAnimationDurationProperty, value);
 
         #endregion ShadowAnimationDurationProperty

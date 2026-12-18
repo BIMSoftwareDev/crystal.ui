@@ -4,6 +4,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Queue of messages shown one after another in a <c>Snackbar</c>; this part runs the dispatcher loop that pops and displays them.</summary>
     public partial class SnackbarMessageQueue : ISnackbarMessageQueue
     {
         private void ScheduleProcessing()

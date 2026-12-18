@@ -8,10 +8,22 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Source of the data context assigned to a dialog opened through <c>DialogHost.OpenDialogCommand</c>.
+    /// </summary>
     public enum DialogHostOpenDialogCommandDataContextSource
     {
+        /// <summary>
+        /// The data context of the element that raised the command is used.
+        /// </summary>
         SenderElement,
+        /// <summary>
+        /// The data context of the <c>DialogHost</c> that handles the command is used.
+        /// </summary>
         DialogHostInstance,
+        /// <summary>
+        /// No data context is passed to the dialog.
+        /// </summary>
         None
     }
 
@@ -20,14 +32,38 @@ namespace Crystal.UI.Controls
     [TemplatePart(Name = ContentCoverGridName, Type = typeof(Grid))]
     [TemplateVisualState(GroupName = PopupStatesGroupName, Name = OpenStateName)]
     [TemplateVisualState(GroupName = PopupStatesGroupName, Name = ClosedStateName)]
+    /// <summary>
+    /// Content control that shows modal dialogs in a popup above its content area, with an optional cover behind the dialog.
+    /// </summary>
     public partial class DialogHost : ContentControl
     {
+        /// <summary>
+        /// Default identifier of the main dialog host, used when no explicit identifier is set.
+        /// </summary>
         public const string DefaultIdentifier = "MainDialogHost";
+        /// <summary>
+        /// Name of the visual state group that drives the popup.
+        /// </summary>
         public const string PopupStatesGroupName = "PopupStates";
+        /// <summary>
+        /// Name of the template part that hosts the popup.
+        /// </summary>
         public const string PopupPartName = "PART_Popup";
+        /// <summary>
+        /// Name of the template part that hosts the content of the dialog.
+        /// </summary>
         public const string PopupContentPartName = "PART_PopupContentElement";
+        /// <summary>
+        /// Name of the template part of the cover drawn behind the dialog, which also catches clicks outside it.
+        /// </summary>
         public const string ContentCoverGridName = "PART_ContentCoverGrid";
+        /// <summary>
+        /// Visual state of an open popup.
+        /// </summary>
         public const string OpenStateName = "Open";
+        /// <summary>
+        /// Visual state of a closed popup.
+        /// </summary>
         public const string ClosedStateName = "Closed";
 
         private static class BooleanBoxes
@@ -60,7 +96,13 @@ namespace Crystal.UI.Controls
         private bool _clearCommandDataContextOnPopupClosed;
         private bool _isCoverMouseDown;
 
+        /// <summary>
+        /// Routed command that opens the dialog configured in its command parameter in the nearest <c>DialogHost</c>.
+        /// </summary>
         public static readonly RoutedCommand OpenDialogCommand = new(nameof(OpenDialogCommand), typeof(DialogHost));
+        /// <summary>
+        /// Routed command that closes the dialog of the nearest <c>DialogHost</c>; it can execute only while a dialog is open.
+        /// </summary>
         public static readonly RoutedCommand CloseDialogCommand = new(nameof(CloseDialogCommand), typeof(DialogHost));
 
         static DialogHost()
@@ -78,6 +120,9 @@ namespace Crystal.UI.Controls
                 new CommandBinding(CloseDialogCommand, OnCloseDialogExecuted, OnCloseDialogCanExecute));
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>DialogHost</c> class and subscribes it to the loaded and unloaded events.
+        /// </summary>
         public DialogHost()
         {
             Loaded += OnLoaded;

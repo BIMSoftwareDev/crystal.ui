@@ -14,6 +14,10 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and behaviors of a <c>ComboBox</c>: field sizes, validation states, the placeholder hint,
+    /// search inside the drop-down, the clear commands and smart popup placement.
+    /// </summary>
     public static partial class ComboBoxAssist
     {
         private static void OnComboBoxPreviewKeyDown(object sender, KeyEventArgs e)

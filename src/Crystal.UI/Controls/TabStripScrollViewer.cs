@@ -16,9 +16,11 @@ namespace Crystal.UI.Controls
     {
         private const double ScrollTolerance = 0.5;
 
+        /// <summary>Gets the routed command that scrolls the tab strip one step backward.</summary>
         public static readonly RoutedCommand ScrollBackwardCommand =
             new(nameof(ScrollBackwardCommand), typeof(TabStripScrollViewer));
 
+        /// <summary>Gets the routed command that scrolls the tab strip one step forward.</summary>
         public static readonly RoutedCommand ScrollForwardCommand =
             new(nameof(ScrollForwardCommand), typeof(TabStripScrollViewer));
 
@@ -35,6 +37,7 @@ namespace Crystal.UI.Controls
                 new CommandBinding(ScrollForwardCommand, OnScrollForwardExecuted, OnScrollForwardCanExecute));
         }
 
+        /// <summary>Represents the scroll host of a tab strip, with mouse wheel scrolling, step scroll commands and local auto-scroll to the selected tab.</summary>
         public TabStripScrollViewer()
         {
             Focusable = false;
@@ -43,6 +46,7 @@ namespace Crystal.UI.Controls
             AddHandler(Selector.SelectedEvent, new RoutedEventHandler(OnDescendantTabItemSelected));
         }
 
+        /// <summary>Identifies the <c>Orientation</c> dependency property.</summary>
         public static readonly DependencyProperty OrientationProperty =
             DependencyProperty.Register(
                 nameof(Orientation),
@@ -50,12 +54,14 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(Orientation.Horizontal, OnScrollModeChanged));
 
+        /// <summary>Gets or sets the axis along which the tabs are scrolled; horizontal by default.</summary>
         public Orientation Orientation
         {
             get => (Orientation)GetValue(OrientationProperty);
             set => SetValue(OrientationProperty, value);
         }
 
+        /// <summary>Identifies the <c>IsScrollable</c> dependency property.</summary>
         public static readonly DependencyProperty IsScrollableProperty =
             DependencyProperty.Register(
                 nameof(IsScrollable),
@@ -63,12 +69,14 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(TabAssist.BooleanBoxes.TrueBox, OnScrollModeChanged));
 
+        /// <summary>Gets or sets a value indicating whether the tabs may be scrolled; enabled by default.</summary>
         public bool IsScrollable
         {
             get => (bool)GetValue(IsScrollableProperty);
             set => SetValue(IsScrollableProperty, TabAssist.BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>ScrollStep</c> dependency property.</summary>
         public static readonly DependencyProperty ScrollStepProperty =
             DependencyProperty.Register(
                 nameof(ScrollStep),
@@ -76,6 +84,7 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(160.0));
 
+        /// <summary>Gets or sets the distance the scroll commands move the viewport by, in device independent pixels; 160 by default.</summary>
         public double ScrollStep
         {
             get => (double)GetValue(ScrollStepProperty);
@@ -89,8 +98,10 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read only <c>HasOverflow</c> dependency property.</summary>
         public static readonly DependencyProperty HasOverflowProperty = _hasOverflowPropertyKey.DependencyProperty;
 
+        /// <summary>Gets a value indicating whether the tabs overflow the viewport along the orientation of the strip.</summary>
         public bool HasOverflow
         {
             get => (bool)GetValue(HasOverflowProperty);
@@ -104,8 +115,10 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read only <c>CanScrollBackward</c> dependency property.</summary>
         public static readonly DependencyProperty CanScrollBackwardProperty = _canScrollBackwardPropertyKey.DependencyProperty;
 
+        /// <summary>Gets a value indicating whether the tab strip can still be scrolled backward.</summary>
         public bool CanScrollBackward
         {
             get => (bool)GetValue(CanScrollBackwardProperty);
@@ -119,8 +132,10 @@ namespace Crystal.UI.Controls
                 typeof(TabStripScrollViewer),
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read only <c>CanScrollForward</c> dependency property.</summary>
         public static readonly DependencyProperty CanScrollForwardProperty = _canScrollForwardPropertyKey.DependencyProperty;
 
+        /// <summary>Gets a value indicating whether the tab strip can still be scrolled forward.</summary>
         public bool CanScrollForward
         {
             get => (bool)GetValue(CanScrollForwardProperty);
@@ -155,18 +170,21 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Stores the last measure constraint and measures the tabs with it.</summary>
         protected override Size MeasureOverride(Size constraint)
         {
             LastMeasureConstraint = constraint;
             return base.MeasureOverride(constraint);
         }
 
+        /// <summary>Updates the overflow and scroll direction flags after the offset of the viewer changed.</summary>
         protected override void OnScrollChanged(ScrollChangedEventArgs e)
         {
             base.OnScrollChanged(e);
             UpdateScrollFlags();
         }
 
+        /// <summary>Scrolls the tab strip along its orientation with the mouse wheel and marks the event handled when the strip scrolls.</summary>
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
             if (!IsScrollable || !HasOverflow || e.Handled)

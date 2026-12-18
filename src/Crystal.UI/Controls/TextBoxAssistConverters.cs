@@ -10,10 +10,19 @@ namespace Crystal.UI.Controls
 {
     #region Lightweight Singleton Converters
 
+    /// <summary>
+    /// Converter that collapses its target when the value is <c>null</c> or an empty string and shows it otherwise.
+    /// </summary>
     public sealed class ObjectNotNullOrEmptyToVisibilityConverter : IValueConverter
     {
+        /// <summary>
+        /// Shared instance of the converter.
+        /// </summary>
         public static readonly ObjectNotNullOrEmptyToVisibilityConverter Instance = new();
 
+        /// <summary>
+        /// Returns <c>Collapsed</c> for <c>null</c> and for an empty string, <c>Visible</c> for any other value.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is null)
@@ -25,14 +34,26 @@ namespace Crystal.UI.Controls
             return Visibility.Visible;
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Converter that turns the vertical alignment of a content into the alignment of the element holding it.
+    /// </summary>
     public sealed class ContentToElementVerticalAlignmentConverter : IValueConverter
     {
+        /// <summary>
+        /// Shared instance of the converter.
+        /// </summary>
         public static readonly ContentToElementVerticalAlignmentConverter Instance = new();
 
+        /// <summary>
+        /// Returns the given alignment, or <c>Center</c> when it is <c>Stretch</c> or not an alignment.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value is VerticalAlignment alignment && alignment != VerticalAlignment.Stretch
@@ -40,14 +61,26 @@ namespace Crystal.UI.Controls
                 : VerticalAlignment.Center;
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Converter that grows every corner radius by an offset, so a child surface follows the rounded corners of its parent.
+    /// </summary>
     public sealed class CornerRadiusOffsetConverter : IValueConverter
     {
+        /// <summary>
+        /// Shared instance of the converter.
+        /// </summary>
         public static readonly CornerRadiusOffsetConverter Instance = new();
 
+        /// <summary>
+        /// Adds the offset (3 by default, or the parameter) to each corner and never goes below zero.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not CornerRadius radius)
@@ -66,14 +99,26 @@ namespace Crystal.UI.Controls
                 Math.Max(0, radius.BottomLeft + offset));
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 
+    /// <summary>
+    /// Converter that formats the character counter of a text box: the current length, and the maximum when one is set.
+    /// </summary>
     public sealed class TextBoxCharacterCounterConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Shared instance of the converter.
+        /// </summary>
         public static readonly TextBoxCharacterCounterConverter Instance = new();
 
+        /// <summary>
+        /// Returns "length / maxLength" when a positive maximum is given, and the length alone otherwise.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
             var length = values.Length > 0
@@ -92,14 +137,26 @@ namespace Crystal.UI.Controls
                 : length.ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }
 
+    /// <summary>
+    /// Converter that extracts the first validation error message of a text box.
+    /// </summary>
     public sealed class FirstValidationErrorConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Shared instance of the converter.
+        /// </summary>
         public static readonly FirstValidationErrorConverter Instance = new();
 
+        /// <summary>
+        /// Returns the content of the first error when validation is active and errors are present, <c>null</c> otherwise.
+        /// </summary>
         public object? Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
             if (values.Length < 2 || values[0] is not true)
@@ -110,6 +167,9 @@ namespace Crystal.UI.Controls
                 : null;
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

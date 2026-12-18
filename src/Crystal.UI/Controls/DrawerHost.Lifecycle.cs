@@ -7,10 +7,15 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Host of the four overlay drawers of a window: template wiring, focus handling and keyboard input.</summary>
     public partial class DrawerHost : ContentControl
     {
         #region Template lifecycle and input handling
 
+        /// <summary>
+        /// Wires the drawer, shadow, surface and cover template parts, then updates the open modes, the Z indexes
+        /// and the visual state of every drawer.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             if (_templateContentCoverElement is not null)
@@ -71,6 +76,7 @@ namespace Crystal.UI.Controls
                 FocusDrawerContainerAndFirstElement(topModal);
         }
 
+        /// <summary>Closes the topmost modal drawer when the user presses Escape and <c>CloseOnEscape</c> is set.</summary>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);

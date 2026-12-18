@@ -11,6 +11,7 @@ namespace Crystal.UI.Theming
     /// </summary>
     public sealed class CrystalTheme : ResourceDictionary, ISupportInitialize
     {
+        /// <summary>Gets the base radius of the theme in device independent pixels, from which the radius scale is derived; six by default.</summary>
         public const double DefaultBaseRadius = 6;
 
         private const string _paletteColorPrefix = "Crystal.Palette.";

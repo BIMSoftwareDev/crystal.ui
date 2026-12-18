@@ -24,7 +24,7 @@
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
 	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
-	  <NoWarn>$(NoWarn);1591</NoWarn>
+	  <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
 	  <IncludeSymbols>true</IncludeSymbols>
 	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	  <PublishRepositoryUrl>true</PublishRepositoryUrl>

@@ -25,8 +25,11 @@ namespace Crystal.UI.Controls
     /// </summary>
     public enum CrystalTreeSize
     {
+        /// <summary>Small row size.</summary>
         Sm = 0,
+        /// <summary>Default row size.</summary>
         Md = 1,
+        /// <summary>Large row size.</summary>
         Lg = 2
     }
 
@@ -56,10 +59,13 @@ namespace Crystal.UI.Controls
         bool? isChecked)
         : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>Gets the tree item whose check state changed.</summary>
         public TreeViewItem TreeViewItem { get; } = treeViewItem ?? throw new ArgumentNullException(nameof(treeViewItem));
 
+        /// <summary>Gets the data item of that tree item.</summary>
         public object? Item { get; } = item;
 
+        /// <summary>Gets the new check state of the item; <c>null</c> when the state is indeterminate.</summary>
         public bool? IsChecked { get; } = isChecked;
     }
 
@@ -133,6 +139,7 @@ namespace Crystal.UI.Controls
 
         #region Routed Events (ItemCheckedChanged)
 
+        /// <summary>The routed event raised when the check state of a tree item changes.</summary>
         public static readonly RoutedEvent ItemCheckedChangedEvent =
             EventManager.RegisterRoutedEvent(
                 "ItemCheckedChanged",
@@ -140,12 +147,14 @@ namespace Crystal.UI.Controls
                 typeof(EventHandler<TreeViewItemCheckedChangedEventArgs>),
                 typeof(TreeViewAssist));
 
+        /// <summary>Adds a handler for the item checked changed event to the specified element.</summary>
         public static void AddItemCheckedChangedHandler(DependencyObject element, EventHandler<TreeViewItemCheckedChangedEventArgs> handler)
         {
             if (element is UIElement uiElement)
                 uiElement.AddHandler(ItemCheckedChangedEvent, handler);
         }
 
+        /// <summary>Removes a handler for the item checked changed event from the specified element.</summary>
         public static void RemoveItemCheckedChangedHandler(DependencyObject element, EventHandler<TreeViewItemCheckedChangedEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -157,6 +166,7 @@ namespace Crystal.UI.Controls
 
         #region Interaction, Animation & MVVM SelectedItem
 
+        /// <summary>Identifies the attached property that says whether expanding and collapsing a node is animated. The default is <c>true</c>.</summary>
         public static readonly DependencyProperty IsExpandAnimationEnabledProperty =
             DependencyProperty.RegisterAttached(
                 "IsExpandAnimationEnabled",
@@ -164,18 +174,21 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
+        /// <summary>Gets whether expanding and collapsing a node is animated.</summary>
         public static bool GetIsExpandAnimationEnabled(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsExpandAnimationEnabledProperty);
         }
 
+        /// <summary>Sets whether expanding and collapsing a node is animated.</summary>
         public static void SetIsExpandAnimationEnabled(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsExpandAnimationEnabledProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the attached property that says whether a click on the row expands or collapses the node. The default is <c>false</c>, so only the chevron toggles.</summary>
         public static readonly DependencyProperty ExpandOnClickProperty =
             DependencyProperty.RegisterAttached(
                 "ExpandOnClick",
@@ -183,18 +196,21 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets whether a click on the row expands or collapses the node.</summary>
         public static bool GetExpandOnClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(ExpandOnClickProperty);
         }
 
+        /// <summary>Sets whether a click on the row expands or collapses the node.</summary>
         public static void SetExpandOnClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(ExpandOnClickProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the attached property that says whether a right click selects the row before its context menu opens. The default is <c>true</c>.</summary>
         public static readonly DependencyProperty SelectOnRightClickProperty =
             DependencyProperty.RegisterAttached(
                 "SelectOnRightClick",
@@ -202,18 +218,21 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
+        /// <summary>Gets whether a right click selects the row before its context menu opens.</summary>
         public static bool GetSelectOnRightClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(SelectOnRightClickProperty);
         }
 
+        /// <summary>Sets whether a right click selects the row before its context menu opens.</summary>
         public static void SetSelectOnRightClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(SelectOnRightClickProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the attached property that says whether the horizontal scroll into view of a row is suppressed. The default is <c>true</c>.</summary>
         public static readonly DependencyProperty SuppressHorizontalAutoScrollProperty =
             DependencyProperty.RegisterAttached(
                 "SuppressHorizontalAutoScroll",
@@ -221,12 +240,14 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
+        /// <summary>Gets whether the horizontal scroll into view of a row is suppressed.</summary>
         public static bool GetSuppressHorizontalAutoScroll(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(SuppressHorizontalAutoScrollProperty);
         }
 
+        /// <summary>Sets whether the horizontal scroll into view of a row is suppressed.</summary>
         public static void SetSuppressHorizontalAutoScroll(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -260,12 +281,14 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     OnBindableSelectedItemChanged));
 
+        /// <summary>Gets the selected item of the tree view kept in sync with the selection of its rows.</summary>
         public static object? GetSelectedItem(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(SelectedItemProperty);
         }
 
+        /// <summary>Sets the selected item of the tree view and selects the row of that item.</summary>
         public static void SetSelectedItem(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

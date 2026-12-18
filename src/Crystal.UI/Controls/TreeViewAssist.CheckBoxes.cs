@@ -9,10 +9,15 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties, routed events and handlers at the level of a tree view;
+    /// this part covers the node check boxes and their tri-state cascading.
+    /// </summary>
     public static partial class TreeViewAssist
     {
         #region Node CheckBoxes & Tri-State Cascading
 
+        /// <summary>Identifies the <c>IsCheckBoxVisible</c> attached property.</summary>
         public static readonly DependencyProperty IsCheckBoxVisibleProperty =
             DependencyProperty.RegisterAttached(
                 "IsCheckBoxVisible",
@@ -20,18 +25,21 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets the value of the <c>IsCheckBoxVisible</c> attached property for the specified element.</summary>
         public static bool GetIsCheckBoxVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsCheckBoxVisibleProperty);
         }
 
+        /// <summary>Sets the value of the <c>IsCheckBoxVisible</c> attached property: shows a check box in front of the tree nodes; <c>false</c> by default.</summary>
         public static void SetIsCheckBoxVisible(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsCheckBoxVisibleProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>IsThreeState</c> attached property.</summary>
         public static readonly DependencyProperty IsThreeStateProperty =
             DependencyProperty.RegisterAttached(
                 "IsThreeState",
@@ -39,12 +47,14 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets the value of the <c>IsThreeState</c> attached property for the specified element.</summary>
         public static bool GetIsThreeState(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsThreeStateProperty);
         }
 
+        /// <summary>Sets the value of the <c>IsThreeState</c> attached property, letting the node check boxes take the indeterminate state.</summary>
         public static void SetIsThreeState(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -62,18 +72,24 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets the value of the <c>IsCheckBoxCascading</c> attached property for the specified element.</summary>
         public static bool GetIsCheckBoxCascading(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsCheckBoxCascadingProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>IsCheckBoxCascading</c> attached property: a check state change propagates down to the
+        /// child nodes and up to the parents, keeping the indeterminate state in step.
+        /// </summary>
         public static void SetIsCheckBoxCascading(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsCheckBoxCascadingProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>CheckCommand</c> attached property.</summary>
         public static readonly DependencyProperty CheckCommandProperty =
             DependencyProperty.RegisterAttached(
                 "CheckCommand",
@@ -81,12 +97,14 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets the value of the <c>CheckCommand</c> attached property for the specified element.</summary>
         public static ICommand? GetCheckCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (ICommand?)element.GetValue(CheckCommandProperty);
         }
 
+        /// <summary>Sets the value of the <c>CheckCommand</c> attached property, the command run when the user ticks a node check box.</summary>
         public static void SetCheckCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

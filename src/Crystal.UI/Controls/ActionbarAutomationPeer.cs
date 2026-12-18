@@ -12,10 +12,19 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Exposes an <c>Actionbar</c> to UI automation clients as a tool bar control.
+    /// </summary>
     public class ActionbarAutomationPeer(Actionbar owner) : FrameworkElementAutomationPeer(owner)
     {
+        /// <summary>
+        /// Reports the automation control type of the action bar: <c>AutomationControlType.ToolBar</c>.
+        /// </summary>
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ToolBar;
 
+        /// <summary>
+        /// Reports the class name of the action bar to automation clients.
+        /// </summary>
         protected override string GetClassNameCore() => nameof(Actionbar);
     }
 }

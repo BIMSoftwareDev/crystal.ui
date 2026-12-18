@@ -14,6 +14,7 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>ComboBoxAssist part that holds the class event and command handlers of the combo box.</summary>
     public static partial class ComboBoxAssist
     {
         #region Class Event & Command Handlers

@@ -12,10 +12,16 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that give a <c>DataGrid</c> its surrounding chrome: a label, a description, a toolbar, a footer, the empty state and the loading state.
+    /// </summary>
     public static partial class DataGridAssist
     {
         #region Chrome Slots (Label, Description, Toolbar, Footer)
 
+        /// <summary>
+        /// Content placed in the label slot above the table, for example a section title.
+        /// </summary>
         public static readonly DependencyProperty LabelProperty =
             DependencyProperty.RegisterAttached(
                 "Label",
@@ -23,18 +29,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>Label</c> attached property for the specified element.
+        /// </summary>
         public static object? GetLabel(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(LabelProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>Label</c> attached property.
+        /// </summary>
         public static void SetLabel(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(LabelProperty, value);
         }
 
+        /// <summary>
+        /// Content placed in the description slot under the label: a short explanatory line.
+        /// </summary>
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.RegisterAttached(
                 "Description",
@@ -42,18 +57,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>Description</c> attached property for the specified element.
+        /// </summary>
         public static object? GetDescription(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(DescriptionProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>Description</c> attached property.
+        /// </summary>
         public static void SetDescription(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(DescriptionProperty, value);
         }
 
+        /// <summary>
+        /// Padding around the label slot. Defaults to 16, 12, 16, 12.
+        /// </summary>
         public static readonly DependencyProperty LabelMarginProperty =
             DependencyProperty.RegisterAttached(
                 "LabelMargin",
@@ -61,18 +85,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(new Thickness(16, 12, 16, 12)));
 
+        /// <summary>
+        /// Gets the value of the <c>LabelMargin</c> attached property for the specified element.
+        /// </summary>
         public static Thickness GetLabelMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Thickness)element.GetValue(LabelMarginProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>LabelMargin</c> attached property.
+        /// </summary>
         public static void SetLabelMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(LabelMarginProperty, value);
         }
 
+        /// <summary>
+        /// Content placed in the toolbar slot above the table, for example search or filter controls.
+        /// </summary>
         public static readonly DependencyProperty ToolbarContentProperty =
             DependencyProperty.RegisterAttached(
                 "ToolbarContent",
@@ -80,18 +113,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>ToolbarContent</c> attached property for the specified element.
+        /// </summary>
         public static object? GetToolbarContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(ToolbarContentProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>ToolbarContent</c> attached property.
+        /// </summary>
         public static void SetToolbarContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(ToolbarContentProperty, value);
         }
 
+        /// <summary>
+        /// Content placed in the footer slot under the table, for example a summary or a pager.
+        /// </summary>
         public static readonly DependencyProperty FooterContentProperty =
             DependencyProperty.RegisterAttached(
                 "FooterContent",
@@ -99,18 +141,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets the value of the <c>FooterContent</c> attached property for the specified element.
+        /// </summary>
         public static object? GetFooterContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(FooterContentProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>FooterContent</c> attached property.
+        /// </summary>
         public static void SetFooterContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(FooterContentProperty, value);
         }
 
+        /// <summary>
+        /// Padding around the footer slot. Defaults to 16, 10, 16, 10.
+        /// </summary>
         public static readonly DependencyProperty FooterPaddingProperty =
             DependencyProperty.RegisterAttached(
                 "FooterPadding",
@@ -118,12 +169,18 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(new Thickness(16, 10, 16, 10)));
 
+        /// <summary>
+        /// Gets the value of the <c>FooterPadding</c> attached property for the specified element.
+        /// </summary>
         public static Thickness GetFooterPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Thickness)element.GetValue(FooterPaddingProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>FooterPadding</c> attached property.
+        /// </summary>
         public static void SetFooterPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -134,6 +191,9 @@ namespace Crystal.UI.Controls
 
         #region Empty & Loading States
 
+        /// <summary>
+        /// Text shown in the empty state of the table; inherited from the parent container. Defaults to the localized empty-table text.
+        /// </summary>
         public static readonly DependencyProperty EmptyTextProperty =
             DependencyProperty.RegisterAttached(
                 "EmptyText",
@@ -141,18 +201,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new FrameworkPropertyMetadata(CrystalStrings.DataGridEmptyText, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Gets the value of the <c>EmptyText</c> attached property for the specified element.
+        /// </summary>
         public static string? GetEmptyText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(EmptyTextProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>EmptyText</c> attached property.
+        /// </summary>
         public static void SetEmptyText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(EmptyTextProperty, value);
         }
 
+        /// <summary>
+        /// Content shown instead of the table when it has no items and the empty state is visible; inherited from the parent container.
+        /// </summary>
         public static readonly DependencyProperty EmptyContentProperty =
             DependencyProperty.RegisterAttached(
                 "EmptyContent",
@@ -160,18 +229,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Gets the value of the <c>EmptyContent</c> attached property for the specified element.
+        /// </summary>
         public static object? GetEmptyContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(EmptyContentProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>EmptyContent</c> attached property.
+        /// </summary>
         public static void SetEmptyContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(EmptyContentProperty, value);
         }
 
+        /// <summary>
+        /// Whether the empty state is shown when the source of the table holds no items. <c>true</c> by default.
+        /// </summary>
         public static readonly DependencyProperty ShowEmptyWhenNoItemsProperty =
             DependencyProperty.RegisterAttached(
                 "ShowEmptyWhenNoItems",
@@ -179,18 +257,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(_trueBox));
 
+        /// <summary>
+        /// Gets the value of the <c>ShowEmptyWhenNoItems</c> attached property for the specified element.
+        /// </summary>
         public static bool GetShowEmptyWhenNoItems(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(ShowEmptyWhenNoItemsProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>ShowEmptyWhenNoItems</c> attached property.
+        /// </summary>
         public static void SetShowEmptyWhenNoItems(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(ShowEmptyWhenNoItemsProperty, value ? _trueBox : _falseBox);
         }
 
+        /// <summary>
+        /// Whether the table is in the loading state, which shows the loader in place of the rows; inherited from the parent container.
+        /// </summary>
         public static readonly DependencyProperty IsLoadingProperty =
             DependencyProperty.RegisterAttached(
                 "IsLoading",
@@ -198,18 +285,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new FrameworkPropertyMetadata(_falseBox, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Gets the value of the <c>IsLoading</c> attached property for the specified element.
+        /// </summary>
         public static bool GetIsLoading(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsLoadingProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>IsLoading</c> attached property.
+        /// </summary>
         public static void SetIsLoading(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsLoadingProperty, value ? _trueBox : _falseBox);
         }
 
+        /// <summary>
+        /// Text shown next to the loader while the table is loading; inherited from the parent container.
+        /// </summary>
         public static readonly DependencyProperty LoadingTextProperty =
             DependencyProperty.RegisterAttached(
                 "LoadingText",
@@ -217,18 +313,27 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
+        /// <summary>
+        /// Gets the value of the <c>LoadingText</c> attached property for the specified element.
+        /// </summary>
         public static string? GetLoadingText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(LoadingTextProperty);
         }
 
+        /// <summary>
+        /// Sets the value of the <c>LoadingText</c> attached property.
+        /// </summary>
         public static void SetLoadingText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(LoadingTextProperty, value);
         }
 
+        /// <summary>
+        /// Internal flag that tells the drop-down part of the table whether the empty state is currently visible.
+        /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty IsEmptyStateVisibleProperty =
             DependencyProperty.RegisterAttached(
@@ -237,10 +342,16 @@ namespace Crystal.UI.Controls
                 typeof(DataGridAssist),
                 new PropertyMetadata(_falseBox));
 
+        /// <summary>
+        /// Gets the value of the <c>IsEmptyStateVisible</c> attached property for the specified element.
+        /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static bool GetIsEmptyStateVisible(DependencyObject element)
             => (bool)element.GetValue(IsEmptyStateVisibleProperty);
 
+        /// <summary>
+        /// Sets the value of the <c>IsEmptyStateVisible</c> attached property.
+        /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetIsEmptyStateVisible(DependencyObject element, bool value)
             => element.SetValue(IsEmptyStateVisibleProperty, value ? _trueBox : _falseBox);

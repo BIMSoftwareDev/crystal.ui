@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
         private TreeViewItem? _hookedOwner;
         private bool _suppressNextAnimation;
 
+        /// <summary>Initializes a new instance of the <c>TreeItemsCollapseDecorator</c> class in the collapsed state and subscribes it to the lifetime events of the visual tree.</summary>
         public TreeItemsCollapseDecorator()
         {
             Visibility = Visibility.Collapsed;
@@ -30,6 +31,7 @@ namespace Crystal.UI.Controls
             Unloaded += OnUnloaded;
         }
 
+        /// <summary>Identifies the <c>IsExpanded</c> dependency property.</summary>
         public static readonly DependencyProperty IsExpandedProperty =
             DependencyProperty.Register(
                 nameof(IsExpanded),
@@ -37,12 +39,14 @@ namespace Crystal.UI.Controls
                 typeof(TreeItemsCollapseDecorator),
                 new PropertyMetadata(TreeViewAssist.BooleanBoxes.FalseBox, OnIsExpandedChanged));
 
+        /// <summary>Gets or sets a value indicating whether the decorated subtree is expanded; changing it starts the expand or collapse transition.</summary>
         public bool IsExpanded
         {
             get => (bool)GetValue(IsExpandedProperty);
             set => SetValue(IsExpandedProperty, TreeViewAssist.BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>IsAnimationEnabled</c> dependency property.</summary>
         public static readonly DependencyProperty IsAnimationEnabledProperty =
             DependencyProperty.Register(
                 nameof(IsAnimationEnabled),
@@ -50,6 +54,7 @@ namespace Crystal.UI.Controls
                 typeof(TreeItemsCollapseDecorator),
                 new PropertyMetadata(TreeViewAssist.BooleanBoxes.TrueBox));
 
+        /// <summary>Gets or sets a value indicating whether the subtree is shown and hidden with an animation; enabled by default.</summary>
         public bool IsAnimationEnabled
         {
             get => (bool)GetValue(IsAnimationEnabledProperty);
@@ -237,6 +242,7 @@ namespace Crystal.UI.Controls
             return true;
         }
 
+        /// <summary>Measures the decorated child scaled by the progress of the expand or collapse transition.</summary>
         protected override Size MeasureOverride(Size constraint)
         {
             var child = Child;
@@ -253,6 +259,7 @@ namespace Crystal.UI.Controls
             return new Size(desired.Width, desired.Height * p);
         }
 
+        /// <summary>Places the decorated child in the space offered to the decorator during the transition.</summary>
         protected override Size ArrangeOverride(Size arrangeSize)
         {
             var child = Child;

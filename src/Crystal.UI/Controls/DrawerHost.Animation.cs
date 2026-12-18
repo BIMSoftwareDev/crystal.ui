@@ -7,6 +7,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents a host that shows drawers docked to its edges, either inside its content area or in a modal layer over it.</summary>
     public partial class DrawerHost
     {
         #region Animation engine (GPU TranslateTransform for Modal / Layout Margin for Standard)

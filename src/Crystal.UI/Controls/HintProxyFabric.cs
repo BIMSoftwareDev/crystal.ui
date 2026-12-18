@@ -2,6 +2,9 @@
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Registry of builders that create the hint proxy observed by the hint and label layer of a text input template.
+    /// </summary>
     public static partial class HintProxyFabric
     {
         private sealed class HintProxyBuilder(Func<Control, bool> canBuild, Func<Control, IHintProxy> build)
@@ -9,8 +12,14 @@ namespace Crystal.UI.Controls
             private readonly Func<Control, bool> _canBuild = canBuild ?? throw new ArgumentNullException(nameof(canBuild));
             private readonly Func<Control, IHintProxy> _build = build ?? throw new ArgumentNullException(nameof(build));
 
+            /// <summary>
+            /// Returns a value indicating whether this builder can handle the given control.
+            /// </summary>
             public bool CanBuild(Control control) => _canBuild(control);
 
+            /// <summary>
+            /// Creates the hint proxy for the given control.
+            /// </summary>
             public IHintProxy Build(Control control) => _build(control);
         }
 
@@ -24,6 +33,9 @@ namespace Crystal.UI.Controls
             _builders.Add(new HintProxyBuilder(static c => c is PasswordBox, static c => new PasswordBoxHintProxy((PasswordBox)c)));
         }
 
+        /// <summary>
+        /// Registers a builder for the kinds of control it accepts. It is inserted at the front of the list and therefore takes precedence over the builders registered before it.
+        /// </summary>
         public static void RegisterBuilder(Func<Control, bool> canBuild, Func<Control, IHintProxy> build)
         {
             var builder = new HintProxyBuilder(canBuild, build);
@@ -33,6 +45,9 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Returns a new hint proxy for the given control, or <c>null</c> when the control is null or no registered builder accepts it.
+        /// </summary>
         public static IHintProxy? Get(Control? control)
         {
             if (control is null)

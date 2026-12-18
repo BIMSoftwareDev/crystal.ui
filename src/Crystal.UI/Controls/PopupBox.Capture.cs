@@ -14,6 +14,7 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents a button that opens a popup with arbitrary content next to it.</summary>
     public partial class PopupBox : ContentControl
     {
         #region Mouse Capture & Outside Click Handling
@@ -85,6 +86,7 @@ namespace Crystal.UI.Controls
                 popupBox.Focus();
         }
 
+        /// <summary>Closes the open popup when the left button is released over a button inside its content, and lets the click pass through to the content otherwise.</summary>
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
             if (IsPopupOpen && !StaysOpen && _popup?.Child is { } popupChild)

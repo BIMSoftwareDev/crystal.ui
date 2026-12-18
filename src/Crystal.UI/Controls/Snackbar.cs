@@ -9,10 +9,15 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Toast notification control that shows one message of a <c>SnackbarMessageQueue</c>, with an optional
+    /// status icon, action button and close button.
+    /// </summary>
     [ContentProperty(nameof(Message))]
     [TemplatePart(Name = ToastHostPartName, Type = typeof(FrameworkElement))]
     public partial class Snackbar : Control
     {
+        /// <summary>Name of the template part that hosts the animated toast surface.</summary>
         public const string ToastHostPartName = "PART_ToastHost";
 
         private const double _defaultSlideOffset = 36.0;
@@ -23,6 +28,7 @@ namespace Crystal.UI.Controls
         private static readonly SineEase _defaultSlideExitEase = CreateFrozenSineEase(EasingMode.EaseIn);
         private static readonly SineEase _defaultOpacityEase = CreateFrozenSineEase(EasingMode.EaseInOut);
 
+        /// <summary>The routed command that closes the snackbar, running its close command when one is set.</summary>
         public static readonly RoutedUICommand CloseCommand =
             new("Close Snackbar", nameof(CloseCommand), typeof(Snackbar));
 
@@ -45,6 +51,7 @@ namespace Crystal.UI.Controls
                 new CommandBinding(CloseCommand, OnCloseCommandExecuted, OnCloseCommandCanExecute));
         }
 
+        /// <summary>Initializes a new instance of the <c>Snackbar</c> class.</summary>
         public Snackbar()
         {
             Loaded += OnLoaded;
@@ -53,6 +60,10 @@ namespace Crystal.UI.Controls
         }
 
 
+        /// <summary>
+        /// Applies the template, takes the toast host part and gives it the slide and scale transforms
+        /// used by the enter and exit animations.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             ++_animationGeneration;

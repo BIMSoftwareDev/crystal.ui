@@ -4,15 +4,24 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Automation peer of a <c>CrystalTabControl</c> that creates the peers of its tab items.
+    /// </summary>
     public class CrystalTabControlAutomationPeer(CrystalTabControl owner) : TabControlAutomationPeer(owner)
     {
+        /// <summary>Creates the tab item peer that also exposes the children of the cached tab content.</summary>
         protected override ItemAutomationPeer CreateItemAutomationPeer(object item)
             => new TabItemExAutomationPeer(item, this);
     }
 
+    /// <summary>
+    /// Automation peer of one tab item: adds the children of the selected tab content to the automation tree
+    /// when the tab control caches its content.
+    /// </summary>
     public class TabItemExAutomationPeer(object owner, TabControlAutomationPeer tabControlAutomationPeer)
         : TabItemAutomationPeer(owner, tabControlAutomationPeer)
     {
+        /// <summary>Returns the automation children of the tab header together with the children of the selected tab content.</summary>
         protected override List<AutomationPeer>? GetChildrenCore()
         {
             var headerChildren = base.GetChildrenCore();

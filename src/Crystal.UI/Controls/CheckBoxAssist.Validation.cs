@@ -5,10 +5,12 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties of a <c>CheckBox</c>: its content, template parts and validation state.</summary>
     public static partial class CheckBoxAssist
     {
         #region Validation & Error State
 
+        /// <summary>Identifies the <c>IsInvalid</c> attached property.</summary>
         public static readonly DependencyProperty IsInvalidProperty =
             DependencyProperty.RegisterAttached(
                 "IsInvalid",
@@ -16,12 +18,14 @@ namespace Crystal.UI.Controls
                 typeof(CheckBoxAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets the value of the <c>IsInvalid</c> attached property for the specified element.</summary>
         public static bool GetIsInvalid(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsInvalidProperty);
         }
 
+        /// <summary>Sets the value of the <c>IsInvalid</c> attached property, marking the element as failing validation.</summary>
         public static void SetIsInvalid(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -35,15 +39,21 @@ namespace Crystal.UI.Controls
                 typeof(CheckBoxAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read-only <c>HasErrorText</c> attached property.</summary>
         public static readonly DependencyProperty HasErrorTextProperty =
             HasErrorTextPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>HasErrorText</c> attached property for the specified element:
+        /// <c>true</c> while <c>ErrorText</c> holds any non-blank text.
+        /// </summary>
         public static bool GetHasErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(HasErrorTextProperty);
         }
 
+        /// <summary>Identifies the <c>ErrorText</c> attached property.</summary>
         public static readonly DependencyProperty ErrorTextProperty =
             DependencyProperty.RegisterAttached(
                 "ErrorText",
@@ -51,12 +61,14 @@ namespace Crystal.UI.Controls
                 typeof(CheckBoxAssist),
                 new PropertyMetadata(null, OnErrorTextChanged));
 
+        /// <summary>Gets the value of the <c>ErrorText</c> attached property for the specified element.</summary>
         public static string? GetErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(ErrorTextProperty);
         }
 
+        /// <summary>Sets the value of the <c>ErrorText</c> attached property; a non-blank text turns <c>HasErrorText</c> on.</summary>
         public static void SetErrorText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -74,6 +86,10 @@ namespace Crystal.UI.Controls
 
         private sealed class AddCornerRadiusConverter : IValueConverter
         {
+            /// <summary>
+            /// Grows every corner of the source corner radius by the offset given as the converter parameter
+            /// (2 when the parameter is neither a number nor a numeric string), clamping the result at zero.
+            /// </summary>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 var offset = 2.0;
@@ -99,12 +115,17 @@ namespace Crystal.UI.Controls
                 return new CornerRadius(Math.Max(0.0, offset));
             }
 
+            /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }
 
         private sealed class HalfToCornerRadiusConverter : IValueConverter
         {
+            /// <summary>
+            /// Returns a uniform corner radius of half the size given by the value, or an empty radius when the value
+            /// is not a positive finite number.
+            /// </summary>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (value is double size && !double.IsNaN(size) && !double.IsInfinity(size) && size > 0.0)
@@ -115,12 +136,17 @@ namespace Crystal.UI.Controls
                 return default(CornerRadius);
             }
 
+            /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }
 
         private sealed class SwitchThumbOffsetMultiConverter : IMultiValueConverter
         {
+            /// <summary>
+            /// Computes the offset of a switch thumb: the free travel left after the thumb width, multiplied by the
+            /// progress given as the third value. Returns 0 when a value is missing or not a number.
+            /// </summary>
             public object Convert(object[]? values, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (values is null || values.Length < 3)
@@ -141,6 +167,7 @@ namespace Crystal.UI.Controls
                 return Math.Max(0.0, trackInnerWidth - thumbWidth) * progress;
             }
 
+            /// <summary>Not supported; the converter is one-way only.</summary>
             public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture)
                 => throw new NotSupportedException();
         }

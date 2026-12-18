@@ -75,6 +75,7 @@
                                 </Grid.RowDefinitions>
 
                                 <RepeatButton x:Name="PART_ScrollBackButton"
+                                              AutomationProperties.Name="Scroll tabs backward"
                                               Grid.Row="1"
                                               Grid.Column="0"
                                               Visibility="Collapsed"
@@ -96,6 +97,7 @@
                                 </controls:TabStripScrollViewer>
 
                                 <RepeatButton x:Name="PART_ScrollForwardButton"
+                                              AutomationProperties.Name="Scroll tabs forward"
                                               Grid.Row="1"
                                               Grid.Column="2"
                                               Visibility="Collapsed"
@@ -110,6 +112,7 @@
                         </Border>
 
                         <Button x:Name="PART_AddTabButton"
+                                AutomationProperties.Name="New tab"
                                 Grid.Row="0"
                                 Grid.Column="1"
                                 Visibility="Collapsed"

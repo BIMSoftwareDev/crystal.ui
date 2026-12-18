@@ -142,6 +142,7 @@
                                                Visibility="{TemplateBinding controls:TabItemAssist.HasTrailingIcon, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
                             <Button x:Name="PART_CloseButton"
+                                    AutomationProperties.Name="Close tab"
                                     Visibility="Collapsed"
                                     Margin="6,0,-4,0"
                                     VerticalAlignment="Center"

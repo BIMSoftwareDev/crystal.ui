@@ -1,4 +1,4 @@
-# Клавиатурный фокус в Crystal.UI
+﻿# Клавиатурный фокус в Crystal.UI
 
 Аудит P1.5: как контролы показывают фокус с клавиатуры, где колец нет намеренно и что
 закрыто тестом. В WPF есть два способа показать фокус, и Crystal.UI использует оба:
@@ -58,3 +58,27 @@
   `IsKeyboardFocused`/`IsKeyboardFocusWithin`.
 - Проверка наличия токенов `Crystal.Brush.FocusRing*` и их контраста — в общем
   `tools/contrast_audit.py` (WCAG AA) и `ThemeTokenParityTests`.
+
+## Имя для скринридера (`AutomationProperties.Name`)
+
+У иконочных кнопок без текстового контента нет имени для скринридера, если не задать
+`AutomationProperties.Name` (WPF не берёт `ToolTip` автоматически). Задано:
+
+| Кнопка | `AutomationProperties.Name` |
+| :--- | :--- |
+| `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (локализованный тултип) |
+| `TextBox` clear (`PART_ClearButton`) | `Clear` |
+| `ComboBox` clear / search clear | `Clear` / `Clear search` |
+| `PasswordBox` clear / reveal | `Clear` / `Show password` |
+| `Snackbar` close (`PART_CloseButton`) | `Dismiss` |
+| `TabItem` close (`PART_CloseButton`) | `Close tab` |
+| `TabControl` scroll back / scroll forward / add | `Scroll tabs backward` / `Scroll tabs forward` / `New tab` |
+| `CrystalWindow` minimize / maximize / restore / close | `Minimize` / `Maximize` / `Restore` / `Close window` |
+| `Banner` close (в стиле `Crystal.Banner.CloseButton`) | `Close` |
+| `Tag` close (в стиле `Crystal.Tag.CloseButton`) | `Remove` |
+| `DialogHost` close / copy details | `Close` / `Copy details` |
+
+Тест `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` проверяет, что у
+перечисленных `PART_*`-кнопок имя задано в разметке. Строки — английские литералы
+(как и у уже существовавших имён); если нужна локализация имён — их можно перевести на
+`CrystalStrings` тем же приёмом, что и `Dialog.Close`/`Dialog.Copied`.

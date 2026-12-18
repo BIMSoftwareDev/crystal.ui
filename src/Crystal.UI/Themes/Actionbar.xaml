@@ -102,6 +102,7 @@
                                             VerticalAlignment="Center"
                                             Visibility="Collapsed">
                                     <Button x:Name="PART_CloseButton"
+                                            AutomationProperties.Name="{TemplateBinding CloseButtonToolTip}"
                                             Visibility="Collapsed"
                                             Command="{x:Static controls:Actionbar.DismissActionbarCommand}"
                                             ToolTip="{TemplateBinding CloseButtonToolTip}"

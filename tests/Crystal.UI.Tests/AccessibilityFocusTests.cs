@@ -53,4 +53,62 @@ public class AccessibilityFocusTests
             "Tabbable styles hide the focus visual with no own focus ring:" +
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
+
+    // Иконочные кнопки без текстового контента: скринридер берёт имя только из
+    // AutomationProperties.Name — оно должно быть задано на элементе (или в его стиле).
+    private static readonly (string File, string Part)[] _iconButtons =
+    {
+        ("Actionbar.xaml", "PART_CloseButton"),
+        ("ComboBox.Template.xaml", "PART_ClearButton"),
+        ("ComboBox.Template.xaml", "PART_SearchClearButton"),
+        ("DialogHost.Control.xaml", "PART_CloseButton"),
+        ("DialogHost.Control.xaml", "PART_CopyTextButton"),
+        ("PasswordBox.Template.xaml", "PART_ClearButton"),
+        ("PasswordBox.Template.xaml", "PART_RevealButton"),
+        ("Snackbar.Message.xaml", "PART_CloseButton"),
+        ("Tab.Item.Template.xaml", "PART_CloseButton"),
+        ("Tab.xaml", "PART_ScrollBackButton"),
+        ("Tab.xaml", "PART_ScrollForwardButton"),
+        ("Tab.xaml", "PART_AddTabButton"),
+        ("TextBox.Template.xaml", "PART_ClearButton"),
+        ("Window.xaml", "MinimizeButton"),
+        ("Window.xaml", "MaximizeButton"),
+        ("Window.xaml", "RestoreButton"),
+        ("Window.xaml", "CloseButton"),
+    };
+
+    [Fact]
+    public void Icon_only_buttons_have_automation_name()
+    {
+        var missing = new List<string>();
+
+        foreach (var (file, part) in _iconButtons)
+        {
+            var path = Path.Combine(RepoPaths.ThemesDir, file);
+            var lines = File.ReadAllLines(path);
+            var start = Array.FindIndex(lines, l => l.Contains($"x:Name=\"{part}\"", StringComparison.Ordinal));
+            if (start < 0)
+            {
+                missing.Add($"{file}: {part} (element not found)");
+                continue;
+            }
+
+            var end = Math.Min(lines.Length, start + 30);
+            var hasName = false;
+            for (var i = start; i < end; i++)
+            {
+                if (lines[i].Contains("AutomationProperties.Name", StringComparison.Ordinal))
+                {
+                    hasName = true;
+                    break;
+                }
+            }
+            if (!hasName)
+                missing.Add($"{file}: {part}");
+        }
+
+        Assert.True(missing.Count == 0,
+            "Icon-only buttons without AutomationProperties.Name:" +
+            Environment.NewLine + string.Join(Environment.NewLine, missing));
+    }
 }

@@ -153,6 +153,7 @@
                                     Orientation="Horizontal"
                                     VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ContentToElementVerticalAlignmentConverter.Instance}}">
                             <Button x:Name="PART_ClearButton"
+                                    AutomationProperties.Name="Clear"
                                     Margin="4,0,0,0"
                                     VerticalAlignment="Center"
                                     Command="{x:Static controls:TextBoxAssist.ClearCommand}"

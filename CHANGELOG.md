@@ -217,6 +217,11 @@
   `Crystal.Dialog` — переведена на `CrystalStrings.DialogCopied` (`Dialog.Copied`, ru/en);
   снимок `PublicApi.snapshot.txt` обновлён (+1 свойство `CrystalStrings`).
 - Добавлен `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1).
+- Доступность: `AutomationProperties.Name` у иконочных кнопок — clear в `TextBox`/`ComboBox`/`PasswordBox`,
+  reveal пароля, закрытие `Snackbar`/`TabItem`/`Actionbar`, прокрутка и добавление вкладок
+  `TabControl`, кнопки управления окном (`CrystalWindow`); у `Actionbar` имя берётся из
+  локализованного `CloseButtonToolTip`. Тест —
+  `AccessibilityFocusTests.Icon_only_buttons_have_automation_name`, раздел в `docs/A11Y-FOCUS.md`.
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

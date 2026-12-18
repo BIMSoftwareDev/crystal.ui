@@ -1,4 +1,4 @@
-type Crystal.UI.Controls.AcceptButtonType :: enum
+﻿type Crystal.UI.Controls.AcceptButtonType :: enum
   field Crystal.UI.Controls.AcceptButtonType Default = 0
   field Crystal.UI.Controls.AcceptButtonType Destructive = 1
 type Crystal.UI.Controls.Actionbar :: class
@@ -5368,6 +5368,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String DataGridEmptyText { get; }
   prop System.String DialogAccept { get; }
   prop System.String DialogCancel { get; }
+  prop System.String DialogClose { get; }
   prop System.String DialogConfirm { get; }
   prop System.String DialogCopyText { get; }
   prop System.String DialogCopyTextToolTip { get; }

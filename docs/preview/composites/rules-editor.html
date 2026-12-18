@@ -1,0 +1,71 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../samples/CrystalClashRevitDemo/preview/style.css">
+<style>
+html{background:var(--bg)}
+body.view{background:var(--bg);display:block;min-height:0;padding:28px 32px 32px;font-size:13px}
+.sec-headrow{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;max-width:900px}
+.sec-head .t{font-size:18px;font-weight:600}
+.sec-head .d{margin-top:4px;color:var(--muted);line-height:1.5;font-size:13px}
+.sec-headrow .sp{margin-left:auto;flex:none;padding-top:2px}
+.rules{width:760px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:6px}
+.rrow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:0;padding:8px 6px;border-bottom:1px solid var(--border-soft);border-radius:6px}
+.rrow:last-child{border-bottom:none}
+.rrow .nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .ds{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.35;white-space:normal}
+.rrow .txt{margin:0 12px;min-width:0}
+.rrow .ghostbtn{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.rrow .ghostbtn svg{width:14px;height:14px}
+.rrow.off .nm{color:var(--muted)}
+.btn.sm{height:28px;font-size:12px;padding:0 10px}
+</style></head>
+<body class="view">
+  <div class="sec-headrow">
+    <div class="sec-head">
+      <div class="t">Редактор правил проверки (композит для плагина)</div>
+      <div class="d">Список правил коллизий: тумблер включения, серьёзность тегом, описание и удаление. Кнопка «Добавить правило» в шапке секции. Собрано из Card, ListView, CheckBox (Switch), Tag и Button.</div>
+    </div>
+    <div class="sp"><button class="btn primary sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Добавить правило</button></div>
+  </div>
+
+  <div class="rules">
+    <div class="rrow">
+      <span class="switch"></span>
+      <div class="txt">
+        <div class="nm">Пересечение труб с несущими конструкциями</div>
+        <div class="ds">Трубы и воздуховоды не должны проходить сквозь стены и перекрытия без гильз.</div>
+      </div>
+      <span class="tag destructive"><span class="dot"></span>Критично</span>
+      <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
+    </div>
+
+    <div class="rrow">
+      <span class="switch"></span>
+      <div class="txt">
+        <div class="nm">Зазор между оборудованием и стенами</div>
+        <div class="ds">Минимальный зазор — 100 мм для обслуживания.</div>
+      </div>
+      <span class="tag warning"><span class="dot"></span>Внимание</span>
+      <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
+    </div>
+
+    <div class="rrow off">
+      <span class="switch off"></span>
+      <div class="txt">
+        <div class="nm">Пересечение кабельных лотков с перегородками</div>
+        <div class="ds">Проверять пересечения лотков с неметаллическими перегородками.</div>
+      </div>
+      <span class="tag warning"><span class="dot"></span>Внимание</span>
+      <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
+    </div>
+
+    <div class="rrow">
+      <span class="switch"></span>
+      <div class="txt">
+        <div class="nm">Мягкая коллизия окон с витринами</div>
+        <div class="ds">Информационная проверка на дублирование семейств.</div>
+      </div>
+      <span class="tag primary"><span class="dot"></span>Инфо</span>
+      <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
+    </div>
+  </div>
+</body></html>

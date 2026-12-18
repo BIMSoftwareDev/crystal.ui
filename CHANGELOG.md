@@ -43,6 +43,10 @@
   - `ElementCard` — карточка элемента: шапка с именем и типом, теги/бейджи, параметры, действия в подвале
     (Card + Tag + Badge + Button).
   Собраны только из существующих контролов — новых публичных типов нет; `docs/COMPONENTS.md` перегенерирован.
+- Витрина в README — раздел «Витрина»: 4 окна ClashCheck (`samples/CrystalClashRevitDemo/screenshots/*.png`)
+  и 3 композита (`docs/composites/{model-browser,rules-editor,element-card}.png`, HTML-превью —
+  `docs/preview/composites/*.html`). CSS-токены превью синхронизированы с темой форка
+  (`--pale` = `Pale.Foreground`: #656C76 Light / #9198A1 Dark после контрастных правок), скриншоты перерендерены.
 - Производительность: `tools/trim_icons.py` — координаты `Icons.json` округляются до 1 знака
   (7.17 → 2.92 МБ, −59%), шаг `--check` в CI; `IconDataTests` (все `PackIconKind` имеют path data и
   разбираются в `Geometry`) и `StartupPerformanceTests` (бюджет разбора иконок и создания темы).

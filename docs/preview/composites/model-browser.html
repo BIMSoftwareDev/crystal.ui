@@ -1,0 +1,77 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../samples/CrystalClashRevitDemo/preview/style.css">
+<style>
+html{background:var(--bg)}
+body.view{background:var(--bg);display:block;min-height:0;padding:28px 32px 32px;font-size:13px}
+.sec-head{margin-bottom:18px;max-width:900px}
+.sec-head .t{font-size:18px;font-weight:600}
+.sec-head .d{margin-top:4px;color:var(--muted);line-height:1.5;font-size:13px}
+.cards{display:flex;gap:28px;align-items:flex-start}
+.tree{margin-top:12px;font-size:13px}
+.trow{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px}
+.trow.child{margin-left:22px}
+.trow.sel{background:var(--accent-bg)}
+.trow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .cnt{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.trow .chev{color:var(--muted);width:14px;height:14px;flex:none}
+.trow .ico{color:var(--muted)}
+.ico.folder{color:var(--muted)}
+.trow.sel .ico{color:var(--accent-fg)}
+.summary{min-width:280px;padding:16px 12px;background:var(--inset);border:1px solid var(--border-soft);border-radius:8px}
+.summary .sh{font-size:12px;font-weight:600;color:var(--muted)}
+.summary .row{margin-top:8px}
+.summary .k{color:var(--muted)}
+.summary .v{font-weight:600}
+.summary .v.w{font-weight:500}
+.summary .note{margin-top:12px;color:var(--muted);line-height:1.45}
+.box{width:15px;height:15px}
+.btn.sm{height:28px;font-size:12px;padding:0 10px}
+</style></head>
+<body class="view">
+  <div class="sec-head">
+    <div class="t">Браузер модели (композит для плагина)</div>
+    <div class="d">Дерево категорий модели с каскадными чекбоксами и счётчиками, строка поиска и сводка по отмеченным категориям. Собрано из Card, TextBox, TreeView и Tag — без новых контролов.</div>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="width:360px">
+      <div class="card-head"><div class="t">Модель RVT-2026-014</div></div>
+      <div class="card-body">
+        <div class="input" style="height:28px;font-size:12px">
+          <svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <span style="color:var(--pale)">Поиск по элементам модели...</span>
+        </div>
+
+        <div class="tree">
+          <div class="trow"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><svg class="ico folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="nm">Архитектура</span><span class="cnt">412</span></div>
+
+          <div class="trow child sel"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Стены</span><span class="cnt">184</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Перекрытия</span><span class="cnt">96</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Окна</span><span class="cnt">58</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Двери</span><span class="cnt">74</span></div>
+
+          <div class="trow"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg><span class="box"></span><svg class="ico folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="nm">Конструкции</span><span class="cnt">268</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Колонны</span><span class="cnt">112</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Балки</span><span class="cnt">132</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Фундамент</span><span class="cnt">24</span></div>
+
+          <div class="trow"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg><span class="box"></span><svg class="ico folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="nm">Инженерные системы</span><span class="cnt">736</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Трубы</span><span class="cnt">402</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Воздуховоды</span><span class="cnt">218</span></div>
+          <div class="trow child"><span class="box"></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span class="nm">Кабельные лотки</span><span class="cnt">116</span></div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="tag primary"><span class="dot"></span>Отбор категорий</span>
+        <div class="sp"><button class="btn ghost sm">Сбросить</button></div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sh">Сводка отбора</div>
+      <div class="row"><span class="k">Категория: </span><span class="v">Стены</span></div>
+      <div class="row"><span class="k">Элементов: </span><span class="v w">184</span></div>
+      <div class="note">Отметьте категории для проверки</div>
+    </div>
+  </div>
+</body></html>

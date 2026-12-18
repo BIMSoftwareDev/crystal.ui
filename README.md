@@ -195,6 +195,43 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 <img src="docs/6.png" alt="Screen 6" />
 ---
 
+## Витрина: окна плагина проверки коллизий (`samples/CrystalClashRevitDemo`)
+
+Демо-окна гипотетического Revit-плагина **ClashCheck**, собранные только из контролов и токенов
+библиотеки: поиск коллизий, таблица результатов, карточка коллизии и редактор правил в тёмной теме.
+XAML-исходники — в `samples/CrystalClashRevitDemo/Windows`, HTML-превью — в
+`samples/CrystalClashRevitDemo/preview`, галерея — `samples/CrystalClashRevitDemo/screenshots.html`.
+
+<table>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Поиск коллизий" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Результаты проверки" /></td>
+</tr>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Карточка коллизии" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Правила проверки, тёмная тема" /></td>
+</tr>
+</table>
+
+### Композиты для плагинов (`Crystal.UI.Demo`)
+
+Готовые композиционные блоки из демо-приложения (без новых контролов — только `Card`, `Tag`, `Badge`,
+`TreeView`, `ListView`, `CheckBox`, `Button`): браузер модели, редактор правил и карточка элемента.
+HTML-превью — в `docs/preview/composites`.
+
+<table>
+<tr>
+<td><img src="docs/composites/model-browser.png" alt="Браузер модели" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/rules-editor.png" alt="Редактор правил проверки" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/element-card.png" alt="Карточка элемента" /></td>
+</tr>
+</table>
+---
+
 ## Структура репозитория
 
 ```text

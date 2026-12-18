@@ -132,6 +132,23 @@
     + `ComboBoxAssist.HandlerHelpers.cs` (81);
   - `ComboBoxAssist.Search.cs`: 456 → `.Search.cs` (249) + `ComboBoxAssist.Search.Filtering.cs` (226);
   - `DrawerHost.Animation.cs`: 534 → `.Animation.cs` (446) + `DrawerHost.Animation.Helpers.cs` (100).
+- Декомпозиция крупных XAML-словарей темы (`src/Crystal.UI/Themes`) на части с сохранением всех
+  `x:Key`, имён стилей и порядка объявления; каждая часть — самостоятельный `ResourceDictionary`
+  с `MergedDictionaries` на словари, чьи ключи она использует через `{StaticResource}`:
+  - `Expander.xaml` 1138 → `Expander.xaml` (348) + `Expander.Header.xaml` (616) + `Expander.ToggleButton.xaml` (191);
+  - `Tab.xaml` 1119 → `Tab.xaml` (357) + `Tab.Item.xaml` (512) + `Tab.Parts.xaml` (274);
+  - `DataGrid.xaml` 1060 → `DataGrid.xaml` (253) + `DataGrid.Headers.xaml` (259)
+    + `DataGrid.Cells.xaml` (370) + `DataGrid.ScrollViewer.xaml` (209);
+  - `ComboBox.xaml` 934 → `ComboBox.xaml` (139) + `ComboBox.Parts.xaml` (187) + `ComboBox.Template.xaml` (631);
+  - `CheckBox.xaml` 934 → `CheckBox.xaml` (13, агрегатор) + `CheckBox.Primitives.xaml` (326)
+    + `CheckBox.Switch.xaml` (283) + `CheckBox.SwitchGH.xaml` (348);
+  - `Tag.xaml` 834 → `Tag.xaml` (523) + `Tag.Parts.xaml` (121) + `Tag.Template.xaml` (203);
+  - `Snackbar.xaml` 723 → `Snackbar.xaml` (243) + `Snackbar.Parts.xaml` (262) + `Snackbar.Message.xaml` (243);
+  - `TextBox.xaml` 622 → `TextBox.xaml` (126) + `TextBox.Parts.xaml` (89) + `TextBox.Template.xaml` (430);
+  - `Window.xaml` 703 → `Window.xaml` (388) + `Window.Dialog.xaml` (331, `Crystal.Dialog` / `Crystal.ErrorDialog`).
+  Публичный API, имена входных файлов (`Crystal.Defaults.xaml` / `Generic.xaml`) и визуал не меняются.
+- `ThemeDictionaryStructureTests`: бюджет размера словаря темы (≤ 700 строк), проверка что все
+  `Source` в `MergedDictionaries` существуют, и что каждый файл темы кем-то подключён.
 
 ### Исправлено
 - Контраст токенов (WCAG AA 4.5:1):

@@ -1,0 +1,243 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib"
+                    mc:Ignorable="po">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Snackbar.Parts.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="Crystal.SnackbarMessage" TargetType="{x:Type controls:SnackbarMessage}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:Snackbar}}}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:SnackbarMessage}">
+                    <Grid MaxHeight="{Binding Path=(controls:SnackbarMessage.ContentMaxHeight), RelativeSource={RelativeSource TemplatedParent}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="PART_IconHost"
+                                  Grid.Column="0"
+                                  Width="16"
+                                  Height="16"
+                                  Margin="0,1,10,0"
+                                  VerticalAlignment="Center"
+                                  Visibility="{TemplateBinding ShowIcon, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <Path x:Name="PART_StatusGlyph"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Data="{StaticResource Crystal.Geometry.Snackbar.Info}"
+                                      Stroke="{DynamicResource Crystal.Brush.Banner.Icon}"
+                                      StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+
+                                <Path x:Name="PART_SpinnerGlyph"
+                                      Visibility="Collapsed"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      RenderTransformOrigin="0.5,0.5"
+                                      Data="{StaticResource Crystal.Geometry.Snackbar.SpinnerArc}"
+                                      Stroke="{DynamicResource Crystal.Brush.Banner.Info.Icon}"
+                                      StrokeThickness="1.75"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round">
+                                    <Path.RenderTransform>
+                                        <RotateTransform Angle="0" />
+                                    </Path.RenderTransform>
+                                </Path>
+
+                                <controls:PackIcon x:Name="PART_CustomPackIcon"
+                                                   Visibility="Collapsed"
+                                                   Width="16"
+                                                   Height="16"
+                                                   Foreground="{Binding Stroke, ElementName=PART_StatusGlyph}"
+                                                   Kind="{Binding IconKind, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=Info}" />
+                            </Grid>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                                <ContentPresenter x:Name="PART_TitlePresenter"
+                                                  Visibility="Collapsed"
+                                                  Margin="0,0,0,2"
+                                                  Content="{TemplateBinding Title}"
+                                                  ContentTemplate="{TemplateBinding TitleTemplate}"
+                                                  ContentStringFormat="{TemplateBinding TitleStringFormat}"
+                                                  RecognizesAccessKey="False"
+                                                  TextElement.FontWeight="SemiBold"
+                                                  TextElement.FontSize="{DynamicResource Crystal.FontSize.Body}">
+                                    <ContentPresenter.Resources>
+                                        <DataTemplate DataType="{x:Type system:String}">
+                                            <TextBlock Text="{Binding}"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+
+                                <ContentPresenter x:Name="PART_BodyPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                  ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                  RecognizesAccessKey="False"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                    <ContentPresenter.Resources>
+                                        <DataTemplate DataType="{x:Type system:String}">
+                                            <TextBlock Text="{Binding}"
+                                                       LineHeight="18"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </StackPanel>
+
+                            <Border x:Name="PART_ActionHost"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Visibility="{TemplateBinding HasAction, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Button x:Name="PART_ActionButton"
+                                        Command="{TemplateBinding ActionCommand}"
+                                        CommandParameter="{TemplateBinding ActionCommandParameter}"
+                                        Content="{TemplateBinding ActionContent}"
+                                        ContentStringFormat="{TemplateBinding ActionContentStringFormat}"
+                                        ContentTemplate="{TemplateBinding ActionContentTemplate}"
+                                        ContentTemplateSelector="{TemplateBinding ActionContentTemplateSelector}"
+                                        Style="{Binding ActionButtonStyle, RelativeSource={RelativeSource AncestorType={x:Type controls:Snackbar}}}" />
+                            </Border>
+
+                            <Button x:Name="PART_CloseButton"
+                                    Grid.Column="3"
+                                    Margin="8,-2,-4,-2"
+                                    VerticalAlignment="Center"
+                                    Command="{x:Static controls:Snackbar.CloseCommand}"
+                                    ToolTip="{TemplateBinding CloseToolTip}"
+                                    Visibility="{TemplateBinding IsClosable, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                    Style="{Binding CloseButtonStyle, RelativeSource={RelativeSource AncestorType={x:Type controls:Snackbar}}}" />
+                        </Grid>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Kind" Value="Info">
+                            <Setter TargetName="PART_StatusGlyph" Property="Data" Value="{StaticResource Crystal.Geometry.Snackbar.Info}" />
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Info.Icon}" />
+                        </Trigger>
+                        <Trigger Property="Kind" Value="Success">
+                            <Setter TargetName="PART_StatusGlyph" Property="Data" Value="{StaticResource Crystal.Geometry.Snackbar.Success}" />
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Success.Icon}" />
+                        </Trigger>
+                        <Trigger Property="Kind" Value="Warning">
+                            <Setter TargetName="PART_StatusGlyph" Property="Data" Value="{StaticResource Crystal.Geometry.Snackbar.Warning}" />
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Warning.Icon}" />
+                        </Trigger>
+                        <Trigger Property="Kind" Value="Error">
+                            <Setter TargetName="PART_StatusGlyph" Property="Data" Value="{StaticResource Crystal.Geometry.Snackbar.Error}" />
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Error.Icon}" />
+                        </Trigger>
+
+                        <Trigger Property="Kind" Value="Loading">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="PART_LoadingSpinnerStoryboard">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="PART_SpinnerGlyph"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:0.85" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="PART_LoadingSpinnerStoryboard" />
+                            </Trigger.ExitActions>
+                            <Setter TargetName="PART_StatusGlyph" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_SpinnerGlyph" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="Appearance" Value="Inverted">
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Inverted.Icon}" />
+                            <Setter TargetName="PART_SpinnerGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Info.Inverted.Icon}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Inverted" />
+                                <Condition Property="Kind" Value="Info" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Info.Inverted.Icon}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Inverted" />
+                                <Condition Property="Kind" Value="Success" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Success.Inverted.Icon}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Inverted" />
+                                <Condition Property="Kind" Value="Warning" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Warning.Inverted.Icon}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Appearance" Value="Inverted" />
+                                <Condition Property="Kind" Value="Error" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.Banner.Error.Inverted.Icon}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="Appearance" Value="Filled">
+                            <Setter TargetName="PART_StatusGlyph" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_SpinnerGlyph" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+
+                        <Trigger Property="HasCustomIcon" Value="True">
+                            <Setter TargetName="PART_StatusGlyph" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_SpinnerGlyph" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_CustomPackIcon" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasTitle" Value="True" />
+                                <Condition Property="Appearance" Value="Filled" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_BodyPresenter" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_BodyPresenter" Property="Opacity" Value="0.9" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type controls:SnackbarMessage}" BasedOn="{StaticResource Crystal.SnackbarMessage}" />
+</ResourceDictionary>

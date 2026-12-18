@@ -1,0 +1,332 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ResizeGrip.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBox.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
+
+    <Style x:Key="Crystal.Dialog" TargetType="{x:Type controls:CrystalDialogBase}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="UniformCornerRadius" Value="{DynamicResource Crystal.Radius.Window.Value}" />
+        <Setter Property="MinWidth" Value="420" />
+        <Setter Property="Width" Value="480" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="SizeToContent" Value="Height" />
+        <Setter Property="ResizeMode" Value="NoResize" />
+        <Setter Property="AllowsTransparency" Value="True" />
+        <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+        <Setter Property="IconKind" Value="Info" />
+        <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="controls:ElevationAssist.Elevation" Value="None" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:CrystalDialogBase}">
+                    <AdornerDecorator>
+                        <Grid UseLayoutRounding="True">
+                            <controls:Card Background="{TemplateBinding Background}"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}"
+                                           Padding="{TemplateBinding Padding}"
+                                           UniformCornerRadius="{TemplateBinding UniformCornerRadius}"
+                                           controls:ElevationAssist.Elevation="{TemplateBinding controls:ElevationAssist.Elevation}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <controls:Card x:Name="PART_IconContainer"
+                                                       Grid.Column="0"
+                                                       Margin="0,2,12,0"
+                                                       Padding="0"
+                                                       Width="40"
+                                                       Height="40"
+                                                       VerticalAlignment="Top"
+                                                       Background="{DynamicResource Crystal.Brush.Card}"
+                                                       BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                                                       BorderThickness="1"
+                                                       Visibility="{TemplateBinding ShowIcon, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                       UniformCornerRadius="6"
+                                                       controls:ElevationAssist.Elevation="Small">
+                                            <controls:PackIcon x:Name="PART_Icon"
+                                                               Kind="{TemplateBinding IconKind}"
+                                                               Foreground="{TemplateBinding IconForeground}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Width="18"
+                                                               Height="18" />
+                                        </controls:Card>
+
+                                        <Grid Grid.Column="1"
+                                              VerticalAlignment="Center">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Row="0"
+                                                       Grid.Column="0"
+                                                       Text="{TemplateBinding Title}"
+                                                       TextWrapping="Wrap"
+                                                       FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
+                                                       FontSize="{DynamicResource Crystal.FontSize.Title}"
+                                                       Foreground="{DynamicResource Crystal.Brush.Foreground}"
+                                                       FontWeight="SemiBold"
+                                                       Margin="0,1,8,0"
+                                                       VerticalAlignment="Center"
+                                                       Visibility="{TemplateBinding Title, Converter={StaticResource TextVisibilityConverter}}" />
+
+                                            <TextBlock x:Name="Message"
+                                                       Grid.Row="1"
+                                                       Grid.Column="0"
+                                                       Grid.ColumnSpan="2"
+                                                       Margin="0,2,0,0"
+                                                       LineHeight="20"
+                                                       Text="{TemplateBinding Message}"
+                                                       TextWrapping="Wrap"
+                                                       TextAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                                       Visibility="{TemplateBinding Message, Converter={StaticResource TextVisibilityConverter}}" />
+
+                                            <Button Grid.Row="0"
+                                                    Grid.Column="1"
+                                                    Focusable="False"
+                                                    IsTabStop="False"
+                                                    Command="{x:Static SystemCommands.CloseWindowCommand}"
+                                                    Visibility="{TemplateBinding ShowCloseButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    VerticalAlignment="Top"
+                                                    HorizontalAlignment="Right"
+                                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                                    Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                                    Style="{StaticResource Crystal.Button.Ghost}"
+                                                    controls:ButtonAssist.Size="IconXs"
+                                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                                    controls:ButtonAssist.LeadingIcon="X">
+                                                <Button.RenderTransform>
+                                                    <TranslateTransform X="8" Y="-4" />
+                                                </Button.RenderTransform>
+                                            </Button>
+                                        </Grid>
+                                    </Grid>
+
+                                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                                      Grid.Row="1"
+                                                      Margin="0,16,0,0"
+                                                      UseLayoutRounding="False" />
+
+                                    <Border x:Name="PART_AdditionalMessageBorder"
+                                            Grid.Row="1"
+                                            Margin="0,16,0,0"
+                                            MinHeight="64"
+                                            Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                                            BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Visibility="Collapsed">
+                                        <TextBox x:Name="AdditionalMessage"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 Padding="8 10"
+                                                 Text="{Binding AdditionalMessage, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                                 TextWrapping="Wrap"
+                                                 TextAlignment="Left"
+                                                 VerticalContentAlignment="Top"
+                                                 IsReadOnly="True"
+                                                 IsReadOnlyCaretVisible="False"
+                                                 TextBlock.LineHeight="20"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                 controls:TextBoxAssist.ShowFocusRing="False"
+                                                 controls:ScrollViewerAssist.IsAutoHideEnabled="False"
+                                                 Style="{StaticResource Crystal.TextBox.Outline}" />
+                                    </Border>
+
+                                    <Grid Grid.Row="2"
+                                          Margin="0,20,0,0">
+                                        <Button x:Name="PART_CopyTextButton"
+                                                Content="{x:Static loc:CrystalStrings.DialogCopyText}"
+                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                                FontWeight="Normal"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Visibility="{TemplateBinding ShowCopyTextButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                Style="{StaticResource Crystal.Button.Ghost}"
+                                                controls:ButtonAssist.HasLeadingIcon="True"
+                                                controls:ButtonAssist.LeadingIcon="Copy" />
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Right">
+                                            <Button x:Name="PART_CancelButton"
+                                                    HorizontalAlignment="Right"
+                                                    Visibility="{TemplateBinding ShowCancelButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    Style="{StaticResource Crystal.Button.Outline}"
+                                                    Content="{TemplateBinding CancelButtonLabel}" />
+
+                                            <Button x:Name="PART_RejectButton"
+                                                    Margin="8,0,0,0"
+                                                    HorizontalAlignment="Right"
+                                                    Visibility="{TemplateBinding ShowRejectButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                                    Content="{TemplateBinding RejectButtonLabel}" />
+
+                                            <Button x:Name="PART_AcceptButton"
+                                                    IsDefault="True"
+                                                    Margin="8,0,0,0"
+                                                    HorizontalAlignment="Right"
+                                                    Visibility="{TemplateBinding ShowAcceptButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    Style="{StaticResource Crystal.Button.Primary}"
+                                                    Content="{TemplateBinding AcceptButtonLabel}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </controls:Card>
+
+                            <ResizeGrip x:Name="PART_ResizeGrip"
+                                        Margin="0,0,4,4"
+                                        Visibility="Collapsed"
+                                        WindowChrome.ResizeGripDirection="BottomRight"
+                                        Style="{StaticResource Crystal.ResizeGrip}" />
+                        </Grid>
+                    </AdornerDecorator>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="IconForeground" Value="{x:Null}">
+                            <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                        </Trigger>
+
+                        <Trigger Property="IsIconSolid" Value="True">
+                            <Setter TargetName="PART_IconContainer" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />
+                            <Setter TargetName="PART_IconContainer" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="PART_IconContainer" Property="controls:ElevationAssist.Elevation" Value="None" />
+                        </Trigger>
+
+                        <Trigger Property="IsFontMono" Value="True">
+                            <Setter TargetName="AdditionalMessage" Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Mono}" />
+                            <Setter TargetName="AdditionalMessage" Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Content" Value="{x:Null}" />
+                                <Condition Property="HasAdditionalMessage" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_AdditionalMessageBorder" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <Trigger Property="SizeToContent" Value="Height">
+                            <Setter TargetName="PART_AdditionalMessageBorder" Property="MaxHeight" Value="260" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ResizeMode" Value="CanResizeWithGrip" />
+                                <Condition Property="WindowState" Value="Normal" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ResizeGrip" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <Trigger Property="AcceptButtonType" Value="Destructive">
+                            <Setter TargetName="PART_AcceptButton" Property="Style" Value="{StaticResource Crystal.Button.Destructive}" />
+                        </Trigger>
+
+                        <Trigger Property="IsTextCopied" Value="True">
+                            <Setter TargetName="PART_CopyTextButton" Property="Content" Value="Скопировано" />
+                            <Setter TargetName="PART_CopyTextButton" Property="controls:ButtonAssist.LeadingIcon" Value="Check" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Content" Value="{x:Null}" />
+                    <Condition Property="HasAdditionalMessage" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="ResizeMode" Value="CanResizeWithGrip" />
+                <Setter Property="MinHeight" Value="230" />
+                <Setter Property="ShowCopyTextButton" Value="True" />
+            </MultiTrigger>
+
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="DialogLevelType" Value="None" />
+                    <Condition Property="AcceptButtonType" Value="Destructive" />
+                </MultiTrigger.Conditions>
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
+            </MultiTrigger>
+
+            <Trigger Property="DialogLevelType" Value="Info">
+                <Setter Property="IconKind" Value="Info" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Info.Icon}" />
+            </Trigger>
+
+            <Trigger Property="DialogLevelType" Value="Success">
+                <Setter Property="IconKind" Value="Check" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Success.Icon}" />
+            </Trigger>
+
+            <Trigger Property="DialogLevelType" Value="Warning">
+                <Setter Property="IconKind" Value="TriangleAlert" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Warning.Icon}" />
+            </Trigger>
+
+            <Trigger Property="DialogLevelType" Value="Error">
+                <Setter Property="IconKind" Value="TriangleAlert" />
+                <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Crystal.ErrorDialog"
+           TargetType="{x:Type controls:CrystalDialogBase}"
+           BasedOn="{StaticResource Crystal.Dialog}">
+        <Setter Property="MinWidth" Value="480" />
+        <Setter Property="Width" Value="560" />
+        <Setter Property="ShowIcon" Value="True" />
+        <Setter Property="DialogLevelType" Value="Error" />
+        <Setter Property="IsFontMono" Value="True" />
+        <Setter Property="IconKind" Value="TriangleAlert" />
+        <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
+        <Setter Property="AcceptButtonType" Value="Destructive" />
+        <Setter Property="AcceptButtonLabel" Value="Закрыть" />
+        <Setter Property="ShowCancelButton" Value="False" />
+    </Style>
+
+    <Style TargetType="{x:Type controls:CrystalDialog}" BasedOn="{StaticResource Crystal.Dialog}" />
+    <Style TargetType="{x:Type controls:CrystalErrorDialog}" BasedOn="{StaticResource Crystal.ErrorDialog}" />
+</ResourceDictionary>

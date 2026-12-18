@@ -1,0 +1,348 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    mc:Ignorable="po">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/CheckBox.Primitives.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/CheckBox.Switch.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="Crystal.SwitchCheckBox.GH" TargetType="{x:Type CheckBox}" BasedOn="{StaticResource Crystal.SwitchCheckBox}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="controls:CheckBoxAssist.IndicatorWidth" Value="34" />
+        <Setter Property="controls:CheckBoxAssist.CornerRadius" Value="5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <Border x:Name="PART_Root"
+                            Background="Transparent"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.16">
+                                        <VisualTransition.GeneratedEasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </VisualTransition.GeneratedEasingFunction>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Unchecked" />
+
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Track"
+                                                         Storyboard.TargetProperty="(controls:CheckBoxAssist.ThumbProgress)"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_ActiveTrack"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OnGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OnGlyph"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OffGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OffGlyph"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         To="2"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Indeterminate">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Track"
+                                                         Storyboard.TargetProperty="(controls:CheckBoxAssist.ThumbProgress)"
+                                                         To="0.5"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_ActiveTrack"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OffGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_OffGlyph"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         To="2"
+                                                         Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="PART_ThumbDash"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}" />
+                            </Grid.RowDefinitions>
+
+                            <Grid x:Name="PART_IndicatorHost"
+                                  Grid.Column="0"
+                                  VerticalAlignment="Center"
+                                  Width="{Binding Path=(controls:CheckBoxAssist.IndicatorWidth), RelativeSource={RelativeSource TemplatedParent}}"
+                                  Height="{Binding Path=(controls:CheckBoxAssist.IndicatorHeight), RelativeSource={RelativeSource TemplatedParent}}">
+
+                                <Border x:Name="PART_FocusRing"
+                                        Margin="-3"
+                                        IsHitTestVisible="False"
+                                        Visibility="Collapsed"
+                                        BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
+                                        BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
+                                        CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:CheckBoxAssist.FocusRingRadiusConverter}, ConverterParameter=3}" />
+
+                                <Border x:Name="PART_Track"
+                                        controls:CheckBoxAssist.ThumbProgress="0"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                                <Border x:Name="PART_ActiveTrack"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"
+                                        Background="{Binding Path=(controls:CheckBoxAssist.CheckedBackground), RelativeSource={RelativeSource TemplatedParent}}"
+                                        CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                                <Border x:Name="PART_StateOverlay"
+                                        IsHitTestVisible="False"
+                                        Background="Transparent"
+                                        CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                                        UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+
+                                <Grid x:Name="PART_ThumbTrack"
+                                      Margin="2"
+                                      IsHitTestVisible="False">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Иконка "|" слева (видна при Checked) -->
+                                    <Path x:Name="PART_OnGlyph"
+                                          Grid.Column="0"
+                                          Height="7"
+                                          Opacity="0"
+                                          Stretch="Uniform"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Data="{StaticResource Crystal.Geometry.SwitchOnMark}"
+                                          Fill="{Binding Path=(controls:CheckBoxAssist.CheckedForeground), RelativeSource={RelativeSource TemplatedParent}}">
+                                        <Path.RenderTransform>
+                                            <TranslateTransform X="-2" />
+                                        </Path.RenderTransform>
+                                    </Path>
+
+                                    <!-- Иконка "O" справа (видна при Unchecked) -->
+                                    <Path x:Name="PART_OffGlyph"
+                                          Grid.Column="1"
+                                          Height="7"
+                                          Opacity="1"
+                                          Stretch="Uniform"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Data="{StaticResource Crystal.Geometry.SwitchOffMark}"
+                                          Fill="{DynamicResource Crystal.Brush.Muted.Foreground}">
+                                        <Path.RenderTransform>
+                                            <TranslateTransform X="0" />
+                                        </Path.RenderTransform>
+                                    </Path>
+
+                                    <!-- Прямоугольный бегунок на 50% ширины трека -->
+                                    <Border x:Name="PART_Thumb"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:CheckBoxAssist.FocusRingRadiusConverter}, ConverterParameter=-2}"
+                                            Background="{Binding Path=(controls:CheckBoxAssist.ThumbBrush), RelativeSource={RelativeSource TemplatedParent}}"
+                                            Effect="{DynamicResource Crystal.Shadow.Sm}"
+                                            UseLayoutRounding="{TemplateBinding UseLayoutRounding}"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform>
+                                                <TranslateTransform.X>
+                                                    <MultiBinding Converter="{x:Static controls:CheckBoxAssist.ThumbOffsetConverter}">
+                                                        <Binding ElementName="PART_ThumbTrack" Path="ActualWidth" />
+                                                        <Binding ElementName="PART_Thumb" Path="ActualWidth" />
+                                                        <Binding ElementName="PART_Track" Path="(controls:CheckBoxAssist.ThumbProgress)" />
+                                                    </MultiBinding>
+                                                </TranslateTransform.X>
+                                            </TranslateTransform>
+                                        </Border.RenderTransform>
+
+                                        <Border x:Name="PART_ThumbDash"
+                                                Width="6"
+                                                Height="1.5"
+                                                Opacity="0"
+                                                CornerRadius="0.75"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Background="{Binding Path=(controls:CheckBoxAssist.CheckedBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </Border>
+                                </Grid>
+                            </Grid>
+
+                            <Grid x:Name="PART_LabelContainer"
+                                  Grid.Column="1"
+                                  Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Grid.Row="0"
+                                                  Focusable="False"
+                                                  RecognizesAccessKey="True"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                  ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="{x:Type AccessText}">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+
+                                <TextBlock x:Name="PART_HelperText"
+                                           Grid.Row="1"
+                                           Margin="0,2,0,0"
+                                           Visibility="Collapsed"
+                                           TextWrapping="Wrap"
+                                           Text="{Binding Path=(controls:CheckBoxAssist.HelperText), RelativeSource={RelativeSource TemplatedParent}}"
+                                           Foreground="{Binding Path=(controls:CheckBoxAssist.HelperTextForeground), RelativeSource={RelativeSource TemplatedParent}}"
+                                           FontSize="{Binding Path=(controls:CheckBoxAssist.HelperTextFontSize), RelativeSource={RelativeSource TemplatedParent}}"
+                                           FontWeight="{Binding Path=(controls:CheckBoxAssist.HelperTextFontWeight), RelativeSource={RelativeSource TemplatedParent}}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="controls:CheckBoxAssist.Size" Value="Sm">
+                            <Setter TargetName="PART_OnGlyph" Property="Height" Value="6" />
+                            <Setter TargetName="PART_OffGlyph" Property="Height" Value="6" />
+                            <Setter TargetName="PART_ThumbDash" Property="Width" Value="5" />
+                        </Trigger>
+                        <Trigger Property="controls:CheckBoxAssist.Size" Value="Lg">
+                            <Setter TargetName="PART_OnGlyph" Property="Height" Value="9" />
+                            <Setter TargetName="PART_OffGlyph" Property="Height" Value="9" />
+                            <Setter TargetName="PART_ThumbDash" Property="Width" Value="8" />
+                        </Trigger>
+
+                        <Trigger Property="controls:CheckBoxAssist.ContentPlacement" Value="Left">
+                            <Setter TargetName="PART_IndicatorHost" Property="Grid.Column" Value="2" />
+                        </Trigger>
+
+                        <Trigger Property="controls:CheckBoxAssist.HasHelperText" Value="True">
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,1,0,0" />
+                        </Trigger>
+                        <Trigger Property="VerticalContentAlignment" Value="Top">
+                            <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,1,0,0" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Validation.HasError" Value="True" />
+                                <Condition Property="controls:CheckBoxAssist.HasErrorText" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_HelperText" Property="Text" Value="{Binding Path=(Validation.Errors)/ErrorContent, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,1,0,0" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:CheckBoxAssist.IsInvalid" Value="True" />
+                                <Condition Property="controls:CheckBoxAssist.HasErrorText" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_HelperText" Property="Text" Value="{Binding Path=(controls:CheckBoxAssist.ErrorText), RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,1,0,0" />
+                        </MultiTrigger>
+
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_HelperText" Property="Margin" Value="0" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasContent" Value="False" />
+                                <Condition SourceName="PART_HelperText" Property="Visibility" Value="Collapsed" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_LabelContainer" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+
+                        <Trigger Property="controls:CheckBoxAssist.IsInvalid" Value="True">
+                            <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:CheckBoxAssist.IsInvalid" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StateOverlay" Property="Background" Value="{DynamicResource Crystal.Brush.Destructive.Hover}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="controls:CheckBoxAssist.Size" Value="Sm">
+                <Setter Property="controls:CheckBoxAssist.IndicatorWidth" Value="28" />
+                <Setter Property="controls:CheckBoxAssist.IndicatorHeight" Value="16" />
+                <Setter Property="controls:CheckBoxAssist.CornerRadius" Value="4" />
+            </Trigger>
+            <Trigger Property="controls:CheckBoxAssist.Size" Value="Lg">
+                <Setter Property="controls:CheckBoxAssist.IndicatorWidth" Value="42" />
+                <Setter Property="controls:CheckBoxAssist.IndicatorHeight" Value="22" />
+                <Setter Property="controls:CheckBoxAssist.CornerRadius" Value="6" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

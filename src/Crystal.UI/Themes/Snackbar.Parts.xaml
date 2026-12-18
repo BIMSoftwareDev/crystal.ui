@@ -1,0 +1,262 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib"
+                    mc:Ignorable="po">
+
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Close" po:Freeze="True">M 3.5,3.5 L 12.5,12.5 M 12.5,3.5 L 3.5,12.5</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Info" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 7.999,1.5 Z M 8,7.2 L 8,11.2 M 8,4.8 L 8.01,4.8</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Success" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 7.999,1.5 Z M 5.2,8.2 L 7.1,10.1 L 11.0,6.0</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Warning" po:Freeze="True">M 7.13,2.5 C 7.52,1.83 8.48,1.83 8.87,2.5 L 14.2,11.75 C 14.58,12.42 14.1,13.25 13.33,13.25 L 2.67,13.25 C 1.9,13.25 1.42,12.42 1.8,11.75 Z M 8,6.2 L 8,9.4 M 8,11.3 L 8.01,11.3</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Error" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 7.999,1.5 Z M 5.8,5.8 L 10.2,10.2 M 10.2,5.8 L 5.8,10.2</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.Snackbar.SpinnerArc" po:Freeze="True">M 8,1.75 A 6.25,6.25 0 1 1 1.75,8</StreamGeometry>
+
+    <Style x:Key="Crystal.Snackbar.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-2"
+                            BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
+                            BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
+                            CornerRadius="{DynamicResource Crystal.Radius.Sm}"
+                            IsHitTestVisible="False"
+                            SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Snackbar.ActionButton" TargetType="{x:Type ButtonBase}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Button.Xs}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.Snackbar.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Grid>
+                        <Border x:Name="PART_Base"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource Crystal.Radius.Sm}" />
+
+                        <Border x:Name="PART_HoverLayer"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                Background="{DynamicResource Crystal.Brush.Banner.Close.Hover}"
+                                CornerRadius="{DynamicResource Crystal.Radius.Sm}" />
+
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                          ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- На темных и залитых плашках (Inverted / Filled) кнопка адаптируется под светлый контраст -->
+                        <DataTrigger Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Inverted">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter TargetName="PART_Base" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Pressed}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.ToolTip.Foreground}" />
+                            <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Hover}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Filled">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter TargetName="PART_Base" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Pressed}" />
+                            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" />
+                            <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Hover}" />
+                        </DataTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_HoverLayer" Property="Opacity" Value="1" />
+                            <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Close.Pressed}" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Inverted" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Pressed}" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Filled" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Pressed}" />
+                        </MultiDataTrigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.Snackbar.CloseButton" TargetType="{x:Type ButtonBase}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.Snackbar.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Path x:Name="PART_BaseGlyph"
+                              Width="11"
+                              Height="11"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Stretch="Uniform"
+                              Data="{StaticResource Crystal.Geometry.Snackbar.Close}"
+                              Stroke="{TemplateBinding Foreground}"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+
+                        <Path x:Name="PART_ActiveGlyph"
+                              Width="11"
+                              Height="11"
+                              Opacity="0"
+                              IsHitTestVisible="False"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Stretch="Uniform"
+                              Data="{StaticResource Crystal.Geometry.Snackbar.Close}"
+                              Stroke="{DynamicResource Crystal.Brush.Foreground}"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Inverted">
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.ToolTip.MutedForeground}" />
+                            <Setter TargetName="PART_ActiveGlyph" Property="Stroke" Value="{DynamicResource Crystal.Brush.ToolTip.Foreground}" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Filled">
+                            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" />
+                            <Setter TargetName="PART_BaseGlyph" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="PART_ActiveGlyph" Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" />
+                        </DataTrigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ActiveGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_ActiveGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_ActiveGlyph" Property="Opacity" Value="0.75" />
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

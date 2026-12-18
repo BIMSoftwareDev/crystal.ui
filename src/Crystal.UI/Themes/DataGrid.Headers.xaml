@@ -1,0 +1,259 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    mc:Ignorable="po">
+
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.CheckMark" po:Freeze="True">M 1,4.5 L 3.8,7.3 L 9.5,1.5</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.IndeterminateMark" po:Freeze="True">M 0,0 L 1,0</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.SortAsc" po:Freeze="True">M 6,2.5 L 6,11.5 M 2.5,6 L 6,2.5 L 9.5,6</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.SortDesc" po:Freeze="True">M 6,2.5 L 6,11.5 M 2.5,8 L 6,11.5 L 9.5,8</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.SortNeutral" po:Freeze="True">M 3.75,4.75 L 6,2.5 L 8.25,4.75 M 3.75,7.25 L 6,9.5 L 8.25,7.25</StreamGeometry>
+    <StreamGeometry x:Key="Crystal.Geometry.DataGrid.SpinnerArc" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 1.5,8</StreamGeometry>
+
+    <Style x:Key="Crystal.DataGrid.ColumnHeaderGripper" TargetType="{x:Type Thumb}">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWE" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="{TemplateBinding Background}"
+                            Padding="3,7,4,7"
+                            SnapsToDevicePixels="True">
+                        <Border x:Name="PART_GripLine"
+                                Width="1"
+                                Background="{TemplateBinding BorderBrush}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_GripLine" Property="Background" Value="{DynamicResource Crystal.Brush.Ring}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="PART_GripLine" Property="Background" Value="{DynamicResource Crystal.Brush.Primary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.DataGrid.RowHeaderGripper" TargetType="{x:Type Thumb}">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeNS" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.DataGrid.SelectAllButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <Polygon Width="6"
+                                 Height="6"
+                                 Margin="0,0,3,3"
+                                 HorizontalAlignment="Right"
+                                 VerticalAlignment="Bottom"
+                                 Fill="{DynamicResource Crystal.Brush.Pale.Foreground}"
+                                 Points="6,0 6,6 0,6" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.DataGrid.ColumnHeader" TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Crystal.FontWeight.Heading}" />
+        <Setter Property="MinHeight" Value="{Binding Path=(controls:DataGridAssist.ColumnHeaderMinHeight), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Padding" Value="{Binding Path=(controls:DataGridAssist.ColumnHeaderPadding), RelativeSource={RelativeSource Self}}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                    <Grid Background="Transparent"
+                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                        <Border x:Name="PART_HeaderBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <controls:DataGridHeaderPanel HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  RecognizesAccessKey="True"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                            <Setter Property="TextWrapping" Value="NoWrap" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+
+                                <Path x:Name="PART_SortIcon"
+                                      Width="12"
+                                      Height="12"
+                                      Margin="6,0,0,0"
+                                      Stretch="Uniform"
+                                      IsHitTestVisible="False"
+                                      Visibility="Collapsed"
+                                      Data="{StaticResource Crystal.Geometry.DataGrid.SortNeutral}"
+                                      Stroke="{DynamicResource Crystal.Brush.Pale.Foreground}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" />
+                            </controls:DataGridHeaderPanel>
+                        </Border>
+
+                        <Thumb x:Name="PART_LeftHeaderGripper"
+                               Margin="-4,0,0,0"
+                               HorizontalAlignment="Left"
+                               Style="{StaticResource Crystal.DataGrid.ColumnHeaderGripper}" />
+
+                        <Thumb x:Name="PART_RightHeaderGripper"
+                               Margin="0,0,-4,0"
+                               HorizontalAlignment="Right"
+                               Style="{StaticResource Crystal.DataGrid.ColumnHeaderGripper}" />
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="CanUserSort" Value="True">
+                            <Setter Property="Cursor" Value="Hand" />
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_RightHeaderGripper" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="CanUserSort" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="CanUserSort" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="SortDirection" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="CanUserSort" Value="True" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_SortIcon" Property="Data" Value="{StaticResource Crystal.Geometry.DataGrid.SortAsc}" />
+                            <Setter TargetName="PART_SortIcon" Property="Stroke" Value="{DynamicResource Crystal.Brush.Primary}" />
+                        </Trigger>
+
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_SortIcon" Property="Data" Value="{StaticResource Crystal.Geometry.DataGrid.SortDesc}" />
+                            <Setter TargetName="PART_SortIcon" Property="Stroke" Value="{DynamicResource Crystal.Brush.Primary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Crystal.DataGrid.RowHeader" TargetType="{x:Type DataGridRowHeader}">
+        <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Header}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridRowHeader}">
+                    <Grid>
+                        <Border x:Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+
+                        <Thumb x:Name="PART_TopHeaderGripper"
+                               VerticalAlignment="Top"
+                               Style="{StaticResource Crystal.DataGrid.RowHeaderGripper}" />
+                        <Thumb x:Name="PART_BottomHeaderGripper"
+                               VerticalAlignment="Bottom"
+                               Style="{StaticResource Crystal.DataGrid.RowHeaderGripper}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsRowSelected" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

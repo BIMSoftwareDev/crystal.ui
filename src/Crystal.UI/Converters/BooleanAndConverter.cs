@@ -5,7 +5,7 @@ namespace Crystal.UI.Converters
 {
     public class BooleanAndConverter : IMultiValueConverter
     {
-        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
             var booleanValues = values.Select(value => value as bool?)
                 .Select(b => b != null && b.Value)

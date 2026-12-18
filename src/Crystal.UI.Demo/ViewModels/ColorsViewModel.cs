@@ -13,7 +13,7 @@ namespace Crystal.UI.Demo.ViewModels
         private Brush _labelBrush = Brushes.Black;
         private string _hex = string.Empty;
 
-        public string Key { get; init; }
+        public string Key { get; init; } = string.Empty;
         public int Shade { get; init; }
 
         public Brush Brush
@@ -37,8 +37,8 @@ namespace Crystal.UI.Demo.ViewModels
 
     public sealed class PaletteScaleGroup
     {
-        public string Name { get; init; }
-        public IReadOnlyList<PaletteSwatchItem> Swatches { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public IReadOnlyList<PaletteSwatchItem> Swatches { get; init; } = [];
     }
 
     public class ColorsViewModel : BindableBase

@@ -172,7 +172,7 @@ namespace Crystal.UI.Controls
 
         #region WillSelectNavigationItemCommand
 
-        public WillSelectNavigationItemCallbackAsync WillSelectNavigationItemCallbackAsync { get; set; }
+        public WillSelectNavigationItemCallbackAsync? WillSelectNavigationItemCallbackAsync { get; set; }
 
         public static readonly DependencyProperty WillSelectNavigationItemCommandProperty
             = DependencyProperty.Register(nameof(WillSelectNavigationItemCommand), typeof(ICommand), typeof(SideNavigation), new PropertyMetadata(null, null));
@@ -270,7 +270,7 @@ namespace Crystal.UI.Controls
             InitItems(newValue as IList);
         }
 
-        private void ItemsCollectionChanged(object sender, NotifyCollectionChangedEventArgs args)
+        private void ItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
         {
             InitItems(Items);
         }
@@ -367,18 +367,18 @@ namespace Crystal.UI.Controls
     public class WillSelectNavigationItemEventArgs(
         RoutedEvent routedEvent,
         object source,
-        INavigationItem currentNavigationItem,
-        INavigationItem navigationToSelect)
+        INavigationItem? currentNavigationItem,
+        INavigationItem? navigationToSelect)
         : RoutedEventArgs(routedEvent, source)
     {
         public bool Cancel { get; set; } = false;
-        public INavigationItem CurrentNavigationItem { get; private set; } = currentNavigationItem;
-        public INavigationItem NavigationItemToSelect { get; private set; } = navigationToSelect;
+        public INavigationItem? CurrentNavigationItem { get; private set; } = currentNavigationItem;
+        public INavigationItem? NavigationItemToSelect { get; private set; } = navigationToSelect;
     }
 
     public delegate void WillSelectNavigationItemEventHandler(object sender, WillSelectNavigationItemEventArgs args);
 
-    public delegate Task<bool> WillSelectNavigationItemCallbackAsync(INavigationItem currentNavigationItem, INavigationItem navigationToSelect);
+    public delegate Task<bool> WillSelectNavigationItemCallbackAsync(INavigationItem? currentNavigationItem, INavigationItem? navigationToSelect);
 
     public class NavigationItemSelectedEventArgs(RoutedEvent routedEvent, object source, INavigationItem navigationItem)
         : RoutedEventArgs(routedEvent, source)

@@ -142,6 +142,19 @@
   Без `Application` WPF не включает поиск implicit-стилей (`ShouldLookupImplicitStyles`),
   неявный `Tag`-стиль не применяется, и рендер падает на `ThemeStyle` из `Themes/Generic.xaml`.
   `ThemeManagerTests` теперь тоже на STA-потоке (`ThemeManager.VerifyAccess` проверяет диспетчер).
+- Nullable-предупреждения компилятора (29 уникальных строк в 14 файлах: CS8602/CS8603/CS8604/CS8612/
+  CS8618/CS8622/CS8625/CS8765/CS8767) устранены в `Crystal.UI` и демо-приложении:
+  - `RelayCommand` приведён к `ICommand` в nullable-контексте (`Execute`/`CanExecute` принимают `object?`,
+    событие `EventHandler?`, действия `Action<object?>`);
+  - `WillSelectNavigationItemEventArgs`, делегат `WillSelectNavigationItemCallbackAsync` и свойство
+    `WillSelectNavigationItemCallbackAsync` допускают `null` (первый выбор, нет текущего элемента);
+  - `ShadowConverter.Convert(Elevation)` возвращает `DropShadowEffect?`; в `ShadowOpacityMaskConverter`
+    удалена всегда-истинная проверка `is var` — при отсутствии тени конвертер возвращает `null`
+    вместо `NullReferenceException`;
+  - `SnackbarMessageTypeConverter` и `BooleanAndConverter`/`BooleanOrConverter` приведены к сигнатурам
+    базовых классов/интерфейсов (`ITypeDescriptorContext?`, `CultureInfo?`, `object? parameter`);
+  - `BooleanBoxes.Box(bool?)` возвращает `object?`, `NavigationRail` не падает на `null`-элементе списка;
+  - в демо `ColorsViewModel`/`TabViewModel` не-nullable `init`-свойства получили значения по умолчанию.
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

@@ -6,8 +6,8 @@ namespace Crystal.UI.Demo.ViewModels
 {
     public sealed class ClosableTabItemModel : BindableBase
     {
-        public string Title { get; init; }
-        public string Content { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public string Content { get; init; } = string.Empty;
         public string? Counter { get; init; }
     }
 

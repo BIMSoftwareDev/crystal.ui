@@ -5,7 +5,7 @@ namespace Crystal.UI.Converters
 {
     public class BooleanOrConverter : IMultiValueConverter
     {
-        public object Convert(object[]? values, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object[]? values, Type targetType, object? parameter, CultureInfo culture)
         {
             var result = false;
 

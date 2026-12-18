@@ -18,7 +18,7 @@ namespace Crystal.UI.Controls
                     }
                     else
                     {
-                        throw new NotSupportedException($"Not supported item type {item.GetType().FullName}");
+                        throw new NotSupportedException($"Not supported item type {item?.GetType().FullName ?? "null"}");
                     }
                 }
             }

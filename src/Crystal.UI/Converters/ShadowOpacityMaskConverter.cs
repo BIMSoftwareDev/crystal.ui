@@ -14,13 +14,18 @@ namespace Crystal.UI.Converters
         public object? Convert(object[]? values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values is null
-                || values.Length < 3
-                || !(GetValidSize(values[0]) is var width)
-                || !(GetValidSize(values[1]) is var height)
-                || !(GetDropShadow(values[2]) is var dropShadow))
+                || values.Length < 3)
             {
                 return null;
             }
+
+            if (GetDropShadow(values[2]) is not { } dropShadow)
+            {
+                return null;
+            }
+
+            var width = GetValidSize(values[0]);
+            var height = GetValidSize(values[1]);
 
             var blurRadius = dropShadow.BlurRadius;
 

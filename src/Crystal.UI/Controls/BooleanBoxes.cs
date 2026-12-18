@@ -12,7 +12,7 @@
                 : FalseBox;
         }
 
-        internal static object Box(bool? value)
+        internal static object? Box(bool? value)
         {
             if (value.HasValue)
             {

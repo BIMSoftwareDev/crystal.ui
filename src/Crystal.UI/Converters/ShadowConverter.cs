@@ -23,7 +23,7 @@ namespace Crystal.UI.Converters
             throw new NotImplementedException();
         }
 
-        public static DropShadowEffect Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
+        public static DropShadowEffect? Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
 
         private static DropShadowEffect? Clone(DropShadowEffect? dropShadowEffect)
         {

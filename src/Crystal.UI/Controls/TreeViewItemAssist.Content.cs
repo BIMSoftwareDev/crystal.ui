@@ -26,10 +26,10 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasLeadingContentProperty =
             _hasLeadingContentPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>
         /// Gets a value indicating whether a leading content is set for the tree view item.
         /// </summary>
+        [Browsable(false)]
         public static bool GetHasLeadingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -107,10 +107,10 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasTrailingContentProperty =
             _hasTrailingContentPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>
         /// Gets a value indicating whether a trailing content is set for the tree view item.
         /// </summary>
+        [Browsable(false)]
         public static bool GetHasTrailingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

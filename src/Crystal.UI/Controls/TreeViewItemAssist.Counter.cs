@@ -75,8 +75,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasCounterBackgroundProperty =
             _hasCounterBackgroundPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the counter badge of the element has a background brush of its own.</summary>
+        [Browsable(false)]
         public static bool GetHasCounterBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -118,8 +118,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasCounterForegroundProperty =
             _hasCounterForegroundPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the counter badge of the element has a foreground brush of its own.</summary>
+        [Browsable(false)]
         public static bool GetHasCounterForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

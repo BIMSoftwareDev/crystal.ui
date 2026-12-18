@@ -110,8 +110,8 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(16.0),
                 IsValidNonNegativeDouble);
 
-        [TypeConverter(typeof(LengthConverter))]
         /// <summary>Gets or sets the size of the icon inside the container, sixteen device independent pixels by default.</summary>
+        [TypeConverter(typeof(LengthConverter))]
         public double IconSize
         {
             get => (double)GetValue(IconSizeProperty);
@@ -144,8 +144,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasExplicitForegroundProperty =
             _hasExplicitForegroundPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether a foreground brush was set explicitly on the container instead of being taken from its color scheme.</summary>
+        [Browsable(false)]
         public bool HasExplicitForeground => (bool)GetValue(HasExplicitForegroundProperty);
 
         #endregion Appearance & Presets

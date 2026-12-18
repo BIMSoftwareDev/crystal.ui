@@ -85,8 +85,8 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
                 IsValidLengthOrAuto);
 
-        [TypeConverter(typeof(LengthConverter))]
         /// <summary>Gets the value of the <c>ToggleSize</c> attached property for the specified element.</summary>
+        [TypeConverter(typeof(LengthConverter))]
         public static double GetToggleSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -111,8 +111,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasExpanderButtonContentProperty =
             _hasExpanderButtonContentPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the expander has custom expander button content, that is whether <c>ExpanderButtonContent</c> is set.</summary>
+        [Browsable(false)]
         public static bool GetHasExpanderButtonContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -154,8 +154,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasToggleButtonStyleProperty =
             _hasToggleButtonStylePropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the expander has a custom toggle button style, that is whether <c>ToggleButtonStyle</c> is set.</summary>
+        [Browsable(false)]
         public static bool GetHasToggleButtonStyle(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

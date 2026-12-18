@@ -154,10 +154,10 @@ namespace Crystal.UI.Controls
         /// </summary>
         public static readonly DependencyProperty InnerCornerRadiusProperty = _innerCornerRadiusPropertyKey.DependencyProperty;
 
-        [EditorBrowsable(EditorBrowsableState.Never)]
         /// <summary>
         /// Gets the corner radius of the inner content area, which is the effective radius reduced by the border thickness.
         /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public CornerRadius InnerCornerRadius => (CornerRadius)GetValue(InnerCornerRadiusProperty);
 
         private static readonly DependencyPropertyKey _focusRingCornerRadiusPropertyKey = DependencyProperty.RegisterReadOnly(
@@ -171,10 +171,10 @@ namespace Crystal.UI.Controls
         /// </summary>
         public static readonly DependencyProperty FocusRingCornerRadiusProperty = _focusRingCornerRadiusPropertyKey.DependencyProperty;
 
-        [EditorBrowsable(EditorBrowsableState.Never)]
         /// <summary>
         /// Gets the corner radius of the focus ring, which is the effective radius grown by the focus ring offset.
         /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public CornerRadius FocusRingCornerRadius => (CornerRadius)GetValue(FocusRingCornerRadiusProperty);
 
         private static void OnUniformCornerRadiusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -337,10 +337,10 @@ namespace Crystal.UI.Controls
             typeof(Tag),
             new PropertyMetadata(12.0));
 
-        [TypeConverter(typeof(LengthConverter))]
         /// <summary>
         /// Gets or sets the size of the leading icon in device-independent pixels. Default is <c>12</c>.
         /// </summary>
+        [TypeConverter(typeof(LengthConverter))]
         public double IconSize
         {
             get => (double)GetValue(IconSizeProperty);

@@ -13,13 +13,13 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Base class of the Crystal dialog windows: a borderless, themed window with accept, reject, cancel and copy buttons, an Escape handler and a typed <c>CrystalDialogResult</c> outcome.
+    /// </summary>
     [TemplatePart(Name = _partAcceptButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = _partRejectButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = _partCancelButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = _partCopyTextButton, Type = typeof(ButtonBase))]
-    /// <summary>
-    /// Base class of the Crystal dialog windows: a borderless, themed window with accept, reject, cancel and copy buttons, an Escape handler and a typed <c>CrystalDialogResult</c> outcome.
-    /// </summary>
     public abstract partial class CrystalDialogBase : Window
     {
         private const string _partAcceptButton = "PART_AcceptButton";

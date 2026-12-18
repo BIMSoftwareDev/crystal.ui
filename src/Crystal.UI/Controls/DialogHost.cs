@@ -27,14 +27,14 @@ namespace Crystal.UI.Controls
         None
     }
 
+    /// <summary>
+    /// Content control that shows modal dialogs in a popup above its content area, with an optional cover behind the dialog.
+    /// </summary>
     [TemplatePart(Name = PopupPartName, Type = typeof(Popup))]
     [TemplatePart(Name = PopupContentPartName, Type = typeof(ContentControl))]
     [TemplatePart(Name = ContentCoverGridName, Type = typeof(Grid))]
     [TemplateVisualState(GroupName = PopupStatesGroupName, Name = OpenStateName)]
     [TemplateVisualState(GroupName = PopupStatesGroupName, Name = ClosedStateName)]
-    /// <summary>
-    /// Content control that shows modal dialogs in a popup above its content area, with an optional cover behind the dialog.
-    /// </summary>
     public partial class DialogHost : ContentControl
     {
         /// <summary>

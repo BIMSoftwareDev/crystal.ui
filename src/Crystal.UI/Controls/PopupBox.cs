@@ -87,15 +87,15 @@ namespace Crystal.UI.Controls
         MouseOverEager
     }
 
+    /// <summary>
+    /// Content control that shows its popup content anchored to a toggle button, in a click or mouse-over popup mode.
+    /// </summary>
     [TemplatePart(Name = PopupPartName, Type = typeof(PopupEx))]
     [TemplatePart(Name = PopupContentControlPartName, Type = typeof(ContentControl))]
     [TemplatePart(Name = TogglePartName, Type = typeof(ToggleButton))]
     [TemplateVisualState(GroupName = "PopupStates", Name = PopupIsOpenStateName)]
     [TemplateVisualState(GroupName = "PopupStates", Name = PopupIsClosedStateName)]
     [ContentProperty(nameof(PopupContent))]
-    /// <summary>
-    /// Content control that shows its popup content anchored to a toggle button, in a click or mouse-over popup mode.
-    /// </summary>
     public partial class PopupBox : ContentControl
     {
         /// <summary>

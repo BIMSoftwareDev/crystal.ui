@@ -159,17 +159,17 @@ namespace Crystal.UI.Controls
                 typeof(ScrollBarAssist),
                 new PropertyMetadata(0d));
 
-        [EditorBrowsable(EditorBrowsableState.Never)]
         /// <summary>
         /// Sets the expansion progress of the thumb (0 to 1), used by the storyboard of the scroll bar template.
         /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetExpandProgress(DependencyObject element, double value)
             => element.SetValue(ExpandProgressProperty, value);
 
-        [EditorBrowsable(EditorBrowsableState.Never)]
         /// <summary>
         /// Gets the expansion progress of the thumb (0 to 1).
         /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
         public static double GetExpandProgress(DependencyObject element)
             => (double)element.GetValue(ExpandProgressProperty);
 

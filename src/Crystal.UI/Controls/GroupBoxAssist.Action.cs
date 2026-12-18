@@ -25,10 +25,10 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasHeaderActionProperty =
             HasHeaderActionPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>
         /// Gets a value indicating whether a header action is set for the group box.
         /// </summary>
+        [Browsable(false)]
         public static bool GetHasHeaderAction(DependencyObject element)
             => (bool)element.GetValue(HasHeaderActionProperty);
 
@@ -151,10 +151,10 @@ namespace Crystal.UI.Controls
         public static void SetIsHeaderDividerVisible(DependencyObject element, bool value)
             => element.SetValue(IsHeaderDividerVisibleProperty, value);
 
-        [Obsolete("Use IsHeaderDividerVisible for consistency with Card.")]
         /// <summary>
         /// Identifies the obsolete attached property that mirrors <c>IsHeaderDividerVisible</c>.
         /// </summary>
+        [Obsolete("Use IsHeaderDividerVisible for consistency with Card.")]
         public static readonly DependencyProperty ShowUnderlineProperty =
             DependencyProperty.RegisterAttached(
                 "ShowUnderline",
@@ -162,17 +162,17 @@ namespace Crystal.UI.Controls
                 typeof(GroupBoxAssist),
                 new FrameworkPropertyMetadata(false, OnShowUnderlineChanged));
 
-        [Obsolete("Use GetIsHeaderDividerVisible.")]
         /// <summary>
         /// Gets the obsolete underline flag, which mirrors the divider visibility of the header.
         /// </summary>
+        [Obsolete("Use GetIsHeaderDividerVisible.")]
         public static bool GetShowUnderline(DependencyObject element)
             => (bool)element.GetValue(ShowUnderlineProperty);
 
-        [Obsolete("Use SetIsHeaderDividerVisible.")]
         /// <summary>
         /// Sets the obsolete underline flag, which updates the divider visibility of the header.
         /// </summary>
+        [Obsolete("Use SetIsHeaderDividerVisible.")]
         public static void SetShowUnderline(DependencyObject element, bool value)
             => element.SetValue(ShowUnderlineProperty, value);
 

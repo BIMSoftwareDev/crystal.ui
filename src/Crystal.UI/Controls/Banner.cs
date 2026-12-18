@@ -103,10 +103,10 @@ namespace Crystal.UI.Controls
     /// </summary>
     public delegate void BannerClosingEventHandler(object sender, BannerClosingEventArgs e);
 
-    [StyleTypedProperty(Property = nameof(CloseButtonStyle), StyleTargetType = typeof(ButtonBase))]
     /// <summary>
     /// Message bar showing a status message with an optional icon, header, content and an action slot, which can be dismissed by the user.
     /// </summary>
+    [StyleTypedProperty(Property = nameof(CloseButtonStyle), StyleTargetType = typeof(ButtonBase))]
     public class Banner : HeaderedContentControl
     {
         private static class BooleanBoxes

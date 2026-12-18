@@ -7,10 +7,10 @@ using System.Windows.Input;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents the content of a snackbar: a message with an optional title, icon, action button and close button.</summary>
     [TypeConverter(typeof(SnackbarMessageTypeConverter))]
     [TemplatePart(Name = ActionButtonPartName, Type = typeof(ButtonBase))]
     [TemplatePart(Name = CloseButtonPartName, Type = typeof(ButtonBase))]
-    /// <summary>Represents the content of a snackbar: a message with an optional title, icon, action button and close button.</summary>
     public class SnackbarMessage : ContentControl
     {
         /// <summary>Name of the template part that draws the action button of the message.</summary>
@@ -47,8 +47,8 @@ namespace Crystal.UI.Controls
         /// <summary>Identifies the read only <c>HasTitle</c> dependency property.</summary>
         public static readonly DependencyProperty HasTitleProperty = _hasTitlePropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the message has a title, that is whether <c>Title</c> is set to a value that is not null, empty or whitespace.</summary>
+        [Browsable(false)]
         public bool HasTitle => (bool)GetValue(HasTitleProperty);
 
         /// <summary>Identifies the <c>Title</c> dependency property.</summary>
@@ -163,8 +163,8 @@ namespace Crystal.UI.Controls
         /// <summary>Identifies the read only <c>HasCustomIcon</c> dependency property.</summary>
         public static readonly DependencyProperty HasCustomIconProperty = _hasCustomIconPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the message uses a custom icon set through <c>IconKind</c> instead of the icon of its kind.</summary>
+        [Browsable(false)]
         public bool HasCustomIcon => (bool)GetValue(HasCustomIconProperty);
 
         /// <summary>Identifies the <c>IconKind</c> dependency property.</summary>
@@ -208,8 +208,8 @@ namespace Crystal.UI.Controls
         /// <summary>Identifies the read only <c>HasAction</c> dependency property.</summary>
         public static readonly DependencyProperty HasActionProperty = _hasActionPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the message has action content, that is whether <c>ActionContent</c> is set to a value that is not null and not an empty string.</summary>
+        [Browsable(false)]
         public bool HasAction => (bool)GetValue(HasActionProperty);
 
         /// <summary>Identifies the <c>ActionCommand</c> dependency property.</summary>
@@ -328,8 +328,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty EffectiveActionPlacementProperty =
             _effectiveActionPlacementPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets the placement the action button actually uses; in automatic mode it resolves to a separate line for long or multiline messages.</summary>
+        [Browsable(false)]
         public SnackbarActionButtonPlacementMode EffectiveActionPlacement =>
             (SnackbarActionButtonPlacementMode)GetValue(EffectiveActionPlacementProperty);
 
@@ -443,8 +443,8 @@ namespace Crystal.UI.Controls
                 typeof(RoutedEventHandler),
                 typeof(SnackbarMessage));
 
-        [Category("Behavior")]
         /// <summary>Occurs when the action button of the message is clicked.</summary>
+        [Category("Behavior")]
         public event RoutedEventHandler ActionClick
         {
             add => AddHandler(ActionClickEvent, value);
@@ -459,8 +459,8 @@ namespace Crystal.UI.Controls
                 typeof(RoutedEventHandler),
                 typeof(SnackbarMessage));
 
-        [Category("Behavior")]
         /// <summary>Occurs when the close button of the message is clicked.</summary>
+        [Category("Behavior")]
         public event RoutedEventHandler CloseClick
         {
             add => AddHandler(CloseClickEvent, value);

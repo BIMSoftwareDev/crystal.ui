@@ -77,9 +77,9 @@ namespace Crystal.UI.Controls
     /// <summary>Represents the method that handles the <c>Closing</c> event of a <c>Tag</c>.</summary>
     public delegate void TagClosingEventHandler(object sender, TagClosingEventArgs e);
 
+    /// <summary>Represents a compact label that can carry a color, a size and, optionally, an interactive, checkable and closable behaviour.</summary>
     [TemplatePart(Name = PartCloseButtonName, Type = typeof(ButtonBase))]
     [StyleTypedProperty(Property = nameof(CloseButtonStyle), StyleTargetType = typeof(ButtonBase))]
-    /// <summary>Represents a compact label that can carry a color, a size and, optionally, an interactive, checkable and closable behaviour.</summary>
     public partial class Tag : ContentControl, ICommandSource
     {
         /// <summary>Name of the template part that draws the close button of the tag.</summary>

@@ -6,13 +6,13 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
-    [TemplatePart(Name = _partSnackbar, Type = typeof(Snackbar))]
-    [TemplatePart(Name = _partBanner, Type = typeof(Banner))]
-    [TemplatePart(Name = _partDialogHost, Type = typeof(DialogHost))]
     /// <summary>
     /// Crystal styled window: a <c>Window</c> with its own chrome, an overlay layer for dialogs, drawers and
     /// banner messages, and a queue of snackbar messages.
     /// </summary>
+    [TemplatePart(Name = _partSnackbar, Type = typeof(Snackbar))]
+    [TemplatePart(Name = _partBanner, Type = typeof(Banner))]
+    [TemplatePart(Name = _partDialogHost, Type = typeof(DialogHost))]
     public partial class CrystalWindow : Window, IModalHost
     {
         private const string _partSnackbar = "PART_Snackbar";

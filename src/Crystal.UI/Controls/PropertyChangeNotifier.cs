@@ -62,10 +62,10 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Gets or sets the current value of the watched property.</summary>
         [Description("Returns/sets the value of the property")]
         [Category("Behavior")]
         [Bindable(true)]
-        /// <summary>Gets or sets the current value of the watched property.</summary>
         public object Value
         {
             get => GetValue(ValueProperty);

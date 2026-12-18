@@ -49,9 +49,9 @@ namespace Crystal.UI.Controls
         Left
     }
 
+    /// <summary>Small count or status label shown over the item it marks, such as an icon, a tab or a navigation entry.</summary>
     [ContentProperty(nameof(Value))]
     [TemplatePart(Name = RootPartName, Type = typeof(FrameworkElement))]
-    /// <summary>Small count or status label shown over the item it marks, such as an icon, a tab or a navigation entry.</summary>
     public partial class Badge : Control
     {
         /// <summary>Name of the badge surface template part (<c>PART_Root</c>).</summary>

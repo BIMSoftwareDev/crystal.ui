@@ -161,8 +161,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasHeaderContentProperty =
             _hasHeaderContentPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the header has content to show, that is whether <c>Header</c> is set to a value other than null or an empty string.</summary>
+        [Browsable(false)]
         public bool HasHeaderContent => (bool)GetValue(HasHeaderContentProperty);
 
         private static readonly DependencyPropertyKey _hasHeaderPropertyKey =
@@ -176,8 +176,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasHeaderProperty =
             _hasHeaderPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets a value indicating whether the divider shows a header area, that is whether it has header content or an icon.</summary>
+        [Browsable(false)]
         public bool HasHeader => (bool)GetValue(HasHeaderProperty);
 
         private static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

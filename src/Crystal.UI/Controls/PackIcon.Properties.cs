@@ -41,8 +41,8 @@ namespace Crystal.UI.Controls
         /// <summary>Identifies the read-only <c>Data</c> dependency property.</summary>
         public static readonly DependencyProperty DataProperty = DataPropertyKey.DependencyProperty;
 
-        [TypeConverter(typeof(GeometryConverter))]
         /// <summary>Gets the path data of the current icon as a markup string; <c>null</c> when no icon is set.</summary>
+        [TypeConverter(typeof(GeometryConverter))]
         public string? Data
         {
             get => (string?)GetValue(DataProperty);
@@ -59,8 +59,8 @@ namespace Crystal.UI.Controls
         /// <summary>Identifies the read-only <c>DataGeometry</c> dependency property.</summary>
         public static readonly DependencyProperty DataGeometryProperty = DataGeometryPropertyKey.DependencyProperty;
 
-        [Browsable(false)]
         /// <summary>Gets the parsed geometry of the current icon, cached per icon kind; <c>null</c> when no icon is set.</summary>
+        [Browsable(false)]
         public Geometry? DataGeometry
         {
             get => (Geometry?)GetValue(DataGeometryProperty);

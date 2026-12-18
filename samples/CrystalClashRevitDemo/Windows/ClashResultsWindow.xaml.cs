@@ -26,7 +26,7 @@ public partial class ClashResultsWindow : CrystalWindow
 
     private void OpenDetail()
     {
-        // В реальном плагине карточка открывается по выбранной паре (ElementId из SelectedItem).
+        // In a real plugin the card opens for the selected pair (the ElementId from SelectedItem).
         _ = ResultsGrid.SelectedItem as ClashRow;
         new ClashDetailWindow { Owner = this }.ShowDialog();
     }

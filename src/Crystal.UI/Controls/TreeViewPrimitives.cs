@@ -7,7 +7,7 @@ using System.Windows.Media.Animation;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Легковесный элемент отступа уровня вложенности и отрисовки направляющих линий иерархии (Indent Guides).
+    /// Lightweight indent element that draws the hierarchy guide lines (Indent Guides).
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class TreeViewIndentPresenter : FrameworkElement

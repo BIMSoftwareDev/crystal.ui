@@ -1,12 +1,12 @@
 ﻿namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Окно, которое реагирует на показ модальных окон поверх себя (затемнение).
+    /// Window that reacts to modal windows shown on top of it (dimming).
     /// </summary>
     public interface IModalHost
     {
         /// <summary>
-        /// Входит в модальный режим. Dispose результата — выход. Поддерживает вложенность.
+        /// Enters modal mode. Disposing the result exits it. Supports nesting.
         /// </summary>
         IDisposable EnterModal();
     }

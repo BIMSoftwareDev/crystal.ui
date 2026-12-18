@@ -20,8 +20,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Варианты поверхности (Variants)"
-                                   Description="Четыре базовых стиля оформления поля: Outline (по умолчанию), Inset, Filled и Ghost, а также состояния ReadOnly и Disabled."
+        <localcontrols:DemoSection Title="Surface variants (Variants)"
+                                   Description="Four base field styles: Outline (default), Inset, Filled and Ghost, plus the ReadOnly and Disabled states."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
@@ -29,7 +29,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Outline}"
                                  controls:TextBoxAssist.Label="Outline (Default)"
-                                 controls:TextBoxAssist.Hint="Введите текст..." />
+                                 controls:TextBoxAssist.Hint="Enter text..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -38,7 +38,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Inset}"
                                  controls:TextBoxAssist.Label="Inset"
-                                 controls:TextBoxAssist.Hint="Встроенная подложка..." />
+                                 controls:TextBoxAssist.Hint="A built-in background..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -47,7 +47,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Filled}"
                                  controls:TextBoxAssist.Label="Filled"
-                                 controls:TextBoxAssist.Hint="Заливка без рамки..." />
+                                 controls:TextBoxAssist.Hint="Filled without a border..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -56,7 +56,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Ghost}"
                                  controls:TextBoxAssist.Label="Ghost"
-                                 controls:TextBoxAssist.Hint="Прозрачное поле..." />
+                                 controls:TextBoxAssist.Hint="A transparent field..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -73,16 +73,16 @@
                     <smtx:XamlDisplay UniqueKey="Input_Variant_Disabled">
                         <TextBox Width="230"
                                  IsEnabled="False"
-                                 Text="Недоступно для изменения"
+                                 Text="Not available for editing"
                                  controls:TextBoxAssist.Label="Disabled" />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Размеры (Sizes: Xs, Sm, Md, Lg) -->
-        <localcontrols:DemoSection Title="Размеры (Size)"
-                                   Description="Четыре стандартизированные высоты контролов (Xs, Sm, Md, Lg), синхронизированные между TextBox, PasswordBox и ComboBox."
+        <!-- 2. Sizes (Xs, Sm, Md, Lg) -->
+        <localcontrols:DemoSection Title="Sizes (Size)"
+                                   Description="Four standardized control heights (Xs, Sm, Md, Lg), synchronized between TextBox, PasswordBox and ComboBox."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Bottom">
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
@@ -91,7 +91,7 @@
                                  controls:TextBoxAssist.Size="Xs"
                                  controls:TextBoxAssist.Label="Extra Small (Xs)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Поиск (Xs)..." />
+                                 controls:TextBoxAssist.Hint="Search (Xs)..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -101,7 +101,7 @@
                                  controls:TextBoxAssist.Size="Sm"
                                  controls:TextBoxAssist.Label="Small (Sm)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Поиск (Sm)..." />
+                                 controls:TextBoxAssist.Hint="Search (Sm)..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -111,7 +111,7 @@
                                  controls:TextBoxAssist.Size="Md"
                                  controls:TextBoxAssist.Label="Medium (Md — Default)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Поиск (Md)..." />
+                                 controls:TextBoxAssist.Hint="Search (Md)..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -121,21 +121,21 @@
                                  controls:TextBoxAssist.Size="Lg"
                                  controls:TextBoxAssist.Label="Large (Lg)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Поиск (Lg)..." />
+                                 controls:TextBoxAssist.Hint="Search (Lg)..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="TextBox: Иконки, аддоны и счётчик символов"
-                                   Description="Поддержка ведущих/замыкающих иконок, текстовых префиксов и суффиксов, кнопки очистки (HasClearButton), обязательных полей (IsRequired) и счётчика длины."
+        <localcontrols:DemoSection Title="TextBox: icons, addons and character counter"
+                                   Description="Support for leading/trailing icons, text prefixes and suffixes, a clear button (HasClearButton), required fields (IsRequired) and a length counter."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="TextBox_LeadingIcon_Clear">
                         <TextBox Width="250"
                                  Text="Crystal UI Kit"
-                                 controls:TextBoxAssist.Label="Поиск по компонентам"
+                                 controls:TextBoxAssist.Label="Search components"
                                  controls:TextBoxAssist.LeadingIcon="Search"
                                  controls:TextBoxAssist.HasClearButton="True"
                                  controls:TextBoxAssist.SelectAllOnFocus="True" />
@@ -146,10 +146,10 @@
                     <smtx:XamlDisplay UniqueKey="TextBox_Prefix_Suffix">
                         <TextBox Width="250"
                                  Text="12500"
-                                 controls:TextBoxAssist.Label="Стоимость лицензии"
+                                 controls:TextBoxAssist.Label="License cost"
                                  controls:TextBoxAssist.IsRequired="True"
                                  controls:TextBoxAssist.PrefixText="₽"
-                                 controls:TextBoxAssist.SuffixText="в месяц" />
+                                 controls:TextBoxAssist.SuffixText="per month" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -157,8 +157,8 @@
                     <smtx:XamlDisplay UniqueKey="TextBox_Domain_Addons">
                         <TextBox Width="250"
                                  Text="crystal-ui"
-                                 controls:TextBoxAssist.Label="Адрес проекта"
-                                 controls:TextBoxAssist.HeaderTrailingContent="Публичный"
+                                 controls:TextBoxAssist.Label="Project address"
+                                 controls:TextBoxAssist.HeaderTrailingContent="Public"
                                  controls:TextBoxAssist.PrefixText="https://"
                                  controls:TextBoxAssist.SuffixText=".atomsk.ru" />
                     </smtx:XamlDisplay>
@@ -168,9 +168,9 @@
                     <smtx:XamlDisplay UniqueKey="TextBox_CharCounter">
                         <TextBox Width="250"
                                  MaxLength="40"
-                                 Text="Краткий заголовок релиза"
-                                 controls:TextBoxAssist.Label="Название релиза"
-                                 controls:TextBoxAssist.HelperText="Максимум 40 символов"
+                                 Text="A short release title"
+                                 controls:TextBoxAssist.Label="Release name"
+                                 controls:TextBoxAssist.HelperText="Maximum 40 characters"
                                  controls:TextBoxAssist.CharacterCounterVisibility="Visible"
                                  controls:TextBoxAssist.HasClearButton="True" />
                     </smtx:XamlDisplay>
@@ -178,8 +178,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Многострочное поле (Textarea и ResizeDirection)"
-                                   Description="Стиль Crystal.TextBox.Textarea включает перенос строк и перетаскивание размера за правый нижний угол (Vertical, Horizontal, Both, None)."
+        <localcontrols:DemoSection Title="A multi-line field (Textarea and ResizeDirection)"
+                                   Description="The Crystal.TextBox.Textarea style enables line wrapping and resizing by dragging the bottom-right corner (Vertical, Horizontal, Both, None)."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
@@ -187,10 +187,10 @@
                         <TextBox Width="340"
                                  Style="{StaticResource Crystal.TextBox.Textarea}"
                                  MaxLength="250"
-                                 Text="Поддержка изменения высоты мышью за правый нижний маркер."
-                                 controls:TextBoxAssist.Label="Описание задачи (Vertical Resize)"
-                                 controls:TextBoxAssist.Hint="Введите подробное описание..."
-                                 controls:TextBoxAssist.HelperText="Потяните за правый нижний угол"
+                                 Text="Support for resizing with the mouse by the bottom-right handle."
+                                 controls:TextBoxAssist.Label="Task description (Vertical Resize)"
+                                 controls:TextBoxAssist.Hint="Enter a detailed description..."
+                                 controls:TextBoxAssist.HelperText="Drag the bottom-right corner"
                                  controls:TextBoxAssist.CharacterCounterVisibility="Visible" />
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -200,25 +200,25 @@
                         <TextBox Width="340"
                                  Style="{StaticResource Crystal.TextBox.Textarea}"
                                  controls:TextBoxAssist.ResizeDirection="Both"
-                                 controls:TextBoxAssist.Label="Свободный размер (ResizeDirection = Both)"
-                                 controls:TextBoxAssist.Hint="Можно менять ширину и высоту..." />
+                                 controls:TextBoxAssist.Label="Free resize (ResizeDirection = Both)"
+                                 controls:TextBoxAssist.Hint="You can change the width and height..." />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Поле пароля (PasswordBox)"
-                                   Description="Поддерживает все визуальные свойства TextBoxAssist, встроенную кнопку показа пароля (CanRevealPassword), кнопку очистки и счётчик символов."
+        <localcontrols:DemoSection Title="Password field (PasswordBox)"
+                                   Description="Supports all TextBoxAssist visual properties, a built-in password reveal button (CanRevealPassword), a clear button and a character counter."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="PasswordBox_Default">
                         <PasswordBox Width="250"
                                      Password="SecretPass2026!"
-                                     controls:TextBoxAssist.Label="Пароль"
+                                     controls:TextBoxAssist.Label="Password"
                                      controls:TextBoxAssist.IsRequired="True"
                                      controls:TextBoxAssist.LeadingIcon="Lock"
-                                     controls:TextBoxAssist.Hint="Введите пароль..."
+                                     controls:TextBoxAssist.Hint="Enter a password..."
                                      controls:TextBoxAssist.HasClearButton="True" />
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -229,9 +229,9 @@
                                      MaxLength="32"
                                      Password="AdminKey#99"
                                      Style="{StaticResource Crystal.PasswordBox.Inset}"
-                                     controls:TextBoxAssist.Label="Ключ шифрования (Inset)"
+                                     controls:TextBoxAssist.Label="Encryption key (Inset)"
                                      controls:TextBoxAssist.HeaderTrailingContent="AES-256"
-                                     controls:TextBoxAssist.HelperText="Минимум 8 символов"
+                                     controls:TextBoxAssist.HelperText="Minimum 8 characters"
                                      controls:TextBoxAssist.CharacterCounterVisibility="Visible" />
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -241,15 +241,15 @@
                         <PasswordBox Width="250"
                                      Password="123456"
                                      controls:PasswordBoxAssist.CanRevealPassword="False"
-                                     controls:TextBoxAssist.Label="PIN-код (без кнопки показа)"
+                                     controls:TextBoxAssist.Label="PIN code (without the reveal button)"
                                      controls:TextBoxAssist.Hint="••••••" />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Выпадающий список (ComboBox и ComboBoxAssist)"
-                                   Description="Поддержка встроенного поиска с фильтрацией в реальном времени (IsSearchEnabled), кнопки сброса, закреплённого футера, индикатора загрузки и размещения подписи слева."
+        <localcontrols:DemoSection Title="Drop-down list (ComboBox and ComboBoxAssist)"
+                                   Description="Built-in search with real-time filtering (IsSearchEnabled), a reset button, a pinned footer, a loading indicator and an option to place the label on the left."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -268,10 +268,10 @@
                     <smtx:XamlDisplay UniqueKey="ComboBox_Searchable">
                         <ComboBox Width="250"
                                   SelectedIndex="0"
-                                  controls:ComboBoxAssist.Label="Фреймворк (с поиском)"
+                                  controls:ComboBoxAssist.Label="Framework (with search)"
                                   controls:ComboBoxAssist.LeadingIcon="Layers"
                                   controls:ComboBoxAssist.IsSearchEnabled="True"
-                                  controls:ComboBoxAssist.SearchHint="Фильтр по названию..."
+                                  controls:ComboBoxAssist.SearchHint="Filter by name..."
                                   controls:ComboBoxAssist.HasClearButton="True">
                             <ComboBoxItem Content="WPF (.NET 8)" />
                             <ComboBoxItem Content="Avalonia UI" />
@@ -286,14 +286,14 @@
                     <smtx:XamlDisplay UniqueKey="ComboBox_Editable">
                         <ComboBox Width="250"
                                   IsEditable="True"
-                                  controls:ComboBoxAssist.Label="Редактируемый (IsEditable)"
-                                  controls:ComboBoxAssist.Hint="Выберите или введите..."
+                                  controls:ComboBoxAssist.Label="Editable (IsEditable)"
+                                  controls:ComboBoxAssist.Hint="Select or type..."
                                   controls:ComboBoxAssist.HasClearButton="True"
                                   controls:ComboBoxAssist.SelectAllOnFocus="True">
-                            <ComboBoxItem Content="Екатеринбург" />
-                            <ComboBoxItem Content="Москва" />
-                            <ComboBoxItem Content="Санкт-Петербург" />
-                            <ComboBoxItem Content="Новосибирск" />
+                            <ComboBoxItem Content="Yekaterinburg" />
+                            <ComboBoxItem Content="Moscow" />
+                            <ComboBoxItem Content="Saint Petersburg" />
+                            <ComboBoxItem Content="Novosibirsk" />
                         </ComboBox>
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -303,16 +303,16 @@
                         <ComboBox Width="250"
                                   SelectedIndex="1"
                                   Style="{StaticResource Crystal.ComboBox.Filled}"
-                                  controls:ComboBoxAssist.Label="Тег задачи (Filled + Footer)"
+                                  controls:ComboBoxAssist.Label="Task tag (Filled + Footer)"
                                   controls:ComboBoxAssist.IsSearchEnabled="True">
                             <controls:ComboBoxAssist.PopupFooterContent>
-                                <TextBlock Text="Всего доступно 4 категории"
+                                <TextBlock Text="4 categories in total"
                                            Margin="6,2"
                                            FontSize="11"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </controls:ComboBoxAssist.PopupFooterContent>
-                            <ComboBoxItem Content="Bug / Ошибка" />
-                            <ComboBoxItem Content="Feature / Разработка" />
+                            <ComboBoxItem Content="Bug / Error" />
+                            <ComboBoxItem Content="Feature / Development" />
                             <ComboBoxItem Content="Design / UI-Kit" />
                             <ComboBoxItem Content="Documentation" />
                         </ComboBox>
@@ -322,16 +322,16 @@
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="ComboBox_States_LoaderEmpty">
                         <ComboBox Width="250"
-                                  controls:ComboBoxAssist.Label="Состояния Popup (откройте список)"
-                                  controls:ComboBoxAssist.Hint="Проверка Loader / Empty..."
+                                  controls:ComboBoxAssist.Label="Popup states (open the list)"
+                                  controls:ComboBoxAssist.Hint="Loader / Empty check..."
                                   controls:ComboBoxAssist.ShowLoader="{Binding IsChecked, ElementName=ComboLoaderToggle}"
-                                  controls:ComboBoxAssist.LoadingText="Загрузка справочника..."
+                                  controls:ComboBoxAssist.LoadingText="Loading the directory..."
                                   controls:ComboBoxAssist.ShowNotFoundText="{Binding IsChecked, ElementName=ComboEmptyToggle}"
-                                  controls:ComboBoxAssist.NotFoundText="Ничего не найдено"
-                                  controls:ComboBoxAssist.HelperText="Переключите флажки в шапке секции">
-                            <ComboBoxItem Content="Элемент 1" />
-                            <ComboBoxItem Content="Элемент 2" />
-                            <ComboBoxItem Content="Элемент 3" />
+                                  controls:ComboBoxAssist.NotFoundText="Nothing found"
+                                  controls:ComboBoxAssist.HelperText="Toggle the checkboxes in the section header">
+                            <ComboBoxItem Content="Element 1" />
+                            <ComboBoxItem Content="Element 2" />
+                            <ComboBoxItem Content="Element 3" />
                         </ComboBox>
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -340,29 +340,29 @@
                     <smtx:XamlDisplay UniqueKey="ComboBox_LabelLeft">
                         <ComboBox Width="280"
                                   SelectedIndex="0"
-                                  controls:ComboBoxAssist.Label="Сортировка:"
+                                  controls:ComboBoxAssist.Label="Sorting:"
                                   controls:ComboBoxAssist.LabelPlacement="Left">
-                            <ComboBoxItem Content="По дате обновления" />
-                            <ComboBoxItem Content="По имени (А–Я)" />
-                            <ComboBoxItem Content="По приоритету" />
+                            <ComboBoxItem Content="By update date" />
+                            <ComboBoxItem Content="By name (A–Z)" />
+                            <ComboBoxItem Content="By priority" />
                         </ComboBox>
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Семантические состояния (State)"
-                                   Description="Единообразная подсветка рамки, Focus Ring, текста подсказки и иконки ошибки (ShowValidationIcon) для TextBox, PasswordBox и ComboBox."
+        <localcontrols:DemoSection Title="Semantic states (State)"
+                                   Description="Consistent highlighting of the border, focus ring, helper text and error icon (ShowValidationIcon) for TextBox, PasswordBox and ComboBox."
                                    Margin="0,0,0,0">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="Input_State_Success">
                         <TextBox Width="250"
                                  Text="alex.andreev@atomsk.ru"
-                                 controls:TextBoxAssist.Label="Корпоративный Email (Success)"
+                                 controls:TextBoxAssist.Label="Corporate Email (Success)"
                                  controls:TextBoxAssist.LeadingIcon="Mail"
                                  controls:TextBoxAssist.State="Success"
-                                 controls:TextBoxAssist.HelperText="Адрес свободен и подтверждён" />
+                                 controls:TextBoxAssist.HelperText="The address is available and verified" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -370,36 +370,36 @@
                     <smtx:XamlDisplay UniqueKey="Input_State_Warning">
                         <PasswordBox Width="250"
                                      Password="qwerty123"
-                                     controls:TextBoxAssist.Label="Пароль (Warning)"
+                                     controls:TextBoxAssist.Label="Password (Warning)"
                                      controls:TextBoxAssist.State="Warning"
-                                     controls:TextBoxAssist.HelperText="Средняя надёжность: добавьте спецсимвол" />
+                                     controls:TextBoxAssist.HelperText="Medium strength: add a special character" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="Input_State_Error_TextBox">
                         <TextBox Width="250"
-                                 Text="некорректный_инн"
-                                 controls:TextBoxAssist.Label="ИНН организации (Error)"
+                                 Text="invalid_tax_id"
+                                 controls:TextBoxAssist.Label="Organization tax ID (Error)"
                                  controls:TextBoxAssist.IsRequired="True"
                                  controls:TextBoxAssist.State="Error"
                                  controls:TextBoxAssist.ShowValidationIcon="True"
-                                 controls:TextBoxAssist.HelperText="ИНН должен содержать 10 или 12 цифр" />
+                                 controls:TextBoxAssist.HelperText="The tax ID must contain 10 or 12 digits" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="Input_State_Error_ComboBox">
                         <ComboBox Width="250"
-                                  controls:ComboBoxAssist.Label="Подразделение (Error)"
+                                  controls:ComboBoxAssist.Label="Department (Error)"
                                   controls:ComboBoxAssist.IsRequired="True"
-                                  controls:ComboBoxAssist.Hint="Не выбрано..."
+                                  controls:ComboBoxAssist.Hint="Nothing selected..."
                                   controls:ComboBoxAssist.State="Error"
                                   controls:ComboBoxAssist.ShowValidationIcon="True"
-                                  controls:ComboBoxAssist.HelperText="Выберите подразделение из списка">
-                            <ComboBoxItem Content="Департамент проектирования" />
-                            <ComboBoxItem Content="Отдел закупок" />
-                            <ComboBoxItem Content="ИТ-служба" />
+                                  controls:ComboBoxAssist.HelperText="Select a department from the list">
+                            <ComboBoxItem Content="Design department" />
+                            <ComboBoxItem Content="Purchasing department" />
+                            <ComboBoxItem Content="IT service" />
                         </ComboBox>
                     </smtx:XamlDisplay>
                 </StackPanel>

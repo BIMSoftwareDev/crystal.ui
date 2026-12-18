@@ -74,7 +74,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Альтернативная иконка для раскрытого родительского узла (например, <c>FolderOpen</c>).
+        /// Alternative icon for an expanded parent node (for example, <c>FolderOpen</c>).
         /// </summary>
         public static readonly DependencyProperty ExpandedLeadingIconProperty =
             DependencyProperty.RegisterAttached(

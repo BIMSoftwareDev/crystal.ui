@@ -15,8 +15,8 @@
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Интерактивная таблица, типы колонок и Chrome-слоты"
-                                   Description="Поддерживает Label, Description, ToolbarContent и FooterContent. Включено редактирование ячеек в один клик (EnableEditBoxAssist) и автостилизация колонок Text, CheckBox, ComboBox и Hyperlink."
+        <localcontrols:DemoSection Title="An interactive table, column types and Chrome slots"
+                                   Description="Supports Label, Description, ToolbarContent and FooterContent. One-click cell editing (EnableEditBoxAssist) is enabled, as well as automatic styling of Text, CheckBox, ComboBox and Hyperlink columns."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -35,20 +35,20 @@
             <smtx:XamlDisplay UniqueKey="DataGrid_Main_Interactive"
                               HorizontalAlignment="Stretch">
                 <DataGrid ItemsSource="{Binding Employees}"
-                          controls:DataGridAssist.Label="Команда разработки"
-                          controls:DataGridAssist.Description="Нажмите на любую ячейку (TextBox, ComboBox или CheckBox) для мгновенного редактирования без двойного клика."
+                          controls:DataGridAssist.Label="Development team"
+                          controls:DataGridAssist.Description="Click any cell (TextBox, ComboBox or CheckBox) to edit instantly without a double click."
                           controls:DataGridAssist.EditTextOnSingleClick="{Binding IsChecked, ElementName=SingleClickEditToggle}"
                           controls:DataGridAssist.ShowSelectionIndicator="{Binding IsChecked, ElementName=SelectionIndicatorToggle}">
 
                     <controls:DataGridAssist.ToolbarContent>
-                        <Button Content="+ Добавить строку"
+                        <Button Content="+ Add row"
                                 Command="{Binding AddRowCommand}"
                                 Style="{StaticResource Crystal.Button.Primary}" />
                     </controls:DataGridAssist.ToolbarContent>
 
                     <controls:DataGridAssist.FooterContent>
                         <DockPanel>
-                            <TextBlock Text="{Binding Employees.Count, StringFormat='Всего записей: {0}'}"
+                            <TextBlock Text="Total records: {0}"
                                        VerticalAlignment="Center" />
                             <TextBlock DockPanel.Dock="Right"
                                        Text="VirtualizationMode = Recycling · ScrollUnit = Pixel"
@@ -57,16 +57,16 @@
                     </controls:DataGridAssist.FooterContent>
 
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Код"
+                        <DataGridTextColumn Header="Code"
                                             Binding="{Binding Code}"
                                             Width="100"
                                             ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Muted}" />
 
-                        <DataGridTextColumn Header="Сотрудник"
+                        <DataGridTextColumn Header="Employee"
                                             Binding="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"
                                             Width="*" />
 
-                        <DataGridComboBoxColumn Header="Роль (ComboBox)"
+                        <DataGridComboBoxColumn Header="Role (ComboBox)"
                                                 SelectedItemBinding="{Binding Role, UpdateSourceTrigger=PropertyChanged}"
                                                 Width="210">
                             <DataGridComboBoxColumn.ElementStyle>
@@ -81,7 +81,7 @@
                             </DataGridComboBoxColumn.EditingElementStyle>
                         </DataGridComboBoxColumn>
 
-                        <DataGridTextColumn Header="Ставка, ₽"
+                        <DataGridTextColumn Header="Rate, ₽"
                                             Binding="{Binding Rate, StringFormat={}{0:N0}}"
                                             Width="130"
                                             ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Numeric}">
@@ -92,7 +92,7 @@
                             </DataGridTextColumn.HeaderStyle>
                         </DataGridTextColumn>
 
-                        <DataGridCheckBoxColumn Header="Активен"
+                        <DataGridCheckBoxColumn Header="Active"
                                                 Binding="{Binding IsActive, UpdateSourceTrigger=PropertyChanged}"
                                                 Width="90">
                             <DataGridCheckBoxColumn.HeaderStyle>
@@ -106,8 +106,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Плотность строк (Density) и стиль Striped"
-                                   Description="Свойство DataGridAssist.Density управляет высотой строк, заголовков и внутренними отступами ячеек: Compact (32px), Standard (40px) и Comfortable (52px)."
+        <localcontrols:DemoSection Title="Row density (Density) and the Striped style"
+                                   Description="The DataGridAssist.Density property controls the height of rows, headers and the inner padding of cells: Compact (32px), Standard (40px) and Comfortable (52px)."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <ComboBox x:Name="DensitySelector"
@@ -127,11 +127,11 @@
                           Style="{StaticResource Crystal.DataGrid.Striped}"
                           controls:DataGridAssist.Density="{Binding SelectedItem, ElementName=DensitySelector}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="110" />
-                        <DataGridTextColumn Header="Сотрудник" Binding="{Binding FullName}" Width="*" />
-                        <DataGridTextColumn Header="Отдел" Binding="{Binding Department}" Width="180" />
-                        <DataGridTextColumn Header="Роль" Binding="{Binding Role}" Width="200" />
-                        <DataGridTextColumn Header="Ставка, ₽"
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />
+                        <DataGridTextColumn Header="Employee" Binding="{Binding FullName}" Width="*" />
+                        <DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="180" />
+                        <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="200" />
+                        <DataGridTextColumn Header="Rate, ₽"
                                             Binding="{Binding Rate, StringFormat={}{0:N0}}"
                                             Width="140"
                                             ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Numeric}" />
@@ -140,8 +140,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Состояния загрузки (IsLoading) и пустой таблицы (EmptyState)"
-                                   Description="При пустом ItemsSource таблица автоматически выводит EmptyText или кастомный EmptyContent под заголовками колонок. При IsLoading=True поверх строк отображается неблокирующий оверлей со спиннером."
+        <localcontrols:DemoSection Title="Loading (IsLoading) and empty table (EmptyState) states"
+                                   Description="When ItemsSource is empty the table automatically shows EmptyText or a custom EmptyContent below the column headers. With IsLoading=True a non-blocking overlay with a spinner is shown above the rows."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -150,11 +150,11 @@
                                   IsChecked="False"
                                   Style="{StaticResource Crystal.Button.Outline}"
                                   Margin="0,0,6,0" />
-                    <Button Content="Очистить данные (Empty)"
+                    <Button Content="Clear the data (Empty)"
                             Command="{Binding ClearStateItemsCommand}"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             Margin="0,0,6,0" />
-                    <Button Content="Восстановить"
+                    <Button Content="Restore"
                             Command="{Binding RestoreStateItemsCommand}"
                             Style="{StaticResource Crystal.Button.Ghost}" />
                 </StackPanel>
@@ -166,20 +166,20 @@
                           ItemsSource="{Binding StateDemoItems}"
                           IsReadOnly="True"
                           controls:DataGridAssist.IsLoading="{Binding IsChecked, ElementName=LoadingStateToggle}"
-                          controls:DataGridAssist.LoadingText="Синхронизация справочника сотрудников..."
-                          controls:DataGridAssist.EmptyText="Список сотрудников пуст. Нажмите «Восстановить», чтобы загрузить записи.">
+                          controls:DataGridAssist.LoadingText="Synchronizing the employee directory..."
+                          controls:DataGridAssist.EmptyText="The employee list is empty. Click Restore to load the records.">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="110" />
-                        <DataGridTextColumn Header="Сотрудник" Binding="{Binding FullName}" Width="*" />
-                        <DataGridTextColumn Header="Отдел" Binding="{Binding Department}" Width="180" />
-                        <DataGridTextColumn Header="Роль" Binding="{Binding Role}" Width="200" />
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />
+                        <DataGridTextColumn Header="Employee" Binding="{Binding FullName}" Width="*" />
+                        <DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="180" />
+                        <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="200" />
                     </DataGrid.Columns>
                 </DataGrid>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Варианты поверхности (Elevated и Flat)"
-                                   Description="Crystal.DataGrid.Elevated добавляет тень карточке таблицы, а Crystal.DataGrid.Flat убирает внешнюю рамку и скругление для встраивания внутрь других контейнеров.">
+        <localcontrols:DemoSection Title="Surface variants (Elevated and Flat)"
+                                   Description="Crystal.DataGrid.Elevated adds a shadow to the table card, while Crystal.DataGrid.Flat removes the outer border and corner radius for embedding inside other containers.">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -196,9 +196,9 @@
                                   Style="{StaticResource Crystal.DataGrid.Elevated}"
                                   controls:DataGridAssist.Density="Compact">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="85" />
-                                <DataGridTextColumn Header="Сотрудник" Binding="{Binding FullName}" Width="*" />
-                                <DataGridTextColumn Header="Отдел" Binding="{Binding Department}" Width="130" />
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="85" />
+                                <DataGridTextColumn Header="Employee" Binding="{Binding FullName}" Width="*" />
+                                <DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="130" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </smtx:XamlDisplay>
@@ -218,13 +218,13 @@
                                   Style="{StaticResource Crystal.DataGrid.Flat}"
                                   controls:DataGridAssist.Density="Compact">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="85" />
-                                <DataGridTextColumn Header="Сотрудник" Binding="{Binding FullName}" Width="*" />
-                                <DataGridTextColumn Header="Отдел" Binding="{Binding Department}" Width="130" />
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="85" />
+                                <DataGridTextColumn Header="Employee" Binding="{Binding FullName}" Width="*" />
+                                <DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="130" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Crystal.DataGrid.Flat (без внешней рамки)"
+                    <TextBlock Text="Crystal.DataGrid.Flat (without the outer border)"
                                Margin="0,10,0,0"
                                HorizontalAlignment="Center"
                                FontSize="12"

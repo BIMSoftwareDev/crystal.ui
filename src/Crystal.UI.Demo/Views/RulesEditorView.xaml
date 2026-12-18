@@ -15,11 +15,11 @@
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Редактор правил проверки (композит для плагина)"
-                                   Description="Список правил коллизий: тумблер включения, серьёзность тегом, описание и удаление. Кнопка «Добавить правило» в шапке секции. Собрано из Card, ListView, CheckBox (Switch), Tag и Button."
+        <localcontrols:DemoSection Title="Validation rules editor (plugin composite)"
+                                   Description="List of clash rules: an enable switch, severity as a tag, description and removal. An &quot;Add rule&quot; button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
-                <Button Content="Добавить правило"
+                <Button Content="Add rule"
                         Style="{StaticResource Crystal.Button.Primary}"
                         controls:ButtonAssist.Size="Sm"
                         controls:ButtonAssist.HasLeadingIcon="True"
@@ -72,7 +72,7 @@
 
                                 <Button Grid.Column="3"
                                         Content="{x:Null}"
-                                        ToolTip="Удалить правило"
+                                        ToolTip="Delete the rule"
                                         Style="{StaticResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="IconSm"
                                         controls:ButtonAssist.HasLeadingIcon="True"

@@ -5,9 +5,9 @@ using Xunit;
 namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
-/// Визуальная регрессия: фиксированная сцена контролов рендерится offscreen в PNG
-/// (Light/Dark, 100%/150% DPI) и сравнивается с эталоном из VisualBaselines.
-/// Эталон обновляется осознанно — содержимым *.actual.png, который пишется при расхождении.
+/// Visual regression: a fixed scene of controls is rendered offscreen to PNG
+/// (Light/Dark, 100%/150% DPI) and compared against the baseline in VisualBaselines.
+/// The baseline is updated deliberately — with the contents of *.actual.png, written on a mismatch.
 /// </summary>
 public class VisualRegressionTests
 {
@@ -51,8 +51,8 @@ public class VisualRegressionTests
         {
             File.WriteAllBytes(baselinePath, actualPng);
             Assert.Fail(
-                "Визуальный эталон отсутствовал и был создан: " + baselinePath +
-                ". Закоммитьте его и перезапустите тесты.");
+                "The visual baseline was missing and has been created: " + baselinePath +
+                ". Commit it and re-run the tests.");
         }
 
         var expected = VisualTestHost.DecodePng(File.ReadAllBytes(baselinePath));
@@ -63,8 +63,8 @@ public class VisualRegressionTests
             var actualPath = Path.Combine(BaselinesDir, name + ".actual.png");
             File.WriteAllBytes(actualPath, actualPng);
             Assert.Fail(
-                $"Размер отрендеренной сцены {actual.Width}×{actual.Height} не совпадает с эталоном " +
-                $"{expected.Width}×{expected.Height} ({name}). Фактический PNG: {actualPath}");
+                $"The rendered scene size {actual.Width}×{actual.Height} does not match the baseline " +
+                $"{expected.Width}×{expected.Height} ({name}). Actual PNG: {actualPath}");
         }
 
         var (diffPixels, maxDelta) = VisualTestHost.Compare(
@@ -80,10 +80,10 @@ public class VisualRegressionTests
             File.WriteAllBytes(actualPath, actualPng);
 
             Assert.Fail(
-                $"Визуальная сцена «{name}» разошлась с эталоном: {diffPixels} пикселей из {total} " +
-                $"отличаются (допустимо {allowed}), максимальное отклонение канала {maxDelta}. " +
-                $"Если изменение намеренное — замените {Path.GetFileName(baselinePath)} на {Path.GetFileName(actualPath)} " +
-                $"и опишите изменение в CHANGELOG.");
+                $"The visual scene '{name}' differs from the baseline: {diffPixels} pixels out of {total} " +
+                $"differ (allowed {allowed}), maximum channel deviation {maxDelta}. " +
+                $"If the change is intentional, replace {Path.GetFileName(baselinePath)} with {Path.GetFileName(actualPath)} " +
+                $"and describe the change in CHANGELOG.");
         }
     }
 }

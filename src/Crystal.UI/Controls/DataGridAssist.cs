@@ -108,8 +108,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Позволяет отключить вход в редактирование текстовых ячеек по одиночному клику (оставив F2 / двойной клик / ввод с клавиатуры),
-        /// сохраняя при этом редактирование в 1 клик для CheckBox и ComboBox. По умолчанию True.
+        /// Lets you disable entering edit mode on text cells with a single click (keeping F2 / double click / keyboard input),
+        /// while keeping one-click editing for CheckBox and ComboBox. True by default.
         /// </summary>
         public static readonly DependencyProperty EditTextOnSingleClickProperty =
             DependencyProperty.RegisterAttached(
@@ -131,7 +131,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Предотвращает резкий сброс горизонтального скролла к началу строки при клике мышью по широким таблицам.
+        /// Prevents the sudden reset of the horizontal scroll to the start of the row when clicking wide tables with the mouse.
         /// </summary>
         public static readonly DependencyProperty PreventHorizontalJumpOnClickProperty =
             DependencyProperty.RegisterAttached(
@@ -154,7 +154,7 @@ namespace Crystal.UI.Controls
 
         private static void OnRowRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
         {
-            // Гасим только авто-прыжок всей широкой строки (TargetRect.IsEmpty), сохраняя прокрутку клавиатурой к конкретной ячейке
+            // Suppress only the automatic jump of the whole wide row (TargetRect.IsEmpty), keeping keyboard scrolling to a specific cell
             if (sender is DataGridRow row &&
                 ReferenceEquals(e.TargetObject, row) &&
                 e.TargetRect.IsEmpty &&
@@ -217,7 +217,7 @@ namespace Crystal.UI.Controls
 
         private static void AllowDirectEditWithoutFocus(DataGrid dataGrid, MouseButtonEventArgs e)
         {
-            // Не мешаем множественному выделению через Ctrl+Click / Shift+Click
+            // Do not interfere with multi-selection via Ctrl+Click / Shift+Click
             if (dataGrid.IsReadOnly || Keyboard.Modifiers != ModifierKeys.None)
                 return;
 
@@ -225,7 +225,7 @@ namespace Crystal.UI.Controls
             if (originalSource is null)
                 return;
 
-            // Игнорируем клики по полосам прокрутки, заголовкам и кнопкам
+            // Ignore clicks on scrollbars, headers and buttons
             if (IsInteractiveChrome(originalSource, dataGrid))
                 return;
 
@@ -240,14 +240,14 @@ namespace Crystal.UI.Controls
             if (column is DataGridTextColumn && !GetEditTextOnSingleClick(dataGrid))
                 return;
 
-            // Защита от перехвата кликов из вложенного DataGrid (например, внутри RowDetailsTemplate)
+            // Guard against click interception from a nested DataGrid (for example inside RowDetailsTemplate)
             if (!ReferenceEquals(FindAncestor<DataGrid>(dataGridCell), dataGrid))
                 return;
 
             if (dataGridCell.Content is not UIElement displayElement)
                 return;
 
-            // Для CheckBox проверяем попадание именно по индикатору до входа в режим редактирования
+            // For a CheckBox, require a hit on the indicator itself before entering edit mode
             var isCheckBoxHit = false;
             if (displayElement is ToggleButton)
             {
@@ -279,7 +279,7 @@ namespace Crystal.UI.Controls
             if (!dataGrid.BeginEdit(e))
                 return;
 
-            // Обязательный расчёт геометрии нового редактора перед позиционированием каретки или открытием Popup
+            // Required geometry pass on the new editor before positioning the caret or opening the Popup
             dataGridCell.UpdateLayout();
 
             switch (dataGridCell.Content)
@@ -324,8 +324,8 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Компактная панель для заголовка колонки: располагает иконку сортировки вплотную к тексту
-    /// с поддержкой Left / Center / Right выравнивания и корректного TextTrimming при сужении колонки.
+    /// Compact panel for a column header: places the sort icon right next to the text
+    /// with Left / Center / Right alignment support and correct TextTrimming when the column narrows.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DataGridHeaderPanel : Panel
@@ -400,7 +400,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Внутренний singleton-конвертер проверки на непустое значение (null / пустая строка -> Collapsed).
+    /// Internal singleton converter that checks for a non-empty value (null / empty string -> Collapsed).
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DataGridValueToVisibilityConverter : IValueConverter

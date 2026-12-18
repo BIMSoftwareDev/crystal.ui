@@ -15,8 +15,8 @@ namespace Crystal.UI.Theming
     }
 
     /// <summary>
-    /// Переключение темы для всего приложения. Вызывать только из UI-потока.
-    /// По умолчанию используется <see cref="CrystalThemeVariant.Light"/>.
+    /// Application-wide theme switch. Call from the UI thread only.
+    /// <see cref="CrystalThemeVariant.Light"/> is used by default.
     /// </summary>
     public static class ThemeManager
     {

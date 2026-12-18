@@ -4,10 +4,10 @@ using System.Resources;
 namespace Crystal.UI.Localization;
 
 /// <summary>
-/// Строки интерфейса библиотеки. Нейтральный ресурс — русский (поведение по умолчанию
-/// сохранено), английский поставляется сателлитом <c>Resources/Strings.en.resx</c>.
-/// Язык выбирается по <see cref="CultureInfo.CurrentUICulture"/>; если переопределить
-/// язык в приложении, строки подхватятся при следующем чтении свойства.
+/// Library UI strings. The neutral resource is Russian (the default behavior is
+/// preserved), and English is supplied by the <c>Resources/Strings.en.resx</c> satellite.
+/// The language is chosen from <see cref="CultureInfo.CurrentUICulture"/>; if you override
+/// the language in the application, the strings are picked up on the next read of a property.
 /// </summary>
 public static class CrystalStrings
 {
@@ -17,48 +17,48 @@ public static class CrystalStrings
     private static string Get(string key) =>
         _resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
-    /// <summary>Формат строки «выбрано N» в Actionbar: <c>Выбрано: {0}</c>.</summary>
+    /// <summary>Format of the "N selected" line in the Actionbar: <c>Selected: {0}</c>.</summary>
     public static string ActionbarSelectionFormat => Get("Actionbar.SelectionFormat");
 
-    /// <summary>Подсказка кнопки «закрыть» в Actionbar.</summary>
+    /// <summary>Tooltip of the "close" button in the Actionbar.</summary>
     public static string ActionbarCloseButtonToolTip => Get("Actionbar.CloseButtonToolTip");
 
-    /// <summary>Подсказка строки поиска в выпадающем списке.</summary>
+    /// <summary>Placeholder of the search box in the drop-down list.</summary>
     public static string ComboBoxSearchHint => Get("ComboBox.SearchHint");
 
-    /// <summary>Текст, когда фильтр не нашёл ни одного элемента.</summary>
+    /// <summary>Text shown when the filter found no items.</summary>
     public static string ComboBoxNotFoundText => Get("ComboBox.NotFoundText");
 
-    /// <summary>Кнопка подтверждения диалога («Принять»).</summary>
+    /// <summary>Confirm button of the dialog ("OK").</summary>
     public static string DialogAccept => Get("Dialog.Accept");
 
-    /// <summary>Кнопка отклонения диалога («Нет»).</summary>
+    /// <summary>Reject button of the dialog ("No").</summary>
     public static string DialogReject => Get("Dialog.Reject");
 
-    /// <summary>Кнопка отмены диалога («Отмена»).</summary>
+    /// <summary>Cancel button of the dialog ("Cancel").</summary>
     public static string DialogCancel => Get("Dialog.Cancel");
 
-    /// <summary>Кнопка подтверждения в диалоге подтверждения («Подтвердить»).</summary>
+    /// <summary>Confirm button in the confirmation dialog ("Confirm").</summary>
     public static string DialogConfirm => Get("Dialog.Confirm");
 
-    /// <summary>Кнопка закрытия диалога ошибки («Закрыть»).</summary>
+    /// <summary>Close button of the error dialog ("Close").</summary>
     public static string DialogClose => Get("Dialog.Close");
 
-    /// <summary>Заголовок диалога ошибки («Ошибка»).</summary>
+    /// <summary>Title of the error dialog ("Error").</summary>
     public static string DialogErrorTitle => Get("Dialog.ErrorTitle");
 
-    /// <summary>Подтверждение копирования («Скопировано»).</summary>
+    /// <summary>Copy confirmation ("Copied").</summary>
     public static string DialogCopied => Get("Dialog.Copied");
 
-    /// <summary>Кнопка копирования текста в диалоге («Копировать текст»).</summary>
+    /// <summary>Copy-text button in the dialog ("Copy text").</summary>
     public static string DialogCopyText => Get("Dialog.CopyText");
 
-    /// <summary>Подсказка кнопки копирования («Скопировать текст»).</summary>
+    /// <summary>Tooltip of the copy button ("Copy text").</summary>
     public static string DialogCopyTextToolTip => Get("Dialog.CopyText.ToolTip");
 
-    /// <summary>Текст пустой таблицы DataGrid.</summary>
+    /// <summary>Text of the empty DataGrid table.</summary>
     public static string DataGridEmptyText => Get("DataGrid.EmptyText");
 
-    /// <summary>Кнопка отмены в индикаторе прогресса.</summary>
+    /// <summary>Cancel button in the progress indicator.</summary>
     public static string ProgressCancel => Get("Progress.Cancel");
 }

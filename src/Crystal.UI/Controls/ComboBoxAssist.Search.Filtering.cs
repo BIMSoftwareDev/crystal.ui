@@ -78,7 +78,7 @@ namespace Crystal.UI.Controls
                 state.IsUpdatingFilter = false;
             }
 
-            // Возвращаем фокус только если он реально потерялся из PART_SearchTextBox
+            // Restore focus only if it was actually lost from PART_SearchTextBox
             if (comboBox.IsDropDownOpen &&
                 !comboBox.IsEditable &&
                 FindTemplatePart<TextBox>(comboBox, SearchTextBoxPartName) is { IsVisible: true, IsKeyboardFocusWithin: false } lostFocusBox)

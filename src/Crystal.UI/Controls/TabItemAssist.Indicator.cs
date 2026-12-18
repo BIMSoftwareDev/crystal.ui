@@ -29,8 +29,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Индивидуальная кисть бокового индикатора для конкретной вкладки.
-        /// Если равна null, используется кисть родительского TabControl (SelectionIndicatorBrush / IndicatorBrush).
+        /// Individual side indicator brush for a specific tab.
+        /// When null, the brush of the parent TabControl is used (SelectionIndicatorBrush / IndicatorBrush).
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorBrushProperty =
             DependencyProperty.RegisterAttached(
@@ -72,7 +72,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Высота бокового индикатора. По умолчанию double.NaN (растягивается по высоте вкладки с учетом SelectionIndicatorMargin).
+        /// Height of the side indicator. Defaults to double.NaN (stretches over the tab height with SelectionIndicatorMargin).
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorHeightProperty =
             DependencyProperty.RegisterAttached(

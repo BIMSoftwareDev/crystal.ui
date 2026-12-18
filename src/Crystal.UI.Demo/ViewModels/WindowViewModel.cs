@@ -16,7 +16,7 @@ namespace Crystal.UI.Demo.ViewModels
             ShowDestructiveDialogCommand = new DelegateCommand(ExecuteShowDestructiveDialog);
             ShowErrorDialogCommand = new DelegateCommand(ExecuteShowErrorDialog);
 
-            // 2. DialogHost (Async API в окне)
+            // 2. DialogHost (Async API in the window)
             ShowWindowDialogHostCommand = new DelegateCommand(async () => await ExecuteShowWindowDialogHostAsync());
 
             // 3. CrystalWindow Built-in Banner
@@ -32,7 +32,7 @@ namespace Crystal.UI.Demo.ViewModels
             PreviewModalDimmingCommand = new DelegateCommand(async () => await ExecutePreviewModalDimmingAsync());
         }
 
-        private string _lastResultText = "Ожидание действия...";
+        private string _lastResultText = "Waiting for an action...";
 
         public string LastResultText
         {
@@ -70,13 +70,13 @@ namespace Crystal.UI.Demo.ViewModels
         private void ExecuteShowSimpleDialog()
         {
             var result = CrystalWindows.ShowCrystalDialog(
-                title: "Обновление конфигурации",
-                message: "Применить новые параметры отображения ко всем открытым рабочим областям?",
+                title: "Configuration update",
+                message: "Apply the new display parameters to all open work areas?",
                 options: opts =>
                 {
                     opts.IconKind = PackIconKind.Info;
-                    opts.AcceptButtonLabel = "Применить";
-                    opts.CancelButtonLabel = "Отмена";
+                    opts.AcceptButtonLabel = "Apply";
+                    opts.CancelButtonLabel = "Cancel";
                     opts.ShowCancelButton = true;
                 });
 
@@ -86,17 +86,17 @@ namespace Crystal.UI.Demo.ViewModels
         private void ExecuteShowThreeButtonsDialog()
         {
             var result = CrystalWindows.ShowCrystalDialogResult(
-                title: "Несохранённые изменения",
-                message: "В документе есть несохранённые правки. Сохранить их перед закрытием вкладки?",
+                title: "Unsaved changes",
+                message: "The document has unsaved changes. Save them before closing the tab?",
                 options: opts =>
                 {
                     opts.IconKind = PackIconKind.TriangleAlert;
                     opts.ShowAcceptButton = true;
-                    opts.AcceptButtonLabel = "Сохранить";
+                    opts.AcceptButtonLabel = "Save";
                     opts.ShowRejectButton = true;
-                    opts.RejectButtonLabel = "Не сохранять";
+                    opts.RejectButtonLabel = "Do not save";
                     opts.ShowCancelButton = true;
-                    opts.CancelButtonLabel = "Отмена";
+                    opts.CancelButtonLabel = "Cancel";
                 });
 
             LastResultText = $"ShowCrystalDialogResult -> Result: {result}";
@@ -105,14 +105,14 @@ namespace Crystal.UI.Demo.ViewModels
         private void ExecuteShowDestructiveDialog()
         {
             var result = CrystalWindows.ShowCrystalDialog(
-                title: "Удаление проекта",
-                message: "Вы уверены, что хотите безвозвратно удалить выбранный проект и все связанные артефакты?",
+                title: "Deleting a project",
+                message: "Are you sure you want to permanently delete the selected project and all related artifacts?",
                 options: opts =>
                 {
                     opts.IconKind = PackIconKind.Trash;
                     opts.AcceptButtonType = AcceptButtonType.Destructive;
-                    opts.AcceptButtonLabel = "Удалить";
-                    opts.CancelButtonLabel = "Отмена";
+                    opts.AcceptButtonLabel = "Delete";
+                    opts.CancelButtonLabel = "Cancel";
                     opts.ShowCancelButton = true;
                 });
 
@@ -124,16 +124,16 @@ namespace Crystal.UI.Demo.ViewModels
             try
             {
                 throw new InvalidOperationException(
-                    "Не удалось установить соединение с сервером лицензий (Timeout 30000ms).",
+                    "Could not connect to the license server (Timeout 30000ms).",
                     new TimeoutException("Socket read operation timed out on endpoint 10.24.0.15:8443."));
             }
             catch (Exception ex)
             {
                 var result = CrystalWindows.ShowCrystalErrorDialog(
-                    title: "Ошибка синхронизации данных",
+                    title: "Data synchronization error",
                     exception: ex);
 
-                LastResultText = $"ShowCrystalErrorDialog -> закрыто ({result?.ToString() ?? "null"})";
+                LastResultText = $"ShowCrystalErrorDialog -> closed ({result?.ToString() ?? "null"})";
             }
         }
 
@@ -145,14 +145,14 @@ namespace Crystal.UI.Demo.ViewModels
             var cardContent = new StackPanel { Width = 340, Margin = new Thickness(16) };
             cardContent.Children.Add(new TextBlock
             {
-                Text = "Быстрое действие",
+                Text = "Quick action",
                 FontSize = 16,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 0, 8)
             });
             cardContent.Children.Add(new TextBlock
             {
-                Text = "Этот диалог открыт поверх текущего CrystalWindow через встроенный PART_DialogHost без создания отдельного HWND окна.",
+                Text = "This dialog is opened over the current CrystalWindow through the built-in PART_DialogHost without creating a separate HWND window.",
                 TextWrapping = TextWrapping.Wrap,
                 Opacity = 0.75,
                 Margin = new Thickness(0, 0, 0, 20)
@@ -166,7 +166,7 @@ namespace Crystal.UI.Demo.ViewModels
 
             var cancelBtn = new Button
             {
-                Content = "Отмена",
+                Content = "Cancel",
                 Command = DialogHost.CloseDialogCommand,
                 CommandParameter = "Canceled",
                 Margin = new Thickness(0, 0, 8, 0)
@@ -176,7 +176,7 @@ namespace Crystal.UI.Demo.ViewModels
 
             var confirmBtn = new Button
             {
-                Content = "Подтвердить",
+                Content = "Confirm",
                 Command = DialogHost.CloseDialogCommand,
                 CommandParameter = "Confirmed"
             };
@@ -188,7 +188,7 @@ namespace Crystal.UI.Demo.ViewModels
             cardContent.Children.Add(buttonsPanel);
 
             var dialogResult = await DialogHost.Show(cardContent, identifier);
-            LastResultText = $"DialogHost.Show -> параметр закрытия: {dialogResult ?? "null"}";
+            LastResultText = $"DialogHost.Show -> close parameter: {dialogResult ?? "null"}";
         }
 
         private void ExecuteShowBanner(BannerColor color, BannerVariant variant)
@@ -196,29 +196,29 @@ namespace Crystal.UI.Demo.ViewModels
             var window = GetActiveCrystalWindow();
             if (window is null)
             {
-                LastResultText = "Активное окно не является CrystalWindow.";
+                LastResultText = "The active window is not a CrystalWindow.";
                 return;
             }
 
             window.ShowBanner(opts =>
             {
-                opts.Header = $"Системное уведомление ({color} / {variant})";
-                opts.Content = "Демонстрация встроенного PART_Banner в шаблоне CrystalWindow.";
+                opts.Header = $"System notification ({color} / {variant})";
+                opts.Content = "A demonstration of the built-in PART_Banner in the CrystalWindow template.";
                 opts.Color = color;
                 opts.Variant = variant;
                 opts.ShowIcon = true;
                 opts.IsClosable = true;
-                opts.OnClosed = () => LastResultText = "Баннер окна закрыт пользователем.";
+                opts.OnClosed = () => LastResultText = "The window banner was closed by the user.";
             });
 
-            LastResultText = $"Открыт баннер окна: {color} ({variant})";
+            LastResultText = $"Window banner opened: {color} ({variant})";
         }
 
         private void ExecuteCloseBanner()
         {
             var window = GetActiveCrystalWindow();
             window?.CloseBanner();
-            LastResultText = "Вызван CrystalWindow.CloseBanner()";
+            LastResultText = "CrystalWindow.CloseBanner() was called";
         }
 
         private void ExecuteShowSnackbar()
@@ -226,19 +226,19 @@ namespace Crystal.UI.Demo.ViewModels
             var window = GetActiveCrystalWindow();
             if (window is null)
             {
-                LastResultText = "Активное окно не является CrystalWindow.";
+                LastResultText = "The active window is not a CrystalWindow.";
                 return;
             }
 
-            window.ShowSnackbar($"Уведомление в очереди ({DateTime.Now:HH:mm:ss})");
-            LastResultText = "Добавлено сообщение в CrystalWindow.SnackbarQueue";
+            window.ShowSnackbar($"Notification in the queue ({DateTime.Now:HH:mm:ss})");
+            LastResultText = "Message added to CrystalWindow.SnackbarQueue";
         }
 
         private void ExecuteClearSnackbars()
         {
             var window = GetActiveCrystalWindow();
             window?.CloseAllSnackbars();
-            LastResultText = "Очередь Snackbar очищена (CloseAllSnackbars)";
+            LastResultText = "Snackbar queue cleared (CloseAllSnackbars)";
         }
 
         private async Task ExecutePreviewModalDimmingAsync()
@@ -247,12 +247,12 @@ namespace Crystal.UI.Demo.ViewModels
             if (window is null)
                 return;
 
-            LastResultText = "Активирован EnterModal() на 1.5 сек (IsModalActive = True)...";
+            LastResultText = "EnterModal() activated for 1.5 sec (IsModalActive = True)...";
             using (window.EnterModal())
             {
                 await Task.Delay(1500);
             }
-            LastResultText = "Модальный скоуп завершён (IsModalActive = False).";
+            LastResultText = "The modal scope is finished (IsModalActive = False).";
         }
     }
 }

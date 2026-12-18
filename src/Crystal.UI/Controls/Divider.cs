@@ -8,40 +8,40 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Позиция заголовка относительно линии <see cref="Divider"/>.
+    /// Position of the header relative to the <see cref="Divider"/> line.
     /// </summary>
     public enum DividerHeaderPlacement
     {
-        /// <summary>По центру в разрыве линии.</summary>
+        /// <summary>Centered in the gap of the line.</summary>
         Center,
 
-        /// <summary>Слева в разрыве линии (для Vertical — сверху).</summary>
+        /// <summary>On the left, in the gap of the line (for Vertical — on top).</summary>
         Left,
 
-        /// <summary>Справа в разрыве линии (для Vertical — снизу).</summary>
+        /// <summary>On the right, in the gap of the line (for Vertical — below).</summary>
         Right,
 
-        /// <summary>Слева под линией (по умолчанию).</summary>
+        /// <summary>On the left, below the line (default).</summary>
         LeftBottom,
 
-        /// <summary>По центру под линией.</summary>
+        /// <summary>Centered below the line.</summary>
         CenterBottom,
 
-        /// <summary>Справа под линией.</summary>
+        /// <summary>On the right, below the line.</summary>
         RightBottom,
 
-        /// <summary>Слева над линией (заголовок секции).</summary>
+        /// <summary>On the left, above the line (section header).</summary>
         LeftTop,
 
-        /// <summary>По центру над линией.</summary>
+        /// <summary>Centered above the line.</summary>
         CenterTop,
 
-        /// <summary>Справа над линией.</summary>
+        /// <summary>On the right, above the line.</summary>
         RightTop
     }
 
     /// <summary>
-    /// Стиль начертания линии <see cref="Divider"/>.
+    /// Stroke style of the <see cref="Divider"/> line.
     /// </summary>
     public enum DividerLineStyle
     {
@@ -51,7 +51,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Универсальный горизонтальный или вертикальный разделитель с поддержкой заголовка, иконки и вариантов начертания.
+    /// Universal horizontal or vertical divider with header, icon and stroke variant support.
     /// </summary>
     [ContentProperty(nameof(Header))]
     [TemplatePart(Name = PrimaryLinePartName, Type = typeof(DividerLine))]

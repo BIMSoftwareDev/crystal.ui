@@ -89,8 +89,8 @@ namespace Crystal.UI.Controls
 
             var state = GetOrCreateSearchState(comboBox);
 
-            // Если свойство изменилось программно / из ViewModel / кнопкой очистки — синхронизируем в PART_SearchTextBox.
-            // Если изменение пришло из самого PART_SearchTextBox (IsSyncingSearchText == true) — НЕ трогаем TextBox и его каретку!
+            // If the property changed programmatically / from the ViewModel / via the clear button — sync it into PART_SearchTextBox.
+            // If the change came from PART_SearchTextBox itself (IsSyncingSearchText == true) — do NOT touch the TextBox or its caret!
             if (!state.IsSyncingSearchText &&
                 !comboBox.IsEditable &&
                 FindTemplatePart<TextBox>(comboBox, SearchTextBoxPartName) is { } searchBox)
@@ -175,7 +175,7 @@ namespace Crystal.UI.Controls
             if (FindTemplatePart<TextBox>(comboBox, SearchTextBoxPartName) is not { IsVisible: true } searchBox)
                 return;
 
-            // Если фокус уже в PART_SearchTextBox — ни в коем случае не перезаписываем CaretIndex!
+            // If focus is already in PART_SearchTextBox — never overwrite CaretIndex!
             if (searchBox.IsKeyboardFocusWithin)
                 return;
 

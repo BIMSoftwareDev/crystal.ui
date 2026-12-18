@@ -1,7 +1,7 @@
 ﻿namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Неизменяемый элемент очереди уведомлений <see cref="SnackbarMessageQueue"/>.
+    /// Immutable item of the <see cref="SnackbarMessageQueue"/> notification queue.
     /// </summary>
     public sealed class SnackbarMessageQueueItem : IEquatable<SnackbarMessageQueueItem>
     {

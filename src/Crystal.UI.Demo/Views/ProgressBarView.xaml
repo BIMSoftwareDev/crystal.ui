@@ -35,8 +35,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Цветовые варианты (ProgressBarAssist.Variant)"
-                                   Description="Шесть семантических цветовых схем для отражения статуса процесса."
+        <localcontrols:DemoSection Title="Color variants (ProgressBarAssist.Variant)"
+                                   Description="Six semantic color schemes to reflect the process status."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -95,8 +95,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Размеры, геометрия скругления и состояния"
-                                   Description="Четыре предустановленных размера (Xs, Sm, Md, Lg), переключение между капсулой (IsPill) и фиксированным CornerRadius, а также состояния Indeterminate и Disabled."
+        <localcontrols:DemoSection Title="Sizes, rounding geometry and states"
+                                   Description="Four preset sizes (Xs, Sm, Md, Lg), switching between a pill shape (IsPill) and a fixed CornerRadius, plus the Indeterminate and Disabled states."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -123,7 +123,7 @@
                                      Value="60"
                                      controls:ProgressBarAssist.Size="Md" />
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Size = Md (6px, по умолчанию)" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="Size = Md (6px, default)" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -185,8 +185,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Круговой индикатор (Circular) и Спиннер (Spinner)"
-                                   Description="Стили Crystal.ProgressBar.Circular и Crystal.ProgressBar.Spinner поддерживают размеры Xs–Lg, настройку толщины линии (StrokeThickness) и все цветовые варианты."
+        <localcontrols:DemoSection Title="Circular indicator and Spinner"
+                                   Description="The Crystal.ProgressBar.Circular and Crystal.ProgressBar.Spinner styles support sizes Xs–Lg, line thickness (StrokeThickness) and all color variants."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -231,7 +231,7 @@
                                          controls:ProgressBarAssist.Variant="Destructive" />
                         </StackPanel>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Семантические варианты" Style="{StaticResource DemoCenteredLabelStyle}" />
+                    <TextBlock Text="Semantic variants" Style="{StaticResource DemoCenteredLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -266,17 +266,17 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Составной контрол (ProgressControl)"
-                                   Description="Готовый блок индикации задачи с заголовком, поясняющим текстом, процентом выполнения, счётчиком и опциональной кнопкой отмены."
+        <localcontrols:DemoSection Title="The composite control (ProgressControl)"
+                                   Description="A ready-made task indicator block with a header, explanatory text, completion percentage, a counter and an optional cancel button."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Margin="0,0,32,16">
                     <smtx:XamlDisplay UniqueKey="ProgressControl_Standard">
                         <controls:ProgressControl Width="380"
-                                                  Title="Компиляция ресурсов проекта"
-                                                  Message="Сборка XAML-словарей и оптимизация ассетов..."
+                                                  Title="Compiling the project resources"
+                                                  Message="Building XAML dictionaries and optimizing assets..."
                                                   Value="68"
-                                                  Counter="17 из 25 файлов"
+                                                  Counter="17 of 25 files"
                                                   Variant="Default" />
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -284,18 +284,18 @@
                 <StackPanel Margin="0,0,0,16">
                     <smtx:XamlDisplay UniqueKey="ProgressControl_Completed">
                         <controls:ProgressControl Width="380"
-                                                  Title="Проверка целостности резервной копии"
-                                                  Message="Все контрольные суммы совпадают."
+                                                  Title="Backup integrity check"
+                                                  Message="All checksums match."
                                                   Value="100"
-                                                  Counter="Завершено"
+                                                  Counter="Completed"
                                                   Variant="Success" />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Плавная анимация значения (IsSmoothAnimationEnabled)"
-                                   Description="При изменении свойства Value линейный и круговой индикаторы плавно интерполируют ширину/угол дуги с CubicEase (EaseOut).">
+        <localcontrols:DemoSection Title="Smooth value animation (IsSmoothAnimationEnabled)"
+                                   Description="When the Value property changes, the linear and circular indicators smoothly interpolate the width/arc angle with CubicEase (EaseOut).">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="−15%"
@@ -310,7 +310,7 @@
                             Command="{Binding CompleteCommand}"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             Margin="0,0,6,0" />
-                    <Button Content="Сброс"
+                    <Button Content="Reset"
                             Command="{Binding ResetCommand}"
                             Style="{StaticResource Crystal.Button.Ghost}" />
                 </StackPanel>
@@ -320,12 +320,12 @@
                 <StackPanel Margin="0,0,36,8" VerticalAlignment="Center">
                     <smtx:XamlDisplay UniqueKey="Interactive_ProgressControl">
                         <controls:ProgressControl Width="420"
-                                                  Title="Загрузка пакетов обновления"
+                                                  Title="Downloading update packages"
                                                   Message="{Binding TransferMessage}"
                                                   Value="{Binding ProgressValue}"
                                                   Counter="{Binding TransferCounter}"
                                                   ShowCancelButton="True"
-                                                  CancelButtonContent="Отменить"
+                                                  CancelButtonContent="Cancel"
                                                   CancelCommand="{Binding CancelTransferCommand}"
                                                   IsSmoothAnimationEnabled="True" />
                     </smtx:XamlDisplay>

@@ -1,4 +1,4 @@
-﻿// Проект: Crystal.UI.Demo (Demo)
+﻿// Project: Crystal.UI.Demo (Demo)
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;

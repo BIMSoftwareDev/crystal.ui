@@ -6,7 +6,7 @@
 
     <!-- ===================== BASE SCALES — DARK ===================== -->
 
-    <!-- Neutral (Dark: 0 — самый тёмный, 13 — белый) -->
+    <!-- Neutral (Dark: 0 — darkest, 13 — white) -->
     <Color x:Key="Crystal.Palette.Neutral.0">#010409</Color>
     <Color x:Key="Crystal.Palette.Neutral.1">#0D1117</Color>
     <Color x:Key="Crystal.Palette.Neutral.2">#151B23</Color>

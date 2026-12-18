@@ -150,7 +150,7 @@ namespace Crystal.UI.Controls
             var host = (BadgeAdornerHost?)element.GetValue(HostStateProperty);
             if (host is null)
             {
-                // Не создаём инфраструктуру, если бейдж ещё не активирован ни значением, ни точкой
+                // Do not create infrastructure if the badge has not been activated by a value or a dot yet
                 if (GetValue(element) is null && !GetIsDot(element))
                     return;
 

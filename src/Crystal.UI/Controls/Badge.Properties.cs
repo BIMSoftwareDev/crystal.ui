@@ -58,7 +58,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(99, OnFormattingPropertyChanged));
 
         /// <summary>
-        /// Максимальное число до сокращения в "{MaxValue}+". Значение &lt;= 0 отключает лимит.
+        /// Maximum number before shortening to "{MaxValue}+". A value &lt;= 0 disables the limit.
         /// </summary>
         public int MaxValue
         {

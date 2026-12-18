@@ -89,7 +89,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-101",
-                FullName = "Иванов Александр",
+                FullName = "Alexander Ivanov",
                 Role = "Principal Architect",
                 Department = "Core UI",
                 Rate = 320000m,
@@ -99,7 +99,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-102",
-                FullName = "Соколова Елена",
+                FullName = "Elena Sokolova",
                 Role = "UI/UX Designer",
                 Department = "Design System",
                 Rate = 240000m,
@@ -109,7 +109,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-103",
-                FullName = "Морозов Дмитрий",
+                FullName = "Dmitry Morozov",
                 Role = "Senior WPF Developer",
                 Department = "Core UI",
                 Rate = 285000m,
@@ -119,7 +119,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-104",
-                FullName = "Волкова Мария",
+                FullName = "Maria Volkova",
                 Role = "QA Automation",
                 Department = "Quality",
                 Rate = 195000m,
@@ -129,7 +129,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = "EMP-105",
-                FullName = "Лебедев Артём",
+                FullName = "Artem Lebedev",
                 Role = "DevOps Engineer",
                 Department = "Infrastructure",
                 Rate = 260000m,
@@ -155,7 +155,7 @@ namespace Crystal.UI.Demo.ViewModels
             Employees.Add(new EmployeeRowItem
             {
                 Code = $"EMP-{nextNumber}",
-                FullName = $"Новый сотрудник {Employees.Count + 1}",
+                FullName = $"New employee {Employees.Count + 1}",
                 Role = "Senior WPF Developer",
                 Department = "Core UI",
                 Rate = 250000m,

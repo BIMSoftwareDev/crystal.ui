@@ -9,8 +9,8 @@ using System.Windows.Media.Media3D;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Кнопка шапки <see cref="Expander"/>, изолирующая клики и ввод с клавиатуры
-    /// во вложенных интерактивных элементах внутри заголовка и слота действий.
+    /// Header button of <see cref="Expander"/> that isolates clicks and keyboard input
+    /// in nested interactive elements inside the header and the action slot.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public class ExpanderHeaderToggleButton : ToggleButton

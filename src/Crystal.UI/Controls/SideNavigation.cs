@@ -323,7 +323,7 @@ namespace Crystal.UI.Controls
             }
             catch (Exception ex)
             {
-                // async void: исключение в обработчике команд иначе уронит весь процесс.
+                // async void: an exception in the command handler would otherwise crash the whole process.
                 System.Diagnostics.Trace.TraceError(ex.ToString());
             }
         }

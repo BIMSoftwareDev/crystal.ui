@@ -74,7 +74,7 @@
                                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <!-- На темных и залитых плашках (Inverted / Filled) кнопка адаптируется под светлый контраст -->
+                        <!-- On dark and filled plates (Inverted / Filled) the button adapts to the light contrast -->
                         <DataTrigger Binding="{Binding Appearance, RelativeSource={RelativeSource AncestorType={x:Type controls:SnackbarMessage}}}" Value="Inverted">
                             <Setter Property="Background" Value="Transparent" />
                             <Setter TargetName="PART_Base" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Close.Filled.Pressed}" />

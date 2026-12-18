@@ -6,8 +6,8 @@ namespace Crystal.UI.Demo.ViewModels
     public class ProgressBarViewModel : BindableBase
     {
         private double _progressValue = 45;
-        private string _transferMessage = "Копирование пакетов обновления в локальный кэш...";
-        private string _transferCounter = "45 из 100 МБ";
+        private string _transferMessage = "Copying update packages into the local cache...";
+        private string _transferCounter = "45 of 100 MB";
 
         public ProgressBarViewModel()
         {
@@ -26,10 +26,10 @@ namespace Crystal.UI.Demo.ViewModels
                 var clamped = Math.Clamp(value, 0, 100);
                 if (SetProperty(ref _progressValue, clamped))
                 {
-                    TransferCounter = $"{clamped:0} из 100 МБ";
+                    TransferCounter = $"{clamped:0} of 100 MB";
                     TransferMessage = clamped >= 100
-                        ? "Синхронизация успешно завершена."
-                        : "Копирование пакетов обновления в локальный кэш...";
+                        ? "Synchronization completed successfully."
+                        : "Copying update packages into the local cache...";
                 }
             }
         }
@@ -57,7 +57,7 @@ namespace Crystal.UI.Demo.ViewModels
         private void OnCancelTransfer()
         {
             ProgressValue = 0;
-            TransferMessage = "Операция отменена пользователем.";
+            TransferMessage = "The operation was cancelled by the user.";
         }
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Манифест плагина Revit. Скопируйте его (вместе с папкой сборки) в
-     %APPDATA%\Autodesk\Revit\Addins\2025\ и поправьте путь в <Assembly>. -->
+<!-- Revit plugin manifest. Copy it (together with the build folder) to
+     %APPDATA%\Autodesk\Revit\Addins\2025\ and fix the path in <Assembly>. -->
 <RevitAddIns>
   <AddIn Type="Application">
     <Name>CrystalRevitPlugin</Name>

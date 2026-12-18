@@ -8,8 +8,8 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Легковесный хост прокрутки полосы вкладок с поддержкой колеса мыши, команд пошаговой прокрутки
-    /// и локального автоскролла к выбранной вкладке без смещения внешних <see cref="ScrollViewer"/>.
+    /// Lightweight scroll host for the tab strip with mouse wheel support, step-scroll commands
+    /// and local auto-scroll to the selected tab without shifting the outer <see cref="ScrollViewer"/>s.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public class TabStripScrollViewer : ScrollViewer

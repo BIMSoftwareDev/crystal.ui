@@ -82,7 +82,7 @@ namespace Crystal.UI.Controls
         }
 
         #endregion Dialog (bool?)
-        #region Dialog (CrystalDialogResult — для 3 кнопок Accept / Reject / Cancel)
+        #region Dialog (CrystalDialogResult — for the 3 buttons Accept / Reject / Cancel)
 
         public static CrystalDialogResult ShowCrystalDialogResult(
             string title,
@@ -118,6 +118,6 @@ namespace Crystal.UI.Controls
             return ShowDialogInternal(options).Result;
         }
 
-        #endregion Dialog (CrystalDialogResult — для 3 кнопок Accept / Reject / Cancel)
+        #endregion Dialog (CrystalDialogResult — for the 3 buttons Accept / Reject / Cancel)
     }
 }

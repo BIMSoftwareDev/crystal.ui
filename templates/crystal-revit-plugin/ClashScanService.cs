@@ -1,20 +1,20 @@
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Заглушка поиска коллизий. В реальном плагине здесь работают Revit API:
-/// сбор элементов через FilteredElementCollector и проверка пар
-/// (ElementIntersectsElementFilter / зазор). Тяжёлую часть выполняйте в Task.Run
-/// и сообщайте прогресс через <see cref="IProgress{T}"/>.
+/// Clash search stub. In a real plugin the Revit API does the work here:
+/// collecting elements via FilteredElementCollector and testing pairs
+/// (ElementIntersectsElementFilter / clearance). Do the heavy part in Task.Run
+/// and report progress through <see cref="IProgress{T}"/>.
 /// </summary>
 public sealed class ClashScanService
 {
     private static readonly (string Severity, string A, string B)[] _demo =
     [
-        ("Критично", "Труба Ø110", "Стена 220 мм"),
-        ("Критично", "Воздуховод 400×200", "Балка Б2"),
-        ("Внимание", "Кабельный лоток 200", "Перекрытие +3.600"),
-        ("Внимание", "Колонна К1", "Перегородка 120 мм"),
-        ("Инфо", "Окно ОК-3", "Витрина"),
+        ("Critical", "Pipe Ø110", "Wall 220 mm"),
+        ("Critical", "Duct 400×200", "Beam B2"),
+        ("Warning", "Cable tray 200", "Floor +3.600"),
+        ("Warning", "Column K1", "Partition 120 mm"),
+        ("Info", "Window W-3", "Storefront"),
     ];
 
     public async Task<IReadOnlyList<ClashResult>> FindClashesAsync(
@@ -24,7 +24,7 @@ public sealed class ClashScanService
         IProgress<double>? progress,
         CancellationToken cancellationToken)
     {
-        // Имитация долгой работы: 10 шагов по 200 мс.
+        // Simulating long work: 10 steps of 200 ms.
         for (var i = 1; i <= 10; i++)
         {
             await Task.Delay(200, cancellationToken).ConfigureAwait(false);

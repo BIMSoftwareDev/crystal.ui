@@ -35,8 +35,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Визуальные варианты (Variant)"
-                                   Description="Четыре базовых стиля поверхности: Outline (по умолчанию), Subtle (тонированный с рамкой), Soft (тонированный без рамки) и Filled (контрастная заливка)."
+        <localcontrols:DemoSection Title="Visual variants (Variant)"
+                                   Description="Four base surface styles: Outline (default), Subtle (tinted with a border), Soft (tinted without a border) and Filled (contrasting fill)."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -77,8 +77,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Цветовая семантика и палитра (Color)"
-                                   Description="Девять преднастроенных цветов в комбинации с вариантами Subtle, Outline и Filled."
+        <localcontrols:DemoSection Title="Color semantics and palette (Color)"
+                                   Description="Nine preset colors combined with the Subtle, Outline and Filled variants."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -135,8 +135,8 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Размеры и форма (Size, IsPill)"
-                                   Description="Три ступени размерной шкалы (Sm, Md, Lg) и режим капсулы IsPill с автоматической оптической компенсацией боковых отступов."
+        <localcontrols:DemoSection Title="Sizes and shape (Size, IsPill)"
+                                   Description="Three steps of the size scale (Sm, Md, Lg) and the IsPill capsule mode with automatic optical compensation of the side padding."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -182,16 +182,16 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Индикатор-точка, иконки и слоты контента"
-                                   Description="Встроенная точка статуса (ShowDot), векторная иконка (LeadingIcon) и дополнительные слоты LeftContent / RightContent для счётчиков или метаданных."
+        <localcontrols:DemoSection Title="A dot indicator, icons and content slots"
+                                   Description="A built-in status dot (ShowDot), a vector icon (LeadingIcon) and extra LeftContent / RightContent slots for counters or metadata."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_ShowDot">
                         <StackPanel Orientation="Horizontal">
-                            <controls:Tag Content="Активен" ShowDot="True" Variant="Subtle" Color="Success" Margin="0,0,8,0" />
-                            <controls:Tag Content="Ожидание" ShowDot="True" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
-                            <controls:Tag Content="Ошибка" ShowDot="True" Variant="Subtle" Color="Destructive" />
+                            <controls:Tag Content="Active" ShowDot="True" Variant="Subtle" Color="Success" Margin="0,0,8,0" />
+                            <controls:Tag Content="Pending" ShowDot="True" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
+                            <controls:Tag Content="Error" ShowDot="True" Variant="Subtle" Color="Destructive" />
                         </StackPanel>
                     </smtx:XamlDisplay>
                     <TextBlock Text="ShowDot = True" Style="{StaticResource DemoItemLabelStyle}" />
@@ -229,32 +229,32 @@
                                           Color="Done" />
                         </StackPanel>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="RightContent (счётчик)" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="RightContent (counter)" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Интерактивные чипы и фильтры (Filter &amp; Action Chips)"
-                                   Description="Кликните по тегам: режим IsCheckable переключает состояние IsSelected с отображением галочки, а IsClickable включает визуальные состояния наведения и нажатия."
+        <localcontrols:DemoSection Title="Interactive chips and filters (Filter &amp; Action Chips)"
+                                   Description="Click the tags: the IsCheckable mode toggles IsSelected and shows a check mark, while IsClickable enables the hover and pressed visual states."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_FilterChips">
                         <WrapPanel>
-                            <controls:Tag Content="Все задачи"
+                            <controls:Tag Content="All tasks"
                                           Style="{StaticResource Crystal.Tag.Filter}"
                                           IsSelected="True"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="В работе"
+                            <controls:Tag Content="In progress"
                                           Style="{StaticResource Crystal.Tag.Filter}"
                                           Color="Primary"
                                           IsSelected="True"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="Готово"
+                            <controls:Tag Content="Done"
                                           Style="{StaticResource Crystal.Tag.Filter}"
                                           Color="Success"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="Критичные"
+                            <controls:Tag Content="Critical"
                                           Style="{StaticResource Crystal.Tag.Filter}"
                                           Color="Destructive" />
                         </WrapPanel>
@@ -265,12 +265,12 @@
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_Clickable">
                         <StackPanel Orientation="Horizontal">
-                            <controls:Tag Content="Кликабельный (Subtle)"
+                            <controls:Tag Content="Clickable (Subtle)"
                                           IsClickable="True"
                                           Variant="Subtle"
                                           Color="Primary"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="Кликабельный (Filled)"
+                            <controls:Tag Content="Clickable (Filled)"
                                           IsClickable="True"
                                           Variant="Filled"
                                           Color="Done" />
@@ -300,33 +300,33 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Удаляемые теги (ShowCloseButton)"
-                                   Description="Свойство ShowCloseButton добавляет кнопку закрытия (также срабатывает по клавишам Delete/Backspace при фокусе). При AutoCollapseOnClose=True тег автоматически скрывается по клику на крестик.">
+        <localcontrols:DemoSection Title="Dismissible tags (ShowCloseButton)"
+                                   Description="The ShowCloseButton property adds a close button (also triggered by Delete/Backspace when focused). With AutoCollapseOnClose=True the tag hides itself automatically when the cross is clicked.">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_CloseButton_Variants">
                         <WrapPanel>
                             <controls:Tag Content="C# 12"
                                           ShowCloseButton="True"
-                                          CloseButtonToolTip="Удалить тег"
+                                          CloseButtonToolTip="Delete the tag"
                                           Variant="Outline"
                                           Color="Neutral"
                                           Margin="0,0,8,0" />
                             <controls:Tag Content="WPF (.NET 8)"
                                           ShowCloseButton="True"
-                                          CloseButtonToolTip="Удалить тег"
+                                          CloseButtonToolTip="Delete the tag"
                                           Variant="Subtle"
                                           Color="Primary"
                                           Margin="0,0,8,0" />
                             <controls:Tag Content="Prism MVVM"
                                           ShowCloseButton="True"
-                                          CloseButtonToolTip="Удалить тег"
+                                          CloseButtonToolTip="Delete the tag"
                                           Variant="Soft"
                                           Color="Done"
                                           Margin="0,0,8,0" />
                             <controls:Tag Content="Production"
                                           ShowCloseButton="True"
-                                          CloseButtonToolTip="Удалить тег"
+                                          CloseButtonToolTip="Delete the tag"
                                           Variant="Filled"
                                           Color="Success" />
                         </WrapPanel>
@@ -337,26 +337,26 @@
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_AutoCollapse">
                         <WrapPanel>
-                            <controls:Tag Content="Нажми крестик #1"
+                            <controls:Tag Content="Click the cross #1"
                                           ShowCloseButton="True"
                                           AutoCollapseOnClose="True"
                                           Variant="Subtle"
                                           Color="Orange"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="Нажми крестик #2"
+                            <controls:Tag Content="Click the cross #2"
                                           ShowCloseButton="True"
                                           AutoCollapseOnClose="True"
                                           Variant="Subtle"
                                           Color="Pink"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="Нажми крестик #3"
+                            <controls:Tag Content="Click the cross #3"
                                           ShowCloseButton="True"
                                           AutoCollapseOnClose="True"
                                           Variant="Subtle"
                                           Color="Coral" />
                         </WrapPanel>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="AutoCollapseOnClose = True (живое скрытие)" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="AutoCollapseOnClose = True (live hiding)" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>

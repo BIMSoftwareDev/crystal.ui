@@ -40,9 +40,9 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Цветовые варианты (Variant) -->
-        <localcontrols:DemoSection Title="Варианты (Variant)"
-                                   Description="Восемь семантических стилей оформления автономного контрола Badge."
+        <!-- 1. Color variants (Variant) -->
+        <localcontrols:DemoSection Title="Variants (Variant)"
+                                   Description="Eight semantic style variants of the standalone Badge control."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -103,8 +103,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Форматирование, лимиты и форма"
-                                   Description="Сокращение чисел сверх MaxValue, управление отображением нуля (ShowZero), компактный режим точки (IsDot) и переключение капсулы (IsPill)."
+        <localcontrols:DemoSection Title="Formatting, limits and shape"
+                                   Description="Number abbreviation above MaxValue, control of zero display (ShowZero), a compact dot mode (IsDot) and a pill toggle (IsPill)."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -152,8 +152,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Контейнер Badged и контурный вырез (ShowCutout)"
-                                   Description="Контрол Badged оборачивает произвольный контент. Свойство ShowCutout создаёт контрастную рамку в цвет фона вокруг бейджа."
+        <localcontrols:DemoSection Title="The Badged container and the cutout outline (ShowCutout)"
+                                   Description="The Badged control wraps arbitrary content. The ShowCutout property creates a contrasting border in the background color around the badge."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -161,11 +161,11 @@
                         <controls:Badged Badge="7"
                                          ShowCutout="True"
                                          Variant="Destructive">
-                            <Button Content="Сообщения"
+                            <Button Content="Messages"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
                         </controls:Badged>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Кнопка со счётчиком" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="A button with a counter" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -173,11 +173,11 @@
                         <controls:Badged IsDot="True"
                                          ShowCutout="True"
                                          Variant="Primary">
-                            <Button Content="Обновления"
+                            <Button Content="Updates"
                                     Style="{StaticResource Crystal.Button.Outline}" />
                         </controls:Badged>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Индикатор-точка" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="A dot indicator" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -191,7 +191,7 @@
                                     Height="40"
                                     CornerRadius="20"
                                     Background="{DynamicResource Crystal.Brush.Accent}">
-                                <TextBlock Text="АК"
+                                <TextBlock Text="AC"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            FontWeight="SemiBold"
@@ -199,7 +199,7 @@
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Статус со смещением" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="Status with an offset" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -207,7 +207,7 @@
                         <controls:Badged Badge="99+"
                                          ShowCutout="False"
                                          Variant="Done">
-                            <Button Content="Задачи"
+                            <Button Content="Tasks"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -216,13 +216,13 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Прикрепляемый бейдж (BadgeAssist)"
-                                   Description="Позволяет навесить бейдж на любой FrameworkElement через AdornerLayer без оборачивания в дополнительный контейнер."
+        <localcontrols:DemoSection Title="Attached badge (BadgeAssist)"
+                                   Description="Lets you attach a badge to any FrameworkElement through AdornerLayer without wrapping it in an extra container."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="BadgeAssist_Count">
-                        <Button Content="Входящие"
+                        <Button Content="Inbox"
                                 Style="{StaticResource Crystal.Button.Secondary}"
                                 controls:BadgeAssist.Value="14"
                                 controls:BadgeAssist.Variant="Destructive"
@@ -233,7 +233,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="BadgeAssist_Dot">
-                        <Button Content="События"
+                        <Button Content="Events"
                                 Style="{StaticResource Crystal.Button.Outline}"
                                 controls:BadgeAssist.IsDot="True"
                                 controls:BadgeAssist.Variant="Success"
@@ -244,20 +244,20 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="BadgeAssist_CustomBrush">
-                        <Button Content="Релизы"
+                        <Button Content="Releases"
                                 Style="{StaticResource Crystal.Button.Secondary}"
                                 controls:BadgeAssist.Value="NEW"
                                 controls:BadgeAssist.ShowCutout="True"
                                 controls:BadgeAssist.BadgeBackground="{DynamicResource Crystal.Brush.Done}"
                                 controls:BadgeAssist.BadgeForeground="{DynamicResource Crystal.Brush.Done.Foreground}" />
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Кастомные кисти" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="Custom brushes" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Позиционирование (BadgePlacementMode)"
-                                   Description="Восемь опорных точек размещения индикатора относительно целевого элемента."
+        <localcontrols:DemoSection Title="Positioning (BadgePlacementMode)"
+                                   Description="Eight anchor points for placing the indicator relative to the target element."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}" Margin="8,8,28,8">
@@ -342,8 +342,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Динамическое обновление и анимация (AnimateOnChange)"
-                                   Description="При изменении значения срабатывает импульсная анимация масштабирования. При значении 0 бейдж со ShowZero=False автоматически скрывается.">
+        <localcontrols:DemoSection Title="Dynamic update and animation (AnimateOnChange)"
+                                   Description="A scale pulse animation runs when the value changes. At 0 the badge with ShowZero=False hides automatically.">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="−1"
@@ -358,7 +358,7 @@
                             Command="{Binding SetOverflowCommand}"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             Margin="0,0,6,0" />
-                    <Button Content="Сброс в 0"
+                    <Button Content="Reset to 0"
                             Command="{Binding ResetCommand}"
                             Style="{StaticResource Crystal.Button.Ghost}" />
                 </StackPanel>
@@ -373,7 +373,7 @@
                                          ShowCutout="True"
                                          AnimateOnChange="True"
                                          Variant="Destructive">
-                            <Button Content="Уведомления"
+                            <Button Content="Notifications"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -388,7 +388,7 @@
                                          ShowCutout="True"
                                          AnimateOnChange="True"
                                          Variant="Primary">
-                            <Button Content="С отображением 0"
+                            <Button Content="With 0 shown"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -397,7 +397,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Interactive_BadgeAssist">
-                        <Button Content="Через BadgeAssist"
+                        <Button Content="Through BadgeAssist"
                                 Style="{StaticResource Crystal.Button.Outline}"
                                 controls:BadgeAssist.Value="{Binding NotificationCount}"
                                 controls:BadgeAssist.MaxValue="99"

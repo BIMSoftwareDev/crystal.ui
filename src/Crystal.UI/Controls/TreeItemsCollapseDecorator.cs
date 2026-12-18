@@ -7,9 +7,9 @@ using System.Windows.Media.Animation;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Декоратор дочернего поддерева <see cref="TreeViewItem"/>:
-    /// обеспечивает плавное раскрытие/сворачивание сверху вниз и автоматически уходит в прямой транзит
-    /// при включённой виртуализации (<see cref="VirtualizingPanel.IsVirtualizingProperty"/>).
+    /// Decorator for the child subtree of a <see cref="TreeViewItem"/>:
+    /// provides a smooth top-down expand/collapse and automatically switches to a direct transition
+    /// with virtualization enabled (<see cref="VirtualizingPanel.IsVirtualizingProperty"/>).
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class TreeItemsCollapseDecorator : Decorator
@@ -119,7 +119,7 @@ namespace Crystal.UI.Controls
 
         private void OnOwnerDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            // При переиспользовании контейнера не проигрываем анимацию смены состояния данных
+            // Do not play the data change animation when a container is recycled
             _suppressNextAnimation = true;
             Dispatcher.BeginInvoke(
                 System.Windows.Threading.DispatcherPriority.Loaded,

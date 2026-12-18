@@ -8,39 +8,39 @@ using System.Windows.Media.Media3D;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Поведение вертикальной прокрутки во вложенных ScrollViewer.
+    /// Vertical scrolling behavior of nested ScrollViewers.
     /// </summary>
     public enum OverscrollBehavior
     {
         /// <summary>
-        /// Полная изоляция: колесо мыши никогда не передаётся родителю (даже если ScrollableHeight == 0).
+        /// Full isolation: the mouse wheel is never passed to the parent (even when ScrollableHeight is 0).
         /// </summary>
         None,
 
         /// <summary>
-        /// Режим по умолчанию: если есть своя вертикальная прокрутка (ScrollableHeight > 0), скролл запирается внутри
-        /// и НЕ двигает родителя на границах; если вертикального скролла нет (ScrollableHeight == 0), колесо проходит к родителю.
+        /// Default mode: when there is its own vertical scroll (ScrollableHeight > 0), the scroll is locked inside
+        /// and does NOT move the parent at the boundaries; when there is no vertical scroll (ScrollableHeight is 0), the wheel passes to the parent.
         /// </summary>
         Contain,
 
         /// <summary>
-        /// Каскадная прокрутка: при достижении верхнего или нижнего края скролл передаётся родителю.
+        /// Cascading scrolling: on reaching the top or bottom edge, the scroll is passed to the parent.
         /// </summary>
         Auto
     }
 
     /// <summary>
-    /// Режим размещения полос прокрутки относительно контента.
+    /// Placement mode of the scrollbars relative to the content.
     /// </summary>
     public enum ScrollBarPlacement
     {
         /// <summary>
-        /// Полосы прокрутки накладываются поверх области контента.
+        /// The scrollbars overlay the content area.
         /// </summary>
         Overlay,
 
         /// <summary>
-        /// Полосы прокрутки располагаются в отдельных колонке/строке сбоку от контента.
+        /// The scrollbars sit in a separate column/row beside the content.
         /// </summary>
         Docked
     }

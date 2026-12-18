@@ -27,7 +27,7 @@ namespace Crystal.UI.Controls
                     OnIsOpenChanged));
 
         /// <summary>
-        /// Управляет плавным появлением и скрытием всплывающей панели действий.
+        /// Controls the smooth show/hide of the action bar panel.
         /// </summary>
         public bool IsOpen
         {
@@ -43,7 +43,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true, OnIsAnimationEnabledChanged));
 
         /// <summary>
-        /// Включает или отключает анимацию появления и скрытия панели действий.
+        /// Enables or disables the appear/disappear animation of the action bar panel.
         /// </summary>
         public bool IsAnimationEnabled
         {
@@ -59,7 +59,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true, OnCloseOnEscapeChanged));
 
         /// <summary>
-        /// Автоматически вызывать сброс/закрытие по клавише Escape в родительском окне, если фокус не занят попапом или редактированием ячейки.
+        /// Automatically reset/close on the Escape key in the parent window when focus is not taken by a popup or by cell editing.
         /// </summary>
         public bool CloseOnEscape
         {
@@ -104,7 +104,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, OnHeaderChanged));
 
         /// <summary>
-        /// Произвольный контент слева от команд (переопределяет текстовый счётчик SelectionCount, если задан).
+        /// Free-form content to the left of the commands (overrides the SelectionCount text counter when set).
         /// </summary>
         [Bindable(true)]
         [Category("Content")]
@@ -289,7 +289,7 @@ namespace Crystal.UI.Controls
             EventManager.RegisterRoutedEvent(nameof(Dismissed), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Actionbar));
 
         /// <summary>
-        /// Вызывается при нажатии кнопки сброса (×) или клавиши Escape.
+        /// Called when the clear button (×) or the Escape key is pressed.
         /// </summary>
         public event RoutedEventHandler Dismissed
         {

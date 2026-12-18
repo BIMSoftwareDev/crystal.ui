@@ -66,9 +66,9 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Дистанция скольжения в пикселях при проявлении/растворении (по умолчанию 36).
-        /// Если задать <see cref="double.NaN"/>, карточка выезжает на полную собственную ширину/высоту из-за края.
-        /// Если задать 0 — работает только чистый плавный Opacity без сдвига.
+        /// Slide distance in pixels when appearing/disappearing (default 36).
+        /// Set to <see cref="double.NaN"/> and the card slides in from the edge at its full own width/height.
+        /// Set to 0 to get a pure smooth Opacity with no shift.
         /// </summary>
         public static readonly DependencyProperty SlideOffsetProperty =
             DependencyProperty.Register(

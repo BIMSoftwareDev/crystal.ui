@@ -8,10 +8,10 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Страж публичного API: любой сдвиг контракта (тип, сигнатура, публичное свойство)
-/// ломает тест и требует осознанного обновления снимка и записи в CHANGELOG (см. docs/SEMVER.md).
-/// Если снимка ещё нет, тест создаёт его рядом с собой и падает с подсказкой —
-/// полученный файл нужно закоммитить.
+/// Public API guard: any shift in the contract (type, signature, public property)
+/// breaks the test and requires a deliberate snapshot update and a CHANGELOG entry (see docs/SEMVER.md).
+/// If the snapshot does not exist yet, the test creates it next to itself and fails with a hint —
+/// the resulting file has to be committed.
 /// </summary>
 public class PublicApiSnapshotTests
 {
@@ -29,8 +29,8 @@ public class PublicApiSnapshotTests
         {
             File.WriteAllText(SnapshotPath, actual, new UTF8Encoding(false));
             Assert.Fail(
-                "Снимок публичного API отсутствовал и был создан: " + SnapshotPath +
-                ". Закоммитьте его и перезапустите тесты.");
+                "The public API snapshot was missing and has been created: " + SnapshotPath +
+                ". Commit it and re-run the tests.");
         }
 
         var expected = File.ReadAllText(SnapshotPath).Replace("\r\n", "\n");
@@ -43,21 +43,21 @@ public class PublicApiSnapshotTests
         var max = Math.Max(expectedLines.Length, actualLines.Length);
         for (var i = 0; i < max && diff.Count < 60; i++)
         {
-            var e = i < expectedLines.Length ? expectedLines[i] : "<нет строки>";
-            var a = i < actualLines.Length ? actualLines[i] : "<нет строки>";
+            var e = i < expectedLines.Length ? expectedLines[i] : "<no line>";
+            var a = i < actualLines.Length ? actualLines[i] : "<no line>";
             if (e != a)
                 diff.Add($"  - {e}\n  + {a}");
         }
 
-        // Фактический снимок кладём рядом: CI выкладывает его артефактом, чтобы обновить эталон одним коммитом.
+        // The actual snapshot is written next to it: CI uploads it as an artifact, so the baseline can be updated in one commit.
         var actualPath = Path.Combine(Path.GetDirectoryName(SnapshotPath)!, "PublicApi.snapshot.actual.txt");
         File.WriteAllText(actualPath, actual, new UTF8Encoding(false));
 
         Assert.Fail(
-            "Публичный API изменился относительно PublicApi.snapshot.txt.\n" +
-            "Намеренное изменение — замените эталон содержимым PublicApi.snapshot.actual.txt " +
-            "и опишите изменение в CHANGELOG (см. docs/SEMVER.md).\n" +
-            "Фактический снимок записан: " + actualPath + "\n" +
+            "The public API has changed relative to PublicApi.snapshot.txt.\n" +
+            "For an intentional change, replace the baseline with the contents of PublicApi.snapshot.actual.txt " +
+            "and describe the change in CHANGELOG (see docs/SEMVER.md).\n" +
+            "The actual snapshot was written to: " + actualPath + "\n" +
             string.Join("\n", diff));
     }
 

@@ -50,7 +50,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Радиус скругления контейнера для карточного стиля CrystalCardRadioButton.
+        /// Container corner radius for the CrystalCardRadioButton card style.
         /// </summary>
         public static readonly DependencyProperty CornerRadiusProperty =
             DependencyProperty.RegisterAttached(

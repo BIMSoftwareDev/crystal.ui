@@ -8,7 +8,7 @@ namespace Crystal.UI.Demo.ViewModels
     {
         public const string AsyncHostId = "DemoAsyncDialogHost";
 
-        private string _lastResultText = "Диалог ещё не вызывался";
+        private string _lastResultText = "The dialog has not been shown yet";
 
         public DialogHostViewModel()
         {
@@ -32,16 +32,16 @@ namespace Crystal.UI.Demo.ViewModels
 
             var dialog = new DialogHostControl
             {
-                Title = "Публикация релиза v2.4",
-                Message = "Вы уверены, что хотите опубликовать пакет в корпоративный фид?",
+                Title = "Release publishing v2.4",
+                Message = "Are you sure you want to publish the package to the corporate feed?",
                 DialogLevelType = DialogLevelType.Info,
-                AcceptButtonLabel = "Опубликовать",
-                CancelButtonLabel = "Отмена",
+                AcceptButtonLabel = "Publish",
+                CancelButtonLabel = "Cancel",
                 ShowRejectButton = false
             };
 
             var result = await DialogHost.Show(dialog, AsyncHostId);
-            LastResultText = $"Результат DialogHost.Show: {result ?? "Закрыто (null)"}";
+            LastResultText = $"DialogHost.Show result: {result ?? "Closed (null)"}";
         }
 
         private async Task ShowDestructiveDialogAsync()
@@ -51,19 +51,19 @@ namespace Crystal.UI.Demo.ViewModels
 
             var dialog = new DialogHostControl
             {
-                Title = "Удаление ветки репозитория",
-                Message = "Ветка feature/dialog-host и незакоммиченные изменения будут удалены безвозвратно.",
+                Title = "Deleting a repository branch",
+                Message = "The feature/dialog-host branch and uncommitted changes will be deleted permanently.",
                 AdditionalMessage = "git push origin --delete feature/dialog-host\nCommit: 8f4a92c (HEAD -> feature/dialog-host)",
                 ShowCopyTextButton = true,
                 DialogLevelType = DialogLevelType.Error,
                 IsDestructive = true,
-                AcceptButtonLabel = "Удалить",
-                CancelButtonLabel = "Отмена",
+                AcceptButtonLabel = "Delete",
+                CancelButtonLabel = "Cancel",
                 ShowRejectButton = false
             };
 
             var result = await DialogHost.Show(dialog, AsyncHostId);
-            LastResultText = $"Результат DialogHost.Show: {result ?? "Закрыто (null)"}";
+            LastResultText = $"DialogHost.Show result: {result ?? "Closed (null)"}";
         }
     }
 }

@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost
     {
-        #region Движок анимаций (GPU TranslateTransform для Modal / Layout Margin для Standard)
+        #region Animation engine (GPU TranslateTransform for Modal / Layout Margin for Standard)
 
         private bool ShouldUseTransitions()
             => IsLoaded && IsVisible && !TransitionAssist.GetDisableTransitions(this);
@@ -111,8 +111,8 @@ namespace Crystal.UI.Controls
                     return;
                 }
 
-                // Панель всегда в визуальном дереве, поэтому size уже известен без UpdateLayout().
-                // Fallback срабатывает только если DrawerContent динамически заменили в том же тике кода.
+                // The panel is always in the visual tree, so its size is already known without UpdateLayout().
+                // The fallback only fires if DrawerContent was replaced dynamically in the same tick of code.
                 var size = GetDrawerAxisSize(drawer, dock);
                 if (!drawer.IsMeasureValid || size <= 0d)
                 {
@@ -278,7 +278,7 @@ namespace Crystal.UI.Controls
                     };
                     transform.BeginAnimation(axisProp, slideClose);
 
-                    // Тень остаётся статичной (1.0) во время скольжения и гаснет только в последние 40 мс у самого края
+                    // The shadow stays static (1.0) during the slide and fades only in the last 40 ms at the very edge
                     if (shadow is not null && shadow.Opacity > 0d)
                     {
                         var fadeDuration = TimeSpan.FromTicks(Math.Min(effectiveDuration.Ticks, _shadowFadeTimeSpan.Ticks));
@@ -440,7 +440,7 @@ namespace Crystal.UI.Controls
             _ => 0d
         };
 
-        #endregion Движок анимаций (GPU TranslateTransform для Modal / Layout Margin для Standard)
+        #endregion Animation engine (GPU TranslateTransform for Modal / Layout Margin for Standard)
 
     }
 }

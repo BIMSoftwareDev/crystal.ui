@@ -1,72 +1,72 @@
-﻿# Клавиатурный фокус в Crystal.UI
+﻿# Keyboard focus in Crystal.UI
 
-Аудит P1.5: как контролы показывают фокус с клавиатуры, где колец нет намеренно и что
-закрыто тестом. В WPF есть два способа показать фокус, и Crystal.UI использует оба:
+P1.5 audit: how controls show keyboard focus, where rings are intentionally absent, and what
+is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
 
-1. **Адорнер `FocusVisualStyle`** — отдельный слой поверх контрола (`Style` с
-   `Control.Template`), включается автоматически при `IsKeyboardFocused`. В библиотеке это
-   `Crystal.FocusVisual` (рамка 3 px, `Margin="-3"`, `BorderBrush = Crystal.Brush.FocusRing`,
-   радиус `Crystal.Radius.Button.Ring`), компактный `Crystal.FocusVisual.Compact`
-   (`Crystal.Radius.Button.Ring.Compact`, включается триггером `ButtonAssist.IsCompact` для
-   размеров `Xs`/`Sm`/`IconXs`/`IconSm`) и деструктивные `Crystal.FocusVisual.Destructive(.Compact)`
-   (`Crystal.Brush.FocusRing.Destructive`). Определены в `Themes/Button.xaml`.
-2. **`PART_FocusRing` внутри `ControlTemplate`** — именованная рамка, которая показывается
-   триггером `IsKeyboardFocused` / `IsKeyboardFocusWithin` (или `ComboBoxAssist.ShowFocusRing` /
-   `TextBoxAssist.ShowFocusRing`), а у полей ввода — ещё и смена `BorderBrush` по состоянию
-   валидации (`Success`/`Warning`/`Destructive`).
+1. **The `FocusVisualStyle` adorner** — a separate layer over the control (a `Style` with a
+   `Control.Template`), switched on automatically by `IsKeyboardFocused`. In the library that is
+   `Crystal.FocusVisual` (a 3 px frame, `Margin="-3"`, `BorderBrush = Crystal.Brush.FocusRing`,
+   radius `Crystal.Radius.Button.Ring`), the compact `Crystal.FocusVisual.Compact`
+   (`Crystal.Radius.Button.Ring.Compact`, engaged by the `ButtonAssist.IsCompact` trigger for the
+   `Xs`/`Sm`/`IconXs`/`IconSm` sizes) and the destructive `Crystal.FocusVisual.Destructive(.Compact)`
+   (`Crystal.Brush.FocusRing.Destructive`). All defined in `Themes/Button.xaml`.
+2. **`PART_FocusRing` inside the `ControlTemplate`** — a named frame shown by an
+   `IsKeyboardFocused` / `IsKeyboardFocusWithin` trigger (or `ComboBoxAssist.ShowFocusRing` /
+   `TextBoxAssist.ShowFocusRing`), and for input fields also a `BorderBrush` change driven by the
+   validation state (`Success`/`Warning`/`Destructive`).
 
-`FocusVisualStyle="{x:Null}"` при этом не «выключает» фокус сам по себе — стиль остаётся
-`Focusable`/`IsTabStop`, а фокус рисует шаблон. Так сделано у `CheckBox` (и `SwitchCheckBox`),
+`FocusVisualStyle="{x:Null}"` does not "turn off" focus by itself — the style stays
+`Focusable`/`IsTabStop`, and the template draws the focus. That is how `CheckBox` (and `SwitchCheckBox`),
 `ComboBox`, `RadioButton`/`CardRadioButton`, `TreeViewItem`, `TextBox`, `PasswordBox`,
-`GridSplitter`, `DataGridCell`, `ComboBoxItem`/`MenuItem` (подсветка `IsHighlighted`),
+`GridSplitter`, `DataGridCell`, `ComboBoxItem`/`MenuItem` (`IsHighlighted` highlight),
 `DialogHost`, `DrawerHost`, `CrystalWindowCommands`, `DialogHosts`, `Divider`, `PackIcon`,
-`ProgressBar`/`ProgressControl`.
+`ProgressBar`/`ProgressControl` work.
 
-## Кто рисует фокус
+## Who draws the focus
 
-| Контрол | Механизм |
+| Control | Mechanism |
 | :--- | :--- |
-| `Button` (`Primary`, `Outline`, `Secondary`, `Ghost`, `Link`, `Success`) | адорнер `Crystal.FocusVisual` (+ `.Compact` для Xs/Sm/IconXs/IconSm), `Destructive` — `.Destructive(.Compact)` |
-| `Banner` close button | наследует `Crystal.Button` → `Crystal.FocusVisual` (`IconXs` ⇒ `.Compact`) — было скрыто, исправлено |
-| `CheckBox`, `SwitchCheckBox`, `SwitchCheckBox.GH` | `PART_FocusRing` в шаблоне (`BorderBrush` = `Crystal.Brush.FocusRing`, при ошибке — `Destructive`) |
-| `ComboBox` | `PART_FocusRing` в `ComboBox.Template`, триггер `IsKeyboardFocusWithin` + `ComboBoxAssist.ShowFocusRing` (у варианта для DataGrid кольцо выключено) |
-| `ComboBoxItem`, `MenuItem` | подсветка `IsHighlighted` (клавиатурная навигация меню/списка) |
-| `RadioButton`, `CardRadioButton` | `PART_FocusRing` в шаблоне |
-| `TreeViewItem` | `PART_FocusRing` в шаблоне |
-| `TextBox` | `IsKeyboardFocused`: `SurfaceBorder.BorderBrush` = `TextBoxAssist.FocusedBorderBrush`; при `ShowFocusRing` — `PART_FocusRing`; состояния `Success`/`Warning`/`Destructive` меняют цвет кольца |
-| `PasswordBox` | как `TextBox` (`IsKeyboardFocusWithin`, `PART_FocusRing`, состояния валидации) |
-| `DataGrid` ячейка (`DataGridCell`) | `IsKeyboardFocused`: `PART_CellBorder.BorderBrush` = `DataGridAssist.SelectedCellBorderBrush` |
-| `GridSplitter` | `IsKeyboardFocused`: `PART_Track.Background` = `Crystal.Brush.FocusRing`; в preview-слое — кольцо `FocusRing` |
+| `Button` (`Primary`, `Outline`, `Secondary`, `Ghost`, `Link`, `Success`) | `Crystal.FocusVisual` adorner (+ `.Compact` for Xs/Sm/IconXs/IconSm), `Destructive` — `.Destructive(.Compact)` |
+| `Banner` close button | inherits `Crystal.Button` → `Crystal.FocusVisual` (`IconXs` ⇒ `.Compact`) — was hidden, fixed |
+| `CheckBox`, `SwitchCheckBox`, `SwitchCheckBox.GH` | `PART_FocusRing` in the template (`BorderBrush` = `Crystal.Brush.FocusRing`, `Destructive` on error) |
+| `ComboBox` | `PART_FocusRing` in `ComboBox.Template`, triggered by `IsKeyboardFocusWithin` + `ComboBoxAssist.ShowFocusRing` (the DataGrid variant has the ring switched off) |
+| `ComboBoxItem`, `MenuItem` | `IsHighlighted` highlight (keyboard navigation in menus/lists) |
+| `RadioButton`, `CardRadioButton` | `PART_FocusRing` in the template |
+| `TreeViewItem` | `PART_FocusRing` in the template |
+| `TextBox` | `IsKeyboardFocused`: `SurfaceBorder.BorderBrush` = `TextBoxAssist.FocusedBorderBrush`; with `ShowFocusRing` — `PART_FocusRing`; the `Success`/`Warning`/`Destructive` states change the ring color |
+| `PasswordBox` | like `TextBox` (`IsKeyboardFocusWithin`, `PART_FocusRing`, validation states) |
+| `DataGrid` cell (`DataGridCell`) | `IsKeyboardFocused`: `PART_CellBorder.BorderBrush` = `DataGridAssist.SelectedCellBorderBrush` |
+| `GridSplitter` | `IsKeyboardFocused`: `PART_Track.Background` = `Crystal.Brush.FocusRing`; in the preview layer — a `FocusRing` ring |
 | `Expander` header | `Crystal.Expander.Header.FocusVisual` |
-| `Tag` | `Crystal.Tag.FocusVisual` (радиус берётся из `Tag.FocusRingCornerRadius` через Adorner) |
+| `Tag` | `Crystal.Tag.FocusVisual` (the radius comes from `Tag.FocusRingCornerRadius` via an Adorner) |
 | `ListViewItem` | `Crystal.ListViewItem.FocusVisual` |
 | `TabItem` | `Crystal.TabItem.FocusVisual` |
 | `Snackbar` action / close button | `Crystal.Snackbar.FocusVisual` |
-| `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | не в tab-порядке (`IsTabStop`/`Focusable` = False) — фокус им не нужен |
-| Внутренние части (`ComboBox.InnerTextBox`, `ComboBox.DropDownToggle`, `PasswordBox.InnerRevealTextBox`, `Tag.CloseButton`) | `Focusable`/`IsTabStop` = False — кольцо рисует владелец (ComboBox, PasswordBox, Tag) |
+| `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | not in the tab order (`IsTabStop`/`Focusable` = False) — they need no focus |
+| Internal parts (`ComboBox.InnerTextBox`, `ComboBox.DropDownToggle`, `PasswordBox.InnerRevealTextBox`, `Tag.CloseButton`) | `Focusable`/`IsTabStop` = False — the owner draws the ring (ComboBox, PasswordBox, Tag) |
 
-## Аудит и защита
+## Audit and protection
 
-- **Найдено и исправлено:** `Crystal.Banner.CloseButton` — `BasedOn Crystal.Button.Ghost`,
-  `Focusable=True`, `IsTabStop=True`, но локально стоял `FocusVisualStyle={x:Null}` — адорнер
-  фокуса потерян, кнопка закрытия баннера была недостижима взглядом с клавиатуры. Сеттер убран:
-  наследуется `Crystal.FocusVisual` (у `IconXs` — `.Compact`).
-- **Тест** `tests/Crystal.UI.Tests/AccessibilityFocusTests.cs` —
-  `No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`: стиль не может одновременно
-  скрывать адорнер (`FocusVisualStyle={x:Null}`), оставаться в tab-порядке
-  (`Focusable`/`IsTabStop` = True) и не рисовать `PART_FocusRing` / триггер
-  `IsKeyboardFocused`/`IsKeyboardFocusWithin`.
-- Проверка наличия токенов `Crystal.Brush.FocusRing*` и их контраста — в общем
-  `tools/contrast_audit.py` (WCAG AA) и `ThemeTokenParityTests`.
+- **Found and fixed:** `Crystal.Banner.CloseButton` — `BasedOn Crystal.Button.Ghost`,
+  `Focusable=True`, `IsTabStop=True`, but it locally had `FocusVisualStyle={x:Null}` — the focus
+  adorner was lost and the banner close button was invisible to a keyboard user. The setter is removed:
+  `Crystal.FocusVisual` is inherited (for `IconXs` — `.Compact`).
+- **Test** `tests/Crystal.UI.Tests/AccessibilityFocusTests.cs` —
+  `No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`: a style may not at the same time
+  hide the adorner (`FocusVisualStyle={x:Null}`), stay in the tab order
+  (`Focusable`/`IsTabStop` = True) and draw neither `PART_FocusRing` nor an
+  `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
+- The presence of the `Crystal.Brush.FocusRing*` tokens and their contrast is checked by the common
+  `tools/contrast_audit.py` (WCAG AA) and `ThemeTokenParityTests`.
 
-## Имя для скринридера (`AutomationProperties.Name`)
+## Screen reader name (`AutomationProperties.Name`)
 
-У иконочных кнопок без текстового контента нет имени для скринридера, если не задать
-`AutomationProperties.Name` (WPF не берёт `ToolTip` автоматически). Задано:
+Icon-only buttons with no text content have no name for a screen reader unless
+`AutomationProperties.Name` is set (WPF does not take `ToolTip` automatically). Names that are set:
 
-| Кнопка | `AutomationProperties.Name` |
+| Button | `AutomationProperties.Name` |
 | :--- | :--- |
-| `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (локализованный тултип) |
+| `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (the localized tooltip) |
 | `TextBox` clear (`PART_ClearButton`) | `Clear` |
 | `ComboBox` clear / search clear | `Clear` / `Clear search` |
 | `PasswordBox` clear / reveal | `Clear` / `Show password` |
@@ -74,11 +74,11 @@
 | `TabItem` close (`PART_CloseButton`) | `Close tab` |
 | `TabControl` scroll back / scroll forward / add | `Scroll tabs backward` / `Scroll tabs forward` / `New tab` |
 | `CrystalWindow` minimize / maximize / restore / close | `Minimize` / `Maximize` / `Restore` / `Close window` |
-| `Banner` close (в стиле `Crystal.Banner.CloseButton`) | `Close` |
-| `Tag` close (в стиле `Crystal.Tag.CloseButton`) | `Remove` |
+| `Banner` close (in the `Crystal.Banner.CloseButton` style) | `Close` |
+| `Tag` close (in the `Crystal.Tag.CloseButton` style) | `Remove` |
 | `DialogHost` close / copy details | `Close` / `Copy details` |
 
-Тест `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` проверяет, что у
-перечисленных `PART_*`-кнопок имя задано в разметке. Строки — английские литералы
-(как и у уже существовавших имён); если нужна локализация имён — их можно перевести на
-`CrystalStrings` тем же приёмом, что и `Dialog.Close`/`Dialog.Copied`.
+The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks that each of the
+listed `PART_*` buttons has a name in the markup. The strings are English literals
+(as the names that already existed); if localization of names is needed, they can be moved to
+`CrystalStrings` using the same technique as `Dialog.Close`/`Dialog.Copied`.

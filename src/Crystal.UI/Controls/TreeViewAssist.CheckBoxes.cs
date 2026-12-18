@@ -52,8 +52,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Автоматически синхронизировать состояние <see cref="TreeViewItemAssist.IsCheckedProperty"/>
-        /// вниз по дочерним узлам и вверх к родителям (с поддержкой неопределенного состояния <c>null</c>).
+        /// Automatically sync the state of <see cref="TreeViewItemAssist.IsCheckedProperty"/>
+        /// down to child nodes and up to the parents (supporting the indeterminate <c>null</c> state).
         /// </summary>
         public static readonly DependencyProperty IsCheckBoxCascadingProperty =
             DependencyProperty.RegisterAttached(

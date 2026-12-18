@@ -5,12 +5,12 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Структура словарей темы после декомпозиции: крупные Theme-файлы разрезаны на части,
-/// каждая часть подключена через MergedDictionaries к своему родителю.
+/// Theme dictionary structure after decomposition: the large Theme files are split into parts,
+/// each part is connected to its parent through MergedDictionaries.
 /// </summary>
 public class ThemeDictionaryStructureTests
 {
-    /// <summary>Порог размера одного словаря темы (строк). Самый крупный словарь — ComboBox.Template.xaml (631).</summary>
+    /// <summary>Size threshold of a single theme dictionary (lines). The largest dictionary is ComboBox.Template.xaml (631).</summary>
     private const int MaxLines = 650;
 
     private static readonly Regex _sourceRegex =
@@ -93,8 +93,8 @@ public class ThemeDictionaryStructureTests
     [Fact]
     public void Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary()
     {
-        // В WPF {StaticResource} внутри словаря разрешается только по самому словарю и его
-        // MergedDictionaries (родитель не виден) — поэтому часть словаря мержит свои зависимости.
+        // In WPF a {StaticResource} inside a dictionary resolves only within that dictionary and its
+        // MergedDictionaries (the parent is not visible) — so a part of a dictionary merges its own dependencies.
         var files = Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories).ToList();
         var keys = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         var merges = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);

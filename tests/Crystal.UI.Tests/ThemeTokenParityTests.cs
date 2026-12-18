@@ -5,8 +5,8 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Токены Light и Dark должны совпадать по составу ключей: иначе переключение темы
-/// оставит часть контролов без кисти.
+/// Light and Dark tokens must match in their set of keys: otherwise switching the theme
+/// would leave some controls without a brush.
 /// </summary>
 public class ThemeTokenParityTests
 {

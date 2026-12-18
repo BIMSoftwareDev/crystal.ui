@@ -22,14 +22,14 @@ namespace Crystal.UI.Demo.ViewModels
             [
                 new ClosableTabItemModel
                 {
-                    Title = "Обзор проекта", Content = "Сводная аналитика и ключевые метрики по текущему проекту.",
+                    Title = "Project overview", Content = "Summary analytics and key metrics for the current project.",
                     Counter = "3"
                 },
                 new ClosableTabItemModel
                 {
-                    Title = "Документация", Content = "Технические регламенты, спецификации и архитектурные решения."
+                    Title = "Documentation", Content = "Technical regulations, specifications and architectural decisions."
                 },
-                new ClosableTabItemModel { Title = "Задачи", Content = "Список активных задач в текущем спринте.", Counter = "12" }
+                new ClosableTabItemModel { Title = "Tasks", Content = "The list of active tasks in the current sprint.", Counter = "12" }
             ];
 
             SelectedTab = Tabs[0];
@@ -56,8 +56,8 @@ namespace Crystal.UI.Demo.ViewModels
             var number = _nextTabNumber++;
             var newTab = new ClosableTabItemModel
             {
-                Title = $"Вкладка {number}",
-                Content = $"Содержимое динамически созданной вкладки №{number}."
+                Title = $"Tab {number}",
+                Content = $"Content of the dynamically created tab #{number}."
             };
 
             Tabs.Add(newTab);
@@ -84,9 +84,9 @@ namespace Crystal.UI.Demo.ViewModels
 
             _nextTabNumber = 4;
 
-            Tabs.Add(new ClosableTabItemModel { Title = "Обзор проекта", Content = "Сводная аналитика и ключевые метрики по текущему проекту.", Counter = "3" });
-            Tabs.Add(new ClosableTabItemModel { Title = "Документация", Content = "Технические регламенты, спецификации и архитектурные решения." });
-            Tabs.Add(new ClosableTabItemModel { Title = "Задачи", Content = "Список активных задач в текущем спринте.", Counter = "12" });
+            Tabs.Add(new ClosableTabItemModel { Title = "Project overview", Content = "Summary analytics and key metrics for the current project.", Counter = "3" });
+            Tabs.Add(new ClosableTabItemModel { Title = "Documentation", Content = "Technical regulations, specifications and architectural decisions." });
+            Tabs.Add(new ClosableTabItemModel { Title = "Tasks", Content = "The list of active tasks in the current sprint.", Counter = "12" });
 
             SelectedTab = Tabs[0];
         }

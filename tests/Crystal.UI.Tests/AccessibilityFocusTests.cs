@@ -5,12 +5,12 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Аудит клавиатурного фокуса. Стиль не должен скрывать адорнер фокуса
-/// (<c>FocusVisualStyle={x:Null}</c>) у элемента, который остаётся в tab-порядке
-/// (<c>Focusable</c> / <c>IsTabStop</c> = True) и не рисует фокус сам
-/// (PART_FocusRing + триггер IsKeyboardFocused / IsKeyboardFocusWithin) — иначе
-/// фокус с клавиатуры невидим. Исключение — элементы вне tab-порядка
-/// (IsTabStop/Focusable = False) и внутренние хосты (DialogHost, DrawerHost, WindowCommands).
+/// Keyboard focus audit. A style must not hide the focus adorner
+/// (<c>FocusVisualStyle={x:Null}</c>) on an element that stays in the tab order
+/// (<c>Focusable</c> / <c>IsTabStop</c> = True) and does not draw focus itself
+/// (PART_FocusRing + an IsKeyboardFocused / IsKeyboardFocusWithin trigger) — otherwise
+/// keyboard focus is invisible. The exception is elements outside the tab order
+/// (IsTabStop/Focusable = False) and internal hosts (DialogHost, DrawerHost, WindowCommands).
 /// </summary>
 public class AccessibilityFocusTests
 {
@@ -54,8 +54,8 @@ public class AccessibilityFocusTests
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
-    // Иконочные кнопки без текстового контента: скринридер берёт имя только из
-    // AutomationProperties.Name — оно должно быть задано на элементе (или в его стиле).
+    // Icon-only buttons without text content: a screen reader takes the name only from
+    // AutomationProperties.Name — it must be set on the element (or in its style).
     private static readonly (string File, string Part)[] _iconButtons =
     {
         ("Actionbar.xaml", "PART_CloseButton"),

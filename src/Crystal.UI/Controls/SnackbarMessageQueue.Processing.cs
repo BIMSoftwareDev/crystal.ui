@@ -199,7 +199,7 @@ namespace Crystal.UI.Controls
 
             try
             {
-                // Сначала устанавливаем позицию, ось выезда и контент, и только затем IsActive = true
+                // Set position, slide axis and content first, and only then IsActive = true
                 snackbar.SetCurrentValue(Snackbar.PlacementProperty, effectivePlacement);
                 snackbar.SetCurrentValue(Snackbar.SlideDirectionProperty, effectiveSlideDirection);
                 snackbar.SetCurrentValue(Snackbar.KindProperty, item.Kind);

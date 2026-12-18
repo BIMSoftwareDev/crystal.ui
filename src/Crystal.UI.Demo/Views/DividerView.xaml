@@ -23,12 +23,12 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Начертание линии (LineStyle) и базовые стили"
-                                   Description="Поддерживаются режимы Solid, Dashed, Dotted, мягкий стиль Crystal.Divider.Muted и отступ линии Inset."
+        <localcontrols:DemoSection Title="Line style (LineStyle) and base styles"
+                                   Description="Solid, Dashed and Dotted modes are supported, as well as the soft Crystal.Divider.Muted style and the Inset line offset."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <DockPanel Margin="0,4,0,16">
-                    <TextBlock Text="Solid (по умолчанию)" Style="{StaticResource RowLabelStyle}" />
+                    <TextBlock Text="Solid (default)" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Style_Solid" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760" />
                     </smtx:XamlDisplay>
@@ -69,15 +69,15 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Готовые стили: Section, Chip и иконки"
-                                   Description="Встроенные стили Crystal.Divider.Section для заголовков разделов, Crystal.Divider.Chip для капсул в разрыве линии и поддержка PackIcon."
+        <localcontrols:DemoSection Title="Ready-made styles: Section, Chip and icons"
+                                   Description="Built-in styles Crystal.Divider.Section for section headers, Crystal.Divider.Chip for chips in a line break, plus PackIcon support."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <DockPanel Margin="0,4,0,20">
                     <TextBlock Text="Crystal.Divider.Section" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Preset_Section" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
-                                          Header="Параметры безопасности"
+                                          Header="Security parameters"
                                           Style="{StaticResource Crystal.Divider.Section}" />
                     </smtx:XamlDisplay>
                 </DockPanel>
@@ -86,7 +86,7 @@
                     <TextBlock Text="Crystal.Divider.Chip" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Preset_Chip" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
-                                          Header="Сегодня, 12 декабря"
+                                          Header="Today, 12 December"
                                           Style="{StaticResource Crystal.Divider.Chip}" />
                     </smtx:XamlDisplay>
                 </DockPanel>
@@ -95,14 +95,14 @@
                     <TextBlock Text="Chip + Icon" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Preset_ChipIcon" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
-                                          Header="Фрагмент XAML"
+                                          Header="XAML snippet"
                                           Icon="CodeXml"
                                           Style="{StaticResource Crystal.Divider.Chip}" />
                     </smtx:XamlDisplay>
                 </DockPanel>
 
                 <DockPanel Margin="0,0,0,4">
-                    <TextBlock Text="Только иконка в центре" Style="{StaticResource RowLabelStyle}" />
+                    <TextBlock Text="Icon only in the center" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Preset_IconOnly" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
                                           HeaderPlacement="Center"
@@ -113,12 +113,12 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Позиционирование заголовка (HeaderPlacement)"
-                                   Description="Размещение заголовка в разрыве линии (Left, Center, Right с параметром EdgeLineLength), над линией (*Top) и под линией (*Bottom)."
+        <localcontrols:DemoSection Title="Header positioning (HeaderPlacement)"
+                                   Description="Placement of the header in the line break (Left, Center, Right with the EdgeLineLength parameter), above the line (*Top) and below the line (*Bottom)."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <DockPanel Margin="0,4,0,18">
-                    <TextBlock Text="Center (в разрыве)" Style="{StaticResource RowLabelStyle}" />
+                    <TextBlock Text="Center (in the break)" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Place_Center" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
                                           Header="Center"
@@ -150,34 +150,34 @@
                     <TextBlock Text="LeftTop / RightTop" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Place_Top" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
-                                          Header="Заголовок над линией (LeftTop)"
+                                          Header="Header above the line (LeftTop)"
                                           HeaderPlacement="LeftTop" />
                     </smtx:XamlDisplay>
                 </DockPanel>
 
                 <DockPanel Margin="0,0,0,4">
-                    <TextBlock Text="LeftBottom (по умолч.)" Style="{StaticResource RowLabelStyle}" />
+                    <TextBlock Text="LeftBottom (default)" Style="{StaticResource RowLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="Divider_Place_Bottom" HorizontalAlignment="Stretch">
                         <controls:Divider Width="760"
-                                          Header="Подпись под линией (LeftBottom)"
+                                          Header="Caption below the line (LeftBottom)"
                                           HeaderPlacement="LeftBottom" />
                     </smtx:XamlDisplay>
                 </DockPanel>
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Вертикальный режим (Crystal.Divider.Vertical)"
-                                   Description="Применяется для разделения кнопок в тулбарах, хлебных крошках и боковых панелях, в том числе с текстом в разрыве."
+        <localcontrols:DemoSection Title="Vertical mode (Crystal.Divider.Vertical)"
+                                   Description="Used to separate buttons in toolbars, breadcrumbs and side panels, including with text in the break."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <smtx:XamlDisplay UniqueKey="Divider_Vertical_Toolbar" Margin="0,0,48,0">
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 Height="28">
-                        <TextBlock Text="Главная" VerticalAlignment="Center" />
+                        <TextBlock Text="Home" VerticalAlignment="Center" />
                         <controls:Divider Style="{StaticResource Crystal.Divider.Vertical}"
                                           Margin="12,4" />
-                        <TextBlock Text="Компоненты" VerticalAlignment="Center" />
+                        <TextBlock Text="Components" VerticalAlignment="Center" />
                         <controls:Divider Style="{StaticResource Crystal.Divider.Vertical}"
                                           Margin="12,4" />
                         <TextBlock Text="Divider"
@@ -193,14 +193,14 @@
                         <Border Width="120"
                                 Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                 CornerRadius="6">
-                            <TextBlock Text="Панель А"
+                            <TextBlock Text="Panel A"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </Border>
 
                         <controls:Divider Orientation="Vertical"
-                                          Header="ИЛИ"
+                                          Header="OR"
                                           HeaderPlacement="Center"
                                           LineStyle="Dashed"
                                           Margin="20,0" />
@@ -208,7 +208,7 @@
                         <Border Width="120"
                                 Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                 CornerRadius="6">
-                            <TextBlock Text="Панель Б"
+                            <TextBlock Text="Panel B"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
@@ -218,8 +218,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Интерактивная проверка параметров"
-                                   Description="Переключайте позицию заголовка и стиль линии в заголовке карточки.">
+        <localcontrols:DemoSection Title="Interactive parameter validation"
+                                   Description="Switch the header position and the line style in the card header.">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ComboBox x:Name="PlacementCombo"
@@ -257,7 +257,7 @@
                               HorizontalAlignment="Stretch">
                 <controls:Divider Width="860"
                                   Margin="0,12"
-                                  Header="Интерактивный заголовок"
+                                  Header="An interactive header"
                                   Icon="CodeXml"
                                   HasIcon="{Binding IsChecked, ElementName=ShowIconCheck}"
                                   HeaderPlacement="{Binding SelectedItem, ElementName=PlacementCombo}"

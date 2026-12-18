@@ -9,7 +9,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// UI Automation Peer для <see cref="Divider"/> (роль <see cref="AutomationControlType.Separator"/>).
+    /// UI Automation Peer for <see cref="Divider"/> (role <see cref="AutomationControlType.Separator"/>).
     /// </summary>
     public sealed class DividerAutomationPeer : FrameworkElementAutomationPeer
     {

@@ -57,14 +57,14 @@ namespace Crystal.UI.Demo.Views
             }
             catch
             {
-                // Игнорируем сбой оболочки в изолированных средах
+                // Ignore a shell failure in isolated environments
             }
         }
 
         private void OnCopyNuGetClick(object sender, RoutedEventArgs e)
         {
             Clipboard.SetText(_nuGetInstallCommand);
-            NuGetButtonText.Text = "Скопировано в буфер!";
+            NuGetButtonText.Text = "Copied to the clipboard!";
             _copyResetTimer.Stop();
             _copyResetTimer.Start();
         }

@@ -1,54 +1,54 @@
-# Участие в разработке
+# Contributing
 
-Форк Crystal.UI (BIMSoftwareDev). Спасибо, что хотите помочь!
+Crystal.UI fork (BIMSoftwareDev). Thank you for wanting to help!
 
-## Ветки
+## Branches
 
-- `main` — стабильная ветка, только merge-коммиты (PR из `develop` или `feature/*`).
-- `develop` — интеграционная ветка.
-- `feature/<краткое-имя>`, `fix/<краткое-имя>` — рабочие ветки от `develop`.
+- `main` — stable branch, merge commits only (PRs from `develop` or `feature/*`).
+- `develop` — integration branch.
+- `feature/<short-name>`, `fix/<short-name>` — working branches off `develop`.
 
-Правки — только через pull request в `develop`; в `main` — из `develop` после зелёного CI.
+Changes go through a pull request into `develop` only; into `main` — from `develop` after a green CI.
 
-## Сборка и тесты (нужен Windows)
+## Build and tests (Windows required)
 
-Требуется .NET SDK (9.0.200+ для `.slnx`; для проекта без решения достаточно .NET 8 SDK):
+The .NET SDK is required (9.0.200+ for `.slnx`; the .NET 8 SDK is enough for the project without the solution):
 
 ```powershell
 dotnet build Crystal.UI.slnx -c Release
 dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj -c Release
-# демо-приложение
+# demo application
 dotnet run --project src/Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 
-Библиотека мультицелевая: `net48;net8.0-windows` — обе цели должны собираться без ошибок.
-На Linux/macOS WPF-проекты не собираются: CI гоняет сборку и тесты на `windows-latest`.
+The library is multi-target: `net48;net8.0-windows` — both targets must build without errors.
+On Linux/macOS the WPF projects do not build: CI runs the build and the tests on `windows-latest`.
 
-## Правила кода
+## Code rules
 
-- Семантические цвета и размеры — только токенами `Crystal.*`; сырой `#RRGGBB` в XAML тем запрещён
-  (проверяется тестом). Новый цвет — в оба файла `Palette.Light.xaml` и `Palette.Dark.xaml`
-  и в оба `Schemes/Light.xaml` / `Schemes/Dark.xaml` с одинаковым набором ключей.
-- Именование ключей: `Crystal.Brush.<Смысл>[.<Состояние>]`, `Crystal.Radius.<Шаг>`,
+- Semantic colors and sizes — `Crystal.*` tokens only; a raw `#RRGGBB` in the theme XAML is forbidden
+  (checked by a test). A new color goes into both `Palette.Light.xaml` and `Palette.Dark.xaml`
+  and into both `Schemes/Light.xaml` / `Schemes/Dark.xaml` with the same set of keys.
+- Key naming: `Crystal.Brush.<Role>[.<State>]`, `Crystal.Radius.<Step>`,
   `Crystal.FontSize.*`, `Crystal.Spacing.*`, `Crystal.Motion.*`.
-- Публичный API — это контракт: переименование/удаление — только в мажорной версии, сначала `[Obsolete]`.
-- Соблюдайте `.editorconfig`; новые файлы C# — file-scoped namespace, `Nullable`, 4 пробела.
-- Присоединённые свойства — `*Assist`, стили — `Crystal.<Control>[.<Variant>]`.
+- The public API is a contract: renaming/removal only in a major version, and `[Obsolete]` first.
+- Follow `.editorconfig`; new C# files — file-scoped namespace, `Nullable`, 4 spaces.
+- Attached properties — `*Assist`, styles — `Crystal.<Control>[.<Variant>]`.
 
-## Тесты
+## Tests
 
-- Новое поведение — новый тест в `tests/Crystal.UI.Tests` (xUnit).
-- Тесты темы читают XAML из репозитория (`RepoPaths`) — правьте XAML так, чтобы паритет и
-  разрешимость ресурсов оставались зелёными.
-- WPF-типы создавайте внутри `StaRunner.Run(...)` (STA-поток с Dispatcher).
+- New behavior — a new test in `tests/Crystal.UI.Tests` (xUnit).
+- Theme tests read the XAML from the repository (`RepoPaths`) — edit the XAML so that the parity and
+  the resolvability of the resources stay green.
+- Create WPF types inside `StaRunner.Run(...)` (an STA thread with a Dispatcher).
 
-## Коммиты и PR
+## Commits and PRs
 
-- Коммит — в императиве, с областью: `fix(DialogHost): use Crystal.Brush.Overlay token`.
-- PR: описание «что/зачем», скриншоты до/после для визуальных изменений (Light и Dark),
-  отметка «Closes #…».
-- Изменение поведения — строка в `CHANGELOG.md` (раздел `[Unreleased]`).
+- A commit in the imperative, with a scope: `fix(DialogHost): use Crystal.Brush.Overlay token`.
+- A PR: a "what/why" description, before/after screenshots for visual changes (Light and Dark),
+  a "Closes #…" note.
+- A behavior change — a line in `CHANGELOG.md` (the `[Unreleased]` section).
 
-## Лицензия
+## License
 
-Присылая PR, вы соглашаетесь, что ваш вклад лицензируется по MIT (см. `LICENSE.txt`).
+By submitting a PR you agree that your contribution is licensed under MIT (see `LICENSE.txt`).

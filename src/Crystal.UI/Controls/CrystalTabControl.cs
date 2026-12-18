@@ -9,8 +9,8 @@ using System.Windows.Data;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Расширенный <see cref="TabControl"/> с опциональным кэшированием визуального дерева вкладок
-    /// без выгрузки состояния (<see cref="IsContentCached"/>) и поддержкой событий закрытия вкладок.
+    /// Extended <see cref="TabControl"/> with optional caching of the tab visual tree
+    /// without unloading state (<see cref="IsContentCached"/>) and with tab close event support.
     /// </summary>
     [TemplatePart(Name = ItemsHolderPartName, Type = typeof(Panel))]
     [TemplatePart(Name = SelectedContentHostPartName, Type = typeof(ContentPresenter))]
@@ -62,7 +62,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabAssist.BooleanBoxes.TrueBox, OnIsContentCachedChanged));
 
         /// <summary>
-        /// Сохранять ли созданные визуальные деревья посещенных вкладок в памяти при переключении.
+        /// Whether the created visual trees of visited tabs are kept in memory when switching.
         /// </summary>
         public bool IsContentCached
         {
@@ -174,8 +174,8 @@ namespace Crystal.UI.Controls
 
             if (IsContentCached)
             {
-                // Отключаем штатный PART_SelectedContentHost, чтобы прямые UIElement внутри TabItem.Content
-                // не получали конфликт двух визуальных родителей.
+                // Disable the built-in PART_SelectedContentHost so that direct UIElement children inside TabItem.Content
+                // not get a conflict of two visual parents.
                 if (_selectedContentHost is not null)
                 {
                     BindingOperations.ClearBinding(_selectedContentHost, ContentPresenter.ContentProperty);

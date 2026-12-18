@@ -5,7 +5,7 @@ using Autodesk.Revit.UI;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Команда ленты: показать панель поиска коллизий.
+/// Ribbon command: show the clash search pane.
 /// </summary>
 [Transaction(TransactionMode.ReadOnly)]
 public sealed class ShowClashPaneCommand : IExternalCommand
@@ -15,7 +15,7 @@ public sealed class ShowClashPaneCommand : IExternalCommand
         var pane = commandData.Application.GetDockablePane(PaneIds.ClashPane);
         if (pane == null)
         {
-            message = "Панель «Поиск коллизий» не зарегистрирована. Перезапустите Revit.";
+            message = "The “Clash search” pane is not registered. Restart Revit.";
             return Result.Failed;
         }
 

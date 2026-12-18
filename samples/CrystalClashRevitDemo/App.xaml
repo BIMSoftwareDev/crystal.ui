@@ -7,7 +7,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Тема Crystal.UI. Для тёмной темы всех окон: Theme="Dark" -->
+                <!-- Crystal.UI theme. For the dark theme of all windows: Theme="Dark" -->
                 <crystal:CrystalTheme Theme="Light" IncludeControls="False" />
 
                 <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Crystal.Defaults.xaml" />

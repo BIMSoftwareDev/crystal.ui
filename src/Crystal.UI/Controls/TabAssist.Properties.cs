@@ -172,8 +172,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Включает отображение боковой полоски слева у активного вертикального таба (Left/Right)
-        /// и резервирует выравнивающий отступ по аналогии с ListViewAssist.ShowSelectionIndicator.
+        /// Enables showing the side strip on the left of the active vertical tab (Left/Right)
+        /// and reserves an alignment padding, like ListViewAssist.ShowSelectionIndicator.
         /// </summary>
         public static readonly DependencyProperty ShowSelectionIndicatorProperty =
             DependencyProperty.RegisterAttached(
@@ -195,7 +195,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Кисть бокового индикатора вертикальных вкладок. Если равна null, используется <see cref="IndicatorBrushProperty"/>.
+        /// Side indicator brush of vertical tabs. When null, <see cref="IndicatorBrushProperty"/> is used.
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorBrushProperty =
             DependencyProperty.RegisterAttached(
@@ -237,7 +237,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Высота бокового индикатора вертикальной вкладки. По умолчанию double.NaN (растягивается с учетом SelectionIndicatorMargin).
+        /// Height of the side indicator of a vertical tab. Defaults to double.NaN (stretches with SelectionIndicatorMargin).
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorHeightProperty =
             DependencyProperty.RegisterAttached(

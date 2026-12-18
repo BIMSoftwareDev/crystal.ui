@@ -4,7 +4,7 @@
   "classifications": [ "Revit", "Crystal.UI", "WPF" ],
   "identity": "BIMSoftwareDev.Crystal.UI.Templates.RevitPlugin",
   "name": "Crystal.UI Revit plugin",
-  "description": "Revit-плагин на Crystal.UI: DockablePane, синхронизация темы с UIThemeManager, Snackbar для долгих операций и запоминание положения окон.",
+  "description": "A Revit plugin on Crystal.UI: DockablePane, theme sync with UIThemeManager, Snackbar for long operations, and window position persistence.",
   "shortName": "crystal-revit-plugin",
   "sourceName": "CrystalRevitPlugin",
   "preferNameDirectory": true,

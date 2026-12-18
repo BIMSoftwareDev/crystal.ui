@@ -25,8 +25,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Горизонтальное меню (Menu)"
-                                   Description="Стандартная строка меню с выпадающими подменю (TopLevelHeader), одиночными клик-пунктами (TopLevelItem), чекбоксами и вложенными уровнями (SubmenuHeader)."
+        <localcontrols:DemoSection Title="Horizontal menu (Menu)"
+                                   Description="A standard menu bar with drop-down submenus (TopLevelHeader), single click items (TopLevelItem), checkboxes and nested levels (SubmenuHeader)."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Menu_MainBar"
                               HorizontalAlignment="Left">
@@ -36,56 +36,56 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu>
-                        <MenuItem Header="_Файл">
-                            <MenuItem Header="Новый проект" InputGestureText="Ctrl+N">
+                        <MenuItem Header="_File">
+                            <MenuItem Header="New project" InputGestureText="Ctrl+N">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FilePlus" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Открыть..." InputGestureText="Ctrl+O">
+                            <MenuItem Header="Open..." InputGestureText="Ctrl+O">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FolderOpen" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Недавние файлы">
+                            <MenuItem Header="Recent files">
                                 <MenuItem Header="Crystal.UI.sln" />
                                 <MenuItem Header="BadgeView.xaml" />
                                 <MenuItem Header="Menu.xaml" />
                                 <Separator />
-                                <MenuItem Header="Очистить список"
+                                <MenuItem Header="Clear the list"
                                           controls:MenuAssist.IsDestructive="True" />
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Сохранить" InputGestureText="Ctrl+S">
+                            <MenuItem Header="Save" InputGestureText="Ctrl+S">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Save" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Экспорт шаблона" IsEnabled="False" InputGestureText="Ctrl+E" />
+                            <MenuItem Header="Export the template" IsEnabled="False" InputGestureText="Ctrl+E" />
                             <Separator />
-                            <MenuItem Header="Выход"
+                            <MenuItem Header="Exit"
                                       InputGestureText="Alt+F4"
                                       controls:MenuAssist.IsDestructive="True" />
                         </MenuItem>
 
-                        <MenuItem Header="_Правка">
-                            <MenuItem Header="Отменить" InputGestureText="Ctrl+Z">
+                        <MenuItem Header="_Edit">
+                            <MenuItem Header="Cancel" InputGestureText="Ctrl+Z">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Undo" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Повторить" InputGestureText="Ctrl+Y" IsEnabled="False">
+                            <MenuItem Header="Retry" InputGestureText="Ctrl+Y" IsEnabled="False">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Redo" />
                                 </MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Копировать" InputGestureText="Ctrl+C">
+                            <MenuItem Header="Copy" InputGestureText="Ctrl+C">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Copy" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Удалить выбранное"
+                            <MenuItem Header="Delete the selected"
                                       InputGestureText="Del"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
@@ -94,29 +94,29 @@
                             </MenuItem>
                         </MenuItem>
 
-                        <MenuItem Header="_Вид">
-                            <MenuItem Header="Отображение"
+                        <MenuItem Header="_View">
+                            <MenuItem Header="Display"
                                       controls:MenuAssist.IsLabel="True" />
-                            <MenuItem Header="Боковая панель"
+                            <MenuItem Header="Side panel"
                                       IsCheckable="True"
                                       IsChecked="True"
                                       InputGestureText="Ctrl+B" />
-                            <MenuItem Header="Строка состояния"
+                            <MenuItem Header="Status bar"
                                       IsCheckable="True"
                                       IsChecked="True" />
-                            <MenuItem Header="Сетка выравнивания"
+                            <MenuItem Header="Alignment grid"
                                       IsCheckable="True"
                                       IsChecked="False" />
                         </MenuItem>
 
-                        <MenuItem Header="Справка" />
+                        <MenuItem Header="Help" />
                     </Menu>
                 </Border>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Клавиши быстрого доступа (UseKbdShortcut) и группы (IsLabel)"
-                                   Description="При установке MenuAssist.UseKbdShortcut=True на родительском Menu или ContextMenu сочетания клавиш оформляются в виде клавиш Kbd."
+        <localcontrols:DemoSection Title="Shortcut keys (UseKbdShortcut) and groups (IsLabel)"
+                                   Description="When MenuAssist.UseKbdShortcut=True is set on the parent Menu or ContextMenu, key combinations are rendered as Kbd keys."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Menu_KbdAndLabels"
                               HorizontalAlignment="Left">
@@ -126,15 +126,15 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu controls:MenuAssist.UseKbdShortcut="True">
-                        <MenuItem Header="Профиль и рабочая область">
-                            <MenuItem Header="Аккаунт"
+                        <MenuItem Header="Profile and workspace">
+                            <MenuItem Header="Account"
                                       Style="{StaticResource Crystal.Menu.Label}" />
-                            <MenuItem Header="Настройки профиля" InputGestureText="Ctrl+,">
+                            <MenuItem Header="Profile settings" InputGestureText="Ctrl+,">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="User" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Горячие клавиши" InputGestureText="Ctrl+K">
+                            <MenuItem Header="Hotkeys" InputGestureText="Ctrl+K">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Command" />
                                 </MenuItem.Icon>
@@ -142,9 +142,9 @@
 
                             <Separator />
 
-                            <MenuItem Header="Опасная зона"
+                            <MenuItem Header="Danger zone"
                                       controls:MenuAssist.IsLabel="True" />
-                            <MenuItem Header="Выйти из системы"
+                            <MenuItem Header="Sign out"
                                       InputGestureText="Shift+Q"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
@@ -157,8 +157,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Пункты со вторичным описанием (MenuAssist.Description)"
-                                   Description="Позволяет добавить поясняющий подзаголовок к пунктам меню и вложенным группам."
+        <localcontrols:DemoSection Title="Items with a secondary description (MenuAssist.Description)"
+                                   Description="Lets you add an explanatory subtitle to menu items and nested groups."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Menu_Descriptions"
                               HorizontalAlignment="Left">
@@ -168,34 +168,34 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu controls:MenuAssist.UseKbdShortcut="True">
-                        <MenuItem Header="Создать элемент">
-                            <MenuItem Header="Новый документ"
-                                      controls:MenuAssist.Description="Пустой текстовый файл с разметкой"
+                        <MenuItem Header="Create an item">
+                            <MenuItem Header="New document"
+                                      controls:MenuAssist.Description="An empty text file with markup"
                                       InputGestureText="Ctrl+N">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FileText" />
                                 </MenuItem.Icon>
                             </MenuItem>
 
-                            <MenuItem Header="Импорт из архива"
-                                      controls:MenuAssist.Description="Загрузить существующий пакет конфигурации">
+                            <MenuItem Header="Import from an archive"
+                                      controls:MenuAssist.Description="Load an existing configuration package">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Upload" />
                                 </MenuItem.Icon>
                             </MenuItem>
 
-                            <MenuItem Header="Дополнительно"
-                                      controls:MenuAssist.Description="Шаблоны и автоматизация">
-                                <MenuItem Header="Скрипт миграции"
-                                          controls:MenuAssist.Description="Генерация SQL-схемы по модели" />
-                                <MenuItem Header="Песочница"
-                                          controls:MenuAssist.Description="Изолированное тестовое окружение" />
+                            <MenuItem Header="Advanced"
+                                      controls:MenuAssist.Description="Templates and automation">
+                                <MenuItem Header="Migration script"
+                                          controls:MenuAssist.Description="Generating the SQL schema from the model" />
+                                <MenuItem Header="Sandbox"
+                                          controls:MenuAssist.Description="An isolated test environment" />
                             </MenuItem>
 
                             <Separator />
 
-                            <MenuItem Header="Удалить черновики"
-                                      controls:MenuAssist.Description="Безвозвратно очистить локальный кэш"
+                            <MenuItem Header="Delete the drafts"
+                                      controls:MenuAssist.Description="Permanently clear the local cache"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Trash" />
@@ -207,8 +207,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Контекстное меню (ContextMenu) и прокрутка (MaxDropDownHeight)"
-                                   Description="Нажмите правой кнопкой мыши по карточкам ниже, чтобы открыть ContextMenu.">
+        <localcontrols:DemoSection Title="Context menu (ContextMenu) and scrolling (MaxDropDownHeight)"
+                                   Description="Right-click the cards below to open a ContextMenu.">
             <WrapPanel VerticalAlignment="Center">
 
                 <StackPanel Margin="0,0,24,0">
@@ -216,20 +216,20 @@
                         <Border Style="{StaticResource ContextZoneBorderStyle}">
                             <Border.ContextMenu>
                                 <ContextMenu controls:MenuAssist.UseKbdShortcut="True">
-                                    <MenuItem Header="Действия с объектом"
+                                    <MenuItem Header="Object actions"
                                               controls:MenuAssist.IsLabel="True" />
-                                    <MenuItem Header="Открыть в новой вкладке" InputGestureText="Ctrl+Enter" />
-                                    <MenuItem Header="Дублировать" InputGestureText="Ctrl+D">
+                                    <MenuItem Header="Open in a new tab" InputGestureText="Ctrl+Enter" />
+                                    <MenuItem Header="Duplicate" InputGestureText="Ctrl+D">
                                         <MenuItem.Icon>
                                             <controls:PackIcon Kind="Copy" />
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Закрепить на панели"
+                                    <MenuItem Header="Pin to the panel"
                                               IsCheckable="True"
                                               IsChecked="True" />
                                     <Separator />
-                                    <MenuItem Header="Переименовать" InputGestureText="F2" />
-                                    <MenuItem Header="Удалить"
+                                    <MenuItem Header="Rename" InputGestureText="F2" />
+                                    <MenuItem Header="Delete"
                                               InputGestureText="Del"
                                               controls:MenuAssist.IsDestructive="True">
                                         <MenuItem.Icon>
@@ -240,10 +240,10 @@
                             </Border.ContextMenu>
 
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="Правый клик (ПКМ)"
+                                <TextBlock Text="Right click (RMB)"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="Контекстное меню с Kbd"
+                                <TextBlock Text="A context menu with Kbd"
                                            Margin="0,4,0,0"
                                            FontSize="12"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -258,7 +258,7 @@
                         <Border Style="{StaticResource ContextZoneBorderStyle}">
                             <Border.ContextMenu>
                                 <ContextMenu controls:MenuAssist.MaxDropDownHeight="180">
-                                    <MenuItem Header="Выберите тег"
+                                    <MenuItem Header="Select a tag"
                                               controls:MenuAssist.IsLabel="True" />
                                     <MenuItem Header="Architecture" IsCheckable="True" IsChecked="True" />
                                     <MenuItem Header="Backend" IsCheckable="True" />
@@ -273,7 +273,7 @@
                             </Border.ContextMenu>
 
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="Правый клик (ПКМ)"
+                                <TextBlock Text="Right click (RMB)"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="MaxDropDownHeight = 180"

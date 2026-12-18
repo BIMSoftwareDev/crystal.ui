@@ -27,33 +27,33 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Структура карточки (Header, Content, Footer)"
-                                   Description="Карточка может состоять только из тела, иметь заголовок, подвал или все три секции одновременно."
+        <localcontrols:DemoSection Title="Card structure (Header, Content, Footer)"
+                                   Description="A card may consist of the body only, or have a header, a footer or all three sections at once."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_BodyOnly">
                         <controls:Card Width="300">
                             <StackPanel>
-                                <TextBlock Text="Быстрая заметка"
+                                <TextBlock Text="Quick note"
                                            FontSize="15"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,0"
-                                           Text="Минималистичная карточка без выделенного заголовка и футера для компактных виджетов."
+                                           Text="A minimalistic card without a dedicated header and footer for compact widgets."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
                         </controls:Card>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Только Content" Style="{StaticResource CardCaptionStyle}" />
+                    <TextBlock Text="Content only" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_HeaderAndBody">
                         <controls:Card Width="300"
-                                       Header="Статус сборки">
+                                       Header="Build status">
                             <StackPanel>
-                                <TextBlock Text="Ветка main успешно собрана и прошла все модульные тесты."
+                                <TextBlock Text="The main branch built successfully and passed all unit tests."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
@@ -69,17 +69,17 @@
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_FullStructure">
                         <controls:Card Width="300"
-                                       Header="Обновление пакета">
-                            <TextBlock Text="Доступна новая версия Crystal.UI 2.4.0 с поддержкой геометрического клиппинга."
+                                       Header="Package update">
+                            <TextBlock Text="A new version of Crystal.UI 2.4.0 with geometric clipping support is available."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                             <controls:Card.Footer>
                                 <DockPanel LastChildFill="False">
                                     <Button DockPanel.Dock="Right"
-                                            Content="Обновить"
+                                            Content="Refresh"
                                             Style="{StaticResource Crystal.Button.Primary}" />
                                     <Button DockPanel.Dock="Right"
-                                            Content="Позже"
+                                            Content="Later"
                                             Margin="0,0,8,0"
                                             Style="{StaticResource Crystal.Button.Ghost}" />
                                 </DockPanel>
@@ -91,8 +91,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Разделители секций и автоскрытие тела"
-                                   Description="Свойства IsHeaderDividerVisible и IsFooterDividerVisible добавляют линии разделения и автоматически выравнивают внутренние отступы секций. Если Content не задан, PART_Body автоматически скрывается."
+        <localcontrols:DemoSection Title="Section dividers and auto-hiding of the body"
+                                   Description="The IsHeaderDividerVisible and IsFooterDividerVisible properties add separator lines and automatically align the inner padding of the sections. If Content is not set, PART_Body hides automatically."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
@@ -105,27 +105,27 @@
                                     <controls:Badge DockPanel.Dock="Right"
                                                     Value="Active"
                                                     Variant="Primary" />
-                                    <TextBlock Text="Профиль проекта"
+                                    <TextBlock Text="Project profile"
                                                VerticalAlignment="Center" />
                                 </DockPanel>
                             </controls:Card.Header>
 
                             <StackPanel>
-                                <TextBlock Text="Репозиторий: Crystal.UI" FontWeight="Medium" />
+                                <TextBlock Text="Repository: Crystal.UI" FontWeight="Medium" />
                                 <TextBlock Margin="0,4,0,0"
-                                           Text="Библиотека современных WPF-компонентов с поддержкой светлой и тёмной темы."
+                                           Text="A library of modern WPF components with light and dark theme support."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
                             <controls:Card.Footer>
                                 <DockPanel>
-                                    <TextBlock Text="Изменено 2 часа назад"
+                                    <TextBlock Text="Modified 2 hours ago"
                                                VerticalAlignment="Center"
                                                FontSize="12"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     <Button DockPanel.Dock="Right"
-                                            Content="Открыть"
+                                            Content="Open"
                                             HorizontalAlignment="Right"
                                             Style="{StaticResource Crystal.Button.Secondary}" />
                                 </DockPanel>
@@ -141,12 +141,12 @@
                             <controls:Card.Header>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right"
-                                            Content="Настроить"
+                                            Content="Configure"
                                             Style="{StaticResource Crystal.Button.Outline}" />
 
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Компактная плашка" FontSize="14" FontWeight="SemiBold" />
-                                        <TextBlock Text="Только секция Header"
+                                        <TextBlock Text="A compact badge" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock Text="Header section only"
                                                    FontSize="12"
                                                    FontWeight="Normal"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
@@ -155,13 +155,13 @@
                             </controls:Card.Header>
                         </controls:Card>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Только Header (PART_Body скрыт)" Style="{StaticResource CardCaptionStyle}" />
+                    <TextBlock Text="Header only (PART_Body hidden)" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Обрезка по контуру (ClipContent) и радиус углов"
-                                   Description="При ClipContent=True внутренний контейнер обрезается по RectangleGeometry с учётом UniformCornerRadius и толщины рамки — идеально для баннеров и карточек с медиа-шапкой."
+        <localcontrols:DemoSection Title="Clipping to the outline (ClipContent) and the corner radius"
+                                   Description="With ClipContent=True the inner container is clipped by a RectangleGeometry that accounts for UniformCornerRadius and border thickness — ideal for banners and cards with a media header."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
@@ -184,10 +184,10 @@
                             </controls:Card.Header>
 
                             <StackPanel>
-                                <TextBlock Text="Геометрический клиппинг"
+                                <TextBlock Text="Geometric clipping"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,4,0,0"
-                                           Text="Шапка без отступов аккуратно скругляется по внутренним углам карточки."
+                                           Text="A header without padding is neatly rounded to the inner corners of the card."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
@@ -208,7 +208,7 @@
                                        UniformCornerRadius="16"
                                        ClipContent="True"
                                        Header="UniformCornerRadius = 16">
-                            <TextBlock Text="Радиус углов задаётся единым свойством UniformCornerRadius и автоматически пересчитывает EffectiveCornerRadius и геометрию обрезки."
+                            <TextBlock Text="The corner radius is set by the single UniformCornerRadius property and automatically recalculates EffectiveCornerRadius and the clip geometry."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                         </controls:Card>
@@ -221,7 +221,7 @@
                         <controls:Card Width="300"
                                        UniformCornerRadius="0"
                                        Header="UniformCornerRadius = 0">
-                            <TextBlock Text="Строгий прямоугольный вариант без скругления углов для табличных и технических панелей."
+                            <TextBlock Text="A strict rectangular variant without rounded corners for tabular and technical panels."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                         </controls:Card>
@@ -231,16 +231,16 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Тень и варианты поверхности"
-                                   Description="По умолчанию карточка имеет среднюю тень (Elevation=Medium). Для вложенных карточек или плоских панелей тень можно отключить (Elevation=None) и изменить кисть фона."
+        <localcontrols:DemoSection Title="Shadow and surface variants"
+                                   Description="By default a card has a medium shadow (Elevation=Medium). For nested cards or flat panels the shadow can be turned off (Elevation=None) and the background brush changed."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_Elevation_Medium">
                         <controls:Card Width="280"
-                                       Header="По умолчанию (Medium)"
+                                       Header="Default (Medium)"
                                        controls:ElevationAssist.Elevation="Medium">
-                            <TextBlock Text="Карточка со стандартной тенью, выделяющей её над основным фоном страницы."
+                            <TextBlock Text="A card with the standard shadow that lifts it above the page background."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                         </controls:Card>
@@ -251,9 +251,9 @@
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_Elevation_None">
                         <controls:Card Width="280"
-                                       Header="Плоская (None)"
+                                       Header="Flat (None)"
                                        controls:ElevationAssist.Elevation="None">
-                            <TextBlock Text="PART_ShadowHost автоматически скрывается, когда эффект тени равен null."
+                            <TextBlock Text="PART_ShadowHost hides automatically when the shadow effect is null."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                         </controls:Card>
@@ -264,22 +264,22 @@
                 <StackPanel Style="{StaticResource CardItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Card_Surface_Inset">
                         <controls:Card Width="280"
-                                       Header="Вложенная поверхность"
+                                       Header="Nested surface"
                                        Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                        BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
                                        controls:ElevationAssist.Elevation="None">
-                            <TextBlock Text="Использование кисти Crystal.Brush.Background.Inset для второстепенных блоков."
+                            <TextBlock Text="Using the Crystal.Brush.Background.Inset brush for secondary blocks."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                         </controls:Card>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Background.Inset + Без тени" Style="{StaticResource CardCaptionStyle}" />
+                    <TextBlock Text="Background.Inset + no shadow" Style="{StaticResource CardCaptionStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Интерактивная настройка параметров"
-                                   Description="Переключайте разделители секций и обрезку содержимого в реальном времени.">
+        <localcontrols:DemoSection Title="Interactive parameter tuning"
+                                   Description="Toggle the section dividers and content clipping in real time.">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ToggleButton x:Name="HeaderDividerToggle"
@@ -303,14 +303,14 @@
                                IsFooterDividerVisible="{Binding IsChecked, ElementName=FooterDividerToggle}">
                     <controls:Card.Header>
                         <DockPanel>
-                            <TextBlock Text="Настраиваемая карточка"
+                            <TextBlock Text="A customizable card"
                                        FontWeight="Medium"
                                        VerticalAlignment="Center" />
                         </DockPanel>
                     </controls:Card.Header>
 
                     <StackPanel>
-                        <TextBlock Text="При включении IsHeaderDividerVisible и IsFooterDividerVisible триггеры стиля автоматически переключают HeaderPadding и FooterPadding на значение Crystal.Padding.Card."
+                        <TextBlock Text="With IsHeaderDividerVisible and IsFooterDividerVisible enabled, the style triggers automatically switch HeaderPadding and FooterPadding to Crystal.Padding.Card."
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                    TextWrapping="Wrap" />
                     </StackPanel>
@@ -318,10 +318,10 @@
                     <controls:Card.Footer>
                         <DockPanel LastChildFill="False">
                             <Button DockPanel.Dock="Right"
-                                    Content="Применить"
+                                    Content="Apply"
                                     Style="{StaticResource Crystal.Button.Primary}" />
                             <Button DockPanel.Dock="Right"
-                                    Content="Отмена"
+                                    Content="Cancel"
                                     Margin="0,0,8,0"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
                         </DockPanel>

@@ -5,8 +5,8 @@ using System.Windows;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Хранит позицию и размеры окон плагина между запусками Revit —
-/// в %LOCALAPPDATA%\CrystalRevitPlugin\window-state.json.
+/// Stores the plugin window positions and sizes between Revit sessions —
+/// in %LOCALAPPDATA%\CrystalRevitPlugin\window-state.json.
 /// </summary>
 public sealed class WindowPlacement
 {
@@ -37,14 +37,14 @@ public sealed class WindowPlacement
 
     public static WindowPlacement For(string windowKey) => new(windowKey);
 
-    /// <summary>Восстановить положение окна. Вызывать до показа (до Show / ShowDialog).</summary>
+    /// <summary>Restore the window position. Call before showing (before Show / ShowDialog).</summary>
     public void Restore(Window window)
     {
         var state = LoadState();
         if (state is null)
             return;
 
-        // Окно могло остаться за пределами экрана (монитор отключили) — тогда центрируем.
+        // The window may be left off-screen (a monitor was disconnected) — then we centre it.
         var virtualScreen = new Rect(
             SystemParameters.VirtualScreenLeft,
             SystemParameters.VirtualScreenTop,
@@ -65,7 +65,7 @@ public sealed class WindowPlacement
             window.WindowState = WindowState.Maximized;
     }
 
-    /// <summary>Сохранить положение окна при закрытии.</summary>
+    /// <summary>Save the window position on close.</summary>
     public void Track(Window window)
     {
         window.Closing += (_, _) => Save(window);
@@ -73,7 +73,7 @@ public sealed class WindowPlacement
 
     private void Save(Window window)
     {
-        // У максимизированного окна Left/Top/Width/Height — экранные, а не его обычные размеры.
+        // For a maximized window Left/Top/Width/Height are the screen bounds, not its normal ones.
         var bounds = window.WindowState == WindowState.Normal
             ? new Rect(window.Left, window.Top, window.Width, window.Height)
             : window.RestoreBounds;
@@ -97,7 +97,7 @@ public sealed class WindowPlacement
         }
         catch (Exception)
         {
-            // Позиция окна — не критичная настройка: ошибку записи не показываем.
+            // Window position is not a critical setting: a write error is not shown.
         }
     }
 

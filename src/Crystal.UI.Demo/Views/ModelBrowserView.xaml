@@ -15,16 +15,16 @@
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Браузер модели (композит для плагина)"
-                                   Description="Дерево категорий модели с каскадными чекбоксами и счётчиками, строка поиска и сводка по отмеченным категориям. Собрано из Card, TextBox, TreeView и Tag — без новых контролов."
+        <localcontrols:DemoSection Title="Model browser (plugin composite)"
+                                   Description="Model category tree with cascading checkboxes and counters, a search box and a summary of the checked categories. Built from Card, TextBox, TreeView and Tag — no new controls."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Top">
                 <smtx:XamlDisplay UniqueKey="ModelBrowser_Browser"
                                   Margin="0,0,28,0">
                     <controls:Card Width="360"
-                                   Header="Модель RVT-2026-014">
+                                   Header="RVT-2026-014 model">
                         <StackPanel>
-                            <TextBox controls:TextBoxAssist.Hint="Поиск по элементам модели..."
+                            <TextBox controls:TextBoxAssist.Hint="Search model elements..."
                                      controls:TextBoxAssist.LeadingIcon="Search"
                                      controls:TextBoxAssist.Size="Sm"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
@@ -62,13 +62,13 @@
                         <controls:Card.Footer>
                             <DockPanel LastChildFill="False">
                                 <controls:Tag DockPanel.Dock="Left"
-                                              Content="Отбор категорий"
+                                              Content="Category selection"
                                               Variant="Subtle"
                                               Color="Primary"
                                               Size="Sm"
                                               VerticalAlignment="Center" />
                                 <Button DockPanel.Dock="Right"
-                                        Content="Сбросить"
+                                        Content="Reset"
                                         Style="{StaticResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="Sm"
                                         Command="{Binding ClearSelectionCommand}" />
@@ -85,20 +85,20 @@
                         BorderThickness="1"
                         CornerRadius="8">
                     <StackPanel>
-                        <TextBlock Text="Сводка отбора"
+                        <TextBlock Text="Selection summary"
                                    FontSize="12"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
 
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
-                            <TextBlock Text="Категория: "
+                            <TextBlock Text="Category: "
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                            <TextBlock Text="{Binding SelectedNode.Name, TargetNullValue='(нет)'}"
+                            <TextBlock Text="{Binding SelectedNode.Name, TargetNullValue='(none)'}"
                                        FontWeight="SemiBold" />
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Элементов: "
+                            <TextBlock Text="Elements: "
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             <TextBlock Text="{Binding SelectedNode.Counter, TargetNullValue='—'}"
                                        FontWeight="Medium" />

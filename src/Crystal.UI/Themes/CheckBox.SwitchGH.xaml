@@ -146,7 +146,7 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Иконка "|" слева (видна при Checked) -->
+                                    <!-- "|" icon on the left (visible when Checked) -->
                                     <Path x:Name="PART_OnGlyph"
                                           Grid.Column="0"
                                           Height="7"
@@ -161,7 +161,7 @@
                                         </Path.RenderTransform>
                                     </Path>
 
-                                    <!-- Иконка "O" справа (видна при Unchecked) -->
+                                    <!-- "O" icon on the right (visible when Unchecked) -->
                                     <Path x:Name="PART_OffGlyph"
                                           Grid.Column="1"
                                           Height="7"
@@ -176,7 +176,7 @@
                                         </Path.RenderTransform>
                                     </Path>
 
-                                    <!-- Прямоугольный бегунок на 50% ширины трека -->
+                                    <!-- Rectangular thumb at 50% of the track width -->
                                     <Border x:Name="PART_Thumb"
                                             Grid.Column="0"
                                             HorizontalAlignment="Stretch"

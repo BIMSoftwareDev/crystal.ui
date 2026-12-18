@@ -7,30 +7,30 @@ using Crystal.UI.Theming;
 namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
-/// Offscreen-рендер WPF-элемента в PNG через <see cref="RenderTargetBitmap"/> и
-/// сравнение растров по пикселям. Никаких окон и видимого экрана — работает в CI.
+/// Offscreen rendering of a WPF element to PNG via <see cref="RenderTargetBitmap"/> and
+/// a pixel-by-pixel comparison of the bitmaps. No windows and no visible screen — works in CI.
 /// </summary>
 internal static class VisualTestHost
 {
     /// <summary>
-    /// Кладёт тему в Application.Resources — как App.xaml демо-приложения.
-    /// Иначе WPF не включает поиск implicit-стилей, и контрол (например Tag) ищет
-    /// ThemeStyle по DefaultStyleKey в Themes/Generic.xaml, где Style задаёт
-    /// OverridesDefaultStyle — для theme style это запрещено.
+    /// Puts the theme into Application.Resources — like App.xaml of the demo application.
+    /// Otherwise WPF does not enable implicit style lookup, and a control (Tag, for example) looks
+    /// for a ThemeStyle by DefaultStyleKey in Themes/Generic.xaml, where the Style sets
+    /// OverridesDefaultStyle — which is forbidden for a theme style.
     /// </summary>
     public static void UseTheme(CrystalTheme theme)
     {
         var app = Application.Current
-            ?? throw new InvalidOperationException("Application.Current is null: запускайте через StaRunner.Run.");
+            ?? throw new InvalidOperationException("Application.Current is null: run through StaRunner.Run.");
 
         app.Resources.MergedDictionaries.Clear();
         app.Resources.MergedDictionaries.Add(theme);
     }
 
-    /// <summary>Допустимая доля различающихся пикселей относительно общего числа.</summary>
+    /// <summary>Allowed fraction of differing pixels relative to the total.</summary>
     public const double AllowedDiffFraction = 0.002;
 
-    /// <summary>Порог канала, ниже которого отличие считается шумом антиалиасинга.</summary>
+    /// <summary>Channel threshold below which a difference counts as anti-aliasing noise.</summary>
     public const int ChannelNoiseThreshold = 4;
 
     public static BitmapSource Render(FrameworkElement root, int dpi)
@@ -74,9 +74,9 @@ internal static class VisualTestHost
     }
 
     /// <summary>
-    /// Возвращает число пикселей, у которых максимальное отклонение по каналу больше
-    /// <see cref="ChannelNoiseThreshold"/>, и максимальное наблюдаемое отклонение.
-    /// При несовпадении размеров возвращает -1.
+    /// Returns the number of pixels whose maximum channel deviation is greater than
+    /// <see cref="ChannelNoiseThreshold"/>, and the maximum observed deviation.
+    /// Returns -1 when the sizes differ.
     /// </summary>
     public static (long DiffPixels, int MaxDelta) Compare(byte[] a, int aw, int ah, byte[] b, int bw, int bh)
     {

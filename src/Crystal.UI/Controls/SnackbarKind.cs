@@ -1,52 +1,52 @@
 ﻿namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Семантический тип всплывающего уведомления.
+    /// Semantic kind of the toast notification.
     /// </summary>
     public enum SnackbarKind
     {
-        /// <summary>Нейтральное уведомление без статусного акцента.</summary>
+        /// <summary>Neutral notification without a status accent.</summary>
         Default = 0,
 
-        /// <summary>Информационное сообщение (синий акцент).</summary>
+        /// <summary>Informational message (blue accent).</summary>
         Info = 1,
 
-        /// <summary>Успешное действие (зеленый акцент).</summary>
+        /// <summary>Successful action (green accent).</summary>
         Success = 2,
 
-        /// <summary>Предупреждение (янтарный/желтый акцент).</summary>
+        /// <summary>Warning (amber/yellow accent).</summary>
         Warning = 3,
 
-        /// <summary>Ошибка (красный акцент, продвигается в начало очереди по умолчанию).</summary>
+        /// <summary>Error (red accent, promoted to the front of the queue by default).</summary>
         Error = 4,
 
-        /// <summary>Фоновая операция с анимированным индикатором загрузки (не закрывается по таймеру по умолчанию).</summary>
+        /// <summary>Background operation with an animated loading indicator (not closed by a timer by default).</summary>
         Loading = 5,
 
-        /// <summary>Уведомление, остающееся на экране до ручного закрытия.</summary>
+        /// <summary>Notification that stays on screen until closed manually.</summary>
         Persistent = 6
     }
 
     /// <summary>
-    /// Визуальный стиль оформления поверхности <see cref="Snackbar"/>.
+    /// Visual style of the <see cref="Snackbar"/> surface.
     /// </summary>
     public enum SnackbarAppearance
     {
-        /// <summary>Карточка Popover с тонкой рамкой и цветной иконкой статуса (стиль shadcn/ui).</summary>
+        /// <summary>Popover card with a thin border and a colored status icon (shadcn/ui style).</summary>
         Surface = 0,
 
-        /// <summary>Контрастная инверсная поверхность (темная в Light-теме, светлая в Dark-теме).</summary>
+        /// <summary>Contrasting inverted surface (dark in the Light theme, light in the Dark theme).</summary>
         Inverted = 1,
 
-        /// <summary>Мягкая тонированная подложка в цвет статуса.</summary>
+        /// <summary>Soft tinted background in the status color.</summary>
         Subtle = 2,
 
-        /// <summary>Насыщенная акцентная заливка в цвет статуса.</summary>
+        /// <summary>Saturated accent fill in the status color.</summary>
         Filled = 3
     }
 
     /// <summary>
-    /// Позиция размещения <see cref="Snackbar"/> внутри контейнера.
+    /// Placement position of the <see cref="Snackbar"/> inside the container.
     /// </summary>
     public enum SnackbarPlacement
     {
@@ -60,35 +60,35 @@
     }
 
     /// <summary>
-    /// Ось выезда и скрытия <see cref="Snackbar"/>.
+    /// Slide and hide axis of the <see cref="Snackbar"/>.
     /// </summary>
     public enum SnackbarSlideDirection
     {
         /// <summary>
-        /// Автоматически от ближайшего края: TopCenter — сверху, BottomCenter — снизу,
-        /// *Right — справа, *Left — слева, Center — мягкое масштабирование со сдвигом.
+        /// Automatically from the nearest edge: TopCenter — from above, BottomCenter — from below,
+        /// *Right — on the right, *Left — on the left, Center — soft scaling with a shift.
         /// </summary>
         Auto = 0,
 
-        /// <summary>Всегда по вертикали (верхние позиции — сверху вниз, нижние — снизу вверх).</summary>
+        /// <summary>Always vertically (top positions go top-down, bottom ones bottom-up).</summary>
         Vertical = 1,
 
-        /// <summary>Всегда по горизонтали (левые позиции — слева, остальные — справа).</summary>
+        /// <summary>Always horizontally (left positions on the left, the rest on the right).</summary>
         Horizontal = 2
     }
 
     /// <summary>
-    /// Режим размещения кнопки действия внутри сообщения.
+    /// Placement mode of the action button inside the message.
     /// </summary>
     public enum SnackbarActionButtonPlacementMode
     {
-        /// <summary>Автоматически: в одну строку для коротких сообщений и на отдельной строке для объемных.</summary>
+        /// <summary>Automatic: on one line for short messages and on a separate line for long ones.</summary>
         Auto = 0,
 
-        /// <summary>Всегда в одну строку справа от текста.</summary>
+        /// <summary>Always on one line to the right of the text.</summary>
         Inline = 1,
 
-        /// <summary>Всегда на отдельной нижней строке.</summary>
+        /// <summary>Always on a separate bottom line.</summary>
         SeparateLine = 2
     }
 }

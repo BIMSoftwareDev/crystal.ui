@@ -184,8 +184,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Нормализованный прогресс положения бегунка Switch (0.0 — выкл, 0.5 — неопределённо, 1.0 — вкл).
-        /// Анимируется через VisualStateManager без привязки к пиксельным размерам.
+        /// Normalized progress of the Switch thumb position (0.0 — off, 0.5 — indeterminate, 1.0 — on).
+        /// Animated through VisualStateManager, with no dependency on pixel sizes.
         /// </summary>
         public static readonly DependencyProperty ThumbProgressProperty =
             DependencyProperty.RegisterAttached(

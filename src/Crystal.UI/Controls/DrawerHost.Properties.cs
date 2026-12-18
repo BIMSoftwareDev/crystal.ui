@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost : ContentControl
     {
-        #region Общие свойства DrawerHost
+        #region Common DrawerHost properties
 
         public static readonly DependencyProperty OverlayBackgroundProperty =
             DependencyProperty.Register(
@@ -108,6 +108,6 @@ namespace Crystal.UI.Controls
             private set => SetValue(_isAnyModalDrawerOpenPropertyKey, value);
         }
 
-        #endregion Общие свойства DrawerHost
+        #endregion Common DrawerHost properties
     }
 }

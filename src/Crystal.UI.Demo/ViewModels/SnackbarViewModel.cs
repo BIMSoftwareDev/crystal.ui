@@ -9,7 +9,7 @@ namespace Crystal.UI.Demo.ViewModels
         private SnackbarAppearance _selectedAppearance = SnackbarAppearance.Surface;
         private SnackbarPlacement _selectedPlacement = SnackbarPlacement.BottomRight;
         private bool _fadeBackground;
-        private string _lastActionStatus = "Нажмите на любую кнопку, чтобы отправить уведомление в очередь.";
+        private string _lastActionStatus = "Click any button to send a notification to the queue.";
 
         public SnackbarViewModel()
         {
@@ -58,13 +58,13 @@ namespace Crystal.UI.Demo.ViewModels
 
             var content = kind switch
             {
-                SnackbarKind.Info => "Доступно обновление библиотеки Crystal.UI до версии 2.4.",
-                SnackbarKind.Success => "Изменения проекта успешно сохранены.",
-                SnackbarKind.Warning => "Срок действия токена сессии истекает через 5 минут.",
-                SnackbarKind.Error => "Не удалось подключиться к удалённому серверу сборки.",
-                SnackbarKind.Loading => "Выполняется синхронизация ресурсов и компиляция тем...",
-                SnackbarKind.Persistent => "Уведомление остаётся на экране до закрытия пользователем.",
-                _ => "Настройки интерфейса применены."
+                SnackbarKind.Info => "An update of the Crystal.UI library to version 2.4 is available.",
+                SnackbarKind.Success => "The project changes were saved successfully.",
+                SnackbarKind.Warning => "The session token expires in 5 minutes.",
+                SnackbarKind.Error => "Could not connect to the remote build server.",
+                SnackbarKind.Loading => "Synchronizing resources and compiling themes...",
+                SnackbarKind.Persistent => "The notification stays on screen until the user closes it.",
+                _ => "The interface settings were applied."
             };
 
             MessageQueue.Enqueue(content, kind, options =>
@@ -84,19 +84,19 @@ namespace Crystal.UI.Demo.ViewModels
         private void OnShowWithTitleAndAction()
         {
             MessageQueue.Enqueue(
-                "Файл «Architecture_Spec.pdf» перемещён в корзину.",
+                "The file Architecture_Spec.pdf was moved to the trash.",
                 SnackbarKind.Info,
                 options =>
                 {
-                    options.Title = "Элемент удалён";
+                    options.Title = "The item was deleted";
                     options.Appearance = SelectedAppearance;
                     options.Placement = SelectedPlacement;
                     options.FadeBackground = FadeBackground;
                     options.IsClosable = true;
                     options.AlwaysShow = true;
-                    options.WithAction("Отменить", () =>
+                    options.WithAction("Cancel", () =>
                     {
-                        LastActionStatus = $"Действие «Отменить» выполнено в {DateTime.Now:HH:mm:ss}";
+                        LastActionStatus = $"Action Undo completed at {DateTime.Now:HH:mm:ss}";
                     });
                 });
         }
@@ -107,11 +107,11 @@ namespace Crystal.UI.Demo.ViewModels
             SelectedPlacement = placement;
 
             MessageQueue.Enqueue(
-                $"Позиция отображения: {placement}",
+                $"Display position: {placement}",
                 SnackbarKind.Info,
                 options =>
                 {
-                    options.Title = "Позиционирование (Placement)";
+                    options.Title = "Positioning (Placement)";
                     options.Placement = placement;
                     options.Appearance = SelectedAppearance;
                     options.FadeBackground = FadeBackground;

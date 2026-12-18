@@ -10,7 +10,7 @@ namespace Crystal.UI.Controls
 {
     public static partial class PasswordBoxAssist
     {
-        #region Reveal Password ("Глазик")
+        #region Reveal Password ("eye")
 
         public static readonly DependencyProperty CanRevealPasswordProperty =
             DependencyProperty.RegisterAttached(
@@ -41,12 +41,12 @@ namespace Crystal.UI.Controls
         public static bool GetIsPasswordRevealed(DependencyObject element)
             => (bool)element.GetValue(IsPasswordRevealedProperty);
 
-        #endregion Reveal Password ("Глазик")
+        #endregion Reveal Password ("eye")
         #region BindablePassword (MVVM)
 
         /// <summary>
-        /// Опциональное свойство для двусторонней MVVM-привязки пароля и валидации (INotifyDataErrorInfo / ValidationRules).
-        /// Если свойство не привязано, открытая строка в памяти не создаётся.
+        /// Optional property for two-way MVVM binding of the password and for validation (INotifyDataErrorInfo / ValidationRules).
+        /// If the property is not bound, no open row is created in memory.
         /// </summary>
         public static readonly DependencyProperty BindablePasswordProperty =
             DependencyProperty.RegisterAttached(

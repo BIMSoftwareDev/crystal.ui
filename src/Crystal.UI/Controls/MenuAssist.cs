@@ -25,8 +25,8 @@ namespace Crystal.UI.Controls
         #region IsLabel
 
         /// <summary>
-        /// Превращает MenuItem в неинтерактивный заголовок секции.
-        /// Удобно как в разметке, так и в MVVM через ItemContainerStyle.
+        /// Turns a MenuItem into a non-interactive section header.
+        /// Convenient both in markup and in MVVM through ItemContainerStyle.
         /// </summary>
         public static readonly DependencyProperty IsLabelProperty =
             DependencyProperty.RegisterAttached(
@@ -46,8 +46,8 @@ namespace Crystal.UI.Controls
         #region IconSize
 
         /// <summary>
-        /// Размер слота и иконки в пунктах меню (по умолчанию 14.0 — соответствует Crystal.Icon.Size.Sm).
-        /// Наследуется от родительского Menu / ContextMenu и может переопределяться на конкретном MenuItem.
+        /// Size of the slot and the icon in menu items (14.0 by default — matches Crystal.Icon.Size.Sm).
+        /// Inherited from the parent Menu / ContextMenu and can be overridden on a specific MenuItem.
         /// </summary>
         public static readonly DependencyProperty IconSizeProperty =
             DependencyProperty.RegisterAttached(
@@ -85,7 +85,7 @@ namespace Crystal.UI.Controls
         #region UseKbdShortcut (Inherits)
 
         /// <summary>
-        /// Отображать InputGestureText в виде клавиши Kbd. Наследуется от родительского Menu / ContextMenu.
+        /// Render InputGestureText as a Kbd key. Inherited from the parent Menu / ContextMenu.
         /// </summary>
         public static readonly DependencyProperty UseKbdShortcutProperty =
             DependencyProperty.RegisterAttached(
@@ -105,7 +105,7 @@ namespace Crystal.UI.Controls
         #region Description
 
         /// <summary>
-        /// Вторичная строка описания под заголовком пункта меню.
+        /// Secondary description line under the menu item title.
         /// </summary>
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.RegisterAttached(
@@ -125,7 +125,7 @@ namespace Crystal.UI.Controls
         #region MaxDropDownHeight (Inherits)
 
         /// <summary>
-        /// Максимальная высота выпадающего списка до появления вертикальной прокрутки.
+        /// Maximum height of the drop-down list before vertical scrolling appears.
         /// </summary>
         public static readonly DependencyProperty MaxDropDownHeightProperty =
             DependencyProperty.RegisterAttached(

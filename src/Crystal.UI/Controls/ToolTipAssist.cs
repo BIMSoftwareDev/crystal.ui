@@ -14,28 +14,28 @@ using System.Windows.Media.Effects;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Визуальный вариант всплывающей подсказки.
+    /// Visual variant of the tooltip.
     /// </summary>
     public enum ToolTipVariant
     {
         /// <summary>
-        /// Определяется автоматически (наследуется с PlacementTarget, иначе Compact).
+        /// Determined automatically (inherited from PlacementTarget, otherwise Compact).
         /// </summary>
         Auto = 0,
 
         /// <summary>
-        /// Компактная контрастная (инверсная) плашка.
+        /// Compact contrasting (inverted) plate.
         /// </summary>
         Compact = 1,
 
         /// <summary>
-        /// Расширенная карточка на токенах Popover для заголовков и длинных описаний.
+        /// Extended card on Popover tokens for headers and long descriptions.
         /// </summary>
         Rich = 2
     }
 
     /// <summary>
-    /// Предпочтительная сторона появления подсказки относительно целевого контрола.
+    /// Preferred side of the tooltip relative to the target control.
     /// </summary>
     public enum ToolTipPlacement
     {
@@ -47,7 +47,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Выравнивание подсказки вдоль грани целевого контрола.
+    /// Alignment of the hint along the edge of the target control.
     /// </summary>
     public enum ToolTipAlignment
     {
@@ -140,8 +140,8 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Разрешает прикреплённое значение (Header, Shortcut, Icon) с самого ToolTip либо с его PlacementTarget.
-    /// Пустые и пробельные строки нормализуются в null для корректного скрытия секций в шаблоне.
+    /// Resolves the attached value (Header, Shortcut, Icon) from the ToolTip itself or from its PlacementTarget.
+    /// Empty and whitespace-only strings are normalized to null so sections hide correctly in the template.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ToolTipObjectResolverConverter : IMultiValueConverter
@@ -179,8 +179,8 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Вычисляет эффективный MaxWidth с приоритетом: ToolTipAssist.MaxWidth (на ToolTip) ->
-    /// ToolTipAssist.MaxWidth (на PlacementTarget) -> ToolTip.MaxWidth.
+    /// Computes the effective MaxWidth with this priority: ToolTipAssist.MaxWidth (on ToolTip) ->
+    /// ToolTipAssist.MaxWidth (on PlacementTarget) -> ToolTip.MaxWidth.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ToolTipMaxWidthResolverConverter : IMultiValueConverter

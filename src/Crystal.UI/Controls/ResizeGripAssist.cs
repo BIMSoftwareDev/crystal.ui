@@ -41,22 +41,22 @@ namespace Crystal.UI.Controls
     public enum ResizeGripMode
     {
         /// <summary>
-        /// Если задан Target — изменяет размер целевого элемента; иначе изменяет размер родительского Window.
+        /// When Target is set — resizes the target element; otherwise resizes the parent Window.
         /// </summary>
         Auto,
 
         /// <summary>
-        /// Изменяет размер родительского Window через системный цикл WM_SYSCOMMAND (SC_SIZE).
+        /// Resizes the parent Window through the system WM_SYSCOMMAND (SC_SIZE) cycle.
         /// </summary>
         Window,
 
         /// <summary>
-        /// Изменяет размер элемента, указанного в ResizeGripAssist.Target (FrameworkElement или Popup).
+        /// Resizes the element named by ResizeGripAssist.Target (a FrameworkElement or a Popup).
         /// </summary>
         Element,
 
         /// <summary>
-        /// Чисто декоративный индикатор без обработки мыши (для встраивания внутрь Thumb / GridSplitter).
+        /// Purely decorative indicator with no mouse handling (for embedding inside a Thumb / GridSplitter).
         /// </summary>
         VisualOnly
     }

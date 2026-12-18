@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Содержимое DockablePane. Revit создаёт этот контрол на UI-потоке при первом показе панели.
+/// The DockablePane content. Revit creates this control on the UI thread the first time the pane is shown.
 /// </summary>
 public partial class ClashPaneView : UserControl
 {

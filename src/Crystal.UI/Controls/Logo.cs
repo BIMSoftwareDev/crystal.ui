@@ -6,7 +6,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Векторный компонент логотипа со сменным шаблоном иконки и поддержкой состояний палитры.
+    /// Vector logo component with a replaceable icon template and palette state support.
     /// </summary>
     public class Logo : Control
     {
@@ -34,8 +34,8 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>
-        /// Шаблон векторной иконки, рендерящийся внутри Viewbox.
-        /// DataContext внутри шаблона указывает на сам экземпляр <see cref="Logo"/>.
+        /// Vector icon template rendered inside a Viewbox.
+        /// The DataContext inside the template points at the <see cref="Logo"/> instance itself.
         /// </summary>
         public DataTemplate? IconTemplate
         {
@@ -55,7 +55,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_trueBox));
 
         /// <summary>
-        /// Признак активного состояния (например, для внешней привязки к Window.IsActive).
+        /// Active state flag (for example, for binding externally to Window.IsActive).
         /// </summary>
         public bool IsActive
         {

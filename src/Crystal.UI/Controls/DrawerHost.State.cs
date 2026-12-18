@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost : ContentControl
     {
-        #region Обработка изменений состояний, Z-Index и фокуса
+        #region State, Z-Index and focus change handling
 
         private static void OnOpenModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -113,7 +113,7 @@ namespace Crystal.UI.Controls
             {
                 if (useTransitions)
                 {
-                    // Лёгкий фокус на сам контейнер без обхода дочерних контролов (чтобы Escape работал с 0-й мс без фриза анимации)
+                    // Lightweight focus on the container itself, without walking child controls (so Escape works from ms 0 without freezing the animation)
                     FocusDrawerContainerOnly(openedDock);
                 }
                 else
@@ -157,7 +157,7 @@ namespace Crystal.UI.Controls
             if (drawer is null)
                 return;
 
-            // Закрытые панели остаются в визуальном дереве, поэтому для них навигация строго None
+            // Closed panels stay in the visual tree, so their navigation is strictly None
             KeyboardNavigationMode navMode;
             if (!isDrawerOpen)
             {
@@ -196,7 +196,7 @@ namespace Crystal.UI.Controls
             if (drawer is null)
                 return;
 
-            // Если пользователь сам не кликнул по конкретному полю во время выезда — переводим фокус на первый контрол
+            // If the user did not click a specific field while it slid in — move focus to the first control
             if (!drawer.IsKeyboardFocusWithin || ReferenceEquals(Keyboard.FocusedElement, drawer))
             {
                 if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
@@ -307,6 +307,6 @@ namespace Crystal.UI.Controls
             return false;
         }
 
-        #endregion Обработка изменений состояний, Z-Index и фокуса
+        #endregion State, Z-Index and focus change handling
     }
 }

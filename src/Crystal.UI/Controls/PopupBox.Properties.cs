@@ -209,7 +209,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true, OnPlacementPropertyChanged));
 
         /// <summary>
-        /// Автоматически перекидывать попап на противоположную сторону, если у края экрана не хватает места.
+        /// Automatically flip the popup to the opposite side when there is not enough room at the screen edge.
         /// </summary>
         public bool AllowFlipping
         {
@@ -225,7 +225,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(4d, OnPlacementPropertyChanged));
 
         /// <summary>
-        /// Отступ поверхности попапа от кнопки-триггера вдоль направления открытия (аналог sideOffset в shadcn).
+        /// Distance from the popup surface to the trigger button along the opening direction (the shadcn sideOffset equivalent).
         /// </summary>
         public double SideOffset
         {
@@ -276,7 +276,7 @@ namespace Crystal.UI.Controls
             DependencyProperty.Register(nameof(IsUnfurlAnimationEnabled), typeof(bool), typeof(PopupBox), new PropertyMetadata(false));
 
         /// <summary>
-        /// Включает каскадную анимацию кнопок для режима Floating FAB Speed-Dial.
+        /// Enables the cascading button animation for the Floating FAB Speed-Dial mode.
         /// </summary>
         public bool IsUnfurlAnimationEnabled
         {

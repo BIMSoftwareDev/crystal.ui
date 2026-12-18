@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost : ContentControl
     {
-        #region Обработчики команд
+        #region Command handlers
 
         private void OpenDrawerHandler(object sender, ExecutedRoutedEventArgs e)
         {
@@ -97,6 +97,6 @@ namespace Crystal.UI.Controls
             return false;
         }
 
-        #endregion Обработчики команд
+        #endregion Command handlers
     }
 }

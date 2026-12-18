@@ -26,8 +26,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Базовый список и навигационный режим (CrystalNavigationListView)"
-                                   Description="Стиль по умолчанию (CrystalListView) и стиль с боковым индикатором активного пункта (CrystalNavigationListView)."
+        <localcontrols:DemoSection Title="The base list and the navigation mode (CrystalNavigationListView)"
+                                   Description="The default style (CrystalListView) and the style with a side indicator of the active item (CrystalNavigationListView)."
                                    Margin="0,0,0,20">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -45,11 +45,11 @@
                                   Padding="6"
                                   Background="{DynamicResource Crystal.Brush.Background}"
                                   controls:ListViewAssist.UniformCornerRadius="8">
-                            <ListViewItem Content="Общие настройки проекта" />
-                            <ListViewItem Content="Управление доступом и ролями" />
-                            <ListViewItem Content="Журнал аудита безопасности" />
-                            <ListViewItem Content="Интеграции и вебхуки" />
-                            <ListViewItem Content="Резервное копирование (Disabled)" IsEnabled="False" />
+                            <ListViewItem Content="General project settings" />
+                            <ListViewItem Content="Access and role management" />
+                            <ListViewItem Content="Security audit log" />
+                            <ListViewItem Content="Integrations and webhooks" />
+                            <ListViewItem Content="Backup (Disabled)" IsEnabled="False" />
                         </ListView>
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -64,19 +64,19 @@
                                   Padding="6"
                                   Background="{DynamicResource Crystal.Brush.Background}"
                                   controls:ListViewAssist.UniformCornerRadius="8">
-                            <ListViewItem Content="Обзор системы" />
-                            <ListViewItem Content="Активные контейнеры" />
-                            <ListViewItem Content="Сетевые политики" />
-                            <ListViewItem Content="Хранилище секретов" />
-                            <ListViewItem Content="Лимиты и квоты" />
+                            <ListViewItem Content="System overview" />
+                            <ListViewItem Content="Active containers" />
+                            <ListViewItem Content="Network policies" />
+                            <ListViewItem Content="Secrets vault" />
+                            <ListViewItem Content="Limits and quotas" />
                         </ListView>
                     </smtx:XamlDisplay>
                 </StackPanel>
             </Grid>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Кастомизация элементов и индикатора (ListViewItemAssist)"
-                                   Description="Настройка геометрии бокового индикатора, индивидуального цвета индикатора для отдельных строк и кастомных кистей выделения."
+        <localcontrols:DemoSection Title="Item and indicator customization (ListViewItemAssist)"
+                                   Description="Settings for the side indicator geometry, an individual indicator color for particular rows and custom selection brushes."
                                    Margin="0,0,0,20">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -86,7 +86,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Индивидуальная кисть и высота индикатора" Style="{StaticResource DemoColumnLabelStyle}" />
+                    <TextBlock Text="A custom brush and indicator height" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_PerItemIndicator" HorizontalAlignment="Left">
                         <ListView Width="420"
                                   SelectionMode="Extended"
@@ -98,22 +98,22 @@
                                   controls:ListViewItemAssist.SelectionIndicatorHeight="16"
                                   controls:ListViewItemAssist.SelectionIndicatorWidth="4"
                                   controls:ListViewItemAssist.SelectedFontWeight="SemiBold">
-                            <ListViewItem Content="Production — Основной кластер"
+                            <ListViewItem Content="Production — main cluster"
                                           IsSelected="True"
                                           controls:ListViewItemAssist.SelectionIndicatorBrush="{DynamicResource Crystal.Brush.Success}" />
-                            <ListViewItem Content="Staging — Предрелизный контур"
+                            <ListViewItem Content="Staging — pre-release environment"
                                           IsSelected="True"
                                           controls:ListViewItemAssist.SelectionIndicatorBrush="{DynamicResource Crystal.Brush.Warning}" />
-                            <ListViewItem Content="Debug — Диагностический узел"
+                            <ListViewItem Content="Debug — diagnostics node"
                                           controls:ListViewItemAssist.SelectionIndicatorBrush="{DynamicResource Crystal.Brush.Done}" />
-                            <ListViewItem Content="Quarantine — Изолированный сегмент"
+                            <ListViewItem Content="Quarantine — isolated segment"
                                           controls:ListViewItemAssist.SelectionIndicatorBrush="{DynamicResource Crystal.Brush.Destructive}" />
                         </ListView>
                     </smtx:XamlDisplay>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Акцентное выделение и увеличенные отступы" Style="{StaticResource DemoColumnLabelStyle}" />
+                    <TextBlock Text="Accent highlighting and increased padding" Style="{StaticResource DemoColumnLabelStyle}" />
                     <smtx:XamlDisplay UniqueKey="ListView_CustomStates" HorizontalAlignment="Left">
                         <ListView Width="420"
                                   SelectedIndex="1"
@@ -128,17 +128,17 @@
                                   controls:ListViewItemAssist.SelectedBackground="{DynamicResource Crystal.Brush.Done.Subtle}"
                                   controls:ListViewItemAssist.SelectedForeground="{DynamicResource Crystal.Brush.Tag.Done.Foreground}"
                                   controls:ListViewItemAssist.SelectedFontWeight="SemiBold">
-                            <ListViewItem Content="Архитектурный комитет" />
-                            <ListViewItem Content="Релиз дизайн-системы v2.4" />
-                            <ListViewItem Content="Ревью безопасности API" />
+                            <ListViewItem Content="Architecture committee" />
+                            <ListViewItem Content="Design system release v2.4" />
+                            <ListViewItem Content="API security review" />
                         </ListView>
                     </smtx:XamlDisplay>
                 </StackPanel>
             </Grid>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Табличный режим (GridView)"
-                                   Description="Стилизованные заголовки колонок (CrystalGridViewColumnHeader) с разделителями для изменения ширины и автоматической синхронизацией горизонтальной прокрутки."
+        <localcontrols:DemoSection Title="Grid mode (GridView)"
+                                   Description="Styled column headers (CrystalGridViewColumnHeader) with resize dividers and automatic horizontal scroll synchronization."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="ListView_GridView" HorizontalAlignment="Stretch">
                 <ListView ItemsSource="{Binding Services}"
@@ -149,19 +149,19 @@
                           controls:ListViewAssist.ShowSelectionIndicator="True">
                     <ListView.View>
                         <GridView AllowsColumnReorder="True">
-                            <GridViewColumn Header="КОД"
+                            <GridViewColumn Header="CODE"
                                             Width="100"
                                             DisplayMemberBinding="{Binding Id}" />
 
-                            <GridViewColumn Header="СЕРВИС"
+                            <GridViewColumn Header="SERVICE"
                                             Width="240"
                                             DisplayMemberBinding="{Binding Name}" />
 
-                            <GridViewColumn Header="КОМАНДА"
+                            <GridViewColumn Header="TEAM"
                                             Width="180"
                                             DisplayMemberBinding="{Binding Owner}" />
 
-                            <GridViewColumn Header="СТАТУС" Width="150">
+                            <GridViewColumn Header="STATUS" Width="150">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:ServiceItem}">
                                         <controls:Badge Value="{Binding Status}"
@@ -171,7 +171,7 @@
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="ПАМЯТЬ"
+                            <GridViewColumn Header="MEMORY"
                                             Width="120"
                                             DisplayMemberBinding="{Binding Memory}" />
                         </GridView>
@@ -180,8 +180,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Статичный список (ShowHover=False, ShowSelected=False)"
-                                   Description="Отключение визуальной реакции на наведение и выбор через ListViewAssist для информационных списков и логов.">
+        <localcontrols:DemoSection Title="A static list (ShowHover=False, ShowSelected=False)"
+                                   Description="Disabling the visual hover and selection response through ListViewAssist for informational lists and logs.">
             <smtx:XamlDisplay UniqueKey="ListView_ReadOnly" HorizontalAlignment="Stretch">
                 <ListView BorderThickness="1"
                           Padding="6"
@@ -189,9 +189,9 @@
                           controls:ListViewAssist.UniformCornerRadius="8"
                           controls:ListViewAssist.ShowHover="False"
                           controls:ListViewAssist.ShowSelected="False">
-                    <ListViewItem Content="[10:42:01] Инициализация пула соединений завершена" />
-                    <ListViewItem Content="[10:42:04] Загружена конфигурация темы Crystal.Light" />
-                    <ListViewItem Content="[10:42:09] Подписка на системные события активна" />
+                    <ListViewItem Content="[10:42:01] Connection pool initialization completed" />
+                    <ListViewItem Content="[10:42:04] Crystal.Light theme configuration loaded" />
+                    <ListViewItem Content="[10:42:09] The subscription to system events is active" />
                 </ListView>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>

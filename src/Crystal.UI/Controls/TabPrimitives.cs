@@ -8,8 +8,8 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Однострочная панель заголовков вкладок с поддержкой межэлементного отступа (<see cref="ItemSpacing"/>)
-    /// и равномерного растягивания (<see cref="IsFullWidth"/>) без обрезки длинных вкладок.
+    /// Single-line tab header strip with inter-item spacing support (<see cref="ItemSpacing"/>)
+    /// and uniform stretching (<see cref="IsFullWidth"/>) without clipping long tabs.
     /// </summary>
     public class CrystalTabStripPanel : Panel
     {

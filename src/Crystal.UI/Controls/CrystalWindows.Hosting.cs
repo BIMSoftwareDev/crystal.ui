@@ -109,7 +109,7 @@ namespace Crystal.UI.Controls
             var windows = Application.Current?.Windows.OfType<Window>().ToList();
             if (windows is { Count: > 0 })
             {
-                // 1. Активное окно (в хосте — только наше, в standalone — любое)
+                // 1. Active window (in a host — only ours; in standalone — any)
                 var active = windows.FirstOrDefault(w =>
                     w.IsActive &&
                     (isStandaloneApp || IsCrystalWindow(w)) &&
@@ -117,12 +117,12 @@ namespace Crystal.UI.Controls
                 if (active is not null)
                     return active;
 
-                // 2. Последнее открытое видимое CrystalWindow / CrystalDialogBase
+                // 2. The last open visible CrystalWindow / CrystalDialogBase
                 var lastCrystal = windows.LastOrDefault(w => IsCrystalWindow(w) && IsEligibleOwner(w, dialog));
                 if (lastCrystal is not null)
                     return lastCrystal;
 
-                // 3. Произвольное окно приложения — ТОЛЬКО для standalone WPF-приложений
+                // 3. Any application window — ONLY for standalone WPF applications
                 if (isStandaloneApp)
                 {
                     var lastVisible = windows.LastOrDefault(w => IsEligibleOwner(w, dialog));
@@ -210,7 +210,7 @@ namespace Crystal.UI.Controls
             if (explicitHandle != IntPtr.Zero && IsWindow(explicitHandle))
                 return explicitHandle;
 
-            // GetActiveWindow возвращает активный HWND строго текущего потока (безопасно при Alt+Tab в другой процесс)
+            // GetActiveWindow returns the active HWND of the current thread only (safe on Alt+Tab to another process)
             var activeThreadHwnd = GetActiveWindow();
             if (activeThreadHwnd != IntPtr.Zero && IsWindowVisible(activeThreadHwnd))
                 return activeThreadHwnd;
@@ -224,7 +224,7 @@ namespace Crystal.UI.Controls
             }
             catch
             {
-                // Игнорируем ограничения доступа к процессу в песочнице
+                // Ignore process access restrictions in the sandbox
             }
 
             return IntPtr.Zero;

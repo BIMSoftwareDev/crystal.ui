@@ -45,8 +45,8 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="1120">
-                <localcontrols:DemoSection Title="Интерактивная очередь (SnackbarMessageQueue)"
-                                           Description="Очередь автоматически управляет временем показа, приостанавливает таймер при наведении мыши и продвигает ошибки (Error / Persistent) в начало."
+                <localcontrols:DemoSection Title="An interactive queue (SnackbarMessageQueue)"
+                                           Description="The queue manages display time automatically, pauses the timer on mouse hover and moves errors (Error / Persistent) to the front."
                                            Margin="0,0,0,20">
                     <localcontrols:DemoSection.HeaderContent>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -54,7 +54,7 @@
                                       IsChecked="{Binding FadeBackground}"
                                       VerticalAlignment="Center"
                                       Margin="0,0,12,0" />
-                            <Button Content="Очистить очередь"
+                            <Button Content="Clear the queue"
                                     Command="{Binding ClearQueueCommand}"
                                     Style="{StaticResource Crystal.Button.Outline}" />
                         </StackPanel>
@@ -62,7 +62,7 @@
 
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                            <TextBlock Text="Стиль поверхности (Appearance):"
+                            <TextBlock Text="Surface style (Appearance):"
                                        VerticalAlignment="Center"
                                        Margin="0,0,12,0"
                                        FontSize="13"
@@ -108,7 +108,7 @@
                                     CommandParameter="{x:Static controls:SnackbarKind.Loading}"
                                     Style="{StaticResource Crystal.Button.Secondary}"
                                     Margin="0,0,8,8" />
-                            <Button Content="С заголовком и действием"
+                            <Button Content="With a header and an action"
                                     Command="{Binding ShowWithTitleAndActionCommand}"
                                     Style="{StaticResource Crystal.Button.Primary}"
                                     Margin="0,0,8,8" />
@@ -121,8 +121,8 @@
                     </StackPanel>
                 </localcontrols:DemoSection>
 
-                <localcontrols:DemoSection Title="Семантические типы (SnackbarKind)"
-                                           Description="Встроенные векторные иконки статусов и анимированный индикатор для фоновых задач (Loading)."
+                <localcontrols:DemoSection Title="Semantic types (SnackbarKind)"
+                                           Description="Built-in vector status icons and an animated indicator for background tasks (Loading)."
                                            Margin="0,0,0,20">
                     <WrapPanel>
                         <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -130,7 +130,7 @@
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Default"
                                                    IsClosable="True">
-                                    <controls:SnackbarMessage Content="Нейтральное системное уведомление." />
+                                    <controls:SnackbarMessage Content="A neutral system notification." />
                                 </controls:Snackbar>
                             </smtx:XamlDisplay>
                             <TextBlock Text="Default" Style="{StaticResource DemoItemLabelStyle}" />
@@ -141,7 +141,7 @@
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Info"
                                                    IsClosable="True">
-                                    <controls:SnackbarMessage Content="Доступна новая версия пакета компонентов."
+                                    <controls:SnackbarMessage Content="A new version of the component package is available."
                                                               Kind="Info"
                                                               ShowIcon="True"
                                                               IsClosable="True" />
@@ -154,7 +154,7 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Success">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Success">
-                                    <controls:SnackbarMessage Content="Отчёт успешно сформирован и отправлен."
+                                    <controls:SnackbarMessage Content="The report was generated and sent successfully."
                                                               Kind="Success"
                                                               ShowIcon="True"
                                                               IsClosable="True" />
@@ -167,7 +167,7 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Warning">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Warning">
-                                    <controls:SnackbarMessage Content="Некоторые шрифты не найдены в системе."
+                                    <controls:SnackbarMessage Content="Some fonts were not found on the system."
                                                               Kind="Warning"
                                                               ShowIcon="True"
                                                               IsClosable="True" />
@@ -180,7 +180,7 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Error">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Error">
-                                    <controls:SnackbarMessage Content="Ошибка сохранения: файл заблокирован."
+                                    <controls:SnackbarMessage Content="Save failed: the file is locked."
                                                               Kind="Error"
                                                               ShowIcon="True"
                                                               IsClosable="True" />
@@ -193,7 +193,7 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Loading">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Loading">
-                                    <controls:SnackbarMessage Content="Экспорт таблиц и генерация архива..."
+                                    <controls:SnackbarMessage Content="Exporting tables and generating an archive..."
                                                               Kind="Loading"
                                                               ShowIcon="True" />
                                 </controls:Snackbar>
@@ -203,8 +203,8 @@
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <localcontrols:DemoSection Title="Стили поверхности (SnackbarAppearance)"
-                                           Description="Четыре визуальных режима: Surface (по умолчанию), Inverted (контрастный), Subtle (мягкий оттенок) и Filled (насыщенная заливка)."
+                <localcontrols:DemoSection Title="Surface styles (SnackbarAppearance)"
+                                           Description="Four visual modes: Surface (default), Inverted (contrasting), Subtle (soft tint) and Filled (saturated fill)."
                                            Margin="0,0,0,20">
                     <WrapPanel>
                         <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -213,7 +213,7 @@
                                                    Appearance="Surface"
                                                    Kind="Success">
                                     <controls:SnackbarMessage Title="Surface"
-                                                              Content="Карточка Popover с тонкой рамкой."
+                                                              Content="A Popover card with a thin border."
                                                               Appearance="Surface"
                                                               Kind="Success"
                                                               ShowIcon="True"
@@ -228,7 +228,7 @@
                                                    Appearance="Inverted"
                                                    Kind="Info">
                                     <controls:SnackbarMessage Title="Inverted"
-                                                              Content="Контрастная инверсная поверхность."
+                                                              Content="A contrasting inverse surface."
                                                               Appearance="Inverted"
                                                               Kind="Info"
                                                               ShowIcon="True"
@@ -243,7 +243,7 @@
                                                    Appearance="Subtle"
                                                    Kind="Warning">
                                     <controls:SnackbarMessage Title="Subtle"
-                                                              Content="Мягкая тонированная подложка в цвет статуса."
+                                                              Content="A soft tinted background in the status color."
                                                               Appearance="Subtle"
                                                               Kind="Warning"
                                                               ShowIcon="True"
@@ -258,7 +258,7 @@
                                                    Appearance="Filled"
                                                    Kind="Error">
                                     <controls:SnackbarMessage Title="Filled"
-                                                              Content="Насыщенная акцентная заливка статуса."
+                                                              Content="A saturated accent status fill."
                                                               Appearance="Filled"
                                                               Kind="Error"
                                                               ShowIcon="True"
@@ -269,16 +269,16 @@
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <localcontrols:DemoSection Title="Заголовки, действия (ActionContent) и пользовательские иконки"
-                                           Description="Автоматическое или принудительное размещение кнопки действия в одну строку (Inline) либо на нижней строке (SeparateLine)."
+                <localcontrols:DemoSection Title="Headers, actions (ActionContent) and custom icons"
+                                           Description="Automatic or forced placement of the action button on the same line (Inline) or on the bottom line (SeparateLine)."
                                            Margin="0,0,0,20">
                     <WrapPanel>
                         <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                             <smtx:XamlDisplay UniqueKey="Snackbar_Action_Inline">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Default">
-                                    <controls:SnackbarMessage Content="Черновик письма перенесён в архив."
-                                                              ActionContent="Вернуть"
+                                    <controls:SnackbarMessage Content="The email draft was moved to the archive."
+                                                              ActionContent="Restore"
                                                               ActionButtonPlacement="Inline"
                                                               IsClosable="True" />
                                 </controls:Snackbar>
@@ -290,11 +290,11 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Action_SeparateLine">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Info">
-                                    <controls:SnackbarMessage Title="Доступно обновление"
-                                                              Content="Новая сборка включает оптимизацию рендеринга списков и исправление тем."
+                                    <controls:SnackbarMessage Title="Update available"
+                                                              Content="The new build includes list rendering optimizations and theme fixes."
                                                               Kind="Info"
                                                               ShowIcon="True"
-                                                              ActionContent="Установить сейчас"
+                                                              ActionContent="Install now"
                                                               ActionButtonPlacement="SeparateLine"
                                                               IsClosable="True" />
                                 </controls:Snackbar>
@@ -306,20 +306,20 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Custom_IconKind">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Appearance="Inverted">
-                                    <controls:SnackbarMessage Title="Скопировано в буфер"
-                                                              Content="Ключ API готов к вставке."
+                                    <controls:SnackbarMessage Title="Copied to the clipboard"
+                                                              Content="The API key is ready to paste."
                                                               Appearance="Inverted"
                                                               IconKind="Copy"
                                                               IsClosable="True" />
                                 </controls:Snackbar>
                             </smtx:XamlDisplay>
-                            <TextBlock Text="Пользовательский PackIcon (IconKind)" Style="{StaticResource DemoItemLabelStyle}" />
+                            <TextBlock Text="A custom PackIcon (IconKind)" Style="{StaticResource DemoItemLabelStyle}" />
                         </StackPanel>
                     </WrapPanel>
                 </localcontrols:DemoSection>
 
-                <localcontrols:DemoSection Title="Позиционирование (SnackbarPlacement)"
-                                           Description="Нажмите на любую точку, чтобы показать всплывающее уведомление в соответствующей части области просмотра.">
+                <localcontrols:DemoSection Title="Positioning (SnackbarPlacement)"
+                                           Description="Click any dot to show a pop-up notification in the corresponding part of the view area.">
                     <WrapPanel>
                         <Button Content="TopLeft"
                                 Command="{Binding ShowPlacementCommand}"

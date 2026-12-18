@@ -11,25 +11,25 @@ using System.Windows.Media.Media3D;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Визуальный вариант тега / чипа.
+    /// Visual variant of the tag / chip.
     /// </summary>
     public enum TagVariant
     {
-        /// <summary>Чистая поверхность с тонкой рамкой (по умолчанию).</summary>
+        /// <summary>Plain surface with a thin border (default).</summary>
         Outline = 0,
 
-        /// <summary>Мягкая тонированная подложка с деликатной семантической рамкой.</summary>
+        /// <summary>Soft tinted background with a delicate semantic border.</summary>
         Subtle = 1,
 
-        /// <summary>Мягкая тонированная подложка без видимой рамки (стиль Secondary Badge).</summary>
+        /// <summary>Soft tinted background without a visible border (Secondary Badge style).</summary>
         Soft = 2,
 
-        /// <summary>Контрастная акцентная заливка высокой важности.</summary>
+        /// <summary>High-emphasis contrasting accent fill.</summary>
         Filled = 3
     }
 
     /// <summary>
-    /// Семантический или палитровый цвет тега.
+    /// Semantic or palette color of the tag.
     /// </summary>
     public enum TagColor
     {
@@ -45,7 +45,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Размерная шкала тега.
+    /// Size scale of the tag.
     /// </summary>
     public enum TagSize
     {

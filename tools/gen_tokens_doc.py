@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Генерирует docs/TOKENS.md — глоссарий дизайн-токенов Crystal.UI.
+"""Generates docs/TOKENS.md — the glossary of the Crystal.UI design tokens.
 
-Источники (файлы темы — единственная правда):
-  - Themes/Schemes/Light.xaml, Schemes/Dark.xaml — семантические кисти Crystal.Brush.*
-    (группируются по комментариям-разделам, например <!-- Surfaces -->);
-  - Themes/Palette/Palette.Light.xaml, Palette.Dark.xaml — шкалы Crystal.Palette.*
-    (используются, чтобы показать итоговый цвет кисти в каждой теме);
-  - Themes/Tokens/Metrics.xaml — размеры, отступы, типографика, движение;
-  - Themes/Tokens/Shadows.xaml — тени Crystal.Shadow.*.
+Sources (the theme files are the single source of truth):
+  - Themes/Schemes/Light.xaml, Schemes/Dark.xaml — semantic brushes Crystal.Brush.*
+    (grouped by section comments, e.g. <!-- Surfaces -->);
+  - Themes/Palette/Palette.Light.xaml, Palette.Dark.xaml — the Crystal.Palette.* scales
+    (used to show the resulting brush color in each theme);
+  - Themes/Tokens/Metrics.xaml — sizes, spacing, typography, motion;
+  - Themes/Tokens/Shadows.xaml — shadows Crystal.Shadow.*.
 
-Запуск:
-    python tools/gen_tokens_doc.py           # перегенерировать docs/TOKENS.md
-    python tools/gen_tokens_doc.py --check   # проверить, что документ актуален (CI)
+Run:
+    python tools/gen_tokens_doc.py           # regenerate docs/TOKENS.md
+    python tools/gen_tokens_doc.py --check   # verify that the document is up to date (CI)
 """
 from __future__ import annotations
 
@@ -47,9 +47,9 @@ def parse_palette(path: Path) -> dict[str, str]:
 
 
 def parse_scheme(path: Path) -> list[tuple[str, str, str, str | None]]:
-    """Список (раздел, ключ, цвет, прозрачность) в порядке файла."""
+    """List of (section, key, color, opacity) in file order."""
     rows: list[tuple[str, str, str, str | None]] = []
-    section = "Прочее"
+    section = "Other"
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         comment = _COMMENT.search(line)
         if comment:
@@ -65,7 +65,7 @@ def parse_scheme(path: Path) -> list[tuple[str, str, str, str | None]]:
 
 
 def resolve_color(value: str, palette: dict[str, str]) -> str:
-    """{StaticResource Crystal.Palette.X.Y} -> #RRGGBB (или исходный литерал)."""
+    """{StaticResource Crystal.Palette.X.Y} -> #RRGGBB (or the original literal)."""
     match = re.fullmatch(r"\{StaticResource\s+([^}]+)\}", value.strip())
     if not match:
         return value.strip().upper()
@@ -78,7 +78,7 @@ def format_brush_cell(color: str, opacity: str | None, palette: dict[str, str]) 
 
 
 def parse_metrics(path: Path) -> list[tuple[str, str, str]]:
-    """(тип элемента, ключ, значение) из Metrics.xaml."""
+    """(element type, key, value) from Metrics.xaml."""
     rows: list[tuple[str, str, str]] = []
     text = path.read_text(encoding="utf-8-sig")
     for match in _METRIC.finditer(text):
@@ -106,32 +106,32 @@ def build() -> str:
     dark_by_key = {key: (color, opacity) for _, key, color, opacity in schemes["Dark"]}
 
     lines: list[str] = [
-        "# Глоссарий дизайн-токенов Crystal.UI",
+        "# Crystal.UI design token glossary",
         "",
-        "Документ генерируется из файлов темы (`tools/gen_tokens_doc.py`); не редактируйте его вручную.",
+        "This document is generated from the theme files (`tools/gen_tokens_doc.py`); do not edit it by hand.",
         "",
-        "Три слоя цвета:",
+        "Three layers of color:",
         "",
-        "1. **Палитра** (`Crystal.Palette.*`) — сырые шкалы, одинаковые имена в Light и Dark.",
-        "2. **Семантические кисти** (`Crystal.Brush.*`) — то, чем пользуются контролы и шаблоны.",
-        "   Меняйте именно их (см. [COMPANY-THEME.md](COMPANY-THEME.md)).",
-        "3. **Метрики и тени** (`Crystal.Radius.*`, `Crystal.Spacing.*`, `Crystal.FontSize.*`, `Crystal.Shadow.*`).",
+        "1. **Palette** (`Crystal.Palette.*`) — raw scales, the same names in Light and Dark.",
+        "2. **Semantic brushes** (`Crystal.Brush.*`) — what the controls and templates use.",
+        "   Change those (see [COMPANY-THEME.md](COMPANY-THEME.md)).",
+        "3. **Metrics and shadows** (`Crystal.Radius.*`, `Crystal.Spacing.*`, `Crystal.FontSize.*`, `Crystal.Shadow.*`).",
         "",
-        "Ключи в XAML берите через `{DynamicResource ...}`, чтобы тема и `BaseRadius` обновлялись на лету.",
+        "Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and `BaseRadius` update on the fly.",
         "",
-        "## Состав токенов",
+        "## Token inventory",
         "",
-        "| Семейство | Кол-во ключей | Файл |",
+        "| Family | Key count | File |",
         "| --- | ---: | --- |",
-        f"| Кисти `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
-        f"| Метрики (размеры, отступы, шрифты, движение) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
-        f"| Тени `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Tokens/Shadows.xaml` |",
-        f"| Палитра Light / Dark | {len(palettes['Light'])} / {len(palettes['Dark'])} | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |",
+        f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
+        f"| Metrics (sizes, spacing, fonts, motion) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
+        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Tokens/Shadows.xaml` |",
+        f"| Palette Light / Dark | {len(palettes['Light'])} / {len(palettes['Dark'])} | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |",
         "",
-        "## Семантические кисти (`Crystal.Brush.*`)",
+        "## Semantic brushes (`Crystal.Brush.*`)",
         "",
-        "В таблице имена без префикса `Crystal.Brush.`: ключ в XAML — `Crystal.Brush.<Имя>`. "
-        "Значение — итоговый цвет палитры в теме; `×0.3` означает `Opacity=\"0.3\"` у кисти.",
+        "In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crystal.Brush.<Name>`. "
+        "The value is the resulting palette color in the theme; `×0.3` means `Opacity=\"0.3\"` on the brush.",
         "",
     ]
 
@@ -143,7 +143,7 @@ def build() -> str:
             section = row_section
             lines.append(f"### {section}")
             lines.append("")
-            lines.append("| Кисть | Light | Dark |")
+            lines.append("| Brush | Light | Dark |")
             lines.append("| --- | --- | --- |")
         name = key.removeprefix("Crystal.Brush.")
         dark = dark_by_key.get(key)
@@ -153,9 +153,9 @@ def build() -> str:
     lines.append("")
 
     lines += [
-        "## Метрики (`Themes/Tokens/Metrics.xaml`)",
+        "## Metrics (`Themes/Tokens/Metrics.xaml`)",
         "",
-        "| Ключ | Значение |",
+        "| Key | Value |",
         "| --- | --- |",
     ]
     for _, key, value in parse_metrics(_METRICS):
@@ -163,9 +163,9 @@ def build() -> str:
     lines.append("")
 
     lines += [
-        "## Тени (`Themes/Tokens/Shadows.xaml`)",
+        "## Shadows (`Themes/Tokens/Shadows.xaml`)",
         "",
-        "| Ключ | BlurRadius | ShadowDepth | Opacity |",
+        "| Key | BlurRadius | ShadowDepth | Opacity |",
         "| --- | ---: | ---: | ---: |",
     ]
     for key, attrs in parse_shadows(_SHADOWS):
@@ -176,12 +176,12 @@ def build() -> str:
         )
     lines += [
         "",
-        "## Высота и тени по смыслу",
+        "## Elevation and shadows by meaning",
         "",
-        "`Elevation` (`ElevationAssist.Elevation`) выбирает тень из шкалы `Crystal.Shadow.*`: "
-        "`Sm` для карточек и всплывающих подсказок, `Md` для меню и поповеров, `Lg`/`Xl` для диалогов и шторок.",
-        "Для контраста текст на `Primary`/`Destructive`/`Success`/`Warning` берёт парный `*.Foreground`, "
-        "а текст-ошибка на поверхности — `Destructive.Text` (а не насыщенный `Destructive`).",
+        "`Elevation` (`ElevationAssist.Elevation`) picks a shadow from the `Crystal.Shadow.*` scale: "
+        "`Sm` for cards and tooltips, `Md` for menus and popovers, `Lg`/`Xl` for dialogs and drawers.",
+        "For contrast, text on `Primary`/`Destructive`/`Success`/`Warning` takes the paired `*.Foreground`, "
+        "and error text on a surface uses `Destructive.Text` (not the saturated `Destructive`).",
         "",
     ]
     return "\n".join(lines)
@@ -191,16 +191,16 @@ def main() -> int:
     expected = build()
     if "--check" in sys.argv[1:]:
         if not OUT.exists():
-            print(f"docs/TOKENS.md отсутствует: запустите `python tools/gen_tokens_doc.py`.", file=sys.stderr)
+            print(f"docs/TOKENS.md is missing: run `python tools/gen_tokens_doc.py`.", file=sys.stderr)
             return 1
         current = OUT.read_text(encoding="utf-8").replace("\r\n", "\n")
         if current != expected:
             print(
-                "docs/TOKENS.md устарел: запустите `python tools/gen_tokens_doc.py` и закоммитьте результат.",
+                "docs/TOKENS.md is out of date: run `python tools/gen_tokens_doc.py` and commit the result.",
                 file=sys.stderr,
             )
             return 1
-        print(f"docs/TOKENS.md актуален: {len(expected.splitlines())} строк.")
+        print(f"docs/TOKENS.md is up to date: {len(expected.splitlines())} lines.")
         return 0
 
     OUT.write_text(expected, encoding="utf-8")

@@ -169,7 +169,7 @@
 
                     <TextBlock Margin="0,16,0,0"
                                HorizontalAlignment="Center"
-                               Text="Добро пожаловать в Crystal UI"
+                               Text="Welcome to Crystal UI"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="30"
                                FontWeight="Bold"
@@ -179,7 +179,7 @@
                     <TextBlock MaxWidth="700"
                                Margin="0,10,0,0"
                                HorizontalAlignment="Center"
-                               Text="Современная дизайн-система и набор XAML-компонентов для WPF, сочетающая функциональную выразительность Material Design и чистую инженерную эстетику shadcn/ui."
+                               Text="A modern design system and set of XAML components for WPF, combining the functional expressiveness of Material Design with the clean engineering aesthetics of shadcn/ui."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="14"
                                LineHeight="22"
@@ -201,14 +201,14 @@
                                           Data="{StaticResource Home.GitHubMarkGeometry}"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                 </Viewbox>
-                                <TextBlock Text="GitHub репозиторий" VerticalAlignment="Center" />
+                                <TextBlock Text="GitHub repository" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
 
                         <Button Margin="10,0,0,0"
                                 Style="{StaticResource Home.OutlineActionButtonStyle}"
                                 Click="OnCopyNuGetClick"
-                                ToolTip="Скопировать команду установки пакета">
+                                ToolTip="Copy the package install command">
                             <StackPanel Orientation="Horizontal">
                                 <controls:PackIcon Kind="Copy"
                                                    Width="14"
@@ -234,7 +234,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.Control}">
-                            <TextBlock Text="Light &amp; Dark палитры"
+                            <TextBlock Text="Light &amp; Dark palettes"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                        Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
@@ -246,7 +246,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.Control}">
-                            <TextBlock Text="Динамическая шкала BaseRadius"
+                            <TextBlock Text="The dynamic BaseRadius scale"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                        Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
@@ -258,7 +258,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Tag.Subtle.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.Control}">
-                            <TextBlock Text="Векторные иконки Lucide"
+                            <TextBlock Text="Lucide vector icons"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                        Foreground="{DynamicResource Crystal.Brush.Tag.Subtle.Foreground}" />
@@ -301,7 +301,7 @@
                     </Border>
 
                     <TextBlock Margin="0,14,0,0"
-                               Text="Гибрид Material Design, shadcn/ui и GitHub Primer"
+                               Text="A hybrid of Material Design, shadcn/ui and GitHub Primer"
                                TextWrapping="Wrap"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="14"
@@ -309,7 +309,7 @@
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
-                               Text="Удобные архитектурные паттерны WPF (Assist-свойства, DialogHost, DrawerHost, Snackbar) в сочетании с минималистичными контурами, тонкими рамками и чистой типографикой."
+                               Text="Convenient WPF architectural patterns (attached properties, DialogHost, DrawerHost, Snackbar) combined with minimal outlines, thin borders and clean typography."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                LineHeight="18"
@@ -342,14 +342,14 @@
                     </Border>
 
                     <TextBlock Margin="0,14,0,0"
-                               Text="Семантические токены и радиусы"
+                               Text="Semantic tokens and radii"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
-                               Text="Строгое разделение базовых цветовых шкал и ролей интерфейса (Primary, Secondary, Muted, Destructive, Done). Единое свойство BaseRadius синхронно перестраивает геометрию всех контролов."
+                               Text="A strict separation of base color scales and interface roles (Primary, Secondary, Muted, Destructive, Done). The single BaseRadius property rebuilds the geometry of all controls in sync."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                LineHeight="18"
@@ -382,14 +382,14 @@
                     </Border>
 
                     <TextBlock Margin="0,14,0,0"
-                               Text="Производительность без компромиссов"
+                               Text="Performance without compromises"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
-                               Text="Ленивое кэширование геометрии иконок, автоматическая заморозка кистей палитры в CrystalTheme и идентичное поведение в проектах на .NET Framework 4.8 и .NET 8."
+                               Text="Lazy caching of icon geometry, automatic freezing of palette brushes in CrystalTheme and identical behavior on .NET Framework 4.8 and .NET 8 projects."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                LineHeight="18"
@@ -407,11 +407,11 @@
             </Grid.ColumnDefinitions>
 
             <localcontrols:DemoSection Grid.Column="0"
-                                       Title="Быстрый старт (App.xaml)"
-                                       Description="Подключите корневой словарь CrystalTheme одной строкой — он загрузит метрики, тени, шкалу скруглений, палитру темы и стили контролов.">
+                                       Title="Quick start (App.xaml)"
+                                       Description="Include the root CrystalTheme dictionary with a single line — it loads metrics, shadows, the corner radius scale, the theme palette and the control styles.">
                 <localcontrols:DemoSection.HeaderContent>
                     <Button Click="OnCopyAppXamlClick"
-                            ToolTip="Копировать пример App.xaml"
+                            ToolTip="Copy the App.xaml example"
                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                             Style="{StaticResource Crystal.Button.Ghost}"
                             controls:ButtonAssist.Size="IconXs"
@@ -427,8 +427,8 @@
             </localcontrols:DemoSection>
 
             <localcontrols:DemoSection Grid.Column="2"
-                                       Title="Как работать с каталогом"
-                                       Description="Интерактивная среда для изучения визуальных состояний и копирования разметки.">
+                                       Title="How to use the catalogue"
+                                       Description="An interactive playground for exploring visual states and copying markup.">
                 <StackPanel>
                     <Border Padding="12,10"
                             Background="{DynamicResource Crystal.Brush.Background.Inset}"
@@ -448,13 +448,13 @@
                                                VerticalAlignment="Top"
                                                Foreground="{DynamicResource Crystal.Brush.Primary}" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Инспектор разметки &lt;/&gt;"
+                                <TextBlock Text="Markup inspector &lt;/&gt;"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="13"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
-                                           Text="Нажмите на кнопку &lt;/&gt; рядом с любым примером, чтобы открыть всплывающее окно с отформатированным XAML-кодом."
+                                           Text="Click the &lt;/&gt; button next to any example to open a pop-up window with the formatted XAML code."
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -482,13 +482,13 @@
                                                VerticalAlignment="Top"
                                                Foreground="{DynamicResource Crystal.Brush.Done}" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Живое переключение Light / Dark"
+                                <TextBlock Text="Live switching between Light / Dark"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="13"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
-                                           Text="Тумблер в правом верхнем углу окна переключает тему налету без пересоздания визуального дерева страниц."
+                                           Text="The toggle in the top right corner of the window switches the theme on the fly without recreating the visual tree of the pages."
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -516,13 +516,13 @@
                                                VerticalAlignment="Top"
                                                Foreground="{DynamicResource Crystal.Brush.Success}" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Встроенные сервисы CrystalWindow"
+                                <TextBlock Text="Built-in CrystalWindow services"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="13"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
-                                           Text="Разделы Window, Banner, Snackbar и DialogHost демонстрируют работу системных оверлеев прямо в текущем окне."
+                                           Text="The Window, Banner, Snackbar and DialogHost sections demonstrate the system overlays right in the current window."
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                            FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -551,7 +551,7 @@
                                    IsActive="True"
                                    IconTemplate="{DynamicResource CrystalLogoIcon}" />
                     <TextBlock VerticalAlignment="Center"
-                               Text="Исходный код и документация доступны в репозитории проекта."
+                               Text="The source code and documentation are available in the project repository."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
@@ -562,7 +562,7 @@
                         Click="OnOpenGitHubClick"
                         Style="{StaticResource Crystal.Button.Ghost}"
                         Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}"
-                        ToolTip="Открыть https://github.com/andreev777/Crystal.UI">
+                        ToolTip="Open https://github.com/andreev777/Crystal.UI">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="github.com/andreev777/Crystal.UI"
                                    FontFamily="{StaticResource XamlDisplay.Font.Mono}"

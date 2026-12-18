@@ -39,8 +39,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Типографика (Typography)"
-                                   Description="Шрифтовые гарнитуры (#Inter для интерфейса и #Comfortaa для заголовков) и шкала кеглей из Metrics.xaml."
+        <localcontrols:DemoSection Title="Typography"
+                                   Description="Font families (#Inter for the interface and #Comfortaa for headings) and the font size scale from Metrics.xaml."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Tokens_Typography" HorizontalAlignment="Stretch">
                 <StackPanel>
@@ -53,7 +53,7 @@
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Heading" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
                         <TextBlock Grid.Column="1" Text="20 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
                         <TextBlock Grid.Column="2"
-                                   Text="Heading — Гарнитура заголовков (Comfortaa)"
+                                   Text="Heading — heading font family (Comfortaa)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
                                    FontSize="{DynamicResource Crystal.FontSize.Heading}"
                                    FontWeight="{DynamicResource Crystal.FontWeight.Heading}" />
@@ -68,7 +68,7 @@
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Title" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
                         <TextBlock Grid.Column="1" Text="15 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
                         <TextBlock Grid.Column="2"
-                                   Text="Title — Подзаголовки карточек и модальных окон (Inter)"
+                                   Text="Title — card and modal window headings (Inter)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                    FontSize="{DynamicResource Crystal.FontSize.Title}"
                                    FontWeight="SemiBold" />
@@ -83,7 +83,7 @@
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Body" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
                         <TextBlock Grid.Column="1" Text="13 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
                         <TextBlock Grid.Column="2"
-                                   Text="Body — Основной текст элементов управления и таблиц (Inter)"
+                                   Text="Body — main text of controls and tables (Inter)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                    FontSize="{DynamicResource Crystal.FontSize.Body}" />
                     </Grid>
@@ -97,7 +97,7 @@
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Caption" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
                         <TextBlock Grid.Column="1" Text="12 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
                         <TextBlock Grid.Column="2"
-                                   Text="Caption — Вторичные подписи, подсказки и метаданные"
+                                   Text="Caption — secondary labels, hints and metadata"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                    FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
@@ -106,8 +106,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Шкала скруглений (Radius Scale)"
-                                   Description="Вычисляется динамически в CrystalTheme на основе BaseRadius (по умолчанию 6): Sm (0.6x), Md (0.8x), Lg (1.0x), Xl (1.4x), Xl2 (1.8x), Xl3 (2.2x), Xl4 (2.6x)."
+        <localcontrols:DemoSection Title="Radius scale"
+                                   Description="Computed dynamically in CrystalTheme from BaseRadius (6 by default): Sm (0.6x), Md (0.8x), Lg (1.0x), Xl (1.4x), Xl2 (1.8x), Xl3 (2.2x), Xl4 (2.6x)."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <StackPanel Orientation="Horizontal">
@@ -209,8 +209,8 @@
             </Grid.ColumnDefinitions>
 
             <localcontrols:DemoSection Grid.Column="0"
-                                       Title="Шкала отступов (Spacing)"
-                                       Description="Токены Crystal.Spacing.* (4, 8, 12, 16, 24, 32 px).">
+                                       Title="Spacing scale"
+                                       Description="Crystal.Spacing.* tokens (4, 8, 12, 16, 24, 32 px).">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Xs" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
@@ -251,8 +251,8 @@
             </localcontrols:DemoSection>
 
             <localcontrols:DemoSection Grid.Column="2"
-                                       Title="Высоты контролов (ControlHeight)"
-                                       Description="Стандартные высоты интерактивных элементов (24, 28, 32, 36 px).">
+                                       Title="Control heights (ControlHeight)"
+                                       Description="Standard heights of interactive elements (24, 28, 32, 36 px).">
                 <WrapPanel VerticalAlignment="Bottom">
                     <StackPanel Margin="0,0,16,0" VerticalAlignment="Bottom">
                         <Border Width="88"

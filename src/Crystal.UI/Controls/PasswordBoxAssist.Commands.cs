@@ -74,7 +74,7 @@ namespace Crystal.UI.Controls
             var isRevealed = GetIsPasswordRevealed(passwordBox);
             var revealTextBox = isRevealed ? FindRevealTextBox(passwordBox) : null;
 
-            // Если открыт режим текста и клик пришёлся по отступам/иконкам вокруг PART_RevealTextBox — фокусируем PART_RevealTextBox
+            // If text mode is on and the click landed on the padding/icons around PART_RevealTextBox — focus PART_RevealTextBox
             if (isRevealed && revealTextBox is not null && !IsDescendantOf(source, revealTextBox))
             {
                 revealTextBox.Focus();

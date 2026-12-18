@@ -5,7 +5,7 @@ using Crystal.UI.Theming;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Держит тему Crystal.UI в соответствии с темой интерфейса Revit
+/// Keeps the Crystal.UI theme in line with the Revit UI theme
 /// (<see cref="UIThemeManager.CurrentTheme"/>).
 /// </summary>
 internal static class RevitThemeSync
@@ -23,7 +23,7 @@ internal static class RevitThemeSync
 
     private static void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
     {
-        // CanvasTheme меняет только фон области черчения — на панели и окна он не влияет.
+        // CanvasTheme changes only the drawing-area background — panes and windows are not affected.
         if (e.ThemeChangedType == ThemeType.UITheme)
             ApplyFromRevit();
     }

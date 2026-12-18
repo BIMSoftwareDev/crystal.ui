@@ -11,31 +11,31 @@
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Карточка элемента (композит для плагина)"
-                                   Description="Карточка элемента модели: шапка с именем и типом, семантические теги статуса, параметры и действия в подвале. Собрано из Card, Tag, Badge, PackIcon и Button — без новых контролов."
+        <localcontrols:DemoSection Title="Element card (plugin composite)"
+                                   Description="Model element card: a header with name and type, semantic status tags, parameters and actions in the footer. Built from Card, Tag, Badge, PackIcon and Button — no new controls."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Top">
                 <smtx:XamlDisplay UniqueKey="ElementCard_Full"
                                   Margin="0,0,28,0">
                     <controls:Card Width="360"
-                                   Header="Стена 220 мм · CW-220">
+                                   Header="Wall 220 mm · CW-220">
                         <StackPanel>
-                            <TextBlock Text="Монолитная стена по оси B/4, уровень 3. Используется в правилах проверки пересечений с инженерными системами."
+                            <TextBlock Text="A monolithic wall along axis B/4, level 3. Used in clash rules against MEP systems."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
 
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <controls:Tag Content="Стены"
+                                <controls:Tag Content="Walls"
                                               Variant="Subtle"
                                               Color="Primary"
                                               Size="Sm"
                                               Margin="0,0,8,0" />
-                                <controls:Tag Content="Несущая"
+                                <controls:Tag Content="Load-bearing"
                                               Variant="Subtle"
                                               Color="Warning"
                                               Size="Sm"
                                               Margin="0,0,8,0" />
-                                <controls:Tag Content="В модели"
+                                <controls:Tag Content="In the model"
                                               Variant="Subtle"
                                               Color="Success"
                                               Size="Sm" />
@@ -54,20 +54,20 @@
                                 </Grid.RowDefinitions>
 
                                 <TextBlock Grid.Row="0" Grid.Column="0"
-                                           Text="Уровень"
+                                           Text="Level"
                                            Style="{StaticResource Crystal.TextBlock.Caption}" />
                                 <TextBlock Grid.Row="0" Grid.Column="1"
-                                           Text="Уровень 3" />
+                                           Text="Level 3" />
                                 <TextBlock Grid.Row="1" Grid.Column="0"
-                                           Text="Толщина"
+                                           Text="Thickness"
                                            Style="{StaticResource Crystal.TextBlock.Caption}" />
                                 <TextBlock Grid.Row="1" Grid.Column="1"
-                                           Text="220 мм" />
+                                           Text="220 mm" />
                                 <TextBlock Grid.Row="2" Grid.Column="0"
-                                           Text="Материал"
+                                           Text="Material"
                                            Style="{StaticResource Crystal.TextBlock.Caption}" />
                                 <TextBlock Grid.Row="2" Grid.Column="1"
-                                           Text="Бетон B25" />
+                                           Text="Concrete B25" />
                                 <TextBlock Grid.Row="3" Grid.Column="0"
                                            Text="ElementId"
                                            Style="{StaticResource Crystal.TextBlock.Caption}" />
@@ -78,13 +78,13 @@
 
                         <controls:Card.Footer>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Показать в Revit"
+                                <Button Content="Show in Revit"
                                         Style="{StaticResource Crystal.Button.Primary}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"
                                         controls:ButtonAssist.LeadingIcon="Eye"
                                         Margin="0,0,8,0" />
-                                <Button Content="Изолировать"
+                                <Button Content="Isolate"
                                         Style="{StaticResource Crystal.Button.Outline}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"
@@ -96,16 +96,16 @@
 
                 <smtx:XamlDisplay UniqueKey="ElementCard_Clash">
                     <controls:Card Width="360"
-                                   Header="Коллизия C-012">
+                                   Header="Clash C-012">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <controls:Badge Value="Критично" Variant="Destructive" Margin="0,0,8,0" />
-                                <controls:Badge Value="Твёрдая" Variant="Outline" Margin="0,0,8,0" />
-                                <controls:Badge Value="Новая" Variant="Secondary" />
+                                <controls:Badge Value="Critical" Variant="Destructive" Margin="0,0,8,0" />
+                                <controls:Badge Value="Solid" Variant="Outline" Margin="0,0,8,0" />
+                                <controls:Badge Value="New" Variant="Secondary" />
                             </StackPanel>
 
                             <TextBlock Margin="0,12,0,0"
-                                       Text="Труба Ø110 проходит сквозь стену 220 мм — глубина пересечения 42 мм."
+                                       Text="A pipe Ø110 passes through a 220 mm wall — intersection depth 42 mm."
                                        TextWrapping="Wrap" />
 
                             <TextBlock Margin="0,8,0,0"
@@ -116,13 +116,13 @@
 
                         <controls:Card.Footer>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Следующая"
+                                <Button Content="Next"
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasTrailingIcon="True"
                                         controls:ButtonAssist.TrailingIcon="ChevronRight"
                                         Margin="0,0,8,0" />
-                                <Button Content="Скопировать отчёт"
+                                <Button Content="Copy the report"
                                         Style="{StaticResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"

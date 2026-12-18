@@ -7,9 +7,9 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- В Revit нет System.Windows.Application (Application.Current == null),
-                     поэтому тема живёт в ресурсах самого контрола и подхватывает
-                     ShouldLookupImplicitStyles через Resources setter. -->
+                <!-- Revit has no System.Windows.Application (Application.Current == null),
+                     so the theme lives in the control's own resources and picks up
+                     ShouldLookupImplicitStyles via the Resources setter. -->
                 <crystal:CrystalTheme />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
@@ -23,43 +23,43 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Шапка панели -->
+        <!-- Pane header -->
         <StackPanel Grid.Row="0" Margin="16,16,16,8">
-            <TextBlock Text="Поиск коллизий"
+            <TextBlock Text="Clash search"
                        FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
                        FontSize="{DynamicResource Crystal.FontSize.Heading}"
                        FontWeight="SemiBold" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Проверка пересечений между наборами элементов модели"
+                       Text="Checking intersections between sets of model elements"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Наборы и зазор -->
+        <!-- Sets and clearance -->
         <StackPanel Grid.Row="1" Margin="16,0,16,8">
-            <TextBox controls:TextBoxAssist.Label="Набор A"
-                     controls:TextBoxAssist.Hint="Стены и перекрытия"
+            <TextBox controls:TextBoxAssist.Label="Set A"
+                     controls:TextBoxAssist.Hint="Walls and floors"
                      Text="{Binding SetA, UpdateSourceTrigger=PropertyChanged}"
                      Margin="0,0,0,8" />
-            <TextBox controls:TextBoxAssist.Label="Набор B"
-                     controls:TextBoxAssist.Hint="Трубы и воздуховоды"
+            <TextBox controls:TextBoxAssist.Label="Set B"
+                     controls:TextBoxAssist.Hint="Pipes and ducts"
                      Text="{Binding SetB, UpdateSourceTrigger=PropertyChanged}"
                      Margin="0,0,0,8" />
-            <TextBox controls:TextBoxAssist.Label="Допуск, мм"
+            <TextBox controls:TextBoxAssist.Label="Tolerance, mm"
                      controls:TextBoxAssist.Hint="10"
                      Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>
 
-        <!-- Кнопки и прогресс -->
+        <!-- Buttons and progress -->
         <StackPanel Grid.Row="2" Margin="16,0,16,8">
             <StackPanel Orientation="Horizontal">
-                <Button Content="Проверить"
+                <Button Content="Check"
                         Style="{StaticResource Crystal.Button.Primary}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="Play"
                         Command="{Binding ScanCommand}"
                         Margin="0,0,8,0" />
-                <Button Content="Отмена"
+                <Button Content="Cancel"
                         Style="{StaticResource Crystal.Button.Outline}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="X"
@@ -76,7 +76,7 @@
                        TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Результаты -->
+        <!-- Results -->
         <ListView Grid.Row="3"
                   Margin="16,0,16,16"
                   ItemsSource="{Binding Results}"
@@ -106,7 +106,7 @@
             </ListView.ItemTemplate>
         </ListView>
 
-        <!-- Очередь уведомлений: Snackbar для долгих операций (Loading → Success/Error) -->
+        <!-- Notification queue: Snackbar for long operations (Loading → Success/Error) -->
         <controls:Snackbar Grid.RowSpan="4"
                            MessageQueue="{Binding MessageQueue}"
                            Placement="BottomCenter"

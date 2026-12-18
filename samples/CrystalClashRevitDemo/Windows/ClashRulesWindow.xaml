@@ -3,25 +3,25 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="ClashCheck · Правила проверки"
-                        Version="тёмная тема — см. App.xaml"
+                        Title="ClashCheck · Check rules"
+                        Version="dark theme — see App.xaml"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
                         WindowStartupLocation="CenterScreen">
 
     <DockPanel Margin="20">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <Button Content="Добавить правило" DockPanel.Dock="Right"
+            <Button Content="Add rule" DockPanel.Dock="Right"
                     Style="{StaticResource Crystal.Button.Primary}"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="Plus" />
             <StackPanel>
-                <TextBlock Text="Правила проверки"
+                <TextBlock Text="Check rules"
                            FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
                            FontSize="{DynamicResource Crystal.FontSize.Heading}"
                            FontWeight="SemiBold" />
                 <TextBlock Margin="0,4,0,0"
-                           Text="В тёмной теме Crystal.UI (Theme=&quot;Dark&quot; в App.xaml, Palette.Dark.xaml) эта же разметка выглядит как на скриншоте 04"
+                           Text="In the Crystal.UI dark theme (Theme=&quot;Dark&quot; in App.xaml, Palette.Dark.xaml) the same markup looks like screenshot 04"
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </StackPanel>
         </DockPanel>
@@ -31,85 +31,85 @@
                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                 BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
-                <Run FontWeight="SemiBold" Text="Правило срабатывает, если пересекаются твёрдые тела " />
-                <Run Text="элементов из набора A и B. Для мягких коллизий дополнительно задаётся зазор — пары ближе зазора попадают в «требуют проверки»." />
+                <Run FontWeight="SemiBold" Text="The rule fires when solid bodies " />
+                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “needs review”." />
             </TextBlock>
         </Border>
 
         <TabControl>
-            <TabItem Header="Общие">
+            <TabItem Header="General">
                 <StackPanel Margin="16">
-                    <CheckBox Content="Сохранять точки пересечения в модель как аннотации" IsChecked="True" Margin="0,4" />
-                    <CheckBox Content="Создавать задачу по каждой критичной коллизии" IsChecked="False" Margin="0,4" />
-                    <CheckBox Content="Сравнивать с предыдущим запуском автоматически" IsChecked="True" Margin="0,4" />
-                    <TextBlock Text="Отчёт по умолчанию" Margin="0,14,0,6" />
+                    <CheckBox Content="Save intersection points into the model as annotations" IsChecked="True" Margin="0,4" />
+                    <CheckBox Content="Create a task for every critical clash" IsChecked="False" Margin="0,4" />
+                    <CheckBox Content="Compare with the previous run automatically" IsChecked="True" Margin="0,4" />
+                    <TextBlock Text="Default report" Margin="0,14,0,6" />
                     <ComboBox SelectedIndex="0" Width="260" HorizontalAlignment="Left">
                         <ComboBoxItem Content="HTML + Excel" />
-                        <ComboBoxItem Content="Только HTML" />
-                        <ComboBoxItem Content="Только Excel" />
+                        <ComboBoxItem Content="HTML only" />
+                        <ComboBoxItem Content="Excel only" />
                     </ComboBox>
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Правила проверки">
+            <TabItem Header="Check rules">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                         <TextBlock VerticalAlignment="Center"
-                                   Text="Изменения применяются к следующему запуску"
+                                   Text="Changes apply to the next run"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Отмена" Margin="0,0,8,0"
+                            <Button Content="Cancel" Margin="0,0,8,0"
                                     Style="{StaticResource Crystal.Button.Secondary}" />
-                            <Button Content="Сохранить правила"
+                            <Button Content="Save rules"
                                     Style="{StaticResource Crystal.Button.Primary}" />
                         </StackPanel>
                     </DockPanel>
 
                     <StackPanel>
-                        <controls:Card Header="Активные правила · 5 правил, 1 отключено" Margin="0,0,0,16">
+                        <controls:Card Header="Active rules · 5 rules, 1 disabled" Margin="0,0,0,16">
                             <StackPanel Margin="16,8">
                                 <DockPanel Margin="0,6">
-                                    <CheckBox Content="Включено" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Твёрдая" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
-                                        <TextBlock Text="Стены против труб" FontWeight="SemiBold" />
-                                        <TextBlock Text="Стены 200/300 × Трубы Ø40–Ø160 · монолит и канализация — главный источник C-012"
+                                        <TextBlock Text="Walls vs pipes" FontWeight="SemiBold" />
+                                        <TextBlock Text="Walls 200/300 × Pipes Ø40–Ø160 · cast-in-place concrete and drainage — the main source of C-012"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <DockPanel Margin="0,6">
-                                    <CheckBox Content="Включено" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Твёрдая" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
-                                        <TextBlock Text="Балки против воздуховодов" FontWeight="SemiBold" />
-                                        <TextBlock Text="Балки Б-* × Воздуховоды · проверять отметку низа воздуховода"
+                                        <TextBlock Text="Beams vs ducts" FontWeight="SemiBold" />
+                                        <TextBlock Text="Beams B-* × Ducts · check the duct bottom elevation"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <DockPanel Margin="0,6">
-                                    <CheckBox Content="Включено" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Мягкая · 10 мм" Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Soft · 10 mm" Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
-                                        <TextBlock Text="Перекрытия против лотков" FontWeight="SemiBold" />
-                                        <TextBlock Text="Перекрытия П-* × Кабельные лотки · кабельные трассы под потолком"
+                                        <TextBlock Text="Floors vs trays" FontWeight="SemiBold" />
+                                        <TextBlock Text="Floors S-* × Cable trays · cable runs under the ceiling"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <DockPanel Margin="0,6">
-                                    <CheckBox Content="Включено" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Твёрдая" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
-                                        <TextBlock Text="Колонны против отопления" FontWeight="SemiBold" />
-                                        <TextBlock Text="Колонны К-* × Трубы отопления · стояки не должны проходить сквозь колонны"
+                                        <TextBlock Text="Columns vs heating" FontWeight="SemiBold" />
+                                        <TextBlock Text="Columns K-* × Heating pipes · risers must not pass through columns"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <DockPanel Margin="0,6" Opacity="0.55">
-                                    <CheckBox Content="Включено" IsChecked="False" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Мягкая · 5 мм" Variant="Subtle" Color="Neutral" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <CheckBox Content="Enabled" IsChecked="False" DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                    <controls:Tag Content="Soft · 5 mm" Variant="Subtle" Color="Neutral" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
-                                        <TextBlock Text="Двери против труб" FontWeight="SemiBold" />
-                                        <TextBlock Text="Двери × Трубы · отключено — дверей в модели пока нет"
+                                        <TextBlock Text="Doors vs pipes" FontWeight="SemiBold" />
+                                        <TextBlock Text="Doors × Pipes · disabled — there are no doors in the model yet"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
@@ -123,7 +123,7 @@
                                 <ColumnDefinition Width="360" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:Card Grid.Column="0" Header="Игнорирования · 3 пары">
+                            <controls:Card Grid.Column="0" Header="Ignorings · 3 pairs">
                                 <StackPanel Margin="16,8">
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
@@ -131,8 +131,8 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Trash2" />
-                                        <controls:Tag Content="по правилу host" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
-                                        <TextBlock Text="Встраивание окна в стену" VerticalAlignment="Center" />
+                                        <controls:Tag Content="by the host rule" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Window embedding into a wall" VerticalAlignment="Center" />
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
@@ -140,8 +140,8 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Trash2" />
-                                        <controls:Tag Content="одна система" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
-                                        <TextBlock Text="Труба → фитинг того же участка" VerticalAlignment="Center" />
+                                        <controls:Tag Content="one system" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Pipe → fitting of the same run" VerticalAlignment="Center" />
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
@@ -149,13 +149,13 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Trash2" />
-                                        <controls:Tag Content="внутри бетона" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
-                                        <TextBlock Text="Арматура в монолите" VerticalAlignment="Center" />
+                                        <controls:Tag Content="inside the concrete" Variant="Subtle" Color="Success" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <TextBlock Text="Rebar in cast-in-place concrete" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </StackPanel>
                             </controls:Card>
 
-                            <controls:Card Grid.Column="2" Header="История запусков">
+                            <controls:Card Grid.Column="2" Header="Run history">
                                 <StackPanel Margin="16,8">
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
@@ -163,10 +163,10 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="12 крит." Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="12 crit." Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
-                                            <TextBlock Text="12 июня · 09:41" FontWeight="SemiBold" />
-                                            <TextBlock Text="47 коллизий · 2 мин 08 с"
+                                            <TextBlock Text="12 June · 09:41" FontWeight="SemiBold" />
+                                            <TextBlock Text="47 clashes · 2 min 08 s"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                         </StackPanel>
                                     </DockPanel>
@@ -176,10 +176,10 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="15 крит." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="15 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
-                                            <TextBlock Text="5 июня · 17:20" FontWeight="SemiBold" />
-                                            <TextBlock Text="55 коллизий · 1 мин 54 с"
+                                            <TextBlock Text="5 June · 17:20" FontWeight="SemiBold" />
+                                            <TextBlock Text="55 clashes · 1 min 54 s"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                         </StackPanel>
                                     </DockPanel>
@@ -189,10 +189,10 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="18 крит." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="18 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
-                                            <TextBlock Text="29 мая · 11:03" FontWeight="SemiBold" />
-                                            <TextBlock Text="61 коллизия · 2 мин 31 с"
+                                            <TextBlock Text="29 May · 11:03" FontWeight="SemiBold" />
+                                            <TextBlock Text="61 clashes · 2 min 31 s"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                         </StackPanel>
                                     </DockPanel>
@@ -203,15 +203,15 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Игнорирования">
+            <TabItem Header="Ignorings">
                 <TextBlock Margin="16"
-                           Text="Список игнорируемых пар — см. нижнюю карточку на вкладке «Правила проверки». В плагине здесь отдельная страница с поиском и добавлением по выбранным элементам Revit."
+                           Text="The list of ignored pairs is the bottom card on the “Check rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </TabItem>
 
-            <TabItem Header="История запусков">
+            <TabItem Header="Run history">
                 <TextBlock Margin="16"
-                           Text="Журнал запусков — см. карточку «История запусков» на вкладке «Правила проверки»: дата, длительность, число коллизий и кнопка скачивания отчёта."
+                           Text="The run log is the “Run history” card on the “Check rules” tab: date, duration, number of clashes and a report download button."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </TabItem>
         </TabControl>

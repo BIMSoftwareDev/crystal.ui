@@ -31,8 +31,8 @@ public class LocalizationTests
         Assert.Equal(
             ru.Keys.OrderBy(k => k, StringComparer.Ordinal),
             en.Keys.OrderBy(k => k, StringComparer.Ordinal));
-        Assert.All(ru, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "пустое ru-значение: " + kv.Key));
-        Assert.All(en, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "пустое en-значение: " + kv.Key));
+        Assert.All(ru, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty ru value: " + kv.Key));
+        Assert.All(en, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty en value: " + kv.Key));
     }
 
     [Fact]
@@ -45,8 +45,8 @@ public class LocalizationTests
             Assert.Equal("Search...", CrystalStrings.ComboBoxSearchHint);
 
             CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
-            Assert.Equal("Принять", CrystalStrings.DialogAccept);
-            Assert.Equal("Поиск...", CrystalStrings.ComboBoxSearchHint);
+            Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
+            Assert.Equal("\u041F\u043E\u0438\u0441\u043A...", CrystalStrings.ComboBoxSearchHint);
         });
     }
 
@@ -56,7 +56,7 @@ public class LocalizationTests
         WriteCulture(() =>
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
-            Assert.Equal("Принять", CrystalStrings.DialogAccept);
+            Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
         });
     }
 
@@ -73,7 +73,7 @@ public class LocalizationTests
         foreach (var property in properties)
         {
             var value = (string?)property.GetValue(null);
-            Assert.False(string.IsNullOrWhiteSpace(value), property.Name + " вернул пустую строку");
+            Assert.False(string.IsNullOrWhiteSpace(value), property.Name + " returned an empty string");
         }
     }
 

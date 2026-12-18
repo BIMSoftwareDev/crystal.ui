@@ -97,7 +97,7 @@ namespace Crystal.UI.Controls
         public static void SetIsHeaderDividerVisible(DependencyObject element, bool value)
             => element.SetValue(IsHeaderDividerVisibleProperty, value);
 
-        [Obsolete("Используйте IsHeaderDividerVisible для единообразия с Card.")]
+        [Obsolete("Use IsHeaderDividerVisible for consistency with Card.")]
         public static readonly DependencyProperty ShowUnderlineProperty =
             DependencyProperty.RegisterAttached(
                 "ShowUnderline",
@@ -105,11 +105,11 @@ namespace Crystal.UI.Controls
                 typeof(GroupBoxAssist),
                 new FrameworkPropertyMetadata(false, OnShowUnderlineChanged));
 
-        [Obsolete("Используйте GetIsHeaderDividerVisible.")]
+        [Obsolete("Use GetIsHeaderDividerVisible.")]
         public static bool GetShowUnderline(DependencyObject element)
             => (bool)element.GetValue(ShowUnderlineProperty);
 
-        [Obsolete("Используйте SetIsHeaderDividerVisible.")]
+        [Obsolete("Use SetIsHeaderDividerVisible.")]
         public static void SetShowUnderline(DependencyObject element, bool value)
             => element.SetValue(ShowUnderlineProperty, value);
 

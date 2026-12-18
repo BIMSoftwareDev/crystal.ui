@@ -71,7 +71,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Внутренний отступ строки узла (сохранено имя для полной обратной совместимости).
+        /// Inner padding of the node row (the name is kept for full backward compatibility).
         /// </summary>
         public static readonly DependencyProperty TreeViewItemPaddingProperty =
             DependencyProperty.RegisterAttached(

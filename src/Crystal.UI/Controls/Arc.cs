@@ -98,7 +98,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(-90.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>
-        /// Начальный угол дуги в градусах (-90° соответствует 12 часам).
+        /// Start angle of the arc in degrees (-90° corresponds to 12 o'clock).
         /// </summary>
         public double StartAngle
         {
@@ -118,8 +118,8 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>
-        /// Угол охвата дуги в градусах. Если равен <see cref="double.NaN"/>,
-        /// вычисляется автоматически из <see cref="Minimum"/>, <see cref="Maximum"/> и <see cref="Value"/>.
+        /// Sweep angle of the arc in degrees. When it equals <see cref="double.NaN"/>,
+        /// computed automatically from <see cref="Minimum"/>, <see cref="Maximum"/> and <see cref="Value"/>.
         /// </summary>
         public double SweepAngle
         {

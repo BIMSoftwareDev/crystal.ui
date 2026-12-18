@@ -21,15 +21,15 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Варианты оформления (Styles)"
-                                   Description="Пять встроенных стилей: базовый прозрачный (Crystal.Expander), карточный (Outlined), с выделенной шапкой (Headered), утопленный (Inset) и минималистичный (Accordion)."
+        <localcontrols:DemoSection Title="Appearance variants (Styles)"
+                                   Description="Five built-in styles: base transparent (Crystal.Expander), card (Outlined), with a highlighted header (Headered), inset (Inset) and minimalistic (Accordion)."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <smtx:XamlDisplay UniqueKey="Expander_Style_Default" HorizontalAlignment="Stretch" Margin="0,0,0,12">
-                    <Expander Header="Crystal.Expander (по умолчанию)"
+                    <Expander Header="Crystal.Expander (default)"
                               Style="{StaticResource Crystal.Expander}">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Базовый прозрачный стиль без внешней рамки. Подходит для компактных списков и боковых панелей навигации." />
+                                   Text="A base transparent style without an outer border. Suits compact lists and side navigation panels." />
                     </Expander>
                 </smtx:XamlDisplay>
 
@@ -38,7 +38,7 @@
                               IsExpanded="True"
                               Style="{StaticResource Crystal.Expander.Outlined}">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Карточный вариант с фоном Crystal.Brush.Card и контурной рамкой. Используется для обособленных блоков настроек." />
+                                   Text="A card variant with the Crystal.Brush.Card background and an outline border. Used for standalone settings blocks." />
                     </Expander>
                 </smtx:XamlDisplay>
 
@@ -46,7 +46,7 @@
                     <Expander Header="Crystal.Expander.Headered"
                               Style="{StaticResource Crystal.Expander.Headered}">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Вариант с заливкой шапки (Crystal.Brush.Header) и автоматическим горизонтальным разделителем между шапкой и контентом." />
+                                   Text="A variant with a filled header (Crystal.Brush.Header) and an automatic horizontal divider between the header and the content." />
                     </Expander>
                 </smtx:XamlDisplay>
 
@@ -54,83 +54,83 @@
                     <Expander Header="Crystal.Expander.Inset"
                               Style="{StaticResource Crystal.Expander.Inset}">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Контейнер с приглушённым фоном (Crystal.Brush.Background.Inset) для вложенных секций или второстепенных параметров." />
+                                   Text="A container with a muted background (Crystal.Brush.Background.Inset) for nested sections or secondary parameters." />
                     </Expander>
                 </smtx:XamlDisplay>
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Расширенная шапка (LeadingIcon, Description, HeaderAction)"
-                                   Description="Присоединённые свойства ExpanderAssist позволяют добавлять иконку слева, двухстрочное описание и интерактивные элементы в правую часть шапки."
+        <localcontrols:DemoSection Title="An extended header (LeadingIcon, Description, HeaderAction)"
+                                   Description="The ExpanderAssist attached properties add a leading icon, a two-line description and interactive elements on the right side of the header."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <smtx:XamlDisplay UniqueKey="Expander_RichHeader_1" HorizontalAlignment="Stretch" Margin="0,0,0,12">
-                    <Expander Header="Параметры безопасности"
+                    <Expander Header="Security parameters"
                               IsExpanded="True"
                               Style="{StaticResource Crystal.Expander.Outlined}"
                               controls:ExpanderAssist.LeadingIcon="Shield"
                               controls:ExpanderAssist.IconForeground="{DynamicResource Crystal.Brush.Primary}"
-                              controls:ExpanderAssist.Description="Двухфакторная аутентификация, ключи доступа и активные сессии"
+                              controls:ExpanderAssist.Description="Two-factor authentication, access keys and active sessions"
                               controls:ExpanderAssist.IsHeaderDividerVisible="True">
                         <controls:ExpanderAssist.HeaderAction>
-                            <controls:Badge Value="Рекомендуется" Variant="Success" />
+                            <controls:Badge Value="Recommended" Variant="Success" />
                         </controls:ExpanderAssist.HeaderAction>
 
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Аппаратные ключи безопасности и одноразовые коды TOTP подключены. Последняя проверка выполнена сегодня." />
+                                   Text="Hardware security keys and one-time TOTP codes are connected. The last check was performed today." />
                     </Expander>
                 </smtx:XamlDisplay>
 
                 <smtx:XamlDisplay UniqueKey="Expander_RichHeader_2" HorizontalAlignment="Stretch">
-                    <Expander Header="Журнал синхронизации"
+                    <Expander Header="Synchronization log"
                               Style="{StaticResource Crystal.Expander.Outlined}"
                               controls:ExpanderAssist.LeadingIcon="RefreshCw"
-                              controls:ExpanderAssist.Description="Автоматическое резервное копирование каждые 30 минут">
+                              controls:ExpanderAssist.Description="Automatic backup every 30 minutes">
                         <controls:ExpanderAssist.HeaderAction>
                             <controls:Badge Value="3" Variant="Primary" />
                         </controls:ExpanderAssist.HeaderAction>
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Синхронизировано 3 пакета изменений с основным сервером без конфликтов." />
+                                   Text="3 change packages were synchronized with the main server without conflicts." />
                     </Expander>
                 </smtx:XamlDisplay>
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Аккордеон с одиночным раскрытием (ExpanderAssist.GroupName)"
-                                   Description="Элементы с одинаковым ExpanderAssist.GroupName автоматически сворачивают соседние секции при открытии активной."
+        <localcontrols:DemoSection Title="An accordion with single expansion (ExpanderAssist.GroupName)"
+                                   Description="Elements sharing the same ExpanderAssist.GroupName automatically collapse neighbouring sections when the active one opens."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Expander_Accordion_Group" HorizontalAlignment="Stretch">
                 <StackPanel>
-                    <Expander Header="1. Как подключить тему оформления Crystal.UI?"
+                    <Expander Header="1. How do I connect the Crystal.UI theme?"
                               IsExpanded="True"
                               Style="{StaticResource Crystal.Expander.Accordion}"
                               controls:ExpanderAssist.GroupName="FaqAccordion"
                               controls:ExpanderAssist.ToggleKind="PlusMinus">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Добавьте словарь Light.xaml или Dark.xaml в App.xaml внутри ResourceDictionary.MergedDictionaries." />
+                                   Text="Add the Light.xaml or Dark.xaml dictionary to App.xaml inside ResourceDictionary.MergedDictionaries." />
                     </Expander>
 
-                    <Expander Header="2. Можно ли отключить анимацию раскрытия?"
+                    <Expander Header="2. Can the expand animation be turned off?"
                               Style="{StaticResource Crystal.Expander.Accordion}"
                               controls:ExpanderAssist.GroupName="FaqAccordion"
                               controls:ExpanderAssist.ToggleKind="PlusMinus">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Да, установите прикрепляемое свойство controls:ExpanderAssist.IsAnimated=&quot;False&quot; или задайте собственную длительность в AnimationDuration." />
+                                   Text="Yes, set the attached property controls:ExpanderAssist.IsAnimated=&quot;False&quot; or provide your own duration in AnimationDuration." />
                     </Expander>
 
-                    <Expander Header="3. Поддерживается ли виртуализация и вложенные контейнеры?"
+                    <Expander Header="3. Are virtualization and nested containers supported?"
                               Style="{StaticResource Crystal.Expander.Accordion}"
                               controls:ExpanderAssist.GroupName="FaqAccordion"
                               controls:ExpanderAssist.ToggleKind="PlusMinus">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Группировка GroupName отслеживает элементы через WeakReference в пределах корневого визуального дерева и не препятствует сборке мусора." />
+                                   Text="Grouping by GroupName tracks elements through WeakReference within the root visual tree and does not prevent garbage collection." />
                     </Expander>
                 </StackPanel>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Вид и позиция индикатора (ToggleKind &amp; TogglePlacement)"
-                                   Description="Управление иконкой (Chevron, PlusMinus, None) и её расположением в шапке (Right, Left, Inline)."
+        <localcontrols:DemoSection Title="Indicator kind and position (ToggleKind &amp; TogglePlacement)"
+                                   Description="Control of the icon (Chevron, PlusMinus, None) and its position in the header (Right, Left, Inline)."
                                    Margin="0,0,0,20">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -141,11 +141,11 @@
 
                 <StackPanel Grid.Column="0">
                     <smtx:XamlDisplay UniqueKey="Expander_Toggle_Left" HorizontalAlignment="Stretch" Margin="0,0,0,12">
-                        <Expander Header="TogglePlacement = Left (стиль инспектора)"
+                        <Expander Header="TogglePlacement = Left (inspector style)"
                                   Style="{StaticResource Crystal.Expander.Outlined}"
                                   controls:ExpanderAssist.TogglePlacement="Left">
                             <TextBlock Style="{StaticResource BodyTextStyle}"
-                                       Text="Индикатор расположен слева перед заголовком — привычный паттерн для дерева объектов и панелей свойств." />
+                                       Text="The indicator sits on the left before the header — a familiar pattern for object trees and property panels." />
                         </Expander>
                     </smtx:XamlDisplay>
 
@@ -154,7 +154,7 @@
                                   Style="{StaticResource Crystal.Expander.Outlined}"
                                   controls:ExpanderAssist.TogglePlacement="Inline">
                             <TextBlock Style="{StaticResource BodyTextStyle}"
-                                       Text="Шеврон располагается сразу после текста заголовка, не прижимаясь к правому краю." />
+                                       Text="The chevron sits right after the header text instead of being pinned to the right edge." />
                         </Expander>
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -165,25 +165,25 @@
                                   Style="{StaticResource Crystal.Expander.Outlined}"
                                   controls:ExpanderAssist.ToggleKind="PlusMinus">
                             <TextBlock Style="{StaticResource BodyTextStyle}"
-                                       Text="Плавная смена иконки Plus на Minus при раскрытии секции." />
+                                       Text="A smooth icon swap from Plus to Minus when a section expands." />
                         </Expander>
                     </smtx:XamlDisplay>
 
                     <smtx:XamlDisplay UniqueKey="Expander_Toggle_Disabled" HorizontalAlignment="Stretch">
-                        <Expander Header="Неактивное состояние (IsEnabled = False)"
+                        <Expander Header="Disabled state (IsEnabled = False)"
                                   IsEnabled="False"
                                   Style="{StaticResource Crystal.Expander.Outlined}"
                                   controls:ExpanderAssist.LeadingIcon="Lock">
                             <TextBlock Style="{StaticResource BodyTextStyle}"
-                                       Text="Контент недоступен для раскрытия." />
+                                       Text="The content is not available for expansion." />
                         </Expander>
                     </smtx:XamlDisplay>
                 </StackPanel>
             </Grid>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Направления раскрытия (ExpandDirection)"
-                                   Description="Поддержка раскрытия вверх (Up) и в стороны (Right / Left) с вертикальной ориентацией шапки."
+        <localcontrols:DemoSection Title="Expand directions (ExpandDirection)"
+                                   Description="Support for expanding upwards (Up) and sideways (Right / Left) with a vertical header orientation."
                                    Margin="0,0,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -193,18 +193,18 @@
                 </Grid.ColumnDefinitions>
 
                 <smtx:XamlDisplay Grid.Column="0" UniqueKey="Expander_Direction_Up" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                    <Expander Header="Раскрытие вверх (ExpandDirection = Up)"
+                    <Expander Header="Upward expansion (ExpandDirection = Up)"
                               ExpandDirection="Up"
                               IsExpanded="True"
                               Style="{StaticResource Crystal.Expander.Outlined}"
                               controls:ExpanderAssist.IsHeaderDividerVisible="True">
                         <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="Контент появляется над заголовком. Удобно для нижних док-панелей и статусных строк." />
+                                   Text="The content appears above the header. Handy for bottom dock panels and status bars." />
                     </Expander>
                 </smtx:XamlDisplay>
 
                 <smtx:XamlDisplay Grid.Column="2" UniqueKey="Expander_Direction_Right" VerticalAlignment="Center">
-                    <Expander Header="Боковая панель"
+                    <Expander Header="Side panel"
                               ExpandDirection="Right"
                               IsExpanded="True"
                               Height="150"
@@ -213,7 +213,7 @@
                         <Border Width="220">
                             <TextBlock Style="{StaticResource BodyTextStyle}"
                                        VerticalAlignment="Center"
-                                       Text="Горизонтальное раскрытие (ExpandDirection = Right) с вертикальным заголовком." />
+                                       Text="Horizontal expansion (ExpandDirection = Right) with a vertical header." />
                         </Border>
                     </Expander>
                 </smtx:XamlDisplay>

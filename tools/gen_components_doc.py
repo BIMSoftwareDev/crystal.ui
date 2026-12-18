@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Генерирует docs/COMPONENTS.md из демо-вьюх (DemoSection Title/Description).
+"""Generates docs/COMPONENTS.md from the demo views (DemoSection Title/Description).
 
-Запуск:  python tools/gen_components_doc.py
+Run:  python tools/gen_components_doc.py
 """
 from __future__ import annotations
 
@@ -21,10 +21,10 @@ _SECTION = re.compile(
 
 def main() -> None:
     lines = [
-        "# Компоненты Crystal.UI",
+        "# Crystal.UI Components",
         "",
-        "Индекс собран из демо-приложения (`src/Crystal.UI.Demo/Views`) — каждый раздел",
-        "демо-вьюхи становится пунктом списка. Живые примеры и XAML-сниппеты — в самом демо.",
+        "The index is assembled from the demo application (`src/Crystal.UI.Demo/Views`) — every section",
+        "of a demo view becomes a list item. Live examples and XAML snippets are in the demo itself.",
         "",
     ]
     total_sections = 0

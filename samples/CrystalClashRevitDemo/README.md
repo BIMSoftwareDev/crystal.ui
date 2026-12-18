@@ -1,61 +1,61 @@
-# ClashCheck — демо-окна плагина поиска коллизий в Revit на Crystal.UI
+# ClashCheck — demo windows of a Revit clash detection plugin on Crystal.UI
 
-Пример интерфейса вымышленного Revit-плагина проверки коллизий (clash detection),
-собранный на WPF-библиотеке **Crystal.UI** из этого репозитория (форк
-https://github.com/BIMSoftwareDev/crystal.ui). Сам плагин не написан — только окна
-и демонстрационные данные, чтобы посмотреть визуал.
+Sample UI of an imaginary Revit clash detection plugin,
+built on the **Crystal.UI** WPF library from this repository (a fork of
+https://github.com/BIMSoftwareDev/crystal.ui). The plugin itself is not written — only the windows
+and demo data so you can see the visuals.
 
-Проект ссылается на исходники библиотеки: `..\..\src\Crystal.UI\Crystal.UI.csproj`.
+The project references the library sources: `..\..\src\Crystal.UI\Crystal.UI.csproj`.
 
-## Окна
+## Windows
 
-| Файл | Что показывает | Компоненты Crystal.UI |
+| File | What it shows | Crystal.UI components |
 | --- | --- | --- |
-| `Windows/ClashSearchWindow.xaml` | Поиск коллизий: область, наборы A/B, допуски, правила | `CrystalWindow`, `Card` (+Footer), `Tag`, кнопки Primary/Secondary/Outline/Link, `ButtonAssist` (иконки, размер Lg) |
-| `Windows/ClashResultsWindow.xaml` | Результаты: сводка 47 / 12 критичных / 23 / 8 решено, таблица пар | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` в колонке статуса, карточки статистики |
-| `Windows/ClashDetailWindow.xaml` | Карточка коллизии C-012: стена × труба Ø110, точка пересечения, решение | `Card`, `Tag` (Destructive/Warning), иконки Eye/Focus/History/Check |
-| `Windows/ClashRulesWindow.xaml` | Правила проверки, игнорирования, история запусков (вкладки) | `TabControl`, `Tag`, иконки Plus/Trash2/Download |
+| `Windows/ClashSearchWindow.xaml` | Clash search: scope, A/B sets, tolerances, rules | `CrystalWindow`, `Card` (+Footer), `Tag`, Primary/Secondary/Outline/Link buttons, `ButtonAssist` (icons, Lg size) |
+| `Windows/ClashResultsWindow.xaml` | Results: summary 47 / 12 critical / 23 / 8 resolved, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
+| `Windows/ClashDetailWindow.xaml` | Clash card C-012: wall × pipe Ø110, intersection point, resolution | `Card`, `Tag` (Destructive/Warning), Eye/Focus/History/Check icons |
+| `Windows/ClashRulesWindow.xaml` | Check rules, ignorings, run history (tabs) | `TabControl`, `Tag`, Plus/Trash2/Download icons |
 
-Данные для таблиц — `Models/DemoClashData.cs` (те же строки, что на скриншотах).
+The table data is `Models/DemoClashData.cs` (the same rows as in the screenshots).
 
-## Скриншоты (`screenshots/`)
+## Screenshots (`screenshots/`)
 
-- `01-search.png` — поиск коллизий
-- `02-results.png` — результаты проверки
-- `03-detail.png` — карточка коллизии C-012
-- `04-rules-dark.png` — правила проверки в тёмной теме
+- `01-search.png` — clash search
+- `02-results.png` — check results
+- `03-detail.png` — the C-012 clash card
+- `04-rules-dark.png` — check rules in the dark theme
 
-Скриншоты отрендерены из HTML-превью в `preview/` — в песочнице на Linux WPF запустить
-нельзя. Превью повторяют тему Crystal.UI один в один: токены взяты из
-`Themes/Palette/Palette.Light.xaml` / `Palette.Dark.xaml` и `Themes/Schemes/*.xaml`
-репозитория (фон `#FFFFFF`/`#0D1117`, карточка `#FFFFFF`/`#151B23`, граница `#D1D9E0`, primary `#0969DA`/`#1F6FEB`
-и т.д.), шрифты — те же Inter / Comfortaa / Geist Mono, что зашиты в саму библиотеку.
-XAML-окна в этом проекте — поставляемый код: на Windows они дают те же окна.
+The screenshots are rendered from the HTML previews in `preview/` — in a Linux sandbox WPF cannot
+be run. The previews mirror the Crystal.UI theme one-to-one: the tokens are taken from
+`Themes/Palette/Palette.Light.xaml` / `Palette.Dark.xaml` and `Themes/Schemes/*.xaml`
+in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, border `#D1D9E0`, primary `#0969DA`/`#1F6FEB`
+etc.), the fonts are the same Inter / Comfortaa / Geist Mono that are embedded in the library itself.
+The XAML windows in this project are shipped code: on Windows they produce the same windows.
 
-## Запуск на Windows
+## Running on Windows
 
-Нужны .NET 8 SDK и Windows. Проект ссылается на `src/Crystal.UI` этого репозитория:
+Requires the .NET 8 SDK and Windows. The project references `src/Crystal.UI` of this repository:
 
 ```powershell
 dotnet run --project samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj
 ```
 
-Стартовое окно — поиск; кнопка «Запустить проверку» открывает результаты,
-двойной клик по строке таблицы — карточку коллизии, шестерёнка/«Изменить правила» — правила.
+The start window is the search; the “Run check” button opens the results,
+double-clicking a table row opens the clash card, the gear/“Edit rules” opens the rules.
 
-Если библиотека взята пакетом, замените ProjectReference на:
+If the library comes as a package, replace the ProjectReference with:
 
 ```xml
 <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" />
 ```
 
-## Тёмная тема
+## Dark theme
 
-В `App.xaml` тема задаётся одной строкой (`CrystalTheme`):
+In `App.xaml` the theme is set in one line (`CrystalTheme`):
 
 ```xml
 <crystal:CrystalTheme Theme="Dark" IncludeControls="False" />
 ```
 
-Переключите `Light` на `Dark` — все четыре окна перекрасятся в палитру
-`Palette.Dark.xaml` (как на скриншоте 04), разметку менять не нужно.
+Switch `Light` to `Dark` — all four windows repaint into the
+`Palette.Dark.xaml` palette (as in screenshot 04); the markup needs no changes.

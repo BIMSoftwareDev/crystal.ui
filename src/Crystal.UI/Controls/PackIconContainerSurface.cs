@@ -7,8 +7,8 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Внутренняя поверхность <see cref="PackIconContainer"/>, разрешающая семантические кисти темы
-    /// через <see cref="FrameworkElement.SetResourceReference"/> без использования <c>DynamicResource</c> в сеттерах стиля.
+    /// Inner surface of <see cref="PackIconContainer"/> that resolves semantic theme brushes
+    /// through <see cref="FrameworkElement.SetResourceReference"/> without using <c>DynamicResource</c> in style setters.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class PackIconContainerSurface : Border
@@ -27,7 +27,7 @@ namespace Crystal.UI.Controls
             public readonly Brush FilledBorder = filledBorder;
         }
 
-        // Замороженные кисти из Palette.Light.xaml на случай превью в дизайнере Visual Studio вне темы
+        // Frozen brushes from Palette.Light.xaml, for previewing in the Visual Studio designer outside a theme
         private static readonly Brush _cardFallback = Frozen(0xFF, 0xFF, 0xFF);        // Neutral.0
 
         private static readonly Brush _borderFallback = Frozen(0xD1, 0xD9, 0xE0);      // Neutral.5

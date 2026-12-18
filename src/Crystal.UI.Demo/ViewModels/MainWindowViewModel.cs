@@ -32,15 +32,15 @@ namespace Crystal.UI.Demo.ViewModels
                 SelectedItem = DemoItems.First();
         }
 
-        #region Поля
+        #region Fields
 
         private readonly IServiceProvider _services;
         private DemoItem? _selectedItem;
         private int _selectedIndex;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Свойства
+        #region Properties
 
         public ObservableCollection<DemoItem> DemoItems { get; }
 
@@ -91,47 +91,47 @@ namespace Crystal.UI.Demo.ViewModels
             RaisePropertyChanged(nameof(IsDarkTheme));
         }
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Команды
+        #region Commands
 
         public DelegateCommand HomeCommand { get; }
         public DelegateCommand MovePrevCommand { get; }
         public DelegateCommand MoveNextCommand { get; }
 
-        #endregion Команды
+        #endregion Commands
 
         private IEnumerable<DemoItem> GenerateDemoItems()
         {
-            yield return CreatePage<ActionbarView>("Actionbar", "Actionbar", "Всплывающая панель контекстных и пакетных действий со счётчиком выбора, анимацией появления и закрытием по клавише Esc.");
-            yield return CreatePage<BadgeView, BadgeViewModel>("Badge", "Badge", "Компактные индикаторы статуса и счётчики уведомлений. Поддерживают автономный режим (Badge), обёртку (Badged) и прикрепляемые свойства через AdornerLayer (BadgeAssist).");
-            yield return CreatePage<BannerView, BannerViewModel>("Banner", "Banner", "Информационные полосы и системные уведомления с поддержкой семантических цветов, вариантов заливки (Subtle, Filled, Outline), двух типов вёрстки (Inline, Stacked), слота действий и закрытия.");
-            yield return CreatePage<ButtonView>("Button", "Button", "Кнопки действий и переключатели с поддержкой семантических стилей, размерной сетки и настройки иконок через ButtonAssist.");
-            yield return CreatePage<CardView>("Card", "Card", "Контейнер поверхности для группировки связанного контента. Поддерживает секции Header, Body и Footer, опциональные разделители, управление скруглением (UniformCornerRadius), обрезку вложений по контуру (ClipContent) и уровни тени (ElevationAssist).");
-            yield return CreatePage<ColorsView, ColorsViewModel>("Colors", "Colors", "Система цветовых токенов Crystal UI: семантические кисти, расширения разметки PaletteBrush / DisplayPaletteBrush и адаптивные шкалы палитры для светлой и тёмной тем.");
-            yield return CreatePage<DataGridView, DataGridViewModel>("DataGrid", "DataGrid", "Таблица с Recycling-виртуализацией, редактированием в 1 клик (EnableEditBoxAssist), встроенной шапкой и подвалом карточки, режимами плотности (Density) и состояниями загрузки/пустых данных.");
-            yield return CreatePage<DialogHostView, DialogHostViewModel>("DialogHost", "DialogHost", "Модальный контейнер для отображения диалогов поверх контента. Поддерживает маршрутизируемые команды OpenDialogCommand / CloseDialogCommand, готовый контрол DialogHostControl и асинхронный вызов DialogHost.Show().");
-            yield return CreatePage<DividerView>("Divider", "Divider", "Горизонтальный и вертикальный разделитель с выравниванием по физическим пикселям, поддержкой текста, иконок, капсул (Chip) и заголовков секций.");
-            yield return CreatePage<DrawerHostView>("DrawerHost", "DrawerHost", "Контейнер выдвижных панелей по четырём сторонам (Left, Top, Right, Bottom). Поддерживает модальный режим с затемнением (Modal), сдвигающий режим (Standard) и встроенные команды управления.");
-            yield return CreatePage<ElementCardView>("ElementCard", "ElementCard", "Композит для плагина: карточка элемента модели — шапка с именем и типом, семантические теги, параметры и действия в подвале (Card + Tag + Badge + Button).");
-            yield return CreatePage<ExpanderView>("Expander", "Expander", "Сворачиваемые контейнеры контента с плавной анимацией раскрытия, поддержкой иконок, описаний, действий в шапке и автоматической группировкой в аккордеон.");
-            yield return CreatePage<GroupBoxView>("GroupBox", "GroupBox", "Контейнер для логической группировки контента. Расширяется через GroupBoxAssist: поддерживает иконку, описание, блок действий (HeaderAction), разделитель шапки и настройку скруглений.");
-            yield return CreatePage<InputView>("Input", "Input", "Единая система полей ввода TextBox, PasswordBox и ComboBox: варианты поверхностей, размеры, иконки, префиксы/суффиксы, встроенный поиск и семантическая валидация.");
-            yield return CreatePage<ListViewView>("ListView", "ListView", "Списки и табличные представления (GridView) с поддержкой навигационного индикатора выбора, кастомизацией элементов через ListViewAssist / ListViewItemAssist и встроенной виртуализацией.");
-            yield return CreatePage<MenuView>("Menu", "Menu", "Горизонтальные панели меню и контекстные меню с поддержкой вложенных уровней, описаний пунктов, клавиатурных бейджей (Kbd), заголовков групп и деструктивных действий.");
-            yield return CreatePage<ModelBrowserView, ModelBrowserViewModel>("ModelBrowser", "ModelBrowser", "Композит для плагина: браузер модели — дерево категорий с каскадными чекбоксами и счётчиками, поиск и сводка отбора (Card + TextBox + TreeView + Tag).");
-            yield return CreatePage<PackIconView, PackIconViewModel>("PackIcon", "PackIcon", "Векторные иконки Lucide с ленивым кэшированием геометрии (PackIcon), расширением разметки ({PackIcon}) и семантическими контейнерами-подложками (PackIconContainer).");
-            yield return CreatePage<ProgressBarView, ProgressBarViewModel>("ProgressBar", "ProgressBar", "Линейные и круговые индикаторы выполнения, спиннеры ожидания и составной компонент ProgressControl с заголовком, процентами и кнопкой отмены.");
-            yield return CreatePage<RulesEditorView, RulesEditorViewModel>("RulesEditor", "RulesEditor", "Композит для плагина: редактор правил проверки — тумблеры включения, серьёзность тегом, добавление и удаление правил (Card + ListView + CheckBox Switch + Tag + Button).");
-            yield return CreatePage<ScrollViewerView>("ScrollViewer", "ScrollViewer", "Кастомизируемый контейнер прокрутки и полосы ScrollBar с поддержкой режимов Overlay/Docked, автоскрытия, разделителей границ, горизонтального скролла Shift+Wheel и управления цепочкой прокрутки.");
-            yield return CreatePage<SnackbarView, SnackbarViewModel>("Snackbar", "Snackbar", "Всплывающие уведомления (Toast / Snackbar) с поддержкой очереди сообщений SnackbarMessageQueue, паузы при наведении курсора, 4 стилей поверхности и 7 семантических статусов.", ScrollBarVisibility.Disabled, ScrollBarVisibility.Disabled);
-            yield return CreatePage<TabView, TabViewModel>("Tab", "Tab", "Навигационные вкладки с поддержкой вариантов оформления (Underlined, Segmented, Pills), иконок, счётчиков, прокрутки переполнения и закрытия (включая среднюю кнопку мыши).");
-            yield return CreatePage<TagView>("Tag", "Tag", "Компактные метки, статусные индикаторы и интерактивные чипы (Filter / Action / Dismissible Chips) с поддержкой 4 визуальных вариантов, 9 цветовых схем и дополнительных слотов контента.");
-            yield return CreatePage<TokensView, TokensViewModel>("Tokens", "Tokens", "Базовые константы дизайн-системы: семантические поверхности и статусы, типографика, шкала отступов, высоты контролов и динамическая шкала скруглений.");
-            yield return CreatePage<ToggleView>("Toggle", "Toggle", "Элементы выбора и переключения состояний: стандартные флажки (CheckBox), тумблеры (Crystal.SwitchCheckBox), радиокнопки (RadioButton) и карточные селекторы (CrystalCardRadioButton).");
-            yield return CreatePage<ToolTipView>("ToolTip", "ToolTip", "Всплывающие подсказки с поддержкой компактного (Compact) и расширенного (Rich) режимов, бейджей горячих клавиш (Shortcut), заголовков, иконок и точного позиционирования через ToolTipAssist.");
-            yield return CreatePage<TreeViewView, TreeViewViewModel>("TreeView", "TreeView", "Иерархическое дерево с направляющими линиями вложенности, плавной анимацией раскрытия, иконками состояний, каскадными чекбоксами и двусторонней привязкой SelectedItem.");
-            yield return CreatePage<WindowView, WindowViewModel>("Window", "Window", "Модальные окна CrystalDialog и CrystalErrorDialog, оверлейный контейнер DialogHost, а также управление встроенным Banner и Snackbar в CrystalWindow.");
+            yield return CreatePage<ActionbarView>("Actionbar", "Actionbar", "A pop-up panel of context and batch actions with a selection counter, an appearance animation and closing by the Esc key.");
+            yield return CreatePage<BadgeView, BadgeViewModel>("Badge", "Badge", "Compact status indicators and notification counters. Support a standalone mode (Badge), a wrapper (Badged) and attached properties through AdornerLayer (BadgeAssist).");
+            yield return CreatePage<BannerView, BannerViewModel>("Banner", "Banner", "Information bars and system notifications with semantic colors, fill variants (Subtle, Filled, Outline), two layout types (Inline, Stacked), an action slot and closing.");
+            yield return CreatePage<ButtonView>("Button", "Button", "Action buttons and toggles supporting semantic styles, the size grid and icon settings through ButtonAssist.");
+            yield return CreatePage<CardView>("Card", "Card", "Surface container for grouping related content. Supports Header, Body and Footer sections, optional dividers, corner radius control (UniformCornerRadius), clipping of children to the outline (ClipContent) and elevation levels (ElevationAssist).");
+            yield return CreatePage<ColorsView, ColorsViewModel>("Colors", "Colors", "The Crystal UI color token system: semantic brushes, markup extensions PaletteBrush / DisplayPaletteBrush and adaptive palette scales for light and dark themes.");
+            yield return CreatePage<DataGridView, DataGridViewModel>("DataGrid", "DataGrid", "Table with recycling virtualization, one-click editing (EnableEditBoxAssist), a built-in card header and footer, density modes (Density) and loading/empty data states.");
+            yield return CreatePage<DialogHostView, DialogHostViewModel>("DialogHost", "DialogHost", "Modal container for showing dialogs over content. Supports routed commands OpenDialogCommand / CloseDialogCommand, the ready-made DialogHostControl and the asynchronous DialogHost.Show() call.");
+            yield return CreatePage<DividerView>("Divider", "Divider", "Horizontal and vertical divider aligned to physical pixels, with support for text, icons, chips (Chip) and section headers.");
+            yield return CreatePage<DrawerHostView>("DrawerHost", "DrawerHost", "Container of slide-out panels on all four sides (Left, Top, Right, Bottom). Supports a dimmed modal mode (Modal), a pushing mode (Standard) and built-in control commands.");
+            yield return CreatePage<ElementCardView>("ElementCard", "ElementCard", "Plugin composite: a model element card — a header with name and type, semantic tags, parameters and actions in the footer (Card + Tag + Badge + Button).");
+            yield return CreatePage<ExpanderView>("Expander", "Expander", "Collapsible content containers with smooth expand animation, icon and description support, header actions and automatic accordion grouping.");
+            yield return CreatePage<GroupBoxView>("GroupBox", "GroupBox", "Container for logical grouping of content. Extended through GroupBoxAssist: supports an icon, a description, an action block (HeaderAction), a header divider and corner radius settings.");
+            yield return CreatePage<InputView>("Input", "Input", "A unified input system of TextBox, PasswordBox and ComboBox: surface variants, sizes, icons, prefixes/suffixes, built-in search and semantic validation.");
+            yield return CreatePage<ListViewView>("ListView", "ListView", "Lists and grid views (GridView) with a navigation selection indicator, item customization through ListViewAssist / ListViewItemAssist and built-in virtualization.");
+            yield return CreatePage<MenuView>("Menu", "Menu", "Horizontal menu bars and context menus with nested levels, item descriptions, keyboard badges (Kbd), group headers and destructive actions.");
+            yield return CreatePage<ModelBrowserView, ModelBrowserViewModel>("ModelBrowser", "ModelBrowser", "Plugin composite: the model browser — a category tree with cascading checkboxes and counters, search and a selection summary (Card + TextBox + TreeView + Tag).");
+            yield return CreatePage<PackIconView, PackIconViewModel>("PackIcon", "PackIcon", "Lucide vector icons with lazy geometry caching (PackIcon), a markup extension ({PackIcon}) and semantic background containers (PackIconContainer).");
+            yield return CreatePage<ProgressBarView, ProgressBarViewModel>("ProgressBar", "ProgressBar", "Linear and circular progress indicators, waiting spinners and a composite ProgressControl with a header, percentages and a cancel button.");
+            yield return CreatePage<RulesEditorView, RulesEditorViewModel>("RulesEditor", "RulesEditor", "Plugin composite: a validation rules editor — enable switches, severity as a tag, adding and removing rules (Card + ListView + CheckBox Switch + Tag + Button).");
+            yield return CreatePage<ScrollViewerView>("ScrollViewer", "ScrollViewer", "Customizable scroll container and ScrollBar with support for Overlay/Docked modes, auto-hide, edge dividers, horizontal scrolling with Shift+Wheel and scroll chaining control.");
+            yield return CreatePage<SnackbarView, SnackbarViewModel>("Snackbar", "Snackbar", "Pop-up notifications (Toast / Snackbar) with message queue support (SnackbarMessageQueue), pause on hover, 4 surface styles and 7 semantic statuses.", ScrollBarVisibility.Disabled, ScrollBarVisibility.Disabled);
+            yield return CreatePage<TabView, TabViewModel>("Tab", "Tab", "Navigation tabs supporting appearance variants (Underlined, Segmented, Pills), icons, counters, overflow scrolling and closing (including the middle mouse button).");
+            yield return CreatePage<TagView>("Tag", "Tag", "Compact labels, status indicators and interactive chips (Filter / Action / Dismissible Chips) with 4 visual variants, 9 color schemes and extra content slots.");
+            yield return CreatePage<TokensView, TokensViewModel>("Tokens", "Tokens", "Base design system constants: semantic surfaces and statuses, typography, spacing scale, control heights and a dynamic corner radius scale.");
+            yield return CreatePage<ToggleView>("Toggle", "Toggle", "Selection and state toggling elements: standard checkboxes (CheckBox), switches (Crystal.SwitchCheckBox), radio buttons (RadioButton) and card selectors (CrystalCardRadioButton).");
+            yield return CreatePage<ToolTipView>("ToolTip", "ToolTip", "Tooltips with compact (Compact) and rich (Rich) modes, hotkey badges (Shortcut), headers, icons and precise positioning through ToolTipAssist.");
+            yield return CreatePage<TreeViewView, TreeViewViewModel>("TreeView", "TreeView", "Hierarchical tree with nesting guide lines, smooth expand animation, state icons, cascading checkboxes and two-way SelectedItem binding.");
+            yield return CreatePage<WindowView, WindowViewModel>("Window", "Window", "Modal CrystalDialog and CrystalErrorDialog windows, the DialogHost overlay container, and control of the built-in Banner and Snackbar in CrystalWindow.");
         }
 
         private DemoItem CreatePage<TView>(

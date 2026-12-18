@@ -12,7 +12,7 @@
     <sys:Double x:Key="Crystal.FontSize.Heading">20</sys:Double>
     <x:Static x:Key="Crystal.FontWeight.Heading" Member="FontWeights.SemiBold" />
 
-    <!-- Шкала отступов -->
+    <!-- Spacing scale -->
     <sys:Double x:Key="Crystal.Spacing.Xs">4</sys:Double>
     <sys:Double x:Key="Crystal.Spacing.Sm">8</sys:Double>
     <sys:Double x:Key="Crystal.Spacing.Md">12</sys:Double>
@@ -27,7 +27,7 @@
     <Thickness x:Key="Crystal.Padding.ToolTip">12,4,12,4</Thickness>
     <Thickness x:Key="Crystal.Padding.ToolTip.Extended">12,8,12,8</Thickness>
 
-    <!-- Высоты контролов -->
+    <!-- Control heights -->
     <sys:Double x:Key="Crystal.ControlHeight.Xs">24</sys:Double>
     <sys:Double x:Key="Crystal.ControlHeight.Sm">28</sys:Double>
     <sys:Double x:Key="Crystal.ControlHeight.Md">32</sys:Double>
@@ -44,7 +44,7 @@
     <sys:Double x:Key="Crystal.Icon.Size.Sm">14</sys:Double>
     <sys:Double x:Key="Crystal.Icon.Size.Xs">12</sys:Double>
 
-    <!-- Толщины -->
+    <!-- Thicknesses -->
     <Thickness x:Key="Crystal.BorderThickness">1</Thickness>
     <Thickness x:Key="Crystal.FocusRing.Thickness">2</Thickness>
     <sys:Double x:Key="Crystal.Icon.StrokeThickness">1.5</sys:Double>
@@ -82,7 +82,7 @@
     <sys:Double x:Key="Crystal.Menu.Popup.MinWidth">168</sys:Double>
     <sys:Double x:Key="Crystal.Menu.Popup.MaxHeight">380</sys:Double>
 
-    <!-- Движение -->
+    <!-- Motion -->
     <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>
     <Duration x:Key="Crystal.Motion.Normal">0:0:0.2</Duration>
     <Duration x:Key="Crystal.Motion.Slow">0:0:0.25</Duration>

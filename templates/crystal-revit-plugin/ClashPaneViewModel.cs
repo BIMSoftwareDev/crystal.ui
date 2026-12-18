@@ -7,18 +7,18 @@ using Crystal.UI.Controls;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// ViewModel панели поиска коллизий.
-/// Показывает рецепт долгой операции: Snackbar(Loading) → прогресс → Snackbar(Success/Error).
+/// ViewModel of the clash search pane.
+/// Shows the long-operation recipe: Snackbar(Loading) → progress → Snackbar(Success/Error).
 /// </summary>
 public sealed class ClashPaneViewModel : INotifyPropertyChanged
 {
     private readonly ClashScanService _service = new();
     private CancellationTokenSource? _cts;
-    private string _setA = "Стены и перекрытия";
-    private string _setB = "Трубы и воздуховоды";
+    private string _setA = "Walls and floors";
+    private string _setB = "Pipes and ducts";
     private string _tolerance = "10";
     private double _progress;
-    private string _status = "Готово к проверке";
+    private string _status = "Ready to check";
     private bool _isBusy;
 
     public ClashPaneViewModel()
@@ -51,9 +51,9 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         Progress = 0;
         IsBusy = true;
 
-        // Долгая операция: держим «Loading»-уведомление, пока идёт проверка,
-        // и закрываем его по её окончании.
-        MessageQueue.Enqueue("Проверка модели…", SnackbarKind.Loading);
+        // Long operation: keep the “Loading” notification while the check runs,
+        // and close it when it finishes.
+        MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);
 
         try
         {
@@ -62,7 +62,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             var progress = new Progress<double>(value =>
             {
                 Progress = value;
-                Status = $"Проверено {value:0}%…";
+                Status = $"Checked {value:0}%…";
             });
 
             var found = await _service.FindClashesAsync(SetA, SetB, tolerance, progress, token);
@@ -71,22 +71,22 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 Results.Add(result);
 
             Progress = 100;
-            Status = $"Найдено коллизий: {found.Count}";
+            Status = $"Clashes found: {found.Count}";
 
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue($"Проверка завершена: {found.Count} коллизий", SnackbarKind.Success);
+            MessageQueue.Enqueue($"Check complete: {found.Count} clashes", SnackbarKind.Success);
         }
         catch (OperationCanceledException)
         {
-            Status = "Проверка отменена";
+            Status = "Check cancelled";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue("Проверка отменена", SnackbarKind.Warning);
+            MessageQueue.Enqueue("Check cancelled", SnackbarKind.Warning);
         }
         catch (Exception ex)
         {
-            Status = "Ошибка проверки";
+            Status = "Check failed";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue($"Ошибка проверки: {ex.Message}", SnackbarKind.Error);
+            MessageQueue.Enqueue($"Check failed: {ex.Message}", SnackbarKind.Error);
         }
         finally
         {
@@ -106,13 +106,13 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     }
 }
 
-/// <summary>Пара пересекающихся элементов.</summary>
+/// <summary>A pair of intersecting elements.</summary>
 public sealed record ClashResult(string Id, string Severity, string ElementA, string ElementB)
 {
     public string Pair => $"{ElementA} × {ElementB}";
 }
 
-/// <summary>Минимальный ICommand, чтобы шаблон не тянул MVVM-фреймворк.</summary>
+/// <summary>A minimal ICommand so the template does not pull in an MVVM framework.</summary>
 internal sealed class RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null) : ICommand
 {
     public event EventHandler? CanExecuteChanged

@@ -30,13 +30,13 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Модальные окна (CrystalWindows / CrystalDialog / CrystalErrorDialog)"
-                                   Description="Показ нативных модальных окон с автоматическим привязыванием к активному CrystalWindow и включением режима затемнения (IsModalActive)."
+        <localcontrols:DemoSection Title="Modal windows (CrystalWindows / CrystalDialog / CrystalErrorDialog)"
+                                   Description="Showing native modal windows with automatic attachment to the active CrystalWindow and enabling of the dimming mode (IsModalActive)."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="CrystalWindows_SimpleDialog">
-                        <Button Content="Подтверждение (OK / Отмена)"
+                        <Button Content="Confirmation (OK / Cancel)"
                                 Command="{Binding ShowSimpleDialogCommand}"
                                 Style="{StaticResource Crystal.Button.Primary}" />
                     </smtx:XamlDisplay>
@@ -45,7 +45,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="CrystalWindows_ThreeButtons">
-                        <Button Content="Выбор из 3 вариантов"
+                        <Button Content="One of 3 options"
                                 Command="{Binding ShowThreeButtonsDialogCommand}"
                                 Style="{StaticResource Crystal.Button.Secondary}" />
                     </smtx:XamlDisplay>
@@ -54,7 +54,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="CrystalWindows_Destructive">
-                        <Button Content="Опасное действие"
+                        <Button Content="A dangerous action"
                                 Command="{Binding ShowDestructiveDialogCommand}"
                                 Style="{StaticResource Crystal.Button.Outline}" />
                     </smtx:XamlDisplay>
@@ -63,7 +63,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="CrystalWindows_ErrorDialog">
-                        <Button Content="Диалог ошибки (Exception)"
+                        <Button Content="Error dialog (Exception)"
                                 Command="{Binding ShowErrorDialogCommand}"
                                 Style="{StaticResource Crystal.Button.Destructive}" />
                     </smtx:XamlDisplay>
@@ -72,21 +72,21 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <!-- 2. Оверлейные диалоги (DialogHost) -->
-        <localcontrols:DemoSection Title="Внутриоконный DialogHost"
-                                   Description="Отображение диалогов поверх контента без создания отдельного окна Windows. Поддерживается как статический вызов DialogHost.Show, так и RoutedCommands."
+        <!-- 2. Overlay dialogs (DialogHost) -->
+        <localcontrols:DemoSection Title="In-window DialogHost"
+                                   Description="Displays dialogs over content without creating a separate Windows window. Both the static DialogHost.Show call and RoutedCommands are supported."
                                    Margin="0,0,0,20">
-            <Button Content="Открыть в PART_DialogHost окна"
+            <Button Content="Open in the window's PART_DialogHost"
                     Command="{Binding ShowWindowDialogHostCommand}"
                     HorizontalAlignment="Center"
                     Style="{StaticResource Crystal.Button.Secondary}" />
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Встроенный баннер окна (CrystalWindow.ShowBanner)"
-                                   Description="CrystalWindow содержит PART_Banner сразу под шапкой окна. Метод ShowBanner использует SetCurrentValue, не разрушая привязки MVVM."
+        <localcontrols:DemoSection Title="The built-in window banner (CrystalWindow.ShowBanner)"
+                                   Description="CrystalWindow contains PART_Banner right below the window header. The ShowBanner method uses SetCurrentValue without breaking MVVM bindings."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
-                <Button Content="Скрыть баннер (CloseBanner)"
+                <Button Content="Hide the banner (CloseBanner)"
                         Command="{Binding CloseWindowBannerCommand}"
                         Style="{StaticResource Crystal.Button.Ghost}" />
             </localcontrols:DemoSection.HeaderContent>
@@ -130,12 +130,12 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Очередь уведомлений (Snackbar) и модальный скоуп (EnterModal)"
-                                   Description="Управление встроенным PART_Snackbar в верхней части окна и проверка работы счётчика модальности CrystalWindow.EnterModal().">
+        <localcontrols:DemoSection Title="The notification queue (Snackbar) and the modal scope (EnterModal)"
+                                   Description="Control of the built-in PART_Snackbar at the top of the window, and a check of how the CrystalWindow.EnterModal() modality counter works.">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Window_ShowSnackbar">
-                        <Button Content="Отправить Snackbar"
+                        <Button Content="Send a Snackbar"
                                 Command="{Binding ShowSnackbarCommand}"
                                 Style="{StaticResource Crystal.Button.Primary}" />
                     </smtx:XamlDisplay>
@@ -144,7 +144,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Window_ClearSnackbars">
-                        <Button Content="Очистить очередь"
+                        <Button Content="Clear the queue"
                                 Command="{Binding ClearSnackbarsCommand}"
                                 Style="{StaticResource Crystal.Button.Outline}" />
                     </smtx:XamlDisplay>
@@ -153,7 +153,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Window_EnterModal">
-                        <Button Content="Тест EnterModal() на 1.5 сек"
+                        <Button Content="EnterModal() test for 1.5 sec"
                                 Command="{Binding PreviewModalDimmingCommand}"
                                 Style="{StaticResource Crystal.Button.Secondary}" />
                     </smtx:XamlDisplay>

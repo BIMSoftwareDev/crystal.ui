@@ -9,8 +9,8 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Специализированная однопроходная панель компоновки <see cref="Divider"/> без накладных расходов вложенных Grid.
-    /// Ожидает 3 дочерних элемента: [0] PrimaryLine, [1] SecondaryLine, [2] HeaderHost.
+    /// Specialized single-pass layout panel for <see cref="Divider"/> with no nested Grid overhead.
+    /// Expects 3 child elements: [0] PrimaryLine, [1] SecondaryLine, [2] HeaderHost.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DividerPanel : Panel
@@ -118,7 +118,7 @@ namespace Crystal.UI.Controls
             var availTrackW = SubtractConstraint(availableSize.Width, insetLr);
             var availTrackH = SubtractConstraint(availableSize.Height, insetTb);
 
-            // Быстрый путь: чистая одиночная линия без заголовка
+            // Fast path: a plain single line without a header
             if (!HasHeader || headerHost is null)
             {
                 primaryLine?.Measure(new Size(availTrackW, availTrackH));
@@ -204,7 +204,7 @@ namespace Crystal.UI.Controls
             var trackW = Math.Max(0.0, finalSize.Width - insetLeft - insetRight);
             var trackH = Math.Max(0.0, finalSize.Height - insetTop - insetBottom);
 
-            // Одиночная линия
+            // Single line
             if (!HasHeader || headerHost is null)
             {
                 primaryLine?.Arrange(new Rect(insetLeft, insetTop, trackW, trackH));
@@ -292,7 +292,7 @@ namespace Crystal.UI.Controls
                 }
                 else
                 {
-                    // Режимы над линией (*Top) и под линией (*Bottom)
+                    // Modes above the line (*Top) and below the line (*Bottom)
                     secondaryLine?.Arrange(default);
 
                     var rawLineH = primaryLine?.DesiredSize.Height ?? 1.0;
@@ -320,7 +320,7 @@ namespace Crystal.UI.Controls
             }
             else
             {
-                // Вертикальный режим
+                // Vertical mode
                 var headerW = Math.Min(headerHost.DesiredSize.Width, finalSize.Width);
                 var headerH = Math.Min(headerHost.DesiredSize.Height, trackH);
                 var headerX = Math.Max(0.0, (finalSize.Width - headerW) * 0.5);

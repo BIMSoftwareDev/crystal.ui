@@ -6,8 +6,8 @@ using System.Windows.Media;
 namespace Crystal.UI.Theming
 {
     /// <summary>
-    /// Корневой словарь Crystal. Подключается один раз в App.xaml.
-    /// Содержит Metrics, шкалу радиусов, текущую тему (Light/Dark), палитру кистей и опционально стили контролов.
+    /// Root Crystal dictionary. Included once in App.xaml.
+    /// Contains Metrics, the radius scale, the current theme (Light/Dark), the brush palette and optionally control styles.
     /// </summary>
     public sealed class CrystalTheme : ResourceDictionary, ISupportInitialize
     {
@@ -32,13 +32,13 @@ namespace Crystal.UI.Theming
         private bool _isInitialized;
 
         /// <summary>
-        /// Конструктор для XAML-парсера (инициализация завершится в EndInit после установки свойств).
+        /// Constructor for the XAML parser (initialization finishes in EndInit after the properties are set).
         /// </summary>
         public CrystalTheme()
         { }
 
         /// <summary>
-        /// Конструктор для создания словаря из C#-кода за один проход без двойной загрузки.
+        /// Constructor for building the dictionary from C# code in a single pass, with no double load.
         /// </summary>
         public CrystalTheme(
             CrystalThemeVariant theme,
@@ -46,7 +46,7 @@ namespace Crystal.UI.Theming
             bool includeControls = true)
         {
             if (double.IsNaN(baseRadius) || double.IsInfinity(baseRadius) || baseRadius < 0)
-                throw new ArgumentOutOfRangeException(nameof(baseRadius), baseRadius, "Радиус должен быть конечным числом >= 0.");
+                throw new ArgumentOutOfRangeException(nameof(baseRadius), baseRadius, "Radius must be a finite number >= 0.");
 
             _baseRadius = baseRadius;
             _includeControls = includeControls;
@@ -55,7 +55,7 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Активная тема (по умолчанию Light)
+        /// Active theme (Light by default)
         /// </summary>
         public CrystalThemeVariant Theme
         {
@@ -64,7 +64,7 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Базовый радиус скругления (>= 0, по умолчанию 6).
+        /// Base corner radius (>= 0, default 6).
         /// </summary>
         public double BaseRadius
         {
@@ -72,7 +72,7 @@ namespace Crystal.UI.Theming
             set
             {
                 if (double.IsNaN(value) || double.IsInfinity(value) || value < 0)
-                    throw new ArgumentOutOfRangeException(nameof(value), value, "Радиус должен быть конечным числом >= 0.");
+                    throw new ArgumentOutOfRangeException(nameof(value), value, "Radius must be a finite number >= 0.");
 
                 if (Math.Abs(_baseRadius - value) < double.Epsilon)
                     return;
@@ -84,8 +84,8 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Автоматически подключать Themes/Controls.xaml (по умолчанию true).
-        /// Позволяет подключать всю библиотеку одним тегом в App.xaml.
+        /// Automatically merge Themes/Controls.xaml (true by default).
+        /// Lets you include the whole library with one tag in App.xaml.
         /// </summary>
         public bool IncludeControls
         {
@@ -126,13 +126,13 @@ namespace Crystal.UI.Theming
             MergedDictionaries.Add(new ResourceDictionary { Source = _metricsUri });
             MergedDictionaries.Add(new ResourceDictionary { Source = _shadowsUri });
 
-            // 2. Шкала радиусов
+            // 2. Radius scale
             ApplyRadiusScale(_baseRadius);
 
-            // 3. Регистрация и применение темы (Light по умолчанию или установленная через свойство Theme)
+            // 3. Theme registration and application (Light by default, or the one set through the Theme property)
             ThemeManager.Register(this);
 
-            // 4. Контролы всегда идут после токенов и темы
+            // 4. Controls always come after the tokens and the theme
             UpdateControlsDictionary();
         }
 
@@ -176,8 +176,8 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Автоматически генерирует замороженные SolidColorBrush (Crystal.Brush.Palette.*)
-        /// для каждого Color (Crystal.Palette.*) из подключенной палитры темы.
+        /// Automatically generates frozen SolidColorBrush instances (Crystal.Brush.Palette.*)
+        /// for each Color (Crystal.Palette.*) of the connected theme palette.
         /// </summary>
         private static void EnsurePaletteBrushes(ResourceDictionary themeDictionary)
         {
@@ -254,7 +254,7 @@ namespace Crystal.UI.Theming
             this[CrystalThemeKeys.Radius.Xl3] = new CornerRadius(xl3);
             this[CrystalThemeKeys.Radius.Xl4] = new CornerRadius(xl4);
 
-            // Double-эквиваленты (для UniformCornerRadius и геометрий)
+            // Double equivalents (for UniformCornerRadius and geometries)
             this[CrystalThemeKeys.Radius.SmValue] = sm;
             this[CrystalThemeKeys.Radius.MdValue] = md;
             this[CrystalThemeKeys.Radius.LgValue] = lg;
@@ -263,7 +263,7 @@ namespace Crystal.UI.Theming
             this[CrystalThemeKeys.Radius.Xl3Value] = xl3;
             this[CrystalThemeKeys.Radius.Xl4Value] = xl4;
 
-            // Компонентные алиасы
+            // Component aliases
             this[CrystalThemeKeys.Radius.Control] = new CornerRadius(lg);
             this[CrystalThemeKeys.Radius.ControlValue] = lg;
 

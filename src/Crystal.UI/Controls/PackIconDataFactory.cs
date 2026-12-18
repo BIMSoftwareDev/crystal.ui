@@ -46,8 +46,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Возвращает закэшированную, замороженную и приведённую к экранной оси координат (<c>ScaleY = -1</c>) геометрию иконки.
-        /// Парсинг выполняется лениво не более одного раза для каждого используемого <see cref="PackIconKind"/>.
+        /// Returns the cached, frozen icon geometry flipped to screen axes (<c>ScaleY = -1</c>).
+        /// Parsing happens lazily, at most once per used <see cref="PackIconKind"/>.
         /// </summary>
         public static Geometry? GetOrCreateGeometry(PackIconKind kind)
         {
@@ -80,7 +80,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Поиск иконок по имени и ключевым словам из атрибутов <see cref="DescriptionAttribute"/> в <see cref="PackIconKind"/>.
+        /// Icon search by name and keywords from the <see cref="DescriptionAttribute"/> attributes on <see cref="PackIconKind"/>.
         /// </summary>
         public static IReadOnlyList<PackIconKind> Search(string? query)
         {
@@ -354,7 +354,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Утилитарные расширения для <see cref="PackIconKind"/>.
+    /// Utility extensions for <see cref="PackIconKind"/>.
     /// </summary>
     public static class PackIconKindExtensions
     {
@@ -375,8 +375,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Создаёт замороженный квадратный <see cref="DrawingImage"/> (например, для <c>Window.Icon</c> или <c>Image.Source</c>)
-        /// без искажения пропорций узких/вытянутых глифов.
+        /// Creates a frozen square <see cref="DrawingImage"/> (for example, for <c>Window.Icon</c> or <c>Image.Source</c>)
+        /// without distorting the proportions of narrow/tall glyphs.
         /// </summary>
         public static ImageSource? ToImageSource(this PackIconKind kind, Brush? foreground = null, double paddingRatio = 0.08)
         {

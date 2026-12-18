@@ -145,8 +145,8 @@ namespace Crystal.UI.Controls
 
         private void OnStatusInputsChanged()
         {
-            // При одновременном сбросе SelectionCount = 0 и IsOpen = false в ViewModel
-            // откладываем очистку счётчика до DataBind, чтобы панель не сжималась перед закрытием.
+            // When SelectionCount = 0 and IsOpen = false are reset at the same time in the ViewModel
+            // defer clearing the counter until DataBind, so the panel does not shrink before closing.
             if (IsLoaded && IsOpen && SelectionCount <= 0 && !string.IsNullOrEmpty(FormattedSelectionText))
             {
                 if (!_statusUpdatePending)

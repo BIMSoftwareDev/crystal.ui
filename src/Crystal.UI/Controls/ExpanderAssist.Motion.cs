@@ -48,8 +48,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Объединяет несколько <see cref="Expander"/> в аккордеон с одиночным раскрытием:
-        /// открытие одного элемента автоматически сворачивает остальные элементы с тем же <c>GroupName</c> в пределах одного корневого контейнера/окна.
+        /// Combines several <see cref="Expander"/> controls into an accordion with single expansion:
+        /// opening one item automatically collapses the other items with the same <c>GroupName</c> within one root container/window.
         /// </summary>
         public static readonly DependencyProperty GroupNameProperty =
             DependencyProperty.RegisterAttached(

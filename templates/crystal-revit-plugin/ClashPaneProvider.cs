@@ -3,8 +3,8 @@ using Autodesk.Revit.UI;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Провайдер DockablePane: Revit вызывает <see cref="SetupDockablePane"/> один раз,
-/// когда пользователь впервые открывает панель.
+/// DockablePane provider: Revit calls <see cref="SetupDockablePane"/> once,
+/// when the user first opens the pane.
 /// </summary>
 public sealed class ClashPaneProvider : IDockablePaneProvider
 {

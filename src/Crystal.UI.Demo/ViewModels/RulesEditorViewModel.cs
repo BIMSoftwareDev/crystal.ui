@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 
 namespace Crystal.UI.Demo.ViewModels
 {
-    /// <summary>Правило проверки коллизий: включение, серьёзность, описание.</summary>
+    /// <summary>Clash rule: enable switch, severity, description.</summary>
     public sealed class ClashRuleItem : BindableBase
     {
         private bool _isEnabled = true;
@@ -22,7 +22,7 @@ namespace Crystal.UI.Demo.ViewModels
         }
     }
 
-    /// <summary>Композит «Редактор правил проверки».</summary>
+    /// <summary>Validation rules editor composite.</summary>
     public class RulesEditorViewModel : BindableBase
     {
         private int _nextRuleNumber = 1;
@@ -33,31 +33,31 @@ namespace Crystal.UI.Demo.ViewModels
             [
                 new ClashRuleItem
                 {
-                    Name = "Пересечение труб с несущими конструкциями",
-                    Description = "Трубы и воздуховоды не должны проходить сквозь стены и перекрытия без гильз.",
-                    Severity = "Критично",
+                    Name = "Intersection of pipes with load-bearing structures",
+                    Description = "Pipes and ducts must not pass through walls and slabs without sleeves.",
+                    Severity = "Critical",
                     SeverityColor = TagColor.Destructive
                 },
                 new ClashRuleItem
                 {
-                    Name = "Зазор между оборудованием и стенами",
-                    Description = "Минимальный зазор — 100 мм для обслуживания.",
-                    Severity = "Внимание",
+                    Name = "Clearance between equipment and walls",
+                    Description = "The minimum clearance is 100 mm for maintenance.",
+                    Severity = "Warning",
                     SeverityColor = TagColor.Warning
                 },
                 new ClashRuleItem
                 {
-                    Name = "Пересечение кабельных лотков с перегородками",
-                    Description = "Проверять пересечения лотков с неметаллическими перегородками.",
-                    Severity = "Внимание",
+                    Name = "Intersection of cable trays with partitions",
+                    Description = "Check intersections of cable trays with non-metallic partitions.",
+                    Severity = "Warning",
                     SeverityColor = TagColor.Warning,
                     IsEnabled = false
                 },
                 new ClashRuleItem
                 {
-                    Name = "Мягкая коллизия окон с витринами",
-                    Description = "Информационная проверка на дублирование семейств.",
-                    Severity = "Инфо",
+                    Name = "Soft collision of windows with shop fronts",
+                    Description = "An informational check for duplicated families.",
+                    Severity = "Info",
                     SeverityColor = TagColor.Primary
                 }
             ];
@@ -75,9 +75,9 @@ namespace Crystal.UI.Demo.ViewModels
         {
             Rules.Add(new ClashRuleItem
             {
-                Name = $"Новое правило #{_nextRuleNumber++}",
-                Description = "Настройте наборы элементов и допуск в свойствах правила.",
-                Severity = "Инфо",
+                Name = $"New rule #{_nextRuleNumber++}",
+                Description = "Configure the element sets and the tolerance in the rule properties.",
+                Severity = "Info",
                 SeverityColor = TagColor.Neutral
             });
         }

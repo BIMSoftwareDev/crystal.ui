@@ -148,8 +148,8 @@
         }
 
         /// <summary>
-        /// Прямые ключи SolidColorBrush для всех оттенков палитры (адаптируются под Light/Dark).
-        /// Формат ключа: Crystal.Brush.Palette.{Scale}.{Shade}
+        /// Direct SolidColorBrush keys for every palette shade (adapt to Light/Dark).
+        /// Key format: Crystal.Brush.Palette.{Scale}.{Shade}
         /// </summary>
         public static class PaletteBrushes
         {
@@ -165,7 +165,7 @@
             public static string GetDisplay(CrystalDisplayPaletteColor color, int shade)
             {
                 if (shade is < 0 or > 9)
-                    throw new ArgumentOutOfRangeException(nameof(shade), shade, "Для Display-палитры допустимы оттенки 0..9.");
+                    throw new ArgumentOutOfRangeException(nameof(shade), shade, "The Display palette accepts shades 0..9 only.");
 
                 return $"Crystal.Brush.Palette.Display.{color}.{shade}";
             }
@@ -293,8 +293,8 @@
         }
 
         /// <summary>
-        /// Прямые ключи структуры Color из Palette.Light.xaml / Palette.Dark.xaml.
-        /// Формат ключа: Crystal.Palette.{Scale}.{Shade}
+        /// Direct Color struct keys from Palette.Light.xaml / Palette.Dark.xaml.
+        /// Key format: Crystal.Palette.{Scale}.{Shade}
         /// </summary>
         public static class Palette
         {
@@ -310,7 +310,7 @@
             public static string GetDisplay(CrystalDisplayPaletteColor color, int shade)
             {
                 if (shade is < 0 or > 9)
-                    throw new ArgumentOutOfRangeException(nameof(shade), shade, "Для Display-палитры допустимы оттенки 0..9.");
+                    throw new ArgumentOutOfRangeException(nameof(shade), shade, "The Display palette accepts shades 0..9 only.");
 
                 return $"Crystal.Palette.Display.{color}.{shade}";
             }
@@ -320,7 +320,7 @@
         {
             var max = color == CrystalPaletteColor.Neutral ? 13 : 9;
             if (shade < 0 || shade > max)
-                throw new ArgumentOutOfRangeException(nameof(shade), shade, $"Для палитры {color} допустимы оттенки 0..{max}.");
+                throw new ArgumentOutOfRangeException(nameof(shade), shade, $"The {color} palette accepts shades 0..{max} only.");
         }
 
         public static class Radius
@@ -335,7 +335,7 @@
             public const string Xl3 = "Crystal.Radius.3Xl";
             public const string Xl4 = "Crystal.Radius.4Xl";
 
-            // Числовые (double) значения шкалы для свойств типа UniformCornerRadius
+            // Numeric (double) values of the scale for properties of type UniformCornerRadius
             public const string SmValue = "Crystal.Radius.Sm.Value";
 
             public const string MdValue = "Crystal.Radius.Md.Value";

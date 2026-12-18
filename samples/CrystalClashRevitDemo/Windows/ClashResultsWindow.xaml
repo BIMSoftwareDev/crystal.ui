@@ -3,7 +3,7 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="ClashCheck · Результаты проверки"
+                        Title="ClashCheck · Check results"
                         Version="v0.9 demo"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
@@ -14,7 +14,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Новая проверка" Margin="0,0,8,0"
+                    <Button Content="New check" Margin="0,0,8,0"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Search"
@@ -23,51 +23,51 @@
                             Style="{StaticResource Crystal.Button.Outline}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Download" />
-                    <Button Content="Отчёт HTML"
+                    <Button Content="HTML report"
                             Style="{StaticResource Crystal.Button.Primary}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="FileText" />
                 </StackPanel>
-                <TextBlock Text="Результаты проверки"
+                <TextBlock Text="Check results"
                            FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
                            FontSize="{DynamicResource Crystal.FontSize.Heading}"
                            FontWeight="SemiBold" />
             </DockPanel>
             <TextBlock Margin="0,4,0,0"
-                       Text="Запуск 12.06 · 09:41 — набор «КР против ИОС» · уровень 3 · зазор 10 мм"
+                       Text="Run 12 Jun · 09:41 — set “Structure vs MEP” · level 3 · clearance 10 mm"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         </StackPanel>
 
-        <!-- Сводка -->
+        <!-- Summary -->
         <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,16">
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
-                    <TextBlock Text="Всего коллизий" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="Total clashes" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock Text="47" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
-                    <TextBlock Text="1 842 пары проверено" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="1 842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
-                    <TextBlock Text="Критичные" Foreground="{DynamicResource Crystal.Brush.Destructive}" />
+                    <TextBlock Text="Critical" Foreground="{DynamicResource Crystal.Brush.Destructive}" />
                     <TextBlock Text="12" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Destructive}" />
-                    <TextBlock Text="твёрдые пересечения тел" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="hard body intersections" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
-                    <TextBlock Text="Требуют проверки" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="Needs review" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock Text="23" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
-                    <TextBlock Text="мягкие, зазор меньше 10 мм" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="soft, clearance under 10 mm" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card>
                 <StackPanel Margin="16">
-                    <TextBlock Text="Решено с прошлого запуска" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="Resolved since the last run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock Text="8" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Success.Emphasis}" />
-                    <TextBlock Text="было 55 · −15%" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="was 55 · −15%" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
         </UniformGrid>
@@ -77,42 +77,42 @@
                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                 BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
-                <Run FontWeight="SemiBold" Text="Сравнение с прошлым запуском: −8 коллизий, новых критичных — 3. " />
-                <Run Text="Точки пересечения сохранены в модель как аннотации." />
+                <Run FontWeight="SemiBold" Text="Compared with the previous run: −8 clashes, 3 new critical ones. " />
+                <Run Text="The intersection points are saved into the model as annotations." />
             </TextBlock>
         </Border>
 
-        <!-- Таблица (Crystal.DataGrid) -->
+        <!-- Table (Crystal.DataGrid) -->
         <DataGrid x:Name="ResultsGrid"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
                   IsReadOnly="True"
                   MouseDoubleClick="OnRowDoubleClick"
-                  controls:DataGridAssist.Label="Коллизии"
-                  controls:DataGridAssist.Description="Нажмите строку, чтобы открыть карточку пары в Revit">
+                  controls:DataGridAssist.Label="Clashes"
+                  controls:DataGridAssist.Description="Click a row to open the pair card in Revit">
 
             <controls:DataGridAssist.ToolbarContent>
                 <StackPanel Orientation="Horizontal">
                     <TextBox Width="210" Margin="0,0,8,0"
-                             controls:TextBoxAssist.Label="Поиск по элементам" />
+                             controls:TextBoxAssist.Label="Search elements" />
                     <ComboBox Width="150" SelectedIndex="0" Margin="0,0,8,0">
-                        <ComboBoxItem Content="Все статусы" />
-                        <ComboBoxItem Content="Новые" />
-                        <ComboBoxItem Content="В работе" />
-                        <ComboBoxItem Content="Решена" />
+                        <ComboBoxItem Content="All statuses" />
+                        <ComboBoxItem Content="New" />
+                        <ComboBoxItem Content="In progress" />
+                        <ComboBoxItem Content="Resolved" />
                     </ComboBox>
                     <ComboBox Width="140" SelectedIndex="0">
-                        <ComboBoxItem Content="Без группировки" />
-                        <ComboBoxItem Content="По уровню" />
-                        <ComboBoxItem Content="По серьёзности" />
+                        <ComboBoxItem Content="No grouping" />
+                        <ComboBoxItem Content="By level" />
+                        <ComboBoxItem Content="By severity" />
                     </ComboBox>
                 </StackPanel>
             </controls:DataGridAssist.ToolbarContent>
 
             <controls:DataGridAssist.FooterContent>
                 <DockPanel>
-                    <TextBlock VerticalAlignment="Center" Text="Показано 7 из 47" />
-                    <Button Content="Открыть карточку" DockPanel.Dock="Right"
+                    <TextBlock VerticalAlignment="Center" Text="Showing 7 of 47" />
+                    <Button Content="Open card" DockPanel.Dock="Right"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             controls:ButtonAssist.Size="Sm"
                             Click="OnOpenDetailClick" />
@@ -122,13 +122,13 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="72"
                                     ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Muted}" />
-                <DataGridTextColumn Header="Серьёзность" Binding="{Binding Severity}" Width="130" />
-                <DataGridTextColumn Header="Элемент A" Binding="{Binding ElementA}" Width="*" />
-                <DataGridTextColumn Header="Элемент B" Binding="{Binding ElementB}" Width="*" />
-                <DataGridTextColumn Header="Уровень" Binding="{Binding Level}" Width="110" />
-                <DataGridTextColumn Header="Глубина" Binding="{Binding Depth}" Width="120"
+                <DataGridTextColumn Header="Severity" Binding="{Binding Severity}" Width="130" />
+                <DataGridTextColumn Header="Element A" Binding="{Binding ElementA}" Width="*" />
+                <DataGridTextColumn Header="Element B" Binding="{Binding ElementB}" Width="*" />
+                <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="110" />
+                <DataGridTextColumn Header="Depth" Binding="{Binding Depth}" Width="120"
                                     ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Numeric}" />
-                <DataGridTemplateColumn Header="Статус" Width="140">
+                <DataGridTemplateColumn Header="Status" Width="140">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <controls:Tag Content="{Binding Status}" Variant="Subtle" Color="Neutral" />

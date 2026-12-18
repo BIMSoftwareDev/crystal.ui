@@ -12,7 +12,7 @@ public partial class ClashSearchWindow : CrystalWindow
 
     private void OnRunClick(object sender, RoutedEventArgs e)
     {
-        // В реальном плагине здесь запускается clash-тест по наборам A/B.
+        // In a real plugin the clash test over sets A/B starts here.
         new ClashResultsWindow { Owner = this }.ShowDialog();
     }
 

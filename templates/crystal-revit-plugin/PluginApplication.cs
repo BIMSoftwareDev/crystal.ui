@@ -3,12 +3,12 @@ using Autodesk.Revit.UI;
 namespace CrystalRevitPlugin;
 
 /// <summary>
-/// Точка входа плагина. Регистрирует DockablePane и синхронизирует тему
-/// Crystal.UI с темой интерфейса Revit.
+/// The plugin entry point. Registers the DockablePane and syncs the theme
+/// Crystal.UI with the Revit UI theme.
 /// </summary>
 public sealed class PluginApplication : IExternalApplication
 {
-    public const string ClashPaneTitle = "Поиск коллизий";
+    public const string ClashPaneTitle = "Clash search";
 
     public Result OnStartup(UIControlledApplication application)
     {
@@ -38,18 +38,18 @@ public sealed class PluginApplication : IExternalApplication
 
             var button = new PushButtonData(
                 "ShowClashPane",
-                "Поиск\nколлизий",
+                "Clash\nsearch",
                 typeof(PluginApplication).Assembly.Location,
                 typeof(ShowClashPaneCommand).FullName)
             {
-                ToolTip = "Открыть панель поиска коллизий",
+                ToolTip = "Open the clash search pane",
             };
 
             panel.AddItem(button);
         }
         catch (Exception)
         {
-            // Панель ленты могла быть создана другим плагином пакета — панель DockablePane уже зарегистрирована.
+            // The ribbon panel may have been created by another plugin of the package — the DockablePane is already registered.
         }
     }
 }

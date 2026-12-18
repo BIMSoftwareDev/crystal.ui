@@ -2,7 +2,7 @@ using System.IO;
 
 namespace Crystal.UI.Tests;
 
-/// <summary>Пути к исходникам темы: тесты читают XAML напрямую из репозитория.</summary>
+/// <summary>Paths to the theme sources: the tests read XAML directly from the repository.</summary>
 internal static class RepoPaths
 {
     public static string Root { get; } = FindRoot();

@@ -119,8 +119,8 @@ namespace Crystal.UI.Controls
         #region Selection Indicator (Per-Item Brush & Geometry)
 
         /// <summary>
-        /// Индивидуальная кисть индикатора для конкретного элемента списка.
-        /// Если равна null, используется унаследованная кисть ListViewAssist.SelectionIndicatorBrush.
+        /// Individual indicator brush for a specific list item.
+        /// When null, the inherited ListViewAssist.SelectionIndicatorBrush is used.
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorBrushProperty =
             DependencyProperty.RegisterAttached(
@@ -162,7 +162,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Высота индикатора. По умолчанию double.NaN (растягивается по высоте строки с учётом SelectionIndicatorMargin).
+        /// Height of the indicator. Defaults to double.NaN (stretches over the row height with SelectionIndicatorMargin).
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorHeightProperty =
             DependencyProperty.RegisterAttached(

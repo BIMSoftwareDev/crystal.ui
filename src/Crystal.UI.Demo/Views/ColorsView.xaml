@@ -88,8 +88,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Расширения разметки PaletteBrush и DisplayPaletteBrush"
-                                   Description="Позволяют обращаться к любому оттенку базовой или Display-палитры прямо в XAML с автоматическим обновлением при смене темы."
+        <localcontrols:DemoSection Title="The PaletteBrush and DisplayPaletteBrush markup extensions"
+                                   Description="Let you access any shade of the base or Display palette right in XAML with automatic refresh when the theme changes."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Margin="0,0,20,0">
@@ -146,11 +146,11 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Семантические кисти (Crystal.Brush.*)"
-                                   Description="Основные токены поверхностей, статусов и графиков, которые используются контролами библиотеки."
+        <localcontrols:DemoSection Title="Semantic brushes (Crystal.Brush.*)"
+                                   Description="The main surface, status and chart tokens that the library controls use."
                                    Margin="0,0,0,20">
             <StackPanel>
-                <TextBlock Text="Поверхности (Surfaces)"
+                <TextBlock Text="Surfaces"
                            FontWeight="SemiBold"
                            Margin="0,0,0,10" />
                 <WrapPanel Margin="0,0,0,12">
@@ -196,7 +196,7 @@
                     </Border>
                 </WrapPanel>
 
-                <TextBlock Text="Акценты и статусы (Accents &amp; Statuses)"
+                <TextBlock Text="Accents and Statuses"
                            FontWeight="SemiBold"
                            Margin="0,4,0,10" />
                 <WrapPanel Margin="0,0,0,12">
@@ -263,7 +263,7 @@
                     </Border>
                 </WrapPanel>
 
-                <TextBlock Text="Графики и диаграммы (Chart.1 .. Chart.5)"
+                <TextBlock Text="Charts and diagrams (Chart.1 .. Chart.5)"
                            FontWeight="SemiBold"
                            Margin="0,4,0,10" />
                 <smtx:XamlDisplay UniqueKey="Colors_Charts" HorizontalAlignment="Left">
@@ -288,11 +288,11 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Базовая палитра (CrystalPaletteColor)"
-                                   Description="Шкала Neutral (0..13) и 8 базовых цветовых шкал (0..9). Нажмите на оттенок, чтобы скопировать ключ ресурса Crystal.Brush.Palette.*."
+        <localcontrols:DemoSection Title="Base palette (CrystalPaletteColor)"
+                                   Description="The Neutral scale (0..13) and 8 base color scales (0..9). Click a shade to copy the resource key Crystal.Brush.Palette.*."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
-                <TextBlock Text="{Binding CopiedToken, StringFormat='Скопировано: {0}'}"
+                <TextBlock Text="{Binding CopiedToken, StringFormat='Copied: {0}'}"
                            FontSize="12"
                            Foreground="{DynamicResource Crystal.Brush.Primary}" />
             </localcontrols:DemoSection.HeaderContent>
@@ -301,8 +301,8 @@
                           ItemTemplate="{StaticResource ScaleGroupTemplate}" />
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Display-палитра (CrystalDisplayPaletteColor)"
-                                   Description="19 расширенных цветовых шкал (0..9) для аватаров, графиков, меток и категоризации данных."
+        <localcontrols:DemoSection Title="Display palette (CrystalDisplayPaletteColor)"
+                                   Description="19 extended color scales (0..9) for avatars, charts, labels and data categorization."
                                    Margin="0">
             <ItemsControl ItemsSource="{Binding DisplayScales}"
                           ItemTemplate="{StaticResource ScaleGroupTemplate}" />

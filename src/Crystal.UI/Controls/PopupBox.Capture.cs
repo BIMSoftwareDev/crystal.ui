@@ -44,7 +44,7 @@ namespace Crystal.UI.Controls
 
             if (popupBox.IsElementInsidePopupOrSelf(e.OriginalSource as DependencyObject))
             {
-                // Дочерний элемент внутри попапа отпустил захват — возвращаем SubTree-захват на PopupBox
+                // A child inside the popup released capture — give the SubTree capture back to PopupBox
                 if (popupBox.IsPopupOpen && captured is null && GetCapture() == IntPtr.Zero)
                 {
                     Mouse.Capture(popupBox, CaptureMode.SubTree);
@@ -69,7 +69,7 @@ namespace Crystal.UI.Controls
         {
             var popupBox = (PopupBox)sender;
 
-            // Клик мимо попапа при активном SubTree-захвате: OriginalSource равен самому PopupBox
+            // Click outside the popup with an active SubTree capture: OriginalSource is the PopupBox itself
             if (ReferenceEquals(Mouse.Captured, popupBox) && ReferenceEquals(e.OriginalSource, popupBox))
             {
                 popupBox.Close();
@@ -77,7 +77,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            // Не перехватываем клики внутри контента попапа (чтобы работали TextBox, CheckBox, ScrollBar и т.д.)
+            // Do not intercept clicks inside the popup content (so TextBox, CheckBox, ScrollBar etc. keep working)
             if (popupBox._popup?.Child is { } popupChild && IsVisualDescendantOf(e.OriginalSource as DependencyObject, popupChild))
                 return;
 
@@ -91,7 +91,7 @@ namespace Crystal.UI.Controls
             {
                 var source = e.OriginalSource as DependencyObject;
 
-                // Закрываем меню только при клике по команде/кнопке внутри попапа (игнорируя скроллбары и пустые отступы)
+                // Close the menu only on a click on a command/button inside the popup (ignoring scrollbars and empty padding)
                 if (IsVisualDescendantOf(source, popupChild)
                     && !IsInsideScrollBarOrThumb(source)
                     && FindVisualAncestor<ButtonBase>(source) is not null)

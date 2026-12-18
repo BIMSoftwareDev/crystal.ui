@@ -140,7 +140,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, OnPercentageSourceChanged));
 
         /// <summary>
-        /// Пользовательское содержимое процента (если задано, перекрывает авто-расчет).
+        /// Custom percentage content (when set, it overrides the automatic calculation).
         /// </summary>
         public object? Percentage
         {
@@ -156,8 +156,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false, OnPercentageSourceChanged));
 
         /// <summary>
-        /// Автоматически вычислять и показывать процент выполнения (при <c>IsIndeterminate == false</c>),
-        /// когда свойство <see cref="Percentage"/> не задано вручную.
+        /// Automatically compute and show the completion percentage (when <c>IsIndeterminate == false</c>),
+        /// when the <see cref="Percentage"/> property is not set manually.
         /// </summary>
         public bool ShowPercentage
         {

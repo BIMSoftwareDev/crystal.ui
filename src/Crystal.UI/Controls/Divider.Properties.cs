@@ -53,7 +53,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Внутренний отступ самой линии разделителя (например, <c>48,0,0,0</c> для списков с иконками/аватарами).
+        /// Inner padding of the divider line itself (for example, <c>48,0,0,0</c> for lists with icons/avatars).
         /// </summary>
         public static readonly DependencyProperty InsetProperty =
             DependencyProperty.Register(
@@ -69,7 +69,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Зазор между линией и блоком заголовка.
+        /// Gap between the line and the header block.
         /// </summary>
         public static readonly DependencyProperty HeaderGapProperty =
             DependencyProperty.Register(
@@ -86,8 +86,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Длина короткого бокового сегмента линии со стороны прижатия заголовка для режимов <see cref="DividerHeaderPlacement.Left"/> и <see cref="DividerHeaderPlacement.Right"/>.
-        /// Значение <c>0</c> скрывает боковой сегмент.
+        /// Length of the short side segment of the line on the side the header is pinned to, for the <see cref="DividerHeaderPlacement.Left"/> and <see cref="DividerHeaderPlacement.Right"/> modes.
+        /// A value of <c>0</c> hides the side segment.
         /// </summary>
         public static readonly DependencyProperty EdgeLineLengthProperty =
             DependencyProperty.Register(

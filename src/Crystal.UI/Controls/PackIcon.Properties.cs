@@ -78,9 +78,9 @@ namespace Crystal.UI.Controls
         #region Size & DefaultSize
 
         /// <summary>
-        /// Контекстный размер по умолчанию для вложенных <see cref="PackIcon"/>, у которых не заданы явные
-        /// <see cref="Size"/>, <see cref="FrameworkElement.Width"/> или <see cref="FrameworkElement.Height"/>.
-        /// Наследуется вниз по визуальному и логическому дереву (по умолчанию <c>20.0</c>).
+        /// Default context size for nested <see cref="PackIcon"/> instances that have no explicit
+        /// <see cref="Size"/>, <see cref="FrameworkElement.Width"/> or <see cref="FrameworkElement.Height"/>.
+        /// Inherited down the visual and logical tree (default <c>20.0</c>).
         /// </summary>
         public static readonly DependencyProperty DefaultSizeProperty =
             DependencyProperty.RegisterAttached(
@@ -110,8 +110,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Единый размер конкретного экземпляра иконки. Перекрывает унаследованный <see cref="DefaultSizeProperty"/>.
-        /// По умолчанию <see cref="double.NaN"/> (используется <see cref="DefaultSizeProperty"/>).
+        /// Single size for one icon instance. Overrides the inherited <see cref="DefaultSizeProperty"/>.
+        /// Defaults to <see cref="double.NaN"/> (<see cref="DefaultSizeProperty"/> is used).
         /// </summary>
         public static readonly DependencyProperty SizeProperty =
             DependencyProperty.Register(

@@ -138,7 +138,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Hover"        Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" Opacity="0.15" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Pressed"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" Opacity="0.25" />
 
-    <!-- Actionbar (инверсная всплывающая поверхность) -->
+    <!-- Actionbar (inverted floating surface) -->
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar"                        Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Border"                 Color="{StaticResource Crystal.Palette.Neutral.10}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Foreground"             Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
@@ -149,7 +149,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Hover"      Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.20" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Pressed"    Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.30" />
 
-    <!-- ActionList / Menu. ⚠ В index.css hover и selected оба = neutral-7, проверить с дизайнером -->
+    <!-- ActionList / Menu. ⚠ In index.css both hover and selected = neutral-7, check with the designer -->
     <SolidColorBrush x:Key="Crystal.Brush.Hover"                   Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" Opacity="0.1" />
     <SolidColorBrush x:Key="Crystal.Brush.Selected"                Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" Opacity="0.15" />
 
@@ -158,7 +158,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Thumb"         Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Separator"     Color="{StaticResource Crystal.Palette.Neutral.5}"  po:Freeze="True" />
 
-    <!-- ToolTip (компактная инверсная поверхность; Rich-вариант использует Popover) -->
+    <!-- ToolTip (compact inverted surface; the Rich variant uses Popover) -->
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip"                 Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Border"          Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />

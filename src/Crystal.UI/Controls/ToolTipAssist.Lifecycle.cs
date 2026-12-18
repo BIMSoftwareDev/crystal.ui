@@ -103,8 +103,8 @@ namespace Crystal.UI.Controls
             if (sender is not DependencyObject owner)
                 return;
 
-            // Если предыдущий экземпляр ToolTip для этого элемента ещё доигрывает анимацию закрытия —
-            // отменяем закрытие и переиспользуем или принудительно закрываем старый.
+            // If the previous ToolTip instance for this element is still playing its closing animation —
+            // cancel the close and reuse, or force-close, the old one.
             if (owner.GetValue(_activeToolTipProperty) is WeakReference<ToolTip> weakOld &&
                 weakOld.TryGetTarget(out var activeToolTip))
             {
@@ -119,7 +119,7 @@ namespace Crystal.UI.Controls
                         activeToolTip.SetValue(_isClosingAnimatingProperty, false);
                         if (activeToolTip.IsOpen)
                         {
-                            // Уже открыт (закрытие было перехвачено) — просто запускаем анимацию открытия заново
+                            // Already open (the close was intercepted) — just start the opening animation again
                             PlayOpenAnimation(activeToolTip);
                             e.Handled = true;
                             return;
@@ -128,8 +128,8 @@ namespace Crystal.UI.Controls
                 }
                 else if (activeToolTip.IsOpen)
                 {
-                    // Для краткой записи (ToolTip="String") PopupControlService создает новый экземпляр ToolTip,
-                    // поэтому старый экземпляр нужно немедленно закрыть.
+                    // For a short form (ToolTip="String") PopupControlService creates a new ToolTip instance,
+                    // so the old instance must be closed immediately.
                     activeToolTip.SetValue(_isClosingAnimatingProperty, false);
                     activeToolTip.SetCurrentValue(ToolTip.IsOpenProperty, false);
                 }
@@ -159,7 +159,7 @@ namespace Crystal.UI.Controls
             if (toolTip.Template is null)
                 return;
 
-            // Гарантируем, что визуальное дерево шаблона создано до поиска PART_AnimatedRoot
+            // Make sure the template's visual tree exists before looking up PART_AnimatedRoot
             toolTip.ApplyTemplate();
 
             if (toolTip.Template.FindName("PART_AnimatedRoot", toolTip) is not FrameworkElement animatedRoot)
@@ -182,7 +182,7 @@ namespace Crystal.UI.Controls
 
             var animDuration = new Duration(duration);
 
-            // Сбрасываем предыдущие анимации и фиксируем стартовое состояние перед запуском
+            // Reset previous animations and pin the start state before launching
             animatedRoot.BeginAnimation(UIElement.OpacityProperty, null);
             animatedRoot.Opacity = 0.0;
 
@@ -252,7 +252,7 @@ namespace Crystal.UI.Controls
             if (toolTip is null || !GetIsManaged(toolTip) || !toolTip.IsOpen || toolTip.Template is null)
                 return;
 
-            // Если уже в процессе закрытия — не перезапускаем
+            // If already closing — do not restart
             if ((bool)toolTip.GetValue(_isClosingAnimatingProperty))
             {
                 e.Handled = true;
@@ -271,7 +271,7 @@ namespace Crystal.UI.Controls
             var scale = toolTip.Template.FindName("PART_ScaleTransform", toolTip) as ScaleTransform;
             var translate = toolTip.Template.FindName("PART_TranslateTransform", toolTip) as TranslateTransform;
 
-            // Перехватываем мгновенное закрытие PopupControlService, чтобы проиграть анимацию исчезновения
+            // Intercept the instant close from PopupControlService so the disappearing animation can play
             e.Handled = true;
             toolTip.SetValue(_isClosingAnimatingProperty, true);
 

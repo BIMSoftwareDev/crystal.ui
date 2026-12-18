@@ -12,9 +12,9 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>
-        /// Находит <see cref="Snackbar"/> по имени в окне и показывает его на указанное время.
-        /// Если к <see cref="Snackbar"/> подключена <see cref="SnackbarMessageQueue"/> и передан <paramref name="message"/>,
-        /// сообщение ставится в очередь.
+        /// Finds a <see cref="Snackbar"/> by name in the window and shows it for the given time.
+        /// If a <see cref="SnackbarMessageQueue"/> is attached to the <see cref="Snackbar"/> and <paramref name="message"/> is passed,
+        /// the message is queued.
         /// </summary>
         public static void ShowSnackbar(
             Window window,
@@ -89,7 +89,7 @@ namespace Crystal.UI.Controls
             }
             catch (OperationCanceledException)
             {
-                // Перебито новым вызовом ShowSnackbar — оставляем активным новое сообщение.
+                // Superseded by a new ShowSnackbar call — keep the new message active.
             }
             finally
             {

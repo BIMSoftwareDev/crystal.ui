@@ -8,19 +8,19 @@ namespace Crystal.UI.Controls
 {
     public enum PackIconContainerVariant
     {
-        /// <summary>Поверхность карточки с рамкой 1px (по умолчанию).</summary>
+        /// <summary>Card surface with a 1px border (default).</summary>
         Outline,
 
-        /// <summary>Мягкая тональная подложка с приглушённой рамкой 1px.</summary>
+        /// <summary>Soft tonal background with a muted 1px border.</summary>
         Subtle,
 
-        /// <summary>Мягкая тональная подложка без рамки (Material 3 Tonal / Tailwind Soft).</summary>
+        /// <summary>Soft tonal background without a border (Material 3 Tonal / Tailwind Soft).</summary>
         Soft,
 
-        /// <summary>Акцентная сплошная заливка с контрастной иконкой.</summary>
+        /// <summary>Accent solid fill with a contrasting icon.</summary>
         Filled,
 
-        /// <summary>Прозрачный контейнер без рамки и фона.</summary>
+        /// <summary>Transparent container with no border and no background.</summary>
         Ghost
     }
 
@@ -39,19 +39,19 @@ namespace Crystal.UI.Controls
 
     public enum PackIconContainerSize
     {
-        /// <summary>24×24, иконка 12px, радиус 4px.</summary>
+        /// <summary>24×24, 12px icon, 4px radius.</summary>
         Xs,
 
-        /// <summary>28×28, иконка 16px, радиус 6px (по умолчанию).</summary>
+        /// <summary>28×28, 16px icon, 6px radius (default).</summary>
         Sm,
 
-        /// <summary>32×32, иконка 16px, радиус 6px.</summary>
+        /// <summary>32×32, 16px icon, 6px radius.</summary>
         Md,
 
-        /// <summary>36×36, иконка 20px, радиус 8px.</summary>
+        /// <summary>36×36, 20px icon, 8px radius.</summary>
         Lg,
 
-        /// <summary>44×44, иконка 24px, радиус 10px.</summary>
+        /// <summary>44×44, 24px icon, 10px radius.</summary>
         Xl
     }
 

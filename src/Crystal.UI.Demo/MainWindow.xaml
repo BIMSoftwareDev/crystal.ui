@@ -18,7 +18,7 @@
     <controls:CrystalWindow.LeftCommands>
         <controls:CrystalWindowCommands>
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Пример кнопки"
+                    ToolTip="Example button"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="RefreshCcw" />
@@ -28,13 +28,13 @@
     <controls:CrystalWindow.RightCommands>
         <controls:CrystalWindowCommands>
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Пример кнопки"
+                    ToolTip="Example button"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="BookOpen" />
 
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Пример кнопки"
+                    ToolTip="Example button"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="Settings" />
@@ -81,7 +81,7 @@
                                           controls:ButtonAssist.LeadingIcon="Menu"
                                           Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="Предыдущий слайд"
+                            <Button ToolTip="Previous slide"
                                     Margin="6 0 0 0"
                                     Command="{Binding MovePrevCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -90,7 +90,7 @@
                                     controls:ButtonAssist.LeadingIcon="ArrowLeft"
                                     Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="Следующий слайд"
+                            <Button ToolTip="Next slide"
                                     Margin="6 0 0 0"
                                     Command="{Binding MoveNextCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -99,7 +99,7 @@
                                     controls:ButtonAssist.LeadingIcon="ArrowRight"
                                     Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="На главную страницу"
+                            <Button ToolTip="Go to the home page"
                                     Margin="6 0 0 0"
                                     Command="{Binding HomeCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -113,7 +113,7 @@
                     <StackPanel HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Orientation="Horizontal"
-                                ToolTip="Переключить тему">
+                                ToolTip="Switch the theme">
                         <controls:PackIcon Kind="Sun"
                                            Style="{StaticResource Crystal.PackIcon.Sm}" />
 

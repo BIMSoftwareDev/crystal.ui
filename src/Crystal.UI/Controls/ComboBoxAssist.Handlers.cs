@@ -74,7 +74,7 @@ namespace Crystal.UI.Controls
                 {
                     state.UserEditingEditableText = false;
 
-                    // Сохраняем позицию каретки ДО открытия Popup, т.к. нативный ComboBox при открытии вызывает SelectAll()
+                    // Save the caret position BEFORE opening the Popup, because the native ComboBox calls SelectAll() when it opens
                     var currentText = editableBox.Text;
                     var selectionStart = editableBox.SelectionStart;
                     var selectionLength = editableBox.SelectionLength;

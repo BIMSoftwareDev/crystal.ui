@@ -1,4 +1,4 @@
 using Xunit;
 
-// ThemeManager — статическое состояние, поэтому тесты выполняем последовательно.
+// ThemeManager is static state, so the tests run sequentially.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]

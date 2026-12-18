@@ -101,7 +101,7 @@ namespace Crystal.UI.Demo.ViewModels
         }
 
         private DemoTreeNode? _selectedNode;
-        private string _lastCheckedText = "Отметьте узел в дереве...";
+        private string _lastCheckedText = "Check a node in the tree...";
 
         public ObservableCollection<DemoTreeNode> Nodes { get; }
 

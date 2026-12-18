@@ -135,7 +135,7 @@ namespace Crystal.UI.Controls
                 CurrentSession = null;
             }
 
-            // Если переходы отключены или Popup уже закрыт — освобождаем ссылку на контент сразу
+            // If transitions are disabled or the Popup is already closed — release the content reference immediately
             if (_popup is null || !_popup.IsOpen)
             {
                 ReleaseDynamicDialogContent();

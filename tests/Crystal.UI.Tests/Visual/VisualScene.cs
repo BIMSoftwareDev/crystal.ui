@@ -7,8 +7,8 @@ using Crystal.UI.Theming;
 namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
-/// Сцены для визуальных эталонов: фиксированный набор контролов Crystal.UI,
-/// собранный в коде (без XAML) так, чтобы рендер был детерминированным.
+/// Scenes for the visual baselines: a fixed set of Crystal.UI controls,
+/// built in code (no XAML) so that the rendering is deterministic.
 /// </summary>
 internal static class VisualScene
 {
@@ -32,7 +32,7 @@ internal static class VisualScene
         heading.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBlock.Heading");
         stack.Children.Add(heading);
 
-        // Кнопки — все основные варианты
+        // Buttons — all main variants
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
         foreach (var (key, label) in new[]
                  {
@@ -60,7 +60,7 @@ internal static class VisualScene
         toggles.Children.Add(new RadioButton { Content = "Option B", GroupName = "visual" });
         stack.Children.Add(toggles);
 
-        // TextBox с подписью и подсказкой
+        // TextBox with a label and a hint
         var textBox = new TextBox
         {
             Width = 240,

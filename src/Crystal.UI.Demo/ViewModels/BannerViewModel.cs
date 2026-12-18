@@ -8,7 +8,7 @@ namespace Crystal.UI.Demo.ViewModels
         private bool _isInfoOpen = true;
         private bool _isWarningOpen = true;
         private bool _isErrorOpen = true;
-        private string _statusMessage = "Все баннеры открыты.";
+        private string _statusMessage = "All banners are open.";
 
         public BannerViewModel()
         {
@@ -48,12 +48,12 @@ namespace Crystal.UI.Demo.ViewModels
             IsInfoOpen = true;
             IsWarningOpen = true;
             IsErrorOpen = true;
-            StatusMessage = "Все баннеры восстановлены.";
+            StatusMessage = "All banners restored.";
         }
 
         private void OnBannerClosed(string? bannerName)
         {
-            StatusMessage = $"Закрыт баннер: {bannerName}";
+            StatusMessage = $"Banner closed: {bannerName}";
         }
     }
 }

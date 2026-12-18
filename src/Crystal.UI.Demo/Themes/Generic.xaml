@@ -56,7 +56,7 @@
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="ToolTip" Value="Показать XAML" />
+        <Setter Property="ToolTip" Value="Show the XAML" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
@@ -135,7 +135,7 @@
                                            StaysOpen="True"
                                            AllowFlipping="True"
                                            IsTabStop="False"
-                                           ToolTip="Показать XAML"
+                                           ToolTip="Show the XAML"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                            HorizontalContentAlignment="Center"
@@ -187,7 +187,7 @@
                                                 <Button x:Name="PART_CopyButton"
                                                         Command="{x:Static local:XamlDisplayEx.CopyXamlCommand}"
                                                         CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}"
-                                                        ToolTip="Копировать XAML"
+                                                        ToolTip="Copy the XAML"
                                                         Margin="0,0,2,0"
                                                         Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
@@ -196,7 +196,7 @@
                                                         controls:ButtonAssist.LeadingIcon="Copy" />
 
                                                 <Button Command="{x:Static controls:PopupBox.ClosePopupCommand}"
-                                                        ToolTip="Закрыть (Esc)"
+                                                        ToolTip="Close (Esc)"
                                                         Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
                                                         controls:ButtonAssist.Size="IconXs"
@@ -260,7 +260,7 @@
                         <Trigger Property="local:XamlDisplayEx.IsCopied" Value="True">
                             <Setter TargetName="PART_CopyButton" Property="controls:ButtonAssist.LeadingIcon" Value="Check" />
                             <Setter TargetName="PART_CopyButton" Property="Foreground" Value="{DynamicResource Crystal.Brush.Tag.Success.Foreground}" />
-                            <Setter TargetName="PART_CopyButton" Property="ToolTip" Value="Скопировано!" />
+                            <Setter TargetName="PART_CopyButton" Property="ToolTip" Value="Copied!" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

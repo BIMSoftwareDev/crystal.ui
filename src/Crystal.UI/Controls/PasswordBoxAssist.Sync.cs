@@ -63,7 +63,7 @@ namespace Crystal.UI.Controls
                 }
                 else
                 {
-                    // Затираем открытый пароль при скрытии
+                    // Wipe the revealed password when hiding
                     revealTextBox.Clear();
                 }
             }
@@ -96,7 +96,7 @@ namespace Crystal.UI.Controls
             if (sender is not PasswordBox passwordBox)
                 return;
 
-            // Если BindablePassword задан во ViewModel до загрузки, синхронизируем его в PasswordBox
+            // If BindablePassword is set in the ViewModel before load, sync it into the PasswordBox
             if (IsBindablePasswordActive(passwordBox))
             {
                 var boundPassword = GetBindablePassword(passwordBox) ?? string.Empty;

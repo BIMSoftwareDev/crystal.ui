@@ -30,7 +30,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Находит вложенный <see cref="DialogHost"/> по его <c>Identifier</c>.
+        /// Finds a nested <see cref="DialogHost"/> by its <c>Identifier</c>.
         /// </summary>
         public DialogHost? FindByIdentifier(object? identifier)
         {

@@ -11,8 +11,8 @@
              d:DesignWidth="1440">
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Модальные панели (OpenMode = Modal)"
-                                   Description="Панели выезжают поверх контента с затемнением фона. Закрываются кликом вне панели, клавишей Esc или командой DrawerHost.CloseDrawerCommand."
+        <localcontrols:DemoSection Title="Modal panels (OpenMode = Modal)"
+                                   Description="Panels slide in over the content with a dimmed background. They close on a click outside the panel, with the Esc key or with the DrawerHost.CloseDrawerCommand command."
                                    Margin="0,0,0,24">
             <smtx:XamlDisplay UniqueKey="DrawerHost_Modal_Directions"
                               HorizontalAlignment="Stretch">
@@ -20,15 +20,15 @@
                     <controls:DrawerHost OpenMode="Modal">
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="240" Margin="20">
-                                <TextBlock Text="Навигация (Left)"
+                                <TextBlock Text="Navigation (Left)"
                                            FontSize="15"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,16"
-                                           Text="Модальная панель слева с изоляцией фокуса клавиатуры."
+                                           Text="A modal panel on the left with keyboard focus isolation."
                                            FontSize="12"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
-                                <Button Content="Закрыть"
+                                <Button Content="Close"
                                         HorizontalAlignment="Left"
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
@@ -38,15 +38,15 @@
 
                         <controls:DrawerHost.RightDrawerContent>
                             <StackPanel Width="260" Margin="20">
-                                <TextBlock Text="Свойства объекта (Right)"
+                                <TextBlock Text="Object properties (Right)"
                                            FontSize="15"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,16"
-                                           Text="Инспектор параметров или быстрые фильтры справа."
+                                           Text="A parameter inspector or quick filters on the right."
                                            FontSize="12"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
-                                <Button Content="Закрыть"
+                                <Button Content="Close"
                                         HorizontalAlignment="Left"
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
@@ -57,16 +57,16 @@
                         <controls:DrawerHost.TopDrawerContent>
                             <DockPanel Margin="20,16">
                                 <Button DockPanel.Dock="Right"
-                                        Content="Понятно"
+                                        Content="Got it"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource Crystal.Button.Primary}"
                                         Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
                                         CommandParameter="{x:Static Dock.Top}" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Верхняя панель уведомлений (Top)"
+                                    <TextBlock Text="Top notification panel (Top)"
                                                FontWeight="SemiBold" />
                                     <TextBlock Margin="0,2,0,0"
-                                               Text="Подходит для глобальных оповещений или строки команд."
+                                               Text="Suits global announcements or a command bar."
                                                FontSize="12"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
@@ -76,16 +76,16 @@
                         <controls:DrawerHost.BottomDrawerContent>
                             <DockPanel Margin="20,16">
                                 <Button DockPanel.Dock="Right"
-                                        Content="Закрыть"
+                                        Content="Close"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
                                         CommandParameter="{x:Static Dock.Bottom}" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Нижняя панель журнала (Bottom)"
+                                    <TextBlock Text="Bottom log panel (Bottom)"
                                                FontWeight="SemiBold" />
                                     <TextBlock Margin="0,2,0,0"
-                                               Text="Используется для вывода логов, терминала или пакетных действий."
+                                               Text="Used to output logs, a terminal or batch actions."
                                                FontSize="12"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
@@ -95,14 +95,14 @@
                         <Grid>
                             <StackPanel HorizontalAlignment="Center"
                                         VerticalAlignment="Center">
-                                <TextBlock Text="Выберите сторону для открытия панели"
+                                <TextBlock Text="Choose the side the panel opens from"
                                            HorizontalAlignment="Center"
                                            Margin="0,0,0,14"
                                            FontSize="13"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
 
                                 <WrapPanel HorizontalAlignment="Center">
-                                    <Button Content="Слева"
+                                    <Button Content="Left"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Secondary}"
                                             Command="{x:Static controls:DrawerHost.OpenDrawerCommand}"
@@ -110,7 +110,7 @@
                                             controls:ButtonAssist.HasLeadingIcon="True"
                                             controls:ButtonAssist.LeadingIcon="ArrowLeft" />
 
-                                    <Button Content="Сверху"
+                                    <Button Content="Top"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Secondary}"
                                             Command="{x:Static controls:DrawerHost.OpenDrawerCommand}"
@@ -118,7 +118,7 @@
                                             controls:ButtonAssist.HasLeadingIcon="True"
                                             controls:ButtonAssist.LeadingIcon="ArrowUp" />
 
-                                    <Button Content="Справа"
+                                    <Button Content="Right"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Secondary}"
                                             Command="{x:Static controls:DrawerHost.OpenDrawerCommand}"
@@ -126,7 +126,7 @@
                                             controls:ButtonAssist.HasLeadingIcon="True"
                                             controls:ButtonAssist.LeadingIcon="ArrowRight" />
 
-                                    <Button Content="Снизу"
+                                    <Button Content="Bottom"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Secondary}"
                                             Command="{x:Static controls:DrawerHost.OpenDrawerCommand}"
@@ -141,8 +141,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Сдвигающий режим (OpenMode = Standard)"
-                                   Description="В режиме Standard боковая панель располагается в одной сетке с рабочей областью, сдвигая основной контент без блокирующего оверлея."
+        <localcontrols:DemoSection Title="Pushing mode (OpenMode = Standard)"
+                                   Description="In Standard mode the side panel shares one grid with the work area, pushing the main content without a blocking overlay."
                                    Margin="0,0,0,24">
             <smtx:XamlDisplay UniqueKey="DrawerHost_Standard_Push"
                               HorizontalAlignment="Stretch">
@@ -152,21 +152,21 @@
                                          IsLeftDrawerOpen="True">
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="210" Margin="16">
-                                <TextBlock Text="Проводник проекта"
+                                <TextBlock Text="Project explorer"
                                            FontWeight="SemiBold"
                                            Margin="0,0,0,12" />
                                 <Border Padding="10,7"
                                         CornerRadius="6"
                                         Background="{DynamicResource Crystal.Brush.Secondary}">
-                                    <TextBlock Text="Активная секция" FontSize="12" />
+                                    <TextBlock Text="Active section" FontSize="12" />
                                 </Border>
                                 <Border Padding="10,7" Margin="0,4,0,0">
-                                    <TextBlock Text="Компоненты"
+                                    <TextBlock Text="Components"
                                                FontSize="12"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </Border>
                                 <Border Padding="10,7" Margin="0,4,0,0">
-                                    <TextBlock Text="Ресурсы темы"
+                                    <TextBlock Text="Theme resources"
                                                FontSize="12"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </Border>
@@ -175,11 +175,11 @@
 
                         <StackPanel VerticalAlignment="Center"
                                     HorizontalAlignment="Center">
-                            <TextBlock Text="Рабочая область остаётся интерактивной при открытом сайдбаре."
+                            <TextBlock Text="The work area stays interactive while the sidebar is open."
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,14"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                            <ToggleButton Content="Боковая панель открыта"
+                            <ToggleButton Content="The side panel is open"
                                           HorizontalAlignment="Center"
                                           Style="{StaticResource Crystal.Button.Outline}"
                                           IsChecked="{Binding IsLeftDrawerOpen, ElementName=StandardHost, Mode=TwoWay}" />
@@ -189,8 +189,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Комбинированный режим и защита от случайного закрытия"
-                                   Description="Каждой стороне можно задать собственный режим: например, постоянное меню слева (LeftDrawerOpenMode=Standard) и модальная форма справа с отключённым закрытием по клику мимо (RightDrawerCloseOnClickAway=False).">
+        <localcontrols:DemoSection Title="A combined mode and protection against accidental closing"
+                                   Description="Each side can have its own mode: for example a permanent menu on the left (LeftDrawerOpenMode=Standard) and a modal form on the right with closing on click-away disabled (RightDrawerCloseOnClickAway=False).">
             <smtx:XamlDisplay UniqueKey="DrawerHost_Hybrid_ExplicitClose"
                               HorizontalAlignment="Stretch">
                 <Border Height="320">
@@ -202,14 +202,14 @@
 
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="190" Margin="16">
-                                <TextBlock Text="Меню (Standard)"
+                                <TextBlock Text="Menu (Standard)"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,14"
-                                           Text="Остаётся на месте, пока не свернут вручную."
+                                           Text="Stays in place until collapsed manually."
                                            FontSize="12"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
-                                <Button Content="Свернуть меню"
+                                <Button Content="Collapse the menu"
                                         HorizontalAlignment="Left"
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         Command="{x:Static controls:DrawerHost.ToggleDrawerCommand}"
@@ -219,21 +219,21 @@
 
                         <controls:DrawerHost.RightDrawerContent>
                             <StackPanel Width="280" Margin="20">
-                                <TextBlock Text="Редактирование записи"
+                                <TextBlock Text="Edit the record"
                                            FontSize="15"
                                            FontWeight="SemiBold" />
                                 <TextBlock Margin="0,6,0,18"
-                                           Text="Клик по затемнённому фону и клавиша Esc отключены, чтобы не потерять несохранённые данные."
+                                           Text="Clicking the dimmed background and the Esc key are disabled so that unsaved data is not lost."
                                            FontSize="12"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Сохранить"
+                                    <Button Content="Save"
                                             Margin="0,0,8,0"
                                             Style="{StaticResource Crystal.Button.Primary}"
                                             Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
                                             CommandParameter="{x:Static Dock.Right}" />
-                                    <Button Content="Отмена"
+                                    <Button Content="Cancel"
                                             Style="{StaticResource Crystal.Button.Outline}"
                                             Command="{x:Static controls:DrawerHost.CloseDrawerCommand}"
                                             CommandParameter="{x:Static Dock.Right}" />
@@ -245,12 +245,12 @@
                             <StackPanel HorizontalAlignment="Center"
                                         VerticalAlignment="Center">
                                 <WrapPanel HorizontalAlignment="Center">
-                                    <Button Content="Переключить левое меню"
+                                    <Button Content="Toggle the left menu"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Secondary}"
                                             Command="{x:Static controls:DrawerHost.ToggleDrawerCommand}"
                                             CommandParameter="{x:Static Dock.Left}" />
-                                    <Button Content="Открыть форму справа (Modal)"
+                                    <Button Content="Open the form on the right (Modal)"
                                             Margin="4"
                                             Style="{StaticResource Crystal.Button.Primary}"
                                             Command="{x:Static controls:DrawerHost.OpenDrawerCommand}"

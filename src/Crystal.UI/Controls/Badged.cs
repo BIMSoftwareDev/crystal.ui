@@ -132,7 +132,7 @@ namespace Crystal.UI.Controls
             DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(Badged), new PropertyMetadata(default(CornerRadius)));
 
         /// <summary>
-        /// Скругление самой обёртки вокруг контента (а не индикатора).
+        /// Rounding of the wrapper around the content itself (not of the indicator).
         /// </summary>
         public CornerRadius CornerRadius
         {

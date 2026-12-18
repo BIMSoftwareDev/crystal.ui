@@ -262,7 +262,7 @@ namespace Crystal.UI.Controls
             if (max <= min || double.IsNaN(e.NewValue) || double.IsInfinity(e.NewValue))
                 return;
 
-            // 1. Линейный режим (анимация ширины визуального индикатора без вмешательства в PART_Indicator)
+            // 1. Linear mode (animates the width of the visual indicator without touching PART_Indicator)
             if (progressBar.Template?.FindName("PART_VisualIndicator", progressBar) is FrameworkElement visualIndicator &&
                 progressBar.Template.FindName("PART_Track", progressBar) is FrameworkElement track)
             {
@@ -287,7 +287,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            // 2. Круговой режим (анимация PART_Arc.Value с автоматическим возвратом к TemplateBinding)
+            // 2. Circular mode (animates PART_Arc.Value and automatically reverts to the TemplateBinding)
             if (progressBar.Template?.FindName("PART_Arc", progressBar) is Arc arc)
             {
                 var fromValue = arc.HasAnimatedProperties ? arc.Value : e.OldValue;

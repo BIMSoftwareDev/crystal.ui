@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
 <body>
 <div class="window">
   <!-- CrystalWindow chrome -->
@@ -18,58 +18,58 @@
   <div class="content">
     <div class="headrow">
       <div>
-        <div class="h1">Поиск коллизий</div>
-        <div class="sub">ЖК «Северный квартал» · Корпус 2 — модель <span class="mono">2_KR-AR.rvt</span> открыта в Revit, доступно 12 480 элементов</div>
+        <div class="h1">Clash search</div>
+        <div class="sub">“Severny Kvartal” residential complex · Building 2 — model <span class="mono">2_KR-AR.rvt</span> is open in Revit, 12 480 elements available</div>
       </div>
       <div class="sp">
         <span class="tag neutral"><span class="dot"></span>Revit 2024</span>
-        <span class="tag success"><span class="dot"></span>Модель подключена</span>
+        <span class="tag success"><span class="dot"></span>Model connected</span>
       </div>
     </div>
 
     <div class="banner info">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-      <div><b>Последний запуск — сегодня в 09:41.</b> Найдено 47 коллизий: 12 критичных пересечений твёрдых тел и 35 мягких с зазором менее 10 мм. Настройки сохранены под именем «КР против ИОС».</div>
+      <div><b>The last run was today at 09:41.</b> Found 47 clashes: 12 critical solid-body intersections and 35 soft ones with a clearance under 10 mm. Settings saved as “Structure vs MEP”.</div>
     </div>
 
     <div class="row" style="align-items:flex-start">
       <!-- Left column -->
       <div class="grow" style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><div><div class="t">Область проверки</div><div class="d">Откуда брать элементы для теста</div></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><div><div class="t">Check scope</div><div class="d">Where to take the elements for the test</div></div></div>
           <div class="card-body">
             <div class="grid2">
-              <div class="field"><label class="lbl">Область <span class="req">*</span></label>
-                <div class="input"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Весь проект<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="field"><label class="lbl">Scope <span class="req">*</span></label>
+                <div class="input"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Whole project<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
               </div>
-              <div class="field"><label class="lbl">Уровень / зона</label>
-                <div class="input">Уровень 3<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="field"><label class="lbl">Level / zone</label>
+                <div class="input">Level 3<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
               </div>
             </div>
-            <div class="field"><label class="lbl">Фильтр по имени элемента</label>
-              <div class="input ph"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Например, «Стена — монолит» или «Труба Ø110»<span class="mono" style="margin-left:auto;color:var(--muted)">⌘K</span></div>
-              <div class="hint">Пусто — проверять все элементы области, включая скрытые на виде.</div>
+            <div class="field"><label class="lbl">Filter by element name</label>
+              <div class="input ph"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>For example, “Wall — cast-in-place” or “Pipe Ø110”<span class="mono" style="margin-left:auto;color:var(--muted)">⌘K</span></div>
+              <div class="hint">Empty — check every element in the scope, including those hidden in the view.</div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><div><div class="t">Наборы элементов</div><div class="d">Сравниваем набор A против набора B</div></div><div class="sp"><button class="btn ghost xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Новый набор</button></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><div><div class="t">Element sets</div><div class="d">Compare set A against set B</div></div><div class="sp"><button class="btn ghost xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New set</button></div></div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
             <div class="setrow">
               <div class="avatar">A</div>
-              <div style="flex:1;min-width:0"><div class="nm">Несущие конструкции</div><div class="ds">Стены · Колонны · Перекрытия · Балки</div></div>
-              <span class="cat">1 064 элемента</span>
+              <div style="flex:1;min-width:0"><div class="nm">Structural elements</div><div class="ds">Walls · Columns · Floors · Beams</div></div>
+              <span class="cat">1 064 elements</span>
               <div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
             <div style="display:flex;justify-content:center"><div class="iconbtn" style="border:1px solid var(--border);background:var(--card);width:32px;height:32px"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></div></div>
             <div class="setrow">
               <div class="avatar" style="background:var(--success-bg);color:var(--success-fg);border-color:var(--success-br)">B</div>
-              <div style="flex:1;min-width:0"><div class="nm">Инженерные системы</div><div class="ds">Трубы · Воздуховоды · Кабельные лотки</div></div>
-              <span class="cat">778 элементов</span>
+              <div style="flex:1;min-width:0"><div class="nm">MEP systems</div><div class="ds">Pipes · Ducts · Cable trays</div></div>
+              <span class="cat">778 elements</span>
               <div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
-            <div class="hint">Будет проверено пар: <span class="num" style="color:var(--fg);font-weight:600">1 842</span> из 1 842 возможных после отсечения по bounding box · примерно 2 минуты</div>
+            <div class="hint">Pairs to be checked: <span class="num" style="color:var(--fg);font-weight:600">1 842</span> of 1 842 possible after bounding-box culling · about 2 minutes</div>
           </div>
         </div>
       </div>
@@ -77,47 +77,47 @@
       <!-- Right column -->
       <div style="width:340px;flex:none;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Допуски</div><div class="d">Миллиметры, как в Revit</div></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Tolerances</div><div class="d">Millimetres, as in Revit</div></div></div>
           <div class="card-body">
-            <div class="field"><label class="lbl">Зазор для мягких коллизий</label>
+            <div class="field"><label class="lbl">Clearance for soft clashes</label>
               <div style="display:flex;align-items:center;gap:10px">
                 <div class="stepper"><div class="stepbtn" style="border-radius:6px 0 0 6px">−</div><div class="input" style="border-radius:0;border-left:none;border-right:none">10</div><div class="stepbtn" style="border-radius:0 6px 6px 0;border-left:none">+</div></div>
-                <span style="color:var(--muted)">мм</span>
-                <span class="tag warning">мягкая &lt; 10 мм</span>
+                <span style="color:var(--muted)">mm</span>
+                <span class="tag warning">soft &lt; 10 mm</span>
               </div>
-              <div class="hint">Пары ближе этого расстояния помечаются как «требуют проверки».</div>
+              <div class="hint">Pairs closer than this distance are marked as “needs review”.</div>
             </div>
-            <div class="field"><label class="lbl">Минимальная глубина пересечения</label>
+            <div class="field"><label class="lbl">Minimum intersection depth</label>
               <div style="display:flex;align-items:center;gap:10px">
                 <div class="stepper"><div class="stepbtn" style="border-radius:6px 0 0 6px">−</div><div class="input" style="border-radius:0;border-left:none;border-right:none">1</div><div class="stepbtn" style="border-radius:0 6px 6px 0;border-left:none">+</div></div>
-                <span style="color:var(--muted)">мм</span>
+                <span style="color:var(--muted)">mm</span>
               </div>
-              <div class="hint">Касания меньше 1 мм игнорируем — это шум моделирования.</div>
+              <div class="hint">Contacts under 1 mm are ignored — that is modelling noise.</div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1v7Z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="t">Правила проверки</div></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1v7Z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="t">Check rules</div></div></div>
           <div class="card-body" style="padding-top:8px;padding-bottom:8px">
-            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Твёрдые пересечения <small>(hard clash)</small></div>
-            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Мягкие коллизии по зазору</div>
-            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Игнорировать встраивание в стену</div>
-            <div class="chk"><span class="box"></span>Только видимые на текущем виде</div>
-            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Учитывать группы и массивы<span class="sp"><span class="switch"></span></span></div>
+            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Hard intersections <small>(hard clash)</small></div>
+            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Soft clashes by clearance</div>
+            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Ignore embedding into a wall</div>
+            <div class="chk"><span class="box"></span>Only those visible in the current view</div>
+            <div class="chk"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Include groups and arrays<span class="sp"><span class="switch"></span></span></div>
           </div>
-          <div class="card-foot"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>4 правила из сохранённого набора<span class="sp"><button class="btn link xs">Изменить правила</button></span></div>
+          <div class="card-foot"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>4 rules from the saved set<span class="sp"><button class="btn link xs">Edit rules</button></span></div>
         </div>
       </div>
     </div>
   </div>
 
   <div class="footerbar">
-    <span style="color:var(--muted);font-size:12px">≈ 2 мин · 1 842 пары · отчёт в HTML и Excel</span>
+    <span style="color:var(--muted);font-size:12px">≈ 2 min · 1 842 pairs · an HTML and Excel report</span>
     <div class="sp">
-      <button class="btn secondary">Сохранить набор</button>
-      <button class="btn outline">Отмена</button>
-      <button class="btn primary lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg>Запустить проверку</button>
+      <button class="btn secondary">Save set</button>
+      <button class="btn outline">Cancel</button>
+      <button class="btn primary lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg>Run check</button>
     </div>
   </div>
 </div>

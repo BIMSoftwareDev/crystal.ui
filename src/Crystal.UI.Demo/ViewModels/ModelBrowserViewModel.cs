@@ -5,52 +5,52 @@ using System.Collections.ObjectModel;
 namespace Crystal.UI.Demo.ViewModels
 {
     /// <summary>
-    /// Композит «Браузер модели»: дерево категорий Revit-модели с каскадными чекбоксами
-    /// и счётчиками, строка поиска и сводка по отмеченным категориям.
+    /// Model browser composite: Revit model category tree with cascading checkboxes
+    /// and counters, a search box and a summary of the checked categories.
     /// </summary>
     public class ModelBrowserViewModel : BindableBase
     {
         private DemoTreeNode? _selectedNode;
         private string _searchText = string.Empty;
-        private string _checkedSummary = "Отметьте категории для проверки";
+        private string _checkedSummary = "Check the categories to validate";
 
         public ModelBrowserViewModel()
         {
             var architecture = new DemoTreeNode
             {
-                Name = "Архитектура",
+                Name = "Architecture",
                 Counter = "412",
                 IsChecked = true,
                 Children =
                 {
-                    new DemoTreeNode { Name = "Стены", Counter = "184", IsChecked = true },
-                    new DemoTreeNode { Name = "Перекрытия", Counter = "96" },
-                    new DemoTreeNode { Name = "Окна", Counter = "58" },
-                    new DemoTreeNode { Name = "Двери", Counter = "74" }
+                    new DemoTreeNode { Name = "Walls", Counter = "184", IsChecked = true },
+                    new DemoTreeNode { Name = "Slabs", Counter = "96" },
+                    new DemoTreeNode { Name = "Windows", Counter = "58" },
+                    new DemoTreeNode { Name = "Doors", Counter = "74" }
                 }
             };
 
             var structure = new DemoTreeNode
             {
-                Name = "Конструкции",
+                Name = "Structures",
                 Counter = "268",
                 Children =
                 {
-                    new DemoTreeNode { Name = "Колонны", Counter = "112" },
-                    new DemoTreeNode { Name = "Балки", Counter = "132" },
-                    new DemoTreeNode { Name = "Фундамент", Counter = "24" }
+                    new DemoTreeNode { Name = "Columns", Counter = "112" },
+                    new DemoTreeNode { Name = "Beams", Counter = "132" },
+                    new DemoTreeNode { Name = "Foundation", Counter = "24" }
                 }
             };
 
             var mep = new DemoTreeNode
             {
-                Name = "Инженерные системы",
+                Name = "MEP systems",
                 Counter = "736",
                 Children =
                 {
-                    new DemoTreeNode { Name = "Трубы", Counter = "402" },
-                    new DemoTreeNode { Name = "Воздуховоды", Counter = "218" },
-                    new DemoTreeNode { Name = "Кабельные лотки", Counter = "116" }
+                    new DemoTreeNode { Name = "Pipes", Counter = "402" },
+                    new DemoTreeNode { Name = "Ducts", Counter = "218" },
+                    new DemoTreeNode { Name = "Cable trays", Counter = "116" }
                 }
             };
 
@@ -61,7 +61,7 @@ namespace Crystal.UI.Demo.ViewModels
             ClearSelectionCommand = new DelegateCommand(() =>
             {
                 SelectedNode = null;
-                CheckedSummary = "Отметьте категории для проверки";
+                CheckedSummary = "Check the categories to validate";
             });
         }
 
@@ -95,14 +95,14 @@ namespace Crystal.UI.Demo.ViewModels
 
             var state = node.IsChecked switch
             {
-                true => "включена",
-                false => "выключена",
-                null => "частично"
+                true => "on",
+                false => "off",
+                null => "partial"
             };
 
             CheckedSummary = node.Counter is null
                 ? $"«{node.Name}» {state}"
-                : $"«{node.Name}» {state} · элементов: {node.Counter}";
+                : $"{node.Name}: {state} · elements: {node.Counter}";
         }
     }
 }

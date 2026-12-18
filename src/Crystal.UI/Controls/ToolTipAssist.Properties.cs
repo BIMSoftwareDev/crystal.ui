@@ -49,7 +49,7 @@ namespace Crystal.UI.Controls
             }
             catch (ArgumentException)
             {
-                // Метаданные для данного типа уже были переопределены хост-приложением или сторонней библиотекой.
+                // The metadata for this type has already been overridden by the host application or a third-party library.
             }
         }
 

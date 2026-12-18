@@ -12,23 +12,23 @@ namespace Crystal.UI.Controls
     public enum CrystalTabVariant
     {
         /// <summary>
-        /// Подчеркнутые вкладки.
+        /// Underlined tabs.
         /// </summary>
         Underlined = 0,
 
         /// <summary>
-        /// Сегментированный переключатель на приглушенной подложке.
+        /// Segmented toggle on a muted background.
         /// </summary>
         Segmented = 1,
 
         /// <summary>
-        /// Капсульные вкладки без общей подложки (фильтры и боковая навигация).
+        /// Capsule tabs without a shared background (filters and side navigation).
         /// </summary>
         Pills = 2
     }
 
     /// <summary>
-    /// Размерная шкала вкладок.
+    /// Size scale of tabs.
     /// </summary>
     public enum CrystalTabSize
     {
@@ -38,28 +38,28 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Режим отображения кнопки закрытия на закрываемых вкладках.
+    /// Display mode of the close button on closable tabs.
     /// </summary>
     public enum TabCloseButtonDisplay
     {
         /// <summary>
-        /// Кнопка закрытия видна всегда.
+        /// The close button is always visible.
         /// </summary>
         Always = 0,
 
         /// <summary>
-        /// Кнопка видна при наведении мыши или на активной вкладке (ширина вкладки не прыгает).
+        /// The button is visible on mouse hover or on the active tab (the tab width does not jump).
         /// </summary>
         HoverOrSelected = 1,
 
         /// <summary>
-        /// Кнопка видна только на выбранной вкладке.
+        /// The button is visible only on the selected tab.
         /// </summary>
         SelectedOnly = 2
     }
 
     /// <summary>
-    /// Аргументы отменяемого события перед закрытием вкладки.
+    /// Arguments of the cancellable event before a tab is closed.
     /// </summary>
     public sealed class TabItemClosingEventArgs(RoutedEvent routedEvent, object source, TabItem tabItem, object? item)
         : RoutedEventArgs(routedEvent, source)
@@ -72,7 +72,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Аргументы события после закрытия вкладки.
+    /// Arguments of the event raised after a tab is closed.
     /// </summary>
     public sealed class TabItemClosedEventArgs(RoutedEvent routedEvent, object source, TabItem tabItem, object? item)
         : RoutedEventArgs(routedEvent, source)
@@ -83,7 +83,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Присоединенные свойства, команды и события уровня <see cref="TabControl"/>.
+    /// Attached properties, commands and events at the <see cref="TabControl"/> level.
     /// </summary>
     public static partial class TabAssist
     {

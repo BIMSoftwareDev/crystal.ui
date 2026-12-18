@@ -31,15 +31,15 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <Button Content="Открыть сайт Lucide Icons"
+        <Button Content="Open the Lucide Icons website"
                 Command="{Binding OpenLucideWebsiteCommand}"
                 HorizontalAlignment="Left"
                 Padding="0"
                 ToolTip="https://lucide.dev/icons"
                 Style="{StaticResource Crystal.Button.Link}" />
 
-        <localcontrols:DemoSection Title="Размеры и пресеты (Size &amp; Styles)"
-                                   Description="Размер задаётся свойством Size, пресетами стилей (Xs..Xl) или наследуемым свойством PackIcon.DefaultSize на родительском контейнере."
+        <localcontrols:DemoSection Title="Sizes and presets (Size &amp; Styles)"
+                                   Description="The size is set by the Size property, by style presets (Xs..Xl) or by the inherited PackIcon.DefaultSize property on a parent container."
                                    Margin="0,20,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -96,8 +96,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Трансформации и вращение (Flip, Rotation, Spin)"
-                                   Description="Отражение по осям (Flip), статический поворот (Rotation) и аппаратная анимация вращения (Spin, SpinDuration, SpinAutoReverse)."
+        <localcontrols:DemoSection Title="Transformations and rotation (Flip, Rotation, Spin)"
+                                   Description="Flipping on the axes (Flip), a static rotation (Rotation) and a hardware-accelerated spin animation (Spin, SpinDuration, SpinAutoReverse)."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -164,8 +164,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Контейнер иконки: Варианты (PackIconContainer.Variant)"
-                                   Description="Пять вариантов оформления поверхности контейнера: Outline, Subtle, Soft, Filled и Ghost."
+        <localcontrols:DemoSection Title="Icon container: Variants (PackIconContainer.Variant)"
+                                   Description="Five variants of the container surface design: Outline, Subtle, Soft, Filled and Ghost."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -220,8 +220,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Контейнер иконки: Цветовые схемы (ColorScheme)"
-                                   Description="Девять преднастроенных семантических палитр. Автоматически адаптируют фон, рамку и цвет глифа."
+        <localcontrols:DemoSection Title="Icon container: Color schemes (ColorScheme)"
+                                   Description="Nine preset semantic palettes. They adapt the background, border and glyph color automatically."
                                    Margin="0,0,0,20">
             <StackPanel>
                 <WrapPanel VerticalAlignment="Center" Margin="0,0,0,16">
@@ -356,8 +356,8 @@
             </StackPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Контейнер иконки: Размеры и Форма (Size &amp; Shape)"
-                                   Description="Пять размерных пресетов (Xs 24px .. Xl 44px) и три геометрические формы (Rounded, Circle, Square)."
+        <localcontrols:DemoSection Title="Icon container: Sizes and Shape (Size &amp; Shape)"
+                                   Description="Five size presets (Xs 24px .. Xl 44px) and three geometric shapes (Rounded, Circle, Square)."
                                    Margin="0,0,0,20">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">

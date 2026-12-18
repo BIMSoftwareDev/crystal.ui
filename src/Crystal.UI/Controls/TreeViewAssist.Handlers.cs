@@ -164,7 +164,7 @@ namespace Crystal.UI.Controls
                 if (ReferenceEquals(current, stopAt))
                     return true;
 
-                // Отсекаем события, пришедшие из дочерних TreeViewItem поддерева
+                // Cut off events coming from child TreeViewItem nodes of the subtree
                 if (current is TreeViewItem && !ReferenceEquals(current, treeViewItem))
                     return false;
 

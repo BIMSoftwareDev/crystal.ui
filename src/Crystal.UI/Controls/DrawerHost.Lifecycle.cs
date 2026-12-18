@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost : ContentControl
     {
-        #region Жизненный цикл шаблона и обработка ввода
+        #region Template lifecycle and input handling
 
         public override void OnApplyTemplate()
         {
@@ -78,7 +78,7 @@ namespace Crystal.UI.Controls
             if (e.Handled || e.Key != Key.Escape || !CloseOnEscape)
                 return;
 
-            // Закрываем верхнюю открытую Modal-панель (bubbling гарантирует, что открытые внутри ComboBox/Popup закроются первыми)
+            // Close the topmost open Modal panel (bubbling guarantees that the ones opened inside a ComboBox/Popup close first)
             if (TryGetTopmostOpenDrawer(modalOnly: true, out var topModalDock))
             {
                 SetDrawerOpen(topModalDock, false);
@@ -118,7 +118,7 @@ namespace Crystal.UI.Controls
 
             _lastMeasuredAxisSizes[dockIndex] = axisSize;
 
-            // Автоматически паркуем закрытую панель за пределы экрана при первичной разметке и ресайзе окна/контента
+            // Park the closed panel off-screen on the first layout pass and on resize of the window/content
             if (!IsDrawerOpen(dock) && !_isDrawerAnimating[dockIndex])
                 ParkDrawerClosedImmediate(dock, axisSize);
         }
@@ -217,6 +217,6 @@ namespace Crystal.UI.Controls
             }
         }
 
-        #endregion Жизненный цикл шаблона и обработка ввода
+        #endregion Template lifecycle and input handling
     }
 }

@@ -35,8 +35,8 @@ namespace Crystal.UI.Controls
         #region Target & HintProxy
 
         /// <summary>
-        /// Целевой контрол ввода (<see cref="TextBox"/>, <see cref="PasswordBox"/>, <see cref="ComboBox"/> и др.).
-        /// Автоматически создаёт и освобождает <see cref="IHintProxy"/> через <see cref="HintProxyFabric"/>.
+        /// Target input control (<see cref="TextBox"/>, <see cref="PasswordBox"/>, <see cref="ComboBox"/> etc.).
+        /// Automatically creates and releases the <see cref="IHintProxy"/> through <see cref="HintProxyFabric"/>.
         /// </summary>
         public static readonly DependencyProperty TargetProperty =
             DependencyProperty.Register(
@@ -52,7 +52,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Явный прокси для нестандартных сценариев. Если задан, имеет приоритет над <see cref="Target"/>.
+        /// Explicit proxy for custom scenarios. When set, it takes priority over <see cref="Target"/>.
         /// </summary>
         public static readonly DependencyProperty HintProxyProperty =
             DependencyProperty.Register(

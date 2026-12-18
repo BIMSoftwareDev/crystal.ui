@@ -60,7 +60,7 @@ namespace Crystal.UI.Controls
 
             if (IsPopupOpen && !IsKeyboardFocusWithin && !StaysOpen)
             {
-                // Не закрываем, если фокус перешёл внутрь самого визуального дерева открытого попапа
+                // Do not close if focus moved inside the visual tree of the open popup itself
                 if (_popup?.IsKeyboardFocusWithin == true)
                     return;
 

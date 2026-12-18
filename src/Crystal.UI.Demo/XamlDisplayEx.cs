@@ -219,7 +219,7 @@ namespace Crystal.UI.Demo
 
         private static bool TrySetClipboardText(string text)
         {
-            // Защита от кратковременной блокировки буфера обмена Win32 (CLIPBRD_E_CANT_OPEN)
+            // Protection against a short Win32 clipboard lock (CLIPBRD_E_CANT_OPEN)
             for (var attempt = 0; attempt < 4; attempt++)
             {
                 try
@@ -316,11 +316,11 @@ namespace Crystal.UI.Demo
             editor.Options.AllowScrollBelowDocument = false;
             editor.Options.HighlightCurrentLine = false;
 
-            // Скрываем мигающий курсор в ReadOnly-режиме, сохраняя выделение мышью и Ctrl+C
+            // Hide the blinking caret in ReadOnly mode while keeping mouse selection and Ctrl+C
             editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
             editor.TextArea.SelectionBorder = null;
             editor.TextArea.SelectionCornerRadius = 3.0;
-            // null оставляет цвета подсветки синтаксиса внутри выделенного блока текста
+            // null keeps the syntax highlight colors inside the selected text block
             editor.TextArea.SelectionForeground = null;
         }
 
@@ -399,7 +399,7 @@ namespace Crystal.UI.Demo
             if (canScrollDown || canScrollUp)
                 return;
 
-            // Пробрасываем прокрутку родительской странице, если редактор не скроллится или упёрся в границу
+            // Bubble the scroll up to the parent page when the editor has nothing left to scroll or has hit its edge
             if (VisualTreeHelper.GetParent(editor) is UIElement parent)
             {
                 e.Handled = true;
@@ -443,7 +443,7 @@ namespace Crystal.UI.Demo
                 using var xmlReader = XmlReader.Create(stringReader, settings);
                 var definition = HighlightingLoader.Load(xmlReader, HighlightingManager.Instance);
 
-                // Разрешаем цвета из семантических токенов Crystal.Brush.* с фоллбэками по шкале Primer/Crystal
+                // Allow colors from the semantic Crystal.Brush.* tokens with fallbacks along the Primer/Crystal scale
                 var comment = TryGetColor(context, "Crystal.Brush.Muted.Foreground",
                     isDark ? Color.FromRgb(0x8B, 0x94, 0x9E) : Color.FromRgb(0x59, 0x63, 0x6E));
                 var delimiter = TryGetColor(context, "Crystal.Brush.Pale.Foreground",

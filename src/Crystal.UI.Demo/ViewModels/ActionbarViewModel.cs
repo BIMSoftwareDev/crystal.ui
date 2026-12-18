@@ -31,33 +31,33 @@ namespace Crystal.UI.Demo.ViewModels
             [
                 new ActionbarItemViewModel
                 {
-                    Code = "КР-01.24", Title = "Схема расположения фундаментных плит", Section = "КЖ",
-                    Author = "Смирнов А.В.", Size = "4.2 МБ"
+                    Code = "ST-01.24", Title = "Foundation slab layout plan", Section = "ST",
+                    Author = "A.V. Smirnov", Size = "4.2 MB"
                 },
                 new ActionbarItemViewModel
                 {
-                    Code = "АР-03.11", Title = "Поэтажные планы типового этажа (корп. 2)", Section = "АР",
-                    Author = "Козлова Е.С.", Size = "12.8 МБ"
+                    Code = "AR-03.11", Title = "Floor plans of the typical floor (block 2)", Section = "AR",
+                    Author = "E.S. Kozlova", Size = "12.8 MB"
                 },
                 new ActionbarItemViewModel
                 {
-                    Code = "ОВ-02.05", Title = "Аксонометрическая схема вентиляции паркинга", Section = "ОВиК",
-                    Author = "Морозов Д.И.", Size = "3.1 МБ"
+                    Code = "HVAC-02.05", Title = "Axonometric diagram of the parking ventilation", Section = "HVAC",
+                    Author = "D.I. Morozov", Size = "3.1 MB"
                 },
                 new ActionbarItemViewModel
                 {
-                    Code = "ЭОМ-04.02", Title = "Однолинейная схема главного распределительного щита", Section = "ЭОМ",
-                    Author = "Волков П.Н.", Size = "1.9 МБ"
+                    Code = "ELE-04.02", Title = "Single-line diagram of the main distribution board", Section = "ELE",
+                    Author = "P.N. Volkov", Size = "1.9 MB"
                 },
                 new ActionbarItemViewModel
                 {
-                    Code = "ВК-01.08", Title = "Спецификация оборудования насосной станции", Section = "ВК",
-                    Author = "Соколова М.А.", Size = "850 КБ"
+                    Code = "PLB-01.08", Title = "Equipment specification of the pump station", Section = "PLB",
+                    Author = "M.A. Sokolova", Size = "850 KB"
                 },
                 new ActionbarItemViewModel
                 {
-                    Code = "ПОС-01.01", Title = "Календарный план производства работ и стройгенплан", Section = "ПОС",
-                    Author = "Лебедев И.К.", Size = "6.4 МБ"
+                    Code = "POS-01.01", Title = "Work schedule and site plan", Section = "CDP",
+                    Author = "I.K. Lebedev", Size = "6.4 MB"
                 }
             ];
 
@@ -77,7 +77,7 @@ namespace Crystal.UI.Demo.ViewModels
         private bool _closeOnEscape = true;
         private bool _isAnimationEnabled = true;
         private bool _showCloseButton = true;
-        private string _lastActionStatus = "Выберите элементы в списке или нажмите действие на панели";
+        private string _lastActionStatus = "Select items in the list or click an action on the panel";
         private bool _isListActionbarOpen;
         private int _selectedItemsCount;
         private bool _suppressSelectionSync;
@@ -205,8 +205,8 @@ namespace Crystal.UI.Demo.ViewModels
                 return;
 
             LastActionStatus = SelectedItemsCount > 0
-                ? $"Выполнено действие «{actionName}» для выбранных элементов ({SelectedItemsCount} шт.)"
-                : $"Выполнено действие «{actionName}»";
+                ? $"Action {actionName} completed for the selected items ({SelectedItemsCount} pcs.)"
+                : $"Action {actionName} completed";
         }
     }
 }

@@ -95,8 +95,8 @@ namespace Crystal.UI.Controls
         #region ExpandProgress (Infrastructure)
 
         /// <summary>
-        /// Служебное свойство прогресса анимации расширения ползунка (0..1).
-        /// Публично для корректного разрешения PropertyPath в Storyboard на net48/net8.
+        /// Service property for the thumb expansion animation progress (0..1).
+        /// Public so PropertyPath resolves correctly in a Storyboard on net48/net8.
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty ExpandProgressProperty =
@@ -118,7 +118,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Вычисляет текущую толщину ползунка на основе базовой толщины, толщины при наведении и прогресса анимации (0..1).
+    /// Computes the current thumb thickness from the base thickness, the hover thickness and the animation progress (0..1).
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ScrollBarThumbThicknessConverter : IMultiValueConverter

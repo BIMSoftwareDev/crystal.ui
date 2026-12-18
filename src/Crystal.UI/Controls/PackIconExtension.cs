@@ -70,7 +70,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Возвращает замороженный <see cref="ImageSource"/> из <see cref="PackIconKind"/> (например, для <c>Window.Icon</c>).
+    /// Returns a frozen <see cref="ImageSource"/> from <see cref="PackIconKind"/> (for example, for <c>Window.Icon</c>).
     /// </summary>
     [MarkupExtensionReturnType(typeof(ImageSource))]
     public class PackIconImageExtension : MarkupExtension

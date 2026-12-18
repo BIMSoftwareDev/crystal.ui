@@ -11,8 +11,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Ссылка на исходники библиотеки из этого же репозитория.
-         Если используете пакет, замените на:
+    <!-- Reference to the library sources from this same repository.
+         If you use the package, replace it with:
          <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" /> -->
     <ProjectReference Include="..\..\src\Crystal.UI\Crystal.UI.csproj" />
   </ItemGroup>

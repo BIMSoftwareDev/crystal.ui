@@ -5,8 +5,8 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Каждая ссылка {DynamicResource/StaticResource Crystal.*} из XAML должна разрешаться
-/// в ключ, объявленный либо в XAML темы, либо в Theming/*.cs.
+/// Every {DynamicResource/StaticResource Crystal.*} reference in XAML must resolve
+/// to a key declared either in the theme XAML or in Theming/*.cs.
 /// </summary>
 public class ThemeResourceReferenceTests
 {

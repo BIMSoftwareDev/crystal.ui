@@ -9,7 +9,7 @@ namespace Crystal.UI.Controls
 {
     public partial class DrawerHost : ContentControl
     {
-        #region События (Opened / Closing / Closed)
+        #region Events (Opened / Closing / Closed)
 
         public static readonly RoutedEvent DrawerOpenedEvent =
             EventManager.RegisterRoutedEvent(
@@ -56,8 +56,8 @@ namespace Crystal.UI.Controls
 
         protected virtual void OnDrawerClosed(DrawerClosedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
-        #endregion События (Opened / Closing / Closed)
-        #region Публичные методы управления
+        #endregion Events (Opened / Closing / Closed)
+        #region Public control methods
 
         public bool IsDrawerOpen(Dock dock) => dock switch
         {
@@ -92,6 +92,6 @@ namespace Crystal.UI.Controls
 
         public void CloseAllDrawers() => SetAllDrawersOpen(false);
 
-        #endregion Публичные методы управления
+        #endregion Public control methods
     }
 }

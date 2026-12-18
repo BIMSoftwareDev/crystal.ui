@@ -6,9 +6,9 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Данные иконок: Icons.json вшит в сборку (EmbeddedResource) и разбирается при первом
-/// обращении к PackIcon. Тесты следят, что тримминг (tools/trim_icons.py) не потерял
-/// иконки и не сломал path data.
+/// Icon data: Icons.json is embedded in the assembly (EmbeddedResource) and parsed on the first
+/// access to PackIcon. The tests verify that the trimming (tools/trim_icons.py) has not lost
+/// icons and has not broken the path data.
 /// </summary>
 public class IconDataTests
 {
@@ -43,7 +43,7 @@ public class IconDataTests
     public void Icons_json_covers_all_PackIconKind_values()
     {
         var data = PackIconDataFactory.CreateIcons();
-        var kinds = Enum.GetValues(typeof(PackIconKind)).Length - 1; // без None
+        var kinds = Enum.GetValues(typeof(PackIconKind)).Length - 1; // excluding None
 
         Assert.Equal(kinds, data.Count);
     }

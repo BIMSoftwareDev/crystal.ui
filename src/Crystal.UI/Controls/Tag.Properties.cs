@@ -96,8 +96,8 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty EffectiveCornerRadiusProperty = _effectiveCornerRadiusPropertyKey.DependencyProperty;
 
         /// <summary>
-        /// Фактический радиус скругления с ограничением по min(ActualWidth, ActualHeight) / 2
-        /// (исключает превращение капсул в овалы в WPF Border).
+        /// Actual corner radius clamped to min(ActualWidth, ActualHeight) / 2
+        /// (avoids turning capsules into ovals in a WPF Border).
         /// </summary>
         public CornerRadius EffectiveCornerRadius => (CornerRadius)GetValue(EffectiveCornerRadiusProperty);
 

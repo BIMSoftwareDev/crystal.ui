@@ -93,7 +93,7 @@ namespace Crystal.UI.Controls
             var resolved = TryResolveThemeDuration(toolTip);
             if (resolved > TimeSpan.Zero)
             {
-                // Анимация закрытия по гайдлайнам shadcn / Material всегда чуть быстрее открытия (~70%)
+                // Per the shadcn / Material guidelines the closing animation is always a bit faster than the opening one (~70%)
                 return TimeSpan.FromMilliseconds(Math.Max(60.0, resolved.TotalMilliseconds * 0.7));
             }
 

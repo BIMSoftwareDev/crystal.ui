@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="../../../samples/CrystalClashRevitDemo/preview/style.css">
 <style>
 html{background:var(--bg)}
@@ -21,50 +21,50 @@ body.view{background:var(--bg);display:block;min-height:0;padding:28px 32px 32px
 <body class="view">
   <div class="sec-headrow">
     <div class="sec-head">
-      <div class="t">Редактор правил проверки (композит для плагина)</div>
-      <div class="d">Список правил коллизий: тумблер включения, серьёзность тегом, описание и удаление. Кнопка «Добавить правило» в шапке секции. Собрано из Card, ListView, CheckBox (Switch), Tag и Button.</div>
+      <div class="t">Check rule editor (a composite for the plugin)</div>
+      <div class="d">Clash rule list: an enable toggle, severity as a tag, a description and delete. An “Add rule” button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button.</div>
     </div>
-    <div class="sp"><button class="btn primary sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Добавить правило</button></div>
+    <div class="sp"><button class="btn primary sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add rule</button></div>
   </div>
 
   <div class="rules">
     <div class="rrow">
       <span class="switch"></span>
       <div class="txt">
-        <div class="nm">Пересечение труб с несущими конструкциями</div>
-        <div class="ds">Трубы и воздуховоды не должны проходить сквозь стены и перекрытия без гильз.</div>
+        <div class="nm">Pipes intersecting structural elements</div>
+        <div class="ds">Pipes and ducts must not pass through walls and slabs without sleeves.</div>
       </div>
-      <span class="tag destructive"><span class="dot"></span>Критично</span>
+      <span class="tag destructive"><span class="dot"></span>Critical</span>
       <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
     </div>
 
     <div class="rrow">
       <span class="switch"></span>
       <div class="txt">
-        <div class="nm">Зазор между оборудованием и стенами</div>
-        <div class="ds">Минимальный зазор — 100 мм для обслуживания.</div>
+        <div class="nm">Clearance between equipment and walls</div>
+        <div class="ds">Minimum clearance 100 mm for maintenance.</div>
       </div>
-      <span class="tag warning"><span class="dot"></span>Внимание</span>
+      <span class="tag warning"><span class="dot"></span>Warning</span>
       <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
     </div>
 
     <div class="rrow off">
       <span class="switch off"></span>
       <div class="txt">
-        <div class="nm">Пересечение кабельных лотков с перегородками</div>
-        <div class="ds">Проверять пересечения лотков с неметаллическими перегородками.</div>
+        <div class="nm">Cable trays intersecting partitions</div>
+        <div class="ds">Check tray intersections with non-metallic partitions.</div>
       </div>
-      <span class="tag warning"><span class="dot"></span>Внимание</span>
+      <span class="tag warning"><span class="dot"></span>Warning</span>
       <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
     </div>
 
     <div class="rrow">
       <span class="switch"></span>
       <div class="txt">
-        <div class="nm">Мягкая коллизия окон с витринами</div>
-        <div class="ds">Информационная проверка на дублирование семейств.</div>
+        <div class="nm">Soft clash of windows with storefronts</div>
+        <div class="ds">An informational check for duplicate families.</div>
       </div>
-      <span class="tag primary"><span class="dot"></span>Инфо</span>
+      <span class="tag primary"><span class="dot"></span>Info</span>
       <div class="ghostbtn" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></div>
     </div>
   </div>

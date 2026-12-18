@@ -4,7 +4,7 @@ using System.Windows.Markup;
 namespace Crystal.UI.Theming
 {
     /// <summary>
-    /// Позволяет выбирать кисть базовой палитры напрямую в XAML с поддержкой динамической смены темы:
+    /// Lets you pick a base palette brush directly in XAML with dynamic theme switching support:
     /// Background="{theming:PaletteBrush Blue, Shade=5}"
     /// Foreground="{theming:PaletteBrush Neutral, Shade=11}"
     /// </summary>
@@ -40,7 +40,7 @@ namespace Crystal.UI.Theming
     }
 
     /// <summary>
-    /// Позволяет выбирать кисть из Display-палитры напрямую в XAML с поддержкой динамической смены темы:
+    /// Lets you pick a brush from the Display palette directly in XAML with dynamic theme switching support:
     /// Background="{theming:DisplayPaletteBrush Coral, Shade=4}"
     /// </summary>
     [MarkupExtensionReturnType(typeof(object))]

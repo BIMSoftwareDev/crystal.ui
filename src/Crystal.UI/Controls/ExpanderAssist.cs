@@ -6,37 +6,37 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Вид встроенного индикатора раскрытия <see cref="Expander"/>.
+    /// Built-in expand indicator kind of <see cref="Expander"/>.
     /// </summary>
     public enum ExpanderToggleKind
     {
-        /// <summary>Поворачивающийся шеврон.</summary>
+        /// <summary>Rotating chevron.</summary>
         Chevron = 0,
 
-        /// <summary>Плавная смена значков Plus / Minus.</summary>
+        /// <summary>Smooth Plus / Minus icon swap.</summary>
         PlusMinus = 1,
 
-        /// <summary>Без индикатора.</summary>
+        /// <summary>No indicator.</summary>
         None = 2
     }
 
     /// <summary>
-    /// Расположение индикатора раскрытия в горизонтальной шапке <see cref="Expander"/>.
+    /// Placement of the expand indicator in the horizontal header of <see cref="Expander"/>.
     /// </summary>
     public enum ExpanderTogglePlacement
     {
-        /// <summary>Прижат к правому краю шапки (по умолчанию).</summary>
+        /// <summary>Pinned to the right edge of the header (default).</summary>
         Right = 0,
 
-        /// <summary>Слева перед иконкой и заголовком (стиль дерева / инспектора свойств).</summary>
+        /// <summary>On the left, before the icon and the title (tree / property inspector style).</summary>
         Left = 1,
 
-        /// <summary>Сразу после текста заголовка.</summary>
+        /// <summary>Right after the title text.</summary>
         Inline = 2
     }
 
     /// <summary>
-    /// Присоединённые свойства для настройки внешнего вида, слотов шапки, анимации и группировки <see cref="Expander"/>.
+    /// Attached properties for appearance, header slots, animation and grouping of <see cref="Expander"/>.
     /// </summary>
     public static partial class ExpanderAssist
     {

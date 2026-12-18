@@ -46,7 +46,7 @@ namespace Crystal.UI.Controls
         public static CornerRadius GetCornerRadius(DependencyObject element) => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
         /// <summary>
-        /// Сохранено для обратной совместимости: синхронизируется с <see cref="CornerRadiusProperty"/>.
+        /// Kept for backward compatibility: synced with <see cref="CornerRadiusProperty"/>.
         /// </summary>
         public static readonly DependencyProperty TextFieldCornerRadiusProperty =
             DependencyProperty.RegisterAttached(

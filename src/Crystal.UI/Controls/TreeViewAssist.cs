@@ -9,19 +9,19 @@ using System.Windows.Threading;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Визуальный вариант выделения узлов <see cref="TreeView"/>.
+    /// Visual variant of node selection for <see cref="TreeView"/>.
     /// </summary>
     public enum CrystalTreeVariant
     {
-        /// <summary>Нейтральная подложка выбранной строки + левый акцентный индикатор (GitHub Primer).</summary>
+        /// <summary>Neutral background of the selected row + left accent indicator (GitHub Primer).</summary>
         Subtle = 0,
 
-        /// <summary>Акцентная подложка и текст выбранной строки (Material / shadcn Accent).</summary>
+        /// <summary>Accent background and text of the selected row (Material / shadcn Accent).</summary>
         Accent = 1
     }
 
     /// <summary>
-    /// Размерная шкала строк дерева.
+    /// Size scale of tree rows.
     /// </summary>
     public enum CrystalTreeSize
     {
@@ -31,22 +31,22 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Режим отображения правого слота действий (<see cref="TreeViewItemAssist.TrailingContentProperty"/>).
+    /// Display mode of the right action slot (<see cref="TreeViewItemAssist.TrailingContentProperty"/>).
     /// </summary>
     public enum TreeTrailingContentDisplay
     {
-        /// <summary>Слот виден всегда.</summary>
+        /// <summary>The slot is always visible.</summary>
         Always = 0,
 
-        /// <summary>Слот виден при наведении на строку или на выбранном узле.</summary>
+        /// <summary>The slot is visible on row hover or on the selected node.</summary>
         HoverOrSelected = 1,
 
-        /// <summary>Слот виден только при наведении мыши на строку.</summary>
+        /// <summary>The slot is visible only on mouse hover over the row.</summary>
         HoverOnly = 2
     }
 
     /// <summary>
-    /// Аргументы события изменения состояния чекбокса узла дерева.
+    /// Arguments of the event raised when a tree node's checkbox state changes.
     /// </summary>
     public sealed class TreeViewItemCheckedChangedEventArgs(
         RoutedEvent routedEvent,
@@ -64,7 +64,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>
-    /// Присоединенные свойства, маршрутизируемые события и обработчики уровня <see cref="TreeView"/>.
+    /// Attached properties, routed events and handlers at the <see cref="TreeView"/> level.
     /// </summary>
     public static partial class TreeViewAssist
     {
@@ -248,7 +248,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>
-        /// Двусторонняя привязка выбранного элемента для стандартного <see cref="TreeView"/>.
+        /// Two-way binding of the selected item for the standard <see cref="TreeView"/>.
         /// </summary>
         public static readonly DependencyProperty SelectedItemProperty =
             DependencyProperty.RegisterAttached(

@@ -69,7 +69,7 @@ namespace Crystal.UI.Controls
             }
             catch (ExternalException)
             {
-                // Буфер обмена может быть кратковременно заблокирован RDP или сторонним менеджером буфера
+                // The clipboard may be briefly locked by RDP or a third-party clipboard manager
             }
         }
 

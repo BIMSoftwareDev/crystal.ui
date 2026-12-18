@@ -1,36 +1,37 @@
-# Crystal.UI в Revit-плагинах
+# Crystal.UI in Revit plugins
 
-Практический гайд: как подключить библиотеку в плагине Revit (2024/2025), где живёт тема,
-как следовать за темой Revit, как показывать долгие операции и запоминать положение окон.
-Готовый каркас — шаблон `dotnet new crystal-revit-plugin` (папка `templates/crystal-revit-plugin`).
+A practical guide: how to reference the library from a Revit plugin (2024/2025), where the theme
+lives, how to follow the Revit theme, how to show long-running operations and remember window
+positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template
+(the `templates/crystal-revit-plugin` folder).
 
-## 1. Шаблон
+## 1. Template
 
 ```powershell
 dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 ```
 
-Шаблон создаёт: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
-(DockablePane), `RevitThemeSync` (тема ↔ Revit), `ClashPaneViewModel` + `ClashScanService`
-(долгая операция), `ClashResultsWindow` (CrystalWindow c окном-таблицей), `WindowPlacement`
-(позиция окна), `.addin`-манифест.
+The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
+(DockablePane), `RevitThemeSync` (theme ↔ Revit), `ClashPaneViewModel` + `ClashScanService`
+(a long-running operation), `ClashResultsWindow` (a CrystalWindow with a grid window), `WindowPlacement`
+(window position), the `.addin` manifest.
 
-Проект по умолчанию: Revit 2025 (`net8.0-windows`, пакеты `Nice3point.Revit.Api.*` 2025.4.60).
-Для Revit 2024 поменяйте `<TargetFramework>net48</TargetFramework>` и версию пакетов на `2024.3.60`.
+The default project targets Revit 2025 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60 packages).
+For Revit 2024 change `<TargetFramework>net48</TargetFramework>` and the package version to `2024.3.60`.
 
-Crystal.UI подключается либо пакетом `BIMSoftwareDev.Crystal.UI` из корпоративного фида, либо
-`ProjectReference` на исходники через `-p:CrystalUIProject=...`.
+Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
+as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
 
-## 2. Тема без WPF Application
+## 2. A theme without a WPF Application
 
-В обычном WPF-приложении тема кладётся в `App.xaml` (`Application.Resources`), и WPF сам
-включает поиск implicit-стилей (`Application.HasImplicitStylesInResources` →
-`FrameworkElement.ShouldLookupImplicitStyles`). Плагин Revit — не WPF-приложение:
-`Application.Current == null`, а без флага WPF берёт `ThemeStyle` из `Themes/Generic.xaml`,
-где `OverridesDefaultStyle` запрещён, и контрол падает при инициализации.
+In an ordinary WPF application the theme goes into `App.xaml` (`Application.Resources`), and WPF turns on
+implicit-style lookup by itself (`Application.HasImplicitStylesInResources` →
+`FrameworkElement.ShouldLookupImplicitStyles`). A Revit plugin is not a WPF application:
+`Application.Current == null`, and without the flag WPF takes `ThemeStyle` from `Themes/Generic.xaml`,
+where `OverridesDefaultStyle` is not allowed, and the control fails during initialization.
 
-Решение — положить `<crystal:CrystalTheme />` в ресурсы самого контрола/окна:
+The fix is to put `<crystal:CrystalTheme />` into the resources of the control or window itself:
 
 ```xml
 <UserControl x:Class="ClashCheck.ClashPaneView"
@@ -49,18 +50,18 @@ Crystal.UI подключается либо пакетом `BIMSoftwareDev.Crys
 </UserControl>
 ```
 
-Механика WPF: `FrameworkElement.Resources` setter вызывает `ResourceDictionary.AddOwner(this)`
-→ при `HasImplicitStyles` ставит `ShouldLookupImplicitStyles = true` этому элементу,
-дальше `TreeWalkHelper.InvalidateOnResourcesChange` — по всему поддереву.
-`CrystalTheme` сливает `Themes/Crystal.Defaults.xaml`, где есть implicit-стили (`x:Type`-ключи),
-поэтому флаг взводится.
+The WPF mechanics: the `FrameworkElement.Resources` setter calls `ResourceDictionary.AddOwner(this)`
+→ with `HasImplicitStyles` it sets `ShouldLookupImplicitStyles = true` on that element,
+then `TreeWalkHelper.InvalidateOnResourcesChange` walks the whole subtree.
+`CrystalTheme` merges `Themes/Crystal.Defaults.xaml`, which holds the implicit styles (`x:Type` keys),
+so the flag is set.
 
-Окно `CrystalWindow` оформляется так же — `CrystalTheme` в `<controls:CrystalWindow.Resources>`.
+A `CrystalWindow` window is dressed the same way — `CrystalTheme` in `<controls:CrystalWindow.Resources>`.
 
-## 3. Синхронизация темы с Revit
+## 3. Syncing the theme with Revit
 
-Revit 2024+ отдаёт тему интерфейса: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
-события `UIControlledApplication.ThemeChanged` и `UIApplication.ThemeChanged`.
+Revit 2024+ exposes the UI theme: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
+the events `UIControlledApplication.ThemeChanged` and `UIApplication.ThemeChanged`.
 
 ```csharp
 internal static class RevitThemeSync
@@ -76,7 +77,7 @@ internal static class RevitThemeSync
 
     private static void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
     {
-        // CanvasTheme меняет только фон области черчения — интерфейс живёт по UITheme.
+        // CanvasTheme only changes the background of the drawing area — the UI follows UITheme.
         if (e.ThemeChangedType == ThemeType.UITheme)
             ApplyFromRevit();
     }
@@ -93,9 +94,9 @@ internal static class RevitThemeSync
 }
 ```
 
-`ThemeManager.SetTheme` (namespace `Crystal.UI.Theming`) обновляет все живые `CrystalTheme`
-(слабые ссылки) — панель и открытые окна перекрашиваются без перезапуска.
-`ThemeChangedEventArgs` лежит в `Autodesk.Revit.UI.Events`, `ThemeType`/`UITheme` — в `Autodesk.Revit.UI`.
+`ThemeManager.SetTheme` (namespace `Crystal.UI.Theming`) updates every live `CrystalTheme`
+(weak references) — the pane and open windows recolor without a restart.
+`ThemeChangedEventArgs` lives in `Autodesk.Revit.UI.Events`, `ThemeType`/`UITheme` in `Autodesk.Revit.UI`.
 
 ## 4. DockablePane
 
@@ -116,34 +117,35 @@ public sealed class ClashPaneProvider : IDockablePaneProvider
 }
 ```
 
-Регистрация — в `IExternalApplication.OnStartup(UIControlledApplication)`:
+Registration — in `IExternalApplication.OnStartup(UIControlledApplication)`:
 
 ```csharp
-application.RegisterDockablePane(PaneIds.ClashPane, "Поиск коллизий", new ClashPaneProvider());
+application.RegisterDockablePane(PaneIds.ClashPane, "Clash detection", new ClashPaneProvider());
 ```
 
-`DockablePaneId` — `new DockablePaneId(guid)`; GUID задаётся один раз (шаблон его генерирует).
-Показать панель из команды: `commandData.Application.GetDockablePane(PaneIds.ClashPane)`
-→ `if (!pane.IsShown()) pane.Show();` (`IsShown` — метод, не свойство). `SetupDockablePane` Revit вызывает на UI-потоке при первом показе.
+`DockablePaneId` is `new DockablePaneId(guid)`; the GUID is generated once (the template generates it).
+Showing the pane from a command: `commandData.Application.GetDockablePane(PaneIds.ClashPane)`
+→ `if (!pane.IsShown()) pane.Show();` (`IsShown` is a method, not a property). Revit calls `SetupDockablePane`
+on the UI thread at the first show.
 
-## 5. Долгая операция: Snackbar + прогресс
+## 5. A long-running operation: Snackbar + progress
 
-`CrystalWindow.ShowSnackbar(...)` доступен только окну; внутри `UserControl` (панель) есть
-`controls:Snackbar`, которому дают `SnackbarMessageQueue` из ViewModel:
+`CrystalWindow.ShowSnackbar(...)` is available on a window only; inside a `UserControl` (a pane) there is
+`controls:Snackbar`, to which the ViewModel's `SnackbarMessageQueue` is handed:
 
 ```csharp
 public SnackbarMessageQueue MessageQueue { get; } = new(TimeSpan.FromSeconds(4));
 
-MessageQueue.Enqueue("Проверка модели…", SnackbarKind.Loading);   // держится до DismissCurrent
+MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);   // stays until DismissCurrent
 ...
 MessageQueue.DismissCurrent();
-MessageQueue.Enqueue($"Проверка завершена: {found.Count} коллизий", SnackbarKind.Success);
+MessageQueue.Enqueue($"Check completed: {found.Count} clashes", SnackbarKind.Success);
 ```
 
-`SnackbarKind.Loading` — бессрочный (`Duration = Infinite`), поэтому его закрывают вручную
-(`DismissCurrent()`), а в `catch` ставят `SnackbarKind.Error` / `Warning`.
-Тяжёлую часть — в `Task.Run` + `IProgress<double>` для `ProgressBar` (менять значение — на UI-потоке),
-отмена — `CancellationTokenSource` и кнопка «Отмена».
+`SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
+(`DismissCurrent()`), and the `catch` block uses `SnackbarKind.Error` / `Warning`.
+Keep the heavy part in `Task.Run` + `IProgress<double>` for the `ProgressBar` (update the value on
+the UI thread), and cancellation via a `CancellationTokenSource` and a "Cancel" button.
 
 ```xml
 <controls:Snackbar MessageQueue="{Binding MessageQueue}"
@@ -151,15 +153,15 @@ MessageQueue.Enqueue($"Проверка завершена: {found.Count} кол
                    Margin="12" />
 ```
 
-## 6. Положение окна между запусками
+## 6. Window position between runs
 
-`WindowPlacement.For("ClashResultsWindow")` пишет json в
+`WindowPlacement.For("ClashResultsWindow")` writes json to
 `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json`:
 
 ```csharp
 var placement = WindowPlacement.For("ClashResultsWindow");
-placement.Restore(this);   // до Show — проверяет, что окно не за пределами экрана
-placement.Track(this);     // на Closing — Left/Top/Width/Height (+ Maximized, через RestoreBounds)
+placement.Restore(this);   // before Show — verifies the window is not off screen
+placement.Track(this);     // on Closing — Left/Top/Width/Height (+ Maximized, via RestoreBounds)
 ```
 
-Работает и с `CrystalWindow`, и с обычным `System.Windows.Window`.
+It works with `CrystalWindow` and with a plain `System.Windows.Window`.

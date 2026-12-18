@@ -150,7 +150,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Целевой элемент для изменения размеров (например, многострочный TextBox, Card, Border или Popup).
+        /// Target element to resize (for example, a multiline TextBox, a Card, a Border or a Popup).
         /// </summary>
         public static readonly DependencyProperty TargetProperty =
             DependencyProperty.RegisterAttached(
@@ -172,8 +172,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Автоматически скрывает ResizeGrip, когда родительское Window развёрнуто (Maximized)
-        /// или не поддерживает изменение размера (NoResize / CanMinimize).
+        /// Automatically hides the ResizeGrip when the parent Window is maximized
+        /// or does not support resizing (NoResize / CanMinimize).
         /// </summary>
         public static readonly DependencyProperty AutoHideInWindowProperty =
             DependencyProperty.RegisterAttached(

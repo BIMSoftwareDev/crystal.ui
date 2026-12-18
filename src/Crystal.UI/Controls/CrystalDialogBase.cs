@@ -94,9 +94,9 @@ namespace Crystal.UI.Controls
         {
             base.OnContentRendered(e);
 
-            // После того как HwndSource.AutoResized отцентрировал окно и подобрал стартовую высоту под текст,
-            // фиксируем стартовые размеры и переводим ресайзабельное окно в Manual — это снимает
-            // стартовый потолок MaxHeight у области лога и позволяет свободно тянуть окно за уголок.
+            // After HwndSource.AutoResized centered the window and fitted the initial height to the text,
+            // pin the start sizes and switch the resizable window to Manual — this lifts
+            // the initial MaxHeight cap of the log area and lets the window be dragged freely by its corner.
             if (ResizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip &&
                 SizeToContent != SizeToContent.Manual &&
                 ActualWidth > 0 &&
@@ -192,7 +192,7 @@ namespace Crystal.UI.Controls
                 }
                 catch (InvalidOperationException)
                 {
-                    // Окно было открыто через Show(), поверх которого открыт другой модальный цикл
+                    // The window was opened via Show(), with another modal loop opened on top of it
                 }
             }
 
@@ -216,7 +216,7 @@ namespace Crystal.UI.Controls
             }
             catch (Exception ex)
             {
-                // async void: исключение в обработчике иначе уронит весь процесс.
+                // async void: an exception in the handler would otherwise crash the whole process.
                 System.Diagnostics.Trace.TraceError(ex.ToString());
             }
         }
@@ -276,7 +276,7 @@ namespace Crystal.UI.Controls
                 }
                 catch (COMException)
                 {
-                    // Буфер обмена может быть занят другим процессом — ждём без блокировки UI-потока.
+                    // The clipboard may held by another process — wait without blocking the UI thread.
                     await Task.Delay(20);
                 }
             }

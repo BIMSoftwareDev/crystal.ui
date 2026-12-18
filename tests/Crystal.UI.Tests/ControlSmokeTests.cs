@@ -9,9 +9,9 @@ using Xunit;
 namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
-/// Обкуривает каждый публичный контрол из Crystal.UI.Controls: конструктор по умолчанию,
-/// шаблон, Measure/Arrange и offscreen-рендер не должны бросать исключений.
-/// Ловит поломки тем/шаблонов, которые не видны при сборке.
+/// Smoke-tests every public control of Crystal.UI.Controls: the default constructor,
+/// the template, Measure/Arrange and the offscreen render must not throw.
+/// Catches theme/template breakage that the build does not reveal.
 /// </summary>
 public class ControlSmokeTests
 {
@@ -73,6 +73,6 @@ public class ControlSmokeTests
         });
 
         Assert.True(failures.Count == 0,
-            "Часть контролов не отрендерилась offscreen:\n" + string.Join("\n", failures));
+            "Some controls did not render offscreen:\n" + string.Join("\n", failures));
     }
 }

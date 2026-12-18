@@ -1,32 +1,32 @@
-# Глоссарий дизайн-токенов Crystal.UI
+# Crystal.UI design token glossary
 
-Документ генерируется из файлов темы (`tools/gen_tokens_doc.py`); не редактируйте его вручную.
+This document is generated from the theme files (`tools/gen_tokens_doc.py`); do not edit it by hand.
 
-Три слоя цвета:
+Three layers of color:
 
-1. **Палитра** (`Crystal.Palette.*`) — сырые шкалы, одинаковые имена в Light и Dark.
-2. **Семантические кисти** (`Crystal.Brush.*`) — то, чем пользуются контролы и шаблоны.
-   Меняйте именно их (см. [COMPANY-THEME.md](COMPANY-THEME.md)).
-3. **Метрики и тени** (`Crystal.Radius.*`, `Crystal.Spacing.*`, `Crystal.FontSize.*`, `Crystal.Shadow.*`).
+1. **Palette** (`Crystal.Palette.*`) — raw scales, the same names in Light and Dark.
+2. **Semantic brushes** (`Crystal.Brush.*`) — what the controls and templates use.
+   Change those (see [COMPANY-THEME.md](COMPANY-THEME.md)).
+3. **Metrics and shadows** (`Crystal.Radius.*`, `Crystal.Spacing.*`, `Crystal.FontSize.*`, `Crystal.Shadow.*`).
 
-Ключи в XAML берите через `{DynamicResource ...}`, чтобы тема и `BaseRadius` обновлялись на лету.
+Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and `BaseRadius` update on the fly.
 
-## Состав токенов
+## Token inventory
 
-| Семейство | Кол-во ключей | Файл |
+| Family | Key count | File |
 | --- | ---: | --- |
-| Кисти `Crystal.Brush.*` | 207 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Метрики (размеры, отступы, шрифты, движение) | 63 | `Themes/Tokens/Metrics.xaml` |
-| Тени `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
-| Палитра Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
+| Brushes `Crystal.Brush.*` | 207 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 63 | `Themes/Tokens/Metrics.xaml` |
+| Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
+| Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
-## Семантические кисти (`Crystal.Brush.*`)
+## Semantic brushes (`Crystal.Brush.*`)
 
-В таблице имена без префикса `Crystal.Brush.`: ключ в XAML — `Crystal.Brush.<Имя>`. Значение — итоговый цвет палитры в теме; `×0.3` означает `Opacity="0.3"` у кисти.
+In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crystal.Brush.<Name>`. The value is the resulting palette color in the theme; `×0.3` means `Opacity="0.3"` on the brush.
 
 ### Surfaces
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Background` | #FFFFFF | #0D1117 |
 | `Background.Inset` | #F6F8FA | #010409 |
@@ -39,7 +39,7 @@
 
 ### Primary
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Primary` | #0969DA | #1F6FEB |
 | `Primary.Hover` | #0550AE ×0.3 | #58A6FF ×0.3 |
@@ -48,7 +48,7 @@
 
 ### Secondary
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Secondary` | #F6F8FA | #212830 |
 | `Secondary.Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
@@ -58,7 +58,7 @@
 
 ### Destructive
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Destructive` | #CF222E | #DA3633 |
 | `Destructive.Hover` | #A40E26 ×0.3 | #FF7B72 ×0.3 |
@@ -69,7 +69,7 @@
 
 ### Muted / Pale / Accent
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Muted` | #F6F8FA | #151B23 |
 | `Muted.Foreground` | #59636E | #9198A1 |
@@ -79,7 +79,7 @@
 
 ### Statuses
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Success` | #1A7F37 | #3FB950 |
 | `Success.Hover` | #116329 ×0.3 | #56D364 ×0.3 |
@@ -99,7 +99,7 @@
 
 ### Borders & Focus
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Border` | #E0E6EB | #2F3742 |
 | `Border.Primary` | #54AEFF | #388BFD |
@@ -114,7 +114,7 @@
 
 ### Banner — Base / Neutral
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner` | #F6F8FA | #151B23 |
 | `Banner.Border` | #D1D9E0 | #3D444D |
@@ -129,7 +129,7 @@
 
 ### Banner — Info
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Info.Subtle` | #DDF4FF | #051D4D |
 | `Banner.Info.Subtle.Border` | #80CCFF | #0D419D |
@@ -141,7 +141,7 @@
 
 ### Banner — Success
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Success.Subtle` | #DAFBE1 | #04260F |
 | `Banner.Success.Subtle.Border` | #6FDD8B | #0F5323 |
@@ -153,7 +153,7 @@
 
 ### Banner — Warning
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Warning.Subtle` | #FFF8C5 | #341A00 |
 | `Banner.Warning.Subtle.Border` | #EAC54F | #693E00 |
@@ -165,7 +165,7 @@
 
 ### Banner — Error
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Error.Subtle` | #FFEBE9 | #490202 |
 | `Banner.Error.Subtle.Border` | #FFABA8 | #8E1519 |
@@ -177,7 +177,7 @@
 
 ### Banner — Done
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Done.Subtle` | #FBEFFF | #271052 |
 | `Banner.Done.Subtle.Border` | #D8B9FF | #553098 |
@@ -189,16 +189,16 @@
 
 ### Banner — Close Button States
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Banner.Close.Hover` | #818B98 ×0.15 | #9198A1 ×0.16 |
 | `Banner.Close.Pressed` | #818B98 ×0.25 | #9198A1 ×0.26 |
 | `Banner.Close.Filled.Hover` | #FFFFFF ×0.15 | #F0F6FC ×0.16 |
 | `Banner.Close.Filled.Pressed` | #FFFFFF ×0.25 | #F0F6FC ×0.26 |
 
-### Actionbar (инверсная всплывающая поверхность)
+### Actionbar (inverted floating surface)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Actionbar` | #25292E | #212830 |
 | `Actionbar.Border` | #454C54 | #3D444D |
@@ -210,24 +210,24 @@
 | `Actionbar.Destructive.Hover` | #FA4549 ×0.20 | #F85149 ×0.20 |
 | `Actionbar.Destructive.Pressed` | #FA4549 ×0.30 | #F85149 ×0.30 |
 
-### ActionList / Menu. ⚠ В index.css hover и selected оба = neutral-7, проверить с дизайнером
+### ActionList / Menu. ⚠ In index.css both hover and selected = neutral-7, check with the designer
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
 | `Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
 
 ### ScrollBar
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `ScrollBar.Track` | TRANSPARENT | TRANSPARENT |
 | `ScrollBar.Thumb` | #656C76 | #656C76 |
 | `ScrollBar.Separator` | #D1D9E0 | #2A313C |
 
-### ToolTip (компактная инверсная поверхность; Rich-вариант использует Popover)
+### ToolTip (compact inverted surface; the Rich variant uses Popover)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `ToolTip` | #25292E | #F0F6FC |
 | `ToolTip.Border` | #25292E | #D1D7E0 |
@@ -239,7 +239,7 @@
 
 ### Header / Sidebar
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Header` | #F6F8FA | #0D1117 |
 | `Sidebar` | #FFFFFF | #010409 |
@@ -253,7 +253,7 @@
 
 ### Charts
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Chart.1` | #0969DA | #1F74E7 |
 | `Chart.2` | #118D41 | #1F9E4F |
@@ -263,7 +263,7 @@
 
 ### Tag — Base / Neutral & Interactive Overlays
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Outline` | #FFFFFF | #0D1117 |
 | `Tag.Outline.Border` | #D1D9E0 | #3D444D |
@@ -282,7 +282,7 @@
 
 ### Tag — Primary (Blue)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Primary.Subtle` | #DDF4FF | #051D4D |
 | `Tag.Primary.Subtle.Border` | #80CCFF | #0D419D |
@@ -294,7 +294,7 @@
 
 ### Tag — Success (Green)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Success.Subtle` | #DAFBE1 | #04260F |
 | `Tag.Success.Subtle.Border` | #6FDD8B | #0F5323 |
@@ -306,7 +306,7 @@
 
 ### Tag — Warning (Yellow)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Warning.Subtle` | #FFF8C5 | #341A00 |
 | `Tag.Warning.Subtle.Border` | #EAC54F | #693E00 |
@@ -318,7 +318,7 @@
 
 ### Tag — Destructive (Red)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Destructive.Subtle` | #FFEBE9 | #490202 |
 | `Tag.Destructive.Subtle.Border` | #FFABA8 | #8E1519 |
@@ -330,7 +330,7 @@
 
 ### Tag — Done (Purple)
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Done.Subtle` | #FBEFFF | #271052 |
 | `Tag.Done.Subtle.Border` | #D8B9FF | #553098 |
@@ -342,7 +342,7 @@
 
 ### Tag — Orange
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Orange.Subtle` | #FFF1E5 | #3D1300 |
 | `Tag.Orange.Subtle.Border` | #FFB77C | #762D0A |
@@ -354,7 +354,7 @@
 
 ### Tag — Pink
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Pink.Subtle` | #FFEFF7 | #42062A |
 | `Tag.Pink.Subtle.Border` | #FFADDA | #7D2457 |
@@ -366,7 +366,7 @@
 
 ### Tag — Coral
 
-| Кисть | Light | Dark |
+| Brush | Light | Dark |
 | --- | --- | --- |
 | `Tag.Coral.Subtle` | #FFF0EB | #460701 |
 | `Tag.Coral.Subtle.Border` | #FFB4A1 | #872012 |
@@ -376,9 +376,9 @@
 | `Tag.Coral.Filled.Border` | #9E2F1C | #EA6045 |
 | `Tag.Coral.Filled.Foreground` | #FFFFFF | #FFFFFF |
 
-## Метрики (`Themes/Tokens/Metrics.xaml`)
+## Metrics (`Themes/Tokens/Metrics.xaml`)
 
-| Ключ | Значение |
+| Key | Value |
 | --- | --- |
 | `Crystal.FontFamily.Sans` | Inter |
 | `Crystal.FontFamily.Heading` | Comfortaa |
@@ -444,16 +444,16 @@
 | `Crystal.Motion.Slow` | 0:0:0.25 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
 
-## Тени (`Themes/Tokens/Shadows.xaml`)
+## Shadows (`Themes/Tokens/Shadows.xaml`)
 
-| Ключ | BlurRadius | ShadowDepth | Opacity |
+| Key | BlurRadius | ShadowDepth | Opacity |
 | --- | ---: | ---: | ---: |
 | `Crystal.Shadow.Sm` | 4 | 1 | 0.05 |
 | `Crystal.Shadow.Md` | 10 | 3 | 0.07 |
 | `Crystal.Shadow.Lg` | 20 | 6 | 0.09 |
 | `Crystal.Shadow.Xl` | 32 | 10 | 0.14 |
 
-## Высота и тени по смыслу
+## Elevation and shadows by meaning
 
-`Elevation` (`ElevationAssist.Elevation`) выбирает тень из шкалы `Crystal.Shadow.*`: `Sm` для карточек и всплывающих подсказок, `Md` для меню и поповеров, `Lg`/`Xl` для диалогов и шторок.
-Для контраста текст на `Primary`/`Destructive`/`Success`/`Warning` берёт парный `*.Foreground`, а текст-ошибка на поверхности — `Destructive.Text` (а не насыщенный `Destructive`).
+`Elevation` (`ElevationAssist.Elevation`) picks a shadow from the `Crystal.Shadow.*` scale: `Sm` for cards and tooltips, `Md` for menus and popovers, `Lg`/`Xl` for dialogs and drawers.
+For contrast, text on `Primary`/`Destructive`/`Success`/`Warning` takes the paired `*.Foreground`, and error text on a surface uses `Destructive.Text` (not the saturated `Destructive`).

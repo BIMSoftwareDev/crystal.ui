@@ -1,17 +1,17 @@
-## Что сделано
+## What was done
 
-<!-- Кратко: что и зачем. Ссылка на issue: Closes #... -->
+<!-- Briefly: what and why. Link to the issue: Closes #... -->
 
-## Как проверено
+## How it was verified
 
 - [ ] `dotnet build Crystal.UI.slnx -c Release` (net48 + net8.0-windows)
 - [ ] `dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj -c Release`
-- [ ] Визуальные изменения проверены в Light и Dark (скриншоты до/после приложены)
-- [ ] Строка добавлена в `CHANGELOG.md` (`[Unreleased]`)
+- [ ] Visual changes checked in Light and Dark (before/after screenshots attached)
+- [ ] An entry was added to `CHANGELOG.md` (`[Unreleased]`)
 
-## Чеклист для UI-компонентов
+## Checklist for UI components
 
-- [ ] Используются только токены `Crystal.*`, новых сырых hex-цветов нет
-- [ ] Ключи Light и Dark изменены синхронно (палитра и схемы)
-- [ ] Фокус с клавиатуры видим, клавиатурная навигация проверена
-- [ ] Публичный API: переименований/удалений нет, либо есть `[Obsolete]` и пометка `BREAKING`
+- [ ] Only `Crystal.*` tokens are used, no new raw hex colors
+- [ ] Light and Dark keys changed in sync (palette and schemes)
+- [ ] Keyboard focus is visible, keyboard navigation checked
+- [ ] Public API: no renames/removals, or there is an `[Obsolete]` and a `BREAKING` note

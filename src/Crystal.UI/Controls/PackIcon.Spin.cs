@@ -33,7 +33,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(1.0, OnSpinParameterChanged, CoerceSpinDuration),
                 IsValidFiniteDouble);
 
-        /// <summary>Длительность одного полного оборота в секундах (по умолчанию <c>1.0</c>).</summary>
+        /// <summary>Duration of one full revolution in seconds (default <c>1.0</c>).</summary>
         public double SpinDuration
         {
             get => (double)GetValue(SpinDurationProperty);

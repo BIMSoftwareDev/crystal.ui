@@ -9,7 +9,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Controls
 {
     /// <summary>
-    /// Легковесный примитив отрисовки линии разделителя с выравниванием по физическим пикселям монитора.
+    /// Lightweight divider line primitive that snaps to physical monitor pixels.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DividerLine : FrameworkElement

@@ -62,12 +62,12 @@ namespace Crystal.UI.Controls
                     return;
                 }
 
-                // Фаза 1: держим Opacity = 0 на время верстки шаблона и создания буфера тени
+                // Phase 1: keep Opacity = 0 while the template is laid out and the shadow buffer is created
                 ClearTransformAnimations();
                 _toastHost.BeginAnimation(OpacityProperty, null);
                 _toastHost.Opacity = 0.0;
 
-                // Фаза 2: стартуем синхронную пару Slide + Opacity сразу после готовности дерева
+                // Phase 2: start the synchronous Slide + Opacity pair as soon as the tree is ready
                 Dispatcher.BeginInvoke(
                     DispatcherPriority.Loaded,
                     new Action(() => StartEnterAnimation(generation)));
@@ -144,7 +144,7 @@ namespace Crystal.UI.Controls
             _slideTransform.X = offsetX;
             _slideTransform.Y = offsetY;
 
-            // Плавный Opacity 0 -> 1 на протяжении всей длительности скольжения с нулевой производной на старте
+            // Smooth Opacity 0 -> 1 across the whole slide duration with a zero derivative at the start
             _toastHost.BeginAnimation(
                 OpacityProperty,
                 new DoubleAnimation(0.0, 1.0, duration) { EasingFunction = fadeEase });

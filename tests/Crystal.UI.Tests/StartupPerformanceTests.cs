@@ -7,9 +7,9 @@ using Xunit.Abstractions;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Бюджет холодного старта: разбор Icons.json (2.9 МБ после тримминга) и построение темы.
-/// Пороги нарочно щедрые (CI-раннер шумит), тест ловит регрессию на порядок,
-/// а фактические миллисекунды пишет в вывод теста.
+/// Cold start budget: parsing Icons.json (2.9 MB after trimming) and building the theme.
+/// The thresholds are deliberately generous (CI runners are noisy); the test catches a regression of an order of magnitude,
+/// and writes the actual milliseconds to the test output.
 /// </summary>
 public class StartupPerformanceTests
 {
@@ -26,10 +26,10 @@ public class StartupPerformanceTests
         var data = PackIconDataFactory.CreateIcons();
         sw.Stop();
 
-        _output.WriteLine($"Icons.json: {data.Count} иконок, разбор {sw.ElapsedMilliseconds} мс");
+        _output.WriteLine($"Icons.json: {data.Count} icons, parsed in {sw.ElapsedMilliseconds} ms");
 
         Assert.NotEmpty(data);
-        Assert.True(sw.ElapsedMilliseconds < BudgetMs, $"Разбор Icons.json занял {sw.ElapsedMilliseconds} мс (бюджет {BudgetMs} мс)");
+        Assert.True(sw.ElapsedMilliseconds < BudgetMs, $"Parsing Icons.json took {sw.ElapsedMilliseconds} ms (budget {BudgetMs} ms)");
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public class StartupPerformanceTests
             }
         });
 
-        _output.WriteLine($"CrystalTheme + контролы: создание {elapsed} мс");
+        _output.WriteLine($"CrystalTheme + controls: created in {elapsed} ms");
 
-        Assert.True(elapsed < BudgetMs, $"Создание темы заняло {elapsed} мс (бюджет {BudgetMs} мс)");
+        Assert.True(elapsed < BudgetMs, $"Theme creation took {elapsed} ms (budget {BudgetMs} ms)");
     }
 }

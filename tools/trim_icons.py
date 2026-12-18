@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Тримминг Icons.json: координаты path data округляются до 1 знака.
+"""Trimming of Icons.json: the path data coordinates are rounded to 1 decimal digit.
 
-Icons.json (пути Lucide) весит 7.2 МБ и вшивается в сборку Crystal.UI как
-EmbeddedResource; на первом PackIcon он парсится целиком. Большая часть
-объёма — 13-значные дроби вида 367.0416666666667, которые не дают ничего
-видимому глазу: viewBox путей — около 1024 единиц, 0.05 единицы — это
-0.005% размера иконки.
+Icons.json (the Lucide paths) weighs 7.2 MB and is embedded in the Crystal.UI assembly as an
+EmbeddedResource; the first PackIcon parses it in full. Most of the
+volume is 13-digit fractions like 367.0416666666667, which add nothing
+visible to the eye: the viewBox of the paths is about 1024 units, so 0.05 units is
+0.005% of the icon size.
 
-Скрипт перезаписывает файл компактным JSON (без пробелов) с координатами,
-округлёнными до DECIMALS знаков. Запуск:
+The script rewrites the file as compact JSON (no whitespace) with coordinates
+rounded to DECIMALS digits. Run:
 
-    python tools/trim_icons.py           # перезаписать Icons.json
-    python tools/trim_icons.py --check   # проверить, что файл уже триммирован (CI)
+    python tools/trim_icons.py           # rewrite Icons.json
+    python tools/trim_icons.py --check   # verify that the file is trimmed already (CI)
 
-Проверка в CI нужна, чтобы после обновления Lucide-набора не забыть прогнать
-скрипт снова (размер файла даёт об этом знать только случайно).
+The check in CI exists so that after updating the Lucide set you do not forget to run the
+script again (the file size only tells you about it by accident).
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ ICONS = ROOT / "src" / "Crystal.UI" / "Themes" / "Resources" / "Icons.json"
 
 DECIMALS = 1
 
-# Числа с дробной частью: int-координаты не трогаем (они и так короткие).
+# Numbers with a fractional part: int coordinates are left alone (they are short already).
 _NUMBER = re.compile(r"-?\d*\.\d+")
 
 
@@ -58,7 +58,7 @@ def build() -> str:
 
 def main() -> int:
     if not ICONS.exists():
-        print(f"Icons.json не найден: {ICONS}", file=sys.stderr)
+        print(f"Icons.json not found: {ICONS}", file=sys.stderr)
         return 1
 
     expected = build()
@@ -67,18 +67,18 @@ def main() -> int:
     if "--check" in sys.argv[1:]:
         if current != expected:
             print(
-                "Icons.json не триммирован: запустите `python tools/trim_icons.py` и закоммитьте результат.",
+                "Icons.json is not trimmed: run `python tools/trim_icons.py` and commit the result.",
                 file=sys.stderr,
             )
             return 1
-        print(f"Icons.json триммирован: {len(current.encode('utf-8'))} байт.")
+        print(f"Icons.json is trimmed: {len(current.encode('utf-8'))} bytes.")
         return 0
 
     before = len(current.encode("utf-8"))
     ICONS.write_text(expected, encoding="utf-8")
     after = len(expected.encode("utf-8"))
     icons = json.loads(expected)
-    print(f"Icons.json: {len(icons)} записей, {before} -> {after} байт ({after / before:.1%}).")
+    print(f"Icons.json: {len(icons)} entries, {before} -> {after} bytes ({after / before:.1%}).")
     return 0
 
 

@@ -34,7 +34,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Числовой радиус скругления контейнера ListView (синхронизирует CornerRadius).
+        /// Numeric corner radius of the ListView container (syncs CornerRadius).
         /// </summary>
         public static readonly DependencyProperty UniformCornerRadiusProperty =
             DependencyProperty.RegisterAttached(
@@ -277,7 +277,7 @@ namespace Crystal.UI.Controls
         #region Selection Indicator (List-level)
 
         /// <summary>
-        /// Включает отображение бокового индикатора у выбранного элемента и резервирует выравнивающий отступ.
+        /// Enables the side indicator on the selected item and reserves an alignment padding.
         /// </summary>
         public static readonly DependencyProperty ShowSelectionIndicatorProperty =
             DependencyProperty.RegisterAttached(
@@ -299,7 +299,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Кисть индикатора выбора по умолчанию для всего списка (может быть переопределена на уровне отдельного ListViewItem через ListViewItemAssist.SelectionIndicatorBrush).
+        /// Default selection indicator brush for the whole list (can be overridden per ListViewItem through ListViewItemAssist.SelectionIndicatorBrush).
         /// </summary>
         public static readonly DependencyProperty SelectionIndicatorBrushProperty =
             DependencyProperty.RegisterAttached(

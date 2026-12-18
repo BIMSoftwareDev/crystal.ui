@@ -1,6 +1,6 @@
 namespace CrystalClashRevitDemo.Models;
 
-/// <summary>Демонстрационная строка коллизии — в реальном плагине сюда ляжет результат clash-теста Revit.</summary>
+/// <summary>A demo clash row — in a real plugin the Revit clash test result goes here.</summary>
 public sealed class ClashRow
 {
     public required string Id { get; init; }
@@ -12,17 +12,17 @@ public sealed class ClashRow
     public required string Status { get; init; }
 }
 
-/// <summary>Те же данные, что на скриншотах preview/ — чтобы окна без плагина показывали осмысленный результат.</summary>
+/// <summary>The same data as in the preview/ screenshots — so the windows show a meaningful result without the plugin.</summary>
 public static class DemoClashData
 {
     public static IReadOnlyList<ClashRow> Rows { get; } =
     [
-        new() { Id = "C-012", Severity = "Критичная", ElementA = "Стена монолитная 300", ElementB = "Труба канализации Ø110", Level = "Уровень 3", Depth = "42 мм", Status = "Новая" },
-        new() { Id = "C-007", Severity = "Критичная", ElementA = "Балка Б-3 · 300×600", ElementB = "Воздуховод 400×200", Level = "Уровень 3", Depth = "18 мм", Status = "Новая" },
-        new() { Id = "C-021", Severity = "Внимание", ElementA = "Перекрытие П-1", ElementB = "Кабельный лоток 200×50", Level = "Уровень 2", Depth = "зазор 4 мм", Status = "В работе" },
-        new() { Id = "C-003", Severity = "Критичная", ElementA = "Колонна К-7 · 400×400", ElementB = "Труба отопления Ø57", Level = "Уровень 1", Depth = "31 мм", Status = "В работе" },
-        new() { Id = "C-034", Severity = "Внимание", ElementA = "Стена монолитная 200", ElementB = "Воздуховод Ø250", Level = "Уровень 3", Depth = "зазор 7 мм", Status = "Подтверждена" },
-        new() { Id = "C-041", Severity = "Внимание", ElementA = "Балка Б-5 · 250×500", ElementB = "Труба водопровода Ø40", Level = "Уровень 2", Depth = "зазор 2 мм", Status = "Новая" },
-        new() { Id = "C-009", Severity = "Решена", ElementA = "Перекрытие П-2", ElementB = "Труба канализации Ø110", Level = "Уровень 1", Depth = "—", Status = "Решена" },
+        new() { Id = "C-012", Severity = "Critical", ElementA = "Cast-in-place wall 300", ElementB = "Drainage pipe Ø110", Level = "Level 3", Depth = "42 mm", Status = "New" },
+        new() { Id = "C-007", Severity = "Critical", ElementA = "Beam B-3 · 300×600", ElementB = "Duct 400×200", Level = "Level 3", Depth = "18 mm", Status = "New" },
+        new() { Id = "C-021", Severity = "Warning", ElementA = "Floor S-1", ElementB = "Cable tray 200×50", Level = "Level 2", Depth = "clearance 4 mm", Status = "In progress" },
+        new() { Id = "C-003", Severity = "Critical", ElementA = "Column K-7 · 400×400", ElementB = "Heating pipe Ø57", Level = "Level 1", Depth = "31 mm", Status = "In progress" },
+        new() { Id = "C-034", Severity = "Warning", ElementA = "Cast-in-place wall 200", ElementB = "Duct Ø250", Level = "Level 3", Depth = "clearance 7 mm", Status = "Confirmed" },
+        new() { Id = "C-041", Severity = "Warning", ElementA = "Beam B-5 · 250×500", ElementB = "Water supply pipe Ø40", Level = "Level 2", Depth = "clearance 2 mm", Status = "New" },
+        new() { Id = "C-009", Severity = "Resolved", ElementA = "Floor S-2", ElementB = "Drainage pipe Ø110", Level = "Level 1", Depth = "—", Status = "Resolved" },
     ];
 }

@@ -163,7 +163,7 @@ namespace Crystal.UI.Controls
             {
                 SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP.TOPMOST);
 
-                // Если фокус ушёл во внешнее окно (Alt+Tab), оставляем попап сразу над нашим окном, но позади активного чужого окна
+                // If focus moved to an external window (Alt+Tab), keep the popup right above our window but behind the active foreign window
                 if (_hostWindow is { IsActive: false } host)
                 {
                     var hostHwnd = new WindowInteropHelper(host).Handle;

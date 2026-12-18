@@ -145,7 +145,7 @@ namespace Crystal.UI.Controls
 
             var exactMatches = MatchHosts(aliveHosts, dialogIdentifier);
 
-            // Если вызван Show без идентификатора, а единственный/главный хост помечен DefaultIdentifier — поддерживаем и его
+            // If Show is called without an identifier and the only/main host is marked DefaultIdentifier — support it too
             if (exactMatches.Count == 0 && dialogIdentifier is null)
             {
                 exactMatches = MatchHosts(aliveHosts, DefaultIdentifier);

@@ -16,12 +16,12 @@ namespace Crystal.UI.Demo.ViewModels
     {
         public ObservableCollection<ServiceItem> Services { get; } =
         [
-            new("SRV-01", "API Gateway", "Платформа", "Running", CrystalBadgeVariant.Success, "240 MB"),
-            new("SRV-02", "Auth Service", "Безопасность", "Running", CrystalBadgeVariant.Success, "185 MB"),
-            new("SRV-03", "Billing Worker", "Финансы", "Warning", CrystalBadgeVariant.Warning, "612 MB"),
-            new("SRV-04", "Report Exporter", "Аналитика", "Completed", CrystalBadgeVariant.Done, "94 MB"),
-            new("SRV-05", "Legacy Sync", "Интеграции", "Stopped", CrystalBadgeVariant.Destructive, "0 MB"),
-            new("SRV-06", "Search Indexer", "Платформа", "Idle", CrystalBadgeVariant.Secondary, "320 MB")
+            new("SRV-01", "API Gateway", "Platform", "Running", CrystalBadgeVariant.Success, "240 MB"),
+            new("SRV-02", "Auth Service", "Security", "Running", CrystalBadgeVariant.Success, "185 MB"),
+            new("SRV-03", "Billing Worker", "Finance", "Warning", CrystalBadgeVariant.Warning, "612 MB"),
+            new("SRV-04", "Report Exporter", "Analytics", "Completed", CrystalBadgeVariant.Done, "94 MB"),
+            new("SRV-05", "Legacy Sync", "Integrations", "Stopped", CrystalBadgeVariant.Destructive, "0 MB"),
+            new("SRV-06", "Search Indexer", "Platform", "Idle", CrystalBadgeVariant.Secondary, "320 MB")
         ];
     }
 }

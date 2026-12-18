@@ -138,7 +138,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Hover"        Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.16" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Close.Filled.Pressed"      Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" Opacity="0.26" />
 
-    <!-- Actionbar (приподнятая тёмная всплывающая поверхность) -->
+    <!-- Actionbar (elevated dark floating surface) -->
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar"                        Color="{StaticResource Crystal.Palette.Neutral.3}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Border"                 Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Foreground"             Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
@@ -158,7 +158,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Thumb"         Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Separator"     Color="{StaticResource Crystal.Palette.Neutral.5}"  po:Freeze="True" />
 
-    <!-- ToolTip (компактная инверсная светлая поверхность; Rich-вариант использует Popover) -->
+    <!-- ToolTip (compact inverted light surface; the Rich variant uses Popover) -->
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip"                 Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Border"          Color="{StaticResource Crystal.Palette.Neutral.11}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.ToolTip.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />

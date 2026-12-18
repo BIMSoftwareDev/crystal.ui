@@ -55,9 +55,9 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <!-- 1. Режимы размещения и автоскрытие -->
-        <localcontrols:DemoSection Title="Размещение (Placement) и автоскрытие (IsAutoHideEnabled)"
-                                   Description="Overlay накладывает полосу поверх контента, Docked выделяет под неё отдельную колонку. IsAutoHideEnabled плавно скрывает полосы, когда курсор вне области."
+        <!-- 1. Placement modes and auto-hide -->
+        <localcontrols:DemoSection Title="Placement and auto-hide (IsAutoHideEnabled)"
+                                   Description="Overlay draws the bar over the content, Docked reserves a separate column for it. IsAutoHideEnabled smoothly hides the bars when the cursor leaves the area."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -68,31 +68,31 @@
                                           controls:ScrollViewerAssist.IsAutoHideEnabled="True">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #1" />
+                                        <TextBlock Text="List item #1" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #2" />
+                                        <TextBlock Text="List item #2" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #3" />
+                                        <TextBlock Text="List item #3" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #4" />
+                                        <TextBlock Text="List item #4" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #5" />
+                                        <TextBlock Text="List item #5" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #6" />
+                                        <TextBlock Text="List item #6" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="Элемент списка #7" />
+                                        <TextBlock Text="List item #7" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
                         </Border>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Overlay + AutoHide (По умолчанию)" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="Overlay + AutoHide (default)" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -103,25 +103,25 @@
                                           controls:ScrollViewerAssist.IsAutoHideEnabled="False">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #1" />
+                                        <TextBlock Text="List item #1" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #2" />
+                                        <TextBlock Text="List item #2" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #3" />
+                                        <TextBlock Text="List item #3" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #4" />
+                                        <TextBlock Text="List item #4" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #5" />
+                                        <TextBlock Text="List item #5" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #6" />
+                                        <TextBlock Text="List item #6" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="Элемент списка #7" />
+                                        <TextBlock Text="List item #7" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
@@ -139,25 +139,25 @@
                                           controls:ScrollViewerAssist.ShowSeparators="True">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Прокрутите вниз/вверх" />
+                                        <TextBlock Text="Scroll down/up" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #2" />
+                                        <TextBlock Text="List item #2" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #3" />
+                                        <TextBlock Text="List item #3" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #4" />
+                                        <TextBlock Text="List item #4" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #5" />
+                                        <TextBlock Text="List item #5" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Элемент списка #6" />
+                                        <TextBlock Text="List item #6" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="Элемент списка #7" />
+                                        <TextBlock Text="List item #7" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
@@ -168,8 +168,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Горизонтальная прокрутка (SupportHorizontalScroll)"
-                                   Description="Включает прокрутку по горизонтали через Shift + колесо мыши или боковой наклон колеса (WM_MOUSEHWHEEL)."
+        <localcontrols:DemoSection Title="Horizontal scrolling (SupportHorizontalScroll)"
+                                   Description="Enables horizontal scrolling with Shift + mouse wheel or with the side tilt of the wheel (WM_MOUSEHWHEEL)."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="ScrollViewer_Horizontal_ShiftWheel"
                               HorizontalAlignment="Stretch">
@@ -182,50 +182,50 @@
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 01" FontWeight="SemiBold" />
+                                    <TextBlock Text="Section 01" FontWeight="SemiBold" />
                                     <TextBlock Text="Shift + Wheel" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 02" FontWeight="SemiBold" />
-                                    <TextBlock Text="Горизонтально" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 02" FontWeight="SemiBold" />
+                                    <TextBlock Text="Horizontal" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 03" FontWeight="SemiBold" />
-                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 03" FontWeight="SemiBold" />
+                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 04" FontWeight="SemiBold" />
-                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 04" FontWeight="SemiBold" />
+                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 05" FontWeight="SemiBold" />
-                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 05" FontWeight="SemiBold" />
+                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 06" FontWeight="SemiBold" />
-                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 06" FontWeight="SemiBold" />
+                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 07" FontWeight="SemiBold" />
-                                    <TextBlock Text="Карточка" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 07" FontWeight="SemiBold" />
+                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}" Margin="0">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Секция 08" FontWeight="SemiBold" />
-                                    <TextBlock Text="Конец ленты" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Section 08" FontWeight="SemiBold" />
+                                    <TextBlock Text="End of feed" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -234,8 +234,8 @@
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Цепочка прокрутки во вложенных контейнерах (OverscrollBehavior)"
-                                   Description="Contain запирает скролл внутри контейнера даже на границах; Auto передаёт вращение колеса родительской странице при достижении края; None полностью изолирует колесо."
+        <localcontrols:DemoSection Title="Scroll chaining in nested containers (OverscrollBehavior)"
+                                   Description="Contain locks scrolling inside the container even at the edges; Auto passes the wheel to the parent page when the edge is reached; None isolates the wheel completely."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -246,22 +246,22 @@
                                           controls:ScrollViewerAssist.IsAutoHideEnabled="False">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Contain: страница не скроллится" />
+                                        <TextBlock Text="Contain: the page does not scroll" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="при упоре в край списка" />
+                                        <TextBlock Text="when the list edge is reached" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #3" />
+                                        <TextBlock Text="Row #3" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #4" />
+                                        <TextBlock Text="Row #4" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #5" />
+                                        <TextBlock Text="Row #5" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="Строка #6" />
+                                        <TextBlock Text="Row #6" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
@@ -278,22 +278,22 @@
                                           controls:ScrollViewerAssist.IsAutoHideEnabled="False">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Auto: на границе колесо" />
+                                        <TextBlock Text="Auto: the wheel at the list edge" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="передаётся родительской странице" />
+                                        <TextBlock Text="is passed to the parent page" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #3" />
+                                        <TextBlock Text="Row #3" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #4" />
+                                        <TextBlock Text="Row #4" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="Строка #5" />
+                                        <TextBlock Text="Row #5" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="Строка #6" />
+                                        <TextBlock Text="Row #6" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
@@ -310,10 +310,10 @@
                                           controls:ScrollViewerAssist.IsAutoHideEnabled="False">
                                 <StackPanel>
                                     <Border Style="{StaticResource DemoRowItemStyle}">
-                                        <TextBlock Text="None: полная изоляция" />
+                                        <TextBlock Text="None: complete isolation" />
                                     </Border>
                                     <Border Style="{StaticResource DemoRowItemStyle}" Margin="0">
-                                        <TextBlock Text="(даже без собственного скролла)" />
+                                        <TextBlock Text="(even without its own scrollbar)" />
                                     </Border>
                                 </StackPanel>
                             </ScrollViewer>
@@ -324,8 +324,8 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="Кастомизация полосы прокрутки (ScrollBarAssist)"
-                                   Description="Прикрепляемые свойства для управления базовой толщиной ползунка, толщиной при наведении, радиусом скругления и расширением."
+        <localcontrols:DemoSection Title="Scrollbar customization (ScrollBarAssist)"
+                                   Description="Attached properties for the base thumb thickness, the hover thickness, the corner radius and the expansion."
                                    Margin="0,0,0,0">
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
@@ -387,7 +387,7 @@
                                        controls:ScrollBarAssist.ThumbCornerRadius="0" />
                         </Border>
                     </smtx:XamlDisplay>
-                    <TextBlock Text="Кастомный (4 → 10 px, Radius = 0)" Style="{StaticResource DemoItemLabelStyle}" />
+                    <TextBlock Text="Custom (4 → 10 px, Radius = 0)" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>

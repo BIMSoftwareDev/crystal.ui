@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Контраст-аудит семантических токенов Crystal.UI (WCAG 2.1).
+"""Contrast audit of the Crystal.UI semantic tokens (WCAG 2.1).
 
-Читает палитры и схемы Light/Dark из src/Crystal.UI/Themes, считает
-коэффициент контраста для пар «текст на фоне» и падает с кодом 1,
-если хотя бы одна пара ниже 4.5:1 (уровень AA для обычного текста).
+Reads the Light/Dark palettes and schemes from src/Crystal.UI/Themes, computes
+the contrast ratio of the 'text on background' pairs and exits with code 1
+if at least one pair is below 4.5:1 (the AA level for normal text).
 
-Запуск локально:  python tools/contrast_audit.py
+Run locally:  python tools/contrast_audit.py
 """
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ THEMES = ROOT / "src" / "Crystal.UI" / "Themes"
 
 AA_TEXT = 4.5
 
-# (foreground, background, минимальный контраст) — имена без префикса Crystal.Brush.
-# Список отражает реальные пары из разметки тем: текст на подложке, кнопки, бейджи, баннеры.
+# (foreground, background, minimum contrast) — names without the Crystal.Brush. prefix.
+# The list mirrors the real pairs from the theme markup: text on a surface, buttons, badges, banners.
 TEXT_PAIRS = [
     ("Foreground", "Background"),
     ("Foreground", "Card"),
@@ -103,28 +103,28 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, str]) -> list[st
     for fg, bg in TEXT_PAIRS:
         key_fg, key_bg = f"Crystal.Brush.{fg}", f"Crystal.Brush.{bg}"
         if key_fg not in scheme or key_bg not in scheme:
-            problems.append(f"[{name}] нет ключа: {key_fg if key_fg not in scheme else key_bg}")
+            problems.append(f"[{name}] missing key: {key_fg if key_fg not in scheme else key_bg}")
             continue
         color_fg, color_bg = palette.get(scheme[key_fg]), palette.get(scheme[key_bg])
         if not color_fg or not color_bg:
-            problems.append(f"[{name}] цвет не найден в палитре: {fg} / {bg}")
+            problems.append(f"[{name}] color not found in the palette: {fg} / {bg}")
             continue
         ratio = contrast(color_fg, color_bg)
         status = "ok" if ratio >= AA_TEXT else "FAIL"
         rows.append((ratio, status, fg, bg, color_fg, color_bg))
         if ratio < AA_TEXT:
             problems.append(
-                f"[{name}] {fg} на {bg}: {ratio:.2f} < {AA_TEXT} ({color_fg} на {color_bg})"
+                f"[{name}] {fg} on {bg}: {ratio:.2f} < {AA_TEXT} ({color_fg} on {color_bg})"
             )
 
-    print(f"== {name}: {len(rows)} пар, порог {AA_TEXT}:1")
+    print(f"== {name}: {len(rows)} pairs, threshold {AA_TEXT}:1")
     for ratio, status, fg, bg, color_fg, color_bg in sorted(rows):
-        print(f"  {ratio:5.2f} {status:4} {fg:38} на {bg:28} {color_fg} / {color_bg}")
+        print(f"  {ratio:5.2f} {status:4} {fg:38} on {bg:28} {color_fg} / {color_bg}")
     return problems
 
 
 def main() -> int:
-    # На Windows stdout по умолчанию cp1252 — русский вывод в отчёте роняет скрипт.
+    # On Windows stdout defaults to cp1252 — non-ASCII output in the report crashes the script.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -139,12 +139,12 @@ def main() -> int:
         problems.extend(audit(name, palette, scheme))
 
     if problems:
-        print("\nПРОВАЛЫ КОНТРАСТА:")
+        print("\nCONTRAST FAILURES:")
         for p in problems:
             print("  " + p)
         return 1
 
-    print("\nКонтраст: все пары проходят AA (4.5:1).")
+    print("\nContrast: every pair passes AA (4.5:1).")
     return 0
 
 

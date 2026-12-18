@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Resources;
 
 namespace Crystal.UI.Localization;
@@ -40,6 +40,9 @@ public static class CrystalStrings
 
     /// <summary>Кнопка подтверждения в диалоге подтверждения («Подтвердить»).</summary>
     public static string DialogConfirm => Get("Dialog.Confirm");
+
+    /// <summary>Кнопка закрытия диалога ошибки («Закрыть»).</summary>
+    public static string DialogClose => Get("Dialog.Close");
 
     /// <summary>Заголовок диалога ошибки («Ошибка»).</summary>
     public static string DialogErrorTitle => Get("Dialog.ErrorTitle");

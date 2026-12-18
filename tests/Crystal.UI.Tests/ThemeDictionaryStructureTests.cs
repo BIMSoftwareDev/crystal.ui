@@ -17,6 +17,11 @@ public class ThemeDictionaryStructureTests
         new(@"ResourceDictionary\s+Source=""pack://application:,,,/Crystal\.UI;component/Themes/([^""]+)""",
             RegexOptions.Compiled);
 
+    private static readonly Regex _keyRegex = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
+
+    private static readonly Regex _staticRefRegex =
+        new(@"\{StaticResource\s+([A-Za-z0-9_.]+)", RegexOptions.Compiled);
+
     private static IEnumerable<string> RootThemeFiles() =>
         Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.TopDirectoryOnly);
 
@@ -60,9 +65,6 @@ public class ThemeDictionaryStructureTests
     [Fact]
     public void Every_theme_dictionary_part_is_merged_somewhere()
     {
-        // Известный долг upstream: SmartHint.xaml не подключён ни в Crystal.Defaults, ни в Generic.
-        var allowlist = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SmartHint.xaml" };
-
         var merged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
             foreach (Match m in _sourceRegex.Matches(File.ReadAllText(file)))
@@ -78,7 +80,7 @@ public class ThemeDictionaryStructureTests
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.TopDirectoryOnly))
         {
             var name = Path.GetFileName(file);
-            if (entryPoints.Contains(name) || allowlist.Contains(name))
+            if (entryPoints.Contains(name))
                 continue;
             if (!merged.Contains(name))
                 orphans.Add(name);
@@ -86,5 +88,64 @@ public class ThemeDictionaryStructureTests
 
         Assert.True(orphans.Count == 0,
             "Theme dictionary files not merged anywhere:" + Environment.NewLine + string.Join(Environment.NewLine, orphans));
+    }
+
+    [Fact]
+    public void Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary()
+    {
+        // В WPF {StaticResource} внутри словаря разрешается только по самому словарю и его
+        // MergedDictionaries (родитель не виден) — поэтому часть словаря мержит свои зависимости.
+        var files = Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories).ToList();
+        var keys = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        var merges = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var file in files)
+        {
+            var rel = Path.GetRelativePath(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            var text = File.ReadAllText(file);
+            texts[rel] = text;
+            keys[rel] = _keyRegex.Matches(text).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+            merges[rel] = _sourceRegex.Matches(text).Select(m => m.Groups[1].Value.Replace('\\', '/')).ToList();
+        }
+
+        var keysByRel = keys.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
+        var mergesByRel = merges.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
+
+        HashSet<string> Reach(string root)
+        {
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var stack = new Stack<string>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                var current = stack.Pop();
+                if (!seen.Add(current))
+                    continue;
+                if (keysByRel.TryGetValue(current, out var own))
+                    result.UnionWith(own);
+                if (mergesByRel.TryGetValue(current, out var next))
+                    foreach (var n in next)
+                        stack.Push(n);
+            }
+            return result;
+        }
+
+        var unreachable = new List<string>();
+        foreach (var rel in texts.Keys)
+        {
+            var reachable = Reach(rel);
+            foreach (Match m in _staticRefRegex.Matches(texts[rel]))
+            {
+                var key = m.Groups[1].Value;
+                if (key.StartsWith("Crystal.", StringComparison.Ordinal) && !reachable.Contains(key))
+                    unreachable.Add($"{rel}: {key}");
+            }
+        }
+
+        Assert.True(unreachable.Count == 0,
+            "StaticResource resolve outside the dictionary's own merged scope:" +
+            Environment.NewLine + string.Join(Environment.NewLine, unreachable));
     }
 }

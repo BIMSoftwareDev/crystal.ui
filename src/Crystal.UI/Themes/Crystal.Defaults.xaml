@@ -19,6 +19,7 @@
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ResizeGrip.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ScrollBar.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ScrollViewer.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/SmartHint.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tab.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBlock.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBox.xaml" />

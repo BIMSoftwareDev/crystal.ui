@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Card.xaml" />
     </ResourceDictionary.MergedDictionaries>

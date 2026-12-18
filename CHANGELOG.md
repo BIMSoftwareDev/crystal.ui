@@ -178,6 +178,15 @@
     базовых классов/интерфейсов (`ITypeDescriptorContext?`, `CultureInfo?`, `object? parameter`);
   - `BooleanBoxes.Box(bool?)` возвращает `object?`, `NavigationRail` не падает на `null`-элементе списка;
   - в демо `ColorsViewModel`/`TabViewModel` не-nullable `init`-свойства получили значения по умолчанию.
+- `Themes/SmartHint.xaml` подключён в `Crystal.Defaults.xaml`: словарь был сиротой (не подключён
+  ни в Defaults, ни в Generic), `SmartHint` не получал шаблон и подсказка-плейсхолдер в
+  `TextBox`/`ComboBox`/`PasswordBox` не отображалась.
+- `PopupBox.xaml` мержит `Tokens/Metrics.xaml`: `{StaticResource Crystal.Motion.Normal}` внутри
+  `ControlTemplate` не разрешался из собственного словаря (ошибка загрузки шаблона).
+- `CrystalStrings.DialogClose` (`Dialog.Close`: «Закрыть» / «Close») вместо захардкоженной
+  русской строки в `Crystal.ErrorDialog` (`Window.Dialog.xaml`).
+- `ThemeDictionaryStructureTests`: добавлена проверка, что каждый `{StaticResource Crystal.*}`
+  разрешается из своего словаря и его `MergedDictionaries`; allowlist `SmartHint.xaml` убран.
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

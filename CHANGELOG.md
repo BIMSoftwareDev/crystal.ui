@@ -202,6 +202,9 @@
   русской строки в `Crystal.ErrorDialog` (`Window.Dialog.xaml`).
 - `ThemeDictionaryStructureTests`: добавлена проверка, что каждый `{StaticResource Crystal.*}`
   разрешается из своего словаря и его `MergedDictionaries`; allowlist `SmartHint.xaml` убран.
+  Бюджет одного словаря темы поджат с 700 до 650 строк (самый крупный — `ComboBox.Template.xaml`, 631).
+- `CrystalDialogBase.OnCopyTextClick`: `async void`-обработчик обёрнут в `try/catch` с `Trace.TraceError`
+  (как в `SideNavigation`) — исключение при копировании больше не уронит процесс.
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

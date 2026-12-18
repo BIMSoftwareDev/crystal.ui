@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -10,8 +10,8 @@ namespace Crystal.UI.Tests;
 /// </summary>
 public class ThemeDictionaryStructureTests
 {
-    /// <summary>Порог размера одного словаря темы (строк). Исключение — сгенерированные токены.</summary>
-    private const int MaxLines = 700;
+    /// <summary>Порог размера одного словаря темы (строк). Самый крупный словарь — ComboBox.Template.xaml (631).</summary>
+    private const int MaxLines = 650;
 
     private static readonly Regex _sourceRegex =
         new(@"ResourceDictionary\s+Source=""pack://application:,,,/Crystal\.UI;component/Themes/([^""]+)""",

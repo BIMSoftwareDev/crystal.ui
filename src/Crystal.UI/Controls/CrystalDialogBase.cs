@@ -205,12 +205,20 @@ namespace Crystal.UI.Controls
 
         private async void OnCopyTextClick(object sender, RoutedEventArgs e)
         {
-            var text = BuildCopyableText();
-            if (string.IsNullOrEmpty(text))
-                return;
+            try
+            {
+                var text = BuildCopyableText();
+                if (string.IsNullOrEmpty(text))
+                    return;
 
-            if (await TrySetClipboardTextAsync(text))
-                ShowCopyButtonFeedback();
+                if (await TrySetClipboardTextAsync(text))
+                    ShowCopyButtonFeedback();
+            }
+            catch (Exception ex)
+            {
+                // async void: исключение в обработчике иначе уронит весь процесс.
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+            }
         }
 
         protected virtual string BuildCopyableText()

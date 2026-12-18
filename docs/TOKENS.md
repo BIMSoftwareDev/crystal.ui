@@ -1,0 +1,459 @@
+# Глоссарий дизайн-токенов Crystal.UI
+
+Документ генерируется из файлов темы (`tools/gen_tokens_doc.py`); не редактируйте его вручную.
+
+Три слоя цвета:
+
+1. **Палитра** (`Crystal.Palette.*`) — сырые шкалы, одинаковые имена в Light и Dark.
+2. **Семантические кисти** (`Crystal.Brush.*`) — то, чем пользуются контролы и шаблоны.
+   Меняйте именно их (см. [COMPANY-THEME.md](COMPANY-THEME.md)).
+3. **Метрики и тени** (`Crystal.Radius.*`, `Crystal.Spacing.*`, `Crystal.FontSize.*`, `Crystal.Shadow.*`).
+
+Ключи в XAML берите через `{DynamicResource ...}`, чтобы тема и `BaseRadius` обновлялись на лету.
+
+## Состав токенов
+
+| Семейство | Кол-во ключей | Файл |
+| --- | ---: | --- |
+| Кисти `Crystal.Brush.*` | 207 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Метрики (размеры, отступы, шрифты, движение) | 63 | `Themes/Tokens/Metrics.xaml` |
+| Тени `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
+| Палитра Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
+
+## Семантические кисти (`Crystal.Brush.*`)
+
+В таблице имена без префикса `Crystal.Brush.`: ключ в XAML — `Crystal.Brush.<Имя>`. Значение — итоговый цвет палитры в теме; `×0.3` означает `Opacity="0.3"` у кисти.
+
+### Surfaces
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Background` | #FFFFFF | #0D1117 |
+| `Background.Inset` | #F6F8FA | #010409 |
+| `Foreground` | #1F2328 | #F0F6FC |
+| `Card` | #FFFFFF | #151B23 |
+| `Card.Foreground` | #1F2328 | #F0F6FC |
+| `Popover` | #FFFFFF | #151B23 |
+| `Popover.Foreground` | #1F2328 | #F0F6FC |
+| `Overlay` | #000000 ×0.5 | #000000 ×0.65 |
+
+### Primary
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Primary` | #0969DA | #1F6FEB |
+| `Primary.Hover` | #0550AE ×0.3 | #58A6FF ×0.3 |
+| `Primary.Pressed` | #033D8B ×0.5 | #79C0FF ×0.5 |
+| `Primary.Foreground` | #FFFFFF | #FFFFFF |
+
+### Secondary
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Secondary` | #F6F8FA | #212830 |
+| `Secondary.Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
+| `Secondary.Pressed` | #656C76 ×0.15 | #9198A1 ×0.20 |
+| `Secondary.Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
+| `Secondary.Foreground` | #393F46 | #D1D7E0 |
+
+### Destructive
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Destructive` | #CF222E | #DA3633 |
+| `Destructive.Hover` | #A40E26 ×0.3 | #FF7B72 ×0.3 |
+| `Destructive.Pressed` | #82071E ×0.5 | #FFA198 ×0.5 |
+| `Destructive.Subtle` | #FFEBE9 | #490202 |
+| `Destructive.Foreground` | #FFFFFF | #FFFFFF |
+| `Destructive.Text` | #CF222E | #FF7B72 |
+
+### Muted / Pale / Accent
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Muted` | #F6F8FA | #151B23 |
+| `Muted.Foreground` | #59636E | #9198A1 |
+| `Pale.Foreground` | #656C76 | #9198A1 |
+| `Accent` | #DDF4FF | #051D4D |
+| `Accent.Foreground` | #0969DA | #388BFD |
+
+### Statuses
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Success` | #1A7F37 | #3FB950 |
+| `Success.Hover` | #116329 ×0.3 | #56D364 ×0.3 |
+| `Success.Pressed` | #044F1E ×0.5 | #7EE787 ×0.5 |
+| `Success.Emphasis` | #1A7F37 | #2EA043 |
+| `Success.Emphasis.Border` | #116329 | #3FB950 |
+| `Success.Subtle` | #DAFBE1 | #04260F |
+| `Success.Foreground` | #FFFFFF | #010409 |
+| `Warning` | #9A6700 | #D29922 |
+| `Warning.Emphasis` | #9A6700 | #BB8009 |
+| `Warning.Subtle` | #FFF8C5 | #341A00 |
+| `Warning.Foreground` | #FFFFFF | #010409 |
+| `Done` | #8250DF | #A371F7 |
+| `Done.Emphasis` | #8250DF | #A371F7 |
+| `Done.Subtle` | #FBEFFF | #271052 |
+| `Done.Foreground` | #FFFFFF | #010409 |
+
+### Borders & Focus
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Border` | #E0E6EB | #2F3742 |
+| `Border.Primary` | #54AEFF | #388BFD |
+| `Border.Muted` | #EFF2F5 | #151B23 |
+| `Accent.Border` | #818B98 | #656C76 |
+| `Input` | #D1D9E0 | #3D444D |
+| `Ring` | #0969DA | #1F6FEB |
+| `FocusRing` | #0969DA ×0.5 | #1F6FEB ×0.5 |
+| `FocusRing.Success` | #1A7F37 ×0.5 | #2EA043 ×0.5 |
+| `FocusRing.Warning` | #9A6700 ×0.5 | #BB8009 ×0.5 |
+| `FocusRing.Destructive` | #CF222E ×0.5 | #DA3633 ×0.5 |
+
+### Banner — Base / Neutral
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner` | #F6F8FA | #151B23 |
+| `Banner.Border` | #D1D9E0 | #3D444D |
+| `Banner.Foreground` | #1F2328 | #F0F6FC |
+| `Banner.Description` | #59636E | #9198A1 |
+| `Banner.Icon` | #59636E | #9198A1 |
+| `Banner.Outline` | #FFFFFF | #0D1117 |
+| `Banner.Filled` | #25292E | #F0F6FC |
+| `Banner.Filled.Border` | #1F2328 | #FFFFFF |
+| `Banner.Filled.Foreground` | #FFFFFF | #010409 |
+| `Banner.Inverted.Icon` | #B7BFC7 | #2F3742 |
+
+### Banner — Info
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Info.Subtle` | #DDF4FF | #051D4D |
+| `Banner.Info.Subtle.Border` | #80CCFF | #0D419D |
+| `Banner.Info.Icon` | #0969DA | #58A6FF |
+| `Banner.Info.Filled` | #0969DA | #1F6FEB |
+| `Banner.Info.Filled.Border` | #0550AE | #388BFD |
+| `Banner.Info.Filled.Foreground` | #FFFFFF | #FFFFFF |
+| `Banner.Info.Inverted.Icon` | #54AEFF | #58A6FF |
+
+### Banner — Success
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Success.Subtle` | #DAFBE1 | #04260F |
+| `Banner.Success.Subtle.Border` | #6FDD8B | #0F5323 |
+| `Banner.Success.Icon` | #1A7F37 | #3FB950 |
+| `Banner.Success.Filled` | #1A7F37 | #238636 |
+| `Banner.Success.Filled.Border` | #116329 | #2EA043 |
+| `Banner.Success.Filled.Foreground` | #FFFFFF | #FFFFFF |
+| `Banner.Success.Inverted.Icon` | #4AC26B | #3FB950 |
+
+### Banner — Warning
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Warning.Subtle` | #FFF8C5 | #341A00 |
+| `Banner.Warning.Subtle.Border` | #EAC54F | #693E00 |
+| `Banner.Warning.Icon` | #BF8700 | #D29922 |
+| `Banner.Warning.Filled` | #BF8700 | #9E6A03 |
+| `Banner.Warning.Filled.Border` | #9A6700 | #BB8009 |
+| `Banner.Warning.Filled.Foreground` | #1F2328 | #FFFFFF |
+| `Banner.Warning.Inverted.Icon` | #EAC54F | #E3B341 |
+
+### Banner — Error
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Error.Subtle` | #FFEBE9 | #490202 |
+| `Banner.Error.Subtle.Border` | #FFABA8 | #8E1519 |
+| `Banner.Error.Icon` | #CF222E | #F85149 |
+| `Banner.Error.Filled` | #CF222E | #DA3633 |
+| `Banner.Error.Filled.Border` | #A40E26 | #F85149 |
+| `Banner.Error.Filled.Foreground` | #FFFFFF | #FFFFFF |
+| `Banner.Error.Inverted.Icon` | #FF8182 | #FF7B72 |
+
+### Banner — Done
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Done.Subtle` | #FBEFFF | #271052 |
+| `Banner.Done.Subtle.Border` | #D8B9FF | #553098 |
+| `Banner.Done.Icon` | #8250DF | #A371F7 |
+| `Banner.Done.Filled` | #8250DF | #8957E5 |
+| `Banner.Done.Filled.Border` | #6639BA | #A371F7 |
+| `Banner.Done.Filled.Foreground` | #FFFFFF | #FFFFFF |
+| `Banner.Done.Inverted.Icon` | #C297FF | #BC8CFF |
+
+### Banner — Close Button States
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Banner.Close.Hover` | #818B98 ×0.15 | #9198A1 ×0.16 |
+| `Banner.Close.Pressed` | #818B98 ×0.25 | #9198A1 ×0.26 |
+| `Banner.Close.Filled.Hover` | #FFFFFF ×0.15 | #F0F6FC ×0.16 |
+| `Banner.Close.Filled.Pressed` | #FFFFFF ×0.25 | #F0F6FC ×0.26 |
+
+### Actionbar (инверсная всплывающая поверхность)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Actionbar` | #25292E | #212830 |
+| `Actionbar.Border` | #454C54 | #3D444D |
+| `Actionbar.Foreground` | #FFFFFF | #F0F6FC |
+| `Actionbar.MutedForeground` | #B7BFC7 | #9198A1 |
+| `Actionbar.Hover` | #FFFFFF ×0.12 | #F0F6FC ×0.10 |
+| `Actionbar.Pressed` | #FFFFFF ×0.20 | #F0F6FC ×0.18 |
+| `Actionbar.Destructive.Foreground` | #FF8182 | #FF7B72 |
+| `Actionbar.Destructive.Hover` | #FA4549 ×0.20 | #F85149 ×0.20 |
+| `Actionbar.Destructive.Pressed` | #FA4549 ×0.30 | #F85149 ×0.30 |
+
+### ActionList / Menu. ⚠ В index.css hover и selected оба = neutral-7, проверить с дизайнером
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
+| `Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
+
+### ScrollBar
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `ScrollBar.Track` | TRANSPARENT | TRANSPARENT |
+| `ScrollBar.Thumb` | #656C76 | #656C76 |
+| `ScrollBar.Separator` | #D1D9E0 | #2A313C |
+
+### ToolTip (компактная инверсная поверхность; Rich-вариант использует Popover)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `ToolTip` | #25292E | #F0F6FC |
+| `ToolTip.Border` | #25292E | #D1D7E0 |
+| `ToolTip.Foreground` | #FFFFFF | #010409 |
+| `ToolTip.MutedForeground` | #B7BFC7 | #656C76 |
+| `ToolTip.Kbd` | #393F46 | #D1D7E0 |
+| `ToolTip.Kbd.Border` | #454C54 | #B7BDC8 |
+| `ToolTip.Kbd.Foreground` | #E6EAEF | #151B23 |
+
+### Header / Sidebar
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Header` | #F6F8FA | #0D1117 |
+| `Sidebar` | #FFFFFF | #010409 |
+| `Sidebar.Foreground` | #1F2328 | #F0F6FC |
+| `Sidebar.Primary` | #0969DA | #1F6FEB |
+| `Sidebar.Primary.Foreground` | #FFFFFF | #FFFFFF |
+| `Sidebar.Accent` | #EFF2F5 | #151B23 |
+| `Sidebar.Accent.Foreground` | #1F2328 | #F0F6FC |
+| `Sidebar.Border` | #D1D9E0 | #3D444D |
+| `Sidebar.Ring` | #0969DA | #1F6FEB |
+
+### Charts
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Chart.1` | #0969DA | #1F74E7 |
+| `Chart.2` | #118D41 | #1F9E4F |
+| `Chart.3` | #8952E0 | #9256E8 |
+| `Chart.4` | #D45D00 | #D46208 |
+| `Chart.5` | #DE3E35 | #E6433B |
+
+### Tag — Base / Neutral & Interactive Overlays
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Outline` | #FFFFFF | #0D1117 |
+| `Tag.Outline.Border` | #D1D9E0 | #3D444D |
+| `Tag.Outline.Foreground` | #393F46 | #D1D7E0 |
+| `Tag.Subtle` | #F6F8FA | #212830 |
+| `Tag.Subtle.Border` | #E0E6EB | #2F3742 |
+| `Tag.Subtle.Foreground` | #393F46 | #D1D7E0 |
+| `Tag.Dot` | #656C76 | #9198A1 |
+| `Tag.Filled` | #25292E | #F0F6FC |
+| `Tag.Filled.Border` | #1F2328 | #FFFFFF |
+| `Tag.Filled.Foreground` | #FFFFFF | #010409 |
+| `Tag.Hover` | #818B98 ×0.12 | #9198A1 ×0.14 |
+| `Tag.Pressed` | #656C76 ×0.20 | #9198A1 ×0.24 |
+| `Tag.Filled.Hover` | #FFFFFF ×0.16 | #F0F6FC ×0.16 |
+| `Tag.Filled.Pressed` | #FFFFFF ×0.26 | #F0F6FC ×0.26 |
+
+### Tag — Primary (Blue)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Primary.Subtle` | #DDF4FF | #051D4D |
+| `Tag.Primary.Subtle.Border` | #80CCFF | #0D419D |
+| `Tag.Primary.Foreground` | #0550AE | #58A6FF |
+| `Tag.Primary.Dot` | #0969DA | #388BFD |
+| `Tag.Primary.Filled` | #0969DA | #1F6FEB |
+| `Tag.Primary.Filled.Border` | #0550AE | #388BFD |
+| `Tag.Primary.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Success (Green)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Success.Subtle` | #DAFBE1 | #04260F |
+| `Tag.Success.Subtle.Border` | #6FDD8B | #0F5323 |
+| `Tag.Success.Foreground` | #116329 | #3FB950 |
+| `Tag.Success.Dot` | #1A7F37 | #3FB950 |
+| `Tag.Success.Filled` | #1A7F37 | #238636 |
+| `Tag.Success.Filled.Border` | #116329 | #2EA043 |
+| `Tag.Success.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Warning (Yellow)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Warning.Subtle` | #FFF8C5 | #341A00 |
+| `Tag.Warning.Subtle.Border` | #EAC54F | #693E00 |
+| `Tag.Warning.Foreground` | #7D4E00 | #E3B341 |
+| `Tag.Warning.Dot` | #9A6700 | #D29922 |
+| `Tag.Warning.Filled` | #9A6700 | #9E6A03 |
+| `Tag.Warning.Filled.Border` | #7D4E00 | #BB8009 |
+| `Tag.Warning.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Destructive (Red)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Destructive.Subtle` | #FFEBE9 | #490202 |
+| `Tag.Destructive.Subtle.Border` | #FFABA8 | #8E1519 |
+| `Tag.Destructive.Foreground` | #A40E26 | #FF7B72 |
+| `Tag.Destructive.Dot` | #CF222E | #F85149 |
+| `Tag.Destructive.Filled` | #CF222E | #DA3633 |
+| `Tag.Destructive.Filled.Border` | #A40E26 | #F85149 |
+| `Tag.Destructive.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Done (Purple)
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Done.Subtle` | #FBEFFF | #271052 |
+| `Tag.Done.Subtle.Border` | #D8B9FF | #553098 |
+| `Tag.Done.Foreground` | #6639BA | #BC8CFF |
+| `Tag.Done.Dot` | #8250DF | #A371F7 |
+| `Tag.Done.Filled` | #8250DF | #8957E5 |
+| `Tag.Done.Filled.Border` | #6639BA | #A371F7 |
+| `Tag.Done.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Orange
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Orange.Subtle` | #FFF1E5 | #3D1300 |
+| `Tag.Orange.Subtle.Border` | #FFB77C | #762D0A |
+| `Tag.Orange.Foreground` | #953800 | #FFA657 |
+| `Tag.Orange.Dot` | #BC4C00 | #F0883E |
+| `Tag.Orange.Filled` | #BC4C00 | #BD561D |
+| `Tag.Orange.Filled.Border` | #953800 | #DB6D28 |
+| `Tag.Orange.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Pink
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Pink.Subtle` | #FFEFF7 | #42062A |
+| `Tag.Pink.Subtle.Border` | #FFADDA | #7D2457 |
+| `Tag.Pink.Foreground` | #99286E | #F778BA |
+| `Tag.Pink.Dot` | #BF3989 | #DB61A2 |
+| `Tag.Pink.Filled` | #BF3989 | #BF4B8A |
+| `Tag.Pink.Filled.Border` | #99286E | #DB61A2 |
+| `Tag.Pink.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+### Tag — Coral
+
+| Кисть | Light | Dark |
+| --- | --- | --- |
+| `Tag.Coral.Subtle` | #FFF0EB | #460701 |
+| `Tag.Coral.Subtle.Border` | #FFB4A1 | #872012 |
+| `Tag.Coral.Foreground` | #9E2F1C | #F78166 |
+| `Tag.Coral.Dot` | #C4432B | #EA6045 |
+| `Tag.Coral.Filled` | #C4432B | #CF462D |
+| `Tag.Coral.Filled.Border` | #9E2F1C | #EA6045 |
+| `Tag.Coral.Filled.Foreground` | #FFFFFF | #FFFFFF |
+
+## Метрики (`Themes/Tokens/Metrics.xaml`)
+
+| Ключ | Значение |
+| --- | --- |
+| `Crystal.FontFamily.Sans` | Inter |
+| `Crystal.FontFamily.Heading` | Comfortaa |
+| `Crystal.FontFamily.Mono` | Geist Mono |
+| `Crystal.FontSize.Caption` | 12 |
+| `Crystal.FontSize.Body` | 13 |
+| `Crystal.FontSize.Title` | 15 |
+| `Crystal.FontSize.Heading` | 20 |
+| `Crystal.FontWeight.Heading` | FontWeights.SemiBold |
+| `Crystal.Spacing.Xs` | 4 |
+| `Crystal.Spacing.Sm` | 8 |
+| `Crystal.Spacing.Md` | 12 |
+| `Crystal.Spacing.Lg` | 16 |
+| `Crystal.Spacing.Xl` | 24 |
+| `Crystal.Spacing.Xxl` | 32 |
+| `Crystal.Padding.Control` | 12,0,12,0 |
+| `Crystal.Padding.Card` | 16 |
+| `Crystal.Padding.Card.Header` | 16,16,16,0 |
+| `Crystal.Padding.Card.Footer` | 16,0,16,16 |
+| `Crystal.Padding.ToolTip` | 12,4,12,4 |
+| `Crystal.Padding.ToolTip.Extended` | 12,8,12,8 |
+| `Crystal.ControlHeight.Xs` | 24 |
+| `Crystal.ControlHeight.Sm` | 28 |
+| `Crystal.ControlHeight.Md` | 32 |
+| `Crystal.ControlHeight.Lg` | 36 |
+| `Crystal.FontSize.Button` | 13 |
+| `Crystal.FontSize.Button.Sm` | 13 |
+| `Crystal.FontSize.Button.Xs` | 12 |
+| `Crystal.Padding.Button` | 10,0 |
+| `Crystal.Padding.Button.Xs` | 8,0 |
+| `Crystal.Icon.Size` | 16 |
+| `Crystal.Icon.Size.Sm` | 14 |
+| `Crystal.Icon.Size.Xs` | 12 |
+| `Crystal.BorderThickness` | 1 |
+| `Crystal.FocusRing.Thickness` | 2 |
+| `Crystal.Icon.StrokeThickness` | 1.5 |
+| `Crystal.Opacity.Disabled` | 0.5 |
+| `Crystal.FontSize.Kbd` | 11 |
+| `Crystal.Padding.Kbd` | 5,1,5,1 |
+| `Crystal.ToolTip.MaxWidth` | 320 |
+| `Crystal.ToolTip.MaxWidth.Rich` | 380 |
+| `Crystal.ToolTip.InitialShowDelay` | 150 |
+| `Crystal.ToolTip.BetweenShowDelay` | 100 |
+| `Crystal.ToolTip.ShowDuration` | 12000 |
+| `Crystal.Tag.Height.Sm` | 20 |
+| `Crystal.Padding.Tag.Sm` | 4,1,4,1 |
+| `Crystal.Padding.Tag` | 6,2,6,2 |
+| `Crystal.Padding.Tag.Lg` | 8,3,8,3 |
+| `Crystal.Badge.DotSize` | 8 |
+| `Crystal.FontSize.Badge` | 11 |
+| `Crystal.Padding.Badge` | 6,0,6,0 |
+| `Crystal.Badge.CutoutThickness` | 2 |
+| `Crystal.Padding.Popover.Menu` | 4 |
+| `Crystal.Padding.Menu` | 4,2,4,2 |
+| `Crystal.Padding.MenuItem` | 8,5,8,5 |
+| `Crystal.Padding.MenuItem.TopLevel` | 10,4,10,4 |
+| `Crystal.Padding.Menu.Label` | 8,6,8,4 |
+| `Crystal.Margin.Menu.Separator` | -4,4,-4,4 |
+| `Crystal.Menu.Popup.MinWidth` | 168 |
+| `Crystal.Menu.Popup.MaxHeight` | 380 |
+| `Crystal.Motion.Fast` | 0:0:0.1 |
+| `Crystal.Motion.Normal` | 0:0:0.2 |
+| `Crystal.Motion.Slow` | 0:0:0.25 |
+| `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
+
+## Тени (`Themes/Tokens/Shadows.xaml`)
+
+| Ключ | BlurRadius | ShadowDepth | Opacity |
+| --- | ---: | ---: | ---: |
+| `Crystal.Shadow.Sm` | 4 | 1 | 0.05 |
+| `Crystal.Shadow.Md` | 10 | 3 | 0.07 |
+| `Crystal.Shadow.Lg` | 20 | 6 | 0.09 |
+| `Crystal.Shadow.Xl` | 32 | 10 | 0.14 |
+
+## Высота и тени по смыслу
+
+`Elevation` (`ElevationAssist.Elevation`) выбирает тень из шкалы `Crystal.Shadow.*`: `Sm` для карточек и всплывающих подсказок, `Md` для меню и поповеров, `Lg`/`Xl` для диалогов и шторок.
+Для контраста текст на `Primary`/`Destructive`/`Success`/`Warning` берёт парный `*.Foreground`, а текст-ошибка на поверхности — `Destructive.Text` (а не насыщенный `Destructive`).

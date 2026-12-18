@@ -41,6 +41,11 @@ jobs:
           PYTHONUTF8: "1"
         run: python tools/trim_icons.py --check
 
+      - name: Tokens glossary check
+        env:
+          PYTHONUTF8: "1"
+        run: python tools/gen_tokens_doc.py --check
+
       - name: Restore
         run: dotnet restore Crystal.UI.slnx
 

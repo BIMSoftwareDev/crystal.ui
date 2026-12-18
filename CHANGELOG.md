@@ -6,6 +6,12 @@
 
 ### Добавлено
 - `tools/contrast_audit.py` — WCAG-аудит пар «текст на фоне» для токенов Light/Dark (шаг в CI, порог AA 4.5:1).
+- `docs/TOKENS.md` — глоссарий токенов (все 207 кистей `Crystal.Brush.*` с hex для Light и Dark,
+  метрики `Metrics.xaml`, тени `Shadows.xaml`), генерируется `tools/gen_tokens_doc.py`;
+  шаг `--check` в CI проверяет, что документ не устарел после правки темы.
+- `docs/MIGRATION.md` — гайд миграции: с upstream `Crystal.UI` 1.0.0 (пакет `BIMSoftwareDev.Crystal.UI`,
+  что изменилось по поведению: `Overlay`, `Destructive.Text`, `Logo`, локализация, nullable-аннотации)
+  и с собственных стилей; чеклист обновления внутри компании.
 - `Crystal.Brush.Destructive.Text` — текстовый/иконочный деструктивный цвет для тёмной темы
   (Light: Red.5, Dark: Red.3). Текстовые использования `Crystal.Brush.Destructive` в темах
   переключены на него (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window).

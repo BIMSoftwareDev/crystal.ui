@@ -21,6 +21,16 @@
 > Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудит и план — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Документация
+
+- [docs/TOKENS.md](docs/TOKENS.md) — глоссарий токенов: все кисти `Crystal.Brush.*` (Light/Dark в hex),
+  метрики, тени; генерируется из темы (`tools/gen_tokens_doc.py`).
+- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — фирменный стиль поверх Crystal.UI (бренд за 6–10 ключей).
+- [docs/COMPONENTS.md](docs/COMPONENTS.md) — индекс разделов демо по компонентам.
+- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI в Revit-плагине: DockablePane, тема, долгие операции.
+- [docs/MIGRATION.md](docs/MIGRATION.md) — миграция с upstream `Crystal.UI` 1.0.0 и со своих стилей.
+- [docs/SEMVER.md](docs/SEMVER.md) — публичный API, SemVer и deprecation.
+
 ## О проекте
 
 **Crystal UI (`Crystal XAML ToolKit`)** — универсальный UI-кит для разработки современных корпоративных и десктопных WPF-приложений. Библиотека спроектирована с упором на чистую типографику, выверенные отступы, строгую систему семантических цветовых токенов и высокую производительность визуального дерева как на классическом **.NET Framework 4.8**, так и на **.NET 8**.

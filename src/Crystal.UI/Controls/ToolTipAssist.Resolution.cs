@@ -14,6 +14,9 @@ using System.Windows.Media.Effects;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and helpers that control how the tool tips of an element are shown.
+    /// </summary>
     public static partial class ToolTipAssist
     {
         #region Property Resolution & Helpers

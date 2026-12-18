@@ -14,6 +14,10 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Lightweight popup surface with a shadow, a cancelled-state anchor and a content area;
+    /// this part places the popup next to its target, aware of the DPI scale and the shadow margin.
+    /// </summary>
     public partial class PopupBox : ContentControl
     {
         #region Placement Calculation (DPI & Shadow-Margin Aware)

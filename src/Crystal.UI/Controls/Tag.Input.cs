@@ -11,10 +11,12 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents a compact label that can carry a color, a size and, optionally, an interactive, checkable and closable behaviour.</summary>
     public partial class Tag : ContentControl, ICommandSource
     {
         #region Input & Action Handling
 
+        /// <summary>Closes the tag: raises the <c>Closing</c> event, executes the close command and collapses the tag when it should collapse on close.</summary>
         public void Close()
         {
             if (!IsEnabled)
@@ -52,6 +54,7 @@ namespace Crystal.UI.Controls
             RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
         }
 
+        /// <summary>Raises the <c>Click</c> event, toggles the selected state of a checkable tag and executes the command of the tag.</summary>
         protected virtual void OnClick()
         {
             if (IsCheckable)
@@ -77,6 +80,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Captures the mouse and shows the pressed state when the interactive and enabled tag is pressed outside a nested button or text box.</summary>
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);
@@ -97,6 +101,7 @@ namespace Crystal.UI.Controls
             e.Handled = true;
         }
 
+        /// <summary>Updates the pressed state while the left button is held, depending on whether the pointer is still over the tag.</summary>
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
@@ -108,6 +113,7 @@ namespace Crystal.UI.Controls
             IsPressed = pos.X >= 0 && pos.Y >= 0 && pos.X <= RenderSize.Width && pos.Y <= RenderSize.Height;
         }
 
+        /// <summary>Releases the mouse capture and raises the click when the button was released over the interactive and enabled tag.</summary>
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonUp(e);
@@ -124,12 +130,14 @@ namespace Crystal.UI.Controls
                 OnClick();
         }
 
+        /// <summary>Resets the pressed state when the tag loses the mouse capture.</summary>
         protected override void OnLostMouseCapture(MouseEventArgs e)
         {
             base.OnLostMouseCapture(e);
             IsPressed = false;
         }
 
+        /// <summary>Handles the space and enter keys by clicking an interactive tag, and delete and back by closing a tag that shows its close button.</summary>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -195,6 +203,7 @@ namespace Crystal.UI.Controls
             return false;
         }
 
+        /// <summary>Creates the automation peer that exposes the tag to accessibility tools.</summary>
         protected override AutomationPeer OnCreateAutomationPeer() => new TagAutomationPeer(this);
 
         #endregion Input & Action Handling

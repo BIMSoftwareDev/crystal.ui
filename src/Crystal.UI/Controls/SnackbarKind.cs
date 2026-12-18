@@ -50,12 +50,19 @@
     /// </summary>
     public enum SnackbarPlacement
     {
+        /// <summary>Bottom-center edge of the container.</summary>
         BottomCenter = 0,
+        /// <summary>Bottom-right corner of the container.</summary>
         BottomRight = 1,
+        /// <summary>Bottom-left corner of the container.</summary>
         BottomLeft = 2,
+        /// <summary>Top-center edge of the container.</summary>
         TopCenter = 3,
+        /// <summary>Top-right corner of the container.</summary>
         TopRight = 4,
+        /// <summary>Top-left corner of the container.</summary>
         TopLeft = 5,
+        /// <summary>Center of the container.</summary>
         Center = 6
     }
 

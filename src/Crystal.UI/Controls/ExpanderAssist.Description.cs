@@ -5,6 +5,10 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties for appearance, header slots, animation and grouping of an <c>Expander</c>;
+    /// this part covers the description line under the header.
+    /// </summary>
     public static partial class ExpanderAssist
     {
         #region Description
@@ -16,8 +20,13 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read-only <c>HasDescription</c> attached property.</summary>
         public static readonly DependencyProperty HasDescriptionProperty = _hasDescriptionPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>HasDescription</c> attached property for the specified element:
+        /// <c>true</c> while a description is set.
+        /// </summary>
         [Browsable(false)]
         public static bool GetHasDescription(DependencyObject element)
         {
@@ -25,6 +34,7 @@ namespace Crystal.UI.Controls
             return (bool)element.GetValue(HasDescriptionProperty);
         }
 
+        /// <summary>Identifies the <c>Description</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.RegisterAttached(
                 "Description",
@@ -32,12 +42,14 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(null, OnDescriptionChanged));
 
+        /// <summary>Gets the value of the <c>Description</c> attached property for the specified element.</summary>
         public static object? GetDescription(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return element.GetValue(DescriptionProperty);
         }
 
+        /// <summary>Sets the value of the <c>Description</c> attached property, the secondary line shown under the expander header.</summary>
         public static void SetDescription(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -55,6 +67,7 @@ namespace Crystal.UI.Controls
             d.SetValue(_hasDescriptionPropertyKey, BooleanBoxes.Box(hasValue));
         }
 
+        /// <summary>Identifies the <c>DescriptionTemplate</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionTemplateProperty =
             DependencyProperty.RegisterAttached(
                 "DescriptionTemplate",
@@ -62,18 +75,21 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets the value of the <c>DescriptionTemplate</c> attached property for the specified element.</summary>
         public static DataTemplate? GetDescriptionTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (DataTemplate?)element.GetValue(DescriptionTemplateProperty);
         }
 
+        /// <summary>Sets the value of the <c>DescriptionTemplate</c> attached property, the template that renders the description.</summary>
         public static void SetDescriptionTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(DescriptionTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>DescriptionStringFormat</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionStringFormatProperty =
             DependencyProperty.RegisterAttached(
                 "DescriptionStringFormat",
@@ -81,18 +97,21 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets the value of the <c>DescriptionStringFormat</c> attached property for the specified element.</summary>
         public static string? GetDescriptionStringFormat(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(DescriptionStringFormatProperty);
         }
 
+        /// <summary>Sets the value of the <c>DescriptionStringFormat</c> attached property, the format string applied to the description content.</summary>
         public static void SetDescriptionStringFormat(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(DescriptionStringFormatProperty, value);
         }
 
+        /// <summary>Identifies the <c>DescriptionForeground</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionForegroundProperty =
             DependencyProperty.RegisterAttached(
                 "DescriptionForeground",
@@ -100,18 +119,21 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>Gets the value of the <c>DescriptionForeground</c> attached property for the specified element.</summary>
         public static Brush? GetDescriptionForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Brush?)element.GetValue(DescriptionForegroundProperty);
         }
 
+        /// <summary>Sets the value of the <c>DescriptionForeground</c> attached property, the brush the description text is painted with.</summary>
         public static void SetDescriptionForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(DescriptionForegroundProperty, value);
         }
 
+        /// <summary>Identifies the <c>DescriptionFontSize</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionFontSizeProperty =
             DependencyProperty.RegisterAttached(
                 "DescriptionFontSize",
@@ -120,6 +142,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(12.0, FrameworkPropertyMetadataOptions.AffectsMeasure),
                 IsValidFontSize);
 
+        /// <summary>Gets the value of the <c>DescriptionFontSize</c> attached property for the specified element; 12 by default.</summary>
         [TypeConverter(typeof(FontSizeConverter))]
         public static double GetDescriptionFontSize(DependencyObject element)
         {
@@ -127,12 +150,14 @@ namespace Crystal.UI.Controls
             return (double)element.GetValue(DescriptionFontSizeProperty);
         }
 
+        /// <summary>Sets the value of the <c>DescriptionFontSize</c> attached property, the font size of the description text.</summary>
         public static void SetDescriptionFontSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(DescriptionFontSizeProperty, value);
         }
 
+        /// <summary>Identifies the <c>DescriptionMargin</c> attached property.</summary>
         public static readonly DependencyProperty DescriptionMarginProperty =
             DependencyProperty.RegisterAttached(
                 "DescriptionMargin",
@@ -140,12 +165,14 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(new Thickness(0, 6, 0, 0), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+        /// <summary>Gets the value of the <c>DescriptionMargin</c> attached property for the specified element; 6 pixels of top margin by default.</summary>
         public static Thickness GetDescriptionMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Thickness)element.GetValue(DescriptionMarginProperty);
         }
 
+        /// <summary>Sets the value of the <c>DescriptionMargin</c> attached property, the margin around the description text.</summary>
         public static void SetDescriptionMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

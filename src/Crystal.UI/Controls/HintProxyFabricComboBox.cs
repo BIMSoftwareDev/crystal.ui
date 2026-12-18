@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Fabric part that creates the hint proxy of a <c>ComboBox</c>.</summary>
     public static partial class HintProxyFabric
     {
         private sealed class ComboBoxHintProxy : IHintProxy
@@ -12,6 +13,7 @@ namespace Crystal.UI.Controls
             private readonly TextChangedEventHandler _comboBoxTextChangedHandler;
             private bool _isDisposed;
 
+            /// <summary>Initializes a new instance of the <c>ComboBoxHintProxy</c> class and subscribes to the notifications of the combo box.</summary>
             public ComboBoxHintProxy(ComboBox comboBox)
             {
                 _comboBox = comboBox ?? throw new ArgumentNullException(nameof(comboBox));
@@ -26,23 +28,31 @@ namespace Crystal.UI.Controls
                 _comboBox.IsKeyboardFocusWithinChanged += OnComboBoxIsKeyboardFocusWithinChanged;
             }
 
+            /// <summary>Gets whether the combo box is loaded.</summary>
             public bool IsLoaded => _comboBox.IsLoaded;
 
+            /// <summary>Gets whether the combo box is visible.</summary>
             public bool IsVisible => _comboBox.IsVisible;
 
+            /// <summary>Returns whether the combo box shows no content: empty text for an editable box, otherwise no selected item and empty text.</summary>
             public bool IsEmpty()
                 => _comboBox.IsEditable
                     ? string.IsNullOrEmpty(_comboBox.Text)
                     : _comboBox.SelectedItem is null && string.IsNullOrEmpty(_comboBox.Text);
 
+            /// <summary>Returns whether the combo box has keyboard focus or its drop-down is open.</summary>
             public bool IsFocused() => _comboBox.IsKeyboardFocusWithin || _comboBox.IsDropDownOpen;
 
+            /// <summary>Occurs when the selected item or the text of the combo box changes.</summary>
             public event EventHandler? ContentChanged;
 
+            /// <summary>Occurs when the visibility of the combo box changes.</summary>
             public event EventHandler? IsVisibleChanged;
 
+            /// <summary>Occurs when the combo box is loaded.</summary>
             public event EventHandler? Loaded;
 
+            /// <summary>Occurs when keyboard focus enters or leaves the combo box, or its drop-down opens or closes.</summary>
             public event EventHandler? FocusedChanged;
 
             private void OnComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -63,6 +73,7 @@ namespace Crystal.UI.Controls
             private void OnComboBoxIsKeyboardFocusWithinChanged(object sender, DependencyPropertyChangedEventArgs e)
                 => FocusedChanged?.Invoke(this, EventArgs.Empty);
 
+            /// <summary>Unsubscribes from the combo box events and releases the proxy.</summary>
             public void Dispose()
             {
                 if (_isDisposed)

@@ -8,6 +8,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached behaviors of a <c>PasswordBox</c>: the clear command, the reveal button and the placeholder hint.</summary>
     public static partial class PasswordBoxAssist
     {
         internal const string RevealTextBoxPartName = "PART_RevealTextBox";

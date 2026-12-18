@@ -4,6 +4,10 @@ using System.Windows.Controls.Primitives;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Registry of builders that create the hint proxy observed by the hint and label layer of a text input template;
+    /// this part builds the proxy of a <c>PasswordBox</c>.
+    /// </summary>
     public static partial class HintProxyFabric
     {
         private sealed class PasswordBoxHintProxy : IHintProxy
@@ -13,6 +17,10 @@ namespace Crystal.UI.Controls
             private WeakReference<TextBox>? _revealTextBoxRef;
             private bool _isDisposed;
 
+            /// <summary>
+            /// Initializes a new instance of the <c>PasswordBoxHintProxy</c> class and subscribes to the password,
+            /// reveal-text, load, visibility and focus changes of the given box.
+            /// </summary>
             public PasswordBoxHintProxy(PasswordBox passwordBox)
             {
                 _passwordBox = passwordBox ?? throw new ArgumentNullException(nameof(passwordBox));
@@ -25,10 +33,16 @@ namespace Crystal.UI.Controls
                 _passwordBox.IsKeyboardFocusWithinChanged += OnPasswordBoxIsKeyboardFocusWithinChanged;
             }
 
+            /// <summary>Gets a value indicating whether the password box has been loaded into the visual tree.</summary>
             public bool IsLoaded => _passwordBox.IsLoaded;
 
+            /// <summary>Gets a value indicating whether the password box is visible.</summary>
             public bool IsVisible => _passwordBox.IsVisible;
 
+            /// <summary>
+            /// Returns a value indicating whether the box is empty: the secure password has no characters and the reveal
+            /// box, when it is shown, holds no text either.
+            /// </summary>
             public bool IsEmpty()
             {
                 using (var secure = _passwordBox.SecurePassword)
@@ -48,14 +62,19 @@ namespace Crystal.UI.Controls
                 return true;
             }
 
+            /// <summary>Returns a value indicating whether the password box or one of its children has the keyboard focus.</summary>
             public bool IsFocused() => _passwordBox.IsKeyboardFocusWithin;
 
+            /// <summary>Occurs when the password of the box or the text of its reveal box changes.</summary>
             public event EventHandler? ContentChanged;
 
+            /// <summary>Occurs when the visibility of the password box changes.</summary>
             public event EventHandler? IsVisibleChanged;
 
+            /// <summary>Occurs when the password box has been loaded into the visual tree.</summary>
             public event EventHandler? Loaded;
 
+            /// <summary>Occurs when the keyboard focus of the password box changes.</summary>
             public event EventHandler? FocusedChanged;
 
             private void OnPasswordBoxPasswordChanged(object sender, RoutedEventArgs e)
@@ -86,6 +105,7 @@ namespace Crystal.UI.Controls
             private void OnPasswordBoxIsKeyboardFocusWithinChanged(object sender, DependencyPropertyChangedEventArgs e)
                 => FocusedChanged?.Invoke(this, EventArgs.Empty);
 
+            /// <summary>Unsubscribes from the events of the password box and drops the reference to its reveal box.</summary>
             public void Dispose()
             {
                 if (_isDisposed)

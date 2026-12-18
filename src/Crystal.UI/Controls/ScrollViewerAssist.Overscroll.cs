@@ -7,6 +7,9 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties that control whether the mouse wheel of a <c>ScrollViewer</c> passes to its parent once the viewer reaches its edge.
+    /// </summary>
     public static partial class ScrollViewerAssist
     {
         #region OverscrollBehavior & BubbleVerticalScroll
@@ -19,6 +22,10 @@ namespace Crystal.UI.Controls
         [ThreadStatic]
         private static bool _activeTargetCouldScroll;
 
+        /// <summary>
+        /// Identifies the <c>OverscrollBehavior</c> attached property.
+        /// Decides whether the mouse wheel chains to the parent at the boundaries of the scroll viewer. Default is <c>OverscrollBehavior.None</c>, which never passes the wheel to the parent.
+        /// </summary>
         public static readonly DependencyProperty OverscrollBehaviorProperty =
             DependencyProperty.RegisterAttached(
                 "OverscrollBehavior",
@@ -26,12 +33,22 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(OverscrollBehavior.None, OnWheelChainingChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>OverscrollBehavior</c> attached property.
+        /// </summary>
         public static void SetOverscrollBehavior(DependencyObject element, OverscrollBehavior value)
             => element.SetValue(OverscrollBehaviorProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>OverscrollBehavior</c> attached property for the specified element.
+        /// </summary>
         public static OverscrollBehavior GetOverscrollBehavior(DependencyObject element)
             => (OverscrollBehavior)element.GetValue(OverscrollBehaviorProperty);
 
+        /// <summary>
+        /// Identifies the <c>BubbleVerticalScroll</c> attached property.
+        /// When <c>true</c>, the mouse wheel passes to the parent as soon as the viewer cannot scroll further in that direction. Default is <c>false</c>.
+        /// </summary>
         public static readonly DependencyProperty BubbleVerticalScrollProperty =
             DependencyProperty.RegisterAttached(
                 "BubbleVerticalScroll",
@@ -39,9 +56,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(false, OnWheelChainingChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>BubbleVerticalScroll</c> attached property.
+        /// </summary>
         public static void SetBubbleVerticalScroll(DependencyObject element, bool value)
             => element.SetValue(BubbleVerticalScrollProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>BubbleVerticalScroll</c> attached property for the specified element.
+        /// </summary>
         public static bool GetBubbleVerticalScroll(DependencyObject element)
             => (bool)element.GetValue(BubbleVerticalScrollProperty);
 

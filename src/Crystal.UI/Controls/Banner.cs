@@ -7,43 +7,106 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Status color role of a <c>Banner</c>.
+    /// </summary>
     public enum BannerColor
     {
+        /// <summary>
+        /// No status color; the banner uses the neutral surface brushes.
+        /// </summary>
         None,
+        /// <summary>
+        /// Informational status color.
+        /// </summary>
         Info,
+        /// <summary>
+        /// Success status color.
+        /// </summary>
         Success,
+        /// <summary>
+        /// Warning status color.
+        /// </summary>
         Warning,
+        /// <summary>
+        /// Error status color.
+        /// </summary>
         Error,
+        /// <summary>
+        /// Completed task status color.
+        /// </summary>
         Done,
     }
 
+    /// <summary>
+    /// Visual treatment of a <c>Banner</c>.
+    /// </summary>
     public enum BannerVariant
     {
+        /// <summary>
+        /// Subtle variant: a tinted status background with a matching border.
+        /// </summary>
         Subtle,
+        /// <summary>
+        /// Filled variant: a solid status background with contrasting foreground and icon.
+        /// </summary>
         Filled,
+        /// <summary>
+        /// Outline variant: a transparent background with a border.
+        /// </summary>
         Outline,
     }
 
+    /// <summary>
+    /// Size of a <c>Banner</c>.
+    /// </summary>
     public enum BannerSize
     {
+        /// <summary>
+        /// Default size.
+        /// </summary>
         Default,
+        /// <summary>
+        /// Large size, using bigger text and spacing.
+        /// </summary>
         Large,
     }
 
+    /// <summary>
+    /// Arrangement of the parts of a <c>Banner</c>.
+    /// </summary>
     public enum BannerLayout
     {
+        /// <summary>
+        /// Icon, texts and action are laid out on one row.
+        /// </summary>
         Inline,
+        /// <summary>
+        /// Header and content are stacked on separate lines, with the action below or beside them.
+        /// </summary>
         Stacked,
     }
 
+    /// <summary>
+    /// Event data of the <c>Closing</c> event of a <c>Banner</c>, carrying the option to cancel the close.
+    /// </summary>
     public sealed class BannerClosingEventArgs(RoutedEvent routedEvent, object source) : RoutedEventArgs(routedEvent, source)
     {
+        /// <summary>
+        /// Gets or sets a value indicating whether the closing is cancelled and the banner stays open.
+        /// </summary>
         public bool Cancel { get; set; }
     }
 
+    /// <summary>
+    /// Represents the method that handles the <c>Closing</c> event of a <c>Banner</c>.
+    /// </summary>
     public delegate void BannerClosingEventHandler(object sender, BannerClosingEventArgs e);
 
     [StyleTypedProperty(Property = nameof(CloseButtonStyle), StyleTargetType = typeof(ButtonBase))]
+    /// <summary>
+    /// Message bar showing a status message with an optional icon, header, content and an action slot, which can be dismissed by the user.
+    /// </summary>
     public class Banner : HeaderedContentControl
     {
         private static class BooleanBoxes
@@ -56,26 +119,41 @@ namespace Crystal.UI.Controls
 
         #region Commands & RoutedEvents
 
+        /// <summary>
+        /// Routed command that closes the banner; it can execute only while <c>IsClosable</c> and <c>IsOpen</c> are both <c>true</c>.
+        /// </summary>
         public static readonly RoutedCommand DismissCommand = new(nameof(DismissCommand), typeof(Banner));
 
+        /// <summary>
+        /// Identifies the <c>Closing</c> routed event.
+        /// </summary>
         public static readonly RoutedEvent ClosingEvent = EventManager.RegisterRoutedEvent(
             nameof(Closing),
             RoutingStrategy.Bubble,
             typeof(BannerClosingEventHandler),
             typeof(Banner));
 
+        /// <summary>
+        /// Identifies the <c>Closed</c> routed event.
+        /// </summary>
         public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
             nameof(Closed),
             RoutingStrategy.Bubble,
             typeof(RoutedEventHandler),
             typeof(Banner));
 
+        /// <summary>
+        /// Occurs before the banner closes; the handler can cancel the close by setting <c>BannerClosingEventArgs.Cancel</c>.
+        /// </summary>
         public event BannerClosingEventHandler Closing
         {
             add => AddHandler(ClosingEvent, value);
             remove => RemoveHandler(ClosingEvent, value);
         }
 
+        /// <summary>
+        /// Occurs after the banner has been closed, that is after <c>IsOpen</c> was set to <c>false</c>.
+        /// </summary>
         public event RoutedEventHandler Closed
         {
             add => AddHandler(ClosedEvent, value);
@@ -86,60 +164,90 @@ namespace Crystal.UI.Controls
 
         #region Appearance Properties
 
+        /// <summary>
+        /// Identifies the <c>Color</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ColorProperty = DependencyProperty.Register(
             nameof(Color),
             typeof(BannerColor),
             typeof(Banner),
             new PropertyMetadata(BannerColor.None));
 
+        /// <summary>
+        /// Gets or sets the status color of the banner. Default is <c>BannerColor.None</c>.
+        /// </summary>
         public BannerColor Color
         {
             get => (BannerColor)GetValue(ColorProperty);
             set => SetValue(ColorProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Variant</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty VariantProperty = DependencyProperty.Register(
             nameof(Variant),
             typeof(BannerVariant),
             typeof(Banner),
             new PropertyMetadata(BannerVariant.Subtle));
 
+        /// <summary>
+        /// Gets or sets the visual variant of the banner. Default is <c>BannerVariant.Subtle</c>.
+        /// </summary>
         public BannerVariant Variant
         {
             get => (BannerVariant)GetValue(VariantProperty);
             set => SetValue(VariantProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Size</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
             nameof(Size),
             typeof(BannerSize),
             typeof(Banner),
             new PropertyMetadata(BannerSize.Default));
 
+        /// <summary>
+        /// Gets or sets the size of the banner. Default is <c>BannerSize.Default</c>.
+        /// </summary>
         public BannerSize Size
         {
             get => (BannerSize)GetValue(SizeProperty);
             set => SetValue(SizeProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Layout</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(
             nameof(Layout),
             typeof(BannerLayout),
             typeof(Banner),
             new PropertyMetadata(BannerLayout.Inline));
 
+        /// <summary>
+        /// Gets or sets how the icon, the texts and the action are arranged. Default is <c>BannerLayout.Inline</c>.
+        /// </summary>
         public BannerLayout Layout
         {
             get => (BannerLayout)GetValue(LayoutProperty);
             set => SetValue(LayoutProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CornerRadius</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
             nameof(CornerRadius),
             typeof(CornerRadius),
             typeof(Banner),
             new PropertyMetadata(default(CornerRadius)));
 
+        /// <summary>
+        /// Gets or sets the corner radius of the banner surface. Default is <c>0</c>.
+        /// </summary>
         public CornerRadius CornerRadius
         {
             get => (CornerRadius)GetValue(CornerRadiusProperty);
@@ -150,48 +258,72 @@ namespace Crystal.UI.Controls
 
         #region Icon Properties
 
+        /// <summary>
+        /// Identifies the <c>IconKind</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconKindProperty = DependencyProperty.Register(
             nameof(IconKind),
             typeof(PackIconKind),
             typeof(Banner),
             new PropertyMetadata(PackIconKind.None));
 
+        /// <summary>
+        /// Gets or sets the icon shown at the start of the banner. <c>PackIconKind.None</c> shows no glyph.
+        /// </summary>
         public PackIconKind IconKind
         {
             get => (PackIconKind)GetValue(IconKindProperty);
             set => SetValue(IconKindProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>IconForeground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconForegroundProperty = DependencyProperty.Register(
             nameof(IconForeground),
             typeof(Brush),
             typeof(Banner),
             new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets or sets the brush that paints the icon. When <c>null</c> the theme brush of the banner color is used.
+        /// </summary>
         public Brush? IconForeground
         {
             get => (Brush?)GetValue(IconForegroundProperty);
             set => SetValue(IconForegroundProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>IconSize</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconSizeProperty = DependencyProperty.Register(
             nameof(IconSize),
             typeof(double),
             typeof(Banner),
             new PropertyMetadata(16.0));
 
+        /// <summary>
+        /// Gets or sets the size of the icon in device-independent pixels. Default is <c>16</c>.
+        /// </summary>
         public double IconSize
         {
             get => (double)GetValue(IconSizeProperty);
             set => SetValue(IconSizeProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>ShowIcon</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ShowIconProperty = DependencyProperty.Register(
             nameof(ShowIcon),
             typeof(bool),
             typeof(Banner),
             new PropertyMetadata(BooleanBoxes.TrueBox));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the icon slot is shown. Default is <c>true</c>.
+        /// </summary>
         public bool ShowIcon
         {
             get => (bool)GetValue(ShowIconProperty);
@@ -208,28 +340,46 @@ namespace Crystal.UI.Controls
             typeof(Banner),
             new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Identifies the read-only <c>HasActionContent</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HasActionContentProperty = HasActionContentPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets a value indicating whether <c>ActionContent</c> holds an action to display.
+        /// </summary>
         public bool HasActionContent => (bool)GetValue(HasActionContentProperty);
 
+        /// <summary>
+        /// Identifies the <c>ActionContent</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ActionContentProperty = DependencyProperty.Register(
             nameof(ActionContent),
             typeof(object),
             typeof(Banner),
             new PropertyMetadata(null, OnActionContentChanged));
 
+        /// <summary>
+        /// Gets or sets the content placed in the action slot at the end of the banner, usually a button or a link.
+        /// </summary>
         public object? ActionContent
         {
             get => GetValue(ActionContentProperty);
             set => SetValue(ActionContentProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>ActionContentTemplate</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ActionContentTemplateProperty = DependencyProperty.Register(
             nameof(ActionContentTemplate),
             typeof(DataTemplate),
             typeof(Banner),
             new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets or sets the data template used to display <c>ActionContent</c>.
+        /// </summary>
         public DataTemplate? ActionContentTemplate
         {
             get => (DataTemplate?)GetValue(ActionContentTemplateProperty);
@@ -245,18 +395,27 @@ namespace Crystal.UI.Controls
 
         #region Close / Dismiss Properties
 
+        /// <summary>
+        /// Identifies the <c>IsClosable</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsClosableProperty = DependencyProperty.Register(
             nameof(IsClosable),
             typeof(bool),
             typeof(Banner),
             new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the banner shows a close button and can be dismissed by the user. Default is <c>false</c>.
+        /// </summary>
         public bool IsClosable
         {
             get => (bool)GetValue(IsClosableProperty);
             set => SetValue(IsClosableProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Identifies the <c>IsOpen</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsOpenProperty = DependencyProperty.Register(
             nameof(IsOpen),
             typeof(bool),
@@ -266,42 +425,63 @@ namespace Crystal.UI.Controls
                 FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                 OnIsOpenChanged));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the banner is open. Bound two ways by default; setting it to <c>false</c> raises the <c>Closed</c> event. Default is <c>true</c>.
+        /// </summary>
         public bool IsOpen
         {
             get => (bool)GetValue(IsOpenProperty);
             set => SetValue(IsOpenProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseCommand</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseCommandProperty = DependencyProperty.Register(
             nameof(CloseCommand),
             typeof(ICommand),
             typeof(Banner),
             new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets or sets the command executed when the banner is closed.
+        /// </summary>
         public ICommand? CloseCommand
         {
             get => (ICommand?)GetValue(CloseCommandProperty);
             set => SetValue(CloseCommandProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseCommandParameter</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseCommandParameterProperty = DependencyProperty.Register(
             nameof(CloseCommandParameter),
             typeof(object),
             typeof(Banner),
             new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets or sets the parameter passed to <c>CloseCommand</c>.
+        /// </summary>
         public object? CloseCommandParameter
         {
             get => GetValue(CloseCommandParameterProperty);
             set => SetValue(CloseCommandParameterProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseButtonStyle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseButtonStyleProperty = DependencyProperty.Register(
             nameof(CloseButtonStyle),
             typeof(Style),
             typeof(Banner),
             new PropertyMetadata(null));
 
+        /// <summary>
+        /// Gets or sets the style applied to the close button.
+        /// </summary>
         public Style? CloseButtonStyle
         {
             get => (Style?)GetValue(CloseButtonStyleProperty);
@@ -321,6 +501,9 @@ namespace Crystal.UI.Controls
                 new CommandBinding(DismissCommand, OnDismissExecuted, OnDismissCanExecute));
         }
 
+        /// <summary>
+        /// Closes the banner: raises <c>Closing</c>, executes <c>CloseCommand</c> and sets <c>IsOpen</c> to <c>false</c>. Nothing happens when the banner is already closed or when a closing handler cancels the close.
+        /// </summary>
         public void Close()
         {
             if (!IsOpen)
@@ -369,15 +552,30 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Creates the automation peer that exposes this banner to UI automation clients.
+        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer() => new BannerAutomationPeer(this);
     }
 
+    /// <summary>
+    /// Exposes a <c>Banner</c> to UI automation clients as a status bar.
+    /// </summary>
     public class BannerAutomationPeer(Banner owner) : FrameworkElementAutomationPeer(owner)
     {
+        /// <summary>
+        /// Reports the class name of the banner to automation clients.
+        /// </summary>
         protected override string GetClassNameCore() => nameof(Banner);
 
+        /// <summary>
+        /// Reports the automation control type of the banner: <c>AutomationControlType.StatusBar</c>.
+        /// </summary>
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.StatusBar;
 
+        /// <summary>
+        /// Builds the automation name from the header and content of the banner when no explicit automation name is set.
+        /// </summary>
         protected override string GetNameCore()
         {
             var name = base.GetNameCore();

@@ -5,13 +5,22 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Multi-value converter that computes the corner radius of an expander header from the outer corner radius,
+    /// the border thickness and the expansion state.
+    /// </summary>
     public sealed class ExpanderHeaderCornerRadiusConverter : IMultiValueConverter
     {
+        /// <summary>Shared instance of the converter for use in XAML.</summary>
         public static readonly ExpanderHeaderCornerRadiusConverter Instance = new();
 
         private ExpanderHeaderCornerRadiusConverter()
         { }
 
+        /// <summary>
+        /// Returns the header corner radius: the outer radius reduced by the border thickness, with the corners facing
+        /// the content squared off while the expander is expanded in that direction.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length < 1 || values[0] is not CornerRadius outer)
@@ -39,6 +48,7 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>Not supported: always throws <c>NotSupportedException</c>.</summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

@@ -14,6 +14,7 @@ using System.Windows.Media.Effects;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Provides attached properties that adjust the appearance, placement and animation of tooltips.</summary>
     public static partial class ToolTipAssist
     {
         #region Placement & Animation Lifecycle

@@ -5,8 +5,14 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Decides whether the overflow button of a tool bar is visible, from the overflow mode and from whether items actually overflow.
+    /// </summary>
     public class ToolBarOverflowButtonVisibilityConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Returns <c>Visible</c> when the overflow mode is <c>Always</c> or when it is <c>AsNeeded</c> and items overflow; otherwise <c>Hidden</c>.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             var overflowMode = (OverflowMode)values[0];
@@ -26,6 +32,9 @@ namespace Crystal.UI.Converters
             ;
         }
 
+        /// <summary>
+        /// Not supported; the visibility is computed one way only.
+        /// </summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

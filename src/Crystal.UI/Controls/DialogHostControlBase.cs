@@ -8,6 +8,10 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Base control of the dialog surfaces that a <c>DialogHost</c> shows: title, message, level icon and the
+    /// accept, reject, cancel, close and copy buttons.
+    /// </summary>
     [TemplatePart(Name = CopyTextButtonPartName, Type = typeof(Button))]
     [TemplatePart(Name = AcceptButtonPartName, Type = typeof(Button))]
     [TemplatePart(Name = RejectButtonPartName, Type = typeof(Button))]
@@ -15,10 +19,15 @@ namespace Crystal.UI.Controls
     [TemplatePart(Name = CloseButtonPartName, Type = typeof(Button))]
     public abstract partial class DialogHostControlBase : Control
     {
+        /// <summary>Name of the template part that is the button copying the text of the dialog.</summary>
         public const string CopyTextButtonPartName = "PART_CopyTextButton";
+        /// <summary>Name of the template part that is the accept button.</summary>
         public const string AcceptButtonPartName = "PART_AcceptButton";
+        /// <summary>Name of the template part that is the reject button.</summary>
         public const string RejectButtonPartName = "PART_RejectButton";
+        /// <summary>Name of the template part that is the cancel button.</summary>
         public const string CancelButtonPartName = "PART_CancelButton";
+        /// <summary>Name of the template part that is the close button.</summary>
         public const string CloseButtonPartName = "PART_CloseButton";
 
         private static class BooleanBoxes
@@ -43,11 +52,16 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(DialogHostControlBase)));
         }
 
+        /// <summary>Initializes a new instance of the <c>DialogHostControlBase</c> class.</summary>
         protected DialogHostControlBase()
         {
             Unloaded += OnControlUnloaded;
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>DialogHostControlBase</c> class and copies the title, message, level
+        /// and button settings from the given options.
+        /// </summary>
         protected DialogHostControlBase(DialogHostControlOptions dialogOptions) : this()
         {
             if (dialogOptions is null)

@@ -8,8 +8,10 @@ using System.Windows.Interop;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents a popup that keeps its window on top of the window it belongs to and can refresh its position on demand.</summary>
     public class PopupEx : Popup
     {
+        /// <summary>Identifies the <c>CloseOnMouseLeftButtonDown</c> dependency property.</summary>
         public static readonly DependencyProperty CloseOnMouseLeftButtonDownProperty =
             DependencyProperty.Register(
                 nameof(CloseOnMouseLeftButtonDown),
@@ -17,6 +19,7 @@ namespace Crystal.UI.Controls
                 typeof(PopupEx),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the <c>AllowTopMost</c> dependency property.</summary>
         public static readonly DependencyProperty AllowTopMostProperty =
             DependencyProperty.Register(
                 nameof(AllowTopMost),
@@ -32,18 +35,21 @@ namespace Crystal.UI.Controls
         private static readonly IntPtr HWND_NOTOPMOST = new(-2);
         private const uint GW_HWNDPREV = 3;
 
+        /// <summary>Gets or sets a value indicating whether the popup closes when the left mouse button is pressed while it is open; disabled by default.</summary>
         public bool CloseOnMouseLeftButtonDown
         {
             get => (bool)GetValue(CloseOnMouseLeftButtonDownProperty);
             set => SetValue(CloseOnMouseLeftButtonDownProperty, value);
         }
 
+        /// <summary>Gets or sets a value indicating whether the popup window is kept above the window that owns it; enabled by default.</summary>
         public bool AllowTopMost
         {
             get => (bool)GetValue(AllowTopMostProperty);
             set => SetValue(AllowTopMostProperty, value);
         }
 
+        /// <summary>Initializes a new instance of the <c>PopupEx</c> class and subscribes it to the lifetime events of the popup.</summary>
         public PopupEx()
         {
             Loaded += OnLoaded;
@@ -52,6 +58,7 @@ namespace Crystal.UI.Controls
             Closed += OnClosed;
         }
 
+        /// <summary>Forces the open popup to re-evaluate its position by nudging its horizontal offset and restoring it.</summary>
         public void RefreshPosition()
         {
             if (!IsOpen)
@@ -179,6 +186,7 @@ namespace Crystal.UI.Controls
             _appliedTopMost = isTop;
         }
 
+        /// <summary>Closes the popup when <c>CloseOnMouseLeftButtonDown</c> is set and the left mouse button is pressed.</summary>
         protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             if (CloseOnMouseLeftButtonDown)

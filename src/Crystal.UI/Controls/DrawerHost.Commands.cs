@@ -7,6 +7,9 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Host that shows drawers at the edges of a window or a region, with a scrim, modal and persistent open modes and a shared set of commands.
+    /// </summary>
     public partial class DrawerHost : ContentControl
     {
         #region Command handlers

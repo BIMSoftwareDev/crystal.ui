@@ -5,6 +5,7 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties for the header, icon, action and validation of a <c>GroupBox</c> group: validation callbacks of its value ranges.</summary>
     public static partial class GroupBoxAssist
     {
         #region Validation Callbacks

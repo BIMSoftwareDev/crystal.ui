@@ -8,10 +8,16 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties of a <c>PasswordBox</c>: the reveal ("eye") toggle, the bindable password, its length and the has-password flag.
+    /// </summary>
     public static partial class PasswordBoxAssist
     {
         #region Reveal Password ("eye")
 
+        /// <summary>
+        /// Whether the password box shows the reveal ("eye") button that temporarily shows the typed password. <c>true</c> by default.
+        /// </summary>
         public static readonly DependencyProperty CanRevealPasswordProperty =
             DependencyProperty.RegisterAttached(
                 "CanRevealPassword",
@@ -19,12 +25,21 @@ namespace Crystal.UI.Controls
                 typeof(PasswordBoxAssist),
                 new PropertyMetadata(true));
 
+        /// <summary>
+        /// Sets the value of the <c>CanRevealPassword</c> attached property.
+        /// </summary>
         public static void SetCanRevealPassword(DependencyObject element, bool value)
             => element.SetValue(CanRevealPasswordProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>CanRevealPassword</c> attached property for the specified element.
+        /// </summary>
         public static bool GetCanRevealPassword(DependencyObject element)
             => (bool)element.GetValue(CanRevealPasswordProperty);
 
+        /// <summary>
+        /// Whether the password is currently shown as plain text; two-way bound by default so the reveal button and the view model agree.
+        /// </summary>
         public static readonly DependencyProperty IsPasswordRevealedProperty =
             DependencyProperty.RegisterAttached(
                 "IsPasswordRevealed",
@@ -35,9 +50,15 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     OnIsPasswordRevealedChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>IsPasswordRevealed</c> attached property.
+        /// </summary>
         public static void SetIsPasswordRevealed(DependencyObject element, bool value)
             => element.SetValue(IsPasswordRevealedProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>IsPasswordRevealed</c> attached property for the specified element.
+        /// </summary>
         public static bool GetIsPasswordRevealed(DependencyObject element)
             => (bool)element.GetValue(IsPasswordRevealedProperty);
 
@@ -58,9 +79,15 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     OnBindablePasswordChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>BindablePassword</c> attached property.
+        /// </summary>
         public static void SetBindablePassword(DependencyObject element, string? value)
             => element.SetValue(BindablePasswordProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>BindablePassword</c> attached property for the specified element.
+        /// </summary>
         public static string? GetBindablePassword(DependencyObject element)
             => (string?)element.GetValue(BindablePasswordProperty);
 
@@ -74,9 +101,15 @@ namespace Crystal.UI.Controls
                 typeof(PasswordBoxAssist),
                 new PropertyMetadata(0));
 
+        /// <summary>
+        /// Identifies the <c>PasswordLength</c> attached property.
+        /// </summary>
         public static readonly DependencyProperty PasswordLengthProperty =
             PasswordLengthPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>PasswordLength</c> attached property for the specified element.
+        /// </summary>
         public static int GetPasswordLength(DependencyObject element)
             => (int)element.GetValue(PasswordLengthProperty);
 
@@ -90,9 +123,15 @@ namespace Crystal.UI.Controls
                 typeof(PasswordBoxAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>
+        /// Identifies the <c>HasPassword</c> attached property.
+        /// </summary>
         public static readonly DependencyProperty HasPasswordProperty =
             HasPasswordPropertyKey.DependencyProperty;
 
+        /// <summary>
+        /// Gets the value of the <c>HasPassword</c> attached property for the specified element.
+        /// </summary>
         public static bool GetHasPassword(DependencyObject element)
             => (bool)element.GetValue(HasPasswordProperty);
 

@@ -7,6 +7,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>DrawerHost part that keeps the open state of the drawers up to date and handles z-order and focus changes.</summary>
     public partial class DrawerHost : ContentControl
     {
         #region State, Z-Index and focus change handling

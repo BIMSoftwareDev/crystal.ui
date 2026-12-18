@@ -5,6 +5,7 @@ using Crystal.UI.Converters;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Container of the <c>DialogHost</c> elements of a window; it forwards the corner radius of the window to the dialogs it holds.</summary>
     public sealed class DialogHosts : ItemsControl
     {
         private static readonly DependencyPropertyKey _parentWindowPropertyKey =
@@ -14,6 +15,7 @@ namespace Crystal.UI.Controls
                 typeof(DialogHosts),
                 new PropertyMetadata(null));
 
+        /// <summary>Identifies the read-only <c>ParentWindow</c> dependency property.</summary>
         public static readonly DependencyProperty ParentWindowProperty = _parentWindowPropertyKey.DependencyProperty;
 
         static DialogHosts()
@@ -23,6 +25,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(DialogHosts)));
         }
 
+        /// <summary>Window that owns this set of dialog hosts, resolved from the visual tree when the control is attached.</summary>
         public CrystalWindow? ParentWindow
         {
             get => (CrystalWindow?)GetValue(ParentWindowProperty);
@@ -50,10 +53,13 @@ namespace Crystal.UI.Controls
             return null;
         }
 
+        /// <summary>Returns <c>true</c> when the item of the collection is already a <c>DialogHost</c> container.</summary>
         protected override bool IsItemItsOwnContainerOverride(object item) => item is DialogHost;
 
+        /// <summary>Creates the <c>DialogHost</c> container for an item of the collection.</summary>
         protected override DependencyObject GetContainerForItemOverride() => new DialogHost();
 
+        /// <summary>Binds the corner radius of a dialog host to the uniform corner radius of the parent window, unless the item sets its own.</summary>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
@@ -71,6 +77,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Removes the corner radius binding that was added to a dialog host container.</summary>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
             if (element is DialogHost dialogHost &&
@@ -82,6 +89,7 @@ namespace Crystal.UI.Controls
             base.ClearContainerForItemOverride(element, item);
         }
 
+        /// <summary>Resolves the parent window from the visual tree when the control is moved to another parent.</summary>
         protected override void OnVisualParentChanged(DependencyObject oldParent)
         {
             base.OnVisualParentChanged(oldParent);

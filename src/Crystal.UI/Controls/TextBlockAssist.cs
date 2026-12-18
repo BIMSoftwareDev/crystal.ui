@@ -3,15 +3,19 @@ using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties of <c>TextBlock</c>.</summary>
     public static class TextBlockAssist
     {
         #region Property AutoToolTip
 
+        /// <summary>Identifies the <c>AutoToolTip</c> attached property.</summary>
         public static readonly DependencyProperty AutoToolTipProperty
             = DependencyProperty.RegisterAttached("AutoToolTip", typeof(bool), typeof(TextBlockAssist), new PropertyMetadata(false, OnAutoToolTipChanged));
 
+        /// <summary>Sets the value of the <c>AutoToolTip</c> attached property.</summary>
         public static void SetAutoToolTip(DependencyObject element, bool value) => element.SetValue(AutoToolTipProperty, value);
 
+        /// <summary>Gets the value of the <c>AutoToolTip</c> attached property for the specified element.</summary>
         public static bool GetAutoToolTip(DependencyObject element) => (bool)element.GetValue(AutoToolTipProperty);
 
         private static void OnAutoToolTipChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)

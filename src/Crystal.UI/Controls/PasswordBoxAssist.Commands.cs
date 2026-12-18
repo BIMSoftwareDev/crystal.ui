@@ -8,6 +8,9 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and helpers that extend a <c>PasswordBox</c> with reveal, clear and bindable password support.
+    /// </summary>
     public static partial class PasswordBoxAssist
     {
         #region Commands & Focus Handling

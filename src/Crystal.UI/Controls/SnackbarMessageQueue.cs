@@ -4,6 +4,10 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Queue of toast messages shown one after another in the snackbars paired with it; supports pausing while the
+    /// pointer is over a message, dropping duplicates and promoting urgent messages to the front.
+    /// </summary>
     public partial class SnackbarMessageQueue : ISnackbarMessageQueue
     {
         private static readonly TimeSpan _defaultDuration = TimeSpan.FromSeconds(3.5);
@@ -23,9 +27,11 @@ namespace Crystal.UI.Controls
         private int _pauseCounter;
         private volatile bool _isDisposed;
 
+        /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the default message duration of 3.5 seconds.</summary>
         public SnackbarMessageQueue() : this(_defaultDuration)
         { }
 
+        /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the given message duration, using the dispatcher of the current thread.</summary>
         public SnackbarMessageQueue(TimeSpan messageDuration)
             : this(
                 messageDuration,
@@ -35,6 +41,7 @@ namespace Crystal.UI.Controls
         {
         }
 
+        /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the given message duration, using the given dispatcher.</summary>
         public SnackbarMessageQueue(TimeSpan messageDuration, Dispatcher dispatcher)
         {
             if (messageDuration <= TimeSpan.Zero && messageDuration != Timeout.InfiniteTimeSpan)
@@ -46,8 +53,10 @@ namespace Crystal.UI.Controls
 
         internal Dispatcher Dispatcher => _dispatcher;
 
+        /// <summary>Gets or sets whether a message equal to one already queued is dropped. The default is <c>true</c>.</summary>
         public bool DiscardDuplicates { get; set; } = true;
 
+        /// <summary>Gets a snapshot of the messages that wait in the queue.</summary>
         public IReadOnlyList<SnackbarMessageQueueItem> QueuedMessages
         {
             get
@@ -85,6 +94,7 @@ namespace Crystal.UI.Controls
             ScheduleProcessing();
         }
 
+        /// <summary>Pauses the queue until the returned scope is disposed; nested pauses are counted.</summary>
         public IDisposable PauseScope()
         {
             if (_isDisposed)
@@ -100,6 +110,7 @@ namespace Crystal.UI.Controls
                 Interlocked.Exchange(ref _pauseCounter, 0);
         }
 
+        /// <summary>Adds a message with the given content and kind; the optional callback adjusts the options before the message is queued.</summary>
         public void Enqueue(object content, SnackbarKind kind = SnackbarKind.Default, Action<SnackbarOptions>? configure = null)
         {
             if (content is null)
@@ -134,6 +145,10 @@ namespace Crystal.UI.Controls
             Enqueue(item);
         }
 
+        /// <summary>
+        /// Adds a prepared queue item: a promoted item is placed before the first item that is not promoted,
+        /// and a duplicate is dropped when <c>DiscardDuplicates</c> is set.
+        /// </summary>
         public void Enqueue(SnackbarMessageQueueItem item)
         {
             if (item is null)
@@ -169,6 +184,7 @@ namespace Crystal.UI.Controls
             ScheduleProcessing();
         }
 
+        /// <summary>Closes the message that is currently shown.</summary>
         public void DismissCurrent()
         {
             TaskCompletionSource<bool>? signal;
@@ -180,6 +196,7 @@ namespace Crystal.UI.Controls
             signal?.TrySetResult(true);
         }
 
+        /// <summary>Removes every queued message and closes the message that is currently shown.</summary>
         public void Clear()
         {
             TaskCompletionSource<bool>? signal;
@@ -205,6 +222,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Stops the queue: closes the current message and ignores further messages.</summary>
         public void Dispose()
         {
             if (_isDisposed)
@@ -219,6 +237,7 @@ namespace Crystal.UI.Controls
         {
             private SnackbarMessageQueue? _owner = owner;
 
+            /// <summary>Releases the pause that this scope took.</summary>
             public void Dispose()
             {
                 Interlocked.Exchange(ref _owner, null)?.ReleasePause();
@@ -227,8 +246,10 @@ namespace Crystal.UI.Controls
 
         private sealed class EmptyDisposable : IDisposable
         {
+            /// <summary>Shared do-nothing disposable returned when the queue is already disposed.</summary>
             public static readonly EmptyDisposable Instance = new();
 
+            /// <summary>Does nothing.</summary>
             public void Dispose()
             { }
         }

@@ -2,6 +2,7 @@
 
 namespace Crystal.UI.Controls
 {
+#pragma warning disable CS1591 // Generated icon enum: every member carries a [Description] with the Lucide icon name and keywords.
     public enum PackIconKind
     {
         [Description("Empty placeholder")] None,
@@ -1545,4 +1546,5 @@ namespace Crystal.UI.Controls
         [Description("zoom-in (E1B6, magnifying glass, plus)")] ZoomIn,
         [Description("zoom-out (E1B7, magnifying glass, plus)")] ZoomOut
     }
+#pragma warning restore CS1591
 }

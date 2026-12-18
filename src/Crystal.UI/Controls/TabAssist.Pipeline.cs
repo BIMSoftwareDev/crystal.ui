@@ -10,6 +10,7 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>TabAssist part that runs the tab close pipeline: the closing event, the close command and the automatic removal.</summary>
     public static partial class TabAssist
     {
         #region Close Execution Pipeline, Validation & Middle-Click
@@ -47,6 +48,10 @@ namespace Crystal.UI.Controls
                 RequestCloseTab(tabItem);
         }
 
+        /// <summary>
+        /// Requests closing of the tab: raises the closing event and, unless a handler cancels it, runs the close command
+        /// or removes the tab when automatic removal is enabled. Returns whether the tab was closed.
+        /// </summary>
         public static bool RequestCloseTab(TabItem tabItem)
         {
             if (tabItem is null || !tabItem.IsEnabled || !TabItemAssist.GetIsClosable(tabItem))

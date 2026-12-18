@@ -39,10 +39,15 @@ namespace Crystal.UI.Controls
     /// </summary>
     public enum ToolTipPlacement
     {
+        /// <summary>Chosen automatically: the placement of the target of the tooltip, otherwise <c>Top</c>.</summary>
         Auto = 0,
+        /// <summary>Above the target control.</summary>
         Top = 1,
+        /// <summary>Below the target control.</summary>
         Bottom = 2,
+        /// <summary>To the left of the target control.</summary>
         Left = 3,
+        /// <summary>To the right of the target control.</summary>
         Right = 4
     }
 
@@ -51,14 +56,20 @@ namespace Crystal.UI.Controls
     /// </summary>
     public enum ToolTipAlignment
     {
+        /// <summary>Chosen automatically: the alignment of the target of the tooltip, otherwise <c>Center</c>.</summary>
         Auto = 0,
+        /// <summary>Centered along the edge of the target control.</summary>
         Center = 1,
+        /// <summary>Aligned to the leading edge of the target control.</summary>
         Start = 2,
+        /// <summary>Aligned to the trailing edge of the target control.</summary>
         End = 3
     }
 
+    /// <summary>Attached properties and lifecycle of the library tooltip: placement, alignment, variant, side offset and the open and close animation.</summary>
     public static partial class ToolTipAssist
     {
+        /// <summary>Gap between the tooltip and its target, in device-independent pixels, used when no side offset is set.</summary>
         public const double DefaultSideOffset = 6.0;
         private const double _shadowBleed = 16.0;
         private const double _slideDistance = 6.0;
@@ -78,6 +89,7 @@ namespace Crystal.UI.Controls
 
         private static bool _serviceDefaultsApplied;
 
+        /// <summary>Margin that reserves room for the blur of the tooltip shadow around the popup.</summary>
         public static readonly Thickness ShadowBleedMargin = new(_shadowBleed);
 
         private static readonly DependencyProperty _activeToolTipProperty =
@@ -146,11 +158,13 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ToolTipObjectResolverConverter : IMultiValueConverter
     {
+        /// <summary>Shared instance of the converter for use from XAML.</summary>
         public static ToolTipObjectResolverConverter Instance { get; } = new();
 
         private ToolTipObjectResolverConverter()
         { }
 
+        /// <summary>Returns the first bound value that is not empty, turning blank strings into <c>null</c>.</summary>
         public object? Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             for (var i = 0; i < values.Length; i++)
@@ -163,6 +177,7 @@ namespace Crystal.UI.Controls
             return null;
         }
 
+        /// <summary>Not supported: this converter is one-way.</summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
 
@@ -185,11 +200,13 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class ToolTipMaxWidthResolverConverter : IMultiValueConverter
     {
+        /// <summary>Shared instance of the converter for use from XAML.</summary>
         public static ToolTipMaxWidthResolverConverter Instance { get; } = new();
 
         private ToolTipMaxWidthResolverConverter()
         { }
 
+        /// <summary>Returns the first positive bound width, or positive infinity when no width is set.</summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             for (var i = 0; i < values.Length; i++)
@@ -201,6 +218,7 @@ namespace Crystal.UI.Controls
             return double.PositiveInfinity;
         }
 
+        /// <summary>Not supported: this converter is one-way.</summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

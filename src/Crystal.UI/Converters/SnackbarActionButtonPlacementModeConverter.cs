@@ -5,8 +5,14 @@ using Crystal.UI.Controls;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Converter that decides where the action button of a snackbar goes: beside the message or on its own line below it.
+    /// </summary>
     public class SnackbarActionButtonPlacementModeConverter : IMultiValueConverter
     {
+        /// <summary>
+        /// Returns <c>Dock.Right</c> when the button fits beside the message and <c>Dock.Bottom</c> when it must move to its own line.
+        /// </summary>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             var mode = (SnackbarActionButtonPlacementMode)values[0];
@@ -24,6 +30,9 @@ namespace Crystal.UI.Converters
             ;
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             throw new InvalidOperationException();

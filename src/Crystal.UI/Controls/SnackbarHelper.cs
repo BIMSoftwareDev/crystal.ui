@@ -2,6 +2,7 @@
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Helper methods to show a <c>Snackbar</c> of a window from code without holding a reference to it.</summary>
     public static class SnackbarHelper
     {
         private static readonly DependencyProperty ActiveShowCancellationProperty =

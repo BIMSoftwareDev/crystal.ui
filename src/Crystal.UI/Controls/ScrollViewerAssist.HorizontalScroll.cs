@@ -7,6 +7,9 @@ using System.Windows.Media.Media3D;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and helpers that tune the scroll bars of a <c>ScrollViewer</c>.
+    /// </summary>
     public static partial class ScrollViewerAssist
     {
         #region SupportHorizontalScroll (Shift + Wheel & Win32 WM_MOUSEHWHEEL)
@@ -18,6 +21,9 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Whether the scroll viewer also scrolls horizontally with Shift plus the mouse wheel and with the horizontal wheel of the mouse. <c>false</c> by default.
+        /// </summary>
         public static readonly DependencyProperty SupportHorizontalScrollProperty =
             DependencyProperty.RegisterAttached(
                 "SupportHorizontalScroll",
@@ -25,9 +31,15 @@ namespace Crystal.UI.Controls
                 typeof(ScrollViewerAssist),
                 new PropertyMetadata(false, OnSupportHorizontalScrollChanged));
 
+        /// <summary>
+        /// Sets the value of the <c>SupportHorizontalScroll</c> attached property.
+        /// </summary>
         public static void SetSupportHorizontalScroll(DependencyObject element, bool value)
             => element.SetValue(SupportHorizontalScrollProperty, value);
 
+        /// <summary>
+        /// Gets the value of the <c>SupportHorizontalScroll</c> attached property for the specified element.
+        /// </summary>
         public static bool GetSupportHorizontalScroll(DependencyObject element)
             => (bool)element.GetValue(SupportHorizontalScrollProperty);
 

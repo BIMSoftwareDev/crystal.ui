@@ -9,6 +9,9 @@ namespace Crystal.UI.Converters
     {
         private const double _gridLinesThickness = 1;
 
+        /// <summary>
+        /// Turns the grid lines visibility of a <c>DataGrid</c> into the thickness of the trailing and bottom border of its cells.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not DataGridGridLinesVisibility visibility)
@@ -28,6 +31,9 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>
+        /// Not supported: the conversion is one way.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotSupportedException();

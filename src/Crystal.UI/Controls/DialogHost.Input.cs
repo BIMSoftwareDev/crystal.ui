@@ -8,10 +8,12 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>DialogHost part that handles input: closing with Escape or a click on the cover, and the open and close routed commands.</summary>
     public partial class DialogHost
     {
         #region Input & Commands
 
+        /// <summary>Handles the Escape key to close the current dialog when <c>CloseOnEscape</c> is set.</summary>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -107,6 +109,7 @@ namespace Crystal.UI.Controls
             e.Handled = true;
         }
 
+        /// <summary>Activates the owning window when it is inactive and the pointer goes down inside the dialog host.</summary>
         protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
         {
             if (Window.GetWindow(this) is { IsActive: false } window &&

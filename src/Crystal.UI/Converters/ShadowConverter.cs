@@ -5,10 +5,19 @@ using Crystal.UI.Controls;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Converts an <c>Elevation</c> into a fresh copy of the drop shadow effect for that elevation.
+    /// </summary>
     public class ShadowConverter : IValueConverter
     {
+        /// <summary>
+        /// Gets the shared converter instance.
+        /// </summary>
         public static readonly ShadowConverter Instance = new();
 
+        /// <summary>
+        /// Returns a copy of the drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
+        /// </summary>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value switch
@@ -18,11 +27,17 @@ namespace Crystal.UI.Converters
             };
         }
 
+        /// <summary>
+        /// Not supported; the conversion is one way only.
+        /// </summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Returns the shared drop shadow effect registered for the given elevation.
+        /// </summary>
         public static DropShadowEffect? Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
 
         private static DropShadowEffect? Clone(DropShadowEffect? dropShadowEffect)

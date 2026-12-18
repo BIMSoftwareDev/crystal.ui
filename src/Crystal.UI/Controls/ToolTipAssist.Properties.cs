@@ -14,10 +14,18 @@ using System.Windows.Media.Effects;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// ToolTipAssist part with the attached properties of the library tooltip: variant, header, shortcut, icon,
+    /// placement, alignment, offset, width, corner radius, shadow and animation.
+    /// </summary>
     public static partial class ToolTipAssist
     {
         #region Global ToolTipService Defaults
 
+        /// <summary>
+        /// Overrides the default timings of the <c>ToolTipService</c>: initial show delay, between show delay,
+        /// show duration and show on disabled. Applied once; metadata already overridden elsewhere is left alone.
+        /// </summary>
         public static void ApplyDefaultServiceTimings(
             int initialShowDelay = 250,
             int betweenShowDelay = 100,
@@ -57,6 +65,7 @@ namespace Crystal.UI.Controls
 
         #region Variant
 
+        /// <summary>Identifies the attached property that holds the visual variant of the tooltip. Default is <c>Auto</c>.</summary>
         public static readonly DependencyProperty VariantProperty =
             DependencyProperty.RegisterAttached(
                 "Variant",
@@ -64,9 +73,11 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(ToolTipVariant.Auto));
 
+        /// <summary>Sets the visual variant of the tooltip.</summary>
         public static void SetVariant(DependencyObject element, ToolTipVariant value)
             => element.SetValue(VariantProperty, value);
 
+        /// <summary>Gets the visual variant of the tooltip.</summary>
         public static ToolTipVariant GetVariant(DependencyObject element)
             => (ToolTipVariant)element.GetValue(VariantProperty);
 
@@ -74,6 +85,7 @@ namespace Crystal.UI.Controls
 
         #region Header, Shortcut & Icon
 
+        /// <summary>Identifies the attached property that holds the header shown at the top of the tooltip.</summary>
         public static readonly DependencyProperty HeaderProperty =
             DependencyProperty.RegisterAttached(
                 "Header",
@@ -81,12 +93,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the header shown at the top of the tooltip.</summary>
         public static void SetHeader(DependencyObject element, object? value)
             => element.SetValue(HeaderProperty, value);
 
+        /// <summary>Gets the header shown at the top of the tooltip.</summary>
         public static object? GetHeader(DependencyObject element)
             => element.GetValue(HeaderProperty);
 
+        /// <summary>Identifies the attached property that holds the keyboard shortcut shown in the tooltip as a key cap.</summary>
         public static readonly DependencyProperty ShortcutProperty =
             DependencyProperty.RegisterAttached(
                 "Shortcut",
@@ -94,12 +109,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the keyboard shortcut shown in the tooltip as a key cap.</summary>
         public static void SetShortcut(DependencyObject element, string? value)
             => element.SetValue(ShortcutProperty, value);
 
+        /// <summary>Gets the keyboard shortcut shown in the tooltip as a key cap.</summary>
         public static string? GetShortcut(DependencyObject element)
             => (string?)element.GetValue(ShortcutProperty);
 
+        /// <summary>Identifies the attached property that holds the icon shown in the tooltip.</summary>
         public static readonly DependencyProperty IconProperty =
             DependencyProperty.RegisterAttached(
                 "Icon",
@@ -107,9 +125,11 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the icon shown in the tooltip.</summary>
         public static void SetIcon(DependencyObject element, object? value)
             => element.SetValue(IconProperty, value);
 
+        /// <summary>Gets the icon shown in the tooltip.</summary>
         public static object? GetIcon(DependencyObject element)
             => element.GetValue(IconProperty);
 
@@ -117,6 +137,7 @@ namespace Crystal.UI.Controls
 
         #region Placement, Alignment & SideOffset
 
+        /// <summary>Identifies the attached property that holds the side of the target the tooltip appears on. Default is <c>Auto</c>.</summary>
         public static readonly DependencyProperty PlacementProperty =
             DependencyProperty.RegisterAttached(
                 "Placement",
@@ -124,12 +145,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(ToolTipPlacement.Auto));
 
+        /// <summary>Sets the side of the target the tooltip appears on.</summary>
         public static void SetPlacement(DependencyObject element, ToolTipPlacement value)
             => element.SetValue(PlacementProperty, value);
 
+        /// <summary>Gets the side of the target the tooltip appears on.</summary>
         public static ToolTipPlacement GetPlacement(DependencyObject element)
             => (ToolTipPlacement)element.GetValue(PlacementProperty);
 
+        /// <summary>Identifies the attached property that holds the alignment of the tooltip along the edge of the target. Default is <c>Auto</c>.</summary>
         public static readonly DependencyProperty AlignmentProperty =
             DependencyProperty.RegisterAttached(
                 "Alignment",
@@ -137,12 +161,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(ToolTipAlignment.Auto));
 
+        /// <summary>Sets the alignment of the tooltip along the edge of the target.</summary>
         public static void SetAlignment(DependencyObject element, ToolTipAlignment value)
             => element.SetValue(AlignmentProperty, value);
 
+        /// <summary>Gets the alignment of the tooltip along the edge of the target.</summary>
         public static ToolTipAlignment GetAlignment(DependencyObject element)
             => (ToolTipAlignment)element.GetValue(AlignmentProperty);
 
+        /// <summary>Identifies the attached property that holds the distance between the tooltip and its target. <c>NaN</c> uses the theme gap.</summary>
         public static readonly DependencyProperty SideOffsetProperty =
             DependencyProperty.RegisterAttached(
                 "SideOffset",
@@ -150,10 +177,12 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(double.NaN));
 
+        /// <summary>Sets the distance between the tooltip and its target.</summary>
         [TypeConverter(typeof(LengthConverter))]
         public static void SetSideOffset(DependencyObject element, double value)
             => element.SetValue(SideOffsetProperty, value);
 
+        /// <summary>Gets the distance between the tooltip and its target.</summary>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetSideOffset(DependencyObject element)
             => (double)element.GetValue(SideOffsetProperty);
@@ -162,6 +191,7 @@ namespace Crystal.UI.Controls
 
         #region Appearance & Behavior
 
+        /// <summary>Identifies the attached property that holds the maximum width of the tooltip. <c>NaN</c> uses the theme width.</summary>
         public static readonly DependencyProperty MaxWidthProperty =
             DependencyProperty.RegisterAttached(
                 "MaxWidth",
@@ -169,14 +199,17 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(double.NaN));
 
+        /// <summary>Sets the maximum width of the tooltip.</summary>
         [TypeConverter(typeof(LengthConverter))]
         public static void SetMaxWidth(DependencyObject element, double value)
             => element.SetValue(MaxWidthProperty, value);
 
+        /// <summary>Gets the maximum width of the tooltip.</summary>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetMaxWidth(DependencyObject element)
             => (double)element.GetValue(MaxWidthProperty);
 
+        /// <summary>Identifies the attached property that holds the corner radius of the tooltip surface.</summary>
         public static readonly DependencyProperty CornerRadiusProperty =
             DependencyProperty.RegisterAttached(
                 "CornerRadius",
@@ -184,12 +217,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(default(CornerRadius)));
 
+        /// <summary>Sets the corner radius of the tooltip surface.</summary>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(CornerRadiusProperty, value);
 
+        /// <summary>Gets the corner radius of the tooltip surface.</summary>
         public static CornerRadius GetCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
+        /// <summary>Identifies the attached property that holds the shadow effect of the tooltip surface.</summary>
         public static readonly DependencyProperty ShadowEffectProperty =
             DependencyProperty.RegisterAttached(
                 "ShadowEffect",
@@ -197,12 +233,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the shadow effect of the tooltip surface.</summary>
         public static void SetShadowEffect(DependencyObject element, Effect? value)
             => element.SetValue(ShadowEffectProperty, value);
 
+        /// <summary>Gets the shadow effect of the tooltip surface.</summary>
         public static Effect? GetShadowEffect(DependencyObject element)
             => (Effect?)element.GetValue(ShadowEffectProperty);
 
+        /// <summary>Identifies the attached property that says whether the tooltip casts a shadow. The default is <c>true</c>.</summary>
         public static readonly DependencyProperty ShowShadowProperty =
             DependencyProperty.RegisterAttached(
                 "ShowShadow",
@@ -210,12 +249,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(true));
 
+        /// <summary>Sets whether the tooltip casts a shadow.</summary>
         public static void SetShowShadow(DependencyObject element, bool value)
             => element.SetValue(ShowShadowProperty, value);
 
+        /// <summary>Gets whether the tooltip casts a shadow.</summary>
         public static bool GetShowShadow(DependencyObject element)
             => (bool)element.GetValue(ShowShadowProperty);
 
+        /// <summary>Identifies the attached property that says whether the tooltip opens and closes with an animation. The default is <c>true</c>.</summary>
         public static readonly DependencyProperty IsAnimationEnabledProperty =
             DependencyProperty.RegisterAttached(
                 "IsAnimationEnabled",
@@ -223,12 +265,15 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(true));
 
+        /// <summary>Sets whether the tooltip opens and closes with an animation.</summary>
         public static void SetIsAnimationEnabled(DependencyObject element, bool value)
             => element.SetValue(IsAnimationEnabledProperty, value);
 
+        /// <summary>Gets whether the tooltip opens and closes with an animation.</summary>
         public static bool GetIsAnimationEnabled(DependencyObject element)
             => (bool)element.GetValue(IsAnimationEnabledProperty);
 
+        /// <summary>Identifies the attached property that says whether the tooltip takes mouse input, so its content can be hovered or clicked. The default is <c>false</c>.</summary>
         public static readonly DependencyProperty IsInteractiveProperty =
             DependencyProperty.RegisterAttached(
                 "IsInteractive",
@@ -236,9 +281,11 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>Sets whether the tooltip takes mouse input.</summary>
         public static void SetIsInteractive(DependencyObject element, bool value)
             => element.SetValue(IsInteractiveProperty, value);
 
+        /// <summary>Gets whether the tooltip takes mouse input.</summary>
         public static bool GetIsInteractive(DependencyObject element)
             => (bool)element.GetValue(IsInteractiveProperty);
 
@@ -246,6 +293,7 @@ namespace Crystal.UI.Controls
 
         #region Internal Theme Sub-Tokens (Template Infrastructure)
 
+        /// <summary>Identifies the attached property that holds the brush of the description text of the tooltip.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty DescriptionForegroundProperty =
             DependencyProperty.RegisterAttached(
@@ -254,14 +302,17 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the brush of the description text of the tooltip.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetDescriptionForeground(DependencyObject element, Brush? value)
             => element.SetValue(DescriptionForegroundProperty, value);
 
+        /// <summary>Gets the brush of the description text of the tooltip.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetDescriptionForeground(DependencyObject element)
             => (Brush?)element.GetValue(DescriptionForegroundProperty);
 
+        /// <summary>Identifies the attached property that holds the background brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty KbdBackgroundProperty =
             DependencyProperty.RegisterAttached(
@@ -270,14 +321,17 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the background brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdBackground(DependencyObject element, Brush? value)
             => element.SetValue(KbdBackgroundProperty, value);
 
+        /// <summary>Gets the background brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdBackground(DependencyObject element)
             => (Brush?)element.GetValue(KbdBackgroundProperty);
 
+        /// <summary>Identifies the attached property that holds the border brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty KbdBorderBrushProperty =
             DependencyProperty.RegisterAttached(
@@ -286,14 +340,17 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the border brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdBorderBrush(DependencyObject element, Brush? value)
             => element.SetValue(KbdBorderBrushProperty, value);
 
+        /// <summary>Gets the border brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdBorderBrush(DependencyObject element)
             => (Brush?)element.GetValue(KbdBorderBrushProperty);
 
+        /// <summary>Identifies the attached property that holds the text brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty KbdForegroundProperty =
             DependencyProperty.RegisterAttached(
@@ -302,14 +359,17 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(null));
 
+        /// <summary>Sets the text brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdForeground(DependencyObject element, Brush? value)
             => element.SetValue(KbdForegroundProperty, value);
 
+        /// <summary>Gets the text brush of the key cap shown for the shortcut.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdForeground(DependencyObject element)
             => (Brush?)element.GetValue(KbdForegroundProperty);
 
+        /// <summary>Identifies the attached property that marks a tooltip as managed by this assist class, which enables its open and close animation. The default is <c>false</c>.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty IsManagedProperty =
             DependencyProperty.RegisterAttached(
@@ -318,10 +378,12 @@ namespace Crystal.UI.Controls
                 typeof(ToolTipAssist),
                 new PropertyMetadata(false, OnIsManagedChanged));
 
+        /// <summary>Sets whether the tooltip is managed by this assist class.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetIsManaged(DependencyObject element, bool value)
             => element.SetValue(IsManagedProperty, value);
 
+        /// <summary>Gets whether the tooltip is managed by this assist class.</summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static bool GetIsManaged(DependencyObject element)
             => (bool)element.GetValue(IsManagedProperty);

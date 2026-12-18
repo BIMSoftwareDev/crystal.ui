@@ -5,10 +5,15 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties for appearance, header slots, animation and grouping of an <c>Expander</c>;
+    /// this part covers the expand and collapse animation and the accordion group.
+    /// </summary>
     public static partial class ExpanderAssist
     {
         #region Motion & Accordion GroupName
 
+        /// <summary>Identifies the <c>IsAnimated</c> attached property.</summary>
         public static readonly DependencyProperty IsAnimatedProperty =
             DependencyProperty.RegisterAttached(
                 "IsAnimated",
@@ -16,18 +21,21 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
+        /// <summary>Gets whether the expand and collapse of the expander is animated; on by default.</summary>
         public static bool GetIsAnimated(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsAnimatedProperty);
         }
 
+        /// <summary>Sets whether the expand and collapse of the expander is animated.</summary>
         public static void SetIsAnimated(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(IsAnimatedProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>AnimationDuration</c> attached property.</summary>
         public static readonly DependencyProperty AnimationDurationProperty =
             DependencyProperty.RegisterAttached(
                 "AnimationDuration",
@@ -35,12 +43,14 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(_defaultAnimationDuration));
 
+        /// <summary>Gets how long the expand and collapse animation of the expander lasts.</summary>
         public static Duration GetAnimationDuration(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (Duration)element.GetValue(AnimationDurationProperty);
         }
 
+        /// <summary>Sets how long the expand and collapse animation of the expander lasts.</summary>
         public static void SetAnimationDuration(DependencyObject element, Duration value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -58,12 +68,14 @@ namespace Crystal.UI.Controls
                 typeof(ExpanderAssist),
                 new FrameworkPropertyMetadata(null, OnGroupNameChanged));
 
+        /// <summary>Gets the accordion group of the expander: expanders that share a group name collapse each other when one of them opens.</summary>
         public static string? GetGroupName(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(GroupNameProperty);
         }
 
+        /// <summary>Sets the accordion group of the expander; an empty value leaves it out of any group.</summary>
         public static void SetGroupName(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

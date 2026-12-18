@@ -5,11 +5,20 @@ using System.Windows.Data;
 
 namespace Crystal.UI.Converters
 {
+    /// <summary>
+    /// Value converter that maps an empty enumerable to one visibility and a non-empty one to another.
+    /// </summary>
     public class EmptyEnumerableVisibilityConverter : IValueConverter
     {
+        /// <summary>Visibility returned when the bound enumerable contains no items. Default is <c>Visibility.Collapsed</c>.</summary>
         public Visibility EmptyVisibility { get; set; } = Visibility.Collapsed;
+        /// <summary>Visibility returned when the bound enumerable contains at least one item. Default is <c>Visibility.Visible</c>.</summary>
         public Visibility NotEmptyVisibility { get; set; } = Visibility.Visible;
 
+        /// <summary>
+        /// Returns <c>NotEmptyVisibility</c> for a non-empty enumerable, <c>EmptyVisibility</c> for an empty one,
+        /// and <c>Binding.DoNothing</c> when the value is not an enumerable.
+        /// </summary>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is IEnumerable enumerable)
@@ -22,6 +31,7 @@ namespace Crystal.UI.Converters
             return Binding.DoNothing;
         }
 
+        /// <summary>Not supported: always returns <c>Binding.DoNothing</c>.</summary>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

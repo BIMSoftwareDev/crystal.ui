@@ -14,6 +14,9 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Attached properties and helpers that extend a <c>ComboBox</c> with search, placeholders and custom chrome.
+    /// </summary>
     public static partial class ComboBoxAssist
     {
         private static void UpdateHasValue(ComboBox comboBox)

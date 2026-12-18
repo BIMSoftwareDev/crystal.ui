@@ -7,10 +7,12 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>RadioButtonAssist part with the validation state of a radio button: the invalid flag and the error text shown as its helper text.</summary>
     public static partial class RadioButtonAssist
     {
         #region Validation & Error State
 
+        /// <summary>Identifies the attached property that says whether the radio button failed validation. The default is <c>false</c>.</summary>
         public static readonly DependencyProperty IsInvalidProperty =
             DependencyProperty.RegisterAttached(
                 "IsInvalid",
@@ -18,12 +20,14 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Gets whether the radio button failed validation.</summary>
         public static bool GetIsInvalid(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(IsInvalidProperty);
         }
 
+        /// <summary>Sets whether the radio button failed validation.</summary>
         public static void SetIsInvalid(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -37,15 +41,18 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the attached read-only property that says whether an error text is set.</summary>
         public static readonly DependencyProperty HasErrorTextProperty =
             HasErrorTextPropertyKey.DependencyProperty;
 
+        /// <summary>Gets whether an error text is set for the radio button.</summary>
         public static bool GetHasErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (bool)element.GetValue(HasErrorTextProperty);
         }
 
+        /// <summary>Identifies the attached property that holds the validation error text of the radio button.</summary>
         public static readonly DependencyProperty ErrorTextProperty =
             DependencyProperty.RegisterAttached(
                 "ErrorText",
@@ -53,12 +60,14 @@ namespace Crystal.UI.Controls
                 typeof(RadioButtonAssist),
                 new PropertyMetadata(null, OnErrorTextChanged));
 
+        /// <summary>Gets the validation error text of the radio button.</summary>
         public static string? GetErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             return (string?)element.GetValue(ErrorTextProperty);
         }
 
+        /// <summary>Sets the validation error text of the radio button; a non-blank text also sets the has error text flag.</summary>
         public static void SetErrorText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -76,6 +85,7 @@ namespace Crystal.UI.Controls
 
         private sealed class HalfToCornerRadiusConverter : IValueConverter
         {
+            /// <summary>Returns a uniform corner radius of half the given size plus the offset taken from the converter parameter.</summary>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 var offset = 0.0;
@@ -97,12 +107,14 @@ namespace Crystal.UI.Controls
                 return new CornerRadius(Math.Max(0.0, offset));
             }
 
+            /// <summary>Not supported: always returns <c>Binding.DoNothing</c>.</summary>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }
 
         private sealed class AddCornerRadiusConverter : IValueConverter
         {
+            /// <summary>Returns the given corner radius with the offset from the converter parameter (2 by default) added to every corner.</summary>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 var offset = 2.0;
@@ -128,6 +140,7 @@ namespace Crystal.UI.Controls
                 return new CornerRadius(Math.Max(0.0, offset));
             }
 
+            /// <summary>Not supported: always returns <c>Binding.DoNothing</c>.</summary>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }

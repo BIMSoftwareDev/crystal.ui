@@ -8,10 +8,12 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Attached properties that control the behavior of a text field: validation state, focus ring, clear button, select all on focus and the resize grip.</summary>
     public static partial class TextBoxAssist
     {
         #region Behavior & States
 
+        /// <summary>Identifies the <c>State</c> attached property.</summary>
         public static readonly DependencyProperty StateProperty =
             DependencyProperty.RegisterAttached(
                 "State",
@@ -19,10 +21,13 @@ namespace Crystal.UI.Controls
                 typeof(TextBoxAssist),
                 new PropertyMetadata(TextBoxState.None));
 
+        /// <summary>Sets the validation state of the field: none, error, warning or success.</summary>
         public static void SetState(DependencyObject element, TextBoxState value) => element.SetValue(StateProperty, value);
 
+        /// <summary>Gets the validation state of the field for the specified element; the default is <c>None</c>.</summary>
         public static TextBoxState GetState(DependencyObject element) => (TextBoxState)element.GetValue(StateProperty);
 
+        /// <summary>Identifies the <c>ShowFocusRing</c> attached property.</summary>
         public static readonly DependencyProperty ShowFocusRingProperty =
             DependencyProperty.RegisterAttached(
                 "ShowFocusRing",
@@ -30,10 +35,13 @@ namespace Crystal.UI.Controls
                 typeof(TextBoxAssist),
                 new PropertyMetadata(true));
 
+        /// <summary>Sets whether the field draws its focus ring while it has keyboard focus.</summary>
         public static void SetShowFocusRing(DependencyObject element, bool value) => element.SetValue(ShowFocusRingProperty, value);
 
+        /// <summary>Gets whether the field draws its focus ring; the default is <c>true</c>.</summary>
         public static bool GetShowFocusRing(DependencyObject element) => (bool)element.GetValue(ShowFocusRingProperty);
 
+        /// <summary>Identifies the <c>HasClearButton</c> attached property.</summary>
         public static readonly DependencyProperty HasClearButtonProperty =
             DependencyProperty.RegisterAttached(
                 "HasClearButton",
@@ -41,10 +49,13 @@ namespace Crystal.UI.Controls
                 typeof(TextBoxAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>Sets whether the field shows the button that clears its text.</summary>
         public static void SetHasClearButton(DependencyObject element, bool value) => element.SetValue(HasClearButtonProperty, value);
 
+        /// <summary>Gets whether the field shows the clear text button; the default is <c>false</c>.</summary>
         public static bool GetHasClearButton(DependencyObject element) => (bool)element.GetValue(HasClearButtonProperty);
 
+        /// <summary>Identifies the <c>SelectAllOnFocus</c> attached property.</summary>
         public static readonly DependencyProperty SelectAllOnFocusProperty =
             DependencyProperty.RegisterAttached(
                 "SelectAllOnFocus",
@@ -52,10 +63,13 @@ namespace Crystal.UI.Controls
                 typeof(TextBoxAssist),
                 new PropertyMetadata(false));
 
+        /// <summary>Sets whether the whole text of the field is selected when it receives keyboard focus.</summary>
         public static void SetSelectAllOnFocus(DependencyObject element, bool value) => element.SetValue(SelectAllOnFocusProperty, value);
 
+        /// <summary>Gets whether the whole text is selected on focus; the default is <c>false</c>.</summary>
         public static bool GetSelectAllOnFocus(DependencyObject element) => (bool)element.GetValue(SelectAllOnFocusProperty);
 
+        /// <summary>Identifies the <c>ResizeDirection</c> attached property.</summary>
         public static readonly DependencyProperty ResizeDirectionProperty =
             DependencyProperty.RegisterAttached(
                 "ResizeDirection",
@@ -63,8 +77,10 @@ namespace Crystal.UI.Controls
                 typeof(TextBoxAssist),
                 new FrameworkPropertyMetadata(ResizeDirection.None));
 
+        /// <summary>Sets the axis the resize grip of the field changes: none, horizontal, vertical or both.</summary>
         public static void SetResizeDirection(DependencyObject element, ResizeDirection value) => element.SetValue(ResizeDirectionProperty, value);
 
+        /// <summary>Gets the resize direction of the field for the specified element; the default is <c>None</c>.</summary>
         public static ResizeDirection GetResizeDirection(DependencyObject element) => (ResizeDirection)element.GetValue(ResizeDirectionProperty);
 
         #endregion Behavior & States

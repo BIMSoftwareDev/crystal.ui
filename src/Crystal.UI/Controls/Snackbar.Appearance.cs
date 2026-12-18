@@ -9,10 +9,16 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Toast notification surface: its semantic kind, appearance, placement, slide animation and the buttons around the message.
+    /// </summary>
     public partial class Snackbar : Control
     {
         #region Kind, Appearance, Placement, SlideDirection & Geometry
 
+        /// <summary>
+        /// Identifies the <c>Kind</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KindProperty =
             DependencyProperty.Register(
                 nameof(Kind),
@@ -20,12 +26,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(SnackbarKind.Default));
 
+        /// <summary>
+        /// Semantic kind of the notification (info, success, warning, error, loading or persistent), which sets the accent color, the icon and the default lifetime.
+        /// </summary>
         public SnackbarKind Kind
         {
             get => (SnackbarKind)GetValue(KindProperty);
             set => SetValue(KindProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Appearance</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AppearanceProperty =
             DependencyProperty.Register(
                 nameof(Appearance),
@@ -33,12 +45,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(SnackbarAppearance.Surface));
 
+        /// <summary>
+        /// Visual style of the notification surface: surface, inverted, subtle or filled. Surface by default.
+        /// </summary>
         public SnackbarAppearance Appearance
         {
             get => (SnackbarAppearance)GetValue(AppearanceProperty);
             set => SetValue(AppearanceProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>Placement</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty PlacementProperty =
             DependencyProperty.Register(
                 nameof(Placement),
@@ -46,12 +64,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(SnackbarPlacement.BottomCenter));
 
+        /// <summary>
+        /// Edge or corner of the container the notification is shown at. Bottom center by default.
+        /// </summary>
         public SnackbarPlacement Placement
         {
             get => (SnackbarPlacement)GetValue(PlacementProperty);
             set => SetValue(PlacementProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>SlideDirection</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SlideDirectionProperty =
             DependencyProperty.Register(
                 nameof(SlideDirection),
@@ -59,6 +83,9 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(SnackbarSlideDirection.Auto));
 
+        /// <summary>
+        /// Axis the notification slides in and out along; <c>Auto</c> picks the axis from the placement.
+        /// </summary>
         public SnackbarSlideDirection SlideDirection
         {
             get => (SnackbarSlideDirection)GetValue(SlideDirectionProperty);
@@ -77,12 +104,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(_defaultSlideOffset));
 
+        /// <summary>
+        /// Slide distance, in device-independent pixels, the notification travels while appearing; <c>NaN</c> slides it in at its full size and 0 keeps only the fade.
+        /// </summary>
         public double SlideOffset
         {
             get => (double)GetValue(SlideOffsetProperty);
             set => SetValue(SlideOffsetProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CornerRadius</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CornerRadiusProperty =
             DependencyProperty.Register(
                 nameof(CornerRadius),
@@ -90,12 +123,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(new CornerRadius(8)));
 
+        /// <summary>
+        /// Corner radius of the notification surface. 8 by default.
+        /// </summary>
         public CornerRadius CornerRadius
         {
             get => (CornerRadius)GetValue(CornerRadiusProperty);
             set => SetValue(CornerRadiusProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>MaxToastWidth</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty MaxToastWidthProperty =
             DependencyProperty.Register(
                 nameof(MaxToastWidth),
@@ -103,12 +142,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(420d));
 
+        /// <summary>
+        /// Largest width of the notification, in device-independent pixels. 420 by default.
+        /// </summary>
         public double MaxToastWidth
         {
             get => (double)GetValue(MaxToastWidthProperty);
             set => SetValue(MaxToastWidthProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>MinToastWidth</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty MinToastWidthProperty =
             DependencyProperty.Register(
                 nameof(MinToastWidth),
@@ -116,6 +161,9 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(280d));
 
+        /// <summary>
+        /// Smallest width of the notification, in device-independent pixels. 280 by default.
+        /// </summary>
         public double MinToastWidth
         {
             get => (double)GetValue(MinToastWidthProperty);
@@ -125,6 +173,9 @@ namespace Crystal.UI.Controls
         #endregion Kind, Appearance, Placement, SlideDirection & Geometry
         #region Buttons, Icons & Behavior
 
+        /// <summary>
+        /// Identifies the <c>ActionButtonStyle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ActionButtonStyleProperty =
             DependencyProperty.Register(
                 nameof(ActionButtonStyle),
@@ -132,12 +183,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Style applied to the action button of the notification; the theme button style when <c>null</c>.
+        /// </summary>
         public Style? ActionButtonStyle
         {
             get => (Style?)GetValue(ActionButtonStyleProperty);
             set => SetValue(ActionButtonStyleProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>ActionButtonPlacement</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ActionButtonPlacementProperty =
             DependencyProperty.Register(
                 nameof(ActionButtonPlacement),
@@ -145,12 +202,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(SnackbarActionButtonPlacementMode.Auto));
 
+        /// <summary>
+        /// Where the action button sits: next to the text or below it; <c>Auto</c> decides from the available width.
+        /// </summary>
         public SnackbarActionButtonPlacementMode ActionButtonPlacement
         {
             get => (SnackbarActionButtonPlacementMode)GetValue(ActionButtonPlacementProperty);
             set => SetValue(ActionButtonPlacementProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>IsClosable</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsClosableProperty =
             DependencyProperty.Register(
                 nameof(IsClosable),
@@ -158,12 +221,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(false));
 
+        /// <summary>
+        /// Whether the notification shows a close (dismiss) button. <c>false</c> by default.
+        /// </summary>
         public bool IsClosable
         {
             get => (bool)GetValue(IsClosableProperty);
             set => SetValue(IsClosableProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseButtonCommand</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseButtonCommandProperty =
             DependencyProperty.Register(
                 nameof(CloseButtonCommand),
@@ -171,12 +240,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Command executed when the close button of the notification is pressed.
+        /// </summary>
         public ICommand? CloseButtonCommand
         {
             get => (ICommand?)GetValue(CloseButtonCommandProperty);
             set => SetValue(CloseButtonCommandProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseButtonCommandParameter</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseButtonCommandParameterProperty =
             DependencyProperty.Register(
                 nameof(CloseButtonCommandParameter),
@@ -184,12 +259,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Parameter passed to <c>CloseButtonCommand</c>.
+        /// </summary>
         public object? CloseButtonCommandParameter
         {
             get => GetValue(CloseButtonCommandParameterProperty);
             set => SetValue(CloseButtonCommandParameterProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>CloseButtonStyle</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseButtonStyleProperty =
             DependencyProperty.Register(
                 nameof(CloseButtonStyle),
@@ -197,12 +278,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(null));
 
+        /// <summary>
+        /// Style applied to the close button of the notification.
+        /// </summary>
         public Style? CloseButtonStyle
         {
             get => (Style?)GetValue(CloseButtonStyleProperty);
             set => SetValue(CloseButtonStyleProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>ShowIcon</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ShowIconProperty =
             DependencyProperty.Register(
                 nameof(ShowIcon),
@@ -210,12 +297,18 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(true));
 
+        /// <summary>
+        /// Whether the status icon is shown in the notification. <c>true</c> by default.
+        /// </summary>
         public bool ShowIcon
         {
             get => (bool)GetValue(ShowIconProperty);
             set => SetValue(ShowIconProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>FadeBackground</c> dependency property.
+        /// </summary>
         public static readonly DependencyProperty FadeBackgroundProperty =
             DependencyProperty.Register(
                 nameof(FadeBackground),
@@ -223,6 +316,9 @@ namespace Crystal.UI.Controls
                 typeof(Snackbar),
                 new PropertyMetadata(false));
 
+        /// <summary>
+        /// Whether the background of the notification fades out towards its trailing edge.
+        /// </summary>
         public bool FadeBackground
         {
             get => (bool)GetValue(FadeBackgroundProperty);

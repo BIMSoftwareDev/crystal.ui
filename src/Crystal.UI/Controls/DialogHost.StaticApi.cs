@@ -8,25 +8,43 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Host that shows a dialog in a window or inside a region of the page; the static members of this class open, close and inspect the dialogs of a host.
+    /// </summary>
     public partial class DialogHost
     {
         #region Static Show / Close API
 
+        /// <summary>
+        /// Shows a modal dialog with the given content and returns the parameter it was closed with.
+        /// </summary>
         public static Task<object?> Show(object content)
             => Show(content, null, null, null, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content and an opened handler and returns the parameter it was closed with.
+        /// </summary>
         public static Task<object?> Show(object content, DialogOpenedEventHandler? openedEventHandler)
             => Show(content, null, openedEventHandler, null, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content and a closing handler, which can cancel the close, and returns the parameter it was closed with.
+        /// </summary>
         public static Task<object?> Show(object content, DialogClosingEventHandler? closingEventHandler)
             => Show(content, null, null, closingEventHandler, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content, opened handler and closing handler and returns the parameter it was closed with.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             DialogOpenedEventHandler? openedEventHandler,
             DialogClosingEventHandler? closingEventHandler)
             => Show(content, null, openedEventHandler, closingEventHandler, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content, opened handler, closing handler and closed handler and returns the parameter it was closed with.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             DialogOpenedEventHandler? openedEventHandler,
@@ -34,21 +52,33 @@ namespace Crystal.UI.Controls
             DialogClosedEventHandler? closedEventHandler)
             => Show(content, null, openedEventHandler, closingEventHandler, closedEventHandler, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content in the host with the given identifier.
+        /// </summary>
         public static Task<object?> Show(object content, object? dialogIdentifier)
             => Show(content, dialogIdentifier, null, null, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content in the host with the given identifier and an opened handler.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             object? dialogIdentifier,
             DialogOpenedEventHandler? openedEventHandler)
             => Show(content, dialogIdentifier, openedEventHandler, null, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content in the host with the given identifier and a closing handler.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             object? dialogIdentifier,
             DialogClosingEventHandler? closingEventHandler)
             => Show(content, dialogIdentifier, null, closingEventHandler, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content in the host with the given identifier, an opened handler and a closing handler.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             object? dialogIdentifier,
@@ -56,6 +86,9 @@ namespace Crystal.UI.Controls
             DialogClosingEventHandler? closingEventHandler)
             => Show(content, dialogIdentifier, openedEventHandler, closingEventHandler, null, CancellationToken.None);
 
+        /// <summary>
+        /// Shows a modal dialog with the given content in the host with the given identifier, the full set of handlers and an optional cancellation token; the task completes with the close parameter.
+        /// </summary>
         public static Task<object?> Show(
             object content,
             object? dialogIdentifier,
@@ -78,9 +111,15 @@ namespace Crystal.UI.Controls
                 .Unwrap();
         }
 
+        /// <summary>
+        /// Closes the dialog of the host with the given identifier; <c>null</c> addresses the main host.
+        /// </summary>
         public static void Close(object? dialogIdentifier)
             => Close(dialogIdentifier, null);
 
+        /// <summary>
+        /// Closes the dialog of the host with the given identifier, passing the parameter on to the result of the dialog task.
+        /// </summary>
         public static void Close(object? dialogIdentifier, object? parameter)
         {
             var host = GetInstance(dialogIdentifier);
@@ -104,6 +143,9 @@ namespace Crystal.UI.Controls
             throw new InvalidOperationException("DialogHost is not open.");
         }
 
+        /// <summary>
+        /// Gets the session of the dialog that is open in the host with the given identifier, or <c>null</c> when there is none.
+        /// </summary>
         public static DialogSession? GetDialogSession(object? dialogIdentifier)
         {
             var host = GetInstance(dialogIdentifier);
@@ -112,6 +154,9 @@ namespace Crystal.UI.Controls
                 : host.Dispatcher.Invoke(() => host.CurrentSession);
         }
 
+        /// <summary>
+        /// Whether a dialog is currently open in the host with the given identifier.
+        /// </summary>
         public static bool IsDialogOpen(object? dialogIdentifier)
             => GetDialogSession(dialogIdentifier)?.IsEnded == false;
 

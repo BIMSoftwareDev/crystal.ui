@@ -45,8 +45,11 @@ namespace Crystal.UI.Controls
     /// </summary>
     public enum DividerLineStyle
     {
+        /// <summary>Solid line.</summary>
         Solid,
+        /// <summary>Dashed line.</summary>
         Dashed,
+        /// <summary>Dotted line.</summary>
         Dotted
     }
 
@@ -58,7 +61,9 @@ namespace Crystal.UI.Controls
     [TemplatePart(Name = SecondaryLinePartName, Type = typeof(DividerLine))]
     public partial class Divider : Control
     {
+        /// <summary>Name of the template part that draws the first line of the divider, before the header.</summary>
         public const string PrimaryLinePartName = "PART_PrimaryLine";
+        /// <summary>Name of the template part that draws the second line of the divider, after the header.</summary>
         public const string SecondaryLinePartName = "PART_SecondaryLine";
 
         static Divider()
@@ -70,6 +75,7 @@ namespace Crystal.UI.Controls
 
         #region Header & Templates
 
+        /// <summary>Identifies the <c>Header</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderProperty =
             DependencyProperty.Register(
                 nameof(Header),
@@ -77,12 +83,14 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(null, OnHeaderChanged));
 
+        /// <summary>Gets or sets the content of the header shown on the divider line.</summary>
         public object? Header
         {
             get => GetValue(HeaderProperty);
             set => SetValue(HeaderProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderTemplateProperty =
             DependencyProperty.Register(
                 nameof(HeaderTemplate),
@@ -90,12 +98,14 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets or sets the template used to show the header content.</summary>
         public DataTemplate? HeaderTemplate
         {
             get => (DataTemplate?)GetValue(HeaderTemplateProperty);
             set => SetValue(HeaderTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderTemplateSelector</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderTemplateSelectorProperty =
             DependencyProperty.Register(
                 nameof(HeaderTemplateSelector),
@@ -103,12 +113,14 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets or sets the selector that chooses the template of the header content by the data object.</summary>
         public DataTemplateSelector? HeaderTemplateSelector
         {
             get => (DataTemplateSelector?)GetValue(HeaderTemplateSelectorProperty);
             set => SetValue(HeaderTemplateSelectorProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderStringFormatProperty =
             DependencyProperty.Register(
                 nameof(HeaderStringFormat),
@@ -116,12 +128,14 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets or sets the format string applied to the header when it is shown as text.</summary>
         public string? HeaderStringFormat
         {
             get => (string?)GetValue(HeaderStringFormatProperty);
             set => SetValue(HeaderStringFormatProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderPlacement</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderPlacementProperty =
             DependencyProperty.Register(
                 nameof(HeaderPlacement),
@@ -129,6 +143,7 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(DividerHeaderPlacement.LeftBottom));
 
+        /// <summary>Gets or sets where the header is placed relative to the line; on the left below the line by default.</summary>
         public DividerHeaderPlacement HeaderPlacement
         {
             get => (DividerHeaderPlacement)GetValue(HeaderPlacementProperty);
@@ -142,10 +157,12 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read only <c>HasHeaderContent</c> dependency property.</summary>
         public static readonly DependencyProperty HasHeaderContentProperty =
             _hasHeaderContentPropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets a value indicating whether the header has content to show, that is whether <c>Header</c> is set to a value other than null or an empty string.</summary>
         public bool HasHeaderContent => (bool)GetValue(HasHeaderContentProperty);
 
         private static readonly DependencyPropertyKey _hasHeaderPropertyKey =
@@ -155,10 +172,12 @@ namespace Crystal.UI.Controls
                 typeof(Divider),
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
+        /// <summary>Identifies the read only <c>HasHeader</c> dependency property.</summary>
         public static readonly DependencyProperty HasHeaderProperty =
             _hasHeaderPropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets a value indicating whether the divider shows a header area, that is whether it has header content or an icon.</summary>
         public bool HasHeader => (bool)GetValue(HasHeaderProperty);
 
         private static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -184,6 +203,7 @@ namespace Crystal.UI.Controls
             return !double.IsNaN(d) && !double.IsInfinity(d) && d >= 0.0;
         }
 
+        /// <summary>Creates the automation peer that exposes the divider to accessibility tools.</summary>
         protected override AutomationPeer OnCreateAutomationPeer()
             => new DividerAutomationPeer(this);
     }

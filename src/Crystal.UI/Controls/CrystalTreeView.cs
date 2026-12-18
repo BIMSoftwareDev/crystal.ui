@@ -11,6 +11,9 @@ namespace Crystal.UI.Controls
     {
         private bool _isSyncingBindableSelectedItem;
 
+        /// <summary>
+        /// Identifies the <c>ItemCheckedChanged</c> routed event, shared with <c>TreeViewAssist</c>.
+        /// </summary>
         public static readonly RoutedEvent ItemCheckedChangedEvent =
             TreeViewAssist.ItemCheckedChangedEvent.AddOwner(typeof(CrystalTreeView));
 
@@ -21,12 +24,19 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(CrystalTreeView)));
         }
 
+        /// <summary>
+        /// Occurs when the checked state of a tree item changes.
+        /// </summary>
         public event EventHandler<TreeViewItemCheckedChangedEventArgs> ItemCheckedChanged
         {
             add => AddHandler(ItemCheckedChangedEvent, value);
             remove => RemoveHandler(ItemCheckedChangedEvent, value);
         }
 
+        /// <summary>
+        /// Identifies the <c>BindableSelectedItem</c> dependency property.
+        /// Bound two ways by default.
+        /// </summary>
         public static readonly DependencyProperty BindableSelectedItemProperty =
             DependencyProperty.Register(
                 nameof(BindableSelectedItem),
@@ -54,6 +64,9 @@ namespace Crystal.UI.Controls
             TreeViewAssist.SelectItemInTree(treeView, e.NewValue);
         }
 
+        /// <summary>
+        /// Synchronizes <c>BindableSelectedItem</c> with the item the user has selected in the tree.
+        /// </summary>
         protected override void OnSelectedItemChanged(RoutedPropertyChangedEventArgs<object> e)
         {
             base.OnSelectedItemChanged(e);

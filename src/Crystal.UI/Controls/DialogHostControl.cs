@@ -3,6 +3,7 @@ using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Represents the content of a dialog shown through a <c>DialogHost</c>, with title, message, icon and action buttons.</summary>
     public class DialogHostControl : DialogHostControlBase
     {
         static DialogHostControl()
@@ -17,11 +18,13 @@ namespace Crystal.UI.Controls
             _options = options;
         }
 
+        /// <summary>Initializes a new instance of the <c>DialogHostControl</c> class with the default options.</summary>
         public DialogHostControl()
         {
             _options = new DialogHostControlOptions();
         }
 
+        /// <summary>Initializes a new instance of the <c>DialogHostControl</c> class and configures its options with the given callback.</summary>
         public DialogHostControl(Action<DialogHostControlOptions>? configure) : this(CreateOptions(configure))
         { }
 
@@ -34,9 +37,11 @@ namespace Crystal.UI.Controls
             return options;
         }
 
+        /// <summary>Shows the dialog with the dialog identifier from the options of this control and awaits its result.</summary>
         public Task<bool?> ShowDialogAsync(CancellationToken cancellationToken = default)
             => ShowDialogAsync(_options.DialogIdentifier, cancellationToken);
 
+        /// <summary>Shows the dialog with the given dialog identifier and awaits its result.</summary>
         public async Task<bool?> ShowDialogAsync(object? dialogIdentifier, CancellationToken cancellationToken = default)
         {
             var rawResult = await DialogHost.Show(
@@ -50,6 +55,7 @@ namespace Crystal.UI.Controls
             return rawResult as bool?;
         }
 
+        /// <summary>Shows an informational dialog with the given title and message and awaits its result.</summary>
         public static Task<bool?> ShowInfoDialogAsync(
             string title,
             string message,
@@ -67,6 +73,7 @@ namespace Crystal.UI.Controls
             return dialog.ShowDialogAsync(dialogIdentifier, cancellationToken);
         }
 
+        /// <summary>Shows a success dialog with the given title and message and awaits its result.</summary>
         public static Task<bool?> ShowSuccessDialogAsync(
             string title,
             string message,
@@ -84,6 +91,7 @@ namespace Crystal.UI.Controls
             return dialog.ShowDialogAsync(dialogIdentifier, cancellationToken);
         }
 
+        /// <summary>Shows a warning dialog with the given title and message and awaits its result.</summary>
         public static Task<bool?> ShowWarningDialogAsync(
             string title,
             string message,
@@ -101,6 +109,7 @@ namespace Crystal.UI.Controls
             return dialog.ShowDialogAsync(dialogIdentifier, cancellationToken);
         }
 
+        /// <summary>Shows an error dialog with the given title, message and optional additional message and awaits its result; the copy button is shown when an additional message is present.</summary>
         public static Task<bool?> ShowErrorDialogAsync(
             string title,
             string message,
@@ -121,6 +130,7 @@ namespace Crystal.UI.Controls
             return dialog.ShowDialogAsync(dialogIdentifier, cancellationToken);
         }
 
+        /// <summary>Shows a confirmation dialog with the given title and message and awaits the choice of the user; the accept button reads <c>acceptLabel</c> and the cancel button <c>cancelLabel</c>, and a destructive confirmation is shown as a warning with an icon.</summary>
         public static Task<bool?> ShowConfirmDialogAsync(
             string title,
             string message,

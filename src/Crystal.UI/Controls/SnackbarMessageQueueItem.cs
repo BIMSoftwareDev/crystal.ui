@@ -5,6 +5,9 @@
     /// </summary>
     public sealed class SnackbarMessageQueueItem : IEquatable<SnackbarMessageQueueItem>
     {
+        /// <summary>
+        /// Initializes a new instance of the <c>SnackbarMessageQueueItem</c> class with the content and the appearance overrides of one notification.
+        /// </summary>
         public SnackbarMessageQueueItem(
             object content,
             TimeSpan duration,
@@ -51,46 +54,103 @@
             FadeBackground = fadeBackground;
         }
 
+        /// <summary>
+        /// Content of the notification: a text or any element shown in it.
+        /// </summary>
         public object Content { get; }
 
+        /// <summary>
+        /// Optional title shown above the content.
+        /// </summary>
         public object? Title { get; }
 
+        /// <summary>
+        /// How long the notification stays on screen; <c>Infinite</c> or a negative value keeps it until it is closed.
+        /// </summary>
         public TimeSpan Duration { get; }
 
+        /// <summary>
+        /// Semantic kind of the notification, which sets its accent color and icon.
+        /// </summary>
         public SnackbarKind Kind { get; }
 
+        /// <summary>
+        /// Appearance override of the notification; <c>null</c> keeps the appearance of the snackbar.
+        /// </summary>
         public SnackbarAppearance? Appearance { get; }
 
+        /// <summary>
+        /// Placement override of the notification; <c>null</c> keeps the placement of the snackbar.
+        /// </summary>
         public SnackbarPlacement? Placement { get; }
 
+        /// <summary>
+        /// Slide direction override of the notification; <c>null</c> keeps the direction of the snackbar.
+        /// </summary>
         public SnackbarSlideDirection? SlideDirection { get; }
 
+        /// <summary>
+        /// Content of the action button of the notification, or <c>null</c> when there is no action.
+        /// </summary>
         public object? ActionContent { get; }
 
+        /// <summary>
+        /// Handler invoked when the action button is pressed; it receives <c>ActionArgument</c>.
+        /// </summary>
         public Action<object?>? ActionHandler { get; }
 
+        /// <summary>
+        /// Argument passed to <c>ActionHandler</c>.
+        /// </summary>
         public object? ActionArgument { get; }
 
+        /// <summary>
+        /// Placement override of the action button; <c>null</c> keeps the placement of the snackbar.
+        /// </summary>
         public SnackbarActionButtonPlacementMode? ActionPlacement { get; }
 
+        /// <summary>
+        /// Whether the notification is promoted to the front of the queue, as error notifications are by default.
+        /// </summary>
         public bool IsPromoted { get; }
 
+        /// <summary>
+        /// Whether the notification is shown even when it duplicates the message that is currently on screen.
+        /// </summary>
         public bool AlwaysShow { get; }
 
+        /// <summary>
+        /// Closable override of the notification; <c>null</c> keeps the value of the snackbar.
+        /// </summary>
         public bool? IsClosable { get; }
 
+        /// <summary>
+        /// Show-icon override of the notification; <c>null</c> keeps the value of the snackbar.
+        /// </summary>
         public bool? ShowIcon { get; }
 
+        /// <summary>
+        /// Icon override of the notification; <c>null</c> keeps the icon of the kind.
+        /// </summary>
         public PackIconKind? IconKind { get; }
 
+        /// <summary>
+        /// Whether the background of the notification fades out towards its trailing edge.
+        /// </summary>
         public bool FadeBackground { get; }
 
+        /// <summary>
+        /// Whether the notification stays until it is closed, either by kind or by an infinite duration.
+        /// </summary>
         public bool IsPersistent =>
             Kind == SnackbarKind.Persistent ||
             Duration == Timeout.InfiniteTimeSpan ||
             Duration == TimeSpan.MaxValue ||
             Duration < TimeSpan.Zero;
 
+        /// <summary>
+        /// Whether this notification duplicates the other one: same content, action and indicators, and one of them is not required to be shown.
+        /// </summary>
         public bool IsDuplicate(SnackbarMessageQueueItem other)
         {
             if (other is null)
@@ -102,6 +162,9 @@
             return Equals(other);
         }
 
+        /// <summary>
+        /// Whether this notification has the same content, action and indicators as the other one.
+        /// </summary>
         public bool Equals(SnackbarMessageQueueItem? other)
         {
             if (ReferenceEquals(this, other))
@@ -115,8 +178,14 @@
                    EqualityComparer<object?>.Default.Equals(ActionContent, other.ActionContent);
         }
 
+        /// <summary>
+        /// Whether this notification is equal to the given object, compared as notifications.
+        /// </summary>
         public override bool Equals(object? obj) => Equals(obj as SnackbarMessageQueueItem);
 
+        /// <summary>
+        /// Hash code of the notification, derived from its content, action and indicators.
+        /// </summary>
         public override int GetHashCode()
         {
             unchecked

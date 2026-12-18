@@ -7,19 +7,27 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>Size of the radio button indicator and its label.</summary>
     public enum RadioButtonSize
     {
+        /// <summary>Small size.</summary>
         Sm,
+        /// <summary>Default size.</summary>
         Md,
+        /// <summary>Large size.</summary>
         Lg
     }
 
+    /// <summary>Side of the indicator that the label of the radio button is placed on.</summary>
     public enum RadioButtonContentPlacement
     {
+        /// <summary>Label to the right of the indicator; the default.</summary>
         Right,
+        /// <summary>Label to the left of the indicator.</summary>
         Left
     }
 
+    /// <summary>Assist class for <c>RadioButton</c>: extra sizes, label placement and converters for the focus ring.</summary>
     public static partial class RadioButtonAssist
     {
         private static class BooleanBoxes
@@ -55,7 +63,9 @@ namespace Crystal.UI.Controls
                 new KeyboardFocusChangedEventHandler(OnRadioButtonLostKeyboardFocus));
         }
 
+        /// <summary>Converter that turns the size of the indicator into a uniform corner radius of half that size.</summary>
         public static IValueConverter HalfRadiusConverter { get; } = new HalfToCornerRadiusConverter();
+        /// <summary>Converter that grows a corner radius by the converter parameter, used to lay out the focus ring around the indicator.</summary>
         public static IValueConverter FocusRingRadiusConverter { get; } = new AddCornerRadiusConverter();
 
 

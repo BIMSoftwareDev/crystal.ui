@@ -13,26 +13,77 @@ using System.Windows.Media.Animation;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Placement of the popup of a <c>PopupBox</c> relative to its toggle.
+    /// </summary>
     public enum PopupBoxPlacementMode
     {
+        /// <summary>
+        /// Below the toggle, with the left edges aligned.
+        /// </summary>
         BottomAndAlignLeftEdges,
+        /// <summary>
+        /// Below the toggle, with the right edges aligned.
+        /// </summary>
         BottomAndAlignRightEdges,
+        /// <summary>
+        /// Below the toggle, horizontally centered.
+        /// </summary>
         BottomAndAlignCentres,
+        /// <summary>
+        /// Above the toggle, with the left edges aligned.
+        /// </summary>
         TopAndAlignLeftEdges,
+        /// <summary>
+        /// Above the toggle, with the right edges aligned.
+        /// </summary>
         TopAndAlignRightEdges,
+        /// <summary>
+        /// Above the toggle, horizontally centered.
+        /// </summary>
         TopAndAlignCentres,
+        /// <summary>
+        /// To the left of the toggle, with the top edges aligned.
+        /// </summary>
         LeftAndAlignTopEdges,
+        /// <summary>
+        /// To the left of the toggle, with the bottom edges aligned.
+        /// </summary>
         LeftAndAlignBottomEdges,
+        /// <summary>
+        /// To the left of the toggle, vertically centered.
+        /// </summary>
         LeftAndAlignMiddles,
+        /// <summary>
+        /// To the right of the toggle, with the top edges aligned.
+        /// </summary>
         RightAndAlignTopEdges,
+        /// <summary>
+        /// To the right of the toggle, with the bottom edges aligned.
+        /// </summary>
         RightAndAlignBottomEdges,
+        /// <summary>
+        /// To the right of the toggle, vertically centered.
+        /// </summary>
         RightAndAlignMiddles,
     }
 
+    /// <summary>
+    /// How the popup of a <c>PopupBox</c> is opened and closed.
+    /// </summary>
     public enum PopupBoxPopupMode
     {
+        /// <summary>
+        /// The popup opens and closes when the toggle is clicked; outside clicks close it too.
+        /// </summary>
         Click,
+        /// <summary>
+        /// The popup opens when the pointer enters the control and closes when it leaves both the control and the popup.
+        /// </summary>
         MouseOver,
+        /// <summary>
+        /// Like <c>MouseOver</c>, and the pointer leaving the control also closes the popup eagerly.
+        /// </summary>
         MouseOverEager
     }
 
@@ -42,14 +93,35 @@ namespace Crystal.UI.Controls
     [TemplateVisualState(GroupName = "PopupStates", Name = PopupIsOpenStateName)]
     [TemplateVisualState(GroupName = "PopupStates", Name = PopupIsClosedStateName)]
     [ContentProperty(nameof(PopupContent))]
+    /// <summary>
+    /// Content control that shows its popup content anchored to a toggle button, in a click or mouse-over popup mode.
+    /// </summary>
     public partial class PopupBox : ContentControl
     {
+        /// <summary>
+        /// Name of the template part of the popup.
+        /// </summary>
         public const string PopupPartName = "PART_Popup";
+        /// <summary>
+        /// Name of the template part of the toggle button.
+        /// </summary>
         public const string TogglePartName = "PART_Toggle";
+        /// <summary>
+        /// Name of the template part that hosts the popup content.
+        /// </summary>
         public const string PopupContentControlPartName = "PART_PopupContentControl";
+        /// <summary>
+        /// Visual state of an open popup.
+        /// </summary>
         public const string PopupIsOpenStateName = "IsOpen";
+        /// <summary>
+        /// Visual state of a closed popup.
+        /// </summary>
         public const string PopupIsClosedStateName = "IsClosed";
 
+        /// <summary>
+        /// Routed command that closes the popup and restores focus to the element that opened it.
+        /// </summary>
         public static readonly RoutedCommand ClosePopupCommand = new(nameof(ClosePopupCommand), typeof(PopupBox));
 
         private static readonly SineEase _sharedSineEase = CreateFrozenSineEase();
@@ -74,14 +146,23 @@ namespace Crystal.UI.Controls
             EventManager.RegisterClassHandler(typeof(PopupBox), Mouse.MouseDownEvent, new MouseButtonEventHandler(OnMouseButtonDown), true);
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <c>PopupBox</c> class and subscribes it to the unloaded event.
+        /// </summary>
         public PopupBox()
         {
             Unloaded += OnUnloaded;
         }
 
 
+        /// <summary>
+        /// Gets the callback that places the popup relative to the toggle according to <c>PlacementMode</c>.
+        /// </summary>
         public CustomPopupPlacementCallback PopupPlacementMethod => GetPopupPlacement;
 
+        /// <summary>
+        /// Binds the popup, its content control and the toggle button of the template, wires the close command into the popup and applies the open or closed visual state.
+        /// </summary>
         public override void OnApplyTemplate()
         {
             if (_toggleButton is not null)
@@ -109,20 +190,35 @@ namespace Crystal.UI.Controls
             VisualStateManager.GoToState(this, IsPopupOpen ? PopupIsOpenStateName : PopupIsClosedStateName, false);
         }
 
+        /// <summary>
+        /// Creates the automation peer that exposes this popup box to UI automation clients.
+        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer() => new PopupBoxAutomationPeer(this);
 
+        /// <summary>
+        /// Closes the popup. Nothing happens when the popup is already closed.
+        /// </summary>
         public void Close()
         {
             if (IsPopupOpen)
                 SetCurrentValue(IsPopupOpenProperty, false);
         }
 
+        /// <summary>
+        /// Raises the <c>ToggleCheckedContentClick</c> event when the checked content of the toggle is clicked.
+        /// </summary>
         protected virtual void OnToggleCheckedContentClick()
             => RaiseEvent(new RoutedEventArgs(ToggleCheckedContentClickEvent, this));
 
+        /// <summary>
+        /// Raises the <c>Opened</c> event after the popup has been opened.
+        /// </summary>
         protected virtual void OnOpened()
             => RaiseEvent(new RoutedEventArgs(OpenedEvent, this));
 
+        /// <summary>
+        /// Raises the <c>Closed</c> event after the popup has been closed.
+        /// </summary>
         protected virtual void OnClosed()
             => RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
 
@@ -229,20 +325,38 @@ namespace Crystal.UI.Controls
 
     }
 
+    /// <summary>
+    /// Exposes a <c>PopupBox</c> to UI automation clients as a menu item that can be expanded and collapsed.
+    /// </summary>
     public class PopupBoxAutomationPeer(PopupBox owner) : FrameworkElementAutomationPeer(owner), IExpandCollapseProvider
     {
         private PopupBox PopupBoxOwner => (PopupBox)Owner;
 
+        /// <summary>
+        /// Reports the automation control type of the popup box: <c>AutomationControlType.MenuItem</c>.
+        /// </summary>
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.MenuItem;
 
+        /// <summary>
+        /// Reports the class name of the popup box to automation clients.
+        /// </summary>
         protected override string GetClassNameCore() => nameof(PopupBox);
 
+        /// <summary>
+        /// Returns this peer for the expand-collapse pattern and defers every other pattern to the base implementation.
+        /// </summary>
         public override object? GetPattern(PatternInterface patternInterface)
             => patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPattern(patternInterface);
 
+        /// <summary>
+        /// Gets the expand-collapse state of the popup: <c>Expanded</c> while it is open and <c>Collapsed</c> otherwise.
+        /// </summary>
         public ExpandCollapseState ExpandCollapseState
             => PopupBoxOwner.IsPopupOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
 
+        /// <summary>
+        /// Opens the popup. Throws <c>ElementNotEnabledException</c> when the popup box is disabled.
+        /// </summary>
         public void Expand()
         {
             if (!IsEnabled())
@@ -251,6 +365,9 @@ namespace Crystal.UI.Controls
             PopupBoxOwner.SetCurrentValue(PopupBox.IsPopupOpenProperty, true);
         }
 
+        /// <summary>
+        /// Closes the popup. Throws <c>ElementNotEnabledException</c> when the popup box is disabled.
+        /// </summary>
         public void Collapse()
         {
             if (!IsEnabled())

@@ -16,7 +16,9 @@ namespace Crystal.UI.Controls
     [TemplatePart(Name = SelectedContentHostPartName, Type = typeof(ContentPresenter))]
     public class CrystalTabControl : TabControl
     {
+        /// <summary>Name of the template panel that holds the cached content presenters (<c>PART_ItemsHolder</c>).</summary>
         public const string ItemsHolderPartName = "PART_ItemsHolder";
+        /// <summary>Name of the template content presenter used when tab content is not cached (<c>PART_SelectedContentHost</c>).</summary>
         public const string SelectedContentHostPartName = "PART_SelectedContentHost";
 
         private Panel? _itemsHolderPanel;
@@ -24,9 +26,11 @@ namespace Crystal.UI.Controls
         private readonly Dictionary<TabItem, ContentPresenter> _cachedPresenters = new();
         private bool _waitingForContainers;
 
+        /// <summary>Identifies the <c>TabItemClosing</c> routed event.</summary>
         public static readonly RoutedEvent TabItemClosingEvent =
             TabAssist.TabItemClosingEvent.AddOwner(typeof(CrystalTabControl));
 
+        /// <summary>Identifies the <c>TabItemClosed</c> routed event.</summary>
         public static readonly RoutedEvent TabItemClosedEvent =
             TabAssist.TabItemClosedEvent.AddOwner(typeof(CrystalTabControl));
 
@@ -37,23 +41,27 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(typeof(CrystalTabControl)));
         }
 
+        /// <summary>Initializes a new instance of the <c>CrystalTabControl</c> class and listens to the generation of its tab containers.</summary>
         public CrystalTabControl()
         {
             ItemContainerGenerator.StatusChanged += OnGeneratorStatusChanged;
         }
 
+        /// <summary>Occurs before a tab is closed; setting <c>Cancel</c> in the event arguments keeps the tab open.</summary>
         public event EventHandler<TabItemClosingEventArgs> TabItemClosing
         {
             add => AddHandler(TabItemClosingEvent, value);
             remove => RemoveHandler(TabItemClosingEvent, value);
         }
 
+        /// <summary>Occurs after a tab has been closed.</summary>
         public event EventHandler<TabItemClosedEventArgs> TabItemClosed
         {
             add => AddHandler(TabItemClosedEvent, value);
             remove => RemoveHandler(TabItemClosedEvent, value);
         }
 
+        /// <summary>Identifies the <c>IsContentCached</c> dependency property.</summary>
         public static readonly DependencyProperty IsContentCachedProperty =
             DependencyProperty.Register(
                 nameof(IsContentCached),
@@ -76,6 +84,7 @@ namespace Crystal.UI.Controls
                 control.SyncHostMode();
         }
 
+        /// <summary>Finds the items holder and the selected content host template parts and switches the host to the caching mode of the control.</summary>
         public override void OnApplyTemplate()
         {
             ClearCachedPresenters();
@@ -88,9 +97,11 @@ namespace Crystal.UI.Controls
             SyncHostMode();
         }
 
+        /// <summary>Creates the automation peer of the tab control.</summary>
         protected override AutomationPeer OnCreateAutomationPeer()
             => new CrystalTabControlAutomationPeer(this);
 
+        /// <summary>Updates the cached content of the newly selected tab when content caching is on.</summary>
         protected override void OnSelectionChanged(SelectionChangedEventArgs e)
         {
             base.OnSelectionChanged(e);
@@ -99,6 +110,7 @@ namespace Crystal.UI.Controls
                 UpdateSelectedCachedContent();
         }
 
+        /// <summary>Clears the cached presenters when the items source changes and refreshes the content of the selected tab.</summary>
         protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
         {
             ClearCachedPresenters();
@@ -108,6 +120,7 @@ namespace Crystal.UI.Controls
                 UpdateSelectedCachedContent();
         }
 
+        /// <summary>Keeps the cached presenters in step with the tabs: drops the ones of removed tabs and refreshes the content of the selected tab.</summary>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             base.OnItemsChanged(e);
@@ -134,6 +147,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Refreshes the fallback content templates of the cached presenters when a content template property of the tab control changes.</summary>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);

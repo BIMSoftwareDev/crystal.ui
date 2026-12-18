@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
 
         #region IconTemplate
 
+        /// <summary>Identifies the <c>IconTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty IconTemplateProperty =
             DependencyProperty.Register(
                 nameof(IconTemplate),
@@ -47,6 +48,7 @@ namespace Crystal.UI.Controls
 
         #region IsActive
 
+        /// <summary>Identifies the <c>IsActive</c> dependency property.</summary>
         public static readonly DependencyProperty IsActiveProperty =
             DependencyProperty.Register(
                 nameof(IsActive),
@@ -67,6 +69,7 @@ namespace Crystal.UI.Controls
 
         #region Variant
 
+        /// <summary>Identifies the <c>Variant</c> dependency property.</summary>
         public static readonly DependencyProperty VariantProperty =
             DependencyProperty.Register(
                 nameof(Variant),
@@ -74,6 +77,7 @@ namespace Crystal.UI.Controls
                 typeof(Logo),
                 new FrameworkPropertyMetadata(null));
 
+        /// <summary>Gets or sets the name of the variant the logo is rendered in, such as the light or dark form of the mark.</summary>
         public string? Variant
         {
             get => (string?)GetValue(VariantProperty);
@@ -84,22 +88,26 @@ namespace Crystal.UI.Controls
 
         #region Stretch & StretchDirection
 
+        /// <summary>Identifies the <c>Stretch</c> dependency property.</summary>
         public static readonly DependencyProperty StretchProperty =
             Viewbox.StretchProperty.AddOwner(
                 typeof(Logo),
                 new FrameworkPropertyMetadata(Stretch.Uniform));
 
+        /// <summary>Gets or sets how the logo is scaled to fill the space available to it; uniform by default.</summary>
         public Stretch Stretch
         {
             get => (Stretch)GetValue(StretchProperty);
             set => SetValue(StretchProperty, value);
         }
 
+        /// <summary>Identifies the <c>StretchDirection</c> dependency property.</summary>
         public static readonly DependencyProperty StretchDirectionProperty =
             Viewbox.StretchDirectionProperty.AddOwner(
                 typeof(Logo),
                 new FrameworkPropertyMetadata(StretchDirection.Both));
 
+        /// <summary>Gets or sets whether the logo may be stretched up, down or both; both by default.</summary>
         public StretchDirection StretchDirection
         {
             get => (StretchDirection)GetValue(StretchDirectionProperty);
@@ -108,12 +116,15 @@ namespace Crystal.UI.Controls
 
         #endregion Stretch & StretchDirection
 
+        /// <summary>Creates the automation peer that exposes the logo to accessibility tools.</summary>
         protected override AutomationPeer OnCreateAutomationPeer() => new LogoAutomationPeer(this);
 
         private sealed class LogoAutomationPeer(Logo owner) : FrameworkElementAutomationPeer(owner)
         {
+            /// <summary>Returns the class name reported for the logo to accessibility tools.</summary>
             protected override string GetClassNameCore() => nameof(Logo);
 
+            /// <summary>Returns the automation control type of the logo, which is an image.</summary>
             protected override AutomationControlType GetAutomationControlTypeCore() =>
                 AutomationControlType.Image;
         }

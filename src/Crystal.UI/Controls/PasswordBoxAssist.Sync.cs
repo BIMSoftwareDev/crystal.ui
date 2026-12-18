@@ -8,6 +8,7 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>PasswordBoxAssist part that keeps the password of the box in sync with the bindable attached property.</summary>
     public static partial class PasswordBoxAssist
     {
         #region Sync & Event Logic

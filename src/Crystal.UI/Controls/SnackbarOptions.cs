@@ -8,6 +8,9 @@ namespace Crystal.UI.Controls
     /// </summary>
     public sealed class SnackbarOptions
     {
+        /// <summary>
+        /// Initializes a new instance of the <c>SnackbarOptions</c> class with the given semantic kind.
+        /// </summary>
         public SnackbarOptions(SnackbarKind kind = SnackbarKind.Default)
         {
             Kind = kind;
@@ -75,6 +78,9 @@ namespace Crystal.UI.Controls
         /// </summary>
         public TimeSpan? Duration { get; set; }
 
+        /// <summary>
+        /// Sets the action of the notification: the button content and the handler that runs when it is pressed.
+        /// </summary>
         public SnackbarOptions WithAction(object actionContent, Action actionHandler)
         {
             if (actionContent is null)
@@ -89,6 +95,9 @@ namespace Crystal.UI.Controls
             return this;
         }
 
+        /// <summary>
+        /// Sets the action of the notification with a typed handler that receives the given argument.
+        /// </summary>
         public SnackbarOptions WithAction<TArgument>(object actionContent, Action<TArgument?> actionHandler, TArgument? argument)
         {
             if (actionContent is null)

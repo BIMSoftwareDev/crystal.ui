@@ -10,9 +10,12 @@ namespace Crystal.UI.Controls
     [TypeConverter(typeof(SnackbarMessageTypeConverter))]
     [TemplatePart(Name = ActionButtonPartName, Type = typeof(ButtonBase))]
     [TemplatePart(Name = CloseButtonPartName, Type = typeof(ButtonBase))]
+    /// <summary>Represents the content of a snackbar: a message with an optional title, icon, action button and close button.</summary>
     public class SnackbarMessage : ContentControl
     {
+        /// <summary>Name of the template part that draws the action button of the message.</summary>
         public const string ActionButtonPartName = "PART_ActionButton";
+        /// <summary>Name of the template part that draws the close button of the message.</summary>
         public const string CloseButtonPartName = "PART_CloseButton";
 
         private const int _inlineAutoMaxCharacters = 78;
@@ -41,11 +44,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read only <c>HasTitle</c> dependency property.</summary>
         public static readonly DependencyProperty HasTitleProperty = _hasTitlePropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets a value indicating whether the message has a title, that is whether <c>Title</c> is set to a value that is not null, empty or whitespace.</summary>
         public bool HasTitle => (bool)GetValue(HasTitleProperty);
 
+        /// <summary>Identifies the <c>Title</c> dependency property.</summary>
         public static readonly DependencyProperty TitleProperty =
             DependencyProperty.Register(
                 nameof(Title),
@@ -53,12 +59,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null, OnTitleChanged));
 
+        /// <summary>Gets or sets the title shown above the message text.</summary>
         public object? Title
         {
             get => GetValue(TitleProperty);
             set => SetValue(TitleProperty, value);
         }
 
+        /// <summary>Identifies the <c>TitleTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty TitleTemplateProperty =
             DependencyProperty.Register(
                 nameof(TitleTemplate),
@@ -66,12 +74,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the template used to show the title.</summary>
         public DataTemplate? TitleTemplate
         {
             get => (DataTemplate?)GetValue(TitleTemplateProperty);
             set => SetValue(TitleTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>TitleStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty TitleStringFormatProperty =
             DependencyProperty.Register(
                 nameof(TitleStringFormat),
@@ -79,6 +89,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the format string applied to the title when it is shown as text.</summary>
         public string? TitleStringFormat
         {
             get => (string?)GetValue(TitleStringFormatProperty);
@@ -97,6 +108,7 @@ namespace Crystal.UI.Controls
 
         #region Kind, Appearance & Icon
 
+        /// <summary>Identifies the <c>Kind</c> dependency property.</summary>
         public static readonly DependencyProperty KindProperty =
             DependencyProperty.Register(
                 nameof(Kind),
@@ -104,12 +116,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(SnackbarKind.Default));
 
+        /// <summary>Gets or sets the semantic kind of the message, which selects its accent color and default icon; default by default.</summary>
         public SnackbarKind Kind
         {
             get => (SnackbarKind)GetValue(KindProperty);
             set => SetValue(KindProperty, value);
         }
 
+        /// <summary>Identifies the <c>Appearance</c> dependency property.</summary>
         public static readonly DependencyProperty AppearanceProperty =
             DependencyProperty.Register(
                 nameof(Appearance),
@@ -117,12 +131,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(SnackbarAppearance.Surface));
 
+        /// <summary>Gets or sets the appearance of the snackbar surface, such as a plain surface or an inverted one; surface by default.</summary>
         public SnackbarAppearance Appearance
         {
             get => (SnackbarAppearance)GetValue(AppearanceProperty);
             set => SetValue(AppearanceProperty, value);
         }
 
+        /// <summary>Identifies the <c>ShowIcon</c> dependency property.</summary>
         public static readonly DependencyProperty ShowIconProperty =
             DependencyProperty.Register(
                 nameof(ShowIcon),
@@ -130,6 +146,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(false));
 
+        /// <summary>Gets or sets a value indicating whether the message shows an icon; disabled by default and enabled automatically when <c>IconKind</c> is set.</summary>
         public bool ShowIcon
         {
             get => (bool)GetValue(ShowIconProperty);
@@ -143,11 +160,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read only <c>HasCustomIcon</c> dependency property.</summary>
         public static readonly DependencyProperty HasCustomIconProperty = _hasCustomIconPropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets a value indicating whether the message uses a custom icon set through <c>IconKind</c> instead of the icon of its kind.</summary>
         public bool HasCustomIcon => (bool)GetValue(HasCustomIconProperty);
 
+        /// <summary>Identifies the <c>IconKind</c> dependency property.</summary>
         public static readonly DependencyProperty IconKindProperty =
             DependencyProperty.Register(
                 nameof(IconKind),
@@ -155,6 +175,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null, OnIconKindChanged));
 
+        /// <summary>Gets or sets the icon shown in the message, which replaces the icon of the kind and enables <c>ShowIcon</c> when it was not set locally.</summary>
         public PackIconKind? IconKind
         {
             get => (PackIconKind?)GetValue(IconKindProperty);
@@ -184,11 +205,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(false));
 
+        /// <summary>Identifies the read only <c>HasAction</c> dependency property.</summary>
         public static readonly DependencyProperty HasActionProperty = _hasActionPropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets a value indicating whether the message has action content, that is whether <c>ActionContent</c> is set to a value that is not null and not an empty string.</summary>
         public bool HasAction => (bool)GetValue(HasActionProperty);
 
+        /// <summary>Identifies the <c>ActionCommand</c> dependency property.</summary>
         public static readonly DependencyProperty ActionCommandProperty =
             DependencyProperty.Register(
                 nameof(ActionCommand),
@@ -196,12 +220,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the command executed by the action button of the message.</summary>
         public ICommand? ActionCommand
         {
             get => (ICommand?)GetValue(ActionCommandProperty);
             set => SetValue(ActionCommandProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionCommandParameter</c> dependency property.</summary>
         public static readonly DependencyProperty ActionCommandParameterProperty =
             DependencyProperty.Register(
                 nameof(ActionCommandParameter),
@@ -209,12 +235,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the parameter passed to the action command of the message.</summary>
         public object? ActionCommandParameter
         {
             get => GetValue(ActionCommandParameterProperty);
             set => SetValue(ActionCommandParameterProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionContent</c> dependency property.</summary>
         public static readonly DependencyProperty ActionContentProperty =
             DependencyProperty.Register(
                 nameof(ActionContent),
@@ -222,12 +250,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null, OnActionContentChanged));
 
+        /// <summary>Gets or sets the content of the action button of the message.</summary>
         public object? ActionContent
         {
             get => GetValue(ActionContentProperty);
             set => SetValue(ActionContentProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionContentTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty ActionContentTemplateProperty =
             DependencyProperty.Register(
                 nameof(ActionContentTemplate),
@@ -235,12 +265,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the template used to show the action content.</summary>
         public DataTemplate? ActionContentTemplate
         {
             get => (DataTemplate?)GetValue(ActionContentTemplateProperty);
             set => SetValue(ActionContentTemplateProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionContentStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty ActionContentStringFormatProperty =
             DependencyProperty.Register(
                 nameof(ActionContentStringFormat),
@@ -248,12 +280,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the format string applied to the action content when it is shown as text.</summary>
         public string? ActionContentStringFormat
         {
             get => (string?)GetValue(ActionContentStringFormatProperty);
             set => SetValue(ActionContentStringFormatProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionContentTemplateSelector</c> dependency property.</summary>
         public static readonly DependencyProperty ActionContentTemplateSelectorProperty =
             DependencyProperty.Register(
                 nameof(ActionContentTemplateSelector),
@@ -261,12 +295,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the selector that chooses the template of the action content by the data object.</summary>
         public DataTemplateSelector? ActionContentTemplateSelector
         {
             get => (DataTemplateSelector?)GetValue(ActionContentTemplateSelectorProperty);
             set => SetValue(ActionContentTemplateSelectorProperty, value);
         }
 
+        /// <summary>Identifies the <c>ActionButtonPlacement</c> dependency property.</summary>
         public static readonly DependencyProperty ActionButtonPlacementProperty =
             DependencyProperty.Register(
                 nameof(ActionButtonPlacement),
@@ -274,6 +310,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(SnackbarActionButtonPlacementMode.Auto, OnLayoutContentAffectingChanged));
 
+        /// <summary>Gets or sets where the action button is placed, inline with the message or on a separate line; automatic by default.</summary>
         public SnackbarActionButtonPlacementMode ActionButtonPlacement
         {
             get => (SnackbarActionButtonPlacementMode)GetValue(ActionButtonPlacementProperty);
@@ -287,10 +324,12 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(SnackbarActionButtonPlacementMode.Inline));
 
+        /// <summary>Identifies the read only <c>EffectiveActionPlacement</c> dependency property.</summary>
         public static readonly DependencyProperty EffectiveActionPlacementProperty =
             _effectiveActionPlacementPropertyKey.DependencyProperty;
 
         [Browsable(false)]
+        /// <summary>Gets the placement the action button actually uses; in automatic mode it resolves to a separate line for long or multiline messages.</summary>
         public SnackbarActionButtonPlacementMode EffectiveActionPlacement =>
             (SnackbarActionButtonPlacementMode)GetValue(EffectiveActionPlacementProperty);
 
@@ -340,6 +379,7 @@ namespace Crystal.UI.Controls
 
         #region Close Button & Content Limits
 
+        /// <summary>Identifies the <c>IsClosable</c> dependency property.</summary>
         public static readonly DependencyProperty IsClosableProperty =
             DependencyProperty.Register(
                 nameof(IsClosable),
@@ -347,12 +387,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(false));
 
+        /// <summary>Gets or sets a value indicating whether the message shows a close button; disabled by default.</summary>
         public bool IsClosable
         {
             get => (bool)GetValue(IsClosableProperty);
             set => SetValue(IsClosableProperty, value);
         }
 
+        /// <summary>Identifies the <c>CloseToolTip</c> dependency property.</summary>
         public static readonly DependencyProperty CloseToolTipProperty =
             DependencyProperty.Register(
                 nameof(CloseToolTip),
@@ -360,12 +402,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(null));
 
+        /// <summary>Gets or sets the tooltip shown on the close button of the message.</summary>
         public object? CloseToolTip
         {
             get => GetValue(CloseToolTipProperty);
             set => SetValue(CloseToolTipProperty, value);
         }
 
+        /// <summary>Identifies the <c>ContentMaxHeight</c> attached property.</summary>
         public static readonly DependencyProperty ContentMaxHeightProperty =
             DependencyProperty.RegisterAttached(
                 "ContentMaxHeight",
@@ -373,12 +417,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage),
                 new PropertyMetadata(120d));
 
+        /// <summary>Sets the value of the <c>ContentMaxHeight</c> attached property, the maximum height of the message content before it is clipped or scrolled; 120 device independent pixels by default.</summary>
         public static void SetContentMaxHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
             element.SetValue(ContentMaxHeightProperty, value);
         }
 
+        /// <summary>Gets the value of the <c>ContentMaxHeight</c> attached property for the specified element.</summary>
         public static double GetContentMaxHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -389,6 +435,7 @@ namespace Crystal.UI.Controls
 
         #region Routed Events (ActionClick / CloseClick)
 
+        /// <summary>Identifies the <c>ActionClick</c> routed event.</summary>
         public static readonly RoutedEvent ActionClickEvent =
             EventManager.RegisterRoutedEvent(
                 nameof(ActionClick),
@@ -397,12 +444,14 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage));
 
         [Category("Behavior")]
+        /// <summary>Occurs when the action button of the message is clicked.</summary>
         public event RoutedEventHandler ActionClick
         {
             add => AddHandler(ActionClickEvent, value);
             remove => RemoveHandler(ActionClickEvent, value);
         }
 
+        /// <summary>Identifies the <c>CloseClick</c> routed event.</summary>
         public static readonly RoutedEvent CloseClickEvent =
             EventManager.RegisterRoutedEvent(
                 nameof(CloseClick),
@@ -411,6 +460,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessage));
 
         [Category("Behavior")]
+        /// <summary>Occurs when the close button of the message is clicked.</summary>
         public event RoutedEventHandler CloseClick
         {
             add => AddHandler(CloseClickEvent, value);
@@ -419,6 +469,7 @@ namespace Crystal.UI.Controls
 
         #endregion Routed Events (ActionClick / CloseClick)
 
+        /// <summary>Attaches the click handlers to the action and close buttons of the applied template and recalculates the effective placement of the action button.</summary>
         public override void OnApplyTemplate()
         {
             if (_actionButton is not null)
@@ -439,9 +490,11 @@ namespace Crystal.UI.Controls
             UpdateEffectiveActionPlacement();
         }
 
+        /// <summary>Raises the <c>ActionClick</c> routed event.</summary>
         protected virtual void OnActionClick()
             => RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
 
+        /// <summary>Raises the <c>CloseClick</c> routed event.</summary>
         protected virtual void OnCloseClick()
             => RaiseEvent(new RoutedEventArgs(CloseClickEvent, this));
 

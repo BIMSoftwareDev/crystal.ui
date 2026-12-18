@@ -7,6 +7,9 @@ using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
 {
+    /// <summary>
+    /// Control that hosts drawers at the edges of its area and drives their open and closed visual states.
+    /// </summary>
     public partial class DrawerHost
     {
         private void UpdateVisualStates(bool useTransitions)

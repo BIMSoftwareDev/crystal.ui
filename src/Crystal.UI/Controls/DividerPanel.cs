@@ -15,6 +15,7 @@ namespace Crystal.UI.Controls
     [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class DividerPanel : Panel
     {
+        /// <summary>Identifies the <c>Orientation</c> dependency property.</summary>
         public static readonly DependencyProperty OrientationProperty =
             DependencyProperty.Register(
                 nameof(Orientation),
@@ -24,12 +25,14 @@ namespace Crystal.UI.Controls
                     Orientation.Horizontal,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets the direction of the divider: <c>Horizontal</c> draws a rule across, <c>Vertical</c> a rule down.</summary>
         public Orientation Orientation
         {
             get => (Orientation)GetValue(OrientationProperty);
             set => SetValue(OrientationProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderPlacement</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderPlacementProperty =
             DependencyProperty.Register(
                 nameof(HeaderPlacement),
@@ -39,12 +42,14 @@ namespace Crystal.UI.Controls
                     DividerHeaderPlacement.LeftBottom,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets where the header sits on the line; <c>LeftBottom</c> by default.</summary>
         public DividerHeaderPlacement HeaderPlacement
         {
             get => (DividerHeaderPlacement)GetValue(HeaderPlacementProperty);
             set => SetValue(HeaderPlacementProperty, value);
         }
 
+        /// <summary>Identifies the <c>HeaderGap</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderGapProperty =
             DependencyProperty.Register(
                 nameof(HeaderGap),
@@ -54,12 +59,14 @@ namespace Crystal.UI.Controls
                     8.0,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets the free space, in device-independent pixels, between the header and the line; 8 by default.</summary>
         public double HeaderGap
         {
             get => (double)GetValue(HeaderGapProperty);
             set => SetValue(HeaderGapProperty, value);
         }
 
+        /// <summary>Identifies the <c>EdgeLineLength</c> dependency property.</summary>
         public static readonly DependencyProperty EdgeLineLengthProperty =
             DependencyProperty.Register(
                 nameof(EdgeLineLength),
@@ -69,12 +76,14 @@ namespace Crystal.UI.Controls
                     0.0,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets the length of the line segment kept between the header and the edge of the divider; 0 by default.</summary>
         public double EdgeLineLength
         {
             get => (double)GetValue(EdgeLineLengthProperty);
             set => SetValue(EdgeLineLengthProperty, value);
         }
 
+        /// <summary>Identifies the <c>Inset</c> dependency property.</summary>
         public static readonly DependencyProperty InsetProperty =
             DependencyProperty.Register(
                 nameof(Inset),
@@ -84,12 +93,14 @@ namespace Crystal.UI.Controls
                     default(Thickness),
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets the margin kept free around the line inside the panel.</summary>
         public Thickness Inset
         {
             get => (Thickness)GetValue(InsetProperty);
             set => SetValue(InsetProperty, value);
         }
 
+        /// <summary>Identifies the <c>HasHeader</c> dependency property.</summary>
         public static readonly DependencyProperty HasHeaderProperty =
             DependencyProperty.Register(
                 nameof(HasHeader),
@@ -99,12 +110,17 @@ namespace Crystal.UI.Controls
                     BooleanBoxes.FalseBox,
                     FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
 
+        /// <summary>Gets or sets a value indicating whether the panel lays out a header alongside the line; <c>false</c> by default.</summary>
         public bool HasHeader
         {
             get => (bool)GetValue(HasHeaderProperty);
             set => SetValue(HasHeaderProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>
+        /// Measures the primary line, the secondary line and the header host and returns the size the divider asks for
+        /// with the current orientation and header placement.
+        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             var children = InternalChildren;
@@ -188,6 +204,10 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Arranges the primary and secondary line segments and the header host for the final size, according to the
+        /// orientation and the header placement.
+        /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var children = InternalChildren;

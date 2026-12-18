@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- Revit plugin manifest. Copy it (together with the build folder) to
      %APPDATA%\Autodesk\Revit\Addins\2025\ and fix the path in <Assembly>. -->
 <RevitAddIns>
@@ -8,6 +8,6 @@
     <ClientId>11111111-1111-1111-1111-111111111111</ClientId>
     <FullClassName>CrystalRevitPlugin.PluginApplication</FullClassName>
     <VendorId>BIM</VendorId>
-    <VendorDescription>BIMSoftwareDev</VendorDescription>
+    <VendorDescription>Crystal.UI</VendorDescription>
   </AddIn>
 </RevitAddIns>

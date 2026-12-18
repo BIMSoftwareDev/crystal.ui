@@ -1,6 +1,6 @@
-# Versioning and public API policy
+﻿# Versioning and public API policy
 
-The Crystal.UI fork follows [Semantic Versioning](https://semver.org/) and
+Crystal.UI follows [Semantic Versioning](https://semver.org/) and
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## What counts as public API

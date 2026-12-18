@@ -1,8 +1,8 @@
-{
+﻿{
   "$schema": "http://json.schemastore.org/template",
-  "author": "BIMSoftwareDev",
+  "author": "Crystal.UI contributors",
   "classifications": [ "Revit", "Crystal.UI", "WPF" ],
-  "identity": "BIMSoftwareDev.Crystal.UI.Templates.RevitPlugin",
+  "identity": "Crystal.UI.Templates.RevitPlugin",
   "name": "Crystal.UI Revit plugin",
   "description": "A Revit plugin on Crystal.UI: DockablePane, theme sync with UIThemeManager, Snackbar for long operations, and window position persistence.",
   "shortName": "crystal-revit-plugin",

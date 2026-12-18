@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <!-- Revit 2025 = .NET 8 (net8.0-windows). For Revit 2024: net48 + package version 2024.3.60 -->
@@ -23,10 +23,10 @@
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- Crystal.UI: the fork's package from the corporate feed, or a ProjectReference to the sources:
+  <!-- Crystal.UI: the package from NuGet, or a ProjectReference to the sources:
        dotnet build -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj -->
   <ItemGroup Condition="'$(CrystalUIProject)' == ''">
-    <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" />
+    <PackageReference Include="Crystal.UI" Version="1.0.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(CrystalUIProject)' != ''">
     <ProjectReference Include="$(CrystalUIProject)" />

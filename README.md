@@ -7,7 +7,6 @@
 **A modern design system and XAML component library for WPF**  
 The expressiveness and convenient patterns of **Material Design** combined with the terse engineering aesthetics of **shadcn/ui**.
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#requirements-and-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#requirements-and-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#key-features)
@@ -17,10 +16,6 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 ---
 
-> **Fork.** This is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
-> The fork's package is `BIMSoftwareDev.Crystal.UI` (NuGet), the repository is [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audit and plan are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Documentation
 
 - [docs/TOKENS.md](docs/TOKENS.md) — the token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex),
@@ -28,7 +23,6 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — a brand style on top of Crystal.UI (a brand in 6–10 keys).
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — an index of the demo sections by component.
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: DockablePane, theme, long-running operations.
-- [docs/MIGRATION.md](docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
 - [docs/SEMVER.md](docs/SEMVER.md) — the public API, SemVer and deprecation.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
 

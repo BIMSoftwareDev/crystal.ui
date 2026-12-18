@@ -1,4 +1,4 @@
-# Notice
+﻿# Notice
 
 Crystal.UI is distributed under the MIT License (see `LICENSE.txt`).
 
@@ -15,9 +15,3 @@ The library embeds the following third-party assets:
 
 The full texts of the ISC License and the SIL Open Font License 1.1 are available at
 https://opensource.org/license/isc-license-txt and https://openfontlicense.org respectively.
-
-## Fork
-
-This repository is a fork of https://github.com/andreev777/Crystal.UI maintained by
-BIMSoftwareDev (https://github.com/BIMSoftwareDev/crystal.ui). The original MIT copyright
-notice is preserved in `LICENSE.txt`.

@@ -8,16 +8,16 @@
 	  <LangVersion>latest</LangVersion>
 	  <AssemblyName>Crystal.UI</AssemblyName>
 	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
-	  <PackageId>BIMSoftwareDev.Crystal.UI</PackageId>
+	  <PackageId>Crystal.UI</PackageId>
 	  <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 	  <Title>Crystal.UI</Title>
-	  <Company>BIMSoftwareDev</Company>
+	  <Company>andreev777</Company>
 	  <Product>Crystal.UI</Product>
 	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
-	  <Authors>andreev777; BIMSoftwareDev</Authors>
-	  <Description>Modern Design System and XAML Component Library for WPF (BIMSoftwareDev fork)</Description>
-	  <PackageProjectUrl>https://github.com/BIMSoftwareDev/crystal.ui</PackageProjectUrl>
-	  <RepositoryUrl>https://github.com/BIMSoftwareDev/crystal.ui</RepositoryUrl>
+	  <Authors>andreev777</Authors>
+	  <Description>Modern Design System and XAML Component Library for WPF</Description>
+	  <PackageProjectUrl></PackageProjectUrl>
+	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
 	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
 	  <Version>1.0.1</Version>

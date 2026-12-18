@@ -1,6 +1,6 @@
-# Contributing
+﻿# Contributing
 
-Crystal.UI fork (BIMSoftwareDev). Thank you for wanting to help!
+Crystal.UI. Thank you for wanting to help!
 
 ## Branches
 

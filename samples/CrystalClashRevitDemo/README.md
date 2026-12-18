@@ -1,8 +1,8 @@
-# ClashCheck — demo windows of a Revit clash detection plugin on Crystal.UI
+﻿# ClashCheck — demo windows of a Revit clash detection plugin on Crystal.UI
 
 Sample UI of an imaginary Revit clash detection plugin,
-built on the **Crystal.UI** WPF library from this repository (a fork of
-https://github.com/BIMSoftwareDev/crystal.ui). The plugin itself is not written — only the windows
+built on the **Crystal.UI** WPF library from this repository
+(https://github.com/andreev777/Crystal.UI). The plugin itself is not written — only the windows
 and demo data so you can see the visuals.
 
 The project references the library sources: `..\..\src\Crystal.UI\Crystal.UI.csproj`.
@@ -46,7 +46,7 @@ double-clicking a table row opens the clash card, the gear/“Edit rules” open
 If the library comes as a package, replace the ProjectReference with:
 
 ```xml
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" />
+<PackageReference Include="Crystal.UI" Version="1.0.1" />
 ```
 
 ## Dark theme

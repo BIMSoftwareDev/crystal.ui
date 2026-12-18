@@ -1,4 +1,4 @@
-# Crystal.UI in Revit plugins
+﻿# Crystal.UI in Revit plugins
 
 A practical guide: how to reference the library from a Revit plugin (2024/2025), where the theme
 lives, how to follow the Revit theme, how to show long-running operations and remember window
@@ -20,7 +20,7 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 The default project targets Revit 2025 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60 packages).
 For Revit 2024 change `<TargetFramework>net48</TargetFramework>` and the package version to `2024.3.60`.
 
-Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
+Crystal.UI is referenced either as the `Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
 
 ## 2. A theme without a WPF Application

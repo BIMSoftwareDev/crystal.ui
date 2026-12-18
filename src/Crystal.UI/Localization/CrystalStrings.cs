@@ -47,6 +47,9 @@ public static class CrystalStrings
     /// <summary>Заголовок диалога ошибки («Ошибка»).</summary>
     public static string DialogErrorTitle => Get("Dialog.ErrorTitle");
 
+    /// <summary>Подтверждение копирования («Скопировано»).</summary>
+    public static string DialogCopied => Get("Dialog.Copied");
+
     /// <summary>Кнопка копирования текста в диалоге («Копировать текст»).</summary>
     public static string DialogCopyText => Get("Dialog.CopyText");
 

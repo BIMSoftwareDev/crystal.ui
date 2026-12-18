@@ -263,7 +263,7 @@
                         </Trigger>
 
                         <Trigger Property="IsTextCopied" Value="True">
-                            <Setter TargetName="PART_CopyTextButton" Property="Content" Value="Скопировано" />
+                            <Setter TargetName="PART_CopyTextButton" Property="Content" Value="{x:Static loc:CrystalStrings.DialogCopied}" />
                             <Setter TargetName="PART_CopyTextButton" Property="controls:ButtonAssist.LeadingIcon" Value="Check" />
                         </Trigger>
                     </ControlTemplate.Triggers>

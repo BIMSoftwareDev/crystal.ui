@@ -88,6 +88,9 @@
   <data name="Dialog.ErrorTitle" xml:space="preserve">
     <value>Error</value>
   </data>
+  <data name="Dialog.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
   <data name="Dialog.CopyText" xml:space="preserve">
     <value>Copy text</value>
   </data>

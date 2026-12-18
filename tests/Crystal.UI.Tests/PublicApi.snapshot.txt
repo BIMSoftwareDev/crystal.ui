@@ -5370,6 +5370,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String DialogCancel { get; }
   prop System.String DialogClose { get; }
   prop System.String DialogConfirm { get; }
+  prop System.String DialogCopied { get; }
   prop System.String DialogCopyText { get; }
   prop System.String DialogCopyTextToolTip { get; }
   prop System.String DialogErrorTitle { get; }

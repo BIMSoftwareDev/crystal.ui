@@ -213,6 +213,10 @@
   скрывает адорнер фокуса (`FocusVisualStyle={x:Null}` убран) — наследуется `Crystal.FocusVisual`
   от `Crystal.Button` (у `IconXs` — `.Compact`). Аудит фокуса — `docs/A11Y-FOCUS.md`, тест —
   `AccessibilityFocusTests.No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`.
+- Локализация: последняя зашитая кириллица в XAML — «Скопировано» на кнопке копирования
+  `Crystal.Dialog` — переведена на `CrystalStrings.DialogCopied` (`Dialog.Copied`, ru/en);
+  снимок `PublicApi.snapshot.txt` обновлён (+1 свойство `CrystalStrings`).
+- Добавлен `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1).
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

@@ -13,7 +13,6 @@
         <Setter Property="Focusable" Value="True" />
         <Setter Property="IsTabStop" Value="True" />
         <Setter Property="AutomationProperties.Name" Value="Close" />
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="controls:ButtonAssist.Size" Value="IconXs" />
         <Setter Property="controls:ButtonAssist.HasLeadingIcon" Value="True" />
         <Setter Property="controls:ButtonAssist.LeadingIcon" Value="X" />

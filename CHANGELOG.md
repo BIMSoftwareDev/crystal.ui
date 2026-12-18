@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
@@ -209,6 +209,10 @@
   Бюджет одного словаря темы поджат с 700 до 650 строк (самый крупный — `ComboBox.Template.xaml`, 631).
 - `CrystalDialogBase.OnCopyTextClick`: `async void`-обработчик обёрнут в `try/catch` с `Trace.TraceError`
   (как в `SideNavigation`) — исключение при копировании больше не уронит процесс.
+- Клавиатурный фокус: `Crystal.Banner.CloseButton` (`Focusable`/`IsTabStop` = True) больше не
+  скрывает адорнер фокуса (`FocusVisualStyle={x:Null}` убран) — наследуется `Crystal.FocusVisual`
+  от `Crystal.Button` (у `IconXs` — `.Compact`). Аудит фокуса — `docs/A11Y-FOCUS.md`, тест —
+  `AccessibilityFocusTests.No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`.
 
 ## [1.0.1] — 2026-12-17 — форк BIMSoftwareDev
 

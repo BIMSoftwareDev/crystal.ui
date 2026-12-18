@@ -30,6 +30,7 @@
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI в Revit-плагине: DockablePane, тема, долгие операции.
 - [docs/MIGRATION.md](docs/MIGRATION.md) — миграция с upstream `Crystal.UI` 1.0.0 и со своих стилей.
 - [docs/SEMVER.md](docs/SEMVER.md) — публичный API, SemVer и deprecation.
+- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — клавиатурный фокус: focus-ring’и контролов и их проверка.
 
 ## О проекте
 

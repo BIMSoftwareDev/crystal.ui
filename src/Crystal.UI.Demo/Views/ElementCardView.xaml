@@ -1,0 +1,137 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ElementCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Карточка элемента (композит для плагина)"
+                                   Description="Карточка элемента модели: шапка с именем и типом, семантические теги статуса, параметры и действия в подвале. Собрано из Card, Tag, Badge, PackIcon и Button — без новых контролов."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Top">
+                <smtx:XamlDisplay UniqueKey="ElementCard_Full"
+                                  Margin="0,0,28,0">
+                    <controls:Card Width="360"
+                                   Header="Стена 220 мм · CW-220">
+                        <StackPanel>
+                            <TextBlock Text="Монолитная стена по оси B/4, уровень 3. Используется в правилах проверки пересечений с инженерными системами."
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                       TextWrapping="Wrap" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <controls:Tag Content="Стены"
+                                              Variant="Subtle"
+                                              Color="Primary"
+                                              Size="Sm"
+                                              Margin="0,0,8,0" />
+                                <controls:Tag Content="Несущая"
+                                              Variant="Subtle"
+                                              Color="Warning"
+                                              Size="Sm"
+                                              Margin="0,0,8,0" />
+                                <controls:Tag Content="В модели"
+                                              Variant="Subtle"
+                                              Color="Success"
+                                              Size="Sm" />
+                            </StackPanel>
+
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0"
+                                           Text="Уровень"
+                                           Style="{StaticResource Crystal.TextBlock.Caption}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                           Text="Уровень 3" />
+                                <TextBlock Grid.Row="1" Grid.Column="0"
+                                           Text="Толщина"
+                                           Style="{StaticResource Crystal.TextBlock.Caption}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1"
+                                           Text="220 мм" />
+                                <TextBlock Grid.Row="2" Grid.Column="0"
+                                           Text="Материал"
+                                           Style="{StaticResource Crystal.TextBlock.Caption}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1"
+                                           Text="Бетон B25" />
+                                <TextBlock Grid.Row="3" Grid.Column="0"
+                                           Text="ElementId"
+                                           Style="{StaticResource Crystal.TextBlock.Caption}" />
+                                <TextBlock Grid.Row="3" Grid.Column="1"
+                                           Text="812340" />
+                            </Grid>
+                        </StackPanel>
+
+                        <controls:Card.Footer>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Показать в Revit"
+                                        Style="{StaticResource Crystal.Button.Primary}"
+                                        controls:ButtonAssist.Size="Sm"
+                                        controls:ButtonAssist.HasLeadingIcon="True"
+                                        controls:ButtonAssist.LeadingIcon="Eye"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Изолировать"
+                                        Style="{StaticResource Crystal.Button.Outline}"
+                                        controls:ButtonAssist.Size="Sm"
+                                        controls:ButtonAssist.HasLeadingIcon="True"
+                                        controls:ButtonAssist.LeadingIcon="Layers" />
+                            </StackPanel>
+                        </controls:Card.Footer>
+                    </controls:Card>
+                </smtx:XamlDisplay>
+
+                <smtx:XamlDisplay UniqueKey="ElementCard_Clash">
+                    <controls:Card Width="360"
+                                   Header="Коллизия C-012">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Badge Value="Критично" Variant="Destructive" Margin="0,0,8,0" />
+                                <controls:Badge Value="Твёрдая" Variant="Outline" Margin="0,0,8,0" />
+                                <controls:Badge Value="Новая" Variant="Secondary" />
+                            </StackPanel>
+
+                            <TextBlock Margin="0,12,0,0"
+                                       Text="Труба Ø110 проходит сквозь стену 220 мм — глубина пересечения 42 мм."
+                                       TextWrapping="Wrap" />
+
+                            <TextBlock Margin="0,8,0,0"
+                                       Text="ID 812340 × 918207"
+                                       Style="{StaticResource Crystal.TextBlock.Mono}"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                        </StackPanel>
+
+                        <controls:Card.Footer>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Следующая"
+                                        Style="{StaticResource Crystal.Button.Secondary}"
+                                        controls:ButtonAssist.Size="Sm"
+                                        controls:ButtonAssist.HasTrailingIcon="True"
+                                        controls:ButtonAssist.TrailingIcon="ChevronRight"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Скопировать отчёт"
+                                        Style="{StaticResource Crystal.Button.Ghost}"
+                                        controls:ButtonAssist.Size="Sm"
+                                        controls:ButtonAssist.HasLeadingIcon="True"
+                                        controls:ButtonAssist.LeadingIcon="Copy" />
+                            </StackPanel>
+                        </controls:Card.Footer>
+                    </controls:Card>
+                </smtx:XamlDisplay>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

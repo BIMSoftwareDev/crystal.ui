@@ -1,0 +1,89 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.RulesEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:RulesEditorViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Редактор правил проверки (композит для плагина)"
+                                   Description="Список правил коллизий: тумблер включения, серьёзность тегом, описание и удаление. Кнопка «Добавить правило» в шапке секции. Собрано из Card, ListView, CheckBox (Switch), Tag и Button."
+                                   Margin="0,0,0,20">
+            <localcontrols:DemoSection.HeaderContent>
+                <Button Content="Добавить правило"
+                        Style="{StaticResource Crystal.Button.Primary}"
+                        controls:ButtonAssist.Size="Sm"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="Plus"
+                        Command="{Binding AddRuleCommand}" />
+            </localcontrols:DemoSection.HeaderContent>
+
+            <smtx:XamlDisplay UniqueKey="RulesEditor_Rules"
+                              HorizontalAlignment="Stretch">
+                <ListView ItemsSource="{Binding Rules}"
+                          BorderThickness="1"
+                          Padding="6"
+                          Background="{DynamicResource Crystal.Brush.Background}"
+                          controls:ListViewAssist.UniformCornerRadius="8"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListView.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ClashRuleItem}">
+                            <Grid Margin="4,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0"
+                                          Style="{StaticResource Crystal.SwitchCheckBox}"
+                                          IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                          VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1"
+                                            Margin="12,0,12,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <controls:Tag Grid.Column="2"
+                                              Content="{Binding Severity}"
+                                              Color="{Binding SeverityColor}"
+                                              Variant="Subtle"
+                                              Size="Sm"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,8,0" />
+
+                                <Button Grid.Column="3"
+                                        Content="{x:Null}"
+                                        ToolTip="Удалить правило"
+                                        Style="{StaticResource Crystal.Button.Ghost}"
+                                        controls:ButtonAssist.Size="IconSm"
+                                        controls:ButtonAssist.HasLeadingIcon="True"
+                                        controls:ButtonAssist.LeadingIcon="Trash2"
+                                        Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

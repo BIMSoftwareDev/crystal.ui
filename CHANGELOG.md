@@ -24,6 +24,14 @@
   синхронизация темы с Revit, DockablePane, Snackbar для долгих операций, запоминание окна.
 - CI: шаг «Template smoke» — `dotnet new install` + `dotnet new crystal-revit-plugin -n ClashCheck`
   + сборка сгенерированного проекта (через `-p:CrystalUIProject=...`).
+- Демо-композиты для плагинов (демо-приложение, `src/Crystal.UI.Demo/Views`):
+  - `ModelBrowser` — браузер модели: дерево категорий с каскадными чекбоксами и счётчиками, поиск, сводка отбора
+    (Card + TextBox + TreeView + Tag);
+  - `RulesEditor` — редактор правил проверки: тумблеры включения, тег серьёзности, добавление/удаление правил
+    (Card + ListView + CheckBox Switch + Tag + Button);
+  - `ElementCard` — карточка элемента: шапка с именем и типом, теги/бейджи, параметры, действия в подвале
+    (Card + Tag + Badge + Button).
+  Собраны только из существующих контролов — новых публичных типов нет; `docs/COMPONENTS.md` перегенерирован.
 - Производительность: `tools/trim_icons.py` — координаты `Icons.json` округляются до 1 знака
   (7.17 → 2.92 МБ, −59%), шаг `--check` в CI; `IconDataTests` (все `PackIconKind` имеют path data и
   разбираются в `Geometry`) и `StartupPerformanceTests` (бюджет разбора иконок и создания темы).

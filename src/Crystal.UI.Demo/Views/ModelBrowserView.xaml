@@ -1,0 +1,116 @@
+﻿<UserControl x:Class="Crystal.UI.Demo.Views.ModelBrowserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
+             xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+             xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             d:DataContext="{d:DesignInstance Type=vm:ModelBrowserViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1440">
+
+    <StackPanel MaxWidth="1120">
+        <localcontrols:DemoSection Title="Браузер модели (композит для плагина)"
+                                   Description="Дерево категорий модели с каскадными чекбоксами и счётчиками, строка поиска и сводка по отмеченным категориям. Собрано из Card, TextBox, TreeView и Tag — без новых контролов."
+                                   Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Top">
+                <smtx:XamlDisplay UniqueKey="ModelBrowser_Browser"
+                                  Margin="0,0,28,0">
+                    <controls:Card Width="360"
+                                   Header="Модель RVT-2026-014">
+                        <StackPanel>
+                            <TextBox controls:TextBoxAssist.Hint="Поиск по элементам модели..."
+                                     controls:TextBoxAssist.LeadingIcon="Search"
+                                     controls:TextBoxAssist.Size="Sm"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TreeView Margin="0,12,0,0"
+                                      ItemsSource="{Binding Nodes}"
+                                      BorderThickness="0"
+                                      controls:TreeViewAssist.SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                      controls:TreeViewAssist.IsCheckBoxVisible="True"
+                                      controls:TreeViewAssist.IsCheckBoxCascading="True"
+                                      controls:TreeViewAssist.CheckCommand="{Binding NodeCheckedCommand}">
+                                <TreeView.ItemContainerStyle>
+                                    <Style TargetType="{x:Type TreeViewItem}"
+                                           BasedOn="{StaticResource Crystal.TreeViewItem}">
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                        <Setter Property="controls:TreeViewItemAssist.IsChecked" Value="{Binding IsChecked, Mode=TwoWay}" />
+                                        <Setter Property="controls:TreeViewItemAssist.Counter" Value="{Binding Counter}" />
+                                        <Setter Property="controls:TreeViewItemAssist.LeadingIcon" Value="FileText" />
+                                        <Style.Triggers>
+                                            <Trigger Property="HasItems" Value="True">
+                                                <Setter Property="controls:TreeViewItemAssist.LeadingIcon" Value="Folder" />
+                                                <Setter Property="controls:TreeViewItemAssist.ExpandedLeadingIcon" Value="FolderOpen" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TreeView.ItemContainerStyle>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </StackPanel>
+
+                        <controls:Card.Footer>
+                            <DockPanel LastChildFill="False">
+                                <controls:Tag DockPanel.Dock="Left"
+                                              Content="Отбор категорий"
+                                              Variant="Subtle"
+                                              Color="Primary"
+                                              Size="Sm"
+                                              VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right"
+                                        Content="Сбросить"
+                                        Style="{StaticResource Crystal.Button.Ghost}"
+                                        controls:ButtonAssist.Size="Sm"
+                                        Command="{Binding ClearSelectionCommand}" />
+                            </DockPanel>
+                        </controls:Card.Footer>
+                    </controls:Card>
+                </smtx:XamlDisplay>
+
+                <Border Padding="16,12"
+                        MinWidth="280"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource Crystal.Brush.Background.Inset}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Сводка отбора"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                            <TextBlock Text="Категория: "
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="{Binding SelectedNode.Name, TargetNullValue='(нет)'}"
+                                       FontWeight="SemiBold" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Элементов: "
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="{Binding SelectedNode.Counter, TargetNullValue='—'}"
+                                       FontWeight="Medium" />
+                        </StackPanel>
+
+                        <TextBlock Margin="0,12,0,0"
+                                   Text="{Binding CheckedSummary}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+        </localcontrols:DemoSection>
+    </StackPanel>
+</UserControl>

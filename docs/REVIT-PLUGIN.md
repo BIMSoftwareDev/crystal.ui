@@ -124,7 +124,7 @@ application.RegisterDockablePane(PaneIds.ClashPane, "Поиск коллизий
 
 `DockablePaneId` — `new DockablePaneId(guid)`; GUID задаётся один раз (шаблон его генерирует).
 Показать панель из команды: `commandData.Application.GetDockablePane(PaneIds.ClashPane)`
-→ `if (!pane.IsShown) pane.Show();`. `SetupDockablePane` Revit вызывает на UI-потоке при первом показе.
+→ `if (!pane.IsShown()) pane.Show();` (`IsShown` — метод, не свойство). `SetupDockablePane` Revit вызывает на UI-потоке при первом показе.
 
 ## 5. Долгая операция: Snackbar + прогресс
 

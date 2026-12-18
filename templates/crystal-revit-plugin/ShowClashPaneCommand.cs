@@ -19,7 +19,7 @@ public sealed class ShowClashPaneCommand : IExternalCommand
             return Result.Failed;
         }
 
-        if (!pane.IsShown)
+        if (!pane.IsShown())
             pane.Show();
 
         return Result.Succeeded;

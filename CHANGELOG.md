@@ -24,6 +24,11 @@
   синхронизация темы с Revit, DockablePane, Snackbar для долгих операций, запоминание окна.
 - CI: шаг «Template smoke» — `dotnet new install` + `dotnet new crystal-revit-plugin -n ClashCheck`
   + сборка сгенерированного проекта (через `-p:CrystalUIProject=...`).
+- `samples/CrystalClashRevitDemo` — демо-окна вымышленного Revit-плагина поиска коллизий
+  (ClashSearchWindow, ClashResultsWindow, ClashDetailWindow, ClashRulesWindow) на Crystal.UI:
+  XAML-окна, демо-данные, HTML-превью и скриншоты (`screenshots/01-search.png` … `04-rules-dark.png`).
+  Проект добавлен в решение (`samples/`) и ссылается на `src/Crystal.UI` через ProjectReference —
+  CI собирает его вместе с остальным решением.
 - Демо-композиты для плагинов (демо-приложение, `src/Crystal.UI.Demo/Views`):
   - `ModelBrowser` — браузер модели: дерево категорий с каскадными чекбоксами и счётчиками, поиск, сводка отбора
     (Card + TextBox + TreeView + Tag);

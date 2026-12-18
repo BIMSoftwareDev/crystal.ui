@@ -28,6 +28,7 @@
 В репозиторий входят два проекта:
 - **`Crystal.UI`** — основная библиотека тем, токенов, расширений разметки, Assist-свойств и элементов управления (`net48`; `net8.0-windows`).
 - **`Crystal.UI.Demo`** — интерактивное демо-приложение (каталог компонентов с живым переключением темы, радиусов и просмотром XAML-кода).
+- **`samples/CrystalClashRevitDemo`** — пример окон Revit-плагина поиска коллизий на Crystal.UI (скриншоты — в `samples/CrystalClashRevitDemo/screenshots`).
 
 ---
 
@@ -189,6 +190,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 ```text
 ├── Crystal.UI/               # Исходный код библиотеки стилей, тем и контролов (net48; net8.0-windows)
 ├── Crystal.UI.Demo/          # Демо-приложение и интерактивный каталог компонентов
+├── samples/CrystalClashRevitDemo/ # Демо-окна Revit-плагина поиска коллизий
 ├── Crystal.UI.slnx           # Файл решения (XML Solution format)
 └── LICENSE.txt               # Лицензионное соглашение
 ```

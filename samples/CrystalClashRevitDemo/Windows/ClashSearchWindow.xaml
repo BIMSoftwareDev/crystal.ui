@@ -1,0 +1,218 @@
+<controls:CrystalWindow x:Class="CrystalClashRevitDemo.Windows.ClashSearchWindow"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+                        Style="{DynamicResource Crystal.Window}"
+                        Title="ClashCheck · Revit 2024"
+                        Version="v0.9 demo"
+                        Width="1180" Height="860"
+                        MinWidth="920" MinHeight="640"
+                        WindowStartupLocation="CenterScreen">
+
+    <controls:CrystalWindow.RightCommands>
+        <controls:CrystalWindowCommands>
+            <Button Content="{x:Null}"
+                    Style="{StaticResource Crystal.Button.Ghost}"
+                    ToolTip="Настройки правил"
+                    Click="OnOpenRulesClick"
+                    controls:ButtonAssist.Size="IconSm"
+                    controls:ButtonAssist.HasLeadingIcon="True"
+                    controls:ButtonAssist.LeadingIcon="Settings" />
+        </controls:CrystalWindowCommands>
+    </controls:CrystalWindow.RightCommands>
+
+    <DockPanel Margin="20">
+
+        <!-- Шапка -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Поиск коллизий"
+                       FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
+                       FontSize="{DynamicResource Crystal.FontSize.Heading}"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="ЖК «Северный квартал» · Корпус 2 — модель 2_KR-AR.rvt открыта в Revit, доступно 12 480 элементов"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        </StackPanel>
+
+        <!-- Футер с главным действием -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="≈ 2 мин · 1 842 пары · отчёт в HTML и Excel"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Сохранить набор" Margin="0,0,8,0"
+                        Style="{StaticResource Crystal.Button.Secondary}" />
+                <Button Content="Отмена" Margin="0,0,8,0"
+                        Style="{StaticResource Crystal.Button.Outline}" />
+                <Button Content="Запустить проверку"
+                        Style="{StaticResource Crystal.Button.Primary}"
+                        controls:ButtonAssist.Size="Lg"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="Play"
+                        Click="OnRunClick" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <!-- Последний запуск -->
+                <Border CornerRadius="8" Padding="14"
+                        Background="{DynamicResource Crystal.Brush.Accent}"
+                        BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
+                        BorderThickness="1" Margin="0,0,0,16">
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{DynamicResource Crystal.Brush.Foreground}">
+                        <Run FontWeight="SemiBold" Text="Последний запуск — сегодня в 09:41. " />
+                        <Run Text="Найдено 47 коллизий: 12 критичных пересечений твёрдых тел и 35 мягких с зазором менее 10 мм. Настройки сохранены под именем «КР против ИОС»." />
+                    </TextBlock>
+                </Border>
+
+                <!-- Область проверки -->
+                <controls:Card Header="Область проверки" Margin="0,0,0,16">
+                    <StackPanel Margin="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Область *" Margin="0,0,0,6" />
+                                <ComboBox SelectedIndex="0">
+                                    <ComboBoxItem Content="Весь проект" />
+                                    <ComboBoxItem Content="Текущий вид" />
+                                    <ComboBoxItem Content="Выбранные элементы" />
+                                    <ComboBoxItem Content="Активный уровень" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Уровень / зона" Margin="0,0,0,6" />
+                                <ComboBox SelectedIndex="2">
+                                    <ComboBoxItem Content="Уровень 1" />
+                                    <ComboBoxItem Content="Уровень 2" />
+                                    <ComboBoxItem Content="Уровень 3" />
+                                    <ComboBoxItem Content="Все уровни" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Фильтр по имени элемента" Margin="0,14,0,6" />
+                        <TextBox />
+                        <TextBlock Margin="0,5,0,0"
+                                   Text="Пусто — проверять все элементы области, включая скрытые на виде."
+                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    </StackPanel>
+                </controls:Card>
+
+                <!-- Наборы элементов -->
+                <controls:Card Header="Наборы элементов">
+                    <StackPanel Margin="16">
+                        <Border CornerRadius="8" Padding="12"
+                                BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                                BorderThickness="1">
+                            <DockPanel>
+                                <controls:Tag Content="1 064 элемента" Variant="Subtle" Color="Neutral"
+                                              DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                <StackPanel>
+                                    <TextBlock Text="Несущие конструкции" FontWeight="SemiBold" />
+                                    <TextBlock Text="Стены · Колонны · Перекрытия · Балки"
+                                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Button HorizontalAlignment="Center" Margin="0,10"
+                                Content="{x:Null}"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                ToolTip="Поменять наборы A и B местами"
+                                controls:ButtonAssist.Size="IconSm"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="ArrowRightLeft" />
+
+                        <Border CornerRadius="8" Padding="12"
+                                BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                                BorderThickness="1">
+                            <DockPanel>
+                                <controls:Tag Content="778 элементов" Variant="Subtle" Color="Success"
+                                              DockPanel.Dock="Right" Margin="12,0,0,0" />
+                                <StackPanel>
+                                    <TextBlock Text="Инженерные системы" FontWeight="SemiBold" />
+                                    <TextBlock Text="Трубы · Воздуховоды · Кабельные лотки"
+                                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <TextBlock Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
+                            <Run Text="Будет проверено пар: " />
+                            <Run Text="1 842" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Run Text=" из 1 842 возможных после отсечения по bounding box · примерно 2 минуты" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <controls:Card.Footer>
+                        <TextBlock Text="Сравниваем набор A против набора B" />
+                        <Button Content="Новый набор" DockPanel.Dock="Right"
+                                Style="{StaticResource Crystal.Button.Link}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Plus" />
+                    </controls:Card.Footer>
+                </controls:Card>
+            </StackPanel>
+
+            <!-- Правая колонка -->
+            <StackPanel Grid.Column="2">
+                <controls:Card Header="Допуски" Margin="0,0,0,16">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Зазор для мягких коллизий" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Width="88" Text="10" />
+                            <TextBlock Text="мм" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <controls:Tag Content="мягкая &lt; 10 мм" Variant="Subtle" Color="Warning" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
+                                   Text="Пары ближе этого расстояния помечаются как «требуют проверки»."
+                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                        <TextBlock Text="Минимальная глубина пересечения" Margin="0,14,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Width="88" Text="1" />
+                            <TextBlock Text="мм" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                        </StackPanel>
+                        <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
+                                   Text="Касания меньше 1 мм игнорируем — это шум моделирования."
+                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Header="Правила проверки">
+                    <StackPanel Margin="16,8">
+                        <CheckBox Content="Твёрдые пересечения (hard clash)" IsChecked="True" Margin="0,4" />
+                        <CheckBox Content="Мягкие коллизии по зазору" IsChecked="True" Margin="0,4" />
+                        <CheckBox Content="Игнорировать встраивание в стену" IsChecked="True" Margin="0,4" />
+                        <CheckBox Content="Только видимые на текущем виде" IsChecked="False" Margin="0,4" />
+                        <CheckBox Content="Учитывать группы и массивы" IsChecked="True" Margin="0,4" />
+                    </StackPanel>
+                    <controls:Card.Footer>
+                        <TextBlock Text="4 правила из сохранённого набора" />
+                        <Button Content="Изменить правила" DockPanel.Dock="Right"
+                                Style="{StaticResource Crystal.Button.Link}"
+                                Click="OnOpenRulesClick" />
+                    </controls:Card.Footer>
+                </controls:Card>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</controls:CrystalWindow>

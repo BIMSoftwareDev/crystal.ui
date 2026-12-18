@@ -1,0 +1,189 @@
+/* Crystal.UI theme tokens replicated 1:1 from
+   Crystal.UI/Themes/Palette/Palette.Light|Dark.xaml + Schemes/Light|Dark.xaml
+   Fonts: Inter / Comfortaa / Geist Mono — bundled in Crystal.UI itself. */
+@font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 1000}
+@font-face{font-family:Comfortaa;src:url(fonts/Comfortaa.ttf)}
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono.ttf)}
+
+:root{
+  --bg:#FFFFFF; --inset:#F6F8FA; --card:#FFFFFF; --card-head:#F6F8FA;
+  --fg:#1F2328; --muted:#59636E; --pale:#818B98;
+  --border:#D1D9E0; --border-soft:#E0E6EB;
+  --primary:#0969DA; --primary-hover:#0550AE; --primary-fg:#FFFFFF;
+  --accent-bg:#DDF4FF; --accent-fg:#0550AE; --accent-br:#80CCFF;
+  --success:#1A7F37; --success-bg:#DAFBE1; --success-fg:#116329; --success-br:#6FDD8B;
+  --warning:#9A6700; --warning-bg:#FFF8C5; --warning-fg:#7D4E00; --warning-br:#EAC54F;
+  --danger:#CF222E; --danger-bg:#FFEBE9; --danger-fg:#CF222E; --danger-br:#FFABA8;
+  --done:#6639BA; --done-bg:#FBEFFF; --done-fg:#6639BA; --done-br:#D8B9FF;
+  --secondary:#EEF1F4; --secondary-hover:#E9EEF2; --field:#FFFFFF;
+  --shadow:0 1px 2px rgba(31,35,40,.06),0 8px 24px rgba(31,35,40,.08);
+}
+body.dark{
+  --bg:#0D1117; --inset:#010409; --card:#151B23; --card-head:#151B23;
+  --fg:#F0F6FC; --muted:#9198A1; --pale:#656C76;
+  --border:#30363D; --border-soft:#21262D;
+  --primary:#1F6FEB; --primary-hover:#388BFD;
+  --accent-bg:#051D4D; --accent-fg:#58A6FF; --accent-br:#0D419D;
+  --success:#238636; --success-bg:#0F5323; --success-fg:#3FB950; --success-br:#2EA043;
+  --warning:#BB8009; --warning-bg:#4D2D00; --warning-fg:#D29922; --warning-br:#693E00;
+  --danger:#DA3633; --danger-bg:#4D0D0D; --danger-fg:#FF7B72; --danger-br:#8E1519;
+  --done:#A371F7; --done-bg:#2E1A47; --done-fg:#BC8CFF; --done-br:#553098;
+  --secondary:#21262D; --secondary-hover:#262C36; --field:#0D1117;
+  --shadow:0 8px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#D8DEE4;height:100%}
+html:has(body.dark){background:#010409}
+body.dark{background:#010409}
+body{font-family:Inter,"Segoe UI",sans-serif;font-size:13px;color:var(--fg);display:flex;justify-content:center;padding:0}
+svg{display:block}
+.ico{width:16px;height:16px;flex:none}
+.ico.sm{width:14px;height:14px}
+.mono{font-family:"Geist Mono",monospace;font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- CrystalWindow chrome ---------- */
+.window{width:1180px;height:1020px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;border-radius:10px;box-shadow:var(--shadow);flex:none}
+.titlebar{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-bottom:1px solid var(--border-soft);background:var(--bg)}
+.logo{width:22px;height:22px}
+.appname{font-size:13px;font-weight:600;letter-spacing:.1px}
+.appname span{color:var(--muted);font-weight:400}
+.ver{font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;background:var(--inset)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:2px}
+.iconbtn{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer}
+.iconbtn:hover{background:var(--secondary);color:var(--fg)}
+.iconbtn.close:hover{background:#CF222E;color:#fff}
+.swatch{display:flex;align-items:center;gap:6px;margin:0 8px;color:var(--muted);font-size:12px}
+
+/* ---------- Content ---------- */
+.content{flex:1;min-height:0;background:var(--inset);padding:20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.row{display:flex;gap:16px}
+.grow{flex:1;min-width:0}
+.h1{font-family:Comfortaa,Inter,sans-serif;font-size:20px;font-weight:700;line-height:1.25}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45}
+.headrow{display:flex;align-items:flex-start;gap:12px}
+.headrow .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+
+/* Cards — controls:Card (Header / Content / Footer) */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card-head{background:var(--card-head);border-bottom:1px solid var(--border-soft);padding:12px 16px;display:flex;align-items:center;gap:8px}
+.card-head .t{font-size:14px;font-weight:600}
+.card-head .d{font-size:12px;color:var(--muted);margin-top:1px}
+.card-head .sp{margin-left:auto}
+.card-body{padding:16px}
+.card-foot{border-top:1px solid var(--border-soft);padding:10px 16px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.card-foot .sp{margin-left:auto;display:flex;gap:8px}
+
+/* Banner */
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:11px 14px;font-size:13px;line-height:1.45;border:1px solid}
+.banner.info{background:var(--accent-bg);border-color:var(--accent-br);color:var(--accent-fg)}
+.banner.success{background:var(--success-bg);border-color:var(--success-br);color:var(--success-fg)}
+.banner b{font-weight:600}
+.banner .ico{margin-top:1px}
+
+/* Fields */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label.lbl{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+label.lbl .req{color:var(--danger)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.input{height:32px;border:1px solid var(--border);border-radius:6px;background:var(--field);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;color:var(--fg);font-family:Inter,"Segoe UI",sans-serif}
+.input .ico{color:var(--muted)}
+.input .chev{margin-left:auto;color:var(--muted)}
+.input.focus{border-color:var(--accent-br);box-shadow:0 0 0 3px rgba(9,105,218,.18)}
+.input.ph{color:var(--pale)}
+select.input{appearance:none}
+textarea.input{height:auto;padding:9px 10px;line-height:1.5;align-items:flex-start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+.chk{display:flex;align-items:center;gap:9px;font-size:13px;padding:5px 0;cursor:pointer}
+.box{width:16px;height:16px;border-radius:4px;border:1px solid var(--border);background:var(--field);display:flex;align-items:center;justify-content:center;flex:none}
+.box.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.box svg{width:11px;height:11px}
+.chk small{color:var(--muted)}
+.chk .sp{margin-left:auto}
+.switch{display:inline-block;vertical-align:middle;width:32px;height:18px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.switch::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;right:2px}
+.switch.off{background:var(--border)}
+.switch.off::after{right:auto;left:2px;background:var(--card)}
+.stepper{display:flex;align-items:center;gap:0}
+.stepper .input{width:76px;justify-content:center;font-family:"Geist Mono",monospace}
+.stepbtn{width:28px;height:32px;border:1px solid var(--border);background:var(--secondary);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+/* Buttons — Crystal.Button.* */
+.btn{height:32px;border-radius:6px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap;font-family:Inter,sans-serif}
+.btn.primary{background:var(--primary);color:#fff;border-color:rgba(0,0,0,.08)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.secondary{background:var(--secondary);color:var(--fg);border-color:var(--border)}
+.btn.secondary:hover{background:var(--secondary-hover)}
+.btn.outline{background:transparent;color:var(--fg);border-color:var(--border)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.ghost:hover{background:var(--secondary)}
+.btn.success{background:var(--success);color:#fff}
+.btn.destructive{background:var(--danger);color:#fff}
+.btn.link{background:transparent;color:var(--primary);padding:0 4px}
+.btn.lg{height:36px;padding:0 16px;font-size:14px}
+.btn.xs{height:24px;font-size:12px;padding:0 8px}
+.btn svg{width:15px;height:15px}
+
+/* Tags / Badges — controls:Tag Variant=Subtle */
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.tag .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.neutral{background:var(--secondary);border-color:var(--border);color:var(--muted)}
+.tag.primary{background:var(--accent-bg);border-color:var(--accent-br);color:var(--accent-fg)}
+.tag.success{background:var(--success-bg);border-color:var(--success-br);color:var(--success-fg)}
+.tag.warning{background:var(--warning-bg);border-color:var(--warning-br);color:var(--warning-fg)}
+.tag.destructive{background:var(--danger-bg);border-color:var(--danger-br);color:var(--danger-fg)}
+.tag.done{background:var(--done-bg);border-color:var(--done-br);color:var(--done-fg)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.stat .lb{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .vl{font-size:28px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .ds{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* DataGrid — Crystal.DataGrid */
+.dgrid{width:100%;border-collapse:collapse;font-size:13px}
+.dgrid th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);background:var(--card-head);border-bottom:1px solid var(--border);padding:9px 12px;white-space:nowrap}
+.dgrid td{padding:10px 12px;border-bottom:1px solid var(--border-soft);vertical-align:middle;white-space:nowrap}
+.dgrid tr:last-child td{border-bottom:none}
+.dgrid tr.sel td{background:var(--accent-bg)}
+.dgrid .id{font-family:"Geist Mono",monospace;font-size:12px;color:var(--muted)}
+.dgrid .r{text-align:right;font-variant-numeric:tabular-nums}
+.sev{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.sev i{width:8px;height:8px;border-radius:50%;flex:none}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar .input{width:230px}
+.toolbar .sp{margin-left:auto}
+.pager{display:flex;gap:6px;align-items:center}
+.pgbtn{min-width:28px;height:28px;padding:0 7px;border-radius:6px;border:1px solid var(--border);background:var(--field);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12px}
+.pgbtn.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+
+/* Progress */
+.progress{height:8px;border-radius:999px;background:var(--secondary);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:500;text-align:right}
+.kv .v.mono{font-weight:400}
+.divider{height:1px;background:var(--border-soft);margin:12px 0}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 12px}
+.tab{padding:10px 12px;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--fg);border-bottom-color:var(--primary)}
+.listrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-soft)}
+.listrow:last-child{border-bottom:none}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none;border:1px solid var(--accent-br)}
+.viewport{position:relative;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#F6F8FA,#EAEEF2)}
+body.dark .viewport{background:linear-gradient(180deg,#151B23,#0D1117)}
+.vp-tag{position:absolute;display:inline-flex;gap:5px;align-items:center;background:rgba(255,255,255,.92);border:1px solid #D1D9E0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;color:#1F2328}
+.footerbar{flex:none;display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--border-soft);background:var(--bg)}
+.footerbar .sp{margin-left:auto;display:flex;gap:8px}
+.setrow{display:flex;align-items:center;gap:12px;border:1px solid var(--border-soft);border-radius:8px;padding:10px 12px;background:var(--field)}
+.setrow .nm{font-weight:600;font-size:13px}
+.setrow .ds{font-size:12px;color:var(--muted);margin-top:1px}
+.cat{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--border);border-radius:999px;padding:2px 9px;background:var(--secondary);color:var(--fg)}

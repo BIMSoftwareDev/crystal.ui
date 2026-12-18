@@ -13,6 +13,9 @@
     <Project Path="src/Crystal.UI.Demo/Crystal.UI.Demo.csproj" />
     <Project Path="src/Crystal.UI/Crystal.UI.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj" />
   </Folder>

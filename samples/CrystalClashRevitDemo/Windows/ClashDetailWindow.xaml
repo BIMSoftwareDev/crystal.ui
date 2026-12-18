@@ -1,0 +1,166 @@
+<controls:CrystalWindow x:Class="CrystalClashRevitDemo.Windows.ClashDetailWindow"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+                        Style="{DynamicResource Crystal.Window}"
+                        Title="ClashCheck · Карточка коллизии"
+                        Version="C-012"
+                        Width="1180" Height="860"
+                        MinWidth="920" MinHeight="640"
+                        WindowStartupLocation="CenterScreen">
+
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Предыдущая" Margin="0,0,8,0"
+                            Style="{StaticResource Crystal.Button.Secondary}" />
+                    <Button Content="Следующая"
+                            Style="{StaticResource Crystal.Button.Secondary}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <controls:Tag Content="Критичная" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
+                    <controls:Tag Content="Твёрдая" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
+                    <controls:Tag Content="Новая" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
+                    <TextBlock VerticalAlignment="Center"
+                               Text="ID 812340 × 918207"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                </StackPanel>
+            </DockPanel>
+            <TextBlock Margin="0,10,0,0"
+                       Text="Труба проходит сквозь монолитную стену"
+                       FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
+                       FontSize="{DynamicResource Crystal.FontSize.Heading}"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Уровень 3 · ось B/4 · глубина пересечения 42 мм — труба Ø110 не может пройти без гильзы и отверстия"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="330" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <!-- Положение в модели: схема, в плагине — 3D-вид Revit / Forge Viewer -->
+                <controls:Card Header="Положение в модели" Margin="0,0,0,16">
+                    <StackPanel Margin="16">
+                        <TextBlock Margin="0,0,0,10"
+                                   Text="Точка пересечения: X 18 420 · Y 6 115 · Z 3 280 мм"
+                                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                        <Border CornerRadius="8" BorderThickness="1" Height="240"
+                                BorderBrush="{DynamicResource Crystal.Brush.Border}"
+                                Background="{DynamicResource Crystal.Brush.Background.Inset}">
+                            <Canvas>
+                                <!-- Плита -->
+                                <Rectangle Canvas.Left="60" Canvas.Top="178" Width="380" Height="44" Fill="#D8DEE4" />
+                                <!-- Стена -->
+                                <Rectangle Canvas.Left="210" Canvas.Top="52" Width="230" Height="128" Fill="#E9EEF2"
+                                           Stroke="#818B98" StrokeThickness="1.5" />
+                                <!-- Труба -->
+                                <Rectangle Canvas.Left="70" Canvas.Top="104" Width="360" Height="22" Fill="#1F6FEB" />
+                                <!-- Маркер пересечения -->
+                                <Ellipse Canvas.Left="398" Canvas.Top="92" Width="34" Height="34" Fill="#CF222E"
+                                         Stroke="White" StrokeThickness="2.5" />
+                                <TextBlock Canvas.Left="290" Canvas.Top="66" Text="Стена 300" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                <TextBlock Canvas.Left="120" Canvas.Top="108" Text="Труба Ø110" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
+                                <TextBlock Canvas.Left="76" Canvas.Top="18" Text="● C-012 · пересечение 42 мм"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Canvas.Left="330" Canvas.Top="196" Text="42 мм"
+                                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            </Canvas>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Показать в Revit" Margin="0,0,8,0"
+                                    Style="{StaticResource Crystal.Button.Primary}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Eye" />
+                            <Button Content="Изолировать пару" Margin="0,0,8,0"
+                                    Style="{StaticResource Crystal.Button.Secondary}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="Focus" />
+                            <Button Content="Сравнить с прошлым запуском"
+                                    Style="{StaticResource Crystal.Button.Outline}"
+                                    controls:ButtonAssist.HasLeadingIcon="True"
+                                    controls:ButtonAssist.LeadingIcon="History" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Header="Комментарий и история">
+                    <StackPanel Margin="16">
+                        <TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="56"
+                                 Text="Нужна гильза Ø159 и отверстие в монолите. Согласовать с разработчиком КР до пятницы." />
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                <Run FontWeight="SemiBold" Text="Анна Ковалёва " />
+                                <Run Text="сегодня, 10:02 — подтвердила коллизию"
+                                     Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap">
+                                <Run FontWeight="SemiBold" Text="ClashCheck " />
+                                <Run Text="сегодня, 09:41 — найдена при запуске «КР против ИОС»"
+                                     Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </controls:Card>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <controls:Card Header="A · Стена монолитная 300" Margin="0,0,0,16">
+                    <StackPanel Margin="16,8">
+                        <TextBlock Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8"
+                                   Text="ElementId 812340 · Стены" />
+                        <DockPanel Margin="0,4"><TextBlock Text="Материал" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Бетон В25" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Уровень" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Уровень 3" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Толщина" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="300 мм" FontWeight="SemiBold" /></DockPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Header="B · Труба канализации Ø110" Margin="0,0,0,16">
+                    <StackPanel Margin="16,8">
+                        <TextBlock Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8"
+                                   Text="ElementId 918207 · Трубы" />
+                        <DockPanel Margin="0,4"><TextBlock Text="Система" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="К1 — бытовая канализация" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Диаметр" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Ø110 мм" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Уклон" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="0,02" FontWeight="SemiBold" /></DockPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Header="Решение">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Статус" Margin="0,0,0,6" />
+                        <ComboBox SelectedIndex="1" Margin="0,0,0,12">
+                            <ComboBoxItem Content="Новая" />
+                            <ComboBoxItem Content="В работе" />
+                            <ComboBoxItem Content="Подтверждена" />
+                            <ComboBoxItem Content="Решена" />
+                        </ComboBox>
+                        <TextBlock Text="Ответственный" Margin="0,0,0,6" />
+                        <ComboBox SelectedIndex="0" Margin="0,0,0,12">
+                            <ComboBoxItem Content="Анна Ковалёва · ИОС" />
+                            <ComboBoxItem Content="Дмитрий Орлов · КР" />
+                        </ComboBox>
+                        <TextBlock Text="Срок" Margin="0,0,0,6" />
+                        <TextBox Text="2026-06-19" />
+                    </StackPanel>
+                    <controls:Card.Footer>
+                        <Button Content="Закрыть" DockPanel.Dock="Right" Margin="8,0,0,0"
+                                Style="{StaticResource Crystal.Button.Secondary}"
+                                Click="OnCloseClick" />
+                        <Button Content="Сохранить" HorizontalAlignment="Right"
+                                Style="{StaticResource Crystal.Button.Primary}"
+                                controls:ButtonAssist.HasLeadingIcon="True"
+                                controls:ButtonAssist.LeadingIcon="Check" />
+                    </controls:Card.Footer>
+                </controls:Card>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</controls:CrystalWindow>

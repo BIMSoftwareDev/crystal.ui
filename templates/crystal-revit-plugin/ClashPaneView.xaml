@@ -1,0 +1,115 @@
+<UserControl x:Class="CrystalRevitPlugin.ClashPaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- В Revit нет System.Windows.Application (Application.Current == null),
+                     поэтому тема живёт в ресурсах самого контрола и подхватывает
+                     ShouldLookupImplicitStyles через Resources setter. -->
+                <crystal:CrystalTheme />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource Crystal.Brush.Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Шапка панели -->
+        <StackPanel Grid.Row="0" Margin="16,16,16,8">
+            <TextBlock Text="Поиск коллизий"
+                       FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
+                       FontSize="{DynamicResource Crystal.FontSize.Heading}"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Проверка пересечений между наборами элементов модели"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Наборы и зазор -->
+        <StackPanel Grid.Row="1" Margin="16,0,16,8">
+            <TextBox controls:TextBoxAssist.Label="Набор A"
+                     controls:TextBoxAssist.Hint="Стены и перекрытия"
+                     Text="{Binding SetA, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,8" />
+            <TextBox controls:TextBoxAssist.Label="Набор B"
+                     controls:TextBoxAssist.Hint="Трубы и воздуховоды"
+                     Text="{Binding SetB, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,8" />
+            <TextBox controls:TextBoxAssist.Label="Допуск, мм"
+                     controls:TextBoxAssist.Hint="10"
+                     Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <!-- Кнопки и прогресс -->
+        <StackPanel Grid.Row="2" Margin="16,0,16,8">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Проверить"
+                        Style="{StaticResource Crystal.Button.Primary}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="Play"
+                        Command="{Binding ScanCommand}"
+                        Margin="0,0,8,0" />
+                <Button Content="Отмена"
+                        Style="{StaticResource Crystal.Button.Outline}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="X"
+                        Command="{Binding CancelCommand}" />
+            </StackPanel>
+
+            <ProgressBar Margin="0,12,0,0"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding Progress}" />
+
+            <TextBlock Margin="0,8,0,0"
+                       Text="{Binding Status}"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Результаты -->
+        <ListView Grid.Row="3"
+                  Margin="16,0,16,16"
+                  ItemsSource="{Binding Results}"
+                  BorderThickness="1"
+                  Padding="6"
+                  Background="{DynamicResource Crystal.Brush.Background}"
+                  controls:ListViewAssist.UniformCornerRadius="8">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="8,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:Tag Grid.Column="0"
+                                      Content="{Binding Severity}"
+                                      Variant="Subtle"
+                                      Color="Destructive"
+                                      Margin="0,0,8,0"
+                                      VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Pair}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Очередь уведомлений: Snackbar для долгих операций (Loading → Success/Error) -->
+        <controls:Snackbar Grid.RowSpan="4"
+                           MessageQueue="{Binding MessageQueue}"
+                           Placement="BottomCenter"
+                           Margin="12" />
+    </Grid>
+</UserControl>

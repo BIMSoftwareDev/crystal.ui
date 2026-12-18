@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "BIMSoftwareDev",
+  "classifications": [ "Revit", "Crystal.UI", "WPF" ],
+  "identity": "BIMSoftwareDev.Crystal.UI.Templates.RevitPlugin",
+  "name": "Crystal.UI Revit plugin",
+  "description": "Revit-плагин на Crystal.UI: DockablePane, синхронизация темы с UIThemeManager, Snackbar для долгих операций и запоминание положения окон.",
+  "shortName": "crystal-revit-plugin",
+  "sourceName": "CrystalRevitPlugin",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "paneGuid": {
+      "type": "generated",
+      "generator": "guid",
+      "replaces": "00000000-0000-0000-0000-000000000000",
+      "parameters": { "format": "D" }
+    },
+    "clientGuid": {
+      "type": "generated",
+      "generator": "guid",
+      "replaces": "11111111-1111-1111-1111-111111111111",
+      "parameters": { "format": "D" }
+    }
+  }
+}

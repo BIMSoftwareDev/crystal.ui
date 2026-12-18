@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Revit 2025 = .NET 8 (net8.0-windows). Для Revit 2024: net48 + версия пакетов 2024.3.60 -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AssemblyName>CrystalRevitPlugin</AssemblyName>
+    <RootNamespace>CrystalRevitPlugin</RootNamespace>
+    <!-- Плагин Revit неявляется WPF-приложением: Application.Current == null -->
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reference-assembly пакеты Revit API: в вывод не копируются -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Crystal.UI: пакет форка из корпоративного фида либо ProjectReference на исходники:
+       dotnet build -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj -->
+  <ItemGroup Condition="'$(CrystalUIProject)' == ''">
+    <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CrystalUIProject)' != ''">
+    <ProjectReference Include="$(CrystalUIProject)" />
+  </ItemGroup>
+
+</Project>

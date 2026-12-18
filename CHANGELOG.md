@@ -9,6 +9,21 @@
 - `Crystal.Brush.Destructive.Text` — текстовый/иконочный деструктивный цвет для тёмной темы
   (Light: Red.5, Dark: Red.3). Текстовые использования `Crystal.Brush.Destructive` в темах
   переключены на него (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window).
+- `templates/crystal-revit-plugin` — шаблон `dotnet new crystal-revit-plugin` для Revit-плагина (Revit 2025, .NET 8):
+  - `PluginApplication` (`IExternalApplication`): регистрация DockablePane и кнопки ленты;
+  - `ClashPaneProvider` + `ClashPaneView`: DockablePane на Crystal.UI, тема в `UserControl.Resources`
+    (в Revit нет WPF `Application`, `Application.Current == null`);
+  - `RevitThemeSync`: подписка на `UIControlledApplication.ThemeChanged` (фильтр `ThemeType.UITheme`),
+    Light/Dark из `UIThemeManager.CurrentTheme` → `ThemeManager.SetTheme`;
+  - `ClashPaneViewModel` + `ClashScanService`: рецепт долгой операции через `SnackbarMessageQueue`
+    (`SnackbarKind.Loading` → `Success` / `Error`), `ProgressBar`, `CancellationToken`;
+  - `ClashResultsWindow`: немодальное окно `CrystalWindow` с `DataGrid`;
+  - `WindowPlacement`: сохранение позиции и размеров окна в `%LOCALAPPDATA%\<плагин>\window-state.json`;
+  - `.addin`-манифест; GUID панели и ClientId генерируются шаблоном.
+- `docs/REVIT-PLUGIN.md` — гайд «Crystal.UI в Revit-плагинах»: хостинг темы без Application,
+  синхронизация темы с Revit, DockablePane, Snackbar для долгих операций, запоминание окна.
+- CI: шаг «Template smoke» — `dotnet new install` + `dotnet new crystal-revit-plugin -n ClashCheck`
+  + сборка сгенерированного проекта (через `-p:CrystalUIProject=...`).
 - `docs/COMPANY-THEME.md` — гайд по переопределению бренда через семантические кисти.
 - `docs/SEMVER.md` — политика версионирования и публичного API.
 - `docs/COMPONENTS.md` (генерируется `tools/gen_components_doc.py`) — индекс 121 раздела демо по компонентам.

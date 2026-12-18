@@ -61,6 +61,15 @@ jobs:
             tests/Crystal.UI.Tests/VisualBaselines
           if-no-files-found: ignore
 
+      - name: Template smoke (dotnet new + build)
+        shell: pwsh
+        run: |
+          dotnet new install ./templates/crystal-revit-plugin
+          $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'
+          dotnet new crystal-revit-plugin -n ClashCheck -o $dir
+          dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release `
+            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+
   pack:
     name: Pack and release
     needs: build-test

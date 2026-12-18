@@ -1,0 +1,62 @@
+<controls:CrystalWindow x:Class="CrystalRevitPlugin.ClashResultsWindow"
+                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                        xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
+                        xmlns:crystal="http://schemas.crystalui.dev/xaml"
+                        Style="{DynamicResource Crystal.Window}"
+                        Title="Поиск коллизий · Результаты"
+                        Version="v1.0"
+                        Width="960" Height="640"
+                        MinWidth="720" MinHeight="480">
+
+    <!-- Отдельное окно тоже без Application: тема подключается в его ресурсах. -->
+    <controls:CrystalWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </controls:CrystalWindow.Resources>
+
+    <DockPanel Margin="20">
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Результаты проверки"
+                       Style="{StaticResource Crystal.TextBlock.Heading}" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Двойной щелчок по строке — переход к паре в модели Revit"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Экспорт в Excel"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource Crystal.Button.Outline}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="Download"
+                        Click="OnExportClick" />
+                <Button Content="Проверить снова"
+                        Style="{StaticResource Crystal.Button.Primary}"
+                        controls:ButtonAssist.HasLeadingIcon="True"
+                        controls:ButtonAssist.LeadingIcon="RefreshCcw"
+                        Click="OnRescanClick" />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid x:Name="ResultsGrid"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  controls:DataGridAssist.Label="Коллизии"
+                  controls:DataGridAssist.Description="Найденные пересечения и мягкие коллизии">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"
+                                    ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Muted}" />
+                <DataGridTextColumn Header="Серьёзность" Binding="{Binding Severity}" Width="120" />
+                <DataGridTextColumn Header="Элемент A" Binding="{Binding ElementA}" Width="*" />
+                <DataGridTextColumn Header="Элемент B" Binding="{Binding ElementB}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</controls:CrystalWindow>

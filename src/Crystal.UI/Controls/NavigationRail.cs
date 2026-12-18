@@ -6,6 +6,9 @@ namespace Crystal.UI.Controls
     {
         protected override void InitItems(IList? values)
         {
+            if (NavigationItemsControl == null)
+                return;
+
             var navigationItems = new List<FirstLevelNavigationItem>();
 
             if (values != null)

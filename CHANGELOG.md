@@ -24,6 +24,9 @@
   синхронизация темы с Revit, DockablePane, Snackbar для долгих операций, запоминание окна.
 - CI: шаг «Template smoke» — `dotnet new install` + `dotnet new crystal-revit-plugin -n ClashCheck`
   + сборка сгенерированного проекта (через `-p:CrystalUIProject=...`).
+- Производительность: `tools/trim_icons.py` — координаты `Icons.json` округляются до 1 знака
+  (7.17 → 2.92 МБ, −59%), шаг `--check` в CI; `IconDataTests` (все `PackIconKind` имеют path data и
+  разбираются в `Geometry`) и `StartupPerformanceTests` (бюджет разбора иконок и создания темы).
 - `docs/COMPANY-THEME.md` — гайд по переопределению бренда через семантические кисти.
 - `docs/SEMVER.md` — политика версионирования и публичного API.
 - `docs/COMPONENTS.md` (генерируется `tools/gen_components_doc.py`) — индекс 121 раздела демо по компонентам.

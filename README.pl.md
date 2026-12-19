@@ -1,0 +1,280 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
+
+# Crystal UI
+
+**Nowoczesny system projektowy i biblioteka komponentów XAML dla WPF**  
+Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną estetyką inżynierską **shadcn/ui**.
+
+[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
+[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#wymagania-i-budowa)
+[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#wymagania-i-budowa)
+[![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#najważniejsze-cechy)
+[![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
+
+</div>
+
+**Język:** [English](README.md) | [Russian](README.ru.md) | [中文（简体）](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | Polski | [Português (Brasil)](README.pt-BR.md) | [中文（繁體）](README.zh-Hant.md)
+
+---
+
+> **Fork.** To jest fork repozytorium [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
+> Pakiet forka to `BIMSoftwareDev.Crystal.UI` (NuGet), repozytorium to [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
+> Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Dokumentacja
+
+- [docs/TOKENS.md](docs/TOKENS.md) — słownik tokenów: każdy pędzel `Crystal.Brush.*` (Light/Dark w hex),
+  metryki, cienie; generowany z motywu (`tools/gen_tokens_doc.py`).
+- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — styl marki na Crystal.UI (marka w 6–10 kluczach).
+- [docs/COMPONENTS.md](docs/COMPONENTS.md) — indeks sekcji demo według komponentów.
+- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — języki interfejsu (domyślnie angielski; rosyjski, niemiecki, francuski, włoski, hiszpański, portugalski i portugalski brazylijski, polski, czeski, węgierski, niderlandzki, turecki, szwedzki, duński, norweski, fiński, japoński, koreański, chiński uproszczony i tradycyjny jako satelity), jak zmienić język i jak dodać nowy.
+- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI we wtyczce Revit: DockablePane, motyw, długie operacje.
+- [docs/MIGRATION.md](docs/MIGRATION.md) — migracja z upstreamowego `Crystal.UI` 1.0.0 i z własnych stylów.
+- [docs/SEMVER.md](docs/SEMVER.md) — publiczne API, SemVer i wycofywanie.
+- [docs/RELEASE.md](docs/RELEASE.md) — lista kontrolna wydania: wersja, tag, job `pack`, NuGet.
+- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — fokus klawiatury: pierścienie fokusu kontrolek i ich weryfikacja.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — bieżący audyt forka według ról, z ustaleniami i planem rundy 3.
+
+## O projekcie
+
+**Crystal UI (`Crystal XAML ToolKit`)** — uniwersalny zestaw UI do budowania nowoczesnych, korporacyjnych i desktopowych aplikacji WPF. Biblioteka opiera się na czystej typografii, precyzyjnie dobranych odstępach, restrykcyjnym systemie semantycznych tokenów kolorów oraz wysokiej wydajności drzewa wizualnego zarówno na klasycznym **.NET Framework 4.8**, jak i na **.NET 8**.
+
+Repozytorium zawiera trzy projekty:
+- **`Crystal.UI`** — główna biblioteka motywów, tokenów, rozszerzeń znaczników, właściwości `*Assist` i kontrolek (`net48`; `net8.0-windows`).
+- **`Crystal.UI.Demo`** — interaktywna aplikacja demonstracyjna (katalog komponentów z przetestowaniem zmiany motywu i promienia oraz podglądem kodu źródłowego XAML).
+- **`samples/CrystalClashRevitDemo`** — przykład okien wtyczki Revit do wykrywania kolizji zbudowany na Crystal.UI (zrzuty ekranu w `samples/CrystalClashRevitDemo/screenshots`).
+
+---
+
+## Najważniejsze cechy
+
+- **Estetyka shadcn/ui + wzorce Material Design** — schludne obrysy, semantyczne powierzchnie (`Background`, `Inset`, `Card`, `Popover`, `Header`, `Actionbar`), dyskretne mikroanimacje i znane deweloperom WPF właściwości dołączane (`*Assist`).
+- **Jedna przestrzeń nazw XAML** — wszystkie motywy, kontrolki, rozszerzenia znaczników i właściwości `*Assist` są dostępne przez wspólny schemat `http://schemas.crystalui.dev/xaml`, bez stosu wpisów `clr-namespace`.
+- **Dwupoziomowy system kolorów (`Light` i `Dark`)** — skale bazowe (`Crystal.Palette.*`), rozszerzone palety (`Crystal.Palette.Display.*`), pędzle semantyczne (`Crystal.Brush.*`) i reaktywne rozszerzenia znaczników `PaletteBrush` / `DisplayPaletteBrush`.
+- **Dynamiczna skala promienia narożników (`BaseRadius`)** — jedyna właściwość `BaseRadius` na `CrystalTheme` przelicza na bieżąco całą geometrię interfejsu (`Sm`..`Xl4` oraz aliasy komponentów `Control`, `Card`, `Button`, `Window`).
+- **Wydajność od razu** — zamrażanie pędzli (`po:Freeze="True"`), automatyczne generowanie zamrożonych `SolidColorBrush` dla palet i leniwe buforowanie geometrii ikon wektorowych.
+- **Wektorowe ikony Lucide (`PackIcon`)** — wbudowany zestaw ikon z presetami rozmiaru, rozszerzenie `{crystal:PackIcon}`, przekształcenia (`Flip`, `Rotation`, sprzętowo przyspieszany `Spin`) i semantyczne tła `PackIconContainer`.
+- **Kompletna infrastruktura okien (`CrystalWindow`)** — własne okno z wbudowanymi slotami na systemowy `Banner`, kolejkę powiadomień `Snackbar`, `DialogHost` w oknie i modalne okna `CrystalDialog` / `CrystalErrorDialog`.
+
+---
+
+## Szybki start
+
+### 1. Instalacja pakietu
+
+Zainstaluj pakiet `Crystal.UI` przez .NET CLI lub menedżer pakietów NuGet (docelowo wybierany jest automatycznie `net48` lub `net8.0-windows`):
+
+```bash
+dotnet add package Crystal.UI
+```
+
+### 2. Podłączenie w `App.xaml`
+
+Dodaj słownik główny `CrystalTheme` — automatycznie wczytuje metryki, cienie, skalę promienia i wybrany motyw (`Light` lub `Dark`), a przy `IncludeControls="True"` stosuje style bazowe do wszystkich standardowych kontrolek WPF:
+
+```xml
+<Application x:Class="MyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme Theme="Light"
+                                      BaseRadius="6"
+                                      IncludeControls="True" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+### 3. Użycie okna i komponentów
+
+Aby uzyskać własny pasek tytułu oraz wbudowaną infrastrukturę okien dialogowych, banerów i powiadomień, użyj `CrystalWindow` jako elementu głównego okna:
+
+```xml
+<crystal:CrystalWindow x:Class="MyApp.MainWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:crystal="http://schemas.crystalui.dev/xaml"
+                       Title="My Application"
+                       Width="960"
+                       Height="640">
+    <Grid Margin="24">
+        <Button HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Content="Save changes" />
+    </Grid>
+</crystal:CrystalWindow>
+```
+
+> **Uwaga:** upewnij się, że w code-behind (`MainWindow.xaml.cs`) klasa bazowa `Window` została albo usunięta z deklaracji `partial class MainWindow`, albo zastąpiona przez `CrystalWindow`.
+
+### 4. Sterowanie motywem i promieniem z C#
+
+Przełączanie schematu kolorów w czasie działania:
+
+```csharp
+using Crystal.UI.Theming;
+
+// Instant theme switch (Light / Dark)
+ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+```
+
+Dynamiczna zmiana bazowego promienia narożników (`BaseRadius`) przez podłączoną instancję `CrystalTheme`:
+
+```csharp
+using System.Linq;
+using System.Windows;
+using Crystal.UI.Theming;
+
+var crystalTheme = Application.Current.Resources.MergedDictionaries
+    .OfType<CrystalTheme>()
+    .FirstOrDefault();
+
+if (crystalTheme is not null)
+{
+    crystalTheme.BaseRadius = 10; // Recomputes the whole Crystal.Radius.* scale on the fly
+}
+```
+
+W razie potrzeby `CrystalTheme` można utworzyć programowo w jednym przebiegu (na przykład przy stosowaniu ustawień użytkownika przed pokazaniem okna głównego):
+
+```csharp
+var theme = new CrystalTheme(
+    theme: CrystalThemeVariant.Light,
+    baseRadius: 6,
+    includeControls: true);
+
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+---
+
+## Wskazówki dotyczące zasobów w WPF
+
+- **`DynamicResource` dla motywów i promieni:** tworząc własne szablony i kontenery, odwołuj się do pędzli semantycznych (`Crystal.Brush.*`) i tokenów promienia (`Crystal.Radius.*`) przez `{DynamicResource ...}`. `{StaticResource ...}` utrwala wartość w chwili ładowania XAML i elementy nie zaktualizują się po wywołaniu `ThemeManager.SetTheme(...)` ani po zmianie `BaseRadius`.
+- **Rozszerzenia znaczników palety:** aby powiązać się bezpośrednio z odcieniami skal kolorów z automatyczną reakcją na zmianę motywu, użyj `{crystal:PaletteBrush ...}` i `{crystal:DisplayPaletteBrush ...}` zamiast ręcznie duplikować wyzwalacze motywu.
+- **Dołączanie modułowe:** jeśli potrzebujesz tylko tokenów projektowych i palet bez nadpisywania niejawnych stylów standardowych elementów WPF, ustaw `IncludeControls="False"` na `CrystalTheme`.
+
+---
+
+## Zawartość biblioteki
+
+### Tokeny projektowe
+| Kategoria | Opis |
+| :--- | :--- |
+| **Kolory** | Semantyczne pędzle `Crystal.Brush.*` (powierzchnie, akcenty, statusy `Primary`, `Success`, `Warning`, `Destructive`, `Done`, seria `Chart.1`..`Chart.5`), skale bazowe palety i `Display`. |
+| **Tokeny** | Typografia (`Crystal.FontSize.Heading`, `Title`, `Body`, `Caption`), skala odstępów `Crystal.Spacing.*` (`4..32 px`), standardowe wysokości kontrolek (`24..36 px`) i dynamiczna skala `Crystal.Radius.*`. |
+
+### Komponenty i kontenery
+| Komponent | Przeznaczenie |
+| :--- | :--- |
+| **Window / DialogHost** | `CrystalWindow`, natywne okna modalne `CrystalDialog` i `CrystalErrorDialog`, nakładka w oknie `DialogHost` oraz wbudowane zarządzanie banerami/powiadomieniami. |
+| **DrawerHost** | Wysuwane panele boczne do nawigacji i inspektorów kontekstowych nad treścią. |
+| **Actionbar** | Pływający, odwrócony pasek do akcji wsadowych i kontekstowych, z licznikiem zaznaczenia, animacją i zamykaniem klawiszem `Esc`. |
+| **Banner & Snackbar** | Paski informacyjne systemu (`Subtle`, `Filled`, `Outline`; `Inline` / `Stacked`) oraz kolejka powiadomień wyskakujących. |
+| **PackIcon** | Wektorowe ikony Lucide, rozszerzenie `{crystal:PackIcon}` i kontener `PackIconContainer` (`Outline`, `Subtle`, `Soft`, `Filled`, `Ghost`). |
+| **Button** | Przyciski różnych wariantów i rozmiarów, przyciski ikonowe oraz konfiguracja przez `ButtonAssist`. |
+| **Input** | Pola wprowadzania, selektory i kontrolki tekstowe z obsługą podpowiedzi, ikon i stanów walidacji. |
+| **Card / GroupBox / Expander** | Karty powierzchni z kontrolą promienia i cienia (`ElevationAssist`), grupowanie i zwijalne bloki. |
+| **Badge & Tag** | Kompaktowe wskaźniki, liczniki i etykiety semantyczne. |
+| **DataGrid / ListView / Tab / Menu** | Stylizowane tabele, listy, zakładki, menu kontekstowe, `Divider`, `ProgressBar` i własny `ScrollViewer`. |
+
+---
+
+## Aplikacja demonstracyjna (`Crystal.UI.Demo`)
+
+Projekt **`Crystal.UI.Demo`** służy jako żywa dokumentacja i piaskownica systemu projektowego:
+- oglądanie każdego wariantu stylu, schematu kolorów i stanu każdej kontrolki;
+- przycisk inspektora **`</>`** obok każdego przykładu (oparty na `ShowMeTheXAML` i `AvalonEdit`) do oglądania i kopiowania gotowego znacznika XAML;
+- natychmiastowa weryfikacja komponentów w motywach **Light / Dark** i przy różnych presetach **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+
+<img src="docs/1.png" alt="Ekran 1" />
+<img src="docs/2.png" alt="Ekran 2" />
+<img src="docs/3.png" alt="Ekran 3" />
+<img src="docs/4.png" alt="Ekran 4" />
+<img src="docs/5.png" alt="Ekran 5" />
+<img src="docs/6.png" alt="Ekran 6" />
+---
+
+## Wizytówka: okna wtyczki wykrywania kolizji (`samples/CrystalClashRevitDemo`)
+
+Okna demonstracyjne hipotetycznej wtyczki Revit **ClashCheck**, złożone wyłącznie z kontrolek i tokenów biblioteki:
+wyszukiwanie kolizji, tabela wyników, karta elementu i edytor reguł w ciemnym motywie.
+Źródła XAML są w `samples/CrystalClashRevitDemo/Windows`, podglądy HTML w
+`samples/CrystalClashRevitDemo/preview`, galeria to `samples/CrystalClashRevitDemo/screenshots.html`.
+
+<table>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Wyszukiwanie kolizji" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Wyniki sprawdzenia" /></td>
+</tr>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Karta elementu" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Reguły sprawdzenia, ciemny motyw" /></td>
+</tr>
+</table>
+
+### Kompozyty dla wtyczek (`Crystal.UI.Demo`)
+
+Gotowe bloki złożone z aplikacji demonstracyjnej (bez nowych kontrolek — tylko `Card`, `Tag`, `Badge`,
+`TreeView`, `ListView`, `CheckBox`, `Button`): przeglądarka modelu, edytor reguł i karta elementu.
+Podglądy HTML są w `docs/preview/composites`.
+
+<table>
+<tr>
+<td><img src="docs/composites/model-browser.png" alt="Przeglądarka modelu" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/rules-editor.png" alt="Edytor reguł sprawdzenia" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/element-card.png" alt="Karta elementu" /></td>
+</tr>
+</table>
+---
+
+## Struktura repozytorium
+
+```text
+├── Crystal.UI/               # Source of the library's styles, themes and controls (net48; net8.0-windows)
+├── Crystal.UI.Demo/          # Demo application and interactive component catalogue
+├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
+├── Crystal.UI.slnx           # Solution file (XML Solution format)
+└── LICENSE.txt               # License agreement
+```
+
+---
+
+## Wymagania i budowa
+
+### Użycie pakietu w aplikacji
+- **SO:** Windows 10 / Windows 11 (lub Windows Server z obsługą Desktop Experience)
+- **Platforma docelowa:** `.NET Framework 4.8` lub `.NET 8.0+` (`net8.0-windows`)
+
+### Budowa repozytorium ze źródeł
+- **IDE:** Visual Studio 2022 (**17.13+** lub **17.10+** z włączoną obsługą `.slnx`) lub JetBrains Rider **2024.2+**
+- **SDK:** `.NET Framework 4.8 Developer Pack` i `.NET 8 SDK` (do budowy pliku `.slnx` bezpośrednio z CLI zalecane jest **.NET SDK 9.0.200+**)
+
+Klonowanie i uruchomienie aplikacji demonstracyjnej z wiersza poleceń:
+
+```bash
+git clone https://github.com/andreev777/Crystal.UI.git
+cd Crystal.UI
+
+# Build the solution (requires .NET SDK 9.0.200+)
+dotnet build Crystal.UI.slnx -c Release
+
+# Or build and run the project directly (if only the .NET 8 SDK is installed)
+dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+```
+
+---
+
+## Licencja
+
+Warunki dystrybucji i użytkowania podano w [LICENSE.txt](LICENSE.txt).

@@ -292,7 +292,9 @@ jobs:
           # The release tag must be an annotated tag (git tag -a). actions/checkout fetches a shallow tag
           # ref that can point straight at the commit, so ask the remote: a peeled ref (refs/tags/v1.2.0^{})
           # exists only for an annotated tag.
-          $tagRefs = @(git ls-remote --tags origin "${{ github.ref_name }}")
+          # The pattern must keep the refs/tags/ prefix: a bare name matches the tag only and git then
+          # omits the peeled line; refs/tags/<name>* returns refs/tags/v1.2.0 and refs/tags/v1.2.0^{}.
+          $tagRefs = @(git ls-remote --tags origin "refs/tags/${{ github.ref_name }}*")
           $peeled = @($tagRefs | Where-Object { $_ -like '*^{}' })
           if ($tagRefs.Count -eq 0) {
             throw "the tag ${{ github.ref_name }} is not on the remote"

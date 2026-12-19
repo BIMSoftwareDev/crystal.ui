@@ -12,6 +12,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   without a satellite now gets English instead of Russian. The public API is unchanged — the next release
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
+### Changed
+- Contrast (WCAG 1.4.11, 3:1 for non-text): `Crystal.Brush.Input` raised in both themes (Light
+  `Neutral.7`, Dark `Neutral.8`), new `Crystal.Brush.Border.Control` used by the Outline button frame, and
+  new `Crystal.Brush.Link` (Light `Blue.5`, Dark `Blue.4`) used by `Crystal.Button.Link` — it was
+  4.08:1 in Dark. `tools/contrast_audit.py` now also audits the non-text pairs at 3:1.
+
 ### Added
 - `docs/AUDIT-2026-12-round4.md` — the round-4 full by-role audit of the fork (`develop` at `170f69d`):
   seven role auditors (architect, designer/accessibility, QA, DevOps/security, technical writer, Revit

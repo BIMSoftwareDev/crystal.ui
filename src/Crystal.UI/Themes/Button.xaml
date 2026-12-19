@@ -275,7 +275,7 @@
 
     <Style x:Key="Crystal.Button.Outline" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Crystal.Button}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Control}" />
         <Setter Property="controls:ButtonAssist.IconForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         <Setter Property="controls:ButtonAssist.HoverBackground" Value="{DynamicResource Crystal.Brush.Secondary.Hover}" />
         <Setter Property="controls:ButtonAssist.PressedBackground" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
@@ -308,7 +308,7 @@
     </Style>
 
     <Style x:Key="Crystal.Button.Link" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Crystal.Button}">
-        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Link}" />
         <Setter Property="controls:ButtonAssist.UnderlineOnHover" Value="True" />
     </Style>
 

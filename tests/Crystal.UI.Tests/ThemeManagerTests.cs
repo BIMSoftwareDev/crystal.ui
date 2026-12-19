@@ -1,4 +1,4 @@
-using Crystal.UI.Theming;
+﻿using Crystal.UI.Theming;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -84,6 +84,90 @@ public class ThemeManagerTests
 
                 ThemeManager.Toggle();
                 Assert.Equal(CrystalThemeVariant.Light, ThemeManager.Theme);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    [Fact]
+    public void Subscribe_receives_theme_changes_until_disposed()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                var events = new List<CrystalThemeChangedEventArgs>();
+                var subscription = ThemeManager.Subscribe(e => events.Add(e));
+                try
+                {
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                    ThemeManager.SetTheme(CrystalThemeVariant.Light);
+
+                    Assert.Equal(2, events.Count);
+                    Assert.Equal(CrystalThemeVariant.Light, events[0].OldTheme);
+                    Assert.Equal(CrystalThemeVariant.Dark, events[0].NewTheme);
+                    Assert.Equal(CrystalThemeVariant.Dark, events[1].OldTheme);
+                    Assert.Equal(CrystalThemeVariant.Light, events[1].NewTheme);
+                }
+                finally
+                {
+                    subscription.Dispose();
+                }
+
+                ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+
+                Assert.Equal(2, events.Count);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    [Fact]
+    public void Subscribe_supports_disposing_twice_and_rejects_null()
+    {
+        StaRunner.Run(() =>
+        {
+            var subscription = ThemeManager.Subscribe(_ => { });
+            subscription.Dispose();
+            subscription.Dispose();
+
+            Assert.Throws<ArgumentNullException>(() => ThemeManager.Subscribe(null!));
+        });
+    }
+
+    [Fact]
+    public void Subscribe_keeps_a_static_handler_until_disposed()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                var calls = 0;
+                var subscription = ThemeManager.Subscribe(StaticHandler);
+                try
+                {
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                    Assert.Equal(1, calls);
+                }
+                finally
+                {
+                    subscription.Dispose();
+                }
+
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                Assert.Equal(1, calls);
+
+                void StaticHandler(CrystalThemeChangedEventArgs args) => calls++;
             }
             finally
             {

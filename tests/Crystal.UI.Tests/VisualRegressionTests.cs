@@ -1,4 +1,5 @@
-using System.IO;
+﻿using System.IO;
+using System.Windows;
 using Crystal.UI.Theming;
 using Xunit;
 
@@ -11,18 +12,30 @@ namespace Crystal.UI.Tests.Visual;
 /// </summary>
 public class VisualRegressionTests
 {
+    private static FrameworkElement BuildScene(string scene) => scene switch
+    {
+        "showcase" => VisualScene.BuildShowcase(),
+        "inputs" => VisualScene.BuildInputs(),
+        "content" => VisualScene.BuildContent(),
+        _ => throw new ArgumentOutOfRangeException(nameof(scene), scene, "Unknown visual scene."),
+    };
+
     private static string BaselinesDir =>
         Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
 
     [Theory]
-    [InlineData(CrystalThemeVariant.Light, 96)]
-    [InlineData(CrystalThemeVariant.Dark, 96)]
-    [InlineData(CrystalThemeVariant.Light, 144)]
-    [InlineData(CrystalThemeVariant.Dark, 144)]
-    public void Showcase_scene_matches_baseline(CrystalThemeVariant variant, int dpi)
+    [InlineData("showcase", CrystalThemeVariant.Light, 96)]
+    [InlineData("showcase", CrystalThemeVariant.Dark, 96)]
+    [InlineData("showcase", CrystalThemeVariant.Light, 144)]
+    [InlineData("showcase", CrystalThemeVariant.Dark, 144)]
+    [InlineData("inputs", CrystalThemeVariant.Light, 96)]
+    [InlineData("inputs", CrystalThemeVariant.Dark, 96)]
+    [InlineData("content", CrystalThemeVariant.Light, 96)]
+    [InlineData("content", CrystalThemeVariant.Dark, 96)]
+    public void Scene_matches_baseline(string scene, CrystalThemeVariant variant, int dpi)
     {
         var dpiLabel = dpi == 96 ? "100" : "150";
-        var name = $"showcase-{variant.ToString().ToLowerInvariant()}-{dpiLabel}";
+        var name = $"{scene}-{variant.ToString().ToLowerInvariant()}-{dpiLabel}";
         var baselinePath = Path.Combine(BaselinesDir, name + ".png");
 
         byte[]? png = null;
@@ -34,7 +47,7 @@ public class VisualRegressionTests
             {
                 var theme = new CrystalTheme(variant, includeControls: true);
                 VisualTestHost.UseTheme(theme);
-                var root = VisualScene.BuildShowcase();
+                var root = BuildScene(scene);
                 var bitmap = VisualTestHost.Render(root, dpi);
                 png = VisualTestHost.EncodePng(bitmap);
             }

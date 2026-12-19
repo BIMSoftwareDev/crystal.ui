@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Crystal.UI.Controls;
@@ -138,6 +138,164 @@ internal static class VisualScene
             IsExpanded = true,
             Margin = new Thickness(0, 12, 0, 0),
             Content = new TextBlock { Text = "Expander content" },
+        });
+
+        return root;
+    }
+
+    public const double InputsWidth = 640;
+    public const double InputsHeight = 300;
+    public const double ContentWidth = 640;
+    public const double ContentHeight = 360;
+
+    /// <summary>Input controls scene: TextBox, PasswordBox, switch, CheckBox, ComboBox and a button row.</summary>
+    public static FrameworkElement BuildInputs()
+    {
+        var root = new Border
+        {
+            Width = InputsWidth,
+            Height = InputsHeight,
+            Padding = new Thickness(20),
+        };
+        root.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+
+        var stack = new StackPanel { Orientation = Orientation.Vertical };
+        root.Child = stack;
+
+        var heading = new TextBlock { Text = "Crystal.UI — inputs" };
+        heading.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBlock.Heading");
+        stack.Children.Add(heading);
+
+        var textBox = new TextBox
+        {
+            Width = 260,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Text = "Duct 200",
+        };
+        TextBoxAssist.SetLabel(textBox, "Element name");
+        TextBoxAssist.SetHint(textBox, "Type to search...");
+        stack.Children.Add(textBox);
+
+        var password = new PasswordBox
+        {
+            Width = 260,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Password = "Secret2026",
+        };
+        TextBoxAssist.SetLabel(password, "Password");
+        TextBoxAssist.SetHint(password, "Enter a password...");
+        stack.Children.Add(password);
+
+        var toggles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        toggles.Children.Add(new CheckBox
+        {
+            Content = "Dark mode",
+            IsChecked = true,
+            Style = (Style)root.FindResource("Crystal.SwitchCheckBox"),
+            Margin = new Thickness(0, 0, 12, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        toggles.Children.Add(new CheckBox
+        {
+            Content = "Enabled",
+            IsChecked = true,
+            Margin = new Thickness(0, 0, 12, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        toggles.Children.Add(new CheckBox
+        {
+            Content = "Disabled",
+            IsEnabled = false,
+            Margin = new Thickness(0, 0, 12, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        stack.Children.Add(toggles);
+
+        var combo = new ComboBox
+        {
+            Width = 200,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        combo.Items.Add("Revit");
+        combo.Items.Add("IFC");
+        combo.Items.Add("Navisworks");
+        combo.SelectedIndex = 0;
+        stack.Children.Add(combo);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(new Button
+        {
+            Content = "Apply",
+            Style = (Style)root.FindResource("Crystal.Button.Primary"),
+            Margin = new Thickness(0, 0, 8, 0),
+        });
+        buttons.Children.Add(new Button
+        {
+            Content = "Reset",
+            Style = (Style)root.FindResource("Crystal.Button.Secondary"),
+        });
+        stack.Children.Add(buttons);
+
+        return root;
+    }
+
+    /// <summary>Content controls scene: Card, TabControl, ListView and a ProgressBar in a two column layout.</summary>
+    public static FrameworkElement BuildContent()
+    {
+        var root = new Border
+        {
+            Width = ContentWidth,
+            Height = ContentHeight,
+            Padding = new Thickness(20),
+        };
+        root.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        root.Child = grid;
+
+        var left = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 0, 12, 0) };
+        grid.Children.Add(left);
+
+        var heading = new TextBlock { Text = "Crystal.UI — content" };
+        heading.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBlock.Heading");
+        left.Children.Add(heading);
+
+        left.Children.Add(new Card
+        {
+            Header = "Clash summary",
+            Content = new TextBlock { Text = "For review: 12 clashes on 3 floors." },
+            Footer = "Updated 10:42",
+            Margin = new Thickness(0, 12, 0, 0),
+        });
+
+        var tabs = new TabControl { Margin = new Thickness(0, 12, 0, 0), Height = 130 };
+        tabs.Items.Add(new TabItem { Header = "Overview", Content = new TextBlock { Text = "Summary of the selection." } });
+        tabs.Items.Add(new TabItem { Header = "Details", Content = new TextBlock { Text = "Element properties." } });
+        tabs.SelectedIndex = 0;
+        left.Children.Add(tabs);
+
+        var right = new StackPanel { Orientation = Orientation.Vertical };
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(right);
+
+        var list = new ListView { Height = 150 };
+        list.Items.Add("Wall 200 — Level 1");
+        list.Items.Add("Duct 250 — Level 2");
+        list.Items.Add("Door 900 — Level 1");
+        list.SelectedIndex = 0;
+        right.Children.Add(list);
+
+        right.Children.Add(new ProgressBar
+        {
+            Value = 35,
+            Width = 140,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
         });
 
         return root;

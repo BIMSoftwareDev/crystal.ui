@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Trimming of Icons.json: the path data coordinates are rounded to 1 decimal digit.
 
 Icons.json (the Lucide paths) weighs 7.2 MB and is embedded in the Crystal.UI assembly as an
@@ -12,6 +12,7 @@ rounded to DECIMALS digits. Run:
 
     python tools/trim_icons.py           # rewrite Icons.json
     python tools/trim_icons.py --check   # verify that the file is trimmed already (CI)
+    python tools/trim_icons.py --subset Search,Close --out Icons.subset.json   # only the named icons
 
 The check in CI exists so that after updating the Lucide set you do not forget to run the
 script again (the file size only tells you about it by accident).
@@ -56,10 +57,39 @@ def build() -> str:
     return json.dumps(trimmed, ensure_ascii=False, separators=(",", ":"))
 
 
+def subset(names: list[str], output: Path) -> int:
+    """Writes a trimmed Icons.json that contains only the named icons (for a size-sensitive build)."""
+    icons: dict[str, str] = json.loads(ICONS.read_text(encoding="utf-8-sig"))
+    unknown = [name for name in names if name not in icons]
+    if unknown:
+        print("Unknown icon names: " + ", ".join(unknown), file=sys.stderr)
+        return 1
+    chosen = {name: icons[name] for name in names}
+    trimmed = {name: trim_path(path) if path else path for name, path in chosen.items()}
+    output.write_text(json.dumps(trimmed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {len(trimmed)} of {len(icons)} icons to {output} ({output.stat().st_size} bytes).")
+    print(
+        "To build a smaller plugin, copy that file over src/Crystal.UI/Themes/Resources/Icons.json "
+        "in a private build; keep the full set in the shared repository (the CI --check guard expects it)."
+    )
+    return 0
+
+
 def main() -> int:
     if not ICONS.exists():
         print(f"Icons.json not found: {ICONS}", file=sys.stderr)
         return 1
+
+    args = sys.argv[1:]
+    if "--subset" in args:
+        index = args.index("--subset")
+        if index + 1 >= len(args):
+            print("Usage: python tools/trim_icons.py --subset Name1,Name2 [--out FILE]", file=sys.stderr)
+            return 2
+        names = [name.strip() for name in args[index + 1].split(",") if name.strip()]
+        out_index = args.index("--out") if "--out" in args else -1
+        output = Path(args[out_index + 1]) if out_index >= 0 else ROOT / "Icons.subset.json"
+        return subset(names, output)
 
     expected = build()
     current = ICONS.read_text(encoding="utf-8-sig")

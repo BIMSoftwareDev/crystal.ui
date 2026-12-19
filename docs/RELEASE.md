@@ -21,7 +21,7 @@ not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.m
 5. Push the branch, wait for the green run, then tag and push the tag:
 
    ```bash
-   git tag v1.1.0
+   git tag -a v1.1.0 -m "Crystal.UI 1.1.0"   # annotated: the pack job refuses a lightweight tag
    git push origin v1.1.0
    ```
 

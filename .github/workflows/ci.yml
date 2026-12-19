@@ -289,6 +289,12 @@ jobs:
           if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($version))\]") {
             throw "CHANGELOG.md has no '## [$version]' section - move [Unreleased] to [$version] before tagging"
           }
+          # The release tag must be an annotated tag (git tag -a): git cat-file -t prints "tag" for an
+          # annotated tag and "commit" for a lightweight one.
+          $tagType = (git cat-file -t "${{ github.ref_name }}").Trim()
+          if ($tagType -ne 'tag') {
+            throw "the tag ${{ github.ref_name }} is lightweight - create it with: git tag -a ${{ github.ref_name }} -m \"Crystal.UI $version\""
+          }
 
       - name: Pack
         run: >

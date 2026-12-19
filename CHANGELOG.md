@@ -13,6 +13,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Release tags are annotated and guarded (round-4 `F4-OP-07`): the `pack` job fails on a lightweight tag
+  (`git cat-file -t` must print `tag`), `docs/RELEASE.md` shows `git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"`,
+  and the existing `v1.1.0` tag was re-created as an annotated tag; the repository has a tag ruleset for
+  `v*` (no deletion, no move) and a branch ruleset for `main` (no deletion, no force-push; administrators
+  may bypass).
 - Motion tokens are enforced (round-4 `F4-DS-07`): two more `Crystal.Motion.*` durations (`Instant` 0.08 s,
   `Long` 0.8 s) next to `Fast`, `Normal`, `Slow` and `ProgressIndeterminate`, and the 73 raw `Duration` literals
   of 23 theme dictionaries now reference them (`Duration="0"` stays a literal); the dictionaries that use a

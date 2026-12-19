@@ -35,4 +35,9 @@
     <ProjectReference Include="..\..\src\Crystal.UI.Demo\Crystal.UI.Demo.csproj" />
   </ItemGroup>
 
+  <!-- The clash-detection sample application is net8.0-windows only as well: its windows have goldens there. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <ProjectReference Include="..\..\samples\CrystalClashRevitDemo\CrystalClashRevitDemo.csproj" />
+  </ItemGroup>
+
 </Project>

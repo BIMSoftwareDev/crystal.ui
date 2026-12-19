@@ -43,6 +43,44 @@ public class DemoViewGoldenTests
             png!);
     }
 
+    /// <summary>
+    /// The pages rendered in the dark theme as well: one of each control family (the same six pages as the
+    /// README screenshots). A dark-theme regression is caught there without a golden for every page.
+    /// </summary>
+    public static IEnumerable<object[]> DarkViews => new[]
+    {
+        "Home", "Button", "Card", "Input", "TreeView", "Snackbar"
+    }.Select(name => new object[] { name });
+
+    [Theory]
+    [MemberData(nameof(DarkViews))]
+    public void Dark_view_matches_baseline(string name)
+    {
+        Assert.Contains(name, DemoViewScene.Names);
+
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var root = DemoViewScene.Build(name, CrystalThemeVariant.Dark);
+                var bitmap = VisualTestHost.Render(root, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(
+            Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "views-dark"),
+            name.ToLowerInvariant(),
+            png!);
+    }
+
     [Fact]
     public void Every_demo_view_has_a_scene()
     {

@@ -14,7 +14,7 @@
 
 </div>
 
-**语言：** [English](README.md) | [Russian](README.ru.md) | 中文（简体）
+**语言：** [English](README.md) | [Russian](README.ru.md) | 中文（简体） | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [日本語](README.ja.md)
 
 ---
 

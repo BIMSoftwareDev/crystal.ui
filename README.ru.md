@@ -14,7 +14,7 @@
 
 </div>
 
-**Язык:** [English](README.md) | Русский | [中文（简体）](README.zh-Hans.md)
+**Язык:** [English](README.md) | Русский | [中文（简体）](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [日本語](README.ja.md)
 
 ---
 

@@ -2,18 +2,23 @@
 
 A practical guide: how to reference the library from a Revit plugin (2024/2025), where the theme
 lives, how to follow the Revit theme, how to show long-running operations and remember window
-positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template
-(the `templates/crystal-revit-plugin` folder).
+positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template, shipped as the
+`BIMSoftwareDev.Crystal.UI.Templates` NuGet template package (the sources are in `templates/crystal-revit-plugin`).
 
 ## 1. Template
 
 ```powershell
-dotnet new install .\templates\crystal-revit-plugin
+# the template package (or: dotnet new install .\templates\crystal-revit-plugin from a source checkout)
+dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
 # Revit 2024 instead of the default Revit 2025:
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
 ```
+
+The generated project references the library by its pinned NuGet version (`BIMSoftwareDev.Crystal.UI`);
+CI checks that the version in `templates/crystal-revit-plugin/CrystalRevitPlugin.csproj` equals the
+`<Version>` of `src/Crystal.UI/Crystal.UI.csproj`, so a release must bump both.
 
 The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
 (DockablePane), `RevitThemeSync` (theme ↔ Revit), `ClashPaneViewModel` + `ClashScanService`

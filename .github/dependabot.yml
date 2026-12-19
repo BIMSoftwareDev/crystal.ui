@@ -39,3 +39,11 @@ updates:
     groups:
       samples:
         patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /templates/crystal-revit-plugin
+    schedule:
+      interval: weekly
+    groups:
+      templates:
+        patterns: [ '*' ]

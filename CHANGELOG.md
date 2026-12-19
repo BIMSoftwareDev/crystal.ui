@@ -13,6 +13,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- The Revit plugin template ships as the `BIMSoftwareDev.Crystal.UI.Templates` NuGet template package
+  (`templates/Crystal.UI.Templates.csproj`, `PackageType=Template`): `dotnet new install
+  BIMSoftwareDev.Crystal.UI.Templates`. CI packs it and installs the template from the package for the
+  smoke builds, and fails when the `BIMSoftwareDev.Crystal.UI` version the template pins differs from the
+  library's `<Version>`; the release packs both packages; dependabot watches the template's packages.
 - Localized defaults no longer freeze at type initialization: the dialog captions and the error dialog title,
   the dialog host captions, the progress cancel text, the action bar selection format and close tooltip, the
   ComboBox search hint / not-found text and the DataGrid empty text are `null` dependency property defaults

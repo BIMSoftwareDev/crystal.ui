@@ -16,7 +16,9 @@
 ## Creating a project
 
 ```powershell
-dotnet new install .\templates\crystal-revit-plugin
+# the NuGet template package (BIMSoftwareDev.Crystal.UI.Templates), or from a source checkout:
+# dotnet new install .\templates\crystal-revit-plugin
+dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
 # Revit 2024 instead of the default Revit 2025:

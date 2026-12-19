@@ -169,10 +169,27 @@ jobs:
             Get-Content $file.FullName | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           }
 
+      - name: Check the template pins the library version
+        shell: pwsh
+        run: |
+          $library = [regex]::Match((Get-Content src/Crystal.UI/Crystal.UI.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value
+          $template = [regex]::Match((Get-Content templates/crystal-revit-plugin/CrystalRevitPlugin.csproj -Raw), 'Include="BIMSoftwareDev\.Crystal\.UI" Version="([^"]+)"').Groups[1].Value
+          if (-not $template) { throw 'templates/crystal-revit-plugin/CrystalRevitPlugin.csproj has no BIMSoftwareDev.Crystal.UI PackageReference' }
+          if ($template -ne $library) {
+            throw "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj pins BIMSoftwareDev.Crystal.UI $template but src/Crystal.UI/Crystal.UI.csproj is $library - update the template's PackageReference"
+          }
+
       - name: Template smoke (dotnet new + build, Revit 2025 and 2024)
         shell: pwsh
         run: |
-          dotnet new install ./templates/crystal-revit-plugin
+          # Install the template from the packed NuGet template package (the way a plugin author gets it),
+          # not from the loose folder.
+          $tplFeed = Join-Path $env:RUNNER_TEMP 'crystal-templates'
+          New-Item -ItemType Directory -Force -Path $tplFeed | Out-Null
+          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed
+          $tplPackage = Get-ChildItem $tplFeed -Filter 'BIMSoftwareDev.Crystal.UI.Templates.*.nupkg' | Select-Object -First 1
+          if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
+          dotnet new install $tplPackage.FullName
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'
           dotnet new crystal-revit-plugin -n ClashCheck -o $dir
           dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release `
@@ -266,6 +283,9 @@ jobs:
       - name: Pack
         run: >
           dotnet pack src/Crystal.UI/Crystal.UI.csproj
+          -c Release -o artifacts
+          -p:Version=${{ steps.version.outputs.version }}
+          && dotnet pack templates/Crystal.UI.Templates.csproj
           -c Release -o artifacts
           -p:Version=${{ steps.version.outputs.version }}
 

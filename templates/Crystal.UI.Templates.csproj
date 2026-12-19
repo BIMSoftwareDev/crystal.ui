@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The template as a NuGet template package:
+       dotnet new install BIMSoftwareDev.Crystal.UI.Templates
+       The package carries the crystal-revit-plugin folder under content/ with its .template.config.
+       The version of Crystal.UI the generated project pins lives in
+       crystal-revit-plugin/CrystalRevitPlugin.csproj and is checked against src/Crystal.UI/Crystal.UI.csproj
+       by the CI step "Check the template pins the library version". -->
+  <PropertyGroup>
+    <PackageId>BIMSoftwareDev.Crystal.UI.Templates</PackageId>
+    <Version>1.1.0</Version>
+    <Title>Crystal.UI templates</Title>
+    <Authors>BIMSoftwareDev</Authors>
+    <Description>Project templates for Crystal.UI: "dotnet new crystal-revit-plugin" generates a Revit plugin on Crystal.UI (DockablePane, theme sync, Snackbar, window placement; Revit 2025 .NET 8 and Revit 2024 .NET Framework 4.8 variants).</Description>
+    <PackageTags>dotnet-new;templates;crystal-ui;wpf;revit</PackageTags>
+    <PackageType>Template</PackageType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/BIMSoftwareDev/crystal.ui</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <!-- .template.config is a dot folder and is packed only with the default excludes off -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- a template package has content only, no lib folder for the target framework -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="crystal-revit-plugin\**\*"
+             Exclude="crystal-revit-plugin\bin\**;crystal-revit-plugin\obj\**" />
+  </ItemGroup>
+
+</Project>

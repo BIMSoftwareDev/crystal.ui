@@ -22,6 +22,7 @@ namespace Crystal.UI.Theming
         private static readonly Uri _defaultsUri = Pack("Themes/Crystal.Defaults.xaml");
         private static readonly Uri _lightUri = Pack("Themes/Schemes/Light.xaml");
         private static readonly Uri _darkUri = Pack("Themes/Schemes/Dark.xaml");
+        private static readonly Uri _highContrastUri = Pack("Themes/Schemes/HighContrast.xaml");
 
         private readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _themeCache = new();
         private ResourceDictionary? _currentTheme;
@@ -146,7 +147,12 @@ namespace Crystal.UI.Theming
             {
                 next = new ResourceDictionary
                 {
-                    Source = theme == CrystalThemeVariant.Dark ? _darkUri : _lightUri
+                    Source = theme switch
+                    {
+                        CrystalThemeVariant.Dark => _darkUri,
+                        CrystalThemeVariant.HighContrast => _highContrastUri,
+                        _ => _lightUri
+                    }
                 };
                 EnsurePaletteBrushes(next);
                 _themeCache[theme] = next;

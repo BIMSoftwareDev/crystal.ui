@@ -5748,6 +5748,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+ToolTipTimings :: class static
   field System.String ShowDuration = Crystal.ToolTip.ShowDuration
 type Crystal.UI.Theming.CrystalThemeVariant :: enum
   field Crystal.UI.Theming.CrystalThemeVariant Dark = 1
+  field Crystal.UI.Theming.CrystalThemeVariant HighContrast = 2
   field Crystal.UI.Theming.CrystalThemeVariant Light = 0
 type Crystal.UI.Theming.DisplayPaletteBrushExtension :: class
   ctor ()
@@ -5768,6 +5769,7 @@ type Crystal.UI.Theming.SharedResourceDictionary :: class
   prop System.Uri Source { get; set; }
 type Crystal.UI.Theming.ThemeManager :: class static
   event System.EventHandler<Crystal.UI.Theming.CrystalThemeChangedEventArgs> ThemeChanged
+  method static Crystal.UI.Theming.CrystalThemeVariant GetSystemTheme()
   method static System.IDisposable Subscribe(System.Action<Crystal.UI.Theming.CrystalThemeChangedEventArgs> handler)
   method static System.IDisposable SubscribeWeak(System.Action<Crystal.UI.Theming.CrystalThemeChangedEventArgs> handler)
   method static System.Void SetTheme(Crystal.UI.Theming.CrystalThemeVariant theme)

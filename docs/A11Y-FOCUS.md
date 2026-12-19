@@ -85,3 +85,31 @@ listed `PART_*` buttons has a name in the markup, and
 `Screen_reader_names_come_from_CrystalStrings_not_literals` fails on any name typed as a literal in a
 theme file: every name is `{x:Static loc:CrystalStrings.*}` (built from `AutomationProperties.Name`,
 not only `ToolTip`) or a control's own localized property (`{TemplateBinding CloseButtonToolTip}`).
+
+## Windows High Contrast
+
+`CrystalThemeVariant.HighContrast` is the third theme variant: `Themes/Schemes/HighContrast.xaml` maps every
+`Crystal.Brush.*` of the Light/Dark schemes (209 keys, the same set — `ThemeTokenParityTests` checks it) to a
+`SystemColors` entry, so the UI follows the Windows High Contrast scheme the user picked:
+
+| Brushes | SystemColors |
+| :--- | :--- |
+| surfaces (`Background`, `Card`, `Popover`, `Muted`, `Secondary`, `Input`, `ToolTip`, the `*.Subtle` fills, …) | `Window` |
+| text (`Foreground`, `*.Foreground`, the text of outlined/subtle tags, the inverted banner icons) | `WindowText` |
+| fills, states, icons, dots, focus rings (`Primary`, `Accent`, `Success`, `Destructive`, `Hover`, `Selected`, `FocusRing*`, `Banner.*.Icon`, `Tag.*.Dot`, `Chart.1`) | `Highlight` |
+| text on a fill (`Primary.Foreground`, `*.Filled.Foreground`, `Tag.*.Filled.Foreground`, …) | `HighlightText` |
+| links and accent text (`Link`, `HotTrack`, `Destructive.Text`, `Actionbar.Destructive.Foreground`) | `HotTrack` |
+| muted text (`Muted.Foreground`, `Pale.Foreground`, `Banner.Description`, `Border.Muted`, scroll bar thumb, `Chart.4`) | `GrayText` |
+| borders (`Border`, `Border.Primary`, `Border.Control`, every `*.Border`) | `WindowFrame` |
+
+`Crystal.Brush.Overlay` stays black at 50% opacity. To follow the Windows setting on startup:
+
+```csharp
+ThemeManager.SetTheme(ThemeManager.GetSystemTheme());   // HighContrast while SystemParameters.HighContrast else Light
+```
+
+The scheme is static: the brushes are read when the theme dictionary is created, so a High Contrast switch made
+while the application runs needs `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())` again (the
+`SystemParameters.StaticPropertyChanged` event is the place to listen). `docs/TOKENS.md` and
+`tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has no hex values of
+its own (`High_contrast_scheme_uses_only_system_colors`).

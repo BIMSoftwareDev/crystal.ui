@@ -36,6 +36,40 @@ public class ThemeTokenParityTests
     }
 
     [Fact]
+    public void High_contrast_scheme_has_the_same_keys_as_light()
+    {
+        var light = Keys("Schemes/Light.xaml");
+        var highContrast = Keys("Schemes/HighContrast.xaml");
+
+        Assert.NotEmpty(highContrast);
+        Assert.Equal(light.OrderBy(x => x), highContrast.OrderBy(x => x));
+    }
+
+    [Fact]
+    public void High_contrast_scheme_uses_only_system_colors()
+    {
+        var text = File.ReadAllText(RepoPaths.ThemesFile("Schemes/HighContrast.xaml"));
+        var colors = Regex.Matches(text, "Color=\"([^\"]+)\"")
+            .Cast<Match>()
+            .Select(m => m.Groups[1].Value)
+            .Distinct()
+            .ToList();
+
+        var foreign = colors
+            .Where(c => !c.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal) && c != "#000000")
+            .ToList();
+        Assert.True(foreign.Count == 0, "High Contrast scheme colors outside SystemColors: " + string.Join(", ", foreign));
+
+        Assert.Contains("{x:Static SystemColors.WindowColor}", colors);
+        Assert.Contains("{x:Static SystemColors.WindowTextColor}", colors);
+        Assert.Contains("{x:Static SystemColors.HighlightColor}", colors);
+        Assert.Contains("{x:Static SystemColors.HighlightTextColor}", colors);
+
+        var paletteRefs = Refs("Schemes/HighContrast.xaml").ToList();
+        Assert.True(paletteRefs.Count == 0, "High Contrast scheme references palette colors: " + string.Join(", ", paletteRefs));
+    }
+
+    [Fact]
     public void Palette_keys_are_identical_in_light_and_dark()
     {
         var light = Keys("Palette/Palette.Light.xaml");

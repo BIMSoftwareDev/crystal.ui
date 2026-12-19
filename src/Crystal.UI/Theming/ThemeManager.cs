@@ -8,7 +8,15 @@ namespace Crystal.UI.Theming
         /// <summary>Light theme variant.</summary>
         Light,
         /// <summary>Dark theme variant.</summary>
-        Dark
+        Dark,
+        /// <summary>
+        /// Windows High Contrast variant: every <c>Crystal.Brush.*</c> is a <c>SystemColors</c> brush
+        /// (<c>Window</c>/<c>WindowText</c> for surfaces and text, <c>Highlight</c>/<c>HighlightText</c> for
+        /// fills and the text on them, <c>HotTrack</c> for links and accent text, <c>GrayText</c> for muted
+        /// text, <c>WindowFrame</c> for borders). Pick it with <c>SetTheme</c>, or with
+        /// <see cref="ThemeManager.GetSystemTheme"/> to follow <c>SystemParameters.HighContrast</c>.
+        /// </summary>
+        HighContrast
     }
 
     /// <summary>Arguments of the <c>ThemeChanged</c> event: the variant that was active before and after the switch.</summary>
@@ -137,6 +145,14 @@ namespace Crystal.UI.Theming
                 subscription.Invoke(args);
             }
         }
+
+        /// <summary>
+        /// The variant that follows the Windows settings: <see cref="CrystalThemeVariant.HighContrast"/> while
+        /// <c>SystemParameters.HighContrast</c> is on, otherwise <see cref="CrystalThemeVariant.Light"/>.
+        /// </summary>
+        /// <returns>The theme variant matching the current system settings.</returns>
+        public static CrystalThemeVariant GetSystemTheme()
+            => SystemParameters.HighContrast ? CrystalThemeVariant.HighContrast : CrystalThemeVariant.Light;
 
         /// <summary>Switches between the light and the dark variant.</summary>
         public static void Toggle()

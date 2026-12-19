@@ -76,6 +76,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   4.08:1 in Dark. `tools/contrast_audit.py` now also audits the non-text pairs at 3:1.
 
 ### Added
+- Windows High Contrast theme (round-4 `F4-DS-06`): `CrystalThemeVariant.HighContrast` and
+  `Themes/Schemes/HighContrast.xaml` map all 209 `Crystal.Brush.*` keys to `SystemColors` entries
+  (`Window`/`WindowText`, `Highlight`/`HighlightText`, `HotTrack`, `GrayText`, `WindowFrame`);
+  `ThemeManager.GetSystemTheme()` returns `HighContrast` while `SystemParameters.HighContrast` is on and
+  `Light` otherwise; parity tests for the key set and for the system-color-only values; a section in
+  `docs/A11Y-FOCUS.md`.
 - Tests: behaviour tests for `DialogHost` (defaults, `IsOpen`), `DrawerHost` (open/toggle/close-all
   bookkeeping), `DataGridAssist` and `TreeViewAssist` attached properties and `SideNavigation`
   (`ControlBehaviourTests`); CI gained a "Test gates" step that reads the trx counters into the job

@@ -7,7 +7,6 @@
 **WPF 向けのモダンなデザインシステムと XAML コンポーネントライブラリ**  
 **Material Design** の表現力と使いやすいパターンに、**shadcn/ui** の簡潔なエンジニアリング美学を組み合わせました。
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#動作要件とビルド)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#動作要件とビルド)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主な機能)
@@ -19,10 +18,6 @@
 
 ---
 
-> **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
-> fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
-> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
-
 ## ドキュメント
 
 - [docs/TOKENS.md](docs/TOKENS.md) — トークンの用語集: すべての `Crystal.Brush.*` ブラシ（Light/Dark の 16 進値）、
@@ -31,11 +26,9 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — コンポーネント別のデモセクションの索引。
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — UI 言語（既定は英語。ロシア語、ドイツ語、フランス語、イタリア語、スペイン語、ポルトガル語とブラジルポルトガル語、ポーランド語、チェコ語、ハンガリー語、オランダ語、トルコ語、スウェーデン語、デンマーク語、ノルウェー語、フィンランド語、日本語、韓国語、簡体字中国語と繁体字中国語がサテライト）、言語の切り替え方法、言語の追加方法。
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Revit プラグインでの Crystal.UI: DockablePane、テーマ、長時間処理。
-- [docs/MIGRATION.md](docs/MIGRATION.md) — 上流の `Crystal.UI` 1.0.0 や独自スタイルからの移行。
 - [docs/SEMVER.md](docs/SEMVER.md) — パブリック API、SemVer、非推奨化。
 - [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — キーボードフォーカス: コントロールのフォーカスリングとその検証方法。
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork の役割別監査の現状と所見、第 3 回の計画。
 
 ## プロジェクトについて
 

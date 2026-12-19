@@ -6,6 +6,7 @@ Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025
 | --- | ---: | ---: |
 | `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | ~145 ms | ~121 ms |
 | `CrystalTheme` + control styles built | ~290 ms | ~529 ms |
+| a `CrystalWindow` created and templated on a shared theme | see the CI job summary (`CrystalWindow: ~N ms per window`, budget 400 ms) | same |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
@@ -13,10 +14,16 @@ the file to the job summary of every run.
 
 ## Budgets
 
-The two tests assert `Icons.json` parses in under 600 ms and the theme builds in under 1000 ms on net8 /
-1600 ms on net48 — about 3× the recorded values, so a noisy runner does not flake while an
-order-of-magnitude regression fails the build. When the recorded baseline moves, update the table above
-and the constants in the test together.
+The tests assert `Icons.json` parses in under 600 ms, the theme builds in under 1000 ms on net8 /
+1600 ms on net48 and a `CrystalWindow` is created and templated in under 400 ms per window — about 3× the
+recorded values, so a noisy runner does not flake while an order-of-magnitude regression fails the build.
+When the recorded baseline moves, update the table above and the constants in the test together.
+
+The numbers are in-process and warm-JIT: the CLR and assembly load of the host application is not part of
+them, and the first touch of a type pays its JIT. The cold start of a plugin is dominated by the host
+(Revit), so the library keeps the per-window cost at zero extra theme work: create the theme once
+(`UiTheme.Shared` in the template) and let every window share it; a window then only instantiates the
+template (the 400 ms budget).
 
 ## One theme per process
 

@@ -13,6 +13,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Performance budgets cover the per-window cost (round-4 `F4-PE-03`): `StartupPerformanceTests` creates three
+  `CrystalWindow` instances on one shared theme and asserts under 400 ms per window, writes the measurement
+  to the startup summary; `docs/PERF.md` names the warm-JIT scope of the numbers and the shared-theme rule.
 - Release tags are annotated and guarded (round-4 `F4-OP-07`): the `pack` job fails on a lightweight tag
   (`git cat-file -t` must print `tag`), `docs/RELEASE.md` shows `git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"`,
   and the existing `v1.1.0` tag was re-created as an annotated tag; the repository has a tag ruleset for

@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Crystal.UI.Controls;
 using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -15,6 +16,10 @@ namespace Crystal.UI.Tests;
 /// 529 ms on net48. The test catches a regression of an order of magnitude on a noisy runner.
 /// The actual milliseconds go to the test output and to <c>startup-perf-*.md</c> next to the test assembly,
 /// which the CI step "Startup performance summary" appends to the job summary.
+/// The window budget measures the per-window cost of an already created theme (a plugin keeps one theme,
+/// docs/PERF.md): three <c>CrystalWindow</c> instances are created and templated, the budget is per window.
+/// The numbers are warm-JIT in-process numbers; the cold process start (CLR + assembly load) is not part of
+/// the unit test run.
 /// </summary>
 public class StartupPerformanceTests
 {
@@ -22,6 +27,8 @@ public class StartupPerformanceTests
         RuntimeInformation.FrameworkDescription.StartsWith(".NET Framework", StringComparison.Ordinal);
 
     private const long IconBudgetMs = 600;
+
+    private const long WindowBudgetMs = 400;
 
     private static long ThemeBudgetMs => IsNetFramework ? 1600 : 1000;
 
@@ -92,5 +99,45 @@ public class StartupPerformanceTests
         WriteSummary(themeLine);
 
         Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed} ms (budget {ThemeBudgetMs} ms)");
+    }
+
+    [Fact]
+    public void Window_creation_fits_budget()
+    {
+        const int windows = 3;
+        var elapsed = 0L;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                // One theme shared by the windows: the way a plugin keeps it (docs/PERF.md).
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var sw = Stopwatch.StartNew();
+                for (var i = 0; i < windows; i++)
+                {
+                    var window = new CrystalWindow();
+                    window.ApplyTemplate();
+                    window.Close();
+                }
+
+                sw.Stop();
+                elapsed = sw.ElapsedMilliseconds;
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var perWindow = elapsed / windows;
+        var windowLine = $"CrystalWindow: ~{perWindow} ms per window ({elapsed} ms for {windows} windows, budget {WindowBudgetMs} ms per window)";
+        _output.WriteLine(windowLine);
+        WriteSummary(windowLine);
+
+        Assert.True(perWindow < WindowBudgetMs, $"Creating a CrystalWindow took {perWindow} ms per window (budget {WindowBudgetMs} ms)");
     }
 }

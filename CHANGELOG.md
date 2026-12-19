@@ -16,12 +16,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `python tools/trim_icons.py --subset Name1,Name2 [--out FILE]` — a trimmed `Icons.json` with only the named
   icons for a size-sensitive private build; `docs/REVIT-PLUGIN.md` notes it in "Packaging the plugin".
 - `.github/CODEOWNERS` (default owner).
-- German, French, Italian, Spanish, Portuguese, Polish, Czech, Hungarian, Japanese, Korean and Chinese
-  (Simplified and Traditional) UI strings: the satellites `Resources/Strings.de.resx`, `Strings.fr.resx`,
-  `Strings.it.resx`, `Strings.es.resx`, `Strings.pt.resx`, `Strings.pl.resx`, `Strings.cs.resx`, `Strings.hu.resx`,
-  `Strings.ja.resx`, `Strings.ko.resx`, `Strings.zh-Hans.resx` and `Strings.zh-Hant.resx` (the full set of the 15
-  localized strings each); the culture switch is covered by `Satellite_culture_switches_the_strings`, the key
-  parity of every satellite by `Every_satellite_declares_the_same_keys_as_the_neutral_resource`.
+- Twenty UI languages besides English: the satellites `Resources/Strings.ru.resx`, `Strings.de.resx`,
+  `Strings.fr.resx`, `Strings.it.resx`, `Strings.es.resx`, `Strings.pt.resx` (Portugal), `Strings.pt-BR.resx`
+  (Brazil), `Strings.pl.resx`, `Strings.cs.resx`, `Strings.hu.resx`, `Strings.nl.resx`, `Strings.tr.resx`,
+  `Strings.sv.resx`, `Strings.da.resx`, `Strings.nb.resx`, `Strings.fi.resx`, `Strings.ja.resx`, `Strings.ko.resx`,
+  `Strings.zh-Hans.resx`, `Strings.zh-Hant.resx` (the full set of the 15 localized strings each); the culture
+  switch is covered by `Satellite_culture_switches_the_strings`, the Brazil/Portugal difference by
+  `Brazilian_portuguese_overrides_generic_portuguese`, the key parity of every satellite by
+  `Every_satellite_declares_the_same_keys_as_the_neutral_resource`.
 - Visual goldens for the 30 pages of the demo application (`tests/Crystal.UI.Tests/VisualBaselines/views/`,
   light theme) — a regression inside a single page is caught, not only in the three scenes; the demo app is
   net8.0-windows, so these cases run on that target framework only.

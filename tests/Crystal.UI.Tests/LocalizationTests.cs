@@ -57,9 +57,10 @@ public class LocalizationTests
         Assert.Equal(
             new[]
             {
-                "Strings.cs.resx", "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.hu.resx",
-                "Strings.it.resx", "Strings.ja.resx", "Strings.ko.resx", "Strings.pl.resx", "Strings.pt.resx",
-                "Strings.ru.resx", "Strings.zh-Hans.resx", "Strings.zh-Hant.resx",
+                "Strings.cs.resx", "Strings.da.resx", "Strings.de.resx", "Strings.es.resx", "Strings.fi.resx",
+                "Strings.fr.resx", "Strings.hu.resx", "Strings.it.resx", "Strings.ja.resx", "Strings.ko.resx",
+                "Strings.nb.resx", "Strings.nl.resx", "Strings.pl.resx", "Strings.pt-BR.resx", "Strings.pt.resx",
+                "Strings.ru.resx", "Strings.sv.resx", "Strings.tr.resx", "Strings.zh-Hans.resx", "Strings.zh-Hant.resx",
             },
             SatelliteFiles());
     }
@@ -78,6 +79,12 @@ public class LocalizationTests
     [InlineData("ko-KR", "수락", "검색...")]
     [InlineData("zh-Hans", "接受", "搜索...")]
     [InlineData("zh-Hant", "接受", "搜尋...")]
+    [InlineData("nl-NL", "Accepteren", "Zoeken...")]
+    [InlineData("tr-TR", "Kabul et", "Ara...")]
+    [InlineData("sv-SE", "Godkänn", "Sök...")]
+    [InlineData("da-DK", "Accepter", "Søg...")]
+    [InlineData("nb-NO", "Godta", "Søk...")]
+    [InlineData("fi-FI", "Hyväksy", "Hae...")]
     public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
     {
         WriteCulture(() =>
@@ -85,6 +92,19 @@ public class LocalizationTests
             CultureInfo.CurrentUICulture = new CultureInfo(culture);
             Assert.Equal(accept, CrystalStrings.DialogAccept);
             Assert.Equal(searchHint, CrystalStrings.ComboBoxSearchHint);
+        });
+    }
+
+    [Fact]
+    public void Brazilian_portuguese_overrides_generic_portuguese()
+    {
+        WriteCulture(() =>
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo("pt-BR");
+            Assert.Equal("Nenhum resultado", CrystalStrings.ComboBoxNotFoundText);
+
+            CultureInfo.CurrentUICulture = new CultureInfo("pt-PT");
+            Assert.Equal("Sem resultados", CrystalStrings.ComboBoxNotFoundText);
         });
     }
 

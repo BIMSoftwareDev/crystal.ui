@@ -21,18 +21,57 @@ public class LocalizationTests
                 StringComparer.Ordinal);
     }
 
-    [Fact]
-    public void English_and_russian_resources_declare_the_same_keys()
+    private static List<string> SatelliteFiles()
     {
-        var en = ReadResx("Strings.resx");
-        var ru = ReadResx("Strings.ru.resx");
+        var dir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Resources");
+        return Directory
+            .EnumerateFiles(dir, "Strings.*.resx")
+            .Select(f => Path.GetFileName(f)!)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToList();
+    }
 
-        Assert.NotEmpty(ru);
+    [Fact]
+    public void Every_satellite_declares_the_same_keys_as_the_neutral_resource()
+    {
+        var neutral = ReadResx("Strings.resx");
+        Assert.NotEmpty(neutral);
+        Assert.All(neutral, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty neutral value: " + kv.Key));
+
+        var satellites = SatelliteFiles();
+        Assert.NotEmpty(satellites);
+
+        foreach (var satellite in satellites)
+        {
+            var values = ReadResx(satellite);
+            Assert.Equal(
+                neutral.Keys.OrderBy(k => k, StringComparer.Ordinal),
+                values.Keys.OrderBy(k => k, StringComparer.Ordinal));
+            Assert.All(values, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty value in " + satellite + ": " + kv.Key));
+        }
+    }
+
+    [Fact]
+    public void Supported_languages_are_english_russian_german_french_italian_and_spanish()
+    {
         Assert.Equal(
-            ru.Keys.OrderBy(k => k, StringComparer.Ordinal),
-            en.Keys.OrderBy(k => k, StringComparer.Ordinal));
-        Assert.All(ru, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty ru value: " + kv.Key));
-        Assert.All(en, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), "empty en value: " + kv.Key));
+            new[] { "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.it.resx", "Strings.ru.resx" },
+            SatelliteFiles());
+    }
+
+    [Theory]
+    [InlineData("de-DE", "Akzeptieren", "Suchen...")]
+    [InlineData("fr-FR", "Accepter", "Rechercher...")]
+    [InlineData("it-IT", "Accetta", "Cerca...")]
+    [InlineData("es-ES", "Aceptar", "Buscar...")]
+    public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
+    {
+        WriteCulture(() =>
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo(culture);
+            Assert.Equal(accept, CrystalStrings.DialogAccept);
+            Assert.Equal(searchHint, CrystalStrings.ComboBoxSearchHint);
+        });
     }
 
     [Fact]

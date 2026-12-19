@@ -1,9 +1,17 @@
 ﻿# Localization
 
-Crystal.UI ships two languages: **English** (the neutral resource, `Resources/Strings.resx`) and
-**Russian** (the satellite `Resources/Strings.ru.resx`). All user-visible strings of the library are
-exposed as properties of `Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
+Crystal.UI ships six languages. All user-visible strings of the library are exposed as properties of
+`Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
+
+| Language | Culture | Resource |
+| --- | --- | --- |
+| English (default) | `en`, `en-*` | `Resources/Strings.resx` — the neutral resource |
+| Russian | `ru`, `ru-*` | `Resources/Strings.ru.resx` — satellite |
+| German | `de`, `de-*` | `Resources/Strings.de.resx` — satellite |
+| French | `fr`, `fr-*` | `Resources/Strings.fr.resx` — satellite |
+| Italian | `it`, `it-*` | `Resources/Strings.it.resx` — satellite |
+| Spanish | `es`, `es-*` | `Resources/Strings.es.resx` — satellite |
 
 The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
 `Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
@@ -21,8 +29,8 @@ using System.Globalization;
 // English (neutral; also the default when the culture is not set):
 CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 
-// Russian (satellite):
-CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+// One of the satellites: Russian, German, French, Italian, Spanish:
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // "de-DE", "fr-FR", "it-IT", "es-ES"
 ```
 
 For a plugin with several threads set the default for new threads as well:
@@ -34,7 +42,15 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 The culture is the user's (or the saved setting's) choice; a typical recipe:
 
 ```csharp
-var culture = settings.Language == "ru" ? "ru-RU" : "en-US";
+var culture = settings.Language switch
+{
+    "ru" => "ru-RU",
+    "de" => "de-DE",
+    "fr" => "fr-FR",
+    "it" => "it-IT",
+    "es" => "es-ES",
+    _ => "en-US",
+};
 CultureInfo.CurrentUICulture = new CultureInfo(culture);
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 ```
@@ -52,10 +68,12 @@ string.Format(CultureInfo.CurrentUICulture, CrystalStrings.ActionbarSelectionFor
 ## Adding another language
 
 1. Copy `src/Crystal.UI/Resources/Strings.resx` (English, the neutral resource) to `Strings.<culture>.resx`
-   (e.g. `Strings.de.resx`).
+   (e.g. `Strings.pl.resx`).
 2. Translate the `<value>` of every `<data name="...">` entry; do not rename the keys.
-3. Rebuild: the satellite assembly is picked up automatically, `Strings.de.resx` needs no code changes.
-4. `LocalizationTests.English_and_russian_resources_declare_the_same_keys` guards the en/ru key parity.
+3. Rebuild: the satellite assembly is picked up automatically, `Strings.pl.resx` needs no code changes.
+4. Add the new file to `LocalizationTests.Supported_languages_...` (the fixture of supported languages) and
+   a row to the `[InlineData]` cases of `Satellite_culture_switches_the_strings`;
+   `Every_satellite_declares_the_same_keys_as_the_neutral_resource` guards the key parity for every satellite.
 
 ## What is localized, what is not
 

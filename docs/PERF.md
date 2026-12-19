@@ -2,7 +2,9 @@
 
 Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025 / 2026; net48 = Revit 2024).
 The `net10.0-windows` target (the Revit API of Revit 2027 and the 2025.5 / 2026.5 point releases is .NET 10)
-runs the same tests and uses the same net8 budgets: 1000 ms for the theme, 400 ms per window.
+runs the same behaviour tests and uses the same net8 budgets: 1000 ms for the theme, 400 ms per window.
+The visual goldens stay on net8.0-windows: WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of
+the pixels, up to a few dozen channel steps), so the same baselines would report a diff on every page.
 
 | Measurement | net8.0-windows | net48 |
 | --- | ---: | ---: |

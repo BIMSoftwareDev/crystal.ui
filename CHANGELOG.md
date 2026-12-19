@@ -8,7 +8,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - `net10.0-windows` target of the library and of the test project: the Revit API of Revit 2027 — and of
   the Revit 2025.5 / 2026.5 point releases — is .NET 10. The package now ships `net48`,
-  `net8.0-windows` and `net10.0-windows` assets; the test suite (goldens included) runs on all three in CI.
+  `net8.0-windows` and `net10.0-windows` assets; the behaviour tests run on all three in CI, the visual
+  goldens stay on net8.0-windows (WPF on .NET 10 rasterizes text slightly differently — see `docs/PERF.md`).
 - The `crystal-revit-plugin` template grows `--revit2027` (`net10.0-windows`, `Nice3point.Revit.Api.*`
   2027.4.0) and `--net10` (the 2025/2026 API packages on `net10.0-windows`, for a 2025.5 / 2026.5 host).
 - `global.json` moves the SDK pin to 10.0.100 (`rollForward: latestFeature`); CI installs .NET 8 and .NET 10.

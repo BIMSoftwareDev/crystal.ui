@@ -1,4 +1,4 @@
-#if NET8_0_OR_GREATER
+#if NET8_0
 using System.IO;
 using System.Windows;
 using Crystal.UI.Demo.Views;

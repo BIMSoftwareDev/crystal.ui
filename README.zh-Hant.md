@@ -21,7 +21,7 @@
 
 > **Fork。** 本儲存庫是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
 > fork 的套件為 `BIMSoftwareDev.Crystal.UI`（NuGet），儲存庫為 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪）與 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文件
 
@@ -35,7 +35,7 @@
 - [docs/SEMVER.md](docs/SEMVER.md) — 公開 API、SemVer 與淘汰策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 發佈檢查清單：版本、標籤、`pack` 作業、NuGet。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 鍵盤焦點：各控制項的焦點環及其驗證方式。
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork 目前依角色進行的稽核、發現與第 3 輪計畫。
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork 目前依角色進行的稽核、發現與第 5 輪計畫。
 
 ## 關於專案
 

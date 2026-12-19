@@ -21,7 +21,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 > **Fork.** Este repositorio es un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > El paquete del fork es `BIMSoftwareDev.Crystal.UI` (NuGet), el repositorio es [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
+> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
@@ -35,7 +35,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/SEMVER.md](docs/SEMVER.md) — la API pública, SemVer y la obsolescencia.
 - [docs/RELEASE.md](docs/RELEASE.md) — la lista de comprobación de la release: versión, etiqueta, el job `pack`, NuGet.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — el foco de teclado: los anillos de foco de los controles y cómo se verifican.
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — la auditoría actual del fork por roles, con hallazgos y el plan de la ronda 3.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — la auditoría actual del fork por roles, con hallazgos y el plan de la ronda 5.
 
 ## Acerca del proyecto
 

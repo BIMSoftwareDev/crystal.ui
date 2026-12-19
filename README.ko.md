@@ -21,7 +21,7 @@
 
 > **Fork.** 이 저장소는 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI)의 fork입니다.
 > fork의 패키지는 `BIMSoftwareDev.Crystal.UI`(NuGet), 저장소는 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)입니다.
-> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
+> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)(4차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
 
 ## 문서
 
@@ -35,7 +35,7 @@
 - [docs/SEMVER.md](docs/SEMVER.md) — 공개 API, SemVer, 사용 중단 정책.
 - [docs/RELEASE.md](docs/RELEASE.md) — 릴리스 체크리스트: 버전, 태그, `pack` 작업, NuGet.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 키보드 포커스: 컨트롤의 포커스 링과 검증 방법.
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork의 현재 역할별 감사, 발견 사항, 3차 계획.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork의 현재 역할별 감사, 발견 사항, 5차 계획.
 
 ## 프로젝트 소개
 

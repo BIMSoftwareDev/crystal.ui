@@ -5,6 +5,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 ## [Unreleased]
 
 ### Added
+- `docs/AUDIT-2026-12-round4.md` — the round-4 full by-role audit of the fork (`develop` at `170f69d`):
+  seven role auditors (architect, designer/accessibility, QA, DevOps/security, technical writer, Revit
+  consumer + performance, upstream PR reviewer), a fact inventory, a 48-row findings register with 4 P0,
+  21 P1, 16 P2 and 7 P3 findings, and the round-5 plan; linked from every README.
 - `CrystalWindow.ShowPinButton` — an opt-in pin toggle in the window header, bound to `Window.Topmost`: a pinned
   window stays above all other windows; the pin icon turns primary-colored while active and the tooltips switch
   between "Keep the window on top" and "Stop keeping the window on top" (`CrystalStrings.WindowPinToolTip`,

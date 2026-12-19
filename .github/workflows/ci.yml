@@ -187,7 +187,7 @@ jobs:
           $tplFeed = Join-Path $env:RUNNER_TEMP 'crystal-templates'
           New-Item -ItemType Directory -Force -Path $tplFeed | Out-Null
           dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed
-          $tplPackage = Get-ChildItem $tplFeed -Filter 'BIMSoftwareDev.Crystal.UI.Templates.*.nupkg' | Select-Object -First 1
+          $tplPackage = Get-ChildItem $tplFeed -Filter '*.Templates.*.nupkg' | Select-Object -First 1
           if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
           dotnet new install $tplPackage.FullName
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'

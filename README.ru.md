@@ -44,7 +44,7 @@
 **Crystal UI (`Crystal XAML ToolKit`)** — универсальный UI-набор для построения современных корпоративных и десктопных WPF-приложений. Библиотека построена вокруг чистой типографики, выверенных отступов, строгой системы семантических цветовых токенов и высокой производительности визуального дерева как на классическом **.NET Framework 4.8**, так и на **.NET 8**.
 
 В репозитории три проекта:
-- **`Crystal.UI`** — основная библиотека тем, токенов, markup-расширений, свойств `*Assist` и контролов (`net48`; `net8.0-windows`).
+- **`Crystal.UI`** — основная библиотека тем, токенов, markup-расширений, свойств `*Assist` и контролов (`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — интерактивное демо-приложение (каталог компонентов с живым переключением темы и радиуса и просмотром XAML-исходников).
 - **`samples/CrystalClashRevitDemo`** — пример окон плагина Revit для поиска коллизий, собранный на Crystal.UI (скриншоты в `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -66,7 +66,7 @@
 
 ### 1. Установка пакета
 
-Установите пакет `Crystal.UI` через .NET CLI или диспетчер пакетов NuGet (целевая платформа `net48` или `net8.0-windows` выбирается автоматически):
+Установите пакет `Crystal.UI` через .NET CLI или диспетчер пакетов NuGet (целевая платформа `net48` или `net8.0-windows` или `net10.0-windows` выбирается автоматически):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -243,7 +243,7 @@ HTML-превью — в `docs/preview/composites`.
 ## Структура репозитория
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
@@ -260,7 +260,7 @@ HTML-превью — в `docs/preview/composites`.
 
 ### Использование пакета в приложении
 - **ОС:** Windows 10 / Windows 11 (или Windows Server с поддержкой Desktop Experience)
-- **Целевая платформа:** `.NET Framework 4.8` или `.NET 8.0+` (`net8.0-windows`)
+- **Целевая платформа:** `.NET Framework 4.8` или `.NET 8.0+` (`net8.0-windows`, `net10.0-windows`)
 
 ### Сборка репозитория из исходников
 - **IDE:** Visual Studio 2022 (**17.13+** или **17.10+** с включённой поддержкой `.slnx`) или JetBrains Rider **2024.2+**

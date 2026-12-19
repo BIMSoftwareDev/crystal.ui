@@ -44,7 +44,7 @@
 **Crystal UI（`Crystal XAML ToolKit`）** — 用于构建现代企业与桌面 WPF 应用的通用 UI 套件。该库围绕清晰的排版、精细的间距、严格的语义颜色令牌体系，以及在经典 **.NET Framework 4.8** 和 **.NET 8** 上都保持高性能的视觉树而设计。
 
 仓库包含三个项目：
-- **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net48`；`net8.0-windows`）。
+- **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net48`；`net8.0-windows`；`net10.0-windows`）。
 - **`Crystal.UI.Demo`** — 交互式演示应用（带实时主题与圆角切换、XAML 源码查看的组件目录）。
 - **`samples/CrystalClashRevitDemo`** — 基于 Crystal.UI 的 Revit 碰撞检测插件窗口示例（截图位于 `samples/CrystalClashRevitDemo/screenshots`）。
 
@@ -66,7 +66,7 @@
 
 ### 1. 安装 NuGet 包
 
-通过 .NET CLI 或 NuGet 包管理器安装 `Crystal.UI`（目标框架 `net48` 或 `net8.0-windows` 会自动选择）：
+通过 .NET CLI 或 NuGet 包管理器安装 `Crystal.UI`（目标框架 `net48` 或 `net8.0-windows` 或 `net10.0-windows` 会自动选择）：
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -243,7 +243,7 @@ HTML 预览位于 `docs/preview/composites`。
 ## 仓库结构
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
@@ -260,7 +260,7 @@ HTML 预览位于 `docs/preview/composites`。
 
 ### 在应用中使用该包
 - **操作系统：** Windows 10 / Windows 11（或支持 Desktop Experience 的 Windows Server）
-- **目标框架：** `.NET Framework 4.8` 或 `.NET 8.0+`（`net8.0-windows`）
+- **目标框架：** `.NET Framework 4.8` 或 `.NET 8.0+`（`net8.0-windows`, `net10.0-windows`）
 
 ### 从源码构建仓库
 - **IDE：** Visual Studio 2022（**17.13+**，或启用 `.slnx` 支持的 **17.10+**）或 JetBrains Rider **2024.2+**

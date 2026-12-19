@@ -4,6 +4,22 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- `net10.0-windows` target of the library and of the test project: the Revit API of Revit 2027 — and of
+  the Revit 2025.5 / 2026.5 point releases — is .NET 10. The package now ships `net48`,
+  `net8.0-windows` and `net10.0-windows` assets; the test suite (goldens included) runs on all three in CI.
+- The `crystal-revit-plugin` template grows `--revit2027` (`net10.0-windows`, `Nice3point.Revit.Api.*`
+  2027.4.0) and `--net10` (the 2025/2026 API packages on `net10.0-windows`, for a 2025.5 / 2026.5 host).
+- `global.json` moves the SDK pin to 10.0.100 (`rollForward: latestFeature`); CI installs .NET 8 and .NET 10.
+
+### Changed
+
+- `docs/README.md` — the documentation index (every guide of `docs/` with one line, the extra files and the
+  tools that keep the documents honest), listed first in the Documentation section of all 12 READMEs;
+  `docs/PERF.md` is in that list too; the version badge of `Window.xaml` explains why its corner radius is
+  not a `Crystal.Radius.*` token.
+
 ## [1.2.0] — 2026-12-19
 
 ### Breaking
@@ -15,10 +31,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
-- `docs/README.md` — the documentation index (every guide of `docs/` with one line, the extra files and the
-  tools that keep the documents honest), listed first in the Documentation section of all 12 READMEs;
-  `docs/PERF.md` is in that list too; the version badge of `Window.xaml` explains why its corner radius is
-  not a `Crystal.Radius.*` token.
 - CodeQL runs on every push to `main`/`develop`, on pull requests to `main` and weekly
   (`.github/workflows/codeql.yml`, `csharp`, manual build because the solution is an `.slnx`); the manual
   Windows accessibility pass has its checklist in `docs/A11Y-FOCUS.md` ("Manual pass on Windows").

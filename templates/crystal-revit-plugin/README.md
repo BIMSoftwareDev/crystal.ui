@@ -1,6 +1,6 @@
 ﻿# CrystalRevitPlugin — a Revit plugin template on Crystal.UI
 
-`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (Revit 2025, .NET 8; add `--revit2024` for Revit 2024 / .NET Framework 4.8):
+`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (Revit 2025 / 2026, .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8; `--revit2027` for Revit 2027 / .NET 10; `--net10` for a Revit 2025.5 / 2026.5 host on .NET 10):
 
 - `PluginApplication` — `IExternalApplication`: registers the DockablePane and the ribbon button;
 - `ClashPaneProvider` + `ClashPaneView` — a DockablePane with Crystal.UI content
@@ -21,8 +21,14 @@
 dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
-# Revit 2024 instead of the default Revit 2025:
+# Revit 2024 instead of the default Revit 2025 / 2026:
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
+
+# Revit 2027 (the Revit API on .NET 10: net10.0-windows, Nice3point.Revit.Api.* 2027.4.0):
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2027
+
+# a Revit 2025.5 / 2026.5 host on .NET 10 (same API packages, net10.0-windows):
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 ```
 
 The project name (`-n`) is substituted into the file names, the namespace and the `.addin` manifest.

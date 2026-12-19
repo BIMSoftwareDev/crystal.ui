@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -30,18 +30,21 @@
     <ProjectReference Include="..\..\src\Crystal.UI\Crystal.UI.csproj" />
   </ItemGroup>
 
-  <!-- The demo application is net8.0-windows only: its pages are covered by visual goldens on that target alone. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+  <!-- The demo application is an app on net8.0-windows: the golden tests that render its pages run on the
+       net8.0-windows and net10.0-windows targets (not on net48). -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
     <ProjectReference Include="..\..\src\Crystal.UI.Demo\Crystal.UI.Demo.csproj" />
   </ItemGroup>
 
-  <!-- The clash-detection sample application is net8.0-windows only as well: its windows have goldens there. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+  <!-- The clash-detection sample application is net8.0-windows as well: its windows have goldens on the
+       net8.0-windows and net10.0-windows targets. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
     <ProjectReference Include="..\..\samples\CrystalClashRevitDemo\CrystalClashRevitDemo.csproj" />
   </ItemGroup>
 
-  <!-- The Revit plugin template views compiled without the Revit API: the template golden tests render them. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+  <!-- The Revit plugin template views compiled without the Revit API: the template golden tests render them
+       on the net8.0-windows and net10.0-windows targets. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
     <ProjectReference Include="..\Crystal.UI.TemplateHost\Crystal.UI.TemplateHost.csproj" />
   </ItemGroup>
 

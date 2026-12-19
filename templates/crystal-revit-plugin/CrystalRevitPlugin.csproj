@@ -4,10 +4,18 @@
     <!--#if (revit2024)-->
     <!-- Revit 2024 = .NET Framework 4.8 (net48) -->
     <TargetFramework>net48</TargetFramework>
-    <RevitApiVersion>2024.3.60</RevitApiVersion>
+    <!--#elseif (net10 || revit2027)-->
+    <!-- Revit 2027 (and the Revit 2025.5 / 2026.5 point releases) = .NET 10 (net10.0-windows) -->
+    <TargetFramework>net10.0-windows</TargetFramework>
     <!--#else-->
-    <!-- Revit 2025 = .NET 8 (net8.0-windows) -->
+    <!-- Revit 2025 / 2026 = .NET 8 (net8.0-windows) -->
     <TargetFramework>net8.0-windows</TargetFramework>
+    <!--#endif-->
+    <!--#if (revit2024)-->
+    <RevitApiVersion>2024.3.60</RevitApiVersion>
+    <!--#elseif (revit2027)-->
+    <RevitApiVersion>2027.4.0</RevitApiVersion>
+    <!--#else-->
     <RevitApiVersion>2025.4.60</RevitApiVersion>
     <!--#endif-->
     <UseWPF>true</UseWPF>

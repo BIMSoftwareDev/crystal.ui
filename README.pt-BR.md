@@ -44,7 +44,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 **Crystal UI (`Crystal XAML ToolKit`)** — um kit de UI universal para construir aplicações WPF modernas, corporativas e de desktop. A biblioteca é construída em torno de tipografia limpa, espaçamentos medidos com cuidado, um sistema rigoroso de tokens de cor semânticos e alta performance da árvore visual tanto no clássico **.NET Framework 4.8** quanto no **.NET 8**.
 
 O repositório contém três projetos:
-- **`Crystal.UI`** — a biblioteca principal de temas, tokens, extensões de marcação, propriedades `*Assist` e controles (`net48`; `net8.0-windows`).
+- **`Crystal.UI`** — a biblioteca principal de temas, tokens, extensões de marcação, propriedades `*Assist` e controles (`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — uma aplicação de demonstração interativa (um catálogo de componentes com troca em tempo real de tema e raio e com visualização do código-fonte XAML).
 - **`samples/CrystalClashRevitDemo`** — um exemplo das janelas de um plugin do Revit de detecção de interferências sobre o Crystal.UI (capturas em `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -66,7 +66,7 @@ O repositório contém três projetos:
 
 ### 1. Instalação do pacote
 
-Instale o pacote `Crystal.UI` pelo .NET CLI ou pelo gerenciador de pacotes NuGet (o framework de destino `net48` ou `net8.0-windows` é escolhido automaticamente):
+Instale o pacote `Crystal.UI` pelo .NET CLI ou pelo gerenciador de pacotes NuGet (o framework de destino `net48` ou `net8.0-windows` ou `net10.0-windows` é escolhido automaticamente):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -243,7 +243,7 @@ As prévias HTML estão em `docs/preview/composites`.
 ## Estrutura do repositório
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
@@ -260,7 +260,7 @@ As prévias HTML estão em `docs/preview/composites`.
 
 ### Uso do pacote em uma aplicação
 - **SO:** Windows 10 / Windows 11 (ou Windows Server com suporte a Desktop Experience)
-- **Framework de destino:** `.NET Framework 4.8` ou `.NET 8.0+` (`net8.0-windows`)
+- **Framework de destino:** `.NET Framework 4.8` ou `.NET 8.0+` (`net8.0-windows`, `net10.0-windows`)
 
 ### Compilando o repositório a partir do código-fonte
 - **IDE:** Visual Studio 2022 (**17.13+** ou **17.10+** com o suporte a `.slnx` habilitado) ou JetBrains Rider **2024.2+**

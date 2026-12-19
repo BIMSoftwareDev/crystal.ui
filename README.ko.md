@@ -44,7 +44,7 @@
 **Crystal UI(`Crystal XAML ToolKit`)** — 현대적인 기업 및 데스크톱 WPF 애플리케이션을 만들기 위한 범용 UI 키트입니다. 이 라이브러리는 깔끔한 타이포그래피, 정밀하게 설계된 여백, 엄격한 시맨틱 컬러 토큰 체계, 그리고 클래식 **.NET Framework 4.8**과 **.NET 8** 양쪽에서 높은 비주얼 트리 성능을 중심으로 설계되었습니다.
 
 저장소에는 세 개의 프로젝트가 있습니다:
-- **`Crystal.UI`** — 테마, 토큰, 마크업 확장, `*Assist` 첨부 속성, 컨트롤을 담은 메인 라이브러리(`net48`; `net8.0-windows`).
+- **`Crystal.UI`** — 테마, 토큰, 마크업 확장, `*Assist` 첨부 속성, 컨트롤을 담은 메인 라이브러리(`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — 대화형 데모 애플리케이션(테마와 반경을 실시간으로 전환하고 XAML 소스를 볼 수 있는 컴포넌트 카탈로그).
 - **`samples/CrystalClashRevitDemo`** — Crystal.UI로 만든 Revit 간섭 검사 플러그인 윈도우 예제(스크린샷은 `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -66,7 +66,7 @@
 
 ### 1. 패키지 설치
 
-.NET CLI 또는 NuGet 패키지 관리자로 `Crystal.UI` 패키지를 설치합니다(대상 프레임워크 `net48` 또는 `net8.0-windows`가 자동으로 선택됩니다):
+.NET CLI 또는 NuGet 패키지 관리자로 `Crystal.UI` 패키지를 설치합니다(대상 프레임워크 `net48` 또는 `net8.0-windows` 또는 `net10.0-windows`가 자동으로 선택됩니다):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -243,7 +243,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 ## 리포지토리 구조
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
@@ -260,7 +260,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ### 애플리케이션에서 패키지 사용
 - **OS:** Windows 10 / Windows 11 (또는 Desktop Experience를 지원하는 Windows Server)
-- **대상 프레임워크:** `.NET Framework 4.8` 또는 `.NET 8.0+`(`net8.0-windows`)
+- **대상 프레임워크:** `.NET Framework 4.8` 또는 `.NET 8.0+`(`net8.0-windows`, `net10.0-windows`)
 
 ### 소스에서 리포지토리 빌드
 - **IDE:** Visual Studio 2022(**17.13+**, 또는 `.slnx` 지원을 켠 **17.10+**) 또는 JetBrains Rider **2024.2+**

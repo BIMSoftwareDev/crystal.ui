@@ -44,7 +44,7 @@
 **Crystal UI（`Crystal XAML ToolKit`）** — モダンな企業向け・デスクトップ WPF アプリケーションを構築するための汎用 UI キットです。ライブラリは、明快なタイポグラフィ、緻密に設計された余白、厳格なセマンティックカラートークンの体系、そしてクラシックな **.NET Framework 4.8** と **.NET 8** の両方で高いビジュアルツリー性能を実現することを軸に設計されています。
 
 リポジトリには 3 つのプロジェクトがあります:
-- **`Crystal.UI`** — テーマ、トークン、マークアップ拡張、`*Assist` 添付プロパティ、コントロールを収めるメインライブラリ（`net48`; `net8.0-windows`）。
+- **`Crystal.UI`** — テーマ、トークン、マークアップ拡張、`*Assist` 添付プロパティ、コントロールを収めるメインライブラリ（`net48`; `net8.0-windows`；`net10.0-windows`）。
 - **`Crystal.UI.Demo`** — 対話的なデモアプリケーション（テーマと角丸半径のライブ切り替え、XAML ソースの表示を備えたコンポーネントカタログ）。
 - **`samples/CrystalClashRevitDemo`** — Crystal.UI で構築した Revit 干渉チェックプラグインのウィンドウのサンプル（スクリーンショットは `samples/CrystalClashRevitDemo/screenshots`）。
 
@@ -66,7 +66,7 @@
 
 ### 1. パッケージのインストール
 
-.NET CLI または NuGet パッケージマネージャーで `Crystal.UI` パッケージをインストールします（ターゲットフレームワーク `net48` / `net8.0-windows` は自動的に選択されます）:
+.NET CLI または NuGet パッケージマネージャーで `Crystal.UI` パッケージをインストールします（ターゲットフレームワーク `net48` / `net8.0-windows` / `net10.0-windows` は自動的に選択されます）:
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -243,7 +243,7 @@ HTML プレビューは `docs/preview/composites` にあります。
 ## リポジトリ構成
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
@@ -260,7 +260,7 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 ### アプリケーションでパッケージを使う
 - **OS:** Windows 10 / Windows 11（または Desktop Experience をサポートする Windows Server）
-- **ターゲットフレームワーク:** `.NET Framework 4.8` または `.NET 8.0+`（`net8.0-windows`）
+- **ターゲットフレームワーク:** `.NET Framework 4.8` または `.NET 8.0+`（`net8.0-windows`, `net10.0-windows`）
 
 ### ソースからリポジトリをビルドする
 - **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**

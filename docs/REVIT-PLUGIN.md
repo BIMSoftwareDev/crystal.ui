@@ -1,6 +1,6 @@
 ﻿# Crystal.UI in Revit plugins
 
-A practical guide: how to reference the library from a Revit plugin (2024/2025), where the theme
+A practical guide: how to reference the library from a Revit plugin (2024/2025/2026/2027), where the theme
 lives, how to follow the Revit theme, how to show long-running operations and remember window
 positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template, shipped as the
 `BIMSoftwareDev.Crystal.UI.Templates` NuGet template package (the sources are in `templates/crystal-revit-plugin`).
@@ -12,8 +12,14 @@ positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` templa
 dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
-# Revit 2024 instead of the default Revit 2025:
+# Revit 2024 instead of the default Revit 2025 / 2026:
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
+
+# Revit 2027 — the Revit API on .NET 10 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0):
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2027
+
+# a Revit 2025.5 / 2026.5 point release on .NET 10 (same 2025/2026 API packages, net10.0-windows):
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 ```
 
 The generated project references the library by its pinned NuGet version (`BIMSoftwareDev.Crystal.UI`);
@@ -25,9 +31,17 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 (a long-running operation), `ClashResultsWindow` (a CrystalWindow with a grid window), `WindowPlacement`
 (window position), the `.addin` manifest.
 
-The default project targets Revit 2025 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60 packages).
-`--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*` 2024.3.60);
-both variants build in CI.
+The default project targets Revit 2025 / 2026 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60
+packages). `--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*`
+2024.3.60); `--revit2027` generates the Revit 2027 variant (`net10.0-windows`, `Nice3point.Revit.Api.*`
+2027.4.0 — the Revit API is .NET 10 there); `--net10` keeps the 2025/2026 API packages but switches the
+project to `net10.0-windows`, which is what a Revit 2025.5 / 2026.5 host on .NET 10 needs. A plugin must
+target the same runtime the host runs: a `net10.0-windows` plugin cannot use the `net8.0-windows` reference
+assemblies of the Revit API, and a `net8.0-windows` plugin does not load a .NET 10 host's API.
+
+The library itself ships `net48`, `net8.0-windows` and `net10.0-windows` assets; NuGet picks the one that
+matches the plugin's target framework, so the same `BIMSoftwareDev.Crystal.UI` package serves all of them.
+The template variants all build in CI; the test suite runs on net48, net8.0-windows and net10.0-windows.
 
 Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.

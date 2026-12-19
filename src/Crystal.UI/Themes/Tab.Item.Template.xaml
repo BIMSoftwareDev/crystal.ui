@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
@@ -142,7 +143,7 @@
                                                Visibility="{TemplateBinding controls:TabItemAssist.HasTrailingIcon, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
                             <Button x:Name="PART_CloseButton"
-                                    AutomationProperties.Name="Close tab"
+                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.TabCloseTab}"
                                     Visibility="Collapsed"
                                     Margin="6,0,-4,0"
                                     VerticalAlignment="Center"

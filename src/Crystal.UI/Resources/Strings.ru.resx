@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Открепить окно</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Копировать подробности</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Показать пароль</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Закрыть вкладку</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Прокрутить вкладки назад</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Прокрутить вкладки вперёд</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Новая вкладка</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Свернуть</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Развернуть</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Закрыть окно</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
 </root>

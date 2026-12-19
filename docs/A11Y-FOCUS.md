@@ -68,19 +68,20 @@ Icon-only buttons with no text content have no name for a screen reader unless
 
 | Button | `AutomationProperties.Name` |
 | :--- | :--- |
-| `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (the localized tooltip) |
-| `TextBox` clear (`PART_ClearButton`) | `Clear` |
-| `ComboBox` clear / search clear | `Clear` / `Clear search` |
-| `PasswordBox` clear / reveal | `Clear` / `Show password` |
-| `Snackbar` close (`PART_CloseButton`) | `Dismiss` |
-| `TabItem` close (`PART_CloseButton`) | `Close tab` |
-| `TabControl` scroll back / scroll forward / add | `Scroll tabs backward` / `Scroll tabs forward` / `New tab` |
-| `CrystalWindow` minimize / maximize / restore / close | `Minimize` / `Maximize` / `Restore` / `Close window` |
-| `Banner` close (in the `Crystal.Banner.CloseButton` style) | `Close` |
-| `Tag` close (in the `Crystal.Tag.CloseButton` style) | `Remove` |
-| `DialogHost` close / copy details | `Close` / `Copy details` |
+| `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (`Actionbar.CloseButtonToolTip`) |
+| `TextBox` clear (`PART_ClearButton`) | `CrystalStrings.ControlClear` (`Control.Clear`) |
+| `ComboBox` clear / search clear | `CrystalStrings.ControlClear` / `CrystalStrings.ComboBoxClearSearch` |
+| `PasswordBox` clear / reveal | `CrystalStrings.ControlClear` / `CrystalStrings.PasswordBoxShowPassword` |
+| `Snackbar` close (`PART_CloseButton`) | `CrystalStrings.SnackbarDismiss` (`Snackbar.Dismiss`) |
+| `TabItem` close (`PART_CloseButton`) | `CrystalStrings.TabCloseTab` (`Tab.CloseTab`) |
+| `TabControl` scroll back / scroll forward / add | `TabScrollBackward` / `TabScrollForward` / `TabNewTab` |
+| `CrystalWindow` pin / minimize / maximize / restore / close | `WindowPinToolTip` / `WindowMinimize` / `WindowMaximize` / `WindowRestore` / `WindowClose` |
+| `Banner` close (in the `Crystal.Banner.CloseButton` style) | `CrystalStrings.DialogClose` (`Dialog.Close`) |
+| `Tag` close (in the `Crystal.Tag.CloseButton` style) | `CrystalStrings.TagRemove` (`Tag.Remove`) |
+| `DialogHost` close / copy details | `CrystalStrings.DialogClose` / `CrystalStrings.DialogCopyDetails` |
 
 The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks that each of the
-listed `PART_*` buttons has a name in the markup. The strings are English literals
-(as the names that already existed); if localization of names is needed, they can be moved to
-`CrystalStrings` using the same technique as `Dialog.Close`/`Dialog.Copied`.
+listed `PART_*` buttons has a name in the markup, and
+`Screen_reader_names_come_from_CrystalStrings_not_literals` fails on any name typed as a literal in a
+theme file: every name is `{x:Static loc:CrystalStrings.*}` (built from `AutomationProperties.Name`,
+not only `ToolTip`) or a control's own localized property (`{TemplateBinding CloseButtonToolTip}`).

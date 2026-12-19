@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Stop keeping the window on top</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Scroll tabs backward</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Scroll tabs forward</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Close window</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
 </root>

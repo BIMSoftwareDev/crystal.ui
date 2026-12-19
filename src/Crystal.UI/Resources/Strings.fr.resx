@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Ne plus garder la fenêtre au premier plan</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Effacer la recherche</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Copier les détails</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Afficher le mot de passe</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Ignorer</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Fermer l'onglet</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Faire défiler les onglets vers l'arrière</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Faire défiler les onglets vers l'avant</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Nouvel onglet</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Réduire</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Agrandir</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Restaurer</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Fermer la fenêtre</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
 </root>

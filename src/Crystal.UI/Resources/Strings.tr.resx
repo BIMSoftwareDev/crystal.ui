@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Pencereyi üstte tutmayı bırak</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Temizle</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Ayrıntıları kopyala</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Parolayı göster</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Sekmeyi kapat</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Sekmeleri geri kaydır</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Sekmeleri ileri kaydır</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Yeni sekme</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Küçült</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Büyüt</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Geri yükle</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Pencereyi kapat</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
 </root>

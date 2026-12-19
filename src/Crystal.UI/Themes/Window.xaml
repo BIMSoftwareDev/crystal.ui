@@ -254,7 +254,7 @@
                                                               controls:ButtonAssist.Size="IconXs" />
 
                                                 <Button x:Name="MinimizeButton"
-                                                        AutomationProperties.Name="Minimize"
+                                                        AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowMinimize}"
                                                         Margin="6,0,0,0"
                                                         Focusable="False"
                                                         IsTabStop="False"
@@ -267,7 +267,7 @@
                                                         controls:ButtonAssist.LeadingIcon="Minus" />
 
                                                 <Button x:Name="MaximizeButton"
-                                                        AutomationProperties.Name="Maximize"
+                                                        AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowMaximize}"
                                                         Margin="6,0,0,0"
                                                         Focusable="False"
                                                         IsTabStop="False"
@@ -280,7 +280,7 @@
                                                         controls:ButtonAssist.LeadingIcon="Square" />
 
                                                 <Button x:Name="RestoreButton"
-                                                        AutomationProperties.Name="Restore"
+                                                        AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowRestore}"
                                                         Margin="6,0,0,0"
                                                         Focusable="False"
                                                         IsTabStop="False"
@@ -293,7 +293,7 @@
                                                         controls:ButtonAssist.LeadingIcon="Copy" />
 
                                                 <Button x:Name="CloseButton"
-                                                        AutomationProperties.Name="Close window"
+                                                        AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowClose}"
                                                         Margin="6,0,0,0"
                                                         Focusable="False"
                                                         IsTabStop="False"

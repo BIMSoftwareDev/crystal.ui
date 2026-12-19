@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>ウィンドウを前面に固定しない</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>検索をクリア</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>詳細をコピー</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>パスワードを表示</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>タブを閉じる</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>タブを後ろにスクロール</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>タブを前にスクロール</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>ウィンドウを閉じる</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
 </root>

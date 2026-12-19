@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Lopeta ikkunan pitäminen päällimmäisenä</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Tyhjennä</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Tyhjennä haku</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Kopioi tiedot</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Näytä salasana</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Hylkää</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Sulje välilehti</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Vieritä välilehtiä taaksepäin</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Vieritä välilehtiä eteenpäin</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Uusi välilehti</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Pienennä</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Suurenna</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Palauta</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Sulje ikkuna</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Poista</value>
+  </data>
 </root>

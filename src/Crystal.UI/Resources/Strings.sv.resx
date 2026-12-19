@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Sluta hålla fönstret överst</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Rensa</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Rensa sökning</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Kopiera information</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Visa lösenord</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Stäng</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Stäng flik</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Bläddra flikar bakåt</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Bläddra flikar framåt</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Ny flik</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Minimera</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Maximera</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Återställ</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Stäng fönster</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
 </root>

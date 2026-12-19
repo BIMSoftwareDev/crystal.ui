@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>取消視窗置頂</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>清除搜尋</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>複製詳細資料</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>顯示密碼</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>關閉</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>關閉分頁</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>向後捲動分頁</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>向前捲動分頁</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>新增分頁</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>還原</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>關閉視窗</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
 </root>

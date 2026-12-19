@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Přestat udržovat okno navrchu</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Vymazat</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Vymazat hledání</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Kopírovat podrobnosti</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Zobrazit heslo</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Zavřít kartu</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Posunout karty zpět</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Posunout karty vpřed</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Nová karta</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Minimalizovat</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Maximalizovat</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Zavřít okno</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
 </root>

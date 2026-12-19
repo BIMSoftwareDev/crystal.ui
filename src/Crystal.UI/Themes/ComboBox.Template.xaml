@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
@@ -182,7 +183,7 @@
                                     Orientation="Horizontal"
                                     VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ContentToElementVerticalAlignmentConverter.Instance}}">
                             <Button x:Name="PART_ClearButton"
-                                    AutomationProperties.Name="Clear"
+                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.ControlClear}"
                                     Margin="2,0,2,0"
                                     VerticalAlignment="Center"
                                     Command="{x:Static controls:ComboBoxAssist.ClearCommand}"
@@ -293,7 +294,7 @@
                                     </Grid>
 
                                     <Button x:Name="PART_SearchClearButton"
-                                            AutomationProperties.Name="Clear search"
+                                            AutomationProperties.Name="{x:Static loc:CrystalStrings.ComboBoxClearSearch}"
                                             Grid.Column="2"
                                             Margin="4,0,0,0"
                                             VerticalAlignment="Center"

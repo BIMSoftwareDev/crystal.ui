@@ -78,6 +78,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   score table vs round 1, what the round-1 plan delivered, a findings register (F-01 … F-23, no P0) and the round-3 plan (P1–P3).
   `docs/AUDIT-2026-12.md` is marked as the round-1 historical baseline and linked from the README.
 
+- `tests/Crystal.UI.Tests/SnackbarQueueTests.cs` — behavior of the snackbar queue (FIFO order, duplicate discard,
+  promotion to the front, duration/kind configuration, clear, dispose, pause scope) and the item value semantics
+  (equality, duplicates, always-show, action pair validation, persistence).
+- `tests/Crystal.UI.Tests/ComboBoxAssistSearchTests.cs` — behavior of the ComboBox search filter (case-insensitive match,
+  clearing restores all items, no-match hides everything, `DisplayMemberPath`, custom filter, `AutoFilter` off,
+  search disabled clears the filter).
+- The test project now targets `net48;net8.0-windows`: the net48 binary is executed in CI, not only compiled.
+- Coverage: `coverlet.collector` in the test project, `--collect:"XPlat Code Coverage"` in CI (the report rides in the
+  `test-results` artifact).
+- Supply chain: GitHub Actions are pinned by commit SHA, a NuGet cache is enabled in `setup-dotnet`,
+  a `dotnet list package --vulnerable --include-transitive` step fails the build on a vulnerable package,
+  `.github/dependabot.yml` (GitHub Actions + NuGet, weekly) and `SECURITY.md` were added,
+  and the workflow has a top-level `permissions: contents: read`.
+- `global.json` pins SDK `9.0.200` (`rollForward: latestFeature`); `<LangVersion>` is pinned to `13.0`
+  in `Directory.Build.props` and `Crystal.UI.csproj`; the six C# 14 `field`-keyword property accessors were
+  rewritten with explicit backing fields so the build no longer depends on the newest SDK on the runner.
+
 ### Changed
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,

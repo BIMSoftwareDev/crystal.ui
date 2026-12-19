@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -38,7 +38,7 @@ public class EnglishOnlyTests
 
         foreach (var file in Directory.EnumerateFiles(RepoPaths.Root, "*", SearchOption.AllDirectories))
         {
-            var relative = Path.GetRelativePath(RepoPaths.Root, file).Replace('\\', '/');
+            var relative = RepoPaths.RelativeTo(RepoPaths.Root, file).Replace('\\', '/');
             var segments = relative.Split('/');
             if (segments.Any(s => _skippedDirectories.Contains(s, StringComparer.OrdinalIgnoreCase)))
                 continue;

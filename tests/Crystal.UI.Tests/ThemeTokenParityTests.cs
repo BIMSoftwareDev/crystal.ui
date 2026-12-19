@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -16,13 +16,13 @@ public class ThemeTokenParityTests
     private static HashSet<string> Keys(string relativePath)
     {
         var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
-        return _keyRegex.Matches(text).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        return _keyRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
     }
 
     private static IEnumerable<string> Refs(string relativePath)
     {
         var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
-        return _paletteRefRegex.Matches(text).Select(m => m.Groups[1].Value);
+        return _paletteRefRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value);
     }
 
     [Fact]

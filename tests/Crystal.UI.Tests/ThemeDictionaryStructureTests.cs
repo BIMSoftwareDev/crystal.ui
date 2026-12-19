@@ -54,7 +54,7 @@ public class ThemeDictionaryStructureTests
             {
                 var target = RepoPaths.ThemesFile(m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar));
                 if (!File.Exists(target))
-                    missing.Add($"{Path.GetRelativePath(RepoPaths.ThemesDir, file)} -> {m.Groups[1].Value}");
+                    missing.Add($"{RepoPaths.RelativeTo(RepoPaths.ThemesDir, file)} -> {m.Groups[1].Value}");
             }
         }
 
@@ -102,11 +102,11 @@ public class ThemeDictionaryStructureTests
 
         foreach (var file in files)
         {
-            var rel = Path.GetRelativePath(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
             var text = File.ReadAllText(file);
             texts[rel] = text;
-            keys[rel] = _keyRegex.Matches(text).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-            merges[rel] = _sourceRegex.Matches(text).Select(m => m.Groups[1].Value.Replace('\\', '/')).ToList();
+            keys[rel] = _keyRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+            merges[rel] = _sourceRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value.Replace('\\', '/')).ToList();
         }
 
         var keysByRel = keys.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);

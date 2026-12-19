@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -19,6 +19,8 @@ public class AccessibilityFocusTests
 
     private static readonly Regex _key = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
 
+    private static bool Has(string text, string value) => text.IndexOf(value, StringComparison.Ordinal) >= 0;
+
     [Fact]
     public void No_tabbable_style_hides_the_focus_visual_without_own_focus_ring()
     {
@@ -30,17 +32,17 @@ public class AccessibilityFocusTests
             foreach (Match m in _styleBlock.Matches(text))
             {
                 var block = m.Value;
-                if (!block.Contains("FocusVisualStyle=\"{x:Null}\"", StringComparison.Ordinal))
+                if (!Has(block, "FocusVisualStyle=\"{x:Null}\""))
                     continue;
 
-                var tabbable = block.Contains("Property=\"IsTabStop\" Value=\"True\"", StringComparison.Ordinal)
-                    || block.Contains("Property=\"Focusable\" Value=\"True\"", StringComparison.Ordinal);
+                var tabbable = Has(block, "Property=\"IsTabStop\" Value=\"True\"")
+                    || Has(block, "Property=\"Focusable\" Value=\"True\"");
                 if (!tabbable)
                     continue;
 
-                var ownRing = block.Contains("PART_FocusRing", StringComparison.Ordinal)
-                    || block.Contains("IsKeyboardFocused", StringComparison.Ordinal)
-                    || block.Contains("IsKeyboardFocusWithin", StringComparison.Ordinal);
+                var ownRing = Has(block, "PART_FocusRing")
+                    || Has(block, "IsKeyboardFocused")
+                    || Has(block, "IsKeyboardFocusWithin");
                 if (ownRing)
                     continue;
 
@@ -86,7 +88,7 @@ public class AccessibilityFocusTests
         {
             var path = Path.Combine(RepoPaths.ThemesDir, file);
             var lines = File.ReadAllLines(path);
-            var start = Array.FindIndex(lines, l => l.Contains($"x:Name=\"{part}\"", StringComparison.Ordinal));
+            var start = Array.FindIndex(lines, l => Has(l, $"x:Name=\"{part}\""));
             if (start < 0)
             {
                 missing.Add($"{file}: {part} (element not found)");
@@ -97,7 +99,7 @@ public class AccessibilityFocusTests
             var hasName = false;
             for (var i = start; i < end; i++)
             {
-                if (lines[i].Contains("AutomationProperties.Name", StringComparison.Ordinal))
+                if (Has(lines[i], "AutomationProperties.Name"))
                 {
                     hasName = true;
                     break;

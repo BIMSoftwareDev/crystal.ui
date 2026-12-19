@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /src/Crystal.UI
+    schedule:
+      interval: weekly
+    groups:
+      library:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /src/Crystal.UI.Demo
+    schedule:
+      interval: weekly
+    groups:
+      demo:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /tests/Crystal.UI.Tests
+    schedule:
+      interval: weekly
+    groups:
+      tests:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /samples/CrystalClashRevitDemo
+    schedule:
+      interval: weekly
+    groups:
+      samples:
+        patterns: [ '*' ]

@@ -70,6 +70,20 @@ then `TreeWalkHelper.InvalidateOnResourcesChange` walks the whole subtree.
 `CrystalTheme` merges `Themes/Crystal.Defaults.xaml`, which holds the implicit styles (`x:Type` keys),
 so the flag is set.
 
+### Large windows on Revit 2024 (net48): the layered-window opt-out
+
+A `CrystalWindow` is a layered window (`WindowStyle=None` + `AllowsTransparency=True` in the `Crystal.Window`
+style) to get the rounded corners and the custom header. On net48 a layered window renders without the
+hardware path, which is visible on a large DataGrid (the clash results window is 960×640). For such a
+window the style can be overridden to a plain, non-layered window:
+
+```xml
+<crystal:CrystalWindow Style="{StaticResource Crystal.Window.Square}">
+```
+
+`Crystal.Window.Square` keeps the custom header (WindowChrome) without `AllowsTransparency`; the header stays
+themed and the pin toggle keeps working — you only lose the rounded window corners and the window shadow.
+
 ## 3. Syncing the theme with Revit
 
 Revit 2024+ exposes the UI theme: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
@@ -192,8 +206,10 @@ resources and, when used, the icon and font resources go together.
   `ru/`, `de/`, … — plan for ~4 MB per plugin folder.
 - If that is too heavy, build a private copy of the library with a smaller icon set:
   `python tools/trim_icons.py --subset Search,X,AlertTriangle --out Icons.subset.json` writes a trimmed `Icons.json`
-  with only the named icons; copy it over `src/Crystal.UI/Themes/Resources/Icons.json` in your private build
-  (the shared repository keeps the full set — the CI `--check` expects it).
+  with only the named icons, then
+  `dotnet pack src/Crystal.UI/Crystal.UI.csproj -p:CrystalUI_IconsJson=<path to Icons.subset.json>` embeds that
+  file instead of the full set (`CrystalUI_IconsJson` is the MSBuild property; the shared repository keeps the
+  full set — the CI `--check` expects it). Icons outside the subset stay in `PackIconKind` but render nothing.
 - Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
   unregister the pane in the application's exit handler.
 - The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);

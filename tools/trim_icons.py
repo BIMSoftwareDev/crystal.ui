@@ -69,8 +69,9 @@ def subset(names: list[str], output: Path) -> int:
     output.write_text(json.dumps(trimmed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {len(trimmed)} of {len(icons)} icons to {output} ({output.stat().st_size} bytes).")
     print(
-        "To build a smaller plugin, copy that file over src/Crystal.UI/Themes/Resources/Icons.json "
-        "in a private build; keep the full set in the shared repository (the CI --check guard expects it)."
+        "Pack with the subset in a private build: dotnet pack src/Crystal.UI/Crystal.UI.csproj "
+        "-p:CrystalUI_IconsJson=<path to that file>; keep the full set in the shared repository "
+        "(the CI --check guard expects it)."
     )
     return 0
 

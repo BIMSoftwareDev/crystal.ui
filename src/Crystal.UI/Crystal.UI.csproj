@@ -31,7 +31,14 @@
 	  <IncludeSymbols>true</IncludeSymbols>
 	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	  <PublishRepositoryUrl>true</PublishRepositoryUrl>
+	  <!-- The icon index embedded in the assembly. Point it at a trimmed file (tools/trim_icons.py, subset mode)
+	       to ship fewer icons: dotnet pack src/Crystal.UI/Crystal.UI.csproj -p:CrystalUI_IconsJson=path\to\Icons.json -->
+	  <CrystalUI_IconsJson Condition="'$(CrystalUI_IconsJson)' == ''">Themes\Resources\Icons.json</CrystalUI_IconsJson>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="CrystalUI.IconsJson" Value="$(CrystalUI_IconsJson)" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
@@ -46,7 +53,7 @@
 
   <ItemGroup>
     <Resource Include="Themes\Resources\Comfortaa.ttf" />
-    <EmbeddedResource Include="Themes\Resources\Icons.json" />
+    <EmbeddedResource Include="$(CrystalUI_IconsJson)" LogicalName="$(RootNamespace).Icons.json" />
     <None Include="..\..\crystal-256.png">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>

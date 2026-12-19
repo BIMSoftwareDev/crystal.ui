@@ -33,6 +33,9 @@ not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.m
    assets are still produced.
 8. If the API changed — check the `PublicApi.snapshot.txt` diff in the CI artifacts and mention the change
    in the release notes.
+9. Fast-forward `main` to the release commit (`git checkout main && git merge --ff-only develop &&
+   git push origin main`) so the default branch, the tag and the newest CHANGELOG section agree;
+   `SECURITY.md` assumes it.
 
 ## Hotfix
 

@@ -416,4 +416,11 @@
     </Style>
 
     <Style TargetType="{x:Type controls:CrystalWindow}" BasedOn="{StaticResource Crystal.Window}" />
+
+    <!-- Opt-out for a large window on net48 (Revit 2024): a plain, non-layered window. It keeps the Crystal
+         header (WindowChrome) and loses only the rounded window corners and the window shadow. -->
+    <Style x:Key="Crystal.Window.Square" TargetType="{x:Type controls:CrystalWindow}" BasedOn="{StaticResource Crystal.Window}">
+        <Setter Property="AllowsTransparency" Value="False" />
+        <Setter Property="UniformCornerRadius" Value="0" />
+    </Style>
 </ResourceDictionary>

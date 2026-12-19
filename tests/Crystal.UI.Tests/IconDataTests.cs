@@ -14,6 +14,19 @@ public class IconDataTests
 {
     private static readonly Regex _fractionDigits = new(@"\.\d{2,}", RegexOptions.Compiled);
 
+    // A build with -p:CrystalUI_IconsJson=<subset> embeds fewer icons on purpose; the full-set checks
+    // are about the repository's own Icons.json, so they return early for such a build.
+    private static bool IsIconSubset()
+    {
+        var metadata = typeof(PackIconDataFactory).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .Cast<System.Reflection.AssemblyMetadataAttribute>()
+            .FirstOrDefault(a => a.Key == "CrystalUI.IconsJson");
+
+        return metadata is not null
+            && !string.Equals(metadata.Value, @"Themes\Resources\Icons.json", StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void Icons_json_coordinates_have_at_most_one_decimal_digit()
     {
@@ -25,6 +38,9 @@ public class IconDataTests
     [Fact]
     public void Every_PackIconKind_except_None_has_path_data()
     {
+        if (IsIconSubset())
+            return;
+
         var missing = new List<string>();
 
         foreach (PackIconKind kind in Enum.GetValues(typeof(PackIconKind)))
@@ -42,6 +58,9 @@ public class IconDataTests
     [Fact]
     public void Icons_json_covers_all_PackIconKind_values()
     {
+        if (IsIconSubset())
+            return;
+
         var data = PackIconDataFactory.CreateIcons();
         var kinds = Enum.GetValues(typeof(PackIconKind)).Length - 1; // excluding None
 
@@ -51,6 +70,9 @@ public class IconDataTests
     [Fact]
     public void Every_icon_path_parses_into_geometry()
     {
+        if (IsIconSubset())
+            return;
+
         StaRunner.Run(() =>
         {
             var broken = new List<string>();

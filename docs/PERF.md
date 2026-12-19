@@ -1,0 +1,44 @@
+# Performance — what is measured and what it costs
+
+Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025+; net48 = Revit 2024).
+
+| Measurement | net8.0-windows | net48 |
+| --- | ---: | ---: |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | ~145 ms | ~121 ms |
+| `CrystalTheme` + control styles built | ~290 ms | ~529 ms |
+
+Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
+`startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
+the file to the job summary of every run.
+
+## Budgets
+
+The two tests assert `Icons.json` parses in under 600 ms and the theme builds in under 1000 ms on net8 /
+1600 ms on net48 — about 3× the recorded values, so a noisy runner does not flake while an
+order-of-magnitude regression fails the build. When the recorded baseline moves, update the table above
+and the constants in the test together.
+
+## One theme per process
+
+`new CrystalTheme(variant)` builds the tokens, the palette and every control style. In a WPF application
+the theme comes from `Application.Resources`; in a Revit plugin (`Application.Current` is null) create it
+once and merge that same instance into every view — see [REVIT-PLUGIN.md](REVIT-PLUGIN.md) §2 and
+`templates/crystal-revit-plugin/UiTheme.cs`.
+
+## Assembly size
+
+- `Crystal.UI.dll` is about 5.54 MB: `Icons.json` 2.92 MB (1540 icons) and the fonts (Inter, Comfortaa,
+  Geist Mono) 1.18 MB.
+- Trim the icon set for a private build: `tools/trim_icons.py --subset …` writes the file and
+  `dotnet pack src/Crystal.UI/Crystal.UI.csproj -p:CrystalUI_IconsJson=<file>` embeds it instead of the
+  full set (see [REVIT-PLUGIN.md](REVIT-PLUGIN.md)). Icons outside the subset stay in `PackIconKind` but
+  render nothing; the full-set icon tests return early in such a build.
+- Each satellite language adds a ~6 KB folder (`ru/Crystal.UI.resources.dll`, …); English is the neutral
+  resource.
+
+## Layered windows (net48)
+
+Every `CrystalWindow` is layered (`WindowStyle=None` + `AllowsTransparency=True` in the `Crystal.Window`
+style), which on net48 renders without the hardware path. For a large window (clash results, big grids)
+use the square opt-out: `Style="{StaticResource Crystal.Window.Square}"` — same header and pin toggle,
+no rounded corners and no window shadow.

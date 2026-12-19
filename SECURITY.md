@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are made on the latest released version of the library (the `main` branch and the newest tag).
+Security fixes are made on the latest released version of the library (`develop`, whose tag is the newest release).
 
 | Version | Supported |
 | --- | --- |

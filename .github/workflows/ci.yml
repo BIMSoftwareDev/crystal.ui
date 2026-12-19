@@ -158,7 +158,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $files = Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue
+          $files = @(Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue) + @(Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue)
           if (-not $files) {
             Write-Host 'No startup-perf files found.'
             exit 0

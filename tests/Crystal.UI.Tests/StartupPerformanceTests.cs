@@ -10,13 +10,20 @@ namespace Crystal.UI.Tests;
 
 /// <summary>
 /// Cold start budget: parsing Icons.json (2.9 MB after trimming) and building the theme.
-/// The thresholds are ~5-10x the observed values (CI runners are noisy); the test catches a regression of an order of magnitude.
-/// The actual milliseconds go to the test output and to <c>TestResults/startup-perf-*.md</c>, which the CI step
-/// "Startup performance summary" appends to the job summary.
+/// The budgets are ~3x the values recorded in <c>docs/PERF.md</c> (windows-latest): Icons.json parses in
+/// about 145 ms on net8 and 121 ms on net48, the theme + controls build takes about 290 ms on net8 and
+/// 529 ms on net48. The test catches a regression of an order of magnitude on a noisy runner.
+/// The actual milliseconds go to the test output and to <c>startup-perf-*.md</c> next to the test assembly,
+/// which the CI step "Startup performance summary" appends to the job summary.
 /// </summary>
 public class StartupPerformanceTests
 {
-    private const long BudgetMs = 2000;
+    private static readonly bool IsNetFramework =
+        RuntimeInformation.FrameworkDescription.StartsWith(".NET Framework", StringComparison.Ordinal);
+
+    private const long IconBudgetMs = 600;
+
+    private static long ThemeBudgetMs => IsNetFramework ? 1600 : 1000;
 
     private readonly ITestOutputHelper _output;
 
@@ -27,8 +34,7 @@ public class StartupPerformanceTests
     {
         try
         {
-            var directory = Path.Combine(RepoPaths.Root, "TestResults");
-            Directory.CreateDirectory(directory);
+            var directory = AppContext.BaseDirectory;
             var framework = RuntimeInformation.FrameworkDescription
                 .Replace(' ', '-')
                 .Replace('/', '-');
@@ -50,12 +56,12 @@ public class StartupPerformanceTests
         var data = PackIconDataFactory.CreateIcons();
         sw.Stop();
 
-        var iconsLine = $"Icons.json: {data.Count} icons, parsed in {sw.ElapsedMilliseconds} ms (budget {BudgetMs} ms)";
+        var iconsLine = $"Icons.json: {data.Count} icons, parsed in {sw.ElapsedMilliseconds} ms (budget {IconBudgetMs} ms)";
         _output.WriteLine(iconsLine);
         WriteSummary(iconsLine);
 
         Assert.NotEmpty(data);
-        Assert.True(sw.ElapsedMilliseconds < BudgetMs, $"Parsing Icons.json took {sw.ElapsedMilliseconds} ms (budget {BudgetMs} ms)");
+        Assert.True(sw.ElapsedMilliseconds < IconBudgetMs, $"Parsing Icons.json took {sw.ElapsedMilliseconds} ms (budget {IconBudgetMs} ms)");
     }
 
     [Fact]
@@ -81,10 +87,10 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: created in {elapsed} ms (budget {BudgetMs} ms)";
+        var themeLine = $"CrystalTheme + controls: created in {elapsed} ms (budget {ThemeBudgetMs} ms)";
         _output.WriteLine(themeLine);
         WriteSummary(themeLine);
 
-        Assert.True(elapsed < BudgetMs, $"Theme creation took {elapsed} ms (budget {BudgetMs} ms)");
+        Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed} ms (budget {ThemeBudgetMs} ms)");
     }
 }

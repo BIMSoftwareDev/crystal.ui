@@ -13,6 +13,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Performance docs and budgets (`docs/PERF.md`): the recorded CI numbers (theme 290/529 ms, icons 145/121 ms
+  for net8/net48), the 3x budgets in `StartupPerformanceTests` (icons 600 ms, theme 1000/1600 ms) and the
+  summary file now written next to the test assembly instead of into the source tree; the Revit template
+  creates one `CrystalTheme` per process. New `Crystal.Window.Square` style (non-layered window opt-out for
+  large net48 windows) and the `<CrystalUI_IconsJson>` MSBuild property for a trimmed icon set
+  (`dotnet pack -p:CrystalUI_IconsJson=...`; the full-set icon tests return early in such a build).
 - Release process: the `pack` job refuses a tag when `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or
   the `CHANGELOG.md` `## [<version>]` section does not match the tag; the GitHub Release body is that
   CHANGELOG section instead of the auto-generated link; the NuGet push sends the `.snupkg` too and the

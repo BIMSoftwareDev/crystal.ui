@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.0.1" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.1.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -45,6 +45,22 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 | `Nullable` annotations | Public members got more precise `?`: `RelayCommand` accepts `object?` in `Execute`/`CanExecute`, `ShadowConverter.Convert(Elevation)` returns `DropShadowEffect?`, `WillSelectNavigationItemEventArgs.CurrentNavigationItem`/`NavigationItemToSelect`, `WillSelectNavigationItemCallbackAsync` and the property of the same name allow `null`. Code under `#nullable enable` may get new warnings — a hint, not a break. |
 | `ShadowOpacityMaskConverter` | Returns `null` when there is no shadow (previously a `NullReferenceException` was possible). |
 | Package | `PackageId` is `BIMSoftwareDev.Crystal.UI`, `GeneratePackageOnBuild` is off: `dotnet pack` must be called explicitly. |
+
+### Upgrading from 1.1.0 to 1.2.0
+
+The default UI language is **English** now (it was Russian in 1.1.0) — the one deliberate exception to the
+"no breaking changes in `1.x`" rule (see [SEMVER.md](SEMVER.md)):
+
+- An application that relied on the Russian default sets the culture once at startup:
+
+  ```csharp
+  CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+  ```
+
+- `ru-*` cultures keep Russian: the satellite `Strings.ru.resx` is still matched by the culture fallback.
+- Cultures without a satellite (`uk-UA`, `kk-KZ`, …) now get English instead of Russian.
+- `CrystalWindow.ShowPinButton` is on by default — a pin toggle in the window header bound to
+  `Window.Topmost`; set `ShowPinButton="False"` to hide it.
 
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).

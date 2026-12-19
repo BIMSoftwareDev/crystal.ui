@@ -11,6 +11,9 @@ public partial class ClashPaneView : UserControl
 
     public ClashPaneView()
     {
+        // Revit has no System.Windows.Application (Application.Current == null), so the shared
+        // theme is merged into the control's own resources before the XAML is parsed.
+        Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
         DataContext = _viewModel;
     }

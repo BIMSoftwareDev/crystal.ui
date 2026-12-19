@@ -1,19 +1,7 @@
 <UserControl x:Class="CrystalRevitPlugin.ClashPaneView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
-             xmlns:crystal="http://schemas.crystalui.dev/xaml">
-
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <!-- Revit has no System.Windows.Application (Application.Current == null),
-                     so the theme lives in the control's own resources and picks up
-                     ShouldLookupImplicitStyles via the Resources setter. -->
-                <crystal:CrystalTheme />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
+             xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI">
 
     <Grid Background="{DynamicResource Crystal.Brush.Background}">
         <Grid.RowDefinitions>

@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/RadioButton.Card.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -46,7 +47,7 @@
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Unchecked"
                                                       To="Checked"
-                                                      GeneratedDuration="0:0:0.12">
+                                                      GeneratedDuration="{StaticResource Crystal.Motion.Fast}">
                                         <VisualTransition.GeneratedEasingFunction>
                                             <CubicEase EasingMode="EaseOut" />
                                         </VisualTransition.GeneratedEasingFunction>

@@ -13,6 +13,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Motion tokens are enforced (round-4 `F4-DS-07`): two more `Crystal.Motion.*` durations (`Instant` 0.08 s,
+  `Long` 0.8 s) next to `Fast`, `Normal`, `Slow` and `ProgressIndeterminate`, and the 73 raw `Duration` literals
+  of 23 theme dictionaries now reference them (`Duration="0"` stays a literal); the dictionaries that use a
+  motion token merge `Tokens/Metrics.xaml`; `ThemeDictionaryStructureTests` fails on a raw non-zero duration.
+  Durations moved by at most 0.05 s (`0.12/0.14/0.15` → `Fast`, `0.16/0.18` → `Normal`, `0.3` → `Slow`,
+  `0.85` → `Long`); `docs/TOKENS.md` regenerated.
 - Round-4 P2 batch 2: `ThemeManager.Subscribe` holds the handler strongly until disposed and
   `ThemeManager.SubscribeWeak` is the explicit weak subscription (an inline lambda is no longer dropped by
   the GC); `tools/bump_version.py` bumps the library, the template package and the template's pinned

@@ -6,6 +6,7 @@
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/CheckBox.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -60,7 +61,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_Chevron"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          To="90"
-                                                         Duration="0:0:0.14">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -74,7 +75,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_Chevron"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          To="0"
-                                                         Duration="0:0:0.14">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>

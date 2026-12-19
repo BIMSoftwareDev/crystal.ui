@@ -5,6 +5,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.Header.Vertical.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.ToggleButton.xaml" />
     </ResourceDictionary.MergedDictionaries>
@@ -25,7 +26,7 @@
                                 <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
                                                  Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
                                                  To="1"
-                                                 Duration="0:0:0.15">
+                                                 Duration="{StaticResource Crystal.Motion.Fast}">
                                     <DoubleAnimation.EasingFunction>
                                         <SineEase EasingMode="EaseOut" />
                                     </DoubleAnimation.EasingFunction>
@@ -49,7 +50,7 @@
                                 <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="0"
-                                                 Duration="0:0:0.15">
+                                                 Duration="{StaticResource Crystal.Motion.Fast}">
                                     <DoubleAnimation.EasingFunction>
                                         <SineEase EasingMode="EaseOut" />
                                     </DoubleAnimation.EasingFunction>
@@ -59,7 +60,7 @@
                                                  Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
                                                  BeginTime="0:0:0.15"
                                                  To="0"
-                                                 Duration="0:0:0.15">
+                                                 Duration="{StaticResource Crystal.Motion.Fast}">
                                     <DoubleAnimation.EasingFunction>
                                         <SineEase EasingMode="EaseOut" />
                                     </DoubleAnimation.EasingFunction>
@@ -67,7 +68,7 @@
 
                                 <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
                                                                Storyboard.TargetProperty="Visibility"
-                                                               Duration="0:0:0.3">
+                                                               Duration="{StaticResource Crystal.Motion.Slow}">
                                     <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
                                     <DiscreteObjectKeyFrame KeyTime="0:0:0.3" Value="{x:Static Visibility.Collapsed}" />
                                 </ObjectAnimationUsingKeyFrames>

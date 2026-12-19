@@ -4,6 +4,10 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
 
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
@@ -85,7 +89,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="0:0:0.15">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -99,7 +103,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="0:0:0.18">
+                                                         Duration="{StaticResource Crystal.Motion.Normal}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -159,7 +163,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="0:0:0.15">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -173,7 +177,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="0:0:0.18">
+                                                         Duration="{StaticResource Crystal.Motion.Normal}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -235,7 +239,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="0:0:0.15">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -249,7 +253,7 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="0:0:0.18">
+                                                         Duration="{StaticResource Crystal.Motion.Normal}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>

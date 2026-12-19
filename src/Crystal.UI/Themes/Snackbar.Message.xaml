@@ -8,6 +8,7 @@
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Snackbar.Parts.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -172,7 +173,7 @@
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          From="0"
                                                          To="360"
-                                                         Duration="0:0:0.85" />
+                                                         Duration="{StaticResource Crystal.Motion.Long}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>

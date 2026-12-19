@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 209 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 66 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 68 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
@@ -444,9 +444,11 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Margin.Menu.Separator` | -4,4,-4,4 |
 | `Crystal.Menu.Popup.MinWidth` | 168 |
 | `Crystal.Menu.Popup.MaxHeight` | 380 |
+| `Crystal.Motion.Instant` | 0:0:0.08 |
 | `Crystal.Motion.Fast` | 0:0:0.1 |
 | `Crystal.Motion.Normal` | 0:0:0.2 |
 | `Crystal.Motion.Slow` | 0:0:0.25 |
+| `Crystal.Motion.Long` | 0:0:0.8 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
 
 ## Shadows (`Themes/Tokens/Shadows.xaml`)

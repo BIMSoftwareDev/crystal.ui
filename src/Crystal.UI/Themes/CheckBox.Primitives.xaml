@@ -4,6 +4,10 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
 
     <StreamGeometry x:Key="Crystal.Geometry.CheckMark" po:Freeze="True">M 1,4.5 L 3.8,7.3 L 9.5,1.5</StreamGeometry>
     <StreamGeometry x:Key="Crystal.Geometry.IndeterminateMark" po:Freeze="True">M 0,0 L 1,0</StreamGeometry>
@@ -49,7 +53,7 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="0:0:0.12">
+                                    <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Fast}">
                                         <VisualTransition.GeneratedEasingFunction>
                                             <CubicEase EasingMode="EaseOut" />
                                         </VisualTransition.GeneratedEasingFunction>

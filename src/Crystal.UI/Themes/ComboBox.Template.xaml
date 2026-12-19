@@ -7,6 +7,7 @@
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ComboBox.Parts.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -492,7 +493,7 @@
                                              Storyboard.TargetProperty="Angle"
                                              From="0"
                                              To="360"
-                                             Duration="0:0:0.8" />
+                                             Duration="{StaticResource Crystal.Motion.Long}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </Trigger.EnterActions>

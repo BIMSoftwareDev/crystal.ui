@@ -4,6 +4,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ProgressBar.Parts.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -43,7 +44,7 @@
                                                          Storyboard.TargetProperty="Angle"
                                                          From="0"
                                                          To="360"
-                                                         Duration="0:0:2"
+                                                         Duration="{StaticResource Crystal.Motion.ProgressIndeterminate}"
                                                          RepeatBehavior="Forever" />
 
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_Arc"

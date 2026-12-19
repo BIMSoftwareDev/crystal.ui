@@ -4,6 +4,10 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
 
     <CubicEase x:Key="Crystal.Easing.SmartHint" EasingMode="EaseOut" po:Freeze="True" />
 
@@ -23,7 +27,7 @@
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="0"
-                                                 Duration="0:0:0.08" />
+                                                 Duration="{StaticResource Crystal.Motion.Instant}" />
                             </Storyboard>
                         </VisualTransition>
                         <VisualTransition From="*" To="HintVisible">
@@ -32,7 +36,7 @@
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="1"
-                                                 Duration="0:0:0.14" />
+                                                 Duration="{StaticResource Crystal.Motion.Fast}" />
                             </Storyboard>
                         </VisualTransition>
                     </VisualStateGroup.Transitions>

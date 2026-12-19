@@ -3,6 +3,10 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     xmlns:converters="clr-namespace:Crystal.UI.Converters"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
 
     <Style x:Key="Crystal.Expander.ArrowToggleButton" TargetType="{x:Type ToggleButton}">
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -24,7 +28,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -37,7 +41,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -99,7 +103,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -107,7 +111,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Minus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -120,7 +124,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -128,7 +132,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Minus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>

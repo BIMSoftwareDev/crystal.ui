@@ -5,6 +5,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Expander.Header.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
@@ -26,7 +27,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>
@@ -39,7 +40,7 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
-                                                             Duration="0:0:0.2">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}">
                                                 <DoubleAnimation.EasingFunction>
                                                     <SineEase EasingMode="EaseOut" />
                                                 </DoubleAnimation.EasingFunction>

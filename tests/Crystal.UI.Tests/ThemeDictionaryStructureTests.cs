@@ -22,6 +22,10 @@ public class ThemeDictionaryStructureTests
     private static readonly Regex _staticRefRegex =
         new(@"\{StaticResource\s+([A-Za-z0-9_.]+)", RegexOptions.Compiled);
 
+    /// <summary>A non-zero duration written as a time span literal, e.g. Duration="0:0:0.2" or GeneratedDuration="0:0:0.15".</summary>
+    private static readonly Regex _durationLiteralRegex =
+        new(@"Duration=""[0-9][0-9:.]*""", RegexOptions.Compiled);
+
     private static IEnumerable<string> RootThemeFiles() =>
         Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.TopDirectoryOnly);
 
@@ -147,5 +151,33 @@ public class ThemeDictionaryStructureTests
         Assert.True(unreachable.Count == 0,
             "StaticResource resolve outside the dictionary's own merged scope:" +
             Environment.NewLine + string.Join(Environment.NewLine, unreachable));
+    }
+
+    [Fact]
+    public void Motion_durations_come_from_Crystal_Motion_tokens()
+    {
+        // Every non-zero animation duration in the theme is a Crystal.Motion.* token (Instant, Fast, Normal,
+        // Slow, Long, ProgressIndeterminate); a Duration="0" stays a literal: it is an instant state, not motion.
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        {
+            var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            if (rel.StartsWith("Tokens/", StringComparison.Ordinal))
+                continue;
+
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                foreach (Match match in _durationLiteralRegex.Matches(lines[i]))
+                {
+                    if (match.Value != "Duration=\"0\"")
+                        offenders.Add($"{rel}:{i + 1}: {match.Value}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "Raw animation durations outside Tokens/Metrics.xaml:" + Environment.NewLine +
+            string.Join(Environment.NewLine, offenders));
     }
 }

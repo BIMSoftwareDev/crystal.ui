@@ -9,4 +9,11 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
   </PropertyGroup>
 
+  <!-- Build-time analyzer shared by every project (the library, the demo, the tests, the samples and the
+       template sources): VSTHRD100 (async void) is an error in the library's csproj. It is an analyzer,
+       not a dependency of the Crystal.UI package: PrivateAssets="All" keeps it out of the nuspec. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" PrivateAssets="All" />
+  </ItemGroup>
+
 </Project>

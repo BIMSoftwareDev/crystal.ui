@@ -28,6 +28,7 @@ namespace Crystal.UI.Theming
     {
         private static readonly List<WeakReference<CrystalTheme>> _targets = [];
         private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
+        private static readonly List<StrongThemeSubscription> _strongSubscriptions = [];
 
         /// <summary>Theme variant every registered element is currently using; <c>Light</c> until changed.</summary>
         public static CrystalThemeVariant Theme { get; private set; } = CrystalThemeVariant.Light;
@@ -64,7 +65,29 @@ namespace Crystal.UI.Theming
 
             var args = new CrystalThemeChangedEventArgs(old, theme);
             ThemeChanged?.Invoke(null, args);
-            NotifyWeakSubscriptions(args);
+            NotifySubscriptions(args);
+        }
+
+        /// <summary>
+        /// Subscribes a handler that is called after <c>SetTheme</c> switched the theme. The subscription
+        /// holds the handler strongly — an inline lambda keeps working — until the returned token is disposed;
+        /// a window or pane that subscribes should dispose the token when it closes (or use
+        /// <see cref="SubscribeWeak"/> for a subscription that does not keep it alive).
+        /// </summary>
+        /// <param name="handler">The handler invoked with the old and the new theme variant.</param>
+        /// <returns>A token that ends the subscription when disposed; disposing it twice is safe.</returns>
+        public static IDisposable Subscribe(Action<CrystalThemeChangedEventArgs> handler)
+        {
+            if (handler is null)
+                throw new ArgumentNullException(nameof(handler));
+
+            var subscription = new StrongThemeSubscription(handler);
+            lock (_strongSubscriptions)
+            {
+                _strongSubscriptions.Add(subscription);
+            }
+
+            return subscription;
         }
 
         /// <summary>
@@ -75,7 +98,7 @@ namespace Crystal.UI.Theming
         /// </summary>
         /// <param name="handler">The handler invoked with the old and the new theme variant.</param>
         /// <returns>A token that ends the subscription when disposed; disposing it twice is safe.</returns>
-        public static IDisposable Subscribe(Action<CrystalThemeChangedEventArgs> handler)
+        public static IDisposable SubscribeWeak(Action<CrystalThemeChangedEventArgs> handler)
         {
             if (handler is null)
                 throw new ArgumentNullException(nameof(handler));
@@ -89,16 +112,27 @@ namespace Crystal.UI.Theming
             return subscription;
         }
 
-        private static void NotifyWeakSubscriptions(CrystalThemeChangedEventArgs args)
+        private static void NotifySubscriptions(CrystalThemeChangedEventArgs args)
         {
-            WeakThemeSubscription[] subscriptions;
+            StrongThemeSubscription[] strong;
+            lock (_strongSubscriptions)
+            {
+                strong = [.. _strongSubscriptions];
+            }
+
+            foreach (var subscription in strong)
+            {
+                subscription.Invoke(args);
+            }
+
+            WeakThemeSubscription[] weak;
             lock (_weakSubscriptions)
             {
                 _weakSubscriptions.RemoveAll(s => !s.IsAlive);
-                subscriptions = [.. _weakSubscriptions];
+                weak = [.. _weakSubscriptions];
             }
 
-            foreach (var subscription in subscriptions)
+            foreach (var subscription in weak)
             {
                 subscription.Invoke(args);
             }
@@ -133,7 +167,21 @@ namespace Crystal.UI.Theming
 
         private static void VerifyAccess() => Application.Current?.Dispatcher.VerifyAccess();
 
-        /// <summary>One <c>Subscribe</c> registration: a weak reference to the handler target (or the static handler until disposed).</summary>
+        /// <summary>One <c>Subscribe</c> registration: the handler is held until the token is disposed.</summary>
+        private sealed class StrongThemeSubscription(Action<CrystalThemeChangedEventArgs> handler) : IDisposable
+        {
+            public void Invoke(CrystalThemeChangedEventArgs args) => handler(args);
+
+            public void Dispose()
+            {
+                lock (_strongSubscriptions)
+                {
+                    _strongSubscriptions.Remove(this);
+                }
+            }
+        }
+
+        /// <summary>One <c>SubscribeWeak</c> registration: a weak reference to the handler target (or the static handler until disposed).</summary>
         private sealed class WeakThemeSubscription : IDisposable
         {
             private readonly WeakReference? _target;

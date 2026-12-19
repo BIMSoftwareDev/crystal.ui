@@ -13,6 +13,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Round-4 P2 batch 2: `ThemeManager.Subscribe` holds the handler strongly until disposed and
+  `ThemeManager.SubscribeWeak` is the explicit weak subscription (an inline lambda is no longer dropped by
+  the GC); `tools/bump_version.py` bumps the library, the template package and the template's pinned
+  `Crystal.UI` version and moves `[Unreleased]` of the CHANGELOG to the new version (`--check` in CI);
+  `Microsoft.VisualStudio.Threading.Analyzers` moved to `Directory.Build.props` (a build-time analyzer for
+  every project, not a package reference of the library); `LICENSE.txt` names the upstream author and the
+  Crystal.UI contributors; the nullable annotations of the public API are noted.
 - Round-4 P2 batch: `Crystal.Window.HeaderHeight`, `Crystal.Window.HeaderPadding` and `Crystal.Window.LogoSize`
   tokens replace the raw header metrics of `Window.xaml`; the READMEs' repository tree shows `src/`,
   `templates/`, `tests/`, `tools/` and `docs/`; `ReadmeLocalizationTests` now also compares the fenced code
@@ -79,9 +86,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   `CrystalStrings.WindowUnpinToolTip` — `Window.PinToolTip` / `Window.UnpinToolTip` in all 21 languages).
   The toggle is the one focusable caption button (Tab reaches it, Space toggles); a plain `Topmost="True"` also
   works without it.
-- `ThemeManager.Subscribe(Action<CrystalThemeChangedEventArgs>)` — a theme-change subscription held weakly
-  (a forgotten unsubscribe does not keep a window or pane alive); returns an `IDisposable` token; three tests
-  and the API snapshot entry.
+- `ThemeManager.Subscribe(Action<CrystalThemeChangedEventArgs>)` — a theme-change subscription that holds
+  the handler until its `IDisposable` token is disposed (an inline lambda keeps working);
+  `ThemeManager.SubscribeWeak` is the weak variant (a forgotten unsubscribe does not keep a window or pane
+  alive); tests and the API snapshot entries.
 - `Microsoft.VisualStudio.Threading.Analyzers` with `VSTHRD100` (avoid `async void`) as a build error; the two
   existing event/command handlers carry a justified `#pragma warning disable VSTHRD100`; the other threading
   rules are `NoWarn`-ed (they target JoinableTaskFactory users).

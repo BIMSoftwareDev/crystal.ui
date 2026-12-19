@@ -12,8 +12,10 @@ namespace Crystal.UI.Demo.ViewModels
 
         public DialogHostViewModel()
         {
+#pragma warning disable VSTHRD101 // demo command handlers: the async lambdas are fire-and-forget on purpose
             ShowConfirmDialogCommand = new DelegateCommand(async () => await ShowConfirmDialogAsync());
             ShowDestructiveDialogCommand = new DelegateCommand(async () => await ShowDestructiveDialogAsync());
+#pragma warning restore VSTHRD101
         }
 
         public string LastResultText

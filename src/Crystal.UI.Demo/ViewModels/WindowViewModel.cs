@@ -17,7 +17,9 @@ namespace Crystal.UI.Demo.ViewModels
             ShowErrorDialogCommand = new DelegateCommand(ExecuteShowErrorDialog);
 
             // 2. DialogHost (Async API in the window)
+#pragma warning disable VSTHRD101 // demo command handlers: the async lambdas are fire-and-forget on purpose
             ShowWindowDialogHostCommand = new DelegateCommand(async () => await ExecuteShowWindowDialogHostAsync());
+#pragma warning restore VSTHRD101
 
             // 3. CrystalWindow Built-in Banner
             ShowInfoBannerCommand = new DelegateCommand(() => ExecuteShowBanner(BannerColor.Info, BannerVariant.Subtle));
@@ -29,7 +31,9 @@ namespace Crystal.UI.Demo.ViewModels
             // 4. CrystalWindow Built-in Snackbar & Modal Scope
             ShowSnackbarCommand = new DelegateCommand(ExecuteShowSnackbar);
             ClearSnackbarsCommand = new DelegateCommand(ExecuteClearSnackbars);
+#pragma warning disable VSTHRD101 // demo command handlers: the async lambdas are fire-and-forget on purpose
             PreviewModalDimmingCommand = new DelegateCommand(async () => await ExecutePreviewModalDimmingAsync());
+#pragma warning restore VSTHRD101
         }
 
         private string _lastResultText = "Waiting for an action...";

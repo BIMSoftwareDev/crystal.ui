@@ -5769,6 +5769,7 @@ type Crystal.UI.Theming.SharedResourceDictionary :: class
 type Crystal.UI.Theming.ThemeManager :: class static
   event System.EventHandler<Crystal.UI.Theming.CrystalThemeChangedEventArgs> ThemeChanged
   method static System.IDisposable Subscribe(System.Action<Crystal.UI.Theming.CrystalThemeChangedEventArgs> handler)
+  method static System.IDisposable SubscribeWeak(System.Action<Crystal.UI.Theming.CrystalThemeChangedEventArgs> handler)
   method static System.Void SetTheme(Crystal.UI.Theming.CrystalThemeVariant theme)
   method static System.Void Toggle()
   prop Crystal.UI.Theming.CrystalThemeVariant Theme { get; }

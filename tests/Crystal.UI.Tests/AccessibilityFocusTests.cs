@@ -73,6 +73,7 @@ public class AccessibilityFocusTests
         ("Tab.xaml", "PART_ScrollForwardButton"),
         ("Tab.xaml", "PART_AddTabButton"),
         ("TextBox.Template.xaml", "PART_ClearButton"),
+        ("Window.xaml", "PinButton"),
         ("Window.xaml", "MinimizeButton"),
         ("Window.xaml", "MaximizeButton"),
         ("Window.xaml", "RestoreButton"),

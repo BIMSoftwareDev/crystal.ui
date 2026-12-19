@@ -2,21 +2,11 @@
                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
-                        xmlns:crystal="http://schemas.crystalui.dev/xaml"
                         Style="{DynamicResource Crystal.Window}"
                         Title="Clash search · Results"
                         Version="v1.0"
                         Width="960" Height="640"
                         MinWidth="720" MinHeight="480">
-
-    <!-- A standalone window has no Application either: the theme is wired into its own resources. -->
-    <controls:CrystalWindow.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <crystal:CrystalTheme />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </controls:CrystalWindow.Resources>
 
     <DockPanel Margin="20">
 

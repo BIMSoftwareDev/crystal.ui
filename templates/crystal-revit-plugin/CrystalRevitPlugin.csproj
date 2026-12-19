@@ -21,7 +21,10 @@
     <RootNamespace>CrystalRevitPlugin</RootNamespace>
     <!-- A Revit plugin is not a WPF application: Application.Current == null -->
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- A class library does not copy package assemblies to its output by default; a Revit plugin
+         needs Crystal.UI.dll (and, on net48, System.Text.Json.dll) next to its own dll in bin.
+         The Revit API packages are PrivateAssets="all", so nothing of the Revit SDK is copied. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
@@ -38,9 +41,9 @@
   <!--#endif-->
 
   <!-- Crystal.UI: the package from NuGet, or a ProjectReference to the sources:
-       dotnet build -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj -->
+       dotnet build -p:CrystalUIProject=C:\src\Crystal.UI\src\Crystal.UI\Crystal.UI.csproj -->
   <ItemGroup Condition="'$(CrystalUIProject)' == ''">
-    <PackageReference Include="Crystal.UI" Version="1.0.1" />
+    <PackageReference Include="Crystal.UI" Version="1.0.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(CrystalUIProject)' != ''">
     <ProjectReference Include="$(CrystalUIProject)" />

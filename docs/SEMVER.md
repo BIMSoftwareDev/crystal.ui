@@ -24,6 +24,14 @@ The public API snapshot is `tests/Crystal.UI.Tests/PublicApi.snapshot.txt`; the
 
 While the major version is `1.x`, breaking changes are not allowed — use `[Obsolete]` instead.
 
+**One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
+major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are
+not part of the API snapshot — but an application that relied on the Russian default now gets English
+unless it sets `CultureInfo.CurrentUICulture` to `ru-RU`. The change is marked `### Breaking` in
+`CHANGELOG.md`, `docs/MIGRATION.md` carries the migration line, and the release that carries it is
+`1.2.0`. A consumer-facing default flip of this kind needs the same treatment (BREAKING entry, migration
+note, maintainer-approved MINOR) — and only this once; the next major stays reserved for API removal.
+
 ## Deprecation procedure
 
 1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`.

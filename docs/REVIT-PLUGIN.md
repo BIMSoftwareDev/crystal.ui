@@ -35,32 +35,40 @@ implicit-style lookup by itself (`Application.HasImplicitStylesInResources` →
 `Application.Current == null`, and without the flag WPF takes `ThemeStyle` from `Themes/Generic.xaml`,
 where `OverridesDefaultStyle` is not allowed, and the control fails during initialization.
 
-The fix is to put `<crystal:CrystalTheme />` into the resources of the control or window itself:
+The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
+per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
+control styles (a few hundred milliseconds on the UI thread — measured 290 ms on net8 and 529 ms on net48
+in CI), so the DockablePane and every window should merge the same instance:
 
-```xml
-<UserControl x:Class="ClashCheck.ClashPaneView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+```csharp
+internal static class UiTheme
+{
+    private static CrystalTheme? _shared;
 
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <crystal:CrystalTheme />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
-    ...
-</UserControl>
+    // new CrystalTheme(variant) also calls ThemeManager.SetTheme(variant); RevitThemeSync keeps
+    // ThemeManager in line with the Revit UI theme, so the first use picks up Light or Dark.
+    public static CrystalTheme Shared => _shared ??= new CrystalTheme(ThemeManager.Theme);
+}
 ```
+
+```csharp
+public ClashPaneView()
+{
+    // Merged before the XAML is parsed, so StaticResource lookups inside InitializeComponent find it.
+    Resources.MergedDictionaries.Add(UiTheme.Shared);
+    InitializeComponent();
+}
+```
+
+A `CrystalWindow` window is dressed the same way — `Resources.MergedDictionaries.Add(UiTheme.Shared);`
+before `InitializeComponent()`. (Writing `<crystal:CrystalTheme />` directly in XAML also works, but each
+such element is a separate full theme load.)
 
 The WPF mechanics: the `FrameworkElement.Resources` setter calls `ResourceDictionary.AddOwner(this)`
 → with `HasImplicitStyles` it sets `ShouldLookupImplicitStyles = true` on that element,
 then `TreeWalkHelper.InvalidateOnResourcesChange` walks the whole subtree.
 `CrystalTheme` merges `Themes/Crystal.Defaults.xaml`, which holds the implicit styles (`x:Type` keys),
 so the flag is set.
-
-A `CrystalWindow` window is dressed the same way — `CrystalTheme` in `<controls:CrystalWindow.Resources>`.
 
 ## 3. Syncing the theme with Revit
 
@@ -179,8 +187,9 @@ resources and, when used, the icon and font resources go together.
   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (or the machine-wide `%PROGRAMDATA%` folder).
 - `CopyLocalLockFileAssemblies` stays `false`: the Revit API packages are reference-only (`PrivateAssets="all"`)
   and must not be shipped.
-- The Crystal.UI package brings `Crystal.UI.dll`, its `Strings.en` satellite and the embedded `Icons.json`
-  (~2.9 MB) and fonts (~1 MB) — plan for ~4 MB per plugin folder.
+- The Crystal.UI package brings `Crystal.UI.dll` (English is the neutral resource), the embedded
+  `Icons.json` (~2.9 MB) and fonts (~1 MB); each of the 20 satellite languages adds a ~6 KB folder under
+  `ru/`, `de/`, … — plan for ~4 MB per plugin folder.
 - If that is too heavy, build a private copy of the library with a smaller icon set:
   `python tools/trim_icons.py --subset Search,X,AlertTriangle --out Icons.subset.json` writes a trimmed `Icons.json`
   with only the named icons; copy it over `src/Crystal.UI/Themes/Resources/Icons.json` in your private build

@@ -1,4 +1,5 @@
 using Autodesk.Revit.UI;
+using Crystal.UI.Controls;
 
 namespace CrystalRevitPlugin;
 
@@ -12,6 +13,10 @@ public sealed class PluginApplication : IExternalApplication
 
     public Result OnStartup(UIControlledApplication application)
     {
+        // Revit has no Application.Current, so a modal Crystal dialog cannot resolve an owner window:
+        // the Revit main window handle plays that role (centres dialogs over Revit).
+        CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;
+
         RevitThemeSync.Attach(application);
 
         application.RegisterDockablePane(

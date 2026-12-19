@@ -4,12 +4,22 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Breaking
+- The default UI language is **English** (it was Russian in 1.1.0): the neutral resource is
+  `Resources/Strings.resx`, Russian moved to the satellite `Resources/Strings.ru.resx`, and the assembly
+  declares `[assembly: NeutralResourcesLanguage("en")]`. An application that wants Russian sets
+  `CultureInfo.CurrentUICulture` to `ru-RU` (see `docs/LOCALIZATION.md`); a culture
+  without a satellite now gets English instead of Russian. The public API is unchanged — the next release
+  is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
+
 ### Added
-- `CrystalWindow.ShowPinButton` — an opt-in pin toggle in the window header, bound to `Window.Topmost`: a pinned
-  window stays above all other windows; the pin icon turns primary-colored while active and the tooltips switch
-  between "Keep the window on top" and "Stop keeping the window on top" (`CrystalStrings.WindowPinToolTip`,
+- `CrystalWindow.ShowPinButton` — a pin toggle in the window header, **on by default** (`ShowPinButton="False"`
+  hides it), bound to `Window.Topmost`: a pinned window stays above all other windows. When checked the toggle
+  turns primary-colored and its icon switches from `Pin` to `PinOff`; the tooltip switches between
+  "Keep the window on top" and "Stop keeping the window on top" (`CrystalStrings.WindowPinToolTip`,
   `CrystalStrings.WindowUnpinToolTip` — `Window.PinToolTip` / `Window.UnpinToolTip` in all 21 languages).
-  Enabled in the demo application and in the four sample windows; a plain `Topmost="True"` also works without the button.
+  The toggle is the one focusable caption button (Tab reaches it, Space toggles); a plain `Topmost="True"` also
+  works without it.
 - `ThemeManager.Subscribe(Action<CrystalThemeChangedEventArgs>)` — a theme-change subscription held weakly
   (a forgotten unsubscribe does not keep a window or pane alive); returns an `IDisposable` token; three tests
   and the API snapshot entry.
@@ -30,7 +40,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   `Strings.fr.resx`, `Strings.it.resx`, `Strings.es.resx`, `Strings.pt.resx` (Portugal), `Strings.pt-BR.resx`
   (Brazil), `Strings.pl.resx`, `Strings.cs.resx`, `Strings.hu.resx`, `Strings.nl.resx`, `Strings.tr.resx`,
   `Strings.sv.resx`, `Strings.da.resx`, `Strings.nb.resx`, `Strings.fi.resx`, `Strings.ja.resx`, `Strings.ko.resx`,
-  `Strings.zh-Hans.resx`, `Strings.zh-Hant.resx` (the full set of the 15 localized strings each); the culture
+  `Strings.zh-Hans.resx`, `Strings.zh-Hant.resx` (the full set of the 17 localized strings each); the culture
   switch is covered by `Satellite_culture_switches_the_strings`, the Brazil/Portugal difference by
   `Brazilian_portuguese_overrides_generic_portuguese`, the key parity of every satellite by
   `Every_satellite_declares_the_same_keys_as_the_neutral_resource`.

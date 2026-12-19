@@ -106,9 +106,10 @@ namespace Crystal.UI.Controls
                 nameof(ShowPinButton),
                 typeof(bool),
                 typeof(CrystalWindow),
-                new PropertyMetadata(BooleanBoxes.FalseBox));
+                new PropertyMetadata(BooleanBoxes.TrueBox));
 
-        /// <summary>Gets or sets a value indicating whether the pin toggle is shown in the header; <c>false</c> by default.
+        /// <summary>Gets or sets a value indicating whether the pin toggle is shown in the header; <c>true</c> by default —
+        /// set <c>ShowPinButton="False"</c> to hide it.
         /// The toggle is bound to <see cref="System.Windows.Window.Topmost"/>: a pinned window stays above all other windows.</summary>
         public bool ShowPinButton
         {

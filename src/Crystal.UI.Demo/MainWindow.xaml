@@ -10,7 +10,6 @@
                         Style="{DynamicResource Crystal.Window}"
                         Title="Crystal UI"
                         Version="Version"
-                        ShowPinButton="True"
                         LeftMargin="0"
                         RightMargin="0"
                         MinHeight="600" MinWidth="800"

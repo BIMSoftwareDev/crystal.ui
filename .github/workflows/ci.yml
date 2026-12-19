@@ -144,6 +144,46 @@ jobs:
           dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release `
             -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
 
+      - name: Template smoke — package path (the default build a plugin author gets)
+        shell: pwsh
+        run: |
+          # The ProjectReference smoke above always passes -p:CrystalUIProject; this step is the path a
+          # plugin author actually takes: the csproj as generated, with the NuGet package. The package
+          # comes from a local feed packed from this checkout, so the version the template pins must be
+          # the csproj <Version>.
+          $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
+          New-Item -ItemType Directory -Force -Path $feed | Out-Null
+          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed
+          $nugetConfig = @"
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$feed" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+"@
+          foreach ($variant in @('25', '24')) {
+            $name = "ClashCheckPkg$variant"
+            $dir = Join-Path $env:RUNNER_TEMP $name
+            if ($variant -eq '24') {
+              dotnet new crystal-revit-plugin -n $name -o $dir --revit2024
+            } else {
+              dotnet new crystal-revit-plugin -n $name -o $dir
+            }
+            Set-Content -Path (Join-Path $dir 'nuget.config') -Value $nugetConfig -Encoding utf8
+            dotnet build (Join-Path $dir "$name.csproj") -c Release
+            $out = Join-Path $dir 'bin\Release'
+            $required = @('Crystal.UI.dll', 'ru\Crystal.UI.resources.dll')
+            if ($variant -eq '24') { $required += 'System.Text.Json.dll' }
+            foreach ($file in $required) {
+              if (-not (Test-Path (Join-Path $out $file))) {
+                throw "The package build of the template has no $file in $out (CopyLocalLockFileAssemblies?)"
+              }
+            }
+          }
+
   pack:
     name: Pack and release
     needs: build-test

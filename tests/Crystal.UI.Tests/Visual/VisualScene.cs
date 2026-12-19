@@ -144,7 +144,7 @@ internal static class VisualScene
     }
 
     public const double InputsWidth = 640;
-    public const double InputsHeight = 300;
+    public const double InputsHeight = 350;
     public const double ContentWidth = 640;
     public const double ContentHeight = 360;
 

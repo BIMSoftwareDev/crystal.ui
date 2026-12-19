@@ -7,7 +7,6 @@
 **面向 WPF 的现代设计系统与 XAML 组件库**  
 兼具 **Material Design** 的表现力与便捷模式，以及 **shadcn/ui** 简洁的工程美学。
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#环境要求与构建)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#环境要求与构建)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要特性)
@@ -19,10 +18,6 @@
 
 ---
 
-> **Fork。** 本仓库是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
-> fork 的包为 `BIMSoftwareDev.Crystal.UI`（NuGet），仓库为 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的改动记录在 [CHANGELOG.md](CHANGELOG.md)，审计见 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 轮）和 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 轮），参与规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
 ## 文档
 
 - [docs/TOKENS.md](docs/TOKENS.md) — 令牌术语表：每个 `Crystal.Brush.*` 画刷（Light/Dark 的十六进制值）、
@@ -31,11 +26,9 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — 按组件索引的演示章节。
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — 界面语言（默认英文；俄语、德语、法语、意大利语、西班牙语、葡萄牙语及巴西葡萄牙语、波兰语、捷克语、匈牙利语、荷兰语、土耳其语、瑞典语、丹麦语、挪威语、芬兰语、日语、韩语、简体中文和繁体中文为附属资源），如何切换语言以及如何添加语言。
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — 在 Revit 插件中使用 Crystal.UI：DockablePane、主题、长时间运行的操作。
-- [docs/MIGRATION.md](docs/MIGRATION.md) — 从上游 `Crystal.UI` 1.0.0 及自有样式迁移。
 - [docs/SEMVER.md](docs/SEMVER.md) — 公共 API、SemVer 与弃用策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 发布清单：版本、标签、`pack` 作业、NuGet。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 键盘焦点：控件的焦点环及其验证方式。
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork 当前按角色的审计、发现与第 3 轮计划。
 
 ## 项目简介
 

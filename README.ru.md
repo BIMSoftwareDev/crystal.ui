@@ -7,7 +7,6 @@
 **Современная дизайн-система и библиотека XAML-компонентов для WPF**  
 Выразительность и удобные паттерны **Material Design**, соединённые с лаконичной инженерной эстетикой **shadcn/ui**.
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#требования-и-сборка)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#требования-и-сборка)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#ключевые-возможности)
@@ -19,10 +18,6 @@
 
 ---
 
-> **Форк.** Это форк репозитория [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
-> Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Документация
 
 - [docs/TOKENS.md](docs/TOKENS.md) — глоссарий токенов: каждая кисть `Crystal.Brush.*` (Light/Dark в hex),
@@ -31,11 +26,9 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — указатель секций демо по компонентам.
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — языки интерфейса (по умолчанию английский; русский, немецкий, французский, итальянский, испанский, португальский и бразильский португальский, польский, чешский, венгерский, нидерландский, турецкий, шведский, датский, норвежский, финский, японский, корейский, китайский упрощённый и традиционный — сателлиты), как переключить язык и как добавить новый.
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI в плагине Revit: DockablePane, тема, длительные операции.
-- [docs/MIGRATION.md](docs/MIGRATION.md) — переход с upstream-версии `Crystal.UI` 1.0.0 и со своих стилей.
 - [docs/SEMVER.md](docs/SEMVER.md) — публичный API, SemVer и устаревание.
 - [docs/RELEASE.md](docs/RELEASE.md) — чек-лист релиза: версия, тег, job `pack`, NuGet.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — клавиатурный фокус: рамки фокуса у контролов и как они проверяются.
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — текущий аудит форка по ролям с находками и планом раунда 3.
 
 ## О проекте
 

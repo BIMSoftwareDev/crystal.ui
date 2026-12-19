@@ -52,10 +52,10 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Supported_languages_are_english_russian_german_french_italian_and_spanish()
+    public void Supported_languages_are_english_russian_german_french_italian_spanish_and_portuguese()
     {
         Assert.Equal(
-            new[] { "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.it.resx", "Strings.ru.resx" },
+            new[] { "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.it.resx", "Strings.pt.resx", "Strings.ru.resx" },
             SatelliteFiles());
     }
 
@@ -64,6 +64,8 @@ public class LocalizationTests
     [InlineData("fr-FR", "Accepter", "Rechercher...")]
     [InlineData("it-IT", "Accetta", "Cerca...")]
     [InlineData("es-ES", "Aceptar", "Buscar...")]
+    [InlineData("pt-PT", "Aceitar", "Pesquisar...")]
+    [InlineData("pt-BR", "Aceitar", "Pesquisar...")]
     public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
     {
         WriteCulture(() =>

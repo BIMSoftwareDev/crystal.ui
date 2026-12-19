@@ -16,10 +16,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `python tools/trim_icons.py --subset Name1,Name2 [--out FILE]` — a trimmed `Icons.json` with only the named
   icons for a size-sensitive private build; `docs/REVIT-PLUGIN.md` notes it in "Packaging the plugin".
 - `.github/CODEOWNERS` (default owner).
-- German, French, Italian and Spanish UI strings: the satellites `Resources/Strings.de.resx`, `Strings.fr.resx`,
-  `Strings.it.resx` and `Strings.es.resx` (the full set of the 15 localized strings each); the culture switch is
-  covered by `Satellite_culture_switches_the_strings`, the key parity of every satellite by
-  `Every_satellite_declares_the_same_keys_as_the_neutral_resource`.
+- German, French, Italian, Spanish and Portuguese UI strings: the satellites `Resources/Strings.de.resx`,
+  `Strings.fr.resx`, `Strings.it.resx`, `Strings.es.resx` and `Strings.pt.resx` (the full set of the 15 localized
+  strings each); the culture switch is covered by `Satellite_culture_switches_the_strings`, the key parity of
+  every satellite by `Every_satellite_declares_the_same_keys_as_the_neutral_resource`.
 - Visual goldens for the 30 pages of the demo application (`tests/Crystal.UI.Tests/VisualBaselines/views/`,
   light theme) — a regression inside a single page is caught, not only in the three scenes; the demo app is
   net8.0-windows, so these cases run on that target framework only.

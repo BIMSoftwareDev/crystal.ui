@@ -1,6 +1,6 @@
 ﻿# Localization
 
-Crystal.UI ships six languages. All user-visible strings of the library are exposed as properties of
+Crystal.UI ships seven languages. All user-visible strings of the library are exposed as properties of
 `Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
 
@@ -12,6 +12,7 @@ Crystal.UI ships six languages. All user-visible strings of the library are expo
 | French | `fr`, `fr-*` | `Resources/Strings.fr.resx` — satellite |
 | Italian | `it`, `it-*` | `Resources/Strings.it.resx` — satellite |
 | Spanish | `es`, `es-*` | `Resources/Strings.es.resx` — satellite |
+| Portuguese | `pt`, `pt-*` | `Resources/Strings.pt.resx` — satellite |
 
 The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
 `Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
@@ -29,8 +30,8 @@ using System.Globalization;
 // English (neutral; also the default when the culture is not set):
 CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 
-// One of the satellites: Russian, German, French, Italian, Spanish:
-CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // "de-DE", "fr-FR", "it-IT", "es-ES"
+// One of the satellites: Russian, German, French, Italian, Spanish, Portuguese:
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // "de-DE", "fr-FR", "it-IT", "es-ES", "pt-PT"
 ```
 
 For a plugin with several threads set the default for new threads as well:
@@ -49,6 +50,7 @@ var culture = settings.Language switch
     "fr" => "fr-FR",
     "it" => "it-IT",
     "es" => "es-ES",
+    "pt" => "pt-PT",
     _ => "en-US",
 };
 CultureInfo.CurrentUICulture = new CultureInfo(culture);

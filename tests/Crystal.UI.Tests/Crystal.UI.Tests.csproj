@@ -30,4 +30,9 @@
     <ProjectReference Include="..\..\src\Crystal.UI\Crystal.UI.csproj" />
   </ItemGroup>
 
+  <!-- The demo application is net8.0-windows only: its pages are covered by visual goldens on that target alone. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <ProjectReference Include="..\..\src\Crystal.UI.Demo\Crystal.UI.Demo.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -323,7 +323,6 @@
         <Setter Property="IconKind" Value="TriangleAlert" />
         <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Destructive.Text}" />
         <Setter Property="AcceptButtonType" Value="Destructive" />
-        <Setter Property="AcceptButtonLabel" Value="{x:Static loc:CrystalStrings.DialogClose}" />
         <Setter Property="ShowCancelButton" Value="False" />
     </Style>
 

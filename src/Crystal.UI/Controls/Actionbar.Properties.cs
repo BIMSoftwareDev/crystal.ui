@@ -89,13 +89,19 @@ namespace Crystal.UI.Controls
             set => SetValue(SelectionCountProperty, value);
         }
 
+        private static object? CoerceSelectionStringFormat(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.ActionbarSelectionFormat;
+
+        private static object? CoerceCloseButtonToolTip(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.ActionbarCloseButtonToolTip;
+
         /// <summary>Identifies the <c>SelectionStringFormat</c> dependency property.</summary>
         public static readonly DependencyProperty SelectionStringFormatProperty =
             DependencyProperty.Register(
                 nameof(SelectionStringFormat),
                 typeof(string),
                 typeof(Actionbar),
-                new PropertyMetadata(CrystalStrings.ActionbarSelectionFormat, OnStatusPropertiesChanged));
+                new PropertyMetadata(null, OnStatusPropertiesChanged, CoerceSelectionStringFormat));
 
         /// <summary>Format string of the selection counter; defaults to the localized <c>Selected: {0}</c> text.</summary>
         public string? SelectionStringFormat
@@ -265,7 +271,7 @@ namespace Crystal.UI.Controls
                 nameof(CloseButtonToolTip),
                 typeof(object),
                 typeof(Actionbar),
-                new PropertyMetadata(CrystalStrings.ActionbarCloseButtonToolTip));
+                new PropertyMetadata(null, null, CoerceCloseButtonToolTip));
 
         /// <summary>Tooltip of the close button; defaults to the localized close text of the action bar.</summary>
         public object? CloseButtonToolTip

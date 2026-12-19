@@ -10,9 +10,6 @@ namespace Crystal.UI.Controls
     /// </summary>
     public abstract partial class CrystalDialogBase
     {
-        private static readonly string _acceptLabelDefault = CrystalStrings.DialogAccept;
-        private static readonly string _rejectLabelDefault = CrystalStrings.DialogReject;
-        private static readonly string _cancelLabelDefault = CrystalStrings.DialogCancel;
         private static readonly double _uniformCornerRadiusDefault = CrystalTheme.DefaultBaseRadius;
 
         #region Appearance & Layout
@@ -222,6 +219,17 @@ namespace Crystal.UI.Controls
 
         #endregion Content & Messages
 
+        // The defaults are null and coerced to the localized captions when the dialog is created, so a culture
+        // change made after the library's types are initialized still reaches the next dialog.
+        private static object? CoerceAcceptButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogAccept;
+
+        private static object? CoerceRejectButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogReject;
+
+        private static object? CoerceCancelButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogCancel;
+
         #region Buttons
 
         /// <summary>
@@ -232,7 +240,7 @@ namespace Crystal.UI.Controls
                 nameof(AcceptButtonLabel),
                 typeof(string),
                 typeof(CrystalDialogBase),
-                new PropertyMetadata(_acceptLabelDefault));
+                new PropertyMetadata(null, null, CoerceAcceptButtonLabel));
 
         /// <summary>
         /// Text of the accept button; the localized "OK" by default.
@@ -289,7 +297,7 @@ namespace Crystal.UI.Controls
                 nameof(RejectButtonLabel),
                 typeof(string),
                 typeof(CrystalDialogBase),
-                new PropertyMetadata(_rejectLabelDefault));
+                new PropertyMetadata(null, null, CoerceRejectButtonLabel));
 
         /// <summary>
         /// Text of the reject button; the localized "No" by default.
@@ -327,7 +335,7 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonLabel),
                 typeof(string),
                 typeof(CrystalDialogBase),
-                new PropertyMetadata(_cancelLabelDefault));
+                new PropertyMetadata(null, null, CoerceCancelButtonLabel));
 
         /// <summary>
         /// Text of the cancel button; the localized "Cancel" by default.

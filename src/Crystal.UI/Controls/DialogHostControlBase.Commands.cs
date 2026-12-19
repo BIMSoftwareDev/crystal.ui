@@ -49,7 +49,7 @@ namespace Crystal.UI.Controls
                 nameof(AcceptButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata(CrystalStrings.DialogAccept));
+                new PropertyMetadata(null, null, CoerceAcceptButtonLabel));
 
         /// <summary>Text of the accept button of the dialog; defaults to the localized OK label.</summary>
         public string AcceptButtonLabel
@@ -79,7 +79,7 @@ namespace Crystal.UI.Controls
                 nameof(RejectButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata(CrystalStrings.DialogReject));
+                new PropertyMetadata(null, null, CoerceRejectButtonLabel));
 
         /// <summary>Text of the reject button of the dialog; defaults to the localized No label.</summary>
         public string RejectButtonLabel
@@ -109,7 +109,7 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonLabel),
                 typeof(string),
                 typeof(DialogHostControlBase),
-                new PropertyMetadata(CrystalStrings.DialogCancel));
+                new PropertyMetadata(null, null, CoerceCancelButtonLabel));
 
         /// <summary>Text of the cancel button of the dialog; defaults to the localized Cancel label.</summary>
         public string CancelButtonLabel
@@ -192,6 +192,15 @@ namespace Crystal.UI.Controls
             get => (Style?)GetValue(SecondaryButtonStyleProperty);
             set => SetValue(SecondaryButtonStyleProperty, value);
         }
+
+        private static object? CoerceAcceptButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogAccept;
+
+        private static object? CoerceRejectButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogReject;
+
+        private static object? CoerceCancelButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogCancel;
 
         #endregion Buttons & Commands
     }

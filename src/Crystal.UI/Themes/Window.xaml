@@ -105,13 +105,11 @@
            TargetType="{x:Type ToggleButton}"
            BasedOn="{StaticResource Crystal.Button.Ghost}">
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
-        <Setter Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowPinToolTip}" />
         <Setter Property="controls:ButtonAssist.HasLeadingIcon" Value="True" />
         <Setter Property="controls:ButtonAssist.LeadingIcon" Value="{x:Static controls:PackIconKind.Pin}" />
         <Style.Triggers>
             <Trigger Property="IsChecked" Value="True">
                 <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Primary}" />
-                <Setter Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
                 <Setter Property="controls:ButtonAssist.LeadingIcon" Value="{x:Static controls:PackIconKind.PinOff}" />
             </Trigger>
         </Style.Triggers>
@@ -247,6 +245,7 @@
 
                                                 <ToggleButton x:Name="PinButton"
                                                               AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowPinToolTip}"
+                                                              ToolTip="{x:Static loc:CrystalStrings.WindowPinToolTip}"
                                                               Margin="6,0,0,0"
                                                               IsChecked="{Binding Topmost, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                                               Visibility="{TemplateBinding ShowPinButton, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -370,6 +369,11 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
+                        <Trigger SourceName="PinButton"
+                                 Property="IsChecked"
+                                 Value="True">
+                            <Setter TargetName="PinButton" Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
+                        </Trigger>
                         <Trigger Property="IsActive" Value="False">
                             <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             <Setter TargetName="VersionBadge" Property="Opacity" Value="0.6" />

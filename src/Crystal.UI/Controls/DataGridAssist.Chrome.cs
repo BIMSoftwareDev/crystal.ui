@@ -217,7 +217,7 @@ namespace Crystal.UI.Controls
                 "EmptyText",
                 typeof(string),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata(CrystalStrings.DataGridEmptyText, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, null, CoerceEmptyText));
 
         /// <summary>
         /// Gets the value of the <c>EmptyText</c> attached property for the specified element.
@@ -226,8 +226,11 @@ namespace Crystal.UI.Controls
         public static string? GetEmptyText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
-            return (string?)element.GetValue(EmptyTextProperty);
+            return (string?)element.GetValue(EmptyTextProperty) ?? CrystalStrings.DataGridEmptyText;
         }
+
+        private static object? CoerceEmptyText(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DataGridEmptyText;
 
         /// <summary>
         /// Sets the value of the <c>EmptyText</c> attached property.

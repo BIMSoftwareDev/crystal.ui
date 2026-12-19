@@ -79,6 +79,9 @@ namespace Crystal.UI.Controls
         /// </summary>
         public Actionbar()
         {
+            CoerceValue(SelectionStringFormatProperty);
+            CoerceValue(CloseButtonToolTipProperty);
+
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }

@@ -13,6 +13,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Localized defaults no longer freeze at type initialization: the dialog captions and the error dialog title,
+  the dialog host captions, the progress cancel text, the action bar selection format and close tooltip, the
+  ComboBox search hint / not-found text and the DataGrid empty text are `null` dependency property defaults
+  coerced to the current culture's text when the control is created (a `null` assigned later is coerced to the
+  current culture too), and the `{x:Static loc:CrystalStrings.*}` captions, tooltips and automation names in
+  the themes moved into the control templates, where they resolve when the template is applied. The error
+  dialog's "Close" accept label moved from the `Crystal.ErrorDialog` style to the `CrystalErrorDialog` type.
+  Changing `CultureInfo.CurrentUICulture` after the library's types were touched now reaches every control
+  created afterwards (`docs/LOCALIZATION.md`).
 - Performance docs and budgets (`docs/PERF.md`): the recorded CI numbers (theme 290/529 ms, icons 145/121 ms
   for net8/net48), the 3x budgets in `StartupPerformanceTests` (icons 600 ms, theme 1000/1600 ms) and the
   summary file now written next to the test assembly instead of into the source tree; the Revit template

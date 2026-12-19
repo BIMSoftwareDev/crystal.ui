@@ -96,6 +96,17 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 Already-created controls keep the strings they were loaded with: changing the culture at runtime affects
 the next window or pane that is opened (or call `InitializeComponent()` / reload the view to refresh it).
 
+The defaults do not freeze at type initialization. Every localized default is a `null` dependency property
+default coerced to the current culture's text when the control is created — the `CrystalDialogBase`
+captions, the `CrystalErrorDialog` title and its "Close" accept button, the "DialogHostControlBase"
+captions, the `ProgressControl` cancel text, the `Actionbar` selection format and close tooltip, the
+`ComboBoxAssist` search hint and not-found text and the `DataGridAssist` empty text — and the strings
+inside the control templates (`{x:Static loc:CrystalStrings.*}` captions, tooltips and automation names)
+are resolved when the template is applied to a control. So setting the culture after the library's types
+were first touched (for example when the language setting is read inside a single command) still reaches
+every control created afterwards. Create the theme (`new CrystalTheme(...)`) after setting the culture as
+well: a `CrystalTheme` reads its strings when the theme object is built.
+
 Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
 (e.g. `Actionbar.SelectionFormat` = `Selected: {0}`), so pass a culture-aware string for the argument:
 

@@ -279,7 +279,7 @@
                                         <ContentPresenter x:Name="PART_SearchPlaceholder"
                                                           Margin="2,0,0,0"
                                                           VerticalAlignment="Center"
-                                                          Content="{TemplateBinding controls:ComboBoxAssist.SearchHint}"
+                                                          Content="{Binding Path=(controls:ComboBoxAssist.SearchHint), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.ComboBoxSearchHint}}"
                                                           IsHitTestVisible="False"
                                                           RecognizesAccessKey="False"
                                                           TextElement.FontSize="{DynamicResource Crystal.FontSize.Body}"
@@ -325,7 +325,7 @@
                                            TextAlignment="Center"
                                            FontSize="{DynamicResource Crystal.FontSize.Body}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
-                                           Text="{TemplateBinding controls:ComboBoxAssist.NotFoundText}"
+                                           Text="{Binding Path=(controls:ComboBoxAssist.NotFoundText), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.ComboBoxNotFoundText}}"
                                            Visibility="Collapsed" />
 
                                 <StackPanel x:Name="PART_LoaderState"

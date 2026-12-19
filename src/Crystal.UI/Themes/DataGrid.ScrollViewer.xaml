@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
@@ -72,7 +73,7 @@
                                            TextWrapping="Wrap"
                                            FontSize="{DynamicResource Crystal.FontSize.Body}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
-                                           Text="{Binding Path=(controls:DataGridAssist.EmptyText), RelativeSource={RelativeSource TemplatedParent}}" />
+                                           Text="{Binding Path=(controls:DataGridAssist.EmptyText), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.DataGridEmptyText}}" />
 
                                 <ContentPresenter x:Name="PART_EmptyCustomPresenter"
                                                   Content="{Binding Path=(controls:DataGridAssist.EmptyContent), RelativeSource={RelativeSource TemplatedParent}}"

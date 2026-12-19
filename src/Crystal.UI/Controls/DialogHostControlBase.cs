@@ -55,6 +55,10 @@ namespace Crystal.UI.Controls
         /// <summary>Initializes a new instance of the <c>DialogHostControlBase</c> class.</summary>
         protected DialogHostControlBase()
         {
+            CoerceValue(AcceptButtonLabelProperty);
+            CoerceValue(RejectButtonLabelProperty);
+            CoerceValue(CancelButtonLabelProperty);
+
             Unloaded += OnControlUnloaded;
         }
 

@@ -283,7 +283,7 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonContent),
                 typeof(object),
                 typeof(ProgressControl),
-                new PropertyMetadata(CrystalStrings.ProgressCancel));
+                new PropertyMetadata(null, null, CoerceCancelButtonContent));
 
         /// <summary>Gets or sets the content of the cancel button; the localized cancel caption by default.</summary>
         public object? CancelButtonContent
@@ -346,8 +346,12 @@ namespace Crystal.UI.Controls
         /// <summary>Initializes a new instance of the <c>ProgressControl</c> class.</summary>
         public ProgressControl()
         {
+            CoerceValue(CancelButtonContentProperty);
             UpdatePercentageState();
         }
+
+        private static object? CoerceCancelButtonContent(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.ProgressCancel;
 
         /// <summary>Applies the template and takes the inner progress bar part.</summary>
         public override void OnApplyTemplate()

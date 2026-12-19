@@ -44,6 +44,10 @@ namespace Crystal.UI.Controls
         {
             CrystalThemeFallback.EnsureTheme(this);
 
+            CoerceValue(AcceptButtonLabelProperty);
+            CoerceValue(RejectButtonLabelProperty);
+            CoerceValue(CancelButtonLabelProperty);
+
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;

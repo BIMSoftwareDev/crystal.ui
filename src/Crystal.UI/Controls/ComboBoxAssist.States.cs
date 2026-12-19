@@ -208,7 +208,7 @@ namespace Crystal.UI.Controls
                 "SearchHint",
                 typeof(object),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(CrystalStrings.ComboBoxSearchHint));
+                new PropertyMetadata(null, null, CoerceSearchHint));
 
         /// <summary>
         /// Sets the value of the <c>SearchHint</c> attached property.
@@ -220,7 +220,12 @@ namespace Crystal.UI.Controls
         /// Gets the value of the <c>SearchHint</c> attached property for the specified element.
         /// </summary>
         /// <param name="element">The element whose attached property value is being read.</param>
-        public static object? GetSearchHint(DependencyObject element) => element.GetValue(SearchHintProperty);
+        public static object? GetSearchHint(DependencyObject element) => element.GetValue(SearchHintProperty) ?? CrystalStrings.ComboBoxSearchHint;
+
+        // The defaults are null and resolved on use (the getter, or the template when it binds), so a culture
+        // change made after the library's types are initialized still reaches a new control.
+        private static object? CoerceSearchHint(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.ComboBoxSearchHint;
 
         /// <summary>
         /// Clears the search text every time the drop-down popup closes.
@@ -274,7 +279,7 @@ namespace Crystal.UI.Controls
                 "NotFoundText",
                 typeof(string),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(CrystalStrings.ComboBoxNotFoundText));
+                new PropertyMetadata(null, null, CoerceNotFoundText));
 
         /// <summary>
         /// Sets the value of the <c>NotFoundText</c> attached property.
@@ -286,7 +291,10 @@ namespace Crystal.UI.Controls
         /// Gets the value of the <c>NotFoundText</c> attached property for the specified element.
         /// </summary>
         /// <param name="element">The element whose attached property value is being read.</param>
-        public static string? GetNotFoundText(DependencyObject element) => (string?)element.GetValue(NotFoundTextProperty);
+        public static string? GetNotFoundText(DependencyObject element) => (string?)element.GetValue(NotFoundTextProperty) ?? CrystalStrings.ComboBoxNotFoundText;
+
+        private static object? CoerceNotFoundText(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.ComboBoxNotFoundText;
 
         /// <summary>
         /// Shows the "not found" placeholder in the drop-down popup when the filter matched no items.

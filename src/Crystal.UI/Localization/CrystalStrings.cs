@@ -14,7 +14,7 @@ public static class CrystalStrings
     private const string _resourceBaseName = "Crystal.UI.Resources.Strings";
     private static readonly ResourceManager _resources = new(_resourceBaseName, typeof(CrystalStrings).Assembly);
 
-    private static string Get(string key) =>
+    internal static string Get(string key) =>
         _resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
     /// <summary>Format of the "N selected" line in the Actionbar: <c>Selected: {0}</c>.</summary>

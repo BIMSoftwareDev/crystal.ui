@@ -11,18 +11,28 @@ namespace Crystal.UI.Controls
     /// </summary>
     public class CrystalErrorDialog : CrystalDialogBase
     {
-        private static readonly string _titleDefault = CrystalStrings.DialogErrorTitle;
-
         static CrystalErrorDialog()
         {
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(CrystalErrorDialog),
                 new FrameworkPropertyMetadata(typeof(CrystalErrorDialog)));
 
+            // Window.Title is validated against null, so the default stays the empty string and the
+            // localized title is coerced when the dialog is created.
             TitleProperty.OverrideMetadata(
                 typeof(CrystalErrorDialog),
-                new FrameworkPropertyMetadata(_titleDefault));
+                new FrameworkPropertyMetadata(string.Empty, null, CoerceTitle));
+
+            AcceptButtonLabelProperty.OverrideMetadata(
+                typeof(CrystalErrorDialog),
+                new FrameworkPropertyMetadata(null, null, CoerceAcceptButtonLabel));
         }
+
+        private static object? CoerceTitle(DependencyObject d, object? baseValue)
+            => string.IsNullOrEmpty(baseValue as string) ? CrystalStrings.DialogErrorTitle : baseValue;
+
+        private static object? CoerceAcceptButtonLabel(DependencyObject d, object? baseValue)
+            => baseValue ?? CrystalStrings.DialogClose;
 
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class.
@@ -30,6 +40,9 @@ namespace Crystal.UI.Controls
         public CrystalErrorDialog()
         {
             CrystalThemeFallback.EnsureTheme(this);
+
+            CoerceValue(TitleProperty);
+            CoerceValue(AcceptButtonLabelProperty);
         }
 
         /// <summary>

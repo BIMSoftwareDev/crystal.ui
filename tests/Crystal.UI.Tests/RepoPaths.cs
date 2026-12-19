@@ -21,14 +21,29 @@ internal static class RepoPaths
 
     private static string FindRoot()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
+        // AppContext.BaseDirectory is the test host directory on net48 when the AppDomain is disabled
+        // (C:\Program Files\dotnet\sdk\...\TestHostNetFramework), so start from the test assembly itself.
+        var starts = new[]
         {
-            if (File.Exists(Path.Combine(dir.FullName, "src", "Crystal.UI", "Crystal.UI.csproj")))
-                return dir.FullName;
-            dir = dir.Parent;
+            Path.GetDirectoryName(typeof(RepoPaths).Assembly.Location),
+            AppContext.BaseDirectory,
+        };
+
+        foreach (var start in starts)
+        {
+            if (string.IsNullOrEmpty(start))
+                continue;
+
+            var dir = new DirectoryInfo(start);
+            while (dir is not null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "src", "Crystal.UI", "Crystal.UI.csproj")))
+                    return dir.FullName;
+                dir = dir.Parent;
+            }
         }
 
-        throw new InvalidOperationException($"Repository root not found above {AppContext.BaseDirectory}");
+        throw new InvalidOperationException(
+            $"Repository root not found above {typeof(RepoPaths).Assembly.Location} or {AppContext.BaseDirectory}");
     }
 }

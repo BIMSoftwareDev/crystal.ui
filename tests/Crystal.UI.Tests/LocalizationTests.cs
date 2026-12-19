@@ -52,10 +52,15 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Supported_languages_are_english_russian_german_french_italian_spanish_and_portuguese()
+    public void Supported_languages_are_english_and_its_satellites()
     {
         Assert.Equal(
-            new[] { "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.it.resx", "Strings.pt.resx", "Strings.ru.resx" },
+            new[]
+            {
+                "Strings.cs.resx", "Strings.de.resx", "Strings.es.resx", "Strings.fr.resx", "Strings.hu.resx",
+                "Strings.it.resx", "Strings.ja.resx", "Strings.ko.resx", "Strings.pl.resx", "Strings.pt.resx",
+                "Strings.ru.resx", "Strings.zh-Hans.resx", "Strings.zh-Hant.resx",
+            },
             SatelliteFiles());
     }
 
@@ -66,6 +71,13 @@ public class LocalizationTests
     [InlineData("es-ES", "Aceptar", "Buscar...")]
     [InlineData("pt-PT", "Aceitar", "Pesquisar...")]
     [InlineData("pt-BR", "Aceitar", "Pesquisar...")]
+    [InlineData("pl-PL", "Akceptuj", "Szukaj...")]
+    [InlineData("cs-CZ", "Přijmout", "Hledat...")]
+    [InlineData("hu-HU", "Elfogad", "Keresés...")]
+    [InlineData("ja-JP", "承諾", "検索...")]
+    [InlineData("ko-KR", "수락", "검색...")]
+    [InlineData("zh-Hans", "接受", "搜索...")]
+    [InlineData("zh-Hant", "接受", "搜尋...")]
     public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
     {
         WriteCulture(() =>

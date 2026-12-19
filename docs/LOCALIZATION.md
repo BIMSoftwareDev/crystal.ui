@@ -1,6 +1,6 @@
 ﻿# Localization
 
-Crystal.UI ships seven languages. All user-visible strings of the library are exposed as properties of
+Crystal.UI ships thirteen languages. All user-visible strings of the library are exposed as properties of
 `Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
 
@@ -13,6 +13,13 @@ Crystal.UI ships seven languages. All user-visible strings of the library are ex
 | Italian | `it`, `it-*` | `Resources/Strings.it.resx` — satellite |
 | Spanish | `es`, `es-*` | `Resources/Strings.es.resx` — satellite |
 | Portuguese | `pt`, `pt-*` | `Resources/Strings.pt.resx` — satellite |
+| Polish | `pl`, `pl-*` | `Resources/Strings.pl.resx` — satellite |
+| Czech | `cs`, `cs-*` | `Resources/Strings.cs.resx` — satellite |
+| Hungarian | `hu`, `hu-*` | `Resources/Strings.hu.resx` — satellite |
+| Japanese | `ja`, `ja-*` | `Resources/Strings.ja.resx` — satellite |
+| Korean | `ko`, `ko-*` | `Resources/Strings.ko.resx` — satellite |
+| Chinese (Simplified) | `zh-Hans`, `zh-CN` | `Resources/Strings.zh-Hans.resx` — satellite |
+| Chinese (Traditional) | `zh-Hant`, `zh-TW` | `Resources/Strings.zh-Hant.resx` — satellite |
 
 The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
 `Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
@@ -30,8 +37,9 @@ using System.Globalization;
 // English (neutral; also the default when the culture is not set):
 CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 
-// One of the satellites: Russian, German, French, Italian, Spanish, Portuguese:
-CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // "de-DE", "fr-FR", "it-IT", "es-ES", "pt-PT"
+// One of the satellites: Russian, German, French, Italian, Spanish, Portuguese, Polish, Czech,
+// Hungarian, Japanese, Korean, Chinese (Simplified and Traditional):
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // e.g. "de-DE", "ja-JP", "zh-Hans"
 ```
 
 For a plugin with several threads set the default for new threads as well:
@@ -51,6 +59,13 @@ var culture = settings.Language switch
     "it" => "it-IT",
     "es" => "es-ES",
     "pt" => "pt-PT",
+    "pl" => "pl-PL",
+    "cs" => "cs-CZ",
+    "hu" => "hu-HU",
+    "ja" => "ja-JP",
+    "ko" => "ko-KR",
+    "zh-Hans" => "zh-Hans",
+    "zh-Hant" => "zh-Hant",
     _ => "en-US",
 };
 CultureInfo.CurrentUICulture = new CultureInfo(culture);

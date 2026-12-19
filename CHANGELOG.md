@@ -4,12 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-19
+
 ### Breaking
 - The default UI language is **English** (it was Russian in 1.1.0): the neutral resource is
   `Resources/Strings.resx`, Russian moved to the satellite `Resources/Strings.ru.resx`, and the assembly
   declares `[assembly: NeutralResourcesLanguage("en")]`. An application that wants Russian sets
   `CultureInfo.CurrentUICulture` to `ru-RU` (see `docs/MIGRATION.md` and `docs/LOCALIZATION.md`); a culture
-  without a satellite now gets English instead of Russian. The public API is unchanged — the next release
+  without a satellite now gets English instead of Russian. The public API is unchanged — this release
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed

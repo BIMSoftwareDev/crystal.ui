@@ -130,16 +130,21 @@ jobs:
               $failed = $true
             }
           }
-          $floor = 0.48
+          # The coverage of the two TFMs differs (net8 exercises the demo views too); the gate holds
+          # the best of them (the cobertura file appears under two paths per run, hence the max).
+          $floor = 0.50
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
+          $best = 0.0
           foreach ($file in $covFiles) {
             [xml]$cov = Get-Content $file.FullName
             $rate = [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
-            $summary += ("line coverage {0}: {1:P1} ({2}/{3} lines), floor {4:P0}" -f `
-                $file.Directory.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid', $floor)
-            if ($rate -lt $floor) { $failed = $true }
+            $summary += ("line coverage {0} ({1}): {2:P1} ({3}/{4} lines)" -f `
+                $file.Directory.Name, $file.Directory.Parent.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid')
+            if ($rate -gt $best) { $best = $rate }
           }
+          $summary += ("best line coverage {0:P1}, floor {1:P0}" -f $best, $floor)
+          if ($covFiles -and $best -lt $floor) { $failed = $true }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
           if ($failed) { throw 'Test gates failed: a test was skipped/failed, or line coverage is below the floor (see the summary).' }
 

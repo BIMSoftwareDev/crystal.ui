@@ -1,4 +1,4 @@
-# Migrating to Crystal.UI (BIMSoftwareDev fork)
+﻿# Migrating to Crystal.UI (BIMSoftwareDev fork)
 
 A guide for a project that already used upstream
 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 1.0.0
@@ -41,7 +41,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 | `Crystal.Brush.Overlay` / `DialogHost` | The dialog overlay takes its color from the `Crystal.Brush.Overlay` token instead of a hard-coded `#000000`. In Light the look is unchanged, in Dark it matches `DrawerHost`. If your style sets `OverlayOpacity` — reduce it to `1`, the transparency is already in the brush. |
 | `Crystal.Brush.Destructive.Text` | A new token for destructive text/icons on a surface (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window). When overriding the brand, define it both in the theme and in the palette. |
 | `Logo` | In the default style `IconTemplate` = the built-in `CrystalLogoIcon`; previously `Logo` without an explicit `IconTemplate` failed on load. If you have your own `IconTemplate` — it takes priority. |
-| Localization | Dialog, Actionbar, ComboBox, DataGrid and ProgressControl texts come from `Crystal.UI.Localization.CrystalStrings` (the neutral resource is Russian, `Strings.en.resx` is English, resolved by `CultureInfo.CurrentUICulture`). If you changed these texts via reflection or by overriding the control template — override `CultureInfo` or the template, as before. |
+| Localization | Dialog, Actionbar, ComboBox, DataGrid and ProgressControl texts come from `Crystal.UI.Localization.CrystalStrings` (the neutral resource is English, `Strings.ru.resx` is the Russian satellite, resolved by `CultureInfo.CurrentUICulture`). If you changed these texts via reflection or by overriding the control template — override `CultureInfo` or the template, as before. |
 | `Nullable` annotations | Public members got more precise `?`: `RelayCommand` accepts `object?` in `Execute`/`CanExecute`, `ShadowConverter.Convert(Elevation)` returns `DropShadowEffect?`, `WillSelectNavigationItemEventArgs.CurrentNavigationItem`/`NavigationItemToSelect`, `WillSelectNavigationItemCallbackAsync` and the property of the same name allow `null`. Code under `#nullable enable` may get new warnings — a hint, not a break. |
 | `ShadowOpacityMaskConverter` | Returns `null` when there is no shadow (previously a `NullReferenceException` was possible). |
 | Package | `PackageId` is `BIMSoftwareDev.Crystal.UI`, `GeneratePackageOnBuild` is off: `dotnet pack` must be called explicitly. |

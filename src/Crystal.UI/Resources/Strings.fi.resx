@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Peruuta</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Pidä ikkuna päällimmäisenä</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Lopeta ikkunan pitäminen päällimmäisenä</value>
+  </data>
 </root>

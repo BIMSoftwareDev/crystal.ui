@@ -100,6 +100,22 @@ namespace Crystal.UI.Controls
             set => SetValue(ShowMinimizeButtonProperty, BooleanBoxes.Box(value));
         }
 
+        /// <summary>Identifies the <c>ShowPinButton</c> dependency property.</summary>
+        public static readonly DependencyProperty ShowPinButtonProperty
+            = DependencyProperty.Register(
+                nameof(ShowPinButton),
+                typeof(bool),
+                typeof(CrystalWindow),
+                new PropertyMetadata(BooleanBoxes.FalseBox));
+
+        /// <summary>Gets or sets a value indicating whether the pin toggle is shown in the header; <c>false</c> by default.
+        /// The toggle is bound to <see cref="System.Windows.Window.Topmost"/>: a pinned window stays above all other windows.</summary>
+        public bool ShowPinButton
+        {
+            get => (bool)GetValue(ShowPinButtonProperty);
+            set => SetValue(ShowPinButtonProperty, BooleanBoxes.Box(value));
+        }
+
         /// <summary>Identifies the <c>ShowCloseButton</c> dependency property.</summary>
         public static readonly DependencyProperty ShowCloseButtonProperty
             = DependencyProperty.Register(

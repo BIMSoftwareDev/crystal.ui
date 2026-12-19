@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>İptal</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Pencereyi her zaman üstte tut</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Pencereyi üstte tutmayı bırak</value>
+  </data>
 </root>

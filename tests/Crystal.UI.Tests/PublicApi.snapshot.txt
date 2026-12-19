@@ -759,6 +759,7 @@ type Crystal.UI.Controls.CrystalWindow :: class
   field System.Windows.DependencyProperty ShowLabelProperty
   field System.Windows.DependencyProperty ShowMaximizeButtonProperty
   field System.Windows.DependencyProperty ShowMinimizeButtonProperty
+  field System.Windows.DependencyProperty ShowPinButtonProperty
   field System.Windows.DependencyProperty ShowTitleProperty
   field System.Windows.DependencyProperty TitleFontFamilyProperty
   field System.Windows.DependencyProperty TitleFontWeightProperty
@@ -793,6 +794,7 @@ type Crystal.UI.Controls.CrystalWindow :: class
   prop System.Boolean ShowLabel { get; set; }
   prop System.Boolean ShowMaximizeButton { get; set; }
   prop System.Boolean ShowMinimizeButton { get; set; }
+  prop System.Boolean ShowPinButton { get; set; }
   prop System.Boolean ShowTitle { get; set; }
   prop System.Double BottomMargin { get; set; }
   prop System.Double HeaderHeight { get; set; }
@@ -5376,6 +5378,8 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String DialogErrorTitle { get; }
   prop System.String DialogReject { get; }
   prop System.String ProgressCancel { get; }
+  prop System.String WindowPinToolTip { get; }
+  prop System.String WindowUnpinToolTip { get; }
 type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Blue = 12

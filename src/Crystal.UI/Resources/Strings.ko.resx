@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>취소</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>창을 항상 맨 위에 유지</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>창을 맨 위에 유지 해제</value>
+  </data>
 </root>

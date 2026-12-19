@@ -5,6 +5,7 @@
                         Style="{DynamicResource Crystal.Window}"
                         Title="ClashCheck · Check rules"
                         Version="dark theme — see App.xaml"
+                        ShowPinButton="True"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
                         WindowStartupLocation="CenterScreen">

@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Отменить</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Закрепить окно поверх других</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Открепить окно</value>
+  </data>
 </root>

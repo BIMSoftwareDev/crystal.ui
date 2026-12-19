@@ -5,6 +5,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 ## [Unreleased]
 
 ### Added
+- `CrystalWindow.ShowPinButton` — an opt-in pin toggle in the window header, bound to `Window.Topmost`: a pinned
+  window stays above all other windows; the pin icon turns primary-colored while active and the tooltips switch
+  between "Keep the window on top" and "Stop keeping the window on top" (`CrystalStrings.WindowPinToolTip`,
+  `CrystalStrings.WindowUnpinToolTip` — `Window.PinToolTip` / `Window.UnpinToolTip` in all 21 languages).
+  Enabled in the demo application and in the four sample windows; a plain `Topmost="True"` also works without the button.
 - `ThemeManager.Subscribe(Action<CrystalThemeChangedEventArgs>)` — a theme-change subscription held weakly
   (a forgotten unsubscribe does not keep a window or pane alive); returns an `IDisposable` token; three tests
   and the API snapshot entry.

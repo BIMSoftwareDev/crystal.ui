@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -47,7 +47,12 @@ public class ReadmeLocalizationTests
     [Fact]
     public void Translations_exist()
     {
-        Assert.Equal(new[] { "README.ru.md", "README.zh-Hans.md" }, Translations());
+        Assert.Equal(
+            new[]
+            {
+                "README.de.md", "README.es.md", "README.fr.md", "README.ja.md", "README.ru.md", "README.zh-Hans.md",
+            },
+            Translations());
     }
 
     [Fact]

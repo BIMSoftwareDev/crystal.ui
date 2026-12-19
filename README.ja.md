@@ -1,0 +1,280 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
+
+# Crystal UI
+
+**WPF 向けのモダンなデザインシステムと XAML コンポーネントライブラリ**  
+**Material Design** の表現力と使いやすいパターンに、**shadcn/ui** の簡潔なエンジニアリング美学を組み合わせました。
+
+[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
+[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#動作要件とビルド)
+[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#動作要件とビルド)
+[![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主な機能)
+[![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
+
+</div>
+
+**言語:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | 日本語
+
+---
+
+> **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
+> fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
+> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
+
+## ドキュメント
+
+- [docs/TOKENS.md](docs/TOKENS.md) — トークンの用語集: すべての `Crystal.Brush.*` ブラシ（Light/Dark の 16 進値）、
+  メトリクス、シャドウ。テーマから生成されます（`tools/gen_tokens_doc.py`）。
+- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — Crystal.UI の上に載せるブランドスタイル（6〜10 個のキーでブランドを定義）。
+- [docs/COMPONENTS.md](docs/COMPONENTS.md) — コンポーネント別のデモセクションの索引。
+- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — UI 言語（既定は英語。ロシア語、ドイツ語、フランス語、イタリア語、スペイン語、ポルトガル語とブラジルポルトガル語、ポーランド語、チェコ語、ハンガリー語、オランダ語、トルコ語、スウェーデン語、デンマーク語、ノルウェー語、フィンランド語、日本語、韓国語、簡体字中国語と繁体字中国語がサテライト）、言語の切り替え方法、言語の追加方法。
+- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Revit プラグインでの Crystal.UI: DockablePane、テーマ、長時間処理。
+- [docs/MIGRATION.md](docs/MIGRATION.md) — 上流の `Crystal.UI` 1.0.0 や独自スタイルからの移行。
+- [docs/SEMVER.md](docs/SEMVER.md) — パブリック API、SemVer、非推奨化。
+- [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
+- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — キーボードフォーカス: コントロールのフォーカスリングとその検証方法。
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork の役割別監査の現状と所見、第 3 回の計画。
+
+## プロジェクトについて
+
+**Crystal UI（`Crystal XAML ToolKit`）** — モダンな企業向け・デスクトップ WPF アプリケーションを構築するための汎用 UI キットです。ライブラリは、明快なタイポグラフィ、緻密に設計された余白、厳格なセマンティックカラートークンの体系、そしてクラシックな **.NET Framework 4.8** と **.NET 8** の両方で高いビジュアルツリー性能を実現することを軸に設計されています。
+
+リポジトリには 3 つのプロジェクトがあります:
+- **`Crystal.UI`** — テーマ、トークン、マークアップ拡張、`*Assist` 添付プロパティ、コントロールを収めるメインライブラリ（`net48`; `net8.0-windows`）。
+- **`Crystal.UI.Demo`** — 対話的なデモアプリケーション（テーマと角丸半径のライブ切り替え、XAML ソースの表示を備えたコンポーネントカタログ）。
+- **`samples/CrystalClashRevitDemo`** — Crystal.UI で構築した Revit 干渉チェックプラグインのウィンドウのサンプル（スクリーンショットは `samples/CrystalClashRevitDemo/screenshots`）。
+
+---
+
+## 主な機能
+
+- **shadcn/ui の美学 + Material Design のパターン** — 整ったアウトライン、セマンティックなサーフェス（`Background`、`Inset`、`Card`、`Popover`、`Header`、`Actionbar`）、控えめなマイクロアニメーション、WPF 開発者にとって馴染みのある添付プロパティ（`*Assist`）。
+- **単一の XAML 名前空間** — すべてのテーマ、コントロール、マークアップ拡張、`*Assist` プロパティが共通スキーマ `http://schemas.crystalui.dev/xaml` から利用でき、`clr-namespace` の山を書く必要はありません。
+- **2 階層のカラーシステム（`Light` / `Dark`）** — ベーススケール（`Crystal.Palette.*`）、拡張パレット（`Crystal.Palette.Display.*`）、セマンティックブラシ（`Crystal.Brush.*`）、そしてリアクティブなマークアップ拡張 `PaletteBrush` / `DisplayPaletteBrush`。
+- **動的な角丸半径のスケール（`BaseRadius`）** — `CrystalTheme` の単一のプロパティ `BaseRadius` が、インターフェイス全体のジオメトリ（`Sm`..`Xl4` とコンポーネントのエイリアス `Control`、`Card`、`Button`、`Window`）を即座に再計算します。
+- **すぐに使えるパフォーマンス** — ブラシのフリーズ（`po:Freeze="True"`）、パレット用のフリーズ済み `SolidColorBrush` の自動生成、ベクターアイコンのジオメトリの遅延キャッシュ。
+- **Lucide ベクターアイコン（`PackIcon`）** — サイズプリセット付きの組み込みアイコンセット、`{crystal:PackIcon}` マークアップ拡張、トランスフォーム（`Flip`、`Rotation`、ハードウェアアクセラレーションの `Spin`）、セマンティックな背景 `PackIconContainer`。
+- **充実したウィンドウ基盤（`CrystalWindow`）** — カスタムウィンドウ。システム `Banner`、`Snackbar` 通知キュー、ウィンドウ内の `DialogHost`、モーダルウィンドウ `CrystalDialog` / `CrystalErrorDialog` のスロットを内蔵しています。
+
+---
+
+## クイックスタート
+
+### 1. パッケージのインストール
+
+.NET CLI または NuGet パッケージマネージャーで `Crystal.UI` パッケージをインストールします（ターゲットフレームワーク `net48` / `net8.0-windows` は自動的に選択されます）:
+
+```bash
+dotnet add package Crystal.UI
+```
+
+### 2. `App.xaml` での設定
+
+ルート辞書 `CrystalTheme` を追加します — メトリクス、シャドウ、角丸半径のスケール、選択したテーマ（`Light` / `Dark`）を自動的に読み込み、`IncludeControls="True"` のとき標準の WPF コントロールすべてにベーススタイルを適用します:
+
+```xml
+<Application x:Class="MyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme Theme="Light"
+                                      BaseRadius="6"
+                                      IncludeControls="True" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+### 3. ウィンドウとコンポーネントの使用
+
+独自のタイトルバーと、ダイアログ・バナー・通知の内蔵インフラを使うには、ウィンドウのルート要素として `CrystalWindow` を使用します:
+
+```xml
+<crystal:CrystalWindow x:Class="MyApp.MainWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:crystal="http://schemas.crystalui.dev/xaml"
+                       Title="My Application"
+                       Width="960"
+                       Height="640">
+    <Grid Margin="24">
+        <Button HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Content="Save changes" />
+    </Grid>
+</crystal:CrystalWindow>
+```
+
+> **注意:** コードビハインド（`MainWindow.xaml.cs`）で `partial class MainWindow` の宣言から `Window` 基底クラスを外すか、`CrystalWindow` に置き換えてください。
+
+### 4. C# からテーマと角丸半径を制御する
+
+実行時に配色スキームを切り替える:
+
+```csharp
+using Crystal.UI.Theming;
+
+// Instant theme switch (Light / Dark)
+ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+```
+
+読み込み済みの `CrystalTheme` インスタンスを通じて、基本の角丸半径（`BaseRadius`）を動的に変更する:
+
+```csharp
+using System.Linq;
+using System.Windows;
+using Crystal.UI.Theming;
+
+var crystalTheme = Application.Current.Resources.MergedDictionaries
+    .OfType<CrystalTheme>()
+    .FirstOrDefault();
+
+if (crystalTheme is not null)
+{
+    crystalTheme.BaseRadius = 10; // Recomputes the whole Crystal.Radius.* scale on the fly
+}
+```
+
+必要であれば、`CrystalTheme` を 1 回の呼び出しでコードから作成することもできます（たとえば、メインウィンドウを表示する前にユーザー設定を適用する場合）:
+
+```csharp
+var theme = new CrystalTheme(
+    theme: CrystalThemeVariant.Light,
+    baseRadius: 6,
+    includeControls: true);
+
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+---
+
+## WPF でのリソースの扱い
+
+- **テーマと角丸半径には `DynamicResource` を:** 独自のテンプレートやコンテナーを作成するときは、セマンティックブラシ（`Crystal.Brush.*`）と角丸半径トークン（`Crystal.Radius.*`）を `{DynamicResource ...}` で参照してください。`{StaticResource ...}` は XAML の読み込み時に値を固定し、`ThemeManager.SetTheme(...)` の呼び出しや `BaseRadius` の変更に要素が追従しなくなります。
+- **パレットのマークアップ拡張:** カラースケールの色味に直接バインドしてテーマ切り替えに自動で追従させるには、テーマトリガーを手で複製せず `{crystal:PaletteBrush ...}` と `{crystal:DisplayPaletteBrush ...}` を使用します。
+- **モジュール単位の読み込み:** デザイントークンとパレットだけが必要で、標準の WPF 要素の暗黙的なスタイルを上書きしない場合は、`CrystalTheme` の `IncludeControls` を `"False"` に設定します。
+
+---
+
+## ライブラリの内容
+
+### デザイントークン
+| カテゴリ | 説明 |
+| :--- | :--- |
+| **色** | セマンティックブラシ `Crystal.Brush.*`（サーフェス、アクセント、`Primary`、`Success`、`Warning`、`Destructive`、`Done` ステータス、`Chart.1`..`Chart.5` の系列）、ベースと `Display` のパレットスケール。 |
+| **トークン** | タイポグラフィ（`Crystal.FontSize.Heading`、`Title`、`Body`、`Caption`）、余白スケール `Crystal.Spacing.*`（`4..32 px`）、標準のコントロール高さ（`24..36 px`）、動的な `Crystal.Radius.*` スケール。 |
+
+### コンポーネントとコンテナ
+| コンポーネント | 目的 |
+| :--- | :--- |
+| **Window / DialogHost** | `CrystalWindow`、ネイティブなモーダルウィンドウ `CrystalDialog` と `CrystalErrorDialog`、ウィンドウ内オーバーレイ `DialogHost`、内蔵のバナー/通知管理。 |
+| **DrawerHost** | コンテンツの上に重ねる、ナビゲーションやコンテキストインスペクター用のスライド式サイドパネル。 |
+| **Actionbar** | 一括操作・コンテキスト操作のための浮遊する反転バー。選択数のカウンター、アニメーション、`Esc` での閉じる機能付き。 |
+| **Banner & Snackbar** | システム情報バー（`Subtle`、`Filled`、`Outline`; `Inline` / `Stacked`）とポップアップ通知のキュー。 |
+| **PackIcon** | Lucide ベクターアイコン、`{crystal:PackIcon}` マークアップ拡張、コンテナー `PackIconContainer`（`Outline`、`Subtle`、`Soft`、`Filled`、`Ghost`）。 |
+| **Button** | 各種バリアントとサイズのボタン、アイコンボタン、`ButtonAssist` による設定。 |
+| **Input** | ヒント、アイコン、検証状態に対応した入力フィールド、セレクター、テキストコントロール。 |
+| **Card / GroupBox / Expander** | 角丸と影を制御できるサーフェスカード（`ElevationAssist`）、グループ化、折りたたみブロック。 |
+| **Badge & Tag** | コンパクトなインジケーター、カウンター、セマンティックラベル。 |
+| **DataGrid / ListView / Tab / Menu** | スタイル付きのグリッド、リスト、タブ、コンテキストメニュー、`Divider`、`ProgressBar`、独自の `ScrollViewer`。 |
+
+---
+
+## デモアプリケーション（`Crystal.UI.Demo`）
+
+**`Crystal.UI.Demo`** プロジェクトは、デザインシステムの生きたドキュメント兼サンドボックスです:
+- すべてのコントロールのスタイルバリアント、配色スキーム、状態を確認できる；
+- 各サンプルの横にあるインスペクターボタン **`</>`**（`ShowMeTheXAML` と `AvalonEdit` ベース）で、すぐに使える XAML マークアップを表示・コピーできる；
+- **Light / Dark** テーマや異なる **BaseRadius** プリセット（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）でコンポーネントを即座に確認できる。
+
+<img src="docs/1.png" alt="画面 1" />
+<img src="docs/2.png" alt="画面 2" />
+<img src="docs/3.png" alt="画面 3" />
+<img src="docs/4.png" alt="画面 4" />
+<img src="docs/5.png" alt="画面 5" />
+<img src="docs/6.png" alt="画面 6" />
+---
+
+## ショーケース：干渉チェックプラグインのウィンドウ（`samples/CrystalClashRevitDemo`）
+
+ライブラリのコントロールとトークンのみで組み立てた、仮想の Revit プラグイン **ClashCheck** のデモウィンドウ:
+干渉検索、結果グリッド、要素カード、ダークテーマのルールエディター。
+XAML ソースは `samples/CrystalClashRevitDemo/Windows`、HTML プレビューは
+`samples/CrystalClashRevitDemo/preview`、ギャラリーは `samples/CrystalClashRevitDemo/screenshots.html` にあります。
+
+<table>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="干渉検索" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="チェック結果" /></td>
+</tr>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="要素カード" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="チェックルール、ダークテーマ" /></td>
+</tr>
+</table>
+
+### プラグイン用コンポジット（`Crystal.UI.Demo`）
+
+デモアプリケーションのすぐに使える複合ブロック（新しいコントロールはなし — `Card`、`Tag`、`Badge`、
+`TreeView`、`ListView`、`CheckBox`、`Button` のみ）: モデルブラウザー、ルールエディター、要素カード。
+HTML プレビューは `docs/preview/composites` にあります。
+
+<table>
+<tr>
+<td><img src="docs/composites/model-browser.png" alt="モデルブラウザー" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/rules-editor.png" alt="チェックルールエディター" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/element-card.png" alt="要素カード" /></td>
+</tr>
+</table>
+---
+
+## リポジトリ構成
+
+```text
+├── Crystal.UI/               # Source of the library's styles, themes and controls (net48; net8.0-windows)
+├── Crystal.UI.Demo/          # Demo application and interactive component catalogue
+├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
+├── Crystal.UI.slnx           # Solution file (XML Solution format)
+└── LICENSE.txt               # License agreement
+```
+
+---
+
+## 動作要件とビルド
+
+### アプリケーションでパッケージを使う
+- **OS:** Windows 10 / Windows 11（または Desktop Experience をサポートする Windows Server）
+- **ターゲットフレームワーク:** `.NET Framework 4.8` または `.NET 8.0+`（`net8.0-windows`）
+
+### ソースからリポジトリをビルドする
+- **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**
+- **SDK:** `.NET Framework 4.8 Developer Pack` と `.NET 8 SDK`（`.slnx` ファイルを CLI で直接ビルドするには **.NET SDK 9.0.200+** を推奨）
+
+コマンドラインからクローンしてデモアプリケーションを起動する:
+
+```bash
+git clone https://github.com/andreev777/Crystal.UI.git
+cd Crystal.UI
+
+# Build the solution (requires .NET SDK 9.0.200+)
+dotnet build Crystal.UI.slnx -c Release
+
+# Or build and run the project directly (if only the .NET 8 SDK is installed)
+dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+```
+
+---
+
+## ライセンス
+
+配布と利用の条件は [LICENSE.txt](LICENSE.txt) に記載されています。

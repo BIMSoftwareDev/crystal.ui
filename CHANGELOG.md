@@ -88,6 +88,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   in `Directory.Build.props` and `Crystal.UI.csproj`; the six C# 14 `field`-keyword property accessors were
   rewritten with explicit backing fields so the build no longer depends on the newest SDK on the runner.
 
+### Fixed
+- Security: `Microsoft.SourceLink.GitHub` 8.0.0 → 10.0.405 (`Microsoft.Build.Tasks.Git` 8.0.0 carried advisory
+  GHSA-23fw-v26w-5fgq, moderate); the new NuGet vulnerability-scan CI step found it and now reports all four
+  solution projects clean.
+
 ### Changed
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,

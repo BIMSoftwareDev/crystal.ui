@@ -50,7 +50,8 @@ public class ReadmeLocalizationTests
         Assert.Equal(
             new[]
             {
-                "README.de.md", "README.es.md", "README.fr.md", "README.ja.md", "README.ru.md", "README.zh-Hans.md",
+                "README.de.md", "README.es.md", "README.fr.md", "README.it.md", "README.ja.md", "README.pt-BR.md",
+                "README.ru.md", "README.zh-Hans.md",
             },
             Translations());
     }

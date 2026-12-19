@@ -16,8 +16,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `python tools/trim_icons.py --subset Name1,Name2 [--out FILE]` — a trimmed `Icons.json` with only the named
   icons for a size-sensitive private build; `docs/REVIT-PLUGIN.md` notes it in "Packaging the plugin".
 - `.github/CODEOWNERS` (default owner).
-- Translated READMEs: `README.ru.md`, `README.zh-Hans.md`, `README.de.md`, `README.fr.md`, `README.es.md` and
-  `README.ja.md` with a language switcher on every README
+- Translated READMEs: `README.ru.md`, `README.zh-Hans.md`, `README.de.md`, `README.fr.md`, `README.es.md`,
+  `README.it.md`, `README.ja.md` and `README.pt-BR.md` with a language switcher on every README
   (`ReadmeLocalizationTests` keeps the section structure in sync with `README.md`; `EnglishOnlyTests` allows
   `README.ru.md` as the second Russian file after `Strings.ru.resx`).
 - Twenty UI languages besides English: the satellites `Resources/Strings.ru.resx`, `Strings.de.resx`,

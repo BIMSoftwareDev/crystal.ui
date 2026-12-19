@@ -14,7 +14,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 </div>
 
-**Idioma:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | Español | [日本語](README.ja.md)
+**Idioma:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | Español | [Italiano](README.it.md) | [日本語](README.ja.md) | [Português (Brasil)](README.pt-BR.md)
 
 ---
 

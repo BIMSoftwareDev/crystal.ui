@@ -14,7 +14,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 </div>
 
-**Sprache:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | Deutsch | [Français](README.fr.md) | [Español](README.es.md) | [日本語](README.ja.md)
+**Sprache:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | Deutsch | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [日本語](README.ja.md) | [Português (Brasil)](README.pt-BR.md)
 
 ---
 

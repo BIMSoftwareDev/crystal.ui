@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>창을 맨 위에 유지 해제</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>검색 지우기</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>세부 정보 복사</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>비밀번호 표시</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>탭 뒤로 스크롤</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>탭 앞으로 스크롤</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>최소화</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>최대화</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>복원</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>창 닫기</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>제거</value>
+  </data>
 </root>

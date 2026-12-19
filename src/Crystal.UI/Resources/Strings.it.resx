@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Non tenere più la finestra in primo piano</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Cancella ricerca</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Copia dettagli</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Mostra password</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Chiudi scheda</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Scorri schede indietro</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Scorri schede avanti</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Nuova scheda</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Riduci a icona</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Ingrandisci</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Ripristina</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Chiudi finestra</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
 </root>

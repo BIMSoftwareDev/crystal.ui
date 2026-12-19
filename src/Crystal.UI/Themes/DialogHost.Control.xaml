@@ -93,7 +93,7 @@
                                         Margin="8,-6,-6,0"
                                         VerticalAlignment="Top"
                                         Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
-                                        AutomationProperties.Name="Close"
+                                        AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogClose}"
                                         Style="{DynamicResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="IconSm">
                                     <Path Width="10"
@@ -139,7 +139,7 @@
                                             Visibility="Collapsed"
                                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                             ToolTip="{x:Static loc:CrystalStrings.DialogCopyTextToolTip}"
-                                            AutomationProperties.Name="Copy details"
+                                            AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogCopyDetails}"
                                             Style="{DynamicResource Crystal.Button.Ghost}"
                                             controls:ButtonAssist.Size="IconXs">
                                         <Path x:Name="PART_CopyGlyph"

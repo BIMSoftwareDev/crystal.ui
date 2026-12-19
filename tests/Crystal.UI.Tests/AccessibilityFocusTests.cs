@@ -114,4 +114,35 @@ public class AccessibilityFocusTests
             "Icon-only buttons without AutomationProperties.Name:" +
             Environment.NewLine + string.Join(Environment.NewLine, missing));
     }
+
+    private static readonly Regex _nameAttribute = new(
+        @"AutomationProperties\.Name=""(?<value>[^""]*)""|Property=""AutomationProperties\.Name"" Value=""(?<value2>[^""]*)""",
+        RegexOptions.Compiled);
+
+    // A screen-reader name typed as an English literal in a theme is a name a Russian (or German,
+    // or Japanese) user never hears translated. Every name must come from CrystalStrings
+    // (x:Static loc:CrystalStrings.*) or from a control's own localized property (TemplateBinding).
+    [Fact]
+    public void Screen_reader_names_come_from_CrystalStrings_not_literals()
+    {
+        var offenders = new List<string>();
+
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match m in _nameAttribute.Matches(text))
+            {
+                var value = m.Groups["value"].Success ? m.Groups["value"].Value : m.Groups["value2"].Value;
+                if (value.StartsWith("{", StringComparison.Ordinal))
+                    continue;
+
+                var line = text.Substring(0, m.Index).Count(c => c == '\n') + 1;
+                offenders.Add($"{Path.GetFileName(file)}:{line} = \"{value}\"");
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "AutomationProperties.Name literal in a theme (use x:Static loc:CrystalStrings.* instead):" +
+            Environment.NewLine + string.Join(Environment.NewLine, offenders));
+    }
 }

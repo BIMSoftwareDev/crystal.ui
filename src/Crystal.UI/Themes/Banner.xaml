@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="clr-namespace:Crystal.UI.Controls">
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
@@ -12,7 +13,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Pale.Foreground}" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="IsTabStop" Value="True" />
-        <Setter Property="AutomationProperties.Name" Value="Close" />
+        <Setter Property="AutomationProperties.Name" Value="{x:Static loc:CrystalStrings.DialogClose}" />
         <Setter Property="controls:ButtonAssist.Size" Value="IconXs" />
         <Setter Property="controls:ButtonAssist.HasLeadingIcon" Value="True" />
         <Setter Property="controls:ButtonAssist.LeadingIcon" Value="X" />

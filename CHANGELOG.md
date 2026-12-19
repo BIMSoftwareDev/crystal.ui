@@ -13,6 +13,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Accessibility: the 16 screen-reader names (`AutomationProperties.Name`) that were English literals in
+  the theme XAML are now localized — \`Control.Clear\`, \`ComboBox.ClearSearch\`, \`Dialog.CopyDetails\`,
+  \`PasswordBox.ShowPassword\`, \`Snackbar.Dismiss\`, \`Tab.CloseTab\`, \`Tab.ScrollBackward\`,
+  \`Tab.ScrollForward\`, \`Tab.NewTab\`, \`Window.Minimize\`, \`Window.Maximize\`, \`Window.Restore\`,
+  \`Window.Close\`, \`Tag.Remove\` (plus \`Dialog.Close\` for the dialog and banner close buttons), 14 new keys in
+  all 21 languages and 14 new \`CrystalStrings\` properties; the new test
+  \`AccessibilityFocusTests.Screen_reader_names_come_from_CrystalStrings_not_literals\` fails on any literal
+  name left in a theme file.
 - Contrast (WCAG 1.4.11, 3:1 for non-text): `Crystal.Brush.Input` raised in both themes (Light
   `Neutral.7`, Dark `Neutral.8`), new `Crystal.Brush.Border.Control` used by the Outline button frame, and
   new `Crystal.Brush.Link` (Light `Blue.5`, Dark `Blue.4`) used by `Crystal.Button.Link` — it was

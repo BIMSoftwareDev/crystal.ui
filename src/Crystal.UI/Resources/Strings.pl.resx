@@ -109,4 +109,46 @@
   <data name="Window.UnpinToolTip" xml:space="preserve">
     <value>Nie utrzymuj okna na wierzchu</value>
   </data>
+  <data name="Control.Clear" xml:space="preserve">
+    <value>Wyczyść</value>
+  </data>
+  <data name="ComboBox.ClearSearch" xml:space="preserve">
+    <value>Wyczyść wyszukiwanie</value>
+  </data>
+  <data name="Dialog.CopyDetails" xml:space="preserve">
+    <value>Kopiuj szczegóły</value>
+  </data>
+  <data name="PasswordBox.ShowPassword" xml:space="preserve">
+    <value>Pokaż hasło</value>
+  </data>
+  <data name="Snackbar.Dismiss" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="Tab.CloseTab" xml:space="preserve">
+    <value>Zamknij kartę</value>
+  </data>
+  <data name="Tab.ScrollBackward" xml:space="preserve">
+    <value>Przewiń karty wstecz</value>
+  </data>
+  <data name="Tab.ScrollForward" xml:space="preserve">
+    <value>Przewiń karty do przodu</value>
+  </data>
+  <data name="Tab.NewTab" xml:space="preserve">
+    <value>Nowa karta</value>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Minimalizuj</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Maksymalizuj</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Przywróć</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Zamknij okno</value>
+  </data>
+  <data name="Tag.Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
 </root>

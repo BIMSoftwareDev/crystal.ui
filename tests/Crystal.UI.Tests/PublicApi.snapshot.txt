@@ -5365,20 +5365,34 @@ type Crystal.UI.Internal.ClearText :: class static
 type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String ActionbarCloseButtonToolTip { get; }
   prop System.String ActionbarSelectionFormat { get; }
+  prop System.String ComboBoxClearSearch { get; }
   prop System.String ComboBoxNotFoundText { get; }
   prop System.String ComboBoxSearchHint { get; }
+  prop System.String ControlClear { get; }
   prop System.String DataGridEmptyText { get; }
   prop System.String DialogAccept { get; }
   prop System.String DialogCancel { get; }
   prop System.String DialogClose { get; }
   prop System.String DialogConfirm { get; }
   prop System.String DialogCopied { get; }
+  prop System.String DialogCopyDetails { get; }
   prop System.String DialogCopyText { get; }
   prop System.String DialogCopyTextToolTip { get; }
   prop System.String DialogErrorTitle { get; }
   prop System.String DialogReject { get; }
+  prop System.String PasswordBoxShowPassword { get; }
   prop System.String ProgressCancel { get; }
+  prop System.String SnackbarDismiss { get; }
+  prop System.String TabCloseTab { get; }
+  prop System.String TabNewTab { get; }
+  prop System.String TabScrollBackward { get; }
+  prop System.String TabScrollForward { get; }
+  prop System.String TagRemove { get; }
+  prop System.String WindowClose { get; }
+  prop System.String WindowMaximize { get; }
+  prop System.String WindowMinimize { get; }
   prop System.String WindowPinToolTip { get; }
+  prop System.String WindowRestore { get; }
   prop System.String WindowUnpinToolTip { get; }
 type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1

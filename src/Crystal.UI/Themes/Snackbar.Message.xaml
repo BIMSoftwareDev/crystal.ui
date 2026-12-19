@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
                     mc:Ignorable="po">
 
@@ -134,7 +135,7 @@
                             </Border>
 
                             <Button x:Name="PART_CloseButton"
-                                    AutomationProperties.Name="Dismiss"
+                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.SnackbarDismiss}"
                                     Grid.Column="3"
                                     Margin="8,-2,-4,-2"
                                     VerticalAlignment="Center"

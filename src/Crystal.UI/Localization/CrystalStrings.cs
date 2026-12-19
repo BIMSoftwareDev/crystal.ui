@@ -67,4 +67,46 @@ public static class CrystalStrings
 
     /// <summary>Tooltip of the pin toggle in the window header while the window is kept on top ("Stop keeping the window on top").</summary>
     public static string WindowUnpinToolTip => Get("Window.UnpinToolTip");
+
+    /// <summary>Screen-reader name of the clear button inside a text input ("Clear").</summary>
+    public static string ControlClear => Get("Control.Clear");
+
+    /// <summary>Screen-reader name of the clear button of the ComboBox search box ("Clear search").</summary>
+    public static string ComboBoxClearSearch => Get("ComboBox.ClearSearch");
+
+    /// <summary>Screen-reader name of the copy-details button of a dialog ("Copy details").</summary>
+    public static string DialogCopyDetails => Get("Dialog.CopyDetails");
+
+    /// <summary>Screen-reader name of the password reveal button ("Show password").</summary>
+    public static string PasswordBoxShowPassword => Get("PasswordBox.ShowPassword");
+
+    /// <summary>Screen-reader name of the close button of a snackbar message ("Dismiss").</summary>
+    public static string SnackbarDismiss => Get("Snackbar.Dismiss");
+
+    /// <summary>Screen-reader name of the close button of a tab ("Close tab").</summary>
+    public static string TabCloseTab => Get("Tab.CloseTab");
+
+    /// <summary>Screen-reader name of the scroll-backwards button of the tab strip ("Scroll tabs backward").</summary>
+    public static string TabScrollBackward => Get("Tab.ScrollBackward");
+
+    /// <summary>Screen-reader name of the scroll-forwards button of the tab strip ("Scroll tabs forward").</summary>
+    public static string TabScrollForward => Get("Tab.ScrollForward");
+
+    /// <summary>Screen-reader name of the add-tab button of the tab strip ("New tab").</summary>
+    public static string TabNewTab => Get("Tab.NewTab");
+
+    /// <summary>Screen-reader name of the minimize button of the window header ("Minimize").</summary>
+    public static string WindowMinimize => Get("Window.Minimize");
+
+    /// <summary>Screen-reader name of the maximize button of the window header ("Maximize").</summary>
+    public static string WindowMaximize => Get("Window.Maximize");
+
+    /// <summary>Screen-reader name of the restore button of the window header ("Restore").</summary>
+    public static string WindowRestore => Get("Window.Restore");
+
+    /// <summary>Screen-reader name of the close button of the window header ("Close window").</summary>
+    public static string WindowClose => Get("Window.Close");
+
+    /// <summary>Screen-reader name of the close button of a Tag ("Remove").</summary>
+    public static string TagRemove => Get("Tag.Remove");
 }

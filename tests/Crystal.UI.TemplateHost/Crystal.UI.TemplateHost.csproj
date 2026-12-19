@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compiles the UI part of the Revit plugin template (templates/crystal-revit-plugin) for the test host
+       WITHOUT the Revit API: the two views and their code-behind, the view model, the scan stub, the shared
+       theme holder and the window placement. The Revit-only files (PluginApplication, ClashPaneProvider,
+       PaneIds, RevitThemeSync, ShowClashPaneCommand, NetFrameworkShims) are left out, so the project
+       references the library sources only and the template golden tests can render the views. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>13.0</LangVersion>
+    <RootNamespace>CrystalRevitPlugin</RootNamespace>
+    <AssemblyName>Crystal.UI.TemplateHost</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Crystal.UI\Crystal.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashPaneView.xaml.cs" Link="ClashPaneView.xaml.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashPaneViewModel.cs" Link="ClashPaneViewModel.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashScanService.cs" Link="ClashScanService.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />
+    <Page Include="..\..\templates\crystal-revit-plugin\ClashPaneView.xaml" Link="ClashPaneView.xaml" />
+    <Page Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml" Link="ClashResultsWindow.xaml" />
+  </ItemGroup>
+
+</Project>

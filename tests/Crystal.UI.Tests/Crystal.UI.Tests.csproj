@@ -40,4 +40,9 @@
     <ProjectReference Include="..\..\samples\CrystalClashRevitDemo\CrystalClashRevitDemo.csproj" />
   </ItemGroup>
 
+  <!-- The Revit plugin template views compiled without the Revit API: the template golden tests render them. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <ProjectReference Include="..\Crystal.UI.TemplateHost\Crystal.UI.TemplateHost.csproj" />
+  </ItemGroup>
+
 </Project>

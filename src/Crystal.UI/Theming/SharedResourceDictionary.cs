@@ -13,18 +13,20 @@ namespace Crystal.UI.Theming
 
         private static readonly DependencyObject _designModeProbe = new();
 
+        private Uri? _source;
+
         /// <summary>
         /// Gets or sets the URI of the dictionary. A dictionary already loaded for the same URI on this thread is merged into <c>MergedDictionaries</c> instead of being loaded again; in design mode the dictionary is loaded directly.
         /// </summary>
         public new Uri? Source
         {
-            get;
+            get => _source;
             set
             {
                 if (value is null)
                     throw new ArgumentNullException(nameof(value));
 
-                field = value;
+                _source = value;
 
                 if (DesignerProperties.GetIsInDesignMode(_designModeProbe))
                 {

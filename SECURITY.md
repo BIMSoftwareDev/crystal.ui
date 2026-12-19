@@ -1,0 +1,34 @@
+# Security Policy
+
+## Supported versions
+
+Security fixes are made on the latest released version of the library (the `main` branch and the newest tag).
+
+| Version | Supported |
+| --- | --- |
+| 1.x (latest release) | yes |
+| older releases | no |
+
+## Reporting a vulnerability
+
+Please do **not** open a public issue for a security problem.
+
+Report it privately through the repository's security advisories:
+<https://github.com/BIMSoftwareDev/crystal.ui/security/advisories/new>
+(or, for the upstream project, <https://github.com/andreev777/Crystal.UI/security/advisories/new>).
+
+Please include:
+
+- the version and target framework (`net48` / `net8.0-windows`) where the problem occurs;
+- a short description of the impact and the steps to reproduce;
+- a minimal sample (XAML or C#) if one is possible.
+
+You will get an acknowledgement within a few working days. When the report is confirmed, a fix is prepared and
+released, and the advisory is published after users have had time to update.
+
+## Scope
+
+The library itself has no package dependencies, opens no network connections and writes no files;
+the main risk surface is markup/XAML and resource parsing, and the resources embedded in the assembly
+(`Icons.json` and the bundled fonts). Vulnerabilities in the demo application, the sample, the project template,
+the GitHub Actions workflow and the build scripts are in scope too.

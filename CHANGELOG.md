@@ -71,6 +71,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - XML documentation for the entire public API (every public/protected type, member, enum value and interface member — about 4,250 doc blocks in 300 files). `<NoWarn>1591</NoWarn>` was replaced with `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`: an undocumented public member is now a build error. The generated `PackIconKind` enum (Lucide icon names, each with a `[Description]`) is exempt via `#pragma warning disable CS1591`.
 
+- `tests/Crystal.UI.Tests/SnackbarQueueTests.cs` — behavior of the snackbar queue (FIFO order, duplicate discard,
+  promotion to the front, duration/kind configuration, clear, dispose, pause scope) and the item value semantics
+  (equality, duplicates, always-show, action pair validation, persistence).
+- `tests/Crystal.UI.Tests/ComboBoxAssistSearchTests.cs` — behavior of the ComboBox search filter (case-insensitive match,
+  clearing restores all items, no-match hides everything, `DisplayMemberPath`, custom filter, `AutoFilter` off,
+  search disabled clears the filter).
+- The test project now targets `net48;net8.0-windows`: the net48 binary is executed in CI, not only compiled.
+- Coverage: `coverlet.collector` in the test project, `--collect:"XPlat Code Coverage"` in CI (the report rides in the
+  `test-results` artifact).
+- Supply chain: GitHub Actions are pinned by commit SHA, a NuGet cache is enabled in `setup-dotnet`,
+  a `dotnet list package --vulnerable --include-transitive` step fails the build on a vulnerable package,
+  `.github/dependabot.yml` (GitHub Actions + NuGet, weekly) and `SECURITY.md` were added,
+  and the workflow has a top-level `permissions: contents: read`.
+- `global.json` pins SDK `9.0.200` (`rollForward: latestFeature`); `<LangVersion>` is pinned to `13.0`
+  in `Directory.Build.props` and `Crystal.UI.csproj`; the six C# 14 `field`-keyword property accessors were
+  rewritten with explicit backing fields so the build no longer depends on the newest SDK on the runner.
+
 ### Changed
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,

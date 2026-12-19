@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <UseWPF>true</UseWPF>
-	  <LangVersion>latest</LangVersion>
+	  <LangVersion>13.0</LangVersion>
 	  <AssemblyName>Crystal.UI</AssemblyName>
 	  <AssemblyTitle>Crystal.UI</AssemblyTitle>
 	  <PackageId>Crystal.UI</PackageId>

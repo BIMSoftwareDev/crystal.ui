@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -48,8 +48,8 @@ public class ThemeResourceReferenceTests
                 if (!key.StartsWith("Crystal.", StringComparison.Ordinal))
                     continue;
 
-                if (!defined.Contains(key))
-                    missing.TryAdd(key, Path.GetRelativePath(RepoPaths.Root, file));
+                if (!defined.Contains(key) && !missing.ContainsKey(key))
+                    missing[key] = RepoPaths.RelativeTo(RepoPaths.Root, file);
             }
         }
 
@@ -64,7 +64,7 @@ public class ThemeResourceReferenceTests
 
         foreach (var file in XamlFiles())
         {
-            var rel = Path.GetRelativePath(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
             if (rel.StartsWith("Palette/", StringComparison.OrdinalIgnoreCase) ||
                 rel.StartsWith("Schemes/", StringComparison.OrdinalIgnoreCase) ||
                 rel.StartsWith("Tokens/", StringComparison.OrdinalIgnoreCase))

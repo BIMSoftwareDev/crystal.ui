@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -142,7 +142,7 @@ public class PublicApiSnapshotTests
             var name = def.FullName ?? def.Name;
             var tick = name.IndexOf('`');
             if (tick >= 0)
-                name = name[..tick];
+                name = name.Substring(0, tick);
             return name + "<" + string.Join(", ", type.GetGenericArguments().Select(TypeName)) + ">";
         }
 

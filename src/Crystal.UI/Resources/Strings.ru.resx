@@ -59,48 +59,48 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Actionbar.SelectionFormat" xml:space="preserve">
-    <value>Selected: {0}</value>
+    <value>Выбрано: {0}</value>
   </data>
   <data name="Actionbar.CloseButtonToolTip" xml:space="preserve">
-    <value>Clear selection (Esc)</value>
+    <value>Сбросить выбор (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Search...</value>
+    <value>Поиск...</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>No results</value>
+    <value>Не найдено</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
-    <value>Accept</value>
+    <value>Принять</value>
   </data>
   <data name="Dialog.Reject" xml:space="preserve">
-    <value>No</value>
+    <value>Нет</value>
   </data>
   <data name="Dialog.Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Отмена</value>
   </data>
   <data name="Dialog.Confirm" xml:space="preserve">
-    <value>Confirm</value>
+    <value>Подтвердить</value>
   </data>
   <data name="Dialog.Close" xml:space="preserve">
-    <value>Close</value>
+    <value>Закрыть</value>
   </data>
   <data name="Dialog.ErrorTitle" xml:space="preserve">
-    <value>Error</value>
+    <value>Ошибка</value>
   </data>
   <data name="Dialog.Copied" xml:space="preserve">
-    <value>Copied</value>
+    <value>Скопировано</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>Copy text</value>
+    <value>Копировать текст</value>
   </data>
   <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
-    <value>Copy text</value>
+    <value>Скопировать текст</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>No data to display</value>
+    <value>Нет данных для отображения</value>
   </data>
   <data name="Progress.Cancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Отменить</value>
   </data>
 </root>

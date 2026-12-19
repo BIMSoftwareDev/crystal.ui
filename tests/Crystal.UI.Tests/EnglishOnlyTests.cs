@@ -23,7 +23,7 @@ public class EnglishOnlyTests
     /// <summary>The only files that may carry Russian text: the localization resources.</summary>
     private static readonly HashSet<string> _allowed = new(StringComparer.OrdinalIgnoreCase)
     {
-        "src/Crystal.UI/Resources/Strings.resx",
+        "src/Crystal.UI/Resources/Strings.ru.resx",
     };
 
     private static readonly string[] _skippedDirectories =

@@ -4,8 +4,8 @@ using System.Resources;
 namespace Crystal.UI.Localization;
 
 /// <summary>
-/// Library UI strings. The neutral resource is Russian (the default behavior is
-/// preserved), and English is supplied by the <c>Resources/Strings.en.resx</c> satellite.
+/// Library UI strings. The neutral resource is English (<c>Resources/Strings.resx</c>),
+/// and Russian is supplied by the <c>Resources/Strings.ru.resx</c> satellite.
 /// The language is chosen from <see cref="CultureInfo.CurrentUICulture"/>; if you override
 /// the language in the application, the strings are picked up on the next read of a property.
 /// </summary>

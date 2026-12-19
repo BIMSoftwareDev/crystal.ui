@@ -23,6 +23,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   — a new demo page without a golden fails the test run.
 
 ### Changed
+- The default UI language is now **English**: the neutral resource is `Resources/Strings.resx` (English),
+  Russian is the satellite `Resources/Strings.ru.resx`, and the assembly declares
+  `[assembly: NeutralResourcesLanguage("en")]`. A culture without a satellite now gets English strings;
+  an application that wants Russian sets `CultureInfo.CurrentUICulture` to `ru-RU` (see `docs/LOCALIZATION.md`).
 - The visual regression test is now `Scene_matches_baseline(scene, variant, dpi)` over the three scenes
   (8 cases: showcase 4 + inputs 2 + content 2).
 - Tests run without a shadow-copy AppDomain on .NET Framework (`xunit.runner.json`: `appDomain: denied`,

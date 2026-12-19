@@ -1,12 +1,12 @@
-# Localization
+﻿# Localization
 
-Crystal.UI ships two languages: **Russian** (the neutral resource, `Resources/Strings.resx`) and
-**English** (the satellite `Resources/Strings.en.resx`). All user-visible strings of the library are
+Crystal.UI ships two languages: **English** (the neutral resource, `Resources/Strings.resx`) and
+**Russian** (the satellite `Resources/Strings.ru.resx`). All user-visible strings of the library are
 exposed as properties of `Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
 
-The assembly declares `[assembly: NeutralResourcesLanguage("ru")]` (the `NeutralLanguage` property in
-`Crystal.UI.csproj`), so any culture without a satellite resource gets the Russian strings.
+The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
+`Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
 
 ## Choosing the language
 
@@ -18,11 +18,11 @@ provider and any window are created):
 ```csharp
 using System.Globalization;
 
-// Russian (neutral):
-CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
-
-// English:
+// English (neutral; also the default when the culture is not set):
 CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+
+// Russian (satellite):
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
 ```
 
 For a plugin with several threads set the default for new threads as well:
@@ -34,7 +34,7 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 The culture is the user's (or the saved setting's) choice; a typical recipe:
 
 ```csharp
-var culture = settings.Language == "en" ? "en-US" : "ru-RU";
+var culture = settings.Language == "ru" ? "ru-RU" : "en-US";
 CultureInfo.CurrentUICulture = new CultureInfo(culture);
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 ```
@@ -51,10 +51,11 @@ string.Format(CultureInfo.CurrentUICulture, CrystalStrings.ActionbarSelectionFor
 
 ## Adding another language
 
-1. Copy `src/Crystal.UI/Resources/Strings.en.resx` to `Strings.<culture>.resx` (e.g. `Strings.de.resx`).
+1. Copy `src/Crystal.UI/Resources/Strings.resx` (English, the neutral resource) to `Strings.<culture>.resx`
+   (e.g. `Strings.de.resx`).
 2. Translate the `<value>` of every `<data name="...">` entry; do not rename the keys.
 3. Rebuild: the satellite assembly is picked up automatically, `Strings.de.resx` needs no code changes.
-4. `LocalizationTests.Russian_and_english_resources_declare_the_same_keys` guards the ru/en key parity.
+4. `LocalizationTests.English_and_russian_resources_declare_the_same_keys` guards the en/ru key parity.
 
 ## What is localized, what is not
 

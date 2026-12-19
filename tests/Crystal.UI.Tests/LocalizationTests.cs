@@ -22,10 +22,10 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Russian_and_english_resources_declare_the_same_keys()
+    public void English_and_russian_resources_declare_the_same_keys()
     {
-        var ru = ReadResx("Strings.resx");
-        var en = ReadResx("Strings.en.resx");
+        var en = ReadResx("Strings.resx");
+        var ru = ReadResx("Strings.ru.resx");
 
         Assert.NotEmpty(ru);
         Assert.Equal(
@@ -51,12 +51,12 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Neutral_resource_is_russian()
+    public void Neutral_resource_is_english()
     {
         WriteCulture(() =>
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
-            Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
+            Assert.Equal("Accept", CrystalStrings.DialogAccept);
         });
     }
 
@@ -78,13 +78,13 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Assembly_declares_russian_as_the_neutral_resources_language()
+    public void Assembly_declares_english_as_the_neutral_resources_language()
     {
         var attribute = typeof(CrystalStrings).Assembly
             .GetCustomAttribute<System.Resources.NeutralResourcesLanguageAttribute>();
 
         Assert.NotNull(attribute);
-        Assert.Equal("ru", attribute!.CultureName);
+        Assert.Equal("en", attribute!.CultureName);
     }
 
     [Fact]
@@ -94,11 +94,11 @@ public class LocalizationTests
         var originalCurrent = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
-            Assert.Equal("Accept", CrystalStrings.DialogAccept);
-
-            CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+            CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("ru-RU");
             Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
+
+            CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+            Assert.Equal("Accept", CrystalStrings.DialogAccept);
         }
         finally
         {

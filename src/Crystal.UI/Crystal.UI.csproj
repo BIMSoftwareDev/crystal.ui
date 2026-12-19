@@ -24,7 +24,7 @@
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
 	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
-	  <NeutralLanguage>ru</NeutralLanguage>
+	  <NeutralLanguage>en</NeutralLanguage>
 	  <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1572;CS1573;CS1574</WarningsAsErrors>
 	  <!-- Only VSTHRD100 (no async void without a justified pragma) is enabled from the threading analyzers. -->
 	  <NoWarn>$(NoWarn);VSTHRD001;VSTHRD003;VSTHRD010;VSTHRD103;VSTHRD110;VSTHRD200</NoWarn>

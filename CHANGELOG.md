@@ -30,8 +30,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Tests: behaviour tests for `DialogHost` (defaults, `IsOpen`), `DrawerHost` (open/toggle/close-all
   bookkeeping), `DataGridAssist` and `TreeViewAssist` attached properties and `SideNavigation`
   (`ControlBehaviourTests`); CI gained a "Test gates" step that reads the trx counters into the job
-  summary, fails on any skipped / failed / timed-out test and keeps line coverage above a 48 % floor
-  (measured: 53.5 %).
+  summary, fails on any skipped / failed / timed-out test and keeps the best of the coverage files above a 50 %
+  line-coverage floor (measured: 54.4 % on net8, 47.6 % on net48).
 - `docs/AUDIT-2026-12-round4.md` — the round-4 full by-role audit of the fork (`develop` at `170f69d`):
   seven role auditors (architect, designer/accessibility, QA, DevOps/security, technical writer, Revit
   consumer + performance, upstream PR reviewer), a fact inventory, a 48-row findings register with 4 P0,

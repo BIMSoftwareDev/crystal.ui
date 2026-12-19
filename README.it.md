@@ -21,7 +21,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 
 > **Fork.** Questo è un fork di [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Il pacchetto del fork è `BIMSoftwareDev.Crystal.UI` (NuGet), il repository è [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (giro 5), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentazione
 
@@ -37,7 +37,8 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/RELEASE.md](docs/RELEASE.md) — la checklist di rilascio: versione, tag, il job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — costo di avvio e di creazione finestra: i numeri CI, i budget, un tema per processo.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — il focus da tastiera: gli anelli di focus dei controlli e come vengono verificati.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — la revisione attuale del fork per ruoli, con i risultati e il piano del giro 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit del giro 4 per ruoli: registro (P0–P3), piano e chiusura in 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — l'audit del giro 5 per ruoli: registro (P0–P3) e piano.
 
 ## Informazioni sul progetto
 

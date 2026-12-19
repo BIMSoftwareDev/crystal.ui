@@ -21,7 +21,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 
 > **Fork.** Ce dépôt est un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Le package du fork est `BIMSoftwareDev.Crystal.UI` (NuGet), le dépôt est [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Les changements du fork sont dans [CHANGELOG.md](CHANGELOG.md), les audits dans [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (tour 1) et [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (tour 2), et [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (tour 4), les règles de participation dans [CONTRIBUTING.md](CONTRIBUTING.md).
+> Les changements du fork sont dans [CHANGELOG.md](CHANGELOG.md), les audits dans [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (tour 1) et [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (tour 2), et [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (tour 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (tour 5), les règles de participation dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
@@ -37,7 +37,8 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/RELEASE.md](docs/RELEASE.md) — la liste de vérification de la release : version, tag, le job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — coût du démarrage et de la création de fenêtre : les mesures CI, les budgets, un thème par processus.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — le focus clavier : les anneaux de focus des contrôles et leur vérification.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit actuel du fork par rôle, ses constats et le plan du tour 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit du tour 4 par rôle : le registre (P0–P3), le plan et sa clôture dans 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — l'audit du tour 5 par rôle : le registre (P0–P3) et le plan.
 
 ## À propos du projet
 

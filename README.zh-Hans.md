@@ -21,7 +21,7 @@
 
 > **Fork。** 本仓库是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
 > fork 的包为 `BIMSoftwareDev.Crystal.UI`（NuGet），仓库为 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的改动记录在 [CHANGELOG.md](CHANGELOG.md)，审计见 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 轮）和 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 轮）和 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 轮），参与规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+> fork 的改动记录在 [CHANGELOG.md](CHANGELOG.md)，审计见 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 轮）和 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 轮）和 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 轮）和 [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 轮），参与规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文档
 
@@ -37,7 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — 发布清单：版本、标签、`pack` 作业、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 启动与窗口创建开销：CI 实测数字、预算、每个进程一个主题。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 键盘焦点：控件的焦点环及其验证方式。
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork 当前按角色的审计、发现与第 5 轮计划。
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 第 4 轮分角色审计：发现清单（P0–P3）、计划及其在 1.2.0 中的收尾。
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 第 5 轮分角色审计：发现清单（P0–P3）与后续计划。
 
 ## 项目简介
 

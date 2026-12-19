@@ -21,7 +21,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 
 > **Fork.** To jest fork repozytorium [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Pakiet forka to `BIMSoftwareDev.Crystal.UI` (NuGet), repozytorium to [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
+> Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4) i [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (runda 5), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dokumentacja
 
@@ -37,7 +37,8 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/RELEASE.md](docs/RELEASE.md) — lista kontrolna wydania: wersja, tag, job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — koszt startu i tworzenia okna: wyniki z CI, budżety, jeden temat na proces.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — fokus klawiatury: pierścienie fokusu kontrolek i ich weryfikacja.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — bieżący audyt forka według ról, z ustaleniami i planem rundy 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — audyt rundy 4 według ról: rejestr (P0–P3), plan i jego zamknięcie w 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — audyt rundy 5 według ról: rejestr (P0–P3) i plan dalszych prac.
 
 ## O projekcie
 

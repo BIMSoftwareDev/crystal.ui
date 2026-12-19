@@ -18,6 +18,7 @@ Start with the guide that matches what you are doing:
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | Audit round 1: the architecture, consumer, QA, docs and security findings |
 | [AUDIT-2026-12-round2.md](AUDIT-2026-12-round2.md) | Audit round 2: what was still open after round 1 |
 | [AUDIT-2026-12-round4.md](AUDIT-2026-12-round4.md) | Audit round 4: the by-role findings register (P0–P3), the plan and its status |
+| [AUDIT-2026-12-round5.md](AUDIT-2026-12-round5.md) | Audit round 5: the by-role findings register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target |
 
 ## Other things in this folder
 

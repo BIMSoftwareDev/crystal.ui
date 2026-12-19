@@ -21,7 +21,7 @@
 
 > **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
 > fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
-> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
+> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
 
 ## ドキュメント
 
@@ -37,7 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 起動とウィンドウ作成のコスト：CI の実測値、予算、プロセスごとに1テーマ。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — キーボードフォーカス: コントロールのフォーカスリングとその検証方法。
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork の役割別監査の現状と所見、第 5 回の計画。
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — ラウンド4の役割別監査：所見一覧（P0–P3）、計画、1.2.0 での完了。
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — ラウンド5の役割別監査：所見一覧（P0–P3）とフォローアップ計画。
 
 ## プロジェクトについて
 

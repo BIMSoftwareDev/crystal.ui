@@ -6,6 +6,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Added
 
+- `docs/AUDIT-2026-12-round5.md` — the round-5 by-role audit: 68 findings (P0 1, P1 13, P2 28, P3 26), the scores and the follow-up plan; linked from the docs index and all 12 READMEs.
 - `net10.0-windows` target of the library and of the test project: the Revit API of Revit 2027 — and of
   the Revit 2025.5 / 2026.5 point releases — is .NET 10. The package now ships `net48`,
   `net8.0-windows` and `net10.0-windows` assets; the behaviour tests run on all three in CI, the visual

@@ -21,7 +21,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 > **Fork.** Este repositorio es un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > El paquete del fork es `BIMSoftwareDev.Crystal.UI` (NuGet), el repositorio es [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
+> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
@@ -37,7 +37,8 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/RELEASE.md](docs/RELEASE.md) — la lista de comprobación de la release: versión, etiqueta, el job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — coste del arranque y de crear una ventana: las cifras de CI, presupuestos, un tema por proceso.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — el foco de teclado: los anillos de foco de los controles y cómo se verifican.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — la auditoría actual del fork por roles, con hallazgos y el plan de la ronda 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — la auditoría de la ronda 4 por roles: registro (P0–P3), plan y su cierre en 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — la auditoría de la ronda 5 por roles: registro (P0–P3) y plan de seguimiento.
 
 ## Acerca del proyecto
 

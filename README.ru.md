@@ -21,7 +21,7 @@
 
 > **Форк.** Это форк репозитория [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
+> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4) и [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (раунд 5), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Документация
 
@@ -37,7 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — чек-лист релиза: версия, тег, job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — стоимость старта и создания окна: замеры CI, бюджеты, одна тема на процесс.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — клавиатурный фокус: рамки фокуса у контролов и как они проверяются.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — текущий аудит форка по ролям с находками и планом раунда 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — аудит раунда 4 по ролям: реестр (P0–P3), план и его закрытие в 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — аудит раунда 5 по ролям: реестр (P0–P3) и план дальнейших работ.
 
 ## О проекте
 

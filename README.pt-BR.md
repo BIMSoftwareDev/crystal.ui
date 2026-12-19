@@ -21,7 +21,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 
 > **Fork.** Este é um fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > O pacote do fork é `BIMSoftwareDev.Crystal.UI` (NuGet), o repositório é [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> As mudanças do fork estão em [CHANGELOG.md](CHANGELOG.md), as auditorias em [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (rodada 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (rodada 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (rodada 4), as regras de participação em [CONTRIBUTING.md](CONTRIBUTING.md).
+> As mudanças do fork estão em [CHANGELOG.md](CHANGELOG.md), as auditorias em [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (rodada 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (rodada 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (rodada 4), e [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (rodada 5), as regras de participação em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentação
 
@@ -37,7 +37,8 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/RELEASE.md](docs/RELEASE.md) — a lista de verificação do release: versão, tag, o job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — custo de inicialização e de criação de janela: os números do CI, orçamentos, um tema por processo.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — o foco de teclado: os anéis de foco dos controles e como eles são verificados.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — a auditoria atual do fork por papéis, com achados e o plano da rodada 5.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — a auditoria da rodada 4 por papéis: registro (P0–P3), plano e seu encerramento na 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — a auditoria da rodada 5 por papéis: registro (P0–P3) e plano de continuidade.
 
 ## Sobre o projeto
 

@@ -28,8 +28,8 @@ Crystal.UI ships twenty-one languages. All user-visible strings of the library a
 | Norwegian (Bokmål) | `nb`, `nb-NO` | `Resources/Strings.nb.resx` — satellite |
 | Finnish | `fi`, `fi-*` | `Resources/Strings.fi.resx` — satellite |
 
-The UI strings are not the only localization: `README.de.md`, `README.es.md`, `README.fr.md`, `README.ja.md`,
-`README.ru.md` and `README.zh-Hans.md` are translations of `README.md` (a language switcher sits at the top of
+The UI strings are not the only localization: `README.de.md`, `README.es.md`, `README.fr.md`, `README.it.md`, `README.ja.md`,
+`README.pt-BR.md`, `README.ru.md` and `README.zh-Hans.md` are translations of `README.md` (a language switcher sits at the top of
 every README; `ReadmeLocalizationTests` keeps their section structure in sync). The files under `docs/` stay
 English — they are the reference for every language.
 

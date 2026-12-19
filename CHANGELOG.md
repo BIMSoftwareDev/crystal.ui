@@ -36,6 +36,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   — a new demo page without a golden fails the test run.
 
 ### Changed
+- The demo application screenshots in the READMEs (`docs/1.png`..`docs/6.png`) are now English renders of the
+  demo pages (Home, Button, Card, Input, TreeView, Snackbar — the same images as the visual baselines), one
+  set for every language.
 - The default UI language is now **English**: the neutral resource is `Resources/Strings.resx` (English),
   Russian is the satellite `Resources/Strings.ru.resx`, and the assembly declares
   `[assembly: NeutralResourcesLanguage("en")]`. A culture without a satellite now gets English strings;

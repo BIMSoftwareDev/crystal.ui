@@ -7,7 +7,6 @@
 **Um design system moderno e uma biblioteca de componentes XAML para WPF**  
 A expressividade e os padrões práticos do **Material Design**, combinados com a estética de engenharia enxuta do **shadcn/ui**.
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#requisitos-e-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#requisitos-e-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#principais-recursos)
@@ -19,10 +18,6 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 
 ---
 
-> **Fork.** Este é um fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
-> O pacote do fork é `BIMSoftwareDev.Crystal.UI` (NuGet), o repositório é [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> As mudanças do fork estão em [CHANGELOG.md](CHANGELOG.md), as auditorias em [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (rodada 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (rodada 2), as regras de participação em [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Documentação
 
 - [docs/TOKENS.md](docs/TOKENS.md) — o glossário de tokens: cada pincel `Crystal.Brush.*` (Light/Dark em hexadecimal),
@@ -31,11 +26,9 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — um índice das seções da demo por componente.
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — os idiomas da interface (inglês por padrão; russo, alemão, francês, italiano, espanhol, português e português do Brasil, polonês, tcheco, húngaro, holandês, turco, sueco, dinamarquês, norueguês, finlandês, japonês, coreano, chinês simplificado e tradicional como satélites), como trocar o idioma e como adicionar um.
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI em um plugin do Revit: DockablePane, tema, operações longas.
-- [docs/MIGRATION.md](docs/MIGRATION.md) — migração a partir do `Crystal.UI` 1.0.0 upstream e dos seus próprios estilos.
 - [docs/SEMVER.md](docs/SEMVER.md) — a API pública, o SemVer e a depreciação.
 - [docs/RELEASE.md](docs/RELEASE.md) — a lista de verificação do release: versão, tag, o job `pack`, NuGet.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — o foco de teclado: os anéis de foco dos controles e como eles são verificados.
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — a auditoria atual do fork por papéis, com achados e o plano da rodada 3.
 
 ## Sobre o projeto
 

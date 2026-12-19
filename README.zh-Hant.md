@@ -7,7 +7,6 @@
 **適用於 WPF 的現代設計系統與 XAML 元件庫**  
 結合 **Material Design** 的表現力與便利模式，以及 **shadcn/ui** 簡潔的工程美學。
 
-[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#環境需求與建置)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#環境需求與建置)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要功能)
@@ -19,10 +18,6 @@
 
 ---
 
-> **Fork。** 本儲存庫是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
-> fork 的套件為 `BIMSoftwareDev.Crystal.UI`（NuGet），儲存庫為 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
 ## 文件
 
 - [docs/TOKENS.md](docs/TOKENS.md) — 權杖詞彙表：每個 `Crystal.Brush.*` 筆刷（Light/Dark 的十六進位值）、
@@ -31,11 +26,9 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — 依元件索引的示範章節。
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — 介面語言（預設英文；俄文、德文、法文、義大利文、西班牙文、葡萄牙文與巴西葡萄牙文、波蘭文、捷克文、匈牙利文、荷蘭文、土耳其文、瑞典文、丹麥文、挪威文、芬蘭文、日文、韓文、簡體與繁體中文為附屬資源）、如何切換語言以及如何新增語言。
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — 在 Revit 外掛中使用 Crystal.UI：DockablePane、主題、長時間操作。
-- [docs/MIGRATION.md](docs/MIGRATION.md) — 從上游 `Crystal.UI` 1.0.0 與自有樣式遷移。
 - [docs/SEMVER.md](docs/SEMVER.md) — 公開 API、SemVer 與淘汰策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 發佈檢查清單：版本、標籤、`pack` 作業、NuGet。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 鍵盤焦點：各控制項的焦點環及其驗證方式。
-- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork 目前依角色進行的稽核、發現與第 3 輪計畫。
 
 ## 關於專案
 

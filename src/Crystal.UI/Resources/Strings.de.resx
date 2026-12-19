@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Fenster im Vordergrund halten</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Fenster nicht mehr im Vordergrund halten</value>
+  </data>
 </root>

@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Avbryt</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Hold vinduet øverst</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Slutt å holde vinduet øverst</value>
+  </data>
 </root>

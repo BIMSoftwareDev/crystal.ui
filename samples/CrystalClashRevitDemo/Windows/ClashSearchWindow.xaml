@@ -5,6 +5,7 @@
                         Style="{DynamicResource Crystal.Window}"
                         Title="ClashCheck · Revit 2024"
                         Version="v0.9 demo"
+                        ShowPinButton="True"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
                         WindowStartupLocation="CenterScreen">

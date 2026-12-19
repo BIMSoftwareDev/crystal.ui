@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Mantener la ventana siempre encima</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Dejar de mantener la ventana encima</value>
+  </data>
 </root>

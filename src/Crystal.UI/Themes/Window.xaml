@@ -99,6 +99,19 @@
            TargetType="{x:Type controls:Banner}"
            BasedOn="{StaticResource Crystal.Banner}" />
 
+    <!-- The pin toggle of the window header: a ghost toggle whose checked state keeps the window on top. -->
+    <Style x:Key="Crystal.Style.Window.PinButton"
+           TargetType="{x:Type ToggleButton}"
+           BasedOn="{StaticResource Crystal.Button.Ghost}">
+        <Setter Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowPinToolTip}" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Primary}" />
+                <Setter Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="Crystal.Window" TargetType="{x:Type controls:CrystalWindow}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
@@ -226,6 +239,19 @@
                                                                   VerticalAlignment="Center"
                                                                   MaxHeight="{TemplateBinding HeaderHeight}"
                                                                   Content="{TemplateBinding RightCommands}" />
+
+                                                <ToggleButton x:Name="PinButton"
+                                                              AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowPinToolTip}"
+                                                              Margin="6,0,0,0"
+                                                              Focusable="False"
+                                                              IsTabStop="False"
+                                                              IsChecked="{Binding Topmost, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                              Visibility="{TemplateBinding ShowPinButton, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                              Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
+                                                              Style="{StaticResource Crystal.Style.Window.PinButton}"
+                                                              controls:ButtonAssist.Size="IconXs"
+                                                              controls:ButtonAssist.HasLeadingIcon="True"
+                                                              controls:ButtonAssist.LeadingIcon="Pin" />
 
                                                 <Button x:Name="MinimizeButton"
                                                         AutomationProperties.Name="Minimize"

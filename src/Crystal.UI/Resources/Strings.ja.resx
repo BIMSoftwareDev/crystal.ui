@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>ウィンドウを常に前面に表示</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>ウィンドウを前面に固定しない</value>
+  </data>
 </root>

@@ -103,4 +103,10 @@
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Zrušit</value>
   </data>
+  <data name="Window.PinToolTip" xml:space="preserve">
+    <value>Udržovat okno navrchu</value>
+  </data>
+  <data name="Window.UnpinToolTip" xml:space="preserve">
+    <value>Přestat udržovat okno navrchu</value>
+  </data>
 </root>

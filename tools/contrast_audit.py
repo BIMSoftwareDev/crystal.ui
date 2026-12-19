@@ -2,8 +2,9 @@
 """Contrast audit of the Crystal.UI semantic tokens (WCAG 2.1).
 
 Reads the Light/Dark palettes and schemes from src/Crystal.UI/Themes, computes
-the contrast ratio of the 'text on background' pairs and exits with code 1
-if at least one pair is below 4.5:1 (the AA level for normal text).
+the contrast ratio of the 'text on background' pairs (AA: 4.5:1) and of the
+non-text pairs — control borders, the focus ring, the outline button frame
+(WCAG 1.4.11: 3:1) — and exits with code 1 if any pair is below its threshold.
 
 Run locally:  python tools/contrast_audit.py
 """
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 THEMES = ROOT / "src" / "Crystal.UI" / "Themes"
 
 AA_TEXT = 4.5
+AA_UI = 3.0
 
 # (foreground, background, minimum contrast) — names without the Crystal.Brush. prefix.
 # The list mirrors the real pairs from the theme markup: text on a surface, buttons, badges, banners.
@@ -53,6 +55,8 @@ TEXT_PAIRS = [
     ("Sidebar.Accent.Foreground", "Sidebar.Accent"),
     ("Actionbar.Foreground", "Actionbar"),
     ("Actionbar.MutedForeground", "Actionbar"),
+    ("Link", "Background"),
+    ("Link", "Card"),
     ("Tag.Primary.Foreground", "Tag.Primary.Subtle"),
     ("Tag.Success.Foreground", "Tag.Success.Subtle"),
     ("Tag.Warning.Foreground", "Tag.Warning.Subtle"),
@@ -63,6 +67,18 @@ TEXT_PAIRS = [
     ("Tag.Warning.Filled.Foreground", "Tag.Warning.Filled"),
     ("Tag.Destructive.Filled.Foreground", "Tag.Destructive.Filled"),
     ("Tag.Done.Filled.Foreground", "Tag.Done.Filled"),
+]
+
+# (foreground, background) — non-text contrast, WCAG 1.4.11 (3:1): the boundary of a control that
+# identifies it (input borders, the outline button frame) and the focus ring have to stand out from
+# the surface next to them. The FocusRing* brushes carry Opacity=0.5, so they are not in this list.
+UI_PAIRS = [
+    ("Input", "Background"),
+    ("Input", "Card"),
+    ("Border.Control", "Background"),
+    ("Border.Control", "Card"),
+    ("Ring", "Background"),
+    ("Ring", "Card"),
 ]
 
 _PALETTE_RE = re.compile(r'<Color x:Key="([^"]+)">([^<]+)</Color>')
@@ -97,10 +113,11 @@ def contrast(a: str, b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
-def audit(name: str, palette: dict[str, str], scheme: dict[str, str]) -> list[str]:
+def audit(name: str, palette: dict[str, str], scheme: dict[str, str],
+          pairs: list[tuple[str, str]], threshold: float) -> list[str]:
     problems: list[str] = []
     rows = []
-    for fg, bg in TEXT_PAIRS:
+    for fg, bg in pairs:
         key_fg, key_bg = f"Crystal.Brush.{fg}", f"Crystal.Brush.{bg}"
         if key_fg not in scheme or key_bg not in scheme:
             problems.append(f"[{name}] missing key: {key_fg if key_fg not in scheme else key_bg}")
@@ -110,14 +127,14 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, str]) -> list[st
             problems.append(f"[{name}] color not found in the palette: {fg} / {bg}")
             continue
         ratio = contrast(color_fg, color_bg)
-        status = "ok" if ratio >= AA_TEXT else "FAIL"
+        status = "ok" if ratio >= threshold else "FAIL"
         rows.append((ratio, status, fg, bg, color_fg, color_bg))
-        if ratio < AA_TEXT:
+        if ratio < threshold:
             problems.append(
-                f"[{name}] {fg} on {bg}: {ratio:.2f} < {AA_TEXT} ({color_fg} on {color_bg})"
+                f"[{name}] {fg} on {bg}: {ratio:.2f} < {threshold} ({color_fg} on {color_bg})"
             )
 
-    print(f"== {name}: {len(rows)} pairs, threshold {AA_TEXT}:1")
+    print(f"== {name}: {len(rows)} pairs, threshold {threshold}:1")
     for ratio, status, fg, bg, color_fg, color_bg in sorted(rows):
         print(f"  {ratio:5.2f} {status:4} {fg:38} on {bg:28} {color_fg} / {color_bg}")
     return problems
@@ -136,7 +153,8 @@ def main() -> int:
     for name, palette_file, scheme_file in pairs:
         palette = parse_palette(THEMES / palette_file)
         scheme = parse_scheme(THEMES / scheme_file)
-        problems.extend(audit(name, palette, scheme))
+        problems.extend(audit(f"{name} text", palette, scheme, TEXT_PAIRS, AA_TEXT))
+        problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
 
     if problems:
         print("\nCONTRAST FAILURES:")
@@ -144,7 +162,7 @@ def main() -> int:
             print("  " + p)
         return 1
 
-    print("\nContrast: every pair passes AA (4.5:1).")
+    print("\nContrast: every text pair passes AA (4.5:1) and every non-text pair passes 3:1.")
     return 0
 
 

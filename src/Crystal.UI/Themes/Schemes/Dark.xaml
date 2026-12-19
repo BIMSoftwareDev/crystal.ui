@@ -23,6 +23,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Hover"           Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" Opacity="0.3" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Pressed"         Color="{StaticResource Crystal.Palette.Blue.2}"     po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Link"                    Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
 
     <!-- Secondary -->
     <SolidColorBrush x:Key="Crystal.Brush.Secondary"               Color="{StaticResource Crystal.Palette.Neutral.3}"  po:Freeze="True" />
@@ -66,9 +67,10 @@
     <!-- Borders & Focus -->
     <SolidColorBrush x:Key="Crystal.Brush.Border"                  Color="{StaticResource Crystal.Palette.Neutral.6}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Border.Primary"          Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Border.Control"          Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Border.Muted"            Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Accent.Border"           Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Input"                   Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Input"                   Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Ring"                    Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.FocusRing"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Success"       Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" Opacity="0.5" />

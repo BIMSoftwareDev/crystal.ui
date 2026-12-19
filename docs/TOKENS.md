@@ -15,7 +15,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 207 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Brushes `Crystal.Brush.*` | 209 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
 | Metrics (sizes, spacing, fonts, motion) | 63 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -45,6 +45,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Primary.Hover` | #0550AE ×0.3 | #58A6FF ×0.3 |
 | `Primary.Pressed` | #033D8B ×0.5 | #79C0FF ×0.5 |
 | `Primary.Foreground` | #FFFFFF | #FFFFFF |
+| `Link` | #0969DA | #388BFD |
 
 ### Secondary
 
@@ -103,9 +104,10 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | --- | --- | --- |
 | `Border` | #E0E6EB | #2F3742 |
 | `Border.Primary` | #54AEFF | #388BFD |
+| `Border.Control` | #818B98 | #656C76 |
 | `Border.Muted` | #EFF2F5 | #151B23 |
 | `Accent.Border` | #818B98 | #656C76 |
-| `Input` | #D1D9E0 | #3D444D |
+| `Input` | #818B98 | #656C76 |
 | `Ring` | #0969DA | #1F6FEB |
 | `FocusRing` | #0969DA ×0.5 | #1F6FEB ×0.5 |
 | `FocusRing.Success` | #1A7F37 ×0.5 | #2EA043 ×0.5 |

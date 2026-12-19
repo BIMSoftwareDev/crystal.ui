@@ -56,8 +56,10 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
   hide the adorner (`FocusVisualStyle={x:Null}`), stay in the tab order
   (`Focusable`/`IsTabStop` = True) and draw neither `PART_FocusRing` nor an
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
-- The presence of the `Crystal.Brush.FocusRing*` tokens and their contrast is checked by the common
-  `tools/contrast_audit.py` (WCAG AA) and `ThemeTokenParityTests`.
+- The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
+  `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the opaque tokens: the text pairs at
+  4.5:1 (WCAG AA) and the non-text pairs — `Input`, `Border.Control`, `Ring` on `Background`/`Card` — at
+  3:1 (WCAG 1.4.11). The `FocusRing*` brushes carry `Opacity=0.5`, so the script does not compute them.
 
 ## Screen reader name (`AutomationProperties.Name`)
 

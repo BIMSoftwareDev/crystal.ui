@@ -293,7 +293,7 @@ jobs:
           # annotated tag and "commit" for a lightweight one.
           $tagType = (git cat-file -t "${{ github.ref_name }}").Trim()
           if ($tagType -ne 'tag') {
-            throw "the tag ${{ github.ref_name }} is lightweight - create it with: git tag -a ${{ github.ref_name }} -m \"Crystal.UI $version\""
+            throw "the tag ${{ github.ref_name }} is lightweight - create it with: git tag -a ${{ github.ref_name }} -m 'Crystal.UI $version'"
           }
 
       - name: Pack

@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CornerRadius</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -35,6 +36,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CornerRadius</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -54,6 +57,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Variant</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTreeVariant GetVariant(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -63,6 +67,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Variant</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, CrystalTreeVariant value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -82,6 +88,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Size</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTreeSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -91,6 +98,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Size</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, CrystalTreeSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -110,6 +119,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowHover</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -119,6 +129,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowHover</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -138,6 +150,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowSelected</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelected(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -147,6 +160,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowSelected</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowSelected(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -166,6 +181,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowSelectionIndicator</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelectionIndicator(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -175,6 +191,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowSelectionIndicator</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowSelectionIndicator(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -194,6 +212,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowExpander</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowExpander(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -203,6 +222,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowExpander</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowExpander(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -222,6 +243,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>TrailingContentDisplay</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static TreeTrailingContentDisplay GetTrailingContentDisplay(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -231,6 +253,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingContentDisplay</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingContentDisplay(DependencyObject element, TreeTrailingContentDisplay value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -255,6 +279,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Depth</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static int GetDepth(DependencyObject element)
         {
@@ -281,6 +306,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IsKeyboardFocusVisible</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetIsKeyboardFocusVisible(DependencyObject element)
         {

@@ -75,6 +75,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Re-applies the window chrome when the <c>ResizeMode</c> changes.</summary>
+        /// <param name="e">The event data of the property change.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
@@ -84,6 +85,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Detaches the template parts, ends any modal state, disposes the snackbar queue and clears the pending banner callback.</summary>
+        /// <param name="e">The event data of the close event.</param>
         protected override void OnClosed(EventArgs e)
         {
             _isClosed = true;
@@ -180,6 +182,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows the given window as a modal dialog owned by this window and returns the dialog result.</summary>
+        /// <param name="nestedWindow">The window shown as a modal dialog owned by this window.</param>
         public bool? ShowNestedWindow(Window nestedWindow) => CrystalDialogs.ShowModal(nestedWindow, this);
 
         #endregion Modal
@@ -190,6 +193,9 @@ namespace Crystal.UI.Controls
         public SnackbarMessageQueue SnackbarQueue => _snackbarQueue;
 
         /// <summary>Enqueues a snackbar message of the given kind, configured by the given callback; does nothing once the window is closed.</summary>
+        /// <param name="message">The message shown in the snackbar.</param>
+        /// <param name="kind">The kind of snackbar.</param>
+        /// <param name="configure">The callback that configures the snackbar options, or null for the defaults.</param>
         public void ShowSnackbar(
             object message,
             SnackbarKind kind = SnackbarKind.Default,
@@ -234,6 +240,9 @@ namespace Crystal.UI.Controls
         #region Banner
 
         /// <summary>Shows a banner with the given content, colour and options; a <c>null</c> content is rejected.</summary>
+        /// <param name="content">The content shown in the banner.</param>
+        /// <param name="color">The colour variant of the banner.</param>
+        /// <param name="configure">The callback that configures the banner options, or null for the defaults.</param>
         public void ShowBanner(
             object content,
             BannerColor color = BannerColor.Info,
@@ -246,6 +255,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a banner with the given header, content, colour and options; a <c>null</c> content is rejected.</summary>
+        /// <param name="header">The header shown above the content, or null for none.</param>
+        /// <param name="content">The content shown in the banner.</param>
+        /// <param name="color">The colour variant of the banner.</param>
+        /// <param name="configure">The callback that configures the banner options, or null for the defaults.</param>
         public void ShowBanner(
             object? header,
             object content,
@@ -259,6 +272,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a banner configured by the given callback.</summary>
+        /// <param name="configure">The callback that configures the banner options.</param>
         public void ShowBanner(Action<CrystalWindowBannerOptions> configure)
         {
             if (configure is null)

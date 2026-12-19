@@ -10,6 +10,9 @@ positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` templa
 ```powershell
 dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
+
+# Revit 2024 instead of the default Revit 2025:
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
 ```
 
 The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
@@ -18,7 +21,8 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 (window position), the `.addin` manifest.
 
 The default project targets Revit 2025 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60 packages).
-For Revit 2024 change `<TargetFramework>net48</TargetFramework>` and the package version to `2024.3.60`.
+`--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*` 2024.3.60);
+both variants build in CI.
 
 Crystal.UI is referenced either as the `Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
@@ -165,3 +169,19 @@ placement.Track(this);     // on Closing — Left/Top/Width/Height (+ Maximized,
 ```
 
 It works with `CrystalWindow` and with a plain `System.Windows.Window`.
+
+## 7. Packaging the plugin
+
+A Revit plugin is a folder, not a single executable: the add-in DLL, `Crystal.UI.dll`, the satellite
+resources and, when used, the icon and font resources go together.
+
+- The `.addin` manifest (`<Name>.addin`) lists `<Assembly>` pointing at the DLL; copy it into
+  `%APPDATA%\Autodesk\Revit\Addins\<year>\` (or the machine-wide `%PROGRAMDATA%` folder).
+- `CopyLocalLockFileAssemblies` stays `false`: the Revit API packages are reference-only (`PrivateAssets="all"`)
+  and must not be shipped.
+- The Crystal.UI package brings `Crystal.UI.dll`, its `Strings.en` satellite and the embedded `Icons.json`
+  (~2.9 MB) and fonts (~1 MB) — plan for ~4 MB per plugin folder.
+- Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
+  unregister the pane in the application's exit handler.
+- The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);
+  the folder is per user and needs no admin rights.

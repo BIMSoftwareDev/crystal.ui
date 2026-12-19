@@ -17,6 +17,11 @@ namespace Crystal.UI.Controls
         /// If a <see cref="SnackbarMessageQueue"/> is attached to the <see cref="Snackbar"/> and <paramref name="message"/> is passed,
         /// the message is queued.
         /// </summary>
+        /// <param name="window">The window that contains the snackbar.</param>
+        /// <param name="snackbarName">The name of the snackbar to show.</param>
+        /// <param name="message">The message to show, or null to show the default one.</param>
+        /// <param name="kind">The semantic kind of the message.</param>
+        /// <param name="milliseconds">The time in milliseconds the message stays visible.</param>
         public static void ShowSnackbar(
             Window window,
             string snackbarName,

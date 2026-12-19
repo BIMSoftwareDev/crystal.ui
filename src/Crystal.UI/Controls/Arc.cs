@@ -226,6 +226,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Draws the track ring and the foreground arc for the current start and sweep angles, caching the pens created from the brushes.
         /// </summary>
+        /// <param name="drawingContext">The drawing context that renders the element.</param>
         protected override void OnRender(DrawingContext drawingContext)
         {
             base.OnRender(drawingContext);

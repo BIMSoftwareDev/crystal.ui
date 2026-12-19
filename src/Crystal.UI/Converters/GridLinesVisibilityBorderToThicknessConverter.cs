@@ -12,6 +12,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Turns the grid lines visibility of a <c>DataGrid</c> into the thickness of the trailing and bottom border of its cells.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not DataGridGridLinesVisibility visibility)
@@ -34,6 +38,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotSupportedException();

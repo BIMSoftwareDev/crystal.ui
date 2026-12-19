@@ -17,6 +17,10 @@ namespace Crystal.UI.Converters
         /// Takes the outer corner radius, the border thickness and whether the header has content from the
         /// values array and returns the inner radius; the bottom corners are rounded only without content.
         /// </summary>
+        /// <param name="values">The values produced by the binding sources.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length < 2 || values[0] is not CornerRadius outer)
@@ -38,6 +42,10 @@ namespace Crystal.UI.Converters
         }
 
         /// <summary>Not supported; the converter is one-way only.</summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetTypes">The types of the binding target properties.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

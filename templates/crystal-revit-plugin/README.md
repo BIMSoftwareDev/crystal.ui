@@ -1,6 +1,6 @@
 ﻿# CrystalRevitPlugin — a Revit plugin template on Crystal.UI
 
-`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (Revit 2025, .NET 8):
+`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (Revit 2025, .NET 8; add `--revit2024` for Revit 2024 / .NET Framework 4.8):
 
 - `PluginApplication` — `IExternalApplication`: registers the DockablePane and the ribbon button;
 - `ClashPaneProvider` + `ClashPaneView` — a DockablePane with Crystal.UI content
@@ -18,6 +18,9 @@
 ```powershell
 dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
+
+# Revit 2024 instead of the default Revit 2025:
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
 ```
 
 The project name (`-n`) is substituted into the file names, the namespace and the `.addin` manifest.

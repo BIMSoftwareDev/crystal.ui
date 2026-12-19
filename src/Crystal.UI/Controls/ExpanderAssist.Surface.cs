@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_defaultHorizontalHeaderPadding, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the padding applied to the left and right of the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetHorizontalHeaderPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -29,6 +30,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the padding applied to the left and right of the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHorizontalHeaderPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +47,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_defaultVerticalHeaderPadding, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the padding applied above and below the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetVerticalHeaderPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -51,6 +55,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the padding applied above and below the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVerticalHeaderPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -66,6 +72,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the brush painted behind the header of the expander; transparent by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -73,6 +80,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush painted behind the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +97,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the brush painted behind the header of the expander while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderHoverBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -95,6 +105,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush painted behind the header of the expander while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderHoverBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -110,6 +122,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the brush painted behind the header of the expander while it is pressed.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderPressedBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -117,6 +130,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush painted behind the header of the expander while it is pressed.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderPressedBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -135,6 +150,7 @@ namespace Crystal.UI.Controls
             _hasHeaderForegroundPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether a foreground brush is set for the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderForeground(DependencyObject element)
         {
@@ -154,6 +170,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasHeaderForegroundPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the brush that paints the text of the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -161,6 +178,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush that paints the text of the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -179,6 +198,7 @@ namespace Crystal.UI.Controls
             _hasHeaderFontFamilyPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether a font family is set for the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderFontFamily(DependencyObject element)
         {
@@ -198,6 +218,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasHeaderFontFamilyPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the font family of the header text of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontFamily? GetHeaderFontFamily(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -205,6 +226,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the font family of the header text of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontFamily(DependencyObject element, FontFamily? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -221,6 +244,7 @@ namespace Crystal.UI.Controls
                 IsValidFontSize);
 
         /// <summary>Gets the font size of the header text of the expander; the default is 13.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(FontSizeConverter))]
         public static double GetHeaderFontSize(DependencyObject element)
         {
@@ -229,6 +253,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the font size of the header text of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -244,6 +270,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(FontWeights.Medium, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the font weight of the header text of the expander; medium by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontWeight GetHeaderFontWeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -251,6 +278,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the font weight of the header text of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontWeight(DependencyObject element, FontWeight value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -266,6 +295,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets whether the header of the expander stretches over the full width of the control; on by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetStretchHeader(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -273,6 +303,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the header of the expander stretches over the full width of the control.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetStretchHeader(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -288,6 +320,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets whether the header text of the expander is underlined while the pointer is over it; off by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsHeaderUnderlineOnHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -295,6 +328,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the header text of the expander is underlined while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsHeaderUnderlineOnHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -310,6 +345,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets whether the header text is rotated when the expander expands to the left or to the right; on by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetRotateVerticalHeader(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -317,6 +353,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the header text is rotated when the expander expands to the left or to the right.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetRotateVerticalHeader(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

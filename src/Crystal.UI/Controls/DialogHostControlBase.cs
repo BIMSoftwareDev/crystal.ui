@@ -62,6 +62,7 @@ namespace Crystal.UI.Controls
         /// Initializes a new instance of the <c>DialogHostControlBase</c> class and copies the title, message, level
         /// and button settings from the given options.
         /// </summary>
+        /// <param name="dialogOptions">The options that configure the title, message, level and buttons of the dialog.</param>
         protected DialogHostControlBase(DialogHostControlOptions dialogOptions) : this()
         {
             if (dialogOptions is null)

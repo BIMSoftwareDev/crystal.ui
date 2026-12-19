@@ -9,6 +9,7 @@ namespace Crystal.UI.Controls
         /// Fills the items control with the given first level navigation items and restores the selection,
         /// throwing a <c>NotSupportedException</c> for any other item type.
         /// </summary>
+        /// <param name="values">The first level navigation items to fill the control with.</param>
         protected override void InitItems(IList? values)
         {
             if (NavigationItemsControl == null)

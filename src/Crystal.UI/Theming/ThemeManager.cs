@@ -38,6 +38,7 @@ namespace Crystal.UI.Theming
         /// Switches the application theme to the given variant, updates every registered theme and raises
         /// <c>ThemeChanged</c>. Does nothing when the variant is already active. Call from the UI thread only.
         /// </summary>
+        /// <param name="theme">The theme variant to switch to.</param>
         public static void SetTheme(CrystalThemeVariant theme)
         {
             VerifyAccess();

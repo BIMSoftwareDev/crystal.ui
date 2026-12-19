@@ -121,6 +121,7 @@ namespace Crystal.UI.Controls
         /// Measures the primary line, the secondary line and the header host and returns the size the divider asks for
         /// with the current orientation and header placement.
         /// </summary>
+        /// <param name="availableSize">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size availableSize)
         {
             var children = InternalChildren;
@@ -208,6 +209,7 @@ namespace Crystal.UI.Controls
         /// Arranges the primary and secondary line segments and the header host for the final size, according to the
         /// orientation and the header placement.
         /// </summary>
+        /// <param name="finalSize">The final size the control has been given.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var children = InternalChildren;

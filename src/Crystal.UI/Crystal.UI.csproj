@@ -20,11 +20,12 @@
 	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
 	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
-	  <Version>1.0.1</Version>
+	  <Version>1.1.0</Version>
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
 	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
-	  <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+	  <NeutralLanguage>ru</NeutralLanguage>
+	  <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1572;CS1573;CS1574</WarningsAsErrors>
 	  <IncludeSymbols>true</IncludeSymbols>
 	  <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	  <PublishRepositoryUrl>true</PublishRepositoryUrl>

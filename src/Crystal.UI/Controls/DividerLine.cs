@@ -116,6 +116,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Measures the line: it takes the available length along its direction and only <c>LineThickness</c> across it.
         /// </summary>
+        /// <param name="availableSize">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size availableSize)
         {
             var t = LineThickness;
@@ -130,6 +131,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Draws the line with the current stroke, thickness, orientation and style.
         /// </summary>
+        /// <param name="dc">The drawing context that renders the element.</param>
         protected override void OnRender(DrawingContext dc)
         {
             if (RenderSize.Width <= 0.0 || RenderSize.Height <= 0.0)

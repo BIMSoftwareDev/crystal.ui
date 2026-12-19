@@ -7,6 +7,10 @@ namespace Crystal.UI.Converters
     public class NotZeroConverter : IValueConverter
     {
         /// <summary>Returns <c>true</c> for a numeric value other than zero, <c>false</c> for zero, and <c>null</c> when the value is not numeric.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (double.TryParse((value ?? "").ToString(), out var val))
@@ -18,6 +22,10 @@ namespace Crystal.UI.Converters
         }
 
         /// <summary>Not supported: returns <c>Binding.DoNothing</c>.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

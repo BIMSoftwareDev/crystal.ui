@@ -16,12 +16,15 @@ namespace Crystal.UI.Theming
         { }
 
         /// <summary>Initializes a new instance of the <c>PaletteBrushExtension</c> class for the given palette color.</summary>
+        /// <param name="color">The palette color the brush is taken from.</param>
         public PaletteBrushExtension(CrystalPaletteColor color)
         {
             Color = color;
         }
 
         /// <summary>Initializes a new instance of the <c>PaletteBrushExtension</c> class for the given palette color and shade.</summary>
+        /// <param name="color">The palette color the brush is taken from.</param>
+        /// <param name="shade">The shade of the color, from 0 to 9 (0 to 13 for <c>Neutral</c>).</param>
         public PaletteBrushExtension(CrystalPaletteColor color, int shade)
         {
             Color = color;
@@ -37,6 +40,7 @@ namespace Crystal.UI.Theming
         public int Shade { get; set; } = 5;
 
         /// <summary>Returns a dynamic resource reference to the theme brush of the chosen palette color and shade.</summary>
+        /// <param name="serviceProvider">The service provider of the markup extension usage.</param>
         public override object ProvideValue(IServiceProvider serviceProvider)
         {
             var key = CrystalThemeKeys.PaletteBrushes.Get(Color, Shade);
@@ -57,12 +61,15 @@ namespace Crystal.UI.Theming
         { }
 
         /// <summary>Initializes a new instance of the <c>DisplayPaletteBrushExtension</c> class for the given display palette color.</summary>
+        /// <param name="color">The display palette color the brush is taken from.</param>
         public DisplayPaletteBrushExtension(CrystalDisplayPaletteColor color)
         {
             Color = color;
         }
 
         /// <summary>Initializes a new instance of the <c>DisplayPaletteBrushExtension</c> class for the given display palette color and shade.</summary>
+        /// <param name="color">The display palette color the brush is taken from.</param>
+        /// <param name="shade">The shade of the color, from 0 to 9.</param>
         public DisplayPaletteBrushExtension(CrystalDisplayPaletteColor color, int shade)
         {
             Color = color;
@@ -78,6 +85,7 @@ namespace Crystal.UI.Theming
         public int Shade { get; set; } = 5;
 
         /// <summary>Returns a dynamic resource reference to the theme brush of the chosen display palette color and shade.</summary>
+        /// <param name="serviceProvider">The service provider of the markup extension usage.</param>
         public override object ProvideValue(IServiceProvider serviceProvider)
         {
             var key = CrystalThemeKeys.PaletteBrushes.GetDisplay(Color, Shade);

@@ -32,6 +32,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Label</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetLabel(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -41,6 +42,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Label</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLabel(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -60,6 +63,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Description</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetDescription(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -69,6 +73,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Description</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescription(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +94,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>LabelMargin</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetLabelMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -97,6 +104,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LabelMargin</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLabelMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +125,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ToolbarContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetToolbarContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -125,6 +135,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ToolbarContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetToolbarContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -144,6 +156,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>FooterContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetFooterContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -153,6 +166,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>FooterContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetFooterContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -172,6 +187,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>FooterPadding</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetFooterPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -181,6 +197,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>FooterPadding</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetFooterPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -204,6 +222,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>EmptyText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetEmptyText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -213,6 +232,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>EmptyText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetEmptyText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -232,6 +253,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>EmptyContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetEmptyContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -241,6 +263,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>EmptyContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetEmptyContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -260,6 +284,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowEmptyWhenNoItems</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowEmptyWhenNoItems(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -269,6 +294,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowEmptyWhenNoItems</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowEmptyWhenNoItems(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -288,6 +315,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IsLoading</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsLoading(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -297,6 +325,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsLoading</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsLoading(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -316,6 +346,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>LoadingText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetLoadingText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -325,6 +356,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LoadingText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLoadingText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -345,6 +378,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IsEmptyStateVisible</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static bool GetIsEmptyStateVisible(DependencyObject element)
             => (bool)element.GetValue(IsEmptyStateVisibleProperty);
@@ -352,6 +386,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsEmptyStateVisible</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetIsEmptyStateVisible(DependencyObject element, bool value)
             => element.SetValue(IsEmptyStateVisibleProperty, value ? _trueBox : _falseBox);

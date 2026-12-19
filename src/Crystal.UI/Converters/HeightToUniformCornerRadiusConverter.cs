@@ -7,10 +7,18 @@ namespace Crystal.UI.Converters
     public class HeightToUniformCornerRadiusConverter : IValueConverter
     {
         /// <summary>Returns half of the bound height, so both ends of a control become fully rounded.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             => (double)(value ?? throw new ArgumentNullException(nameof(value))) / 2;
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotImplementedException();
     }

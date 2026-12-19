@@ -1,7 +1,11 @@
 ﻿{
   "$schema": "http://json.schemastore.org/template",
   "author": "Crystal.UI contributors",
-  "classifications": [ "Revit", "Crystal.UI", "WPF" ],
+  "classifications": [
+    "Revit",
+    "Crystal.UI",
+    "WPF"
+  ],
   "identity": "Crystal.UI.Templates.RevitPlugin",
   "name": "Crystal.UI Revit plugin",
   "description": "A Revit plugin on Crystal.UI: DockablePane, theme sync with UIThemeManager, Snackbar for long operations, and window position persistence.",
@@ -17,13 +21,23 @@
       "type": "generated",
       "generator": "guid",
       "replaces": "00000000-0000-0000-0000-000000000000",
-      "parameters": { "format": "D" }
+      "parameters": {
+        "format": "D"
+      }
     },
     "clientGuid": {
       "type": "generated",
       "generator": "guid",
       "replaces": "11111111-1111-1111-1111-111111111111",
-      "parameters": { "format": "D" }
+      "parameters": {
+        "format": "D"
+      }
+    },
+    "revit2024": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of Revit 2025 (net8.0-windows, 2025.4.60)."
     }
   }
 }

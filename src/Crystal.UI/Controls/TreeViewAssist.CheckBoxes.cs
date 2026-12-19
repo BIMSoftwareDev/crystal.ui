@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets the value of the <c>IsCheckBoxVisible</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsCheckBoxVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -33,6 +34,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>IsCheckBoxVisible</c> attached property: shows a check box in front of the tree nodes; <c>false</c> by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsCheckBoxVisible(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -48,6 +51,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets the value of the <c>IsThreeState</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsThreeState(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -55,6 +59,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>IsThreeState</c> attached property, letting the node check boxes take the indeterminate state.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsThreeState(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -73,6 +79,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets the value of the <c>IsCheckBoxCascading</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsCheckBoxCascading(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -83,6 +90,8 @@ namespace Crystal.UI.Controls
         /// Sets the value of the <c>IsCheckBoxCascading</c> attached property: a check state change propagates down to the
         /// child nodes and up to the parents, keeping the indeterminate state in step.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsCheckBoxCascading(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -98,6 +107,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CheckCommand</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ICommand? GetCheckCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -105,6 +115,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CheckCommand</c> attached property, the command run when the user ticks a node check box.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCheckCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

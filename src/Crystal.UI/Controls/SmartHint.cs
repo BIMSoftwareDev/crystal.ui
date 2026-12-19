@@ -400,10 +400,14 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Refreshes the visible state of the hint when the content of the field changes.</summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event arguments.</param>
         protected virtual void OnProxyContentChanged(object? sender, EventArgs e)
             => UpdateState(useTransitions: IsLoaded);
 
         /// <summary>Refreshes the visible state of the hint when the focus of the field changes, while <c>HideOnFocus</c> is set.</summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event arguments.</param>
         protected virtual void OnProxyFocusedChanged(object? sender, EventArgs e)
         {
             if (HideOnFocus)
@@ -413,10 +417,14 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Refreshes the visible state of the hint when the field is loaded.</summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event arguments.</param>
         protected virtual void OnProxyLoaded(object? sender, EventArgs e)
             => UpdateState(useTransitions: false);
 
         /// <summary>Refreshes the visible state of the hint when the visibility of the field changes.</summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event arguments.</param>
         protected virtual void OnProxyIsVisibleChanged(object? sender, EventArgs e)
             => UpdateState(useTransitions: false);
 

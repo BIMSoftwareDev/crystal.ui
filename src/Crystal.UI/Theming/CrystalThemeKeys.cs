@@ -283,6 +283,8 @@
 
             /// <summary>Builds the brush key of the given palette colour and shade, for example <c>Crystal.Brush.Palette.Blue.5</c>.
             /// Neutral accepts shades 0..13, every other colour 0..9.</summary>
+            /// <param name="color">The palette colour whose brush key is built.</param>
+            /// <param name="shade">The shade of the colour; Neutral accepts 0..13 and every other colour 0..9.</param>
             public static string Get(CrystalPaletteColor color, int shade)
             {
                 ValidateShade(color, shade);
@@ -291,6 +293,8 @@
 
             /// <summary>Builds the brush key of the given display palette colour and shade (0..9),
             /// for example <c>Crystal.Brush.Palette.Display.Teal.4</c>.</summary>
+            /// <param name="color">The display palette colour whose brush key is built.</param>
+            /// <param name="shade">The shade of the display colour, from 0 to 9.</param>
             public static string GetDisplay(CrystalDisplayPaletteColor color, int shade)
             {
                 if (shade is < 0 or > 9)
@@ -529,6 +533,8 @@
 
             /// <summary>Builds the colour key of the given palette colour and shade, for example <c>Crystal.Palette.Blue.5</c>.
             /// Neutral accepts shades 0..13, every other colour 0..9.</summary>
+            /// <param name="color">The palette colour whose colour key is built.</param>
+            /// <param name="shade">The shade of the colour; Neutral accepts 0..13 and every other colour 0..9.</param>
             public static string Get(CrystalPaletteColor color, int shade)
             {
                 ValidateShade(color, shade);
@@ -537,6 +543,8 @@
 
             /// <summary>Builds the colour key of the given display palette colour and shade (0..9),
             /// for example <c>Crystal.Palette.Display.Teal.4</c>.</summary>
+            /// <param name="color">The display palette colour whose colour key is built.</param>
+            /// <param name="shade">The shade of the display colour, from 0 to 9.</param>
             public static string GetDisplay(CrystalDisplayPaletteColor color, int shade)
             {
                 if (shade is < 0 or > 9)

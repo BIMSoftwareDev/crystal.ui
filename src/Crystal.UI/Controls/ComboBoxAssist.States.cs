@@ -34,10 +34,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>State</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetState(DependencyObject element, ComboBoxState value) => element.SetValue(StateProperty, value);
         /// <summary>
         /// Gets the value of the <c>State</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ComboBoxState GetState(DependencyObject element) => (ComboBoxState)element.GetValue(StateProperty);
 
         /// <summary>
@@ -53,10 +56,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasClearButton</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasClearButton(DependencyObject element, bool value) => element.SetValue(HasClearButtonProperty, value);
         /// <summary>
         /// Gets the value of the <c>HasClearButton</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasClearButton(DependencyObject element) => (bool)element.GetValue(HasClearButtonProperty);
 
         /// <summary>
@@ -72,10 +78,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SelectAllOnFocus</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectAllOnFocus(DependencyObject element, bool value) => element.SetValue(SelectAllOnFocusProperty, value);
         /// <summary>
         /// Gets the value of the <c>SelectAllOnFocus</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSelectAllOnFocus(DependencyObject element) => (bool)element.GetValue(SelectAllOnFocusProperty);
 
         /// <summary>
@@ -91,10 +100,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowCheckMark</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowCheckMark(DependencyObject element, bool value) => element.SetValue(ShowCheckMarkProperty, value);
         /// <summary>
         /// Gets the value of the <c>ShowCheckMark</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowCheckMark(DependencyObject element) => (bool)element.GetValue(ShowCheckMarkProperty);
 
         private static readonly DependencyPropertyKey HasValuePropertyKey =
@@ -112,6 +124,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasValue</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasValue(DependencyObject element) => (bool)element.GetValue(HasValueProperty);
         private static void SetHasValue(DependencyObject element, bool value) => element.SetValue(HasValuePropertyKey, value);
 
@@ -131,10 +144,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsSearchEnabled</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsSearchEnabled(DependencyObject element, bool value) => element.SetValue(IsSearchEnabledProperty, value);
         /// <summary>
         /// Gets the value of the <c>IsSearchEnabled</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsSearchEnabled(DependencyObject element) => (bool)element.GetValue(IsSearchEnabledProperty);
 
         /// <summary>
@@ -150,10 +166,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>AutoFilter</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAutoFilter(DependencyObject element, bool value) => element.SetValue(AutoFilterProperty, value);
         /// <summary>
         /// Gets the value of the <c>AutoFilter</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetAutoFilter(DependencyObject element) => (bool)element.GetValue(AutoFilterProperty);
 
         /// <summary>
@@ -172,10 +191,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SearchText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSearchText(DependencyObject element, string? value) => element.SetValue(SearchTextProperty, value ?? string.Empty);
         /// <summary>
         /// Gets the value of the <c>SearchText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string GetSearchText(DependencyObject element) => (string?)element.GetValue(SearchTextProperty) ?? string.Empty;
 
         /// <summary>
@@ -191,10 +213,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SearchHint</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSearchHint(DependencyObject element, object? value) => element.SetValue(SearchHintProperty, value);
         /// <summary>
         /// Gets the value of the <c>SearchHint</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetSearchHint(DependencyObject element) => element.GetValue(SearchHintProperty);
 
         /// <summary>
@@ -210,10 +235,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ClearSearchOnClose</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetClearSearchOnClose(DependencyObject element, bool value) => element.SetValue(ClearSearchOnCloseProperty, value);
         /// <summary>
         /// Gets the value of the <c>ClearSearchOnClose</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetClearSearchOnClose(DependencyObject element) => (bool)element.GetValue(ClearSearchOnCloseProperty);
 
         /// <summary>
@@ -229,10 +257,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CustomFilter</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCustomFilter(DependencyObject element, Func<object, string, bool>? value) => element.SetValue(CustomFilterProperty, value);
         /// <summary>
         /// Gets the value of the <c>CustomFilter</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Func<object, string, bool>? GetCustomFilter(DependencyObject element) => (Func<object, string, bool>?)element.GetValue(CustomFilterProperty);
 
         /// <summary>
@@ -248,10 +279,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>NotFoundText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetNotFoundText(DependencyObject element, string? value) => element.SetValue(NotFoundTextProperty, value);
         /// <summary>
         /// Gets the value of the <c>NotFoundText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetNotFoundText(DependencyObject element) => (string?)element.GetValue(NotFoundTextProperty);
 
         /// <summary>
@@ -267,10 +301,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowNotFoundText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowNotFoundText(DependencyObject element, bool value) => element.SetValue(ShowNotFoundTextProperty, value);
         /// <summary>
         /// Gets the value of the <c>ShowNotFoundText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowNotFoundText(DependencyObject element) => (bool)element.GetValue(ShowNotFoundTextProperty);
 
         /// <summary>
@@ -286,10 +323,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowNotFoundWhenEmpty</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowNotFoundWhenEmpty(DependencyObject element, bool value) => element.SetValue(ShowNotFoundWhenEmptyProperty, value);
         /// <summary>
         /// Gets the value of the <c>ShowNotFoundWhenEmpty</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowNotFoundWhenEmpty(DependencyObject element) => (bool)element.GetValue(ShowNotFoundWhenEmptyProperty);
 
         /// <summary>
@@ -305,10 +345,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowLoader</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowLoader(DependencyObject element, bool value) => element.SetValue(ShowLoaderProperty, value);
         /// <summary>
         /// Gets the value of the <c>ShowLoader</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowLoader(DependencyObject element) => (bool)element.GetValue(ShowLoaderProperty);
 
         /// <summary>
@@ -324,10 +367,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LoadingText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLoadingText(DependencyObject element, string? value) => element.SetValue(LoadingTextProperty, value);
         /// <summary>
         /// Gets the value of the <c>LoadingText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetLoadingText(DependencyObject element) => (string?)element.GetValue(LoadingTextProperty);
 
         /// <summary>
@@ -343,10 +389,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>PopupFooterContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetPopupFooterContent(DependencyObject element, object? value) => element.SetValue(PopupFooterContentProperty, value);
         /// <summary>
         /// Gets the value of the <c>PopupFooterContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetPopupFooterContent(DependencyObject element) => element.GetValue(PopupFooterContentProperty);
 
         /// <summary>
@@ -362,10 +411,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>MaxDropDownWidth</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetMaxDropDownWidth(DependencyObject element, double value) => element.SetValue(MaxDropDownWidthProperty, value);
         /// <summary>
         /// Gets the value of the <c>MaxDropDownWidth</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetMaxDropDownWidth(DependencyObject element) => (double)element.GetValue(MaxDropDownWidthProperty);
 
         /// <summary>
@@ -381,10 +433,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>DropDownVerticalOffset</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDropDownVerticalOffset(DependencyObject element, double value) => element.SetValue(DropDownVerticalOffsetProperty, value);
         /// <summary>
         /// Gets the value of the <c>DropDownVerticalOffset</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetDropDownVerticalOffset(DependencyObject element) => (double)element.GetValue(DropDownVerticalOffsetProperty);
 
         /// <summary>
@@ -400,10 +455,13 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>UseSmartPopupPlacement</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetUseSmartPopupPlacement(DependencyObject element, bool value) => element.SetValue(UseSmartPopupPlacementProperty, value);
         /// <summary>
         /// Gets the value of the <c>UseSmartPopupPlacement</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetUseSmartPopupPlacement(DependencyObject element) => (bool)element.GetValue(UseSmartPopupPlacementProperty);
 
         #endregion Dropdown Popup, Search, Empty & Loader States

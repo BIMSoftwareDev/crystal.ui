@@ -148,6 +148,8 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist));
 
         /// <summary>Adds a handler for the item checked changed event to the specified element.</summary>
+        /// <param name="element">The element the handler is attached to.</param>
+        /// <param name="handler">The handler to add for the item checked changed event.</param>
         public static void AddItemCheckedChangedHandler(DependencyObject element, EventHandler<TreeViewItemCheckedChangedEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -155,6 +157,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Removes a handler for the item checked changed event from the specified element.</summary>
+        /// <param name="element">The element the handler is detached from.</param>
+        /// <param name="handler">The handler to remove for the item checked changed event.</param>
         public static void RemoveItemCheckedChangedHandler(DependencyObject element, EventHandler<TreeViewItemCheckedChangedEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -175,6 +179,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether expanding and collapsing a node is animated.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsExpandAnimationEnabled(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -182,6 +187,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether expanding and collapsing a node is animated.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsExpandAnimationEnabled(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -197,6 +204,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets whether a click on the row expands or collapses the node.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetExpandOnClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -204,6 +212,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether a click on the row expands or collapses the node.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetExpandOnClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -219,6 +229,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether a right click selects the row before its context menu opens.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSelectOnRightClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -226,6 +237,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether a right click selects the row before its context menu opens.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectOnRightClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -241,6 +254,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the horizontal scroll into view of a row is suppressed.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSuppressHorizontalAutoScroll(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -248,6 +262,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the horizontal scroll into view of a row is suppressed.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSuppressHorizontalAutoScroll(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -282,6 +298,7 @@ namespace Crystal.UI.Controls
                     OnBindableSelectedItemChanged));
 
         /// <summary>Gets the selected item of the tree view kept in sync with the selection of its rows.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetSelectedItem(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -289,6 +306,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the selected item of the tree view and selects the row of that item.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectedItem(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

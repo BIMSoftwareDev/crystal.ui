@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
             _hasLeadingContentPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether the tab item has custom content before its header.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasLeadingContent(DependencyObject element)
         {
@@ -40,6 +41,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasLeadingContentPropertyKey, TabAssist.BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the content placed before the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetLeadingContent(DependencyObject element)
         {
             if (element is null)
@@ -49,6 +51,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the content placed before the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingContent(DependencyObject element, object? value)
         {
             if (element is null)
@@ -69,6 +73,7 @@ namespace Crystal.UI.Controls
             _hasTrailingContentPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether the tab item has custom content after its header.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasTrailingContent(DependencyObject element)
         {
@@ -87,6 +92,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasTrailingContentPropertyKey, TabAssist.BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the content placed after the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetTrailingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -94,6 +100,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the content placed after the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

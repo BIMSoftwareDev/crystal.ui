@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
             HasDescriptionPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether a description is set for the group box.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasDescription(DependencyObject element)
             => (bool)element.GetValue(HasDescriptionProperty);
@@ -38,10 +39,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, OnDescriptionChanged));
 
         /// <summary>Gets the description of the group box.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetDescription(DependencyObject element)
             => element.GetValue(DescriptionProperty);
 
         /// <summary>Sets the description of the group box; a non-empty value also sets the has description flag.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescription(DependencyObject element, object? value)
             => element.SetValue(DescriptionProperty, value);
 
@@ -65,10 +69,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the template used to present the description.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetDescriptionTemplate(DependencyObject element)
             => (DataTemplate?)element.GetValue(DescriptionTemplateProperty);
 
         /// <summary>Sets the template used to present the description.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescriptionTemplate(DependencyObject element, DataTemplate? value)
             => element.SetValue(DescriptionTemplateProperty, value);
 
@@ -81,10 +88,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the string format applied to the description.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetDescriptionStringFormat(DependencyObject element)
             => (string?)element.GetValue(DescriptionStringFormatProperty);
 
         /// <summary>Sets the string format applied to the description.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescriptionStringFormat(DependencyObject element, string? value)
             => element.SetValue(DescriptionStringFormatProperty, value);
 
@@ -97,10 +107,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the brush of the description text.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetDescriptionForeground(DependencyObject element)
             => (Brush?)element.GetValue(DescriptionForegroundProperty);
 
         /// <summary>Sets the brush of the description text.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescriptionForeground(DependencyObject element, Brush? value)
             => element.SetValue(DescriptionForegroundProperty, value);
 
@@ -114,11 +127,14 @@ namespace Crystal.UI.Controls
                 IsValidFontSize);
 
         /// <summary>Gets the font size of the description text.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(FontSizeConverter))]
         public static double GetDescriptionFontSize(DependencyObject element)
             => (double)element.GetValue(DescriptionFontSizeProperty);
 
         /// <summary>Sets the font size of the description text.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescriptionFontSize(DependencyObject element, double value)
             => element.SetValue(DescriptionFontSizeProperty, value);
 
@@ -131,10 +147,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(new Thickness(0, 4, 0, 0), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the margin around the description text.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetDescriptionMargin(DependencyObject element)
             => (Thickness)element.GetValue(DescriptionMarginProperty);
 
         /// <summary>Sets the margin around the description text.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDescriptionMargin(DependencyObject element, Thickness value)
             => element.SetValue(DescriptionMarginProperty, value);
 

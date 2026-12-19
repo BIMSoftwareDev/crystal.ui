@@ -44,6 +44,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Returns the shadow effect defined for the given elevation, or <c>null</c> for <c>None</c>.</summary>
+        /// <param name="elevation">The elevation level whose shadow effect is returned.</param>
         public static DropShadowEffect? GetDropShadow(Elevation elevation) => _shadowsDictionary[elevation];
     }
 
@@ -58,14 +59,18 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(default(Elevation), FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Sets the value of the <c>Elevation</c> attached property on the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetElevation(DependencyObject element, Elevation value) => element.SetValue(ElevationProperty, value);
 
         /// <summary>Gets the value of the <c>Elevation</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Elevation GetElevation(DependencyObject element) => (Elevation)element.GetValue(ElevationProperty);
 
         #endregion Elevation
 
         /// <summary>Returns the drop shadow effect of the given elevation level.</summary>
+        /// <param name="elevation">The elevation level whose drop shadow effect is returned.</param>
         public static DropShadowEffect? GetDropShadow(Elevation elevation) => ElevationInfo.GetDropShadow(elevation);
     }
 
@@ -73,6 +78,10 @@ namespace Crystal.UI.Controls
     public class ElevationMarginConverter : IValueConverter
     {
         /// <summary>Returns a uniform margin as wide as the blur radius of the shadow, or zero for <c>None</c>.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is Elevation elevation && elevation != Elevation.None)
@@ -84,6 +93,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetType">The type of the binding source property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
@@ -97,6 +110,10 @@ namespace Crystal.UI.Controls
         public double Multiplier { get; set; } = 1.0;
 
         /// <summary>Returns the blur radius of the shadow multiplied by <c>Multiplier</c>, or zero for <c>None</c>.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is Elevation elevation && elevation != Elevation.None)
@@ -108,6 +125,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetType">The type of the binding source property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

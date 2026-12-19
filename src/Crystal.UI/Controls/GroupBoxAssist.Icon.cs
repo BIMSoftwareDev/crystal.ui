@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
             HasIconPropertyKey.DependencyProperty;
 
         /// <summary>Gets the value of the read-only <c>HasIcon</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasIcon(DependencyObject element)
             => (bool)element.GetValue(HasIconProperty);
@@ -38,10 +39,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, OnIconChanged));
 
         /// <summary>Gets the value of the <c>Icon</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetIcon(DependencyObject element)
             => element.GetValue(IconProperty);
 
         /// <summary>Sets the value of the <c>Icon</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIcon(DependencyObject element, object? value)
             => element.SetValue(IconProperty, value);
 
@@ -57,10 +61,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>IconTemplate</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetIconTemplate(DependencyObject element)
             => (DataTemplate?)element.GetValue(IconTemplateProperty);
 
         /// <summary>Sets the value of the <c>IconTemplate</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconTemplate(DependencyObject element, DataTemplate? value)
             => element.SetValue(IconTemplateProperty, value);
 
@@ -73,10 +80,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>IconTemplateSelector</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplateSelector? GetIconTemplateSelector(DependencyObject element)
             => (DataTemplateSelector?)element.GetValue(IconTemplateSelectorProperty);
 
         /// <summary>Sets the value of the <c>IconTemplateSelector</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconTemplateSelector(DependencyObject element, DataTemplateSelector? value)
             => element.SetValue(IconTemplateSelectorProperty, value);
 
@@ -89,10 +99,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the value of the <c>IconForeground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetIconForeground(DependencyObject element)
             => (Brush?)element.GetValue(IconForegroundProperty);
 
         /// <summary>Sets the value of the <c>IconForeground</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconForeground(DependencyObject element, Brush? value)
             => element.SetValue(IconForegroundProperty, value);
 
@@ -106,11 +119,14 @@ namespace Crystal.UI.Controls
                 IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>IconSize</c> attached property for the specified element; the default is 16.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetIconSize(DependencyObject element)
             => (double)element.GetValue(IconSizeProperty);
 
         /// <summary>Sets the value of the <c>IconSize</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconSize(DependencyObject element, double value)
             => element.SetValue(IconSizeProperty, value);
 
@@ -123,10 +139,13 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(new Thickness(0, 0, 8, 0), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the value of the <c>IconMargin</c> attached property for the specified element; the default keeps 8 units between the icon and the header text.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetIconMargin(DependencyObject element)
             => (Thickness)element.GetValue(IconMarginProperty);
 
         /// <summary>Sets the value of the <c>IconMargin</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconMargin(DependencyObject element, Thickness value)
             => element.SetValue(IconMarginProperty, value);
 

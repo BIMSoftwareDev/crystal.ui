@@ -30,6 +30,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether a helper text is set for the radio button.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasHelperText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -49,6 +50,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the helper text of the radio button.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetHelperText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -58,6 +60,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the helper text of the radio button; a non-blank value also sets the has helper text flag.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHelperText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -83,6 +87,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the brush of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHelperTextForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -92,6 +97,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the brush of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHelperTextForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -111,6 +118,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the font size of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetHelperTextFontSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -120,6 +128,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the font size of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHelperTextFontSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -139,6 +149,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the font weight of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontWeight GetHelperTextFontWeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -148,6 +159,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the font weight of the helper text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHelperTextFontWeight(DependencyObject element, FontWeight value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

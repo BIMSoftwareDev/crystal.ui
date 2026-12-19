@@ -357,6 +357,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Updates the computed percentage after the minimum changed.</summary>
+        /// <param name="oldMinimum">The previous minimum value.</param>
+        /// <param name="newMinimum">The new minimum value.</param>
         protected override void OnMinimumChanged(double oldMinimum, double newMinimum)
         {
             base.OnMinimumChanged(oldMinimum, newMinimum);
@@ -364,6 +366,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Updates the computed percentage after the maximum changed.</summary>
+        /// <param name="oldMaximum">The previous maximum value.</param>
+        /// <param name="newMaximum">The new maximum value.</param>
         protected override void OnMaximumChanged(double oldMaximum, double newMaximum)
         {
             base.OnMaximumChanged(oldMaximum, newMaximum);
@@ -371,6 +375,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Updates the computed percentage after the value changed.</summary>
+        /// <param name="oldValue">The previous value of the range.</param>
+        /// <param name="newValue">The new value of the range.</param>
         protected override void OnValueChanged(double oldValue, double newValue)
         {
             base.OnValueChanged(oldValue, newValue);

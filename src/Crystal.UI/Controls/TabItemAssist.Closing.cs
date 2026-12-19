@@ -19,6 +19,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(TabAssist.BooleanBoxes.FalseBox));
 
         /// <summary>Gets the value of the <c>IsClosable</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsClosable(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -26,6 +27,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>IsClosable</c> attached property, which shows a close button on the tab item; disabled by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsClosable(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -41,6 +44,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CloseCommand</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ICommand? GetCloseCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -48,6 +52,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CloseCommand</c> attached property, the command executed by the close button of the tab item.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCloseCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -63,6 +69,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CloseCommandParameter</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetCloseCommandParameter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -70,6 +77,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CloseCommandParameter</c> attached property, the parameter passed to the close command of the tab item.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCloseCommandParameter(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -85,6 +94,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CloseToolTip</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetCloseToolTip(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -92,6 +102,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CloseToolTip</c> attached property, the tooltip shown on the close button of the tab item.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCloseToolTip(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

@@ -255,6 +255,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Arranges the content and repositions the badge for the final size.
         /// </summary>
+        /// <param name="arrangeBounds">The final size the control has been given.</param>
         protected override Size ArrangeOverride(Size arrangeBounds)
         {
             var finalSize = base.ArrangeOverride(arrangeBounds);

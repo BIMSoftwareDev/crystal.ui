@@ -345,6 +345,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns this peer for the expand-collapse pattern and defers every other pattern to the base implementation.
         /// </summary>
+        /// <param name="patternInterface">The pattern interface that the automation client asks for.</param>
         public override object? GetPattern(PatternInterface patternInterface)
             => patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPattern(patternInterface);
 

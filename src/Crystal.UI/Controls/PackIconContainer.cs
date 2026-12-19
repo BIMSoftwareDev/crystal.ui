@@ -107,6 +107,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Refreshes the explicit foreground state whenever the foreground brush of the container changes.</summary>
+        /// <param name="e">The event data of the property change.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);

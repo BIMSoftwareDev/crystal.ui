@@ -94,6 +94,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Runs the accept command, if any, and closes the owning dialog with a <c>true</c> result.</summary>
+        /// <param name="sender">The source of the click event.</param>
+        /// <param name="args">The routed event data of the click.</param>
         protected virtual void AcceptButtonClick(object sender, RoutedEventArgs args)
         {
             if (AcceptCommand is { } command && command.CanExecute(null))
@@ -105,6 +107,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Runs the reject command, if any, and closes the owning dialog with a <c>false</c> result.</summary>
+        /// <param name="sender">The source of the click event.</param>
+        /// <param name="args">The routed event data of the click.</param>
         protected virtual void RejectButtonClick(object sender, RoutedEventArgs args)
         {
             if (RejectCommand is { } command && command.CanExecute(null))
@@ -116,12 +120,15 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Closes the owning dialog without a result.</summary>
+        /// <param name="sender">The source of the click event.</param>
+        /// <param name="args">The routed event data of the click.</param>
         protected virtual void CancelButtonClick(object sender, RoutedEventArgs args)
         {
             CloseOwningDialog(null);
         }
 
         /// <summary>Closes the dialog host that contains this control with the given result, unless its session has already ended.</summary>
+        /// <param name="result">The result the owning dialog is closed with.</param>
         protected void CloseOwningDialog(object? result)
         {
             if (GetDialogHost() is { CurrentSession.IsEnded: false } host)

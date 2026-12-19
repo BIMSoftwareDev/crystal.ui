@@ -243,6 +243,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Measures the decorated child scaled by the progress of the expand or collapse transition.</summary>
+        /// <param name="constraint">The size the decorator may occupy.</param>
         protected override Size MeasureOverride(Size constraint)
         {
             var child = Child;
@@ -260,6 +261,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Places the decorated child in the space offered to the decorator during the transition.</summary>
+        /// <param name="arrangeSize">The final size given to the decorator.</param>
         protected override Size ArrangeOverride(Size arrangeSize)
         {
             var child = Child;

@@ -26,6 +26,17 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Starts a resize session for the given grip: remembers the target, its size and the pointer position the resize began at.
             /// </summary>
+            /// <param name="grip">The grip that started the resize session.</param>
+            /// <param name="target">The element the resize applies to.</param>
+            /// <param name="rootVisual">The root visual the keyboard handler is attached to, or null for none.</param>
+            /// <param name="startScreenPoint">The screen point at which the drag started.</param>
+            /// <param name="originalExplicitWidth">The explicit width of the target before the resize began, or NaN when it was measured.</param>
+            /// <param name="originalExplicitHeight">The explicit height of the target before the resize began, or NaN when it was measured.</param>
+            /// <param name="startActualWidth">The width the target had when the resize began.</param>
+            /// <param name="startActualHeight">The height the target had when the resize began.</param>
+            /// <param name="direction">The direction the grip resizes in.</param>
+            /// <param name="horizontalSign">The sign applied to the horizontal delta: positive when dragging right grows the target, negative when it shrinks it.</param>
+            /// <param name="verticalSign">The sign applied to the vertical delta: positive when dragging down grows the target, negative when it shrinks it.</param>
             public ElementDragSession(
                 ResizeGrip grip,
                 FrameworkElement target,
@@ -130,6 +141,10 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Returns whether the grip should be shown for the given window state, resize mode and resize direction.
             /// </summary>
+            /// <param name="values">The values produced by the binding sources.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object Convert(object[]? values, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (values is null || values.Length < 2)
@@ -153,6 +168,10 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Converts back is not supported; the conversion is one way.
             /// </summary>
+            /// <param name="value">The value that the binding target produces.</param>
+            /// <param name="targetTypes">The types of the binding target properties.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture)
                 => throw new NotSupportedException();
         }

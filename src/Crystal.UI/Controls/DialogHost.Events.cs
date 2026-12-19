@@ -40,6 +40,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the value of the <c>DialogOpenedAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDialogOpenedAttached(DependencyObject element, DialogOpenedEventHandler? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -47,6 +49,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Gets the value of the <c>DialogOpenedAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static DialogOpenedEventHandler? GetDialogOpenedAttached(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -69,6 +72,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DialogOpened</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments that carry the session of the dialog that opened.</param>
         protected virtual void OnDialogOpened(DialogOpenedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         /// <summary>The routed event raised when a hosted dialog is about to close; a handler may cancel the close.</summary>
@@ -95,6 +99,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the value of the <c>DialogClosingAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDialogClosingAttached(DependencyObject element, DialogClosingEventHandler? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -102,6 +108,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Gets the value of the <c>DialogClosingAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static DialogClosingEventHandler? GetDialogClosingAttached(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -124,6 +131,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DialogClosing</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments that carry the session being closed.</param>
         protected virtual void OnDialogClosing(DialogClosingEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         /// <summary>The routed event raised after a hosted dialog has been closed.</summary>
@@ -150,6 +158,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the value of the <c>DialogClosedAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDialogClosedAttached(DependencyObject element, DialogClosedEventHandler? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -157,6 +167,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Gets the value of the <c>DialogClosedAttached</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static DialogClosedEventHandler? GetDialogClosedAttached(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -179,6 +190,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DialogClosed</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments that carry the session of the dialog that closed.</param>
         protected virtual void OnDialogClosed(DialogClosedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         #endregion Events & Attached Callbacks

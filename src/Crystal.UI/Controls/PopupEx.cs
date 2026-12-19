@@ -187,6 +187,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Closes the popup when <c>CloseOnMouseLeftButtonDown</c> is set and the left mouse button is pressed.</summary>
+        /// <param name="e">The event data that describes the mouse button press.</param>
         protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             if (CloseOnMouseLeftButtonDown)

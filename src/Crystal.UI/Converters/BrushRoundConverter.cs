@@ -16,6 +16,10 @@ namespace Crystal.UI.Converters
         /// Returns <c>HighValue</c> or <c>LowValue</c> according to the brightness of the source solid
         /// colour brush, or <c>null</c> when the value is not a solid colour brush.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not SolidColorBrush solidColorBrush)
@@ -30,6 +34,10 @@ namespace Crystal.UI.Converters
         }
 
         /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

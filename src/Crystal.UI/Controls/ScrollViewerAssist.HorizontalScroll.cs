@@ -34,12 +34,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SupportHorizontalScroll</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSupportHorizontalScroll(DependencyObject element, bool value)
             => element.SetValue(SupportHorizontalScrollProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>SupportHorizontalScroll</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSupportHorizontalScroll(DependencyObject element)
             => (bool)element.GetValue(SupportHorizontalScrollProperty);
 

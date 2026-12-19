@@ -16,6 +16,7 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Initializes a new instance of the <c>TextBoxHintProxy</c> class and subscribes it to the events of the given text box.
             /// </summary>
+            /// <param name="textBox">The text box the proxy reports hints for.</param>
             public TextBoxHintProxy(TextBox textBox)
             {
                 _textBox = textBox ?? throw new ArgumentNullException(nameof(textBox));

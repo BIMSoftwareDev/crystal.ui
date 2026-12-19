@@ -41,6 +41,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Returns the negated inset of the margin on the chosen axis, plus an optional numeric parameter.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             var extra = 0.0;
@@ -64,6 +68,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Always does nothing; the conversion is one way only.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }

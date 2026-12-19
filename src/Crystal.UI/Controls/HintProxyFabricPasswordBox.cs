@@ -21,6 +21,7 @@ namespace Crystal.UI.Controls
             /// Initializes a new instance of the <c>PasswordBoxHintProxy</c> class and subscribes to the password,
             /// reveal-text, load, visibility and focus changes of the given box.
             /// </summary>
+            /// <param name="passwordBox">The password box whose changes are observed.</param>
             public PasswordBoxHintProxy(PasswordBox passwordBox)
             {
                 _passwordBox = passwordBox ?? throw new ArgumentNullException(nameof(passwordBox));

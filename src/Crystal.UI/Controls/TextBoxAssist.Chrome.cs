@@ -28,11 +28,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasLeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasLeadingIcon(DependencyObject element, bool value) => element.SetValue(HasLeadingIconProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>HasLeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasLeadingIcon(DependencyObject element) => (bool)element.GetValue(HasLeadingIconProperty);
 
         /// <summary>
@@ -48,11 +51,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingIcon(DependencyObject element, PackIconKind value) => element.SetValue(LeadingIconProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>LeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetLeadingIcon(DependencyObject element) => (PackIconKind)element.GetValue(LeadingIconProperty);
 
         private static void OnLeadingIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -74,11 +80,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LeadingIconSize</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingIconSize(DependencyObject element, double value) => element.SetValue(LeadingIconSizeProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>LeadingIconSize</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetLeadingIconSize(DependencyObject element) => (double)element.GetValue(LeadingIconSizeProperty);
 
         /// <summary>
@@ -94,11 +103,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasTrailingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasTrailingIcon(DependencyObject element, bool value) => element.SetValue(HasTrailingIconProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>HasTrailingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasTrailingIcon(DependencyObject element) => (bool)element.GetValue(HasTrailingIconProperty);
 
         /// <summary>
@@ -114,11 +126,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingIcon(DependencyObject element, PackIconKind value) => element.SetValue(TrailingIconProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>TrailingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetTrailingIcon(DependencyObject element) => (PackIconKind)element.GetValue(TrailingIconProperty);
 
         private static void OnTrailingIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -140,11 +155,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingIconSize</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingIconSize(DependencyObject element, double value) => element.SetValue(TrailingIconSizeProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>TrailingIconSize</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetTrailingIconSize(DependencyObject element) => (double)element.GetValue(TrailingIconSizeProperty);
 
         /// <summary>
@@ -160,11 +178,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IconForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconForeground(DependencyObject element, Brush? value) => element.SetValue(IconForegroundProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>IconForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetIconForeground(DependencyObject element) => (Brush?)element.GetValue(IconForegroundProperty);
 
         /// <summary>
@@ -180,11 +201,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>PrefixText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetPrefixText(DependencyObject element, string? value) => element.SetValue(PrefixTextProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>PrefixText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetPrefixText(DependencyObject element) => (string?)element.GetValue(PrefixTextProperty);
 
         /// <summary>
@@ -200,11 +224,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SuffixText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSuffixText(DependencyObject element, string? value) => element.SetValue(SuffixTextProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>SuffixText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetSuffixText(DependencyObject element) => (string?)element.GetValue(SuffixTextProperty);
 
         /// <summary>
@@ -220,11 +247,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LeadingContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingContent(DependencyObject element, object? value) => element.SetValue(LeadingContentProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>LeadingContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetLeadingContent(DependencyObject element) => element.GetValue(LeadingContentProperty);
 
         /// <summary>
@@ -240,11 +270,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingContent</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingContent(DependencyObject element, object? value) => element.SetValue(TrailingContentProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>TrailingContent</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetTrailingContent(DependencyObject element) => element.GetValue(TrailingContentProperty);
 
         #endregion Icons, Prefix/Suffix & Custom Addons
@@ -263,11 +296,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HelperText</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperText(DependencyObject element, object? value) => element.SetValue(HelperTextProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>HelperText</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetHelperText(DependencyObject element) => element.GetValue(HelperTextProperty);
 
         /// <summary>
@@ -283,11 +319,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HelperTextMargin</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperTextMargin(DependencyObject element, Thickness value) => element.SetValue(HelperTextMarginProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>HelperTextMargin</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetHelperTextMargin(DependencyObject element) => (Thickness)element.GetValue(HelperTextMarginProperty);
 
         /// <summary>
@@ -303,11 +342,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HelperTextFontWeight</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperTextFontWeight(DependencyObject element, FontWeight value) => element.SetValue(HelperTextFontWeightProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>HelperTextFontWeight</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontWeight GetHelperTextFontWeight(DependencyObject element) => (FontWeight)element.GetValue(HelperTextFontWeightProperty);
 
         /// <summary>
@@ -323,11 +365,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CharacterCounterVisibility</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCharacterCounterVisibility(DependencyObject element, Visibility value) => element.SetValue(CharacterCounterVisibilityProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>CharacterCounterVisibility</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Visibility GetCharacterCounterVisibility(DependencyObject element) => (Visibility)element.GetValue(CharacterCounterVisibilityProperty);
 
         /// <summary>
@@ -343,11 +388,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowValidationError</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowValidationError(DependencyObject element, bool value) => element.SetValue(ShowValidationErrorProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>ShowValidationError</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowValidationError(DependencyObject element) => (bool)element.GetValue(ShowValidationErrorProperty);
 
         /// <summary>
@@ -363,11 +411,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowValidationIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowValidationIcon(DependencyObject element, bool value) => element.SetValue(ShowValidationIconProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>ShowValidationIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowValidationIcon(DependencyObject element) => (bool)element.GetValue(ShowValidationIconProperty);
 
         #endregion Footer (HelperText, Validation, CharacterCounter)

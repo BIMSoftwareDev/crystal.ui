@@ -436,6 +436,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Fills the navigation items control with the given items and hooks their selection callback.
         /// </summary>
+        /// <param name="values">The items to fill the navigation items control with.</param>
         protected virtual void InitItems(IList? values)
         {
             if (NavigationItemsControl == null)

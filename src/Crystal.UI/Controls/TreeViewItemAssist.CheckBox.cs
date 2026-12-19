@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IsCheckBoxVisible</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsCheckBoxVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -35,6 +36,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsCheckBoxVisible</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsCheckBoxVisible(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -57,6 +60,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IsChecked</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool? GetIsChecked(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -66,6 +70,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsChecked</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsChecked(DependencyObject element, bool? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -91,6 +97,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CheckCommand</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ICommand? GetCheckCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -100,6 +107,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CheckCommand</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCheckCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -119,6 +128,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CheckCommandParameter</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetCheckCommandParameter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -128,6 +138,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CheckCommandParameter</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCheckCommandParameter(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

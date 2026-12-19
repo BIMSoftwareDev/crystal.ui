@@ -36,12 +36,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>OverscrollBehavior</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetOverscrollBehavior(DependencyObject element, OverscrollBehavior value)
             => element.SetValue(OverscrollBehaviorProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>OverscrollBehavior</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static OverscrollBehavior GetOverscrollBehavior(DependencyObject element)
             => (OverscrollBehavior)element.GetValue(OverscrollBehaviorProperty);
 
@@ -59,12 +62,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>BubbleVerticalScroll</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetBubbleVerticalScroll(DependencyObject element, bool value)
             => element.SetValue(BubbleVerticalScrollProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>BubbleVerticalScroll</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetBubbleVerticalScroll(DependencyObject element)
             => (bool)element.GetValue(BubbleVerticalScrollProperty);
 

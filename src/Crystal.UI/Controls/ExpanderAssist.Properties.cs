@@ -28,6 +28,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CornerRadius</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -37,6 +38,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CornerRadius</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -60,6 +63,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>UniformCornerRadius</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetUniformCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -69,6 +73,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>UniformCornerRadius</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetUniformCornerRadius(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

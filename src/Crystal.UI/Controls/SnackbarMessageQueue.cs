@@ -32,6 +32,7 @@ namespace Crystal.UI.Controls
         { }
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the given message duration, using the dispatcher of the current thread.</summary>
+        /// <param name="messageDuration">How long a message stays visible.</param>
         public SnackbarMessageQueue(TimeSpan messageDuration)
             : this(
                 messageDuration,
@@ -42,6 +43,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the given message duration, using the given dispatcher.</summary>
+        /// <param name="messageDuration">How long a message stays visible.</param>
+        /// <param name="dispatcher">The dispatcher the queue posts its work to.</param>
         public SnackbarMessageQueue(TimeSpan messageDuration, Dispatcher dispatcher)
         {
             if (messageDuration <= TimeSpan.Zero && messageDuration != Timeout.InfiniteTimeSpan)
@@ -111,6 +114,9 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Adds a message with the given content and kind; the optional callback adjusts the options before the message is queued.</summary>
+        /// <param name="content">The content shown by the message.</param>
+        /// <param name="kind">The kind of the message, which selects its appearance.</param>
+        /// <param name="configure">A callback that adjusts the message options before it is queued; may be <c>null</c>.</param>
         public void Enqueue(object content, SnackbarKind kind = SnackbarKind.Default, Action<SnackbarOptions>? configure = null)
         {
             if (content is null)
@@ -149,6 +155,7 @@ namespace Crystal.UI.Controls
         /// Adds a prepared queue item: a promoted item is placed before the first item that is not promoted,
         /// and a duplicate is dropped when <c>DiscardDuplicates</c> is set.
         /// </summary>
+        /// <param name="item">The prepared item to add to the queue.</param>
         public void Enqueue(SnackbarMessageQueueItem item)
         {
             if (item is null)

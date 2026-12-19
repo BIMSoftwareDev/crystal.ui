@@ -35,6 +35,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Finds a nested <see cref="DialogHost"/> by its <c>Identifier</c>.
         /// </summary>
+        /// <param name="identifier">The identifier of the dialog host to find.</param>
         public DialogHost? FindByIdentifier(object? identifier)
         {
             if (identifier is null)
@@ -54,12 +55,15 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Returns <c>true</c> when the item of the collection is already a <c>DialogHost</c> container.</summary>
+        /// <param name="item">The item of the collection to test.</param>
         protected override bool IsItemItsOwnContainerOverride(object item) => item is DialogHost;
 
         /// <summary>Creates the <c>DialogHost</c> container for an item of the collection.</summary>
         protected override DependencyObject GetContainerForItemOverride() => new DialogHost();
 
         /// <summary>Binds the corner radius of a dialog host to the uniform corner radius of the parent window, unless the item sets its own.</summary>
+        /// <param name="element">The container created for the item.</param>
+        /// <param name="item">The item of the collection that the container shows.</param>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
@@ -78,6 +82,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Removes the corner radius binding that was added to a dialog host container.</summary>
+        /// <param name="element">The container that is being cleared.</param>
+        /// <param name="item">The item of the collection that the container showed.</param>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
             if (element is DialogHost dialogHost &&
@@ -90,6 +96,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Resolves the parent window from the visual tree when the control is moved to another parent.</summary>
+        /// <param name="oldParent">The previous visual parent of the control.</param>
         protected override void OnVisualParentChanged(DependencyObject oldParent)
         {
             base.OnVisualParentChanged(oldParent);

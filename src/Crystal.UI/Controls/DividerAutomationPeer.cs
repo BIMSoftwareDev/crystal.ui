@@ -14,6 +14,7 @@ namespace Crystal.UI.Controls
     public sealed class DividerAutomationPeer : FrameworkElementAutomationPeer
     {
         /// <summary>Initializes a new instance of the <c>DividerAutomationPeer</c> class for the given divider.</summary>
+        /// <param name="owner">The divider that the peer exposes to automation.</param>
         public DividerAutomationPeer(Divider owner) : base(owner)
         {
         }

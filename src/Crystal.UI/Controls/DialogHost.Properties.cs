@@ -394,6 +394,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the element that receives keyboard focus when the dialog closes.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetRestoreFocusElement(DependencyObject element, IInputElement? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -401,6 +403,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Gets the element that receives keyboard focus when the dialog closes, or <c>null</c> when focus goes back to the previously focused element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static IInputElement? GetRestoreFocusElement(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

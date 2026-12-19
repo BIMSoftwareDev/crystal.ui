@@ -165,6 +165,10 @@ namespace Crystal.UI.Controls
         { }
 
         /// <summary>Returns the first bound value that is not empty, turning blank strings into <c>null</c>.</summary>
+        /// <param name="values">The values produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             for (var i = 0; i < values.Length; i++)
@@ -178,6 +182,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetTypes">The types to convert to.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
 
@@ -207,6 +215,10 @@ namespace Crystal.UI.Controls
         { }
 
         /// <summary>Returns the first positive bound width, or positive infinity when no width is set.</summary>
+        /// <param name="values">The values produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             for (var i = 0; i < values.Length; i++)
@@ -219,6 +231,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetTypes">The types to convert to.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

@@ -11,6 +11,10 @@ namespace Crystal.UI.Converters
         public VerticalAlignment StretchReplacement { get; set; } = VerticalAlignment.Top;
 
         /// <summary>Returns <c>StretchReplacement</c> when the bound value is <c>Stretch</c>, and the value itself otherwise.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value is VerticalAlignment.Stretch
@@ -19,6 +23,10 @@ namespace Crystal.UI.Converters
         }
 
         /// <summary>Not supported: this converter is one-way.</summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

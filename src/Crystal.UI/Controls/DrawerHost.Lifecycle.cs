@@ -77,6 +77,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Closes the topmost modal drawer when the user presses Escape and <c>CloseOnEscape</c> is set.</summary>
+        /// <param name="e">The event data of the key press.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);

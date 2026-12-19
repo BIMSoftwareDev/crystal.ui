@@ -21,6 +21,7 @@ namespace Crystal.UI.Controls
         public object? Content => _owner.DialogContent;
 
         /// <summary>Replaces the content of the dialog while it is being shown.</summary>
+        /// <param name="content">The content to show in the dialog.</param>
         public void UpdateContent(object? content)
         {
             if (IsEnded)
@@ -37,6 +38,7 @@ namespace Crystal.UI.Controls
         public void Close() => Close(null);
 
         /// <summary>Closes the dialog and hands the given result to whoever awaited it.</summary>
+        /// <param name="parameter">The result handed to whoever awaited the dialog.</param>
         public void Close(object? parameter)
         {
             if (IsEnded)

@@ -15,6 +15,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Turns a double into a thickness on the edge named by the parameter, with <c>InitialOffset</c> added to it.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return (Dock)(parameter ?? throw new ArgumentNullException(nameof(parameter))) switch
@@ -30,6 +34,10 @@ namespace Crystal.UI.Converters
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();

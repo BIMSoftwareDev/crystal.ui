@@ -27,12 +27,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderPadding</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetHeaderPadding(DependencyObject element)
             => (Thickness)element.GetValue(HeaderPaddingProperty);
 
         /// <summary>
         /// Sets the value of the <c>HeaderPadding</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderPadding(DependencyObject element, Thickness value)
             => element.SetValue(HeaderPaddingProperty, value);
 
@@ -52,6 +55,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasHeaderBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderBackground(DependencyObject element)
             => (bool)element.GetValue(HasHeaderBackgroundProperty);
@@ -75,12 +79,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderBackground(DependencyObject element)
             => (Brush?)element.GetValue(HeaderBackgroundProperty);
 
         /// <summary>
         /// Sets the value of the <c>HeaderBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderBackground(DependencyObject element, Brush? value)
             => element.SetValue(HeaderBackgroundProperty, value);
 
@@ -100,12 +107,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderForeground(DependencyObject element)
             => (Brush?)element.GetValue(HeaderForegroundProperty);
 
         /// <summary>
         /// Sets the value of the <c>HeaderForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderForeground(DependencyObject element, Brush? value)
             => element.SetValue(HeaderForegroundProperty, value);
 
@@ -122,12 +132,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderFontFamily</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontFamily? GetHeaderFontFamily(DependencyObject element)
             => (FontFamily?)element.GetValue(HeaderFontFamilyProperty);
 
         /// <summary>
         /// Sets the value of the <c>HeaderFontFamily</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontFamily(DependencyObject element, FontFamily? value)
             => element.SetValue(HeaderFontFamilyProperty, value);
 
@@ -145,6 +158,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderFontSize</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(FontSizeConverter))]
         public static double GetHeaderFontSize(DependencyObject element)
             => (double)element.GetValue(HeaderFontSizeProperty);
@@ -152,6 +166,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HeaderFontSize</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontSize(DependencyObject element, double value)
             => element.SetValue(HeaderFontSizeProperty, value);
 
@@ -168,12 +184,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderFontWeight</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontWeight GetHeaderFontWeight(DependencyObject element)
             => (FontWeight)element.GetValue(HeaderFontWeightProperty);
 
         /// <summary>
         /// Sets the value of the <c>HeaderFontWeight</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderFontWeight(DependencyObject element, FontWeight value)
             => element.SetValue(HeaderFontWeightProperty, value);
 
@@ -190,12 +209,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HorizontalHeaderAlignment</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static HorizontalAlignment GetHorizontalHeaderAlignment(DependencyObject element)
             => (HorizontalAlignment)element.GetValue(HorizontalHeaderAlignmentProperty);
 
         /// <summary>
         /// Sets the value of the <c>HorizontalHeaderAlignment</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHorizontalHeaderAlignment(DependencyObject element, HorizontalAlignment value)
             => element.SetValue(HorizontalHeaderAlignmentProperty, value);
 

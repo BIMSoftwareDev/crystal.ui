@@ -24,6 +24,7 @@ namespace Crystal.UI.Controls
                     OnCornerRadiusChanged));
 
         /// <summary>Gets the value of the <c>CornerRadius</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -31,6 +32,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CornerRadius</c> attached property, the corner radius applied to the container and to its content clip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -52,6 +55,7 @@ namespace Crystal.UI.Controls
                 IsValidNonNegativeDouble);
 
         /// <summary>Gets the value of the <c>UniformCornerRadius</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetUniformCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -59,6 +63,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>UniformCornerRadius</c> attached property, which copies the same radius into all four corners of <c>CornerRadius</c>.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetUniformCornerRadius(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -182,6 +188,7 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>ListViewItemPadding</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetListViewItemPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -189,6 +196,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ListViewItemPadding</c> attached property, the padding of every item of the list; inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetListViewItemPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -206,6 +215,7 @@ namespace Crystal.UI.Controls
                     FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>ListViewItemMargin</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetListViewItemMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -213,6 +223,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ListViewItemMargin</c> attached property, the margin around every item of the list; inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetListViewItemMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -232,6 +244,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>HeaderRowBackground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderRowBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -239,6 +252,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HeaderRowBackground</c> attached property, the background brush of the header row of a grid view; inherited by the row.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderRowBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -258,6 +273,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>ShowHover</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -265,6 +281,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ShowHover</c> attached property, which shows the hover highlight on the items; enabled by default and inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -280,6 +298,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>ShowSelected</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelected(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -287,6 +306,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ShowSelected</c> attached property, which highlights the selected item; enabled by default and inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowSelected(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -308,6 +329,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_falseBox, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>ShowSelectionIndicator</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelectionIndicator(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -315,6 +337,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ShowSelectionIndicator</c> attached property, which shows a side indicator on the selected item and reserves the padding it needs; inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowSelectionIndicator(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -332,6 +356,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets the value of the <c>SelectionIndicatorBrush</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectionIndicatorBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -339,6 +364,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>SelectionIndicatorBrush</c> attached property, the brush of the selection indicator used by every item of the list; inherited by the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -358,6 +385,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(_falseBox, OnSyncHeaderScrollChanged));
 
         /// <summary>Gets the value of the <c>SyncHeaderScroll</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSyncHeaderScroll(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -365,6 +393,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>SyncHeaderScroll</c> attached property on a scroll viewer, which keeps the header row of a grid view aligned with the horizontal scroll offset of the items.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSyncHeaderScroll(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

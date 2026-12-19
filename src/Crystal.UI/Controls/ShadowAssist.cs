@@ -24,6 +24,7 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Initializes a new instance of the <c>ShadowLocalInfo</c> class that remembers the opacity the shadow had before it was darkened.
             /// </summary>
+            /// <param name="standardOpacity">The opacity the shadow has without darkening.</param>
             public ShadowLocalInfo(double standardOpacity) => StandardOpacity = standardOpacity;
 
             /// <summary>
@@ -86,11 +87,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Darken</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDarken(DependencyObject element, bool value) => element.SetValue(DarkenProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>Darken</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetDarken(DependencyObject element) => (bool)element.GetValue(DarkenProperty);
 
         #endregion DarkenProperty
@@ -107,11 +111,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CacheMode</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCacheMode(DependencyObject element, CacheMode value) => element.SetValue(CacheModeProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>CacheMode</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CacheMode GetCacheMode(DependencyObject element) => (CacheMode)element.GetValue(CacheModeProperty);
 
         #endregion CacheModeProperty
@@ -128,11 +135,14 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShadowAnimationDuration</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static TimeSpan GetShadowAnimationDuration(DependencyObject element) => (TimeSpan)element.GetValue(ShadowAnimationDurationProperty);
 
         /// <summary>
         /// Sets the value of the <c>ShadowAnimationDuration</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShadowAnimationDuration(DependencyObject element, TimeSpan value) => element.SetValue(ShadowAnimationDurationProperty, value);
 
         #endregion ShadowAnimationDurationProperty

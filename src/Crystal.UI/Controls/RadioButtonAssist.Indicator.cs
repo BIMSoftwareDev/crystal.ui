@@ -21,6 +21,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(16.0));
 
         /// <summary>Gets the value of the <c>IndicatorSize</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetIndicatorSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -28,6 +29,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>IndicatorSize</c> attached property, the size of the radio indicator circle; sixteen device independent pixels by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIndicatorSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -43,6 +46,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(6.0));
 
         /// <summary>Gets the value of the <c>DotSize</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetDotSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -50,6 +54,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>DotSize</c> attached property, the size of the dot inside the selected radio indicator; six device independent pixels by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDotSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -67,6 +73,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(new CornerRadius(8.0)));
 
         /// <summary>Gets the value of the <c>CornerRadius</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -74,6 +81,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CornerRadius</c> attached property, the corner radius of the container of the card style radio button.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -89,6 +98,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CheckedBackground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetCheckedBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -96,6 +106,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CheckedBackground</c> attached property, the background brush of the radio button while it is checked.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCheckedBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -111,6 +123,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>CheckedForeground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetCheckedForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -118,6 +131,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>CheckedForeground</c> attached property, the foreground brush of the radio button while it is checked.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCheckedForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

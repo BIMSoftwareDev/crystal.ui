@@ -28,12 +28,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowSeparators</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowSeparators(DependencyObject element, bool value)
             => element.SetValue(ShowSeparatorsProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>ShowSeparators</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSeparators(DependencyObject element)
             => (bool)element.GetValue(ShowSeparatorsProperty);
 
@@ -52,6 +55,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the content can still be scrolled up; templates use it to show the top separator.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetCanScrollUp(DependencyObject element)
             => (bool)element.GetValue(CanScrollUpProperty);
 
@@ -70,6 +74,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the content can still be scrolled down; templates use it to show the bottom separator.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetCanScrollDown(DependencyObject element)
             => (bool)element.GetValue(CanScrollDownProperty);
 
@@ -136,12 +141,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SyncHorizontalOffset</c> attached property, which scrolls the viewer to that horizontal offset.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSyncHorizontalOffset(DependencyObject element, double value)
             => element.SetValue(SyncHorizontalOffsetProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>SyncHorizontalOffset</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetSyncHorizontalOffset(DependencyObject element)
             => (double)element.GetValue(SyncHorizontalOffsetProperty);
 
@@ -165,12 +173,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SyncVerticalOffset</c> attached property, which scrolls the viewer to that vertical offset.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSyncVerticalOffset(DependencyObject element, double value)
             => element.SetValue(SyncVerticalOffsetProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>SyncVerticalOffset</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetSyncVerticalOffset(DependencyObject element)
             => (double)element.GetValue(SyncVerticalOffsetProperty);
 

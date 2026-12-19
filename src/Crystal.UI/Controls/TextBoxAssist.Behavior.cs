@@ -22,9 +22,12 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(TextBoxState.None));
 
         /// <summary>Sets the validation state of the field: none, error, warning or success.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetState(DependencyObject element, TextBoxState value) => element.SetValue(StateProperty, value);
 
         /// <summary>Gets the validation state of the field for the specified element; the default is <c>None</c>.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static TextBoxState GetState(DependencyObject element) => (TextBoxState)element.GetValue(StateProperty);
 
         /// <summary>Identifies the <c>ShowFocusRing</c> attached property.</summary>
@@ -36,9 +39,12 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true));
 
         /// <summary>Sets whether the field draws its focus ring while it has keyboard focus.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowFocusRing(DependencyObject element, bool value) => element.SetValue(ShowFocusRingProperty, value);
 
         /// <summary>Gets whether the field draws its focus ring; the default is <c>true</c>.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowFocusRing(DependencyObject element) => (bool)element.GetValue(ShowFocusRingProperty);
 
         /// <summary>Identifies the <c>HasClearButton</c> attached property.</summary>
@@ -50,9 +56,12 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false));
 
         /// <summary>Sets whether the field shows the button that clears its text.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHasClearButton(DependencyObject element, bool value) => element.SetValue(HasClearButtonProperty, value);
 
         /// <summary>Gets whether the field shows the clear text button; the default is <c>false</c>.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasClearButton(DependencyObject element) => (bool)element.GetValue(HasClearButtonProperty);
 
         /// <summary>Identifies the <c>SelectAllOnFocus</c> attached property.</summary>
@@ -64,9 +73,12 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false));
 
         /// <summary>Sets whether the whole text of the field is selected when it receives keyboard focus.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectAllOnFocus(DependencyObject element, bool value) => element.SetValue(SelectAllOnFocusProperty, value);
 
         /// <summary>Gets whether the whole text is selected on focus; the default is <c>false</c>.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetSelectAllOnFocus(DependencyObject element) => (bool)element.GetValue(SelectAllOnFocusProperty);
 
         /// <summary>Identifies the <c>ResizeDirection</c> attached property.</summary>
@@ -78,9 +90,12 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(ResizeDirection.None));
 
         /// <summary>Sets the axis the resize grip of the field changes: none, horizontal, vertical or both.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetResizeDirection(DependencyObject element, ResizeDirection value) => element.SetValue(ResizeDirectionProperty, value);
 
         /// <summary>Gets the resize direction of the field for the specified element; the default is <c>None</c>.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeDirection GetResizeDirection(DependencyObject element) => (ResizeDirection)element.GetValue(ResizeDirectionProperty);
 
         #endregion Behavior & States

@@ -80,14 +80,14 @@ namespace Crystal.UI.Controls
                 "_isElementStyleManaged",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_falseBox));
+                new PropertyMetadata(false));
 
         private static readonly DependencyProperty _isEditingElementStyleManagedProperty =
             DependencyProperty.RegisterAttached(
                 "_isEditingElementStyleManaged",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_falseBox));
+                new PropertyMetadata(false));
 
         static DataGridAssist()
         {
@@ -106,7 +106,7 @@ namespace Crystal.UI.Controls
                 "EnableEditBoxAssist",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_falseBox, OnEnableEditBoxAssistChanged));
+                new PropertyMetadata(false, OnEnableEditBoxAssistChanged));
 
         /// <summary>Gets whether the edit box assist is enabled for the data grid.</summary>
         /// <param name="element">The data grid whose attached property value is being read.</param>
@@ -134,7 +134,7 @@ namespace Crystal.UI.Controls
                 "EditTextOnSingleClick",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_trueBox));
+                new PropertyMetadata(true));
 
         /// <summary>Gets whether a single click starts editing of a text cell (F2, double click and typing always do).</summary>
         /// <param name="element">The data grid whose attached property value is being read.</param>
@@ -161,7 +161,7 @@ namespace Crystal.UI.Controls
                 "PreventHorizontalJumpOnClick",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets whether the automatic horizontal scroll to the start of a wide row is suppressed on click.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

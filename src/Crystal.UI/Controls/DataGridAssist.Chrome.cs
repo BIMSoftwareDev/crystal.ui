@@ -279,7 +279,7 @@ namespace Crystal.UI.Controls
                 "ShowEmptyWhenNoItems",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_trueBox));
+                new PropertyMetadata(true));
 
         /// <summary>
         /// Gets the value of the <c>ShowEmptyWhenNoItems</c> attached property for the specified element.
@@ -310,7 +310,7 @@ namespace Crystal.UI.Controls
                 "IsLoading",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata(_falseBox, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>
         /// Gets the value of the <c>IsLoading</c> attached property for the specified element.
@@ -373,7 +373,7 @@ namespace Crystal.UI.Controls
                 "IsEmptyStateVisible",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_falseBox));
+                new PropertyMetadata(false));
 
         /// <summary>
         /// Gets the value of the <c>IsEmptyStateVisible</c> attached property for the specified element.

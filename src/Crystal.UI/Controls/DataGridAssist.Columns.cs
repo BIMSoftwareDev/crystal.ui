@@ -226,7 +226,7 @@ namespace Crystal.UI.Controls
                 "ApplyColumnStyles",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(_falseBox, OnApplyColumnStylesChanged));
+                new PropertyMetadata(false, OnApplyColumnStylesChanged));
 
         /// <summary>Sets whether the column styles of the grid are applied to every column, including the ones added later.</summary>
         /// <param name="element">The grid whose attached property value is set.</param>

@@ -91,6 +91,7 @@ jobs:
           dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj
           -c Release --no-build
           --collect:"XPlat Code Coverage"
+          --blame-hang --blame-hang-timeout 00:05:00 --blame-hang-dump-type none
           --logger "trx;LogFileName=test-results.trx"
           --results-directory TestResults
 

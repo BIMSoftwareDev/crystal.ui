@@ -289,10 +289,15 @@ jobs:
           if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($version))\]") {
             throw "CHANGELOG.md has no '## [$version]' section - move [Unreleased] to [$version] before tagging"
           }
-          # The release tag must be an annotated tag (git tag -a): git cat-file -t prints "tag" for an
-          # annotated tag and "commit" for a lightweight one.
-          $tagType = (git cat-file -t "${{ github.ref_name }}").Trim()
-          if ($tagType -ne 'tag') {
+          # The release tag must be an annotated tag (git tag -a). actions/checkout fetches a shallow tag
+          # ref that can point straight at the commit, so ask the remote: a peeled ref (refs/tags/v1.2.0^{})
+          # exists only for an annotated tag.
+          $tagRefs = @(git ls-remote --tags origin "${{ github.ref_name }}")
+          $peeled = @($tagRefs | Where-Object { $_ -like '*^{}' })
+          if ($tagRefs.Count -eq 0) {
+            throw "the tag ${{ github.ref_name }} is not on the remote"
+          }
+          if ($peeled.Count -eq 0) {
             throw "the tag ${{ github.ref_name }} is lightweight - create it with: git tag -a ${{ github.ref_name }} -m 'Crystal.UI $version'"
           }
 

@@ -228,7 +228,7 @@ namespace Crystal.UI.Controls
                 "ShowRowHover",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>
         /// Gets the value of the <c>ShowRowHover</c> attached property for the specified element.
@@ -388,7 +388,7 @@ namespace Crystal.UI.Controls
                 "ShowSelectionIndicator",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new FrameworkPropertyMetadata(_falseBox, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>
         /// Gets the value of the <c>ShowSelectionIndicator</c> attached property for the specified element.

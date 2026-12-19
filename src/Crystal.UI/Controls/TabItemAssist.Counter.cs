@@ -25,6 +25,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasCounter</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasCounter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -34,6 +35,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasCounter</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasCounter(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -53,6 +56,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Counter</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetCounter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -62,6 +66,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Counter</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCounter(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -93,6 +99,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasCounterBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasCounterBackground(DependencyObject element)
         {
@@ -115,6 +122,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CounterBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetCounterBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -124,6 +132,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CounterBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCounterBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -146,6 +156,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasCounterForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasCounterForeground(DependencyObject element)
         {
@@ -168,6 +179,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CounterForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetCounterForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -177,6 +189,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CounterForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCounterForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
             HasHelperTextPropertyKey.DependencyProperty;
 
         /// <summary>Gets a value indicating whether the element shows a helper text, that is whether <c>HelperText</c> is set to a non empty string.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasHelperText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -37,6 +38,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, OnHelperTextChanged));
 
         /// <summary>Gets the value of the <c>HelperText</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetHelperText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +46,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HelperText</c> attached property, the text shown below the check box caption.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -65,6 +69,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>HelperTextForeground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHelperTextForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -72,6 +77,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HelperTextForeground</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperTextForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -87,6 +94,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(12.0));
 
         /// <summary>Gets the value of the <c>HelperTextFontSize</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetHelperTextFontSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -94,6 +102,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HelperTextFontSize</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperTextFontSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -109,6 +119,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(FontWeights.Regular));
 
         /// <summary>Gets the value of the <c>HelperTextFontWeight</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FontWeight GetHelperTextFontWeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +127,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HelperTextFontWeight</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHelperTextFontWeight(DependencyObject element, FontWeight value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

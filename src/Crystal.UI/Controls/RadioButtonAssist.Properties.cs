@@ -30,6 +30,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the focus ring of the radio button should be visible.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsFocusVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -87,6 +88,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Size</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static RadioButtonSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -96,6 +98,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Size</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, RadioButtonSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +120,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ContentPlacement</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static RadioButtonContentPlacement GetContentPlacement(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -125,6 +130,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ContentPlacement</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetContentPlacement(DependencyObject element, RadioButtonContentPlacement value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

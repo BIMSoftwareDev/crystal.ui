@@ -103,6 +103,7 @@ namespace Crystal.UI.Controls
                 IsValidDefaultSize);
 
         /// <summary>Gets the value of the <c>DefaultSize</c> attached property for the specified element; 20 by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetDefaultSize(DependencyObject element)
         {
@@ -113,6 +114,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>DefaultSize</c> attached property, the size nested icons fall back to.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDefaultSize(DependencyObject element, double value)
         {
             if (element is null)
@@ -159,6 +162,7 @@ namespace Crystal.UI.Controls
         /// Measures the icon at its explicit <c>Size</c>, or at the inherited default size, bounded by the constraint
         /// and by the explicit width and height when they are set.
         /// </summary>
+        /// <param name="constraint">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size constraint)
         {
             var explicitSize = Size;

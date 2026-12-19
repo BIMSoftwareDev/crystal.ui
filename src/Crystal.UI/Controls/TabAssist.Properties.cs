@@ -27,6 +27,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(CrystalTabVariant.Underlined));
 
         /// <summary>Gets the visual variant of the tabs.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTabVariant GetVariant(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -34,6 +35,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the visual variant of the tabs.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, CrystalTabVariant value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -49,6 +52,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(CrystalTabSize.Md));
 
         /// <summary>Gets the size of the tabs.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTabSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -56,6 +60,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the size of the tabs.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, CrystalTabSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -71,6 +77,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether tabs show a hover highlight.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -78,6 +85,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether tabs show a hover highlight.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -93,6 +102,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the background brush of a tab while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHoverBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -100,6 +110,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the background brush of a tab while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHoverBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -115,6 +127,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the tab strip scrolls when its tabs do not fit.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsScrollable(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -122,6 +135,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the tab strip scrolls when its tabs do not fit.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsScrollable(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -137,6 +152,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets whether the tabs share the width of the strip equally.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsFullWidth(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -144,6 +160,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the tabs share the width of the strip equally.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsFullWidth(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -160,6 +178,7 @@ namespace Crystal.UI.Controls
                 IsValidNonNegativeDouble);
 
         /// <summary>Gets the space between tabs.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetItemSpacing(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -167,6 +186,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the space between tabs.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetItemSpacing(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -186,6 +207,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the brush of the underline or side indicator of the selected tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetIndicatorBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -193,6 +215,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush of the underline or side indicator of the selected tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIndicatorBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -211,6 +235,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the side indicator of the selected vertical tab is shown.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelectionIndicator(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -218,6 +243,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the side indicator of the selected vertical tab is shown.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowSelectionIndicator(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -235,6 +262,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the brush of the side indicator of the selected vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectionIndicatorBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -242,6 +270,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush of the side indicator of the selected vertical tab; <c>null</c> uses the indicator brush.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectionIndicatorBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -258,6 +288,7 @@ namespace Crystal.UI.Controls
                 IsValidNonNegativeDouble);
 
         /// <summary>Gets the width of the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetSelectionIndicatorWidth(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -265,6 +296,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the width of the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectionIndicatorWidth(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -283,6 +316,7 @@ namespace Crystal.UI.Controls
                 IsValidLengthOrAuto);
 
         /// <summary>Gets the height of the side indicator of a vertical tab; <c>NaN</c> stretches it with the indicator margin.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetSelectionIndicatorHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -290,6 +324,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the height of the side indicator of a vertical tab; <c>NaN</c> stretches it with the indicator margin.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectionIndicatorHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -305,6 +341,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(DefaultIndicatorCornerRadius));
 
         /// <summary>Gets the corner radius of the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetSelectionIndicatorCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -312,6 +349,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the corner radius of the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectionIndicatorCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -327,6 +366,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(DefaultIndicatorMargin));
 
         /// <summary>Gets the margin around the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetSelectionIndicatorMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -334,6 +374,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the margin around the side indicator of a vertical tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSelectionIndicatorMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -349,6 +391,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the brush of the border line of the tab strip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetStripBorderBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -356,6 +399,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush of the border line of the tab strip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetStripBorderBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -371,6 +416,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the border line of the tab strip is drawn.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsStripBorderVisible(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -378,6 +424,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the border line of the tab strip is drawn.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsStripBorderVisible(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

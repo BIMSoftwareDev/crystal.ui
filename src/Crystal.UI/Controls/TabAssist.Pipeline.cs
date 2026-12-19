@@ -52,6 +52,7 @@ namespace Crystal.UI.Controls
         /// Requests closing of the tab: raises the closing event and, unless a handler cancels it, runs the close command
         /// or removes the tab when automatic removal is enabled. Returns whether the tab was closed.
         /// </summary>
+        /// <param name="tabItem">The tab item to close.</param>
         public static bool RequestCloseTab(TabItem tabItem)
         {
             if (tabItem is null || !tabItem.IsEnabled || !TabItemAssist.GetIsClosable(tabItem))

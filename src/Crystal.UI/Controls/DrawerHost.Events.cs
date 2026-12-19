@@ -31,6 +31,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DrawerOpened</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments for the <c>DrawerOpened</c> event.</param>
         protected virtual void OnDrawerOpened(DrawerOpenedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         /// <summary>Identifies the <c>DrawerClosing</c> routed event.</summary>
@@ -49,6 +50,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DrawerClosing</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments for the <c>DrawerClosing</c> event.</param>
         protected virtual void OnDrawerClosing(DrawerClosingEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         /// <summary>Identifies the <c>DrawerClosed</c> routed event.</summary>
@@ -67,6 +69,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Raises the <c>DrawerClosed</c> routed event.</summary>
+        /// <param name="eventArgs">The event arguments for the <c>DrawerClosed</c> event.</param>
         protected virtual void OnDrawerClosed(DrawerClosedEventArgs eventArgs) => RaiseEvent(eventArgs);
 
         #endregion Events (Opened / Closing / Closed)
@@ -76,6 +79,7 @@ namespace Crystal.UI.Controls
         /// Returns a value indicating whether the drawer at the given edge of the host is open; throws
         /// <c>ArgumentOutOfRangeException</c> for any value that is not a side of the dock.
         /// </summary>
+        /// <param name="dock">The edge of the host the drawer is docked to.</param>
         public bool IsDrawerOpen(Dock dock) => dock switch
         {
             Dock.Left => IsLeftDrawerOpen,
@@ -89,6 +93,7 @@ namespace Crystal.UI.Controls
         /// Returns the open mode the drawer at the given edge is shown with: the mode set for that drawer,
         /// or the host-wide one when it has none.
         /// </summary>
+        /// <param name="dock">The edge of the host the drawer is docked to.</param>
         public DrawerHostOpenMode GetEffectiveOpenMode(Dock dock)
         {
             var specific = dock switch
@@ -106,12 +111,15 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Opens the drawer at the given edge of the host.</summary>
+        /// <param name="dock">The edge of the host the drawer is docked to.</param>
         public void OpenDrawer(Dock dock) => SetDrawerOpen(dock, true);
 
         /// <summary>Closes the drawer at the given edge of the host.</summary>
+        /// <param name="dock">The edge of the host the drawer is docked to.</param>
         public void CloseDrawer(Dock dock) => SetDrawerOpen(dock, false);
 
         /// <summary>Opens the drawer at the given edge of the host when it is closed and closes it otherwise.</summary>
+        /// <param name="dock">The edge of the host the drawer is docked to.</param>
         public void ToggleDrawer(Dock dock) => SetDrawerOpen(dock, !IsDrawerOpen(dock));
 
         /// <summary>Closes every open drawer of the host.</summary>

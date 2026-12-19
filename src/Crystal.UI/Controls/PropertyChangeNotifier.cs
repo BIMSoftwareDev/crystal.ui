@@ -18,10 +18,14 @@ namespace Crystal.UI.Controls
         public event EventHandler? ValueChanged;
 
         /// <summary>Initializes a new instance of the <c>PropertyChangeNotifier</c> class for the property found at the given path.</summary>
+        /// <param name="propertySource">The object that exposes the watched property.</param>
+        /// <param name="path">The path of the property to watch.</param>
         public PropertyChangeNotifier(DependencyObject propertySource, string path) : this(propertySource, new PropertyPath(path))
         { }
 
         /// <summary>Initializes a new instance of the <c>PropertyChangeNotifier</c> class that watches the given dependency property.</summary>
+        /// <param name="propertySource">The object that exposes the watched property.</param>
+        /// <param name="property">The dependency property to watch.</param>
         public PropertyChangeNotifier(DependencyObject propertySource, DependencyProperty property) : this(propertySource, new PropertyPath(property))
         { }
 
@@ -29,6 +33,8 @@ namespace Crystal.UI.Controls
         /// Initializes a new instance of the <c>PropertyChangeNotifier</c> class and binds it to the given property
         /// path of the source object, which is held weakly.
         /// </summary>
+        /// <param name="propertySource">The object that exposes the watched property.</param>
+        /// <param name="property">The path of the property to watch.</param>
         public PropertyChangeNotifier(DependencyObject propertySource, PropertyPath property)
         {
             if (propertySource == null)

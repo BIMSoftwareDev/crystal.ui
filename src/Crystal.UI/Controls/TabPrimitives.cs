@@ -76,6 +76,7 @@ namespace Crystal.UI.Controls
         /// Measures the visible tabs, applies the item spacing and, when <c>IsFullWidth</c> is set, distributes the free space
         /// between the tabs before returning their total size.
         /// </summary>
+        /// <param name="availableSize">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size availableSize)
         {
             _visibleChildren.Clear();
@@ -165,6 +166,7 @@ namespace Crystal.UI.Controls
         /// Places the visible tabs one after another with the configured spacing, stretching them over the whole strip
         /// when <c>IsFullWidth</c> is set.
         /// </summary>
+        /// <param name="finalSize">The final size this element has been given.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var count = _visibleChildren.Count;

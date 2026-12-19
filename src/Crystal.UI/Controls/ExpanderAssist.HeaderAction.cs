@@ -24,6 +24,7 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasHeaderActionProperty = _hasHeaderActionPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether the header of the expander shows an action element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderAction(DependencyObject element)
         {
@@ -42,6 +43,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasHeaderActionPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the action element shown at the right end of the header of the expander, usually a button.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetHeaderAction(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -49,6 +51,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the action element shown at the right end of the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderAction(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -64,6 +68,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the template that renders the header action of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetHeaderActionTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -71,6 +76,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the template that renders the header action of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderActionTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -86,6 +93,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the selector that chooses the template of the header action at run time.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplateSelector? GetHeaderActionTemplateSelector(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -93,6 +101,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the selector that chooses the template of the header action at run time.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderActionTemplateSelector(DependencyObject element, DataTemplateSelector? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -108,6 +118,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(new Thickness(8, 0, 0, 0), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the margin around the header action of the expander; by default 8 units on the left keep it apart from the header text.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetHeaderActionMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -115,6 +126,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the margin around the header action of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderActionMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

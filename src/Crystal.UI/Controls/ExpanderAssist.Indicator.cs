@@ -19,6 +19,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(ExpanderToggleKind.Chevron, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the value of the <c>ToggleKind</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ExpanderToggleKind GetToggleKind(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -26,6 +27,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ToggleKind</c> attached property, the shape of the indicator that toggles the expander; a chevron by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetToggleKind(DependencyObject element, ExpanderToggleKind value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -41,6 +44,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(ExpanderTogglePlacement.Right, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the value of the <c>TogglePlacement</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ExpanderTogglePlacement GetTogglePlacement(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -48,6 +52,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>TogglePlacement</c> attached property, the side of the header the toggle indicator is placed at; on the right by default.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTogglePlacement(DependencyObject element, ExpanderTogglePlacement value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -63,6 +69,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the value of the <c>ToggleForeground</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetToggleForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -70,6 +77,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ToggleForeground</c> attached property, the brush of the toggle indicator.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetToggleForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -86,6 +95,7 @@ namespace Crystal.UI.Controls
                 IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>ToggleSize</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetToggleSize(DependencyObject element)
         {
@@ -94,6 +104,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ToggleSize</c> attached property, the size of the toggle indicator.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetToggleSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -112,6 +124,7 @@ namespace Crystal.UI.Controls
             _hasExpanderButtonContentPropertyKey.DependencyProperty;
 
         /// <summary>Gets a value indicating whether the expander has custom expander button content, that is whether <c>ExpanderButtonContent</c> is set.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasExpanderButtonContent(DependencyObject element)
         {
@@ -130,6 +143,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasExpanderButtonContentPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the value of the <c>ExpanderButtonContent</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetExpanderButtonContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -137,6 +151,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ExpanderButtonContent</c> attached property, the content shown inside the expander button.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetExpanderButtonContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -155,6 +171,7 @@ namespace Crystal.UI.Controls
             _hasToggleButtonStylePropertyKey.DependencyProperty;
 
         /// <summary>Gets a value indicating whether the expander has a custom toggle button style, that is whether <c>ToggleButtonStyle</c> is set.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasToggleButtonStyle(DependencyObject element)
         {
@@ -173,6 +190,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasToggleButtonStylePropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the value of the <c>ToggleButtonStyle</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Style? GetToggleButtonStyle(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -180,6 +198,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ToggleButtonStyle</c> attached property, the style applied to the button that toggles the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetToggleButtonStyle(DependencyObject element, Style? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

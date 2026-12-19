@@ -14,6 +14,8 @@ namespace Crystal.UI.Controls
         #region Error
 
         /// <summary>Shows a modal error dialog with the given message and returns the result of the dialog.</summary>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalErrorDialog(string message, Action<CrystalDialogOptions>? options = null)
             => ShowErrorInternal(
                 opts =>
@@ -23,6 +25,9 @@ namespace Crystal.UI.Controls
                 });
 
         /// <summary>Shows a modal error dialog with the given title and message and returns the result of the dialog.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalErrorDialog(string title, string message, Action<CrystalDialogOptions>? options = null)
             => ShowErrorInternal(
                 opts =>
@@ -33,6 +38,10 @@ namespace Crystal.UI.Controls
                 });
 
         /// <summary>Shows a modal error dialog with the given title, message and additional message and returns the result of the dialog.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
+        /// <param name="additionalMessage">The additional details shown below the message.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalErrorDialog(
             string title,
             string message,
@@ -48,6 +57,8 @@ namespace Crystal.UI.Controls
                 });
 
         /// <summary>Shows a modal error dialog for the given exception, including the details of the exception as additional message.</summary>
+        /// <param name="exception">The exception whose message and details are shown.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalErrorDialog(Exception exception, Action<CrystalDialogOptions>? options = null)
         {
             if (exception is null)
@@ -63,6 +74,9 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a modal error dialog for the given exception under the given title, including the details of the exception as additional message.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="exception">The exception whose message and details are shown.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalErrorDialog(
             string title,
             Exception exception,
@@ -82,6 +96,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a modal error dialog configured by the given callback and returns the result of the dialog.</summary>
+        /// <param name="options">The callback that configures the dialog options.</param>
         public static bool? ShowCrystalErrorDialog(Action<CrystalDialogOptions> options)
         {
             if (options is null)

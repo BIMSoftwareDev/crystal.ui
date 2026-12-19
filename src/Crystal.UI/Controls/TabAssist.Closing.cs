@@ -27,6 +27,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets whether the tabs of the control can be closed.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetAreTabsClosable(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -34,6 +35,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the tabs of the control can be closed.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAreTabsClosable(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -49,6 +52,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabCloseButtonDisplay.Always));
 
         /// <summary>Gets when the close button of a tab is visible.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static TabCloseButtonDisplay GetCloseButtonDisplay(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -56,6 +60,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets when the close button of a tab is visible.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCloseButtonDisplay(DependencyObject element, TabCloseButtonDisplay value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -71,6 +77,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether a middle click closes the tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetCloseOnMiddleClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -78,6 +85,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether a middle click closes the tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCloseOnMiddleClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -93,6 +102,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether a closed tab is removed from the control when no close command is set.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetAutoRemoveOnClose(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -100,6 +110,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether a closed tab is removed from the control when no close command is set.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAutoRemoveOnClose(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -115,6 +127,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the command run when a tab is closed.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ICommand? GetCloseCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -122,6 +135,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the command run when a tab is closed.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCloseCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -137,6 +152,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets whether the add tab button is shown.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetCanUserAddTab(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -144,6 +160,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the add tab button is shown.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCanUserAddTab(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -159,6 +177,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the command run by the add tab button.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ICommand? GetAddTabCommand(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -166,6 +185,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the command run by the add tab button.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAddTabCommand(DependencyObject element, ICommand? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -181,6 +202,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the parameter passed to the add tab command.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetAddTabCommandParameter(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -188,6 +210,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the parameter passed to the add tab command.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAddTabCommandParameter(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -203,6 +227,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Gets the tooltip of the add tab button.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetAddTabToolTip(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -210,6 +235,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the tooltip of the add tab button.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAddTabToolTip(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

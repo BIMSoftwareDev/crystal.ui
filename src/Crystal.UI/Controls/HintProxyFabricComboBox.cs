@@ -14,6 +14,7 @@ namespace Crystal.UI.Controls
             private bool _isDisposed;
 
             /// <summary>Initializes a new instance of the <c>ComboBoxHintProxy</c> class and subscribes to the notifications of the combo box.</summary>
+            /// <param name="comboBox">The combo box whose notifications are observed.</param>
             public ComboBoxHintProxy(ComboBox comboBox)
             {
                 _comboBox = comboBox ?? throw new ArgumentNullException(nameof(comboBox));

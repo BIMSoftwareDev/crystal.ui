@@ -65,6 +65,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalDialogBase</c> class and applies the options filled in by the given callback.
         /// </summary>
+        /// <param name="configure">The callback that fills in the options of the dialog; <c>null</c> applies no options.</param>
         protected CrystalDialogBase(Action<CrystalDialogOptions>? configure) : this()
         {
             if (configure is null)
@@ -108,6 +109,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Pins the measured size of a resizable dialog that sizes to its content and switches <c>SizeToContent</c> to manual, so the window can afterwards be resized freely.
         /// </summary>
+        /// <param name="e">The event data for the content-rendered event.</param>
         protected override void OnContentRendered(EventArgs e)
         {
             base.OnContentRendered(e);
@@ -129,6 +131,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Synchronizes the window chrome whenever the resize mode changes.
         /// </summary>
+        /// <param name="e">The event data that describes the property that changed.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
@@ -140,6 +143,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Closes the dialog with the canceled result when Escape is pressed, provided that the close or cancel button is shown.
         /// </summary>
+        /// <param name="e">The event data that describes the key press.</param>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -157,6 +161,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Falls back to the canceled result when the dialog was closed without an explicit result, resets the copy feedback and detaches the template button handlers.
         /// </summary>
+        /// <param name="e">The event data for the closed event.</param>
         protected override void OnClosed(EventArgs e)
         {
             if (!_isClosingWithExplicitResult)
@@ -217,6 +222,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Closes the dialog with the given result. When the window runs in a modal loop the dialog result is assigned, otherwise the window is simply closed.
         /// </summary>
+        /// <param name="result">The result the dialog closes with, reported through <c>Result</c>.</param>
+        /// <param name="dialogResult">The value assigned to <c>DialogResult</c> when the dialog runs in a modal loop.</param>
         protected void CloseWithResult(CrystalDialogResult result, bool? dialogResult)
         {
             _isClosingWithExplicitResult = true;
@@ -333,6 +340,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Applies the size, text, icon and button options to the dialog. Options that are not set keep their current value.
         /// </summary>
+        /// <param name="options">The options to apply; <c>null</c> leaves the dialog unchanged.</param>
         protected void ApplyOptions(CrystalDialogOptions? options)
         {
             if (options is null)

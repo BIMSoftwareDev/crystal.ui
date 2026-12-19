@@ -418,6 +418,8 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(120d));
 
         /// <summary>Sets the value of the <c>ContentMaxHeight</c> attached property, the maximum height of the message content before it is clipped or scrolled; 120 device independent pixels by default.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetContentMaxHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -425,6 +427,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Gets the value of the <c>ContentMaxHeight</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetContentMaxHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

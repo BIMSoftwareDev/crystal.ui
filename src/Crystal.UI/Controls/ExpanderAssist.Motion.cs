@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the expand and collapse of the expander is animated; on by default.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsAnimated(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -29,6 +30,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the expand and collapse of the expander is animated.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsAnimated(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +47,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_defaultAnimationDuration));
 
         /// <summary>Gets how long the expand and collapse animation of the expander lasts.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Duration GetAnimationDuration(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -51,6 +55,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets how long the expand and collapse animation of the expander lasts.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetAnimationDuration(DependencyObject element, Duration value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -69,6 +75,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, OnGroupNameChanged));
 
         /// <summary>Gets the accordion group of the expander: expanders that share a group name collapse each other when one of them opens.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetGroupName(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -76,6 +83,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the accordion group of the expander; an empty value leaves it out of any group.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetGroupName(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

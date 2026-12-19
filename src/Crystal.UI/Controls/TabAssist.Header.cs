@@ -33,6 +33,7 @@ namespace Crystal.UI.Controls
         /// Gets the value of the <c>HasHeaderLeadingContent</c> attached property for the specified element:
         /// <c>true</c> while a leading header content is set.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderLeadingContent(DependencyObject element)
         {
@@ -51,6 +52,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasHeaderLeadingContentPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the value of the <c>HeaderLeadingContent</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetHeaderLeadingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -58,6 +60,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HeaderLeadingContent</c> attached property, the content shown before the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderLeadingContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -73,6 +77,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>HeaderLeadingContentTemplate</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetHeaderLeadingContentTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -80,6 +85,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HeaderLeadingContentTemplate</c> attached property, the template that renders the leading header content.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderLeadingContentTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -101,6 +108,7 @@ namespace Crystal.UI.Controls
         /// Gets the value of the <c>HasHeaderTrailingContent</c> attached property for the specified element:
         /// <c>true</c> while a trailing header content is set.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderTrailingContent(DependencyObject element)
         {
@@ -119,6 +127,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasHeaderTrailingContentPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the value of the <c>HeaderTrailingContent</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetHeaderTrailingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -126,6 +135,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HeaderTrailingContent</c> attached property, the content shown after the tab header.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderTrailingContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -141,6 +152,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>HeaderTrailingContentTemplate</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetHeaderTrailingContentTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -148,6 +160,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>HeaderTrailingContentTemplate</c> attached property, the template that renders the trailing header content.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeaderTrailingContentTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

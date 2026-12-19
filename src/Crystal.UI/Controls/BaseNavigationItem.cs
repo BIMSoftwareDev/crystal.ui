@@ -52,6 +52,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Raises the <c>PropertyChanged</c> event.
         /// </summary>
+        /// <param name="propertyName">The name of the property that changed.</param>
         protected virtual void OnPropertyChanged(string propertyName)
         {
             if (!string.IsNullOrWhiteSpace(propertyName))

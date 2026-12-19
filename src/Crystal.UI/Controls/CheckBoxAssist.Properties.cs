@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Size</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static CheckBoxSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -35,6 +36,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Size</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSize(DependencyObject element, CheckBoxSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -55,6 +58,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ContentPlacement</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static CheckBoxContentPlacement GetContentPlacement(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -64,6 +68,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ContentPlacement</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetContentPlacement(DependencyObject element, CheckBoxContentPlacement value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -87,6 +93,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CornerRadius</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -96,6 +103,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CornerRadius</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +125,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IndicatorWidth</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetIndicatorWidth(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -125,6 +135,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IndicatorWidth</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIndicatorWidth(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -145,6 +157,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IndicatorHeight</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetIndicatorHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -154,6 +167,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IndicatorHeight</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIndicatorHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -174,6 +189,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ThumbSize</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetThumbSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -183,6 +199,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ThumbSize</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetThumbSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -203,6 +221,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CheckedBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Brush? GetCheckedBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -212,6 +231,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CheckedBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCheckedBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -232,6 +253,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CheckedForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Brush? GetCheckedForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -241,6 +263,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CheckedForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCheckedForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -261,6 +285,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ThumbBrush</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Brush? GetThumbBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -270,6 +295,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ThumbBrush</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetThumbBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -290,6 +317,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ThumbProgress</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetThumbProgress(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -299,6 +327,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ThumbProgress</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetThumbProgress(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

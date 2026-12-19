@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(CrystalTabVariant.Underlined));
 
         /// <summary>Gets the visual variant of the tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTabVariant GetVariant(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -29,6 +30,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the visual variant of the tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, CrystalTabVariant value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +47,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(CrystalTabSize.Md));
 
         /// <summary>Gets the size of the tab.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CrystalTabSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -51,6 +55,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the size of the tab.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, CrystalTabSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -66,6 +72,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabAssist.BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the tab shows a hover highlight.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -73,6 +80,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the tab shows a hover highlight.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +97,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the background brush of the tab while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHoverBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -95,6 +105,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the background brush of the tab while the pointer is over it.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHoverBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -110,6 +122,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabCloseButtonDisplay.Always));
 
         /// <summary>Gets when the close button of the tab is visible.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static TabCloseButtonDisplay GetCloseButtonDisplay(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -117,6 +130,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets when the close button of the tab is visible.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCloseButtonDisplay(DependencyObject element, TabCloseButtonDisplay value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

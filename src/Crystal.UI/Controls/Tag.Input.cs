@@ -81,6 +81,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Captures the mouse and shows the pressed state when the interactive and enabled tag is pressed outside a nested button or text box.</summary>
+        /// <param name="e">The event data of the left mouse button press.</param>
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);
@@ -102,6 +103,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Updates the pressed state while the left button is held, depending on whether the pointer is still over the tag.</summary>
+        /// <param name="e">The event data of the mouse movement.</param>
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
@@ -114,6 +116,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Releases the mouse capture and raises the click when the button was released over the interactive and enabled tag.</summary>
+        /// <param name="e">The event data of the left mouse button release.</param>
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonUp(e);
@@ -131,6 +134,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Resets the pressed state when the tag loses the mouse capture.</summary>
+        /// <param name="e">The event data of the lost mouse capture.</param>
         protected override void OnLostMouseCapture(MouseEventArgs e)
         {
             base.OnLostMouseCapture(e);
@@ -138,6 +142,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Handles the space and enter keys by clicking an interactive tag, and delete and back by closing a tag that shows its close button.</summary>
+        /// <param name="e">The event data of the key press.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);

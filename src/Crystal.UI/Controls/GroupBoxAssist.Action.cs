@@ -28,6 +28,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether a header action is set for the group box.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         [Browsable(false)]
         public static bool GetHasHeaderAction(DependencyObject element)
             => (bool)element.GetValue(HasHeaderActionProperty);
@@ -48,12 +49,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the content of the header action slot.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static object? GetHeaderAction(DependencyObject element)
             => element.GetValue(HeaderActionProperty);
 
         /// <summary>
         /// Sets the content of the header action slot; a non-null value also marks the action as present.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderAction(DependencyObject element, object? value)
             => element.SetValue(HeaderActionProperty, value);
 
@@ -73,12 +77,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the data template used to present the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static DataTemplate? GetHeaderActionTemplate(DependencyObject element)
             => (DataTemplate?)element.GetValue(HeaderActionTemplateProperty);
 
         /// <summary>
         /// Sets the data template used to present the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderActionTemplate(DependencyObject element, DataTemplate? value)
             => element.SetValue(HeaderActionTemplateProperty, value);
 
@@ -95,12 +102,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the template selector of the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static DataTemplateSelector? GetHeaderActionTemplateSelector(DependencyObject element)
             => (DataTemplateSelector?)element.GetValue(HeaderActionTemplateSelectorProperty);
 
         /// <summary>
         /// Sets the template selector of the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderActionTemplateSelector(DependencyObject element, DataTemplateSelector? value)
             => element.SetValue(HeaderActionTemplateSelectorProperty, value);
 
@@ -117,12 +127,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the margin of the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Thickness GetHeaderActionMargin(DependencyObject element)
             => (Thickness)element.GetValue(HeaderActionMarginProperty);
 
         /// <summary>
         /// Sets the margin of the header action.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderActionMargin(DependencyObject element, Thickness value)
             => element.SetValue(HeaderActionMarginProperty, value);
 
@@ -142,12 +155,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the divider under the group box header is visible.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static bool GetIsHeaderDividerVisible(DependencyObject element)
             => (bool)element.GetValue(IsHeaderDividerVisibleProperty);
 
         /// <summary>
         /// Sets a value indicating whether the divider under the group box header is visible.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsHeaderDividerVisible(DependencyObject element, bool value)
             => element.SetValue(IsHeaderDividerVisibleProperty, value);
 
@@ -165,6 +181,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the obsolete underline flag, which mirrors the divider visibility of the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         [Obsolete("Use GetIsHeaderDividerVisible.")]
         public static bool GetShowUnderline(DependencyObject element)
             => (bool)element.GetValue(ShowUnderlineProperty);
@@ -172,6 +189,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the obsolete underline flag, which updates the divider visibility of the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         [Obsolete("Use SetIsHeaderDividerVisible.")]
         public static void SetShowUnderline(DependencyObject element, bool value)
             => element.SetValue(ShowUnderlineProperty, value);
@@ -192,12 +211,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the brush of the divider under the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Brush? GetHeaderDividerBrush(DependencyObject element)
             => (Brush?)element.GetValue(HeaderDividerBrushProperty);
 
         /// <summary>
         /// Sets the brush of the divider under the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderDividerBrush(DependencyObject element, Brush? value)
             => element.SetValue(HeaderDividerBrushProperty, value);
 
@@ -214,12 +236,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the margin of the divider under the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Thickness GetHeaderDividerMargin(DependencyObject element)
             => (Thickness)element.GetValue(HeaderDividerMarginProperty);
 
         /// <summary>
         /// Sets the margin of the divider under the header.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderDividerMargin(DependencyObject element, Thickness value)
             => element.SetValue(HeaderDividerMarginProperty, value);
 

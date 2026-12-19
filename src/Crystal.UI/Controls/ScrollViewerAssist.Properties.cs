@@ -27,12 +27,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Placement</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetPlacement(DependencyObject element, ScrollBarPlacement value)
             => element.SetValue(PlacementProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>Placement</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ScrollBarPlacement GetPlacement(DependencyObject element)
             => (ScrollBarPlacement)element.GetValue(PlacementProperty);
 
@@ -52,12 +55,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsCompact</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsCompact(DependencyObject element, bool value)
             => element.SetValue(IsCompactProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>IsCompact</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsCompact(DependencyObject element)
             => (bool)element.GetValue(IsCompactProperty);
 
@@ -77,12 +83,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsAutoHideEnabled</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsAutoHideEnabled(DependencyObject element, bool value)
             => element.SetValue(IsAutoHideEnabledProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>IsAutoHideEnabled</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsAutoHideEnabled(DependencyObject element)
             => (bool)element.GetValue(IsAutoHideEnabledProperty);
 
@@ -102,12 +111,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CornerRectangleVisibility</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRectangleVisibility(DependencyObject element, Visibility value)
             => element.SetValue(CornerRectangleVisibilityProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>CornerRectangleVisibility</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Visibility GetCornerRectangleVisibility(DependencyObject element)
             => (Visibility)element.GetValue(CornerRectangleVisibilityProperty);
 
@@ -127,12 +139,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IgnorePadding</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIgnorePadding(DependencyObject element, bool value)
             => element.SetValue(IgnorePaddingProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>IgnorePadding</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIgnorePadding(DependencyObject element)
             => (bool)element.GetValue(IgnorePaddingProperty);
 

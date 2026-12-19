@@ -14,6 +14,8 @@ namespace Crystal.UI.Controls
         #region Dialog (bool?)
 
         /// <summary>Shows the modal dialog with the given message and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalDialog(string message, Action<CrystalDialogOptions>? options = null)
             => ShowDialogInternal(
                 opts =>
@@ -23,6 +25,9 @@ namespace Crystal.UI.Controls
                 }).DialogResult;
 
         /// <summary>Shows the modal dialog with the given title and message and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalDialog(string title, string message, Action<CrystalDialogOptions>? options = null)
             => ShowDialogInternal(
                 opts =>
@@ -33,6 +38,10 @@ namespace Crystal.UI.Controls
                 }).DialogResult;
 
         /// <summary>Shows the modal dialog with the given title, message and severity level and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="levelType">The severity level of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalDialog(
             string title,
             string message,
@@ -48,6 +57,10 @@ namespace Crystal.UI.Controls
                 }).DialogResult;
 
         /// <summary>Shows the modal dialog with the given title, message and additional message and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="additionalMessage">The additional text shown below the message.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalDialog(
             string title,
             string message,
@@ -63,6 +76,11 @@ namespace Crystal.UI.Controls
                 }).DialogResult;
 
         /// <summary>Shows the modal dialog with the given title, message, additional message and severity level and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="additionalMessage">The additional text shown below the message.</param>
+        /// <param name="levelType">The severity level of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static bool? ShowCrystalDialog(
             string title,
             string message,
@@ -80,6 +98,7 @@ namespace Crystal.UI.Controls
                 }).DialogResult;
 
         /// <summary>Shows the modal dialog configured by the given callback and returns <c>true</c> when it was accepted.</summary>
+        /// <param name="options">The callback that configures the dialog options.</param>
         public static bool? ShowCrystalDialog(Action<CrystalDialogOptions> options)
         {
             if (options is null)
@@ -92,6 +111,9 @@ namespace Crystal.UI.Controls
         #region Dialog (CrystalDialogResult — for the 3 buttons Accept / Reject / Cancel)
 
         /// <summary>Shows the three button dialog with the given title and message and reports which button was pressed.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static CrystalDialogResult ShowCrystalDialogResult(
             string title,
             string message,
@@ -105,6 +127,10 @@ namespace Crystal.UI.Controls
                 }).Result;
 
         /// <summary>Shows the three button dialog with the given title, message and severity level and reports which button was pressed.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The text of the dialog.</param>
+        /// <param name="levelType">The severity level of the dialog.</param>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public static CrystalDialogResult ShowCrystalDialogResult(
             string title,
             string message,
@@ -120,6 +146,7 @@ namespace Crystal.UI.Controls
                 }).Result;
 
         /// <summary>Shows the three button dialog configured by the given callback and reports which button was pressed.</summary>
+        /// <param name="options">The callback that configures the dialog options.</param>
         public static CrystalDialogResult ShowCrystalDialogResult(Action<CrystalDialogOptions> options)
         {
             if (options is null)

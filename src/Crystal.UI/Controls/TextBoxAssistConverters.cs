@@ -23,6 +23,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns <c>Collapsed</c> for <c>null</c> and for an empty string, <c>Visible</c> for any other value.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is null)
@@ -37,6 +41,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
@@ -54,6 +62,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns the given alignment, or <c>Center</c> when it is <c>Stretch</c> or not an alignment.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             return value is VerticalAlignment alignment && alignment != VerticalAlignment.Stretch
@@ -64,6 +76,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
@@ -81,6 +97,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Adds the offset (3 by default, or the parameter) to each corner and never goes below zero.
         /// </summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not CornerRadius radius)
@@ -102,6 +122,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
@@ -119,6 +143,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns "length / maxLength" when a positive maximum is given, and the length alone otherwise.
         /// </summary>
+        /// <param name="values">The values produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
             var length = values.Length > 0
@@ -140,6 +168,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetTypes">The types to convert to.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }
@@ -157,6 +189,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns the content of the first error when validation is active and errors are present, <c>null</c> otherwise.
         /// </summary>
+        /// <param name="values">The values produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
             if (values.Length < 2 || values[0] is not true)
@@ -170,6 +206,10 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Not supported: the conversion is one way.
         /// </summary>
+        /// <param name="value">The value that is produced by the binding target.</param>
+        /// <param name="targetTypes">The types to convert to.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the converter.</param>
         public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

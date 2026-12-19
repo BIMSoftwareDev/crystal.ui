@@ -145,6 +145,8 @@ namespace Crystal.UI.Controls
                 typeof(TabAssist));
 
         /// <summary>Adds a handler for the tab item closing event to the specified element.</summary>
+        /// <param name="element">The element the handler is attached to.</param>
+        /// <param name="handler">The handler to add for the tab item closing event.</param>
         public static void AddTabItemClosingHandler(DependencyObject element, EventHandler<TabItemClosingEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -152,6 +154,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Removes a handler for the tab item closing event from the specified element.</summary>
+        /// <param name="element">The element the handler is detached from.</param>
+        /// <param name="handler">The handler to remove for the tab item closing event.</param>
         public static void RemoveTabItemClosingHandler(DependencyObject element, EventHandler<TabItemClosingEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -167,6 +171,8 @@ namespace Crystal.UI.Controls
                 typeof(TabAssist));
 
         /// <summary>Adds a handler for the tab item closed event to the specified element.</summary>
+        /// <param name="element">The element the handler is attached to.</param>
+        /// <param name="handler">The handler to add for the tab item closed event.</param>
         public static void AddTabItemClosedHandler(DependencyObject element, EventHandler<TabItemClosedEventArgs> handler)
         {
             if (element is UIElement uiElement)
@@ -174,6 +180,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Removes a handler for the tab item closed event from the specified element.</summary>
+        /// <param name="element">The element the handler is detached from.</param>
+        /// <param name="handler">The handler to remove for the tab item closed event.</param>
         public static void RemoveTabItemClosedHandler(DependencyObject element, EventHandler<TabItemClosedEventArgs> handler)
         {
             if (element is UIElement uiElement)

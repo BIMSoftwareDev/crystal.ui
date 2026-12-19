@@ -102,6 +102,7 @@ namespace Crystal.UI.Controls
             => new CrystalTabControlAutomationPeer(this);
 
         /// <summary>Updates the cached content of the newly selected tab when content caching is on.</summary>
+        /// <param name="e">The event data of the selection change.</param>
         protected override void OnSelectionChanged(SelectionChangedEventArgs e)
         {
             base.OnSelectionChanged(e);
@@ -111,6 +112,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Clears the cached presenters when the items source changes and refreshes the content of the selected tab.</summary>
+        /// <param name="oldValue">The previous items source.</param>
+        /// <param name="newValue">The new items source.</param>
         protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
         {
             ClearCachedPresenters();
@@ -121,6 +124,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Keeps the cached presenters in step with the tabs: drops the ones of removed tabs and refreshes the content of the selected tab.</summary>
+        /// <param name="e">The event data of the collection change.</param>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             base.OnItemsChanged(e);
@@ -148,6 +152,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Refreshes the fallback content templates of the cached presenters when a content template property of the tab control changes.</summary>
+        /// <param name="e">The event data of the property change.</param>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);

@@ -11,6 +11,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>SnackbarOptions</c> class with the given semantic kind.
         /// </summary>
+        /// <param name="kind">The semantic kind of the notification.</param>
         public SnackbarOptions(SnackbarKind kind = SnackbarKind.Default)
         {
             Kind = kind;
@@ -81,6 +82,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the action of the notification: the button content and the handler that runs when it is pressed.
         /// </summary>
+        /// <param name="actionContent">The content of the action button.</param>
+        /// <param name="actionHandler">The handler that runs when the action button is pressed.</param>
         public SnackbarOptions WithAction(object actionContent, Action actionHandler)
         {
             if (actionContent is null)
@@ -98,6 +101,9 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the action of the notification with a typed handler that receives the given argument.
         /// </summary>
+        /// <param name="actionContent">The content of the action button.</param>
+        /// <param name="actionHandler">The handler that runs with the given argument when the action button is pressed.</param>
+        /// <param name="argument">The argument passed to the handler.</param>
         public SnackbarOptions WithAction<TArgument>(object actionContent, Action<TArgument?> actionHandler, TArgument? argument)
         {
             if (actionContent is null)

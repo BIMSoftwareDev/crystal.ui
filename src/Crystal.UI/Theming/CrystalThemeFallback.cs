@@ -10,6 +10,7 @@ namespace Crystal.UI.Theming
         /// <summary>
         /// Makes sure the element has a Crystal theme: when neither the application nor the element carries one, a shared theme with the current theme of the theme manager is added to it.
         /// </summary>
+        /// <param name="element">The element that receives a Crystal theme when it has none.</param>
         public static void EnsureTheme(FrameworkElement? element)
         {
             if (element is null)

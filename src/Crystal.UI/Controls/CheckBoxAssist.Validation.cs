@@ -19,6 +19,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
         /// <summary>Gets the value of the <c>IsInvalid</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsInvalid(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -26,6 +27,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>IsInvalid</c> attached property, marking the element as failing validation.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsInvalid(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -47,6 +50,7 @@ namespace Crystal.UI.Controls
         /// Gets the value of the <c>HasErrorText</c> attached property for the specified element:
         /// <c>true</c> while <c>ErrorText</c> holds any non-blank text.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -62,6 +66,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, OnErrorTextChanged));
 
         /// <summary>Gets the value of the <c>ErrorText</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetErrorText(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -69,6 +74,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>ErrorText</c> attached property; a non-blank text turns <c>HasErrorText</c> on.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetErrorText(DependencyObject element, string? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -90,6 +97,10 @@ namespace Crystal.UI.Controls
             /// Grows every corner of the source corner radius by the offset given as the converter parameter
             /// (2 when the parameter is neither a number nor a numeric string), clamping the result at zero.
             /// </summary>
+            /// <param name="value">The value produced by the binding source.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 var offset = 2.0;
@@ -116,6 +127,10 @@ namespace Crystal.UI.Controls
             }
 
             /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
+            /// <param name="value">The value that the binding target produces.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }
@@ -126,6 +141,10 @@ namespace Crystal.UI.Controls
             /// Returns a uniform corner radius of half the size given by the value, or an empty radius when the value
             /// is not a positive finite number.
             /// </summary>
+            /// <param name="value">The value produced by the binding source.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (value is double size && !double.IsNaN(size) && !double.IsInfinity(size) && size > 0.0)
@@ -137,6 +156,10 @@ namespace Crystal.UI.Controls
             }
 
             /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
+            /// <param name="value">The value that the binding target produces.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
                 => Binding.DoNothing;
         }
@@ -147,6 +170,10 @@ namespace Crystal.UI.Controls
             /// Computes the offset of a switch thumb: the free travel left after the thumb width, multiplied by the
             /// progress given as the third value. Returns 0 when a value is missing or not a number.
             /// </summary>
+            /// <param name="values">The values produced by the binding sources.</param>
+            /// <param name="targetType">The type of the binding target property.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object Convert(object[]? values, Type targetType, object? parameter, CultureInfo culture)
             {
                 if (values is null || values.Length < 3)
@@ -168,6 +195,10 @@ namespace Crystal.UI.Controls
             }
 
             /// <summary>Not supported; the converter is one-way only.</summary>
+            /// <param name="value">The value that the binding target produces.</param>
+            /// <param name="targetTypes">The types of the binding target properties.</param>
+            /// <param name="parameter">The converter parameter to use.</param>
+            /// <param name="culture">The culture to use in the conversion.</param>
             public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture)
                 => throw new NotSupportedException();
         }

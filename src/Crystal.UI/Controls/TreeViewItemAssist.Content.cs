@@ -29,6 +29,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether a leading content is set for the tree view item.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasLeadingContent(DependencyObject element)
         {
@@ -51,6 +52,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the content shown before the header of the tree view item.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetLeadingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -60,6 +62,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the content shown before the header of the tree view item; a non-null value also marks the leading content as present.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -79,6 +83,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the data template used to display the leading content.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetLeadingContentTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +93,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the data template used to display the leading content.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingContentTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -110,6 +117,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether a trailing content is set for the tree view item.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasTrailingContent(DependencyObject element)
         {
@@ -132,6 +140,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the content shown after the header of the tree view item.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetTrailingContent(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -141,6 +150,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the content shown after the header of the tree view item; a non-null value also marks the trailing content as present.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingContent(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -160,6 +171,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the data template used to display the trailing content.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetTrailingContentTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -169,6 +181,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the data template used to display the trailing content.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingContentTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

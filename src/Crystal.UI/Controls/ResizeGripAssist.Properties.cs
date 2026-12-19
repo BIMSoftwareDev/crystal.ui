@@ -30,6 +30,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Variant</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeGripVariant GetVariant(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -39,6 +40,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Variant</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, ResizeGripVariant value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -59,6 +62,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Size</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeGripSize GetSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -68,6 +72,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Size</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetSize(DependencyObject element, ResizeGripSize value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +94,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Corner</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeGripCorner GetCorner(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -97,6 +104,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Corner</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCorner(DependencyObject element, ResizeGripCorner value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +125,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the brush of the grip while the pointer is over it.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHoverForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -125,6 +135,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the brush of the grip while the pointer is over it.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHoverForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -144,6 +156,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the brush of the grip while it is being dragged.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetActiveForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -153,6 +166,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the brush of the grip while it is being dragged.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetActiveForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -176,6 +191,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Mode</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeGripMode GetMode(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -185,6 +201,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Mode</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetMode(DependencyObject element, ResizeGripMode value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -205,6 +223,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Direction</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ResizeGripDirection GetDirection(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -214,6 +233,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Direction</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetDirection(DependencyObject element, ResizeGripDirection value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -233,6 +254,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the element the grip resizes.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static FrameworkElement? GetTarget(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -242,6 +264,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the element the grip resizes, for example a multiline text box, a card, a border or a popup.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTarget(DependencyObject element, FrameworkElement? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -262,6 +286,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the grip hides itself when the parent window is maximized or cannot be resized.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetAutoHideInWindow(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -271,6 +296,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets a value indicating whether the grip hides itself when the parent window is maximized or cannot be resized.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAutoHideInWindow(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -300,6 +327,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether resizing of the parent window is currently suppressed.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsWindowResizeSuppressed(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -361,6 +389,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets a value indicating whether the grip is being dragged right now.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsDragging(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

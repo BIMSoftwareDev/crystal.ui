@@ -43,12 +43,15 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Initializes a new instance of the <c>PackIconExtension</c> class for the given icon kind.</summary>
+        /// <param name="kind">The icon kind of the icon to create.</param>
         public PackIconExtension(PackIconKind kind)
         {
             Kind = kind;
         }
 
         /// <summary>Initializes a new instance of the <c>PackIconExtension</c> class for the given icon kind and size.</summary>
+        /// <param name="kind">The icon kind of the icon to create.</param>
+        /// <param name="size">The size of the icon to create.</param>
         public PackIconExtension(PackIconKind kind, double size)
         {
             Kind = kind;
@@ -56,6 +59,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Creates the <c>PackIcon</c> element with the values that were set on the extension.</summary>
+        /// <param name="serviceProvider">The service provider of the markup extension.</param>
         public override object ProvideValue(IServiceProvider serviceProvider)
         {
             var result = new PackIcon { Kind = Kind };
@@ -107,12 +111,14 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Initializes a new instance of the <c>PackIconImageExtension</c> class for the given icon kind.</summary>
+        /// <param name="kind">The icon kind of the icon to create.</param>
         public PackIconImageExtension(PackIconKind kind)
         {
             Kind = kind;
         }
 
         /// <summary>Returns the frozen image source of the icon.</summary>
+        /// <param name="serviceProvider">The service provider of the markup extension.</param>
         public override object? ProvideValue(IServiceProvider serviceProvider)
             => Kind.ToImageSource(Brush, PaddingRatio);
     }

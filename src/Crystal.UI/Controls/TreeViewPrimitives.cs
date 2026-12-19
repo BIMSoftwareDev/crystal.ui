@@ -160,6 +160,7 @@ namespace Crystal.UI.Controls
         /// Measures one indentation width per level of the owning tree item and stores the depth it found
         /// in the depth attached property of the item.
         /// </summary>
+        /// <param name="availableSize">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size availableSize)
         {
             AttachOwner();
@@ -179,6 +180,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Draws the vertical guide line of every ancestor level of the owning tree item.</summary>
+        /// <param name="dc">The drawing context that renders the element.</param>
         protected override void OnRender(DrawingContext dc)
         {
             var depth = _cachedDepth;

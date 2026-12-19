@@ -151,6 +151,7 @@
         /// <summary>
         /// Whether this notification duplicates the other one: same content, action and indicators, and one of them is not required to be shown.
         /// </summary>
+        /// <param name="other">The other notification to compare with.</param>
         public bool IsDuplicate(SnackbarMessageQueueItem other)
         {
             if (other is null)
@@ -165,6 +166,7 @@
         /// <summary>
         /// Whether this notification has the same content, action and indicators as the other one.
         /// </summary>
+        /// <param name="other">The other notification to compare with.</param>
         public bool Equals(SnackbarMessageQueueItem? other)
         {
             if (ReferenceEquals(this, other))
@@ -181,6 +183,7 @@
         /// <summary>
         /// Whether this notification is equal to the given object, compared as notifications.
         /// </summary>
+        /// <param name="obj">The object to compare with.</param>
         public override bool Equals(object? obj) => Equals(obj as SnackbarMessageQueueItem);
 
         /// <summary>

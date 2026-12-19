@@ -5,6 +5,10 @@ namespace Crystal.UI.Controls
     internal static class BadgePlacementHelper
     {
         /// <summary>Calculates the top left corner of a badge of the given size so that it is anchored to the given placement on the target element, shifted by the given offset.</summary>
+        /// <param name="targetSize">The size of the element the badge is anchored to.</param>
+        /// <param name="badgeSize">The size of the badge.</param>
+        /// <param name="placement">The placement of the badge on the target element.</param>
+        /// <param name="offset">The offset added to the anchored position of the badge.</param>
         public static Point CalculatePosition(
             Size targetSize,
             Size badgeSize,

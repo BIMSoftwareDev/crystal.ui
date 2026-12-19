@@ -56,6 +56,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Ignores a left mouse button press that comes from an interactive element nested inside the header; otherwise toggles the expander as usual.
         /// </summary>
+        /// <param name="e">The event data that describes the mouse button press.</param>
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             if (IsFromNestedInteractiveElement(e.OriginalSource as DependencyObject))
@@ -67,6 +68,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Ignores key presses that come from an interactive element nested inside the header; otherwise handles the key as usual.
         /// </summary>
+        /// <param name="e">The event data that describes the key press.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (!ReferenceEquals(e.OriginalSource, this)

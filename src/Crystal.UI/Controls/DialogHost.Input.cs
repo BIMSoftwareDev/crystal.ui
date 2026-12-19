@@ -14,6 +14,7 @@ namespace Crystal.UI.Controls
         #region Input & Commands
 
         /// <summary>Handles the Escape key to close the current dialog when <c>CloseOnEscape</c> is set.</summary>
+        /// <param name="e">The event data of the key press.</param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -110,6 +111,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Activates the owning window when it is inactive and the pointer goes down inside the dialog host.</summary>
+        /// <param name="e">The event data of the mouse button press.</param>
         protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
         {
             if (Window.GetWindow(this) is { IsActive: false } window &&

@@ -199,6 +199,7 @@ namespace Crystal.UI.Controls
     public class TagAutomationPeer : FrameworkElementAutomationPeer
     {
         /// <summary>Initializes a new instance of the <c>TagAutomationPeer</c> class for the given tag.</summary>
+        /// <param name="owner">The tag the automation peer is created for.</param>
         public TagAutomationPeer(Tag owner)
             : base(owner)
         {

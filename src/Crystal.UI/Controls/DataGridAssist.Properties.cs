@@ -33,6 +33,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>Density</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataGridDensity GetDensity(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -42,6 +43,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>Density</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetDensity(DependencyObject element, DataGridDensity value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -65,6 +68,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>UniformCornerRadius</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetUniformCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -74,6 +78,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>UniformCornerRadius</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetUniformCornerRadius(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -95,6 +101,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ColumnHeaderMinHeight</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetColumnHeaderMinHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -104,6 +111,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ColumnHeaderMinHeight</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetColumnHeaderMinHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -124,6 +133,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ColumnHeaderPadding</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetColumnHeaderPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -133,6 +143,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ColumnHeaderPadding</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetColumnHeaderPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -153,6 +165,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>CellPadding</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetCellPadding(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -162,6 +175,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CellPadding</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCellPadding(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -186,6 +201,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HeaderBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHeaderBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -195,6 +211,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HeaderBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHeaderBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -215,6 +233,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowRowHover</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowRowHover(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -224,6 +243,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowRowHover</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowRowHover(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -244,6 +265,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HoverBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetHoverBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -253,6 +275,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HoverBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHoverBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -273,6 +297,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>SelectedBackground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectedBackground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -282,6 +307,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SelectedBackground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectedBackground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -302,6 +329,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>SelectedForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectedForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -311,6 +339,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SelectedForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectedForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -331,6 +361,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>SelectedCellBorderBrush</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectedCellBorderBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -340,6 +371,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SelectedCellBorderBrush</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectedCellBorderBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -360,6 +393,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ShowSelectionIndicator</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowSelectionIndicator(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -369,6 +403,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ShowSelectionIndicator</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowSelectionIndicator(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -389,6 +425,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>SelectionIndicatorBrush</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetSelectionIndicatorBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -398,6 +435,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>SelectionIndicatorBrush</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

@@ -194,6 +194,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Recomputes the effective, inner and focus ring corner radii when the size of the tag changes.
         /// </summary>
+        /// <param name="sizeInfo">The event data of the size change.</param>
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);

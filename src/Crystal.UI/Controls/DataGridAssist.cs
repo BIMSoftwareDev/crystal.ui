@@ -44,6 +44,8 @@ namespace Crystal.UI.Controls
             public INotifyCollectionChanged? SubscribedCollection;
 
             /// <summary>Applies the configured styles to the columns that were added, or to all columns when the collection was reset.</summary>
+            /// <param name="sender">The columns collection that raised the event.</param>
+            /// <param name="e">The event data of the collection change.</param>
             public void OnColumnsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 if (!_owner.TryGetTarget(out var dataGrid) || !GetApplyColumnStyles(dataGrid))
@@ -107,6 +109,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(_falseBox, OnEnableEditBoxAssistChanged));
 
         /// <summary>Gets whether the edit box assist is enabled for the data grid.</summary>
+        /// <param name="element">The data grid whose attached property value is being read.</param>
         public static bool GetEnableEditBoxAssist(DataGrid element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -114,6 +117,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the edit box assist is enabled for the data grid.</summary>
+        /// <param name="element">The data grid whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetEnableEditBoxAssist(DataGrid element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -132,6 +137,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(_trueBox));
 
         /// <summary>Gets whether a single click starts editing of a text cell (F2, double click and typing always do).</summary>
+        /// <param name="element">The data grid whose attached property value is being read.</param>
         public static bool GetEditTextOnSingleClick(DataGrid element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -139,6 +145,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether a single click starts editing of a text cell.</summary>
+        /// <param name="element">The data grid whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetEditTextOnSingleClick(DataGrid element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -156,6 +164,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(_trueBox, FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>Gets whether the automatic horizontal scroll to the start of a wide row is suppressed on click.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetPreventHorizontalJumpOnClick(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -163,6 +172,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the automatic horizontal scroll to the start of a wide row is suppressed on click.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetPreventHorizontalJumpOnClick(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -348,6 +359,7 @@ namespace Crystal.UI.Controls
     public sealed class DataGridHeaderPanel : Panel
     {
         /// <summary>Measures the header content and the sort icon; the content receives the width that is left by the icon.</summary>
+        /// <param name="availableSize">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size availableSize)
         {
             var count = InternalChildren.Count;
@@ -385,6 +397,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Places the header content first and the sort icon right after it, both centred vertically.</summary>
+        /// <param name="finalSize">The final size this element has been given.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             var count = InternalChildren.Count;
@@ -432,6 +445,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Returns <c>Visibility.Visible</c> when the value is not null and not an empty string, <c>Visibility.Collapsed</c> otherwise.</summary>
+        /// <param name="value">The value produced by the binding source.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             var hasValue = value switch
@@ -445,6 +462,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Not supported: always throws <c>NotSupportedException</c>.</summary>
+        /// <param name="value">The value that the binding target produces.</param>
+        /// <param name="targetType">The type of the binding target property.</param>
+        /// <param name="parameter">The converter parameter to use.</param>
+        /// <param name="culture">The culture to use in the conversion.</param>
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }

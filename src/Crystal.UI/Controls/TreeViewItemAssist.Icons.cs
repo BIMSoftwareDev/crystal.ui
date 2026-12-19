@@ -26,6 +26,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasLeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -35,6 +36,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasLeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasLeadingIcon(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -54,6 +57,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>LeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -63,6 +67,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingIcon(DependencyObject element, PackIconKind value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -88,6 +94,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasExpandedLeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasExpandedLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -97,6 +104,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasExpandedLeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasExpandedLeadingIcon(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -116,6 +125,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>ExpandedLeadingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetExpandedLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -125,6 +135,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>ExpandedLeadingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetExpandedLeadingIcon(DependencyObject element, PackIconKind value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -150,6 +162,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>IconSize</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetIconSize(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -159,6 +172,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IconSize</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -178,6 +193,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>LeadingIconForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetLeadingIconForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -187,6 +203,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>LeadingIconForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetLeadingIconForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -206,6 +224,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasTrailingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasTrailingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -215,6 +234,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>HasTrailingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHasTrailingIcon(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -234,6 +255,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>TrailingIcon</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetTrailingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -243,6 +265,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingIcon</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingIcon(DependencyObject element, PackIconKind value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -268,6 +292,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>TrailingIconForeground</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetTrailingIconForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -277,6 +302,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>TrailingIconForeground</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetTrailingIconForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

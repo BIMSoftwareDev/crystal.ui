@@ -87,6 +87,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Closes the open popup when the left button is released over a button inside its content, and lets the click pass through to the content otherwise.</summary>
+        /// <param name="e">The event data of the left mouse button release.</param>
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
             if (IsPopupOpen && !StaysOpen && _popup?.Child is { } popupChild)

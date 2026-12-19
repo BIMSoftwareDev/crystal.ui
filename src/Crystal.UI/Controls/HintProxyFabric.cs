@@ -15,11 +15,13 @@ namespace Crystal.UI.Controls
             /// <summary>
             /// Returns a value indicating whether this builder can handle the given control.
             /// </summary>
+            /// <param name="control">The control the builder is asked for.</param>
             public bool CanBuild(Control control) => _canBuild(control);
 
             /// <summary>
             /// Creates the hint proxy for the given control.
             /// </summary>
+            /// <param name="control">The control the proxy is created for.</param>
             public IHintProxy Build(Control control) => _build(control);
         }
 
@@ -36,6 +38,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Registers a builder for the kinds of control it accepts. It is inserted at the front of the list and therefore takes precedence over the builders registered before it.
         /// </summary>
+        /// <param name="canBuild">The predicate that tells whether a control is handled by the new builder.</param>
+        /// <param name="build">The factory that creates the hint proxy for a control the predicate accepts.</param>
         public static void RegisterBuilder(Func<Control, bool> canBuild, Func<Control, IHintProxy> build)
         {
             var builder = new HintProxyBuilder(canBuild, build);
@@ -48,6 +52,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Returns a new hint proxy for the given control, or <c>null</c> when the control is null or no registered builder accepts it.
         /// </summary>
+        /// <param name="control">The control a hint proxy is looked up for; may be <c>null</c>.</param>
         public static IHintProxy? Get(Control? control)
         {
             if (control is null)

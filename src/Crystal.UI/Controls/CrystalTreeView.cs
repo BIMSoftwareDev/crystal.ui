@@ -67,6 +67,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Synchronizes <c>BindableSelectedItem</c> with the item the user has selected in the tree.
         /// </summary>
+        /// <param name="e">The event data that carries the previously and currently selected items.</param>
         protected override void OnSelectedItemChanged(RoutedPropertyChangedEventArgs<object> e)
         {
             base.OnSelectedItemChanged(e);

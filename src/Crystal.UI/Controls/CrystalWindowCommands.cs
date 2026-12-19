@@ -33,12 +33,14 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Returns whether the item is already a <c>CrystalWindowCommandsItem</c> container.</summary>
+        /// <param name="item">The item that is checked for being its own container.</param>
         protected override bool IsItemItsOwnContainerOverride(object item) => item is CrystalWindowCommandsItem;
 
         /// <summary>Creates the container that wraps one command item.</summary>
         protected override DependencyObject GetContainerForItemOverride() => new CrystalWindowCommandsItem();
 
         /// <summary>Takes the hosting window from the visual tree and stores it in <c>ParentWindow</c> when it is not set yet.</summary>
+        /// <param name="oldParent">The previous visual parent of the element.</param>
         protected override void OnVisualParentChanged(DependencyObject oldParent)
         {
             base.OnVisualParentChanged(oldParent);

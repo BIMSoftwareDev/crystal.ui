@@ -10,6 +10,7 @@ namespace Crystal.UI.Controls
     public class CrystalTabControlAutomationPeer(CrystalTabControl owner) : TabControlAutomationPeer(owner)
     {
         /// <summary>Creates the tab item peer that also exposes the children of the cached tab content.</summary>
+        /// <param name="item">The tab item for which the item automation peer is created.</param>
         protected override ItemAutomationPeer CreateItemAutomationPeer(object item)
             => new TabItemExAutomationPeer(item, this);
     }

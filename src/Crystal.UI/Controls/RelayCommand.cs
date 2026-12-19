@@ -13,9 +13,11 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Returns a value indicating whether the command can execute for the given parameter, which is true when no check was given.</summary>
+        /// <param name="parameter">The command parameter passed by the bound control.</param>
         public bool CanExecute(object? parameter) => canExecute == null || canExecute(parameter);
 
         /// <summary>Invokes the execute delegate with the given parameter.</summary>
+        /// <param name="parameter">The command parameter passed by the bound control.</param>
         public void Execute(object? parameter) => execute(parameter);
     }
 }

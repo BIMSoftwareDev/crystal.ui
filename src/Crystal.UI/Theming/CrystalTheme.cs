@@ -41,6 +41,9 @@ namespace Crystal.UI.Theming
         /// <summary>
         /// Constructor for building the dictionary from C# code in a single pass, with no double load.
         /// </summary>
+        /// <param name="theme">The theme variant the dictionary is built for.</param>
+        /// <param name="baseRadius">The base corner radius the theme uses, a finite number greater than or equal to zero.</param>
+        /// <param name="includeControls">Whether the keys of the control library are included in the dictionary.</param>
         public CrystalTheme(
             CrystalThemeVariant theme,
             double baseRadius = DefaultBaseRadius,

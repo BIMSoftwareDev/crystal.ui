@@ -13,9 +13,12 @@ namespace Crystal.UI.Controls
             = DependencyProperty.RegisterAttached("AutoToolTip", typeof(bool), typeof(TextBlockAssist), new PropertyMetadata(false, OnAutoToolTipChanged));
 
         /// <summary>Sets the value of the <c>AutoToolTip</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAutoToolTip(DependencyObject element, bool value) => element.SetValue(AutoToolTipProperty, value);
 
         /// <summary>Gets the value of the <c>AutoToolTip</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetAutoToolTip(DependencyObject element) => (bool)element.GetValue(AutoToolTipProperty);
 
         private static void OnAutoToolTipChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)

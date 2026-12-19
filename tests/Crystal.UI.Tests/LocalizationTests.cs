@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Xml.Linq;
@@ -74,6 +74,36 @@ public class LocalizationTests
         {
             var value = (string?)property.GetValue(null);
             Assert.False(string.IsNullOrWhiteSpace(value), property.Name + " returned an empty string");
+        }
+    }
+
+    [Fact]
+    public void Assembly_declares_russian_as_the_neutral_resources_language()
+    {
+        var attribute = typeof(CrystalStrings).Assembly
+            .GetCustomAttribute<System.Resources.NeutralResourcesLanguageAttribute>();
+
+        Assert.NotNull(attribute);
+        Assert.Equal("ru", attribute!.CultureName);
+    }
+
+    [Fact]
+    public void Switching_DefaultThreadCurrentUICulture_switches_the_strings()
+    {
+        var original = CultureInfo.DefaultThreadCurrentUICulture;
+        var originalCurrent = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
+            Assert.Equal("Accept", CrystalStrings.DialogAccept);
+
+            CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+            Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
+        }
+        finally
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = original;
+            CultureInfo.CurrentUICulture = originalCurrent;
         }
     }
 

@@ -35,6 +35,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class with the given message.
         /// </summary>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
         public CrystalErrorDialog(string message) : this()
         {
             Message = message;
@@ -43,6 +44,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class with the given title and message.
         /// </summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
         public CrystalErrorDialog(string title, string message) : this()
         {
             if (!string.IsNullOrEmpty(title))
@@ -54,6 +57,9 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class with the given title, message and additional details.
         /// </summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The error message shown as the text of the dialog.</param>
+        /// <param name="additionalMessage">The additional details shown below the message, or null for none.</param>
         public CrystalErrorDialog(string title, string message, string? additionalMessage) : this()
         {
             if (!string.IsNullOrEmpty(title))
@@ -66,6 +72,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class from an exception: its message becomes the text and its details the additional message.
         /// </summary>
+        /// <param name="exception">The exception whose message and details are shown.</param>
         public CrystalErrorDialog(Exception exception) : this()
         {
             if (exception is null)
@@ -78,6 +85,8 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class from an exception, overriding the title when one is given.
         /// </summary>
+        /// <param name="title">The title of the dialog, or null to keep the one derived from the exception.</param>
+        /// <param name="exception">The exception whose message and details are shown.</param>
         public CrystalErrorDialog(string title, Exception exception) : this(exception)
         {
             if (!string.IsNullOrEmpty(title))
@@ -87,6 +96,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Initializes a new instance of the <c>CrystalErrorDialog</c> class with an options callback.
         /// </summary>
+        /// <param name="options">The callback that configures the dialog options, or null for the defaults.</param>
         public CrystalErrorDialog(Action<CrystalDialogOptions>? options) : base(options)
         {
             CrystalThemeFallback.EnsureTheme(this);

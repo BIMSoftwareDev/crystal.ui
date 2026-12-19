@@ -25,6 +25,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Initializes a new instance of the <c>DialogHostControl</c> class and configures its options with the given callback.</summary>
+        /// <param name="configure">The callback that configures the options of the dialog.</param>
         public DialogHostControl(Action<DialogHostControlOptions>? configure) : this(CreateOptions(configure))
         { }
 
@@ -38,10 +39,13 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows the dialog with the dialog identifier from the options of this control and awaits its result.</summary>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public Task<bool?> ShowDialogAsync(CancellationToken cancellationToken = default)
             => ShowDialogAsync(_options.DialogIdentifier, cancellationToken);
 
         /// <summary>Shows the dialog with the given dialog identifier and awaits its result.</summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public async Task<bool?> ShowDialogAsync(object? dialogIdentifier, CancellationToken cancellationToken = default)
         {
             var rawResult = await DialogHost.Show(
@@ -56,6 +60,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows an informational dialog with the given title and message and awaits its result.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The message shown in the dialog.</param>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public static Task<bool?> ShowInfoDialogAsync(
             string title,
             string message,
@@ -74,6 +82,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a success dialog with the given title and message and awaits its result.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The message shown in the dialog.</param>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public static Task<bool?> ShowSuccessDialogAsync(
             string title,
             string message,
@@ -92,6 +104,10 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a warning dialog with the given title and message and awaits its result.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The message shown in the dialog.</param>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public static Task<bool?> ShowWarningDialogAsync(
             string title,
             string message,
@@ -110,6 +126,11 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows an error dialog with the given title, message and optional additional message and awaits its result; the copy button is shown when an additional message is present.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The message shown in the dialog.</param>
+        /// <param name="additionalMessage">The additional details shown below the message.</param>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public static Task<bool?> ShowErrorDialogAsync(
             string title,
             string message,
@@ -131,6 +152,13 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Shows a confirmation dialog with the given title and message and awaits the choice of the user; the accept button reads <c>acceptLabel</c> and the cancel button <c>cancelLabel</c>, and a destructive confirmation is shown as a warning with an icon.</summary>
+        /// <param name="title">The title of the dialog.</param>
+        /// <param name="message">The message shown in the dialog.</param>
+        /// <param name="acceptLabel">The optional label of the accept button.</param>
+        /// <param name="cancelLabel">The optional label of the cancel button.</param>
+        /// <param name="isDestructive">Whether the confirmation is a destructive action shown as a warning with an icon.</param>
+        /// <param name="dialogIdentifier">The identifier of the dialog host that shows the dialog.</param>
+        /// <param name="cancellationToken">The token that cancels the waiting for the result.</param>
         public static Task<bool?> ShowConfirmDialogAsync(
             string title,
             string message,

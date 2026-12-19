@@ -12,12 +12,15 @@ namespace Crystal.UI.Controls
         public SnackbarMessage? Message { get; }
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageEventArgs</c> class with the given message and no routed event.</summary>
+        /// <param name="message">The message of the event.</param>
         public SnackbarMessageEventArgs(SnackbarMessage? message)
         {
             Message = message;
         }
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageEventArgs</c> class for the given routed event and message.</summary>
+        /// <param name="routedEvent">The routed event the arguments are raised for.</param>
+        /// <param name="message">The message of the event.</param>
         public SnackbarMessageEventArgs(RoutedEvent routedEvent, SnackbarMessage? message)
             : base(routedEvent)
         {
@@ -25,6 +28,9 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageEventArgs</c> class for the given routed event, source and message.</summary>
+        /// <param name="routedEvent">The routed event the arguments are raised for.</param>
+        /// <param name="source">The object that raised the event.</param>
+        /// <param name="message">The message of the event.</param>
         public SnackbarMessageEventArgs(RoutedEvent routedEvent, object source, SnackbarMessage? message)
             : base(routedEvent, source)
         {

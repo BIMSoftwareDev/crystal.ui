@@ -26,6 +26,10 @@ namespace Crystal.UI.Controls
         /// Overrides the default timings of the <c>ToolTipService</c>: initial show delay, between show delay,
         /// show duration and show on disabled. Applied once; metadata already overridden elsewhere is left alone.
         /// </summary>
+        /// <param name="initialShowDelay">The time in milliseconds before a tooltip appears.</param>
+        /// <param name="betweenShowDelay">The time in milliseconds between showing the tooltips of two adjacent elements.</param>
+        /// <param name="showDuration">The time in milliseconds a tooltip stays visible.</param>
+        /// <param name="showOnDisabled">Whether a tooltip is shown for a disabled element.</param>
         public static void ApplyDefaultServiceTimings(
             int initialShowDelay = 250,
             int betweenShowDelay = 100,
@@ -74,10 +78,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(ToolTipVariant.Auto));
 
         /// <summary>Sets the visual variant of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetVariant(DependencyObject element, ToolTipVariant value)
             => element.SetValue(VariantProperty, value);
 
         /// <summary>Gets the visual variant of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ToolTipVariant GetVariant(DependencyObject element)
             => (ToolTipVariant)element.GetValue(VariantProperty);
 
@@ -94,10 +101,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the header shown at the top of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetHeader(DependencyObject element, object? value)
             => element.SetValue(HeaderProperty, value);
 
         /// <summary>Gets the header shown at the top of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetHeader(DependencyObject element)
             => element.GetValue(HeaderProperty);
 
@@ -110,10 +120,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the keyboard shortcut shown in the tooltip as a key cap.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShortcut(DependencyObject element, string? value)
             => element.SetValue(ShortcutProperty, value);
 
         /// <summary>Gets the keyboard shortcut shown in the tooltip as a key cap.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static string? GetShortcut(DependencyObject element)
             => (string?)element.GetValue(ShortcutProperty);
 
@@ -126,10 +139,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the icon shown in the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIcon(DependencyObject element, object? value)
             => element.SetValue(IconProperty, value);
 
         /// <summary>Gets the icon shown in the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetIcon(DependencyObject element)
             => element.GetValue(IconProperty);
 
@@ -146,10 +162,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(ToolTipPlacement.Auto));
 
         /// <summary>Sets the side of the target the tooltip appears on.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetPlacement(DependencyObject element, ToolTipPlacement value)
             => element.SetValue(PlacementProperty, value);
 
         /// <summary>Gets the side of the target the tooltip appears on.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ToolTipPlacement GetPlacement(DependencyObject element)
             => (ToolTipPlacement)element.GetValue(PlacementProperty);
 
@@ -162,10 +181,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(ToolTipAlignment.Auto));
 
         /// <summary>Sets the alignment of the tooltip along the edge of the target.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetAlignment(DependencyObject element, ToolTipAlignment value)
             => element.SetValue(AlignmentProperty, value);
 
         /// <summary>Gets the alignment of the tooltip along the edge of the target.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static ToolTipAlignment GetAlignment(DependencyObject element)
             => (ToolTipAlignment)element.GetValue(AlignmentProperty);
 
@@ -178,11 +200,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(double.NaN));
 
         /// <summary>Sets the distance between the tooltip and its target.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static void SetSideOffset(DependencyObject element, double value)
             => element.SetValue(SideOffsetProperty, value);
 
         /// <summary>Gets the distance between the tooltip and its target.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetSideOffset(DependencyObject element)
             => (double)element.GetValue(SideOffsetProperty);
@@ -200,11 +225,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(double.NaN));
 
         /// <summary>Sets the maximum width of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static void SetMaxWidth(DependencyObject element, double value)
             => element.SetValue(MaxWidthProperty, value);
 
         /// <summary>Gets the maximum width of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetMaxWidth(DependencyObject element)
             => (double)element.GetValue(MaxWidthProperty);
@@ -218,10 +246,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(default(CornerRadius)));
 
         /// <summary>Sets the corner radius of the tooltip surface.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(CornerRadiusProperty, value);
 
         /// <summary>Gets the corner radius of the tooltip surface.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
@@ -234,10 +265,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the shadow effect of the tooltip surface.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShadowEffect(DependencyObject element, Effect? value)
             => element.SetValue(ShadowEffectProperty, value);
 
         /// <summary>Gets the shadow effect of the tooltip surface.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Effect? GetShadowEffect(DependencyObject element)
             => (Effect?)element.GetValue(ShadowEffectProperty);
 
@@ -250,10 +284,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true));
 
         /// <summary>Sets whether the tooltip casts a shadow.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetShowShadow(DependencyObject element, bool value)
             => element.SetValue(ShowShadowProperty, value);
 
         /// <summary>Gets whether the tooltip casts a shadow.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetShowShadow(DependencyObject element)
             => (bool)element.GetValue(ShowShadowProperty);
 
@@ -266,10 +303,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(true));
 
         /// <summary>Sets whether the tooltip opens and closes with an animation.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsAnimationEnabled(DependencyObject element, bool value)
             => element.SetValue(IsAnimationEnabledProperty, value);
 
         /// <summary>Gets whether the tooltip opens and closes with an animation.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsAnimationEnabled(DependencyObject element)
             => (bool)element.GetValue(IsAnimationEnabledProperty);
 
@@ -282,10 +322,13 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false));
 
         /// <summary>Sets whether the tooltip takes mouse input.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetIsInteractive(DependencyObject element, bool value)
             => element.SetValue(IsInteractiveProperty, value);
 
         /// <summary>Gets whether the tooltip takes mouse input.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetIsInteractive(DependencyObject element)
             => (bool)element.GetValue(IsInteractiveProperty);
 
@@ -303,11 +346,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the brush of the description text of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetDescriptionForeground(DependencyObject element, Brush? value)
             => element.SetValue(DescriptionForegroundProperty, value);
 
         /// <summary>Gets the brush of the description text of the tooltip.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetDescriptionForeground(DependencyObject element)
             => (Brush?)element.GetValue(DescriptionForegroundProperty);
@@ -322,11 +368,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the background brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdBackground(DependencyObject element, Brush? value)
             => element.SetValue(KbdBackgroundProperty, value);
 
         /// <summary>Gets the background brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdBackground(DependencyObject element)
             => (Brush?)element.GetValue(KbdBackgroundProperty);
@@ -341,11 +390,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the border brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdBorderBrush(DependencyObject element, Brush? value)
             => element.SetValue(KbdBorderBrushProperty, value);
 
         /// <summary>Gets the border brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdBorderBrush(DependencyObject element)
             => (Brush?)element.GetValue(KbdBorderBrushProperty);
@@ -360,11 +412,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null));
 
         /// <summary>Sets the text brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetKbdForeground(DependencyObject element, Brush? value)
             => element.SetValue(KbdForegroundProperty, value);
 
         /// <summary>Gets the text brush of the key cap shown for the shortcut.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static Brush? GetKbdForeground(DependencyObject element)
             => (Brush?)element.GetValue(KbdForegroundProperty);
@@ -379,11 +434,14 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(false, OnIsManagedChanged));
 
         /// <summary>Sets whether the tooltip is managed by this assist class.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static void SetIsManaged(DependencyObject element, bool value)
             => element.SetValue(IsManagedProperty, value);
 
         /// <summary>Gets whether the tooltip is managed by this assist class.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static bool GetIsManaged(DependencyObject element)
             => (bool)element.GetValue(IsManagedProperty);

@@ -70,6 +70,9 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Shows the given window modally on the UI thread. The owner is resolved from <c>explicitOwner</c>, from <c>explicitOwnerHandle</c>, or from the currently active window. Returns the dialog result, or <c>null</c> when the window was closed without one.
         /// </summary>
+        /// <param name="dialog">The window shown as a modal dialog.</param>
+        /// <param name="explicitOwner">The owner window, or null to resolve the owner another way.</param>
+        /// <param name="explicitOwnerHandle">The native handle of the owner window, or the default value to resolve the owner another way.</param>
         public static bool? ShowModal(Window dialog, Window? explicitOwner = null, IntPtr explicitOwnerHandle = default)
         {
             if (dialog is null)

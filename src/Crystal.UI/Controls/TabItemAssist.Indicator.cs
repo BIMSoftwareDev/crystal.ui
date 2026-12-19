@@ -19,6 +19,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabAssist.BooleanBoxes.TrueBox));
 
         /// <summary>Gets whether the selection indicator is shown for the specified element; the default is <c>true</c>.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static bool GetShowSelectionIndicator(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -26,6 +27,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the selection indicator is shown for the tab.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetShowSelectionIndicator(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +47,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the value of the <c>SelectionIndicatorBrush</c> attached property for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Brush? GetSelectionIndicatorBrush(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -51,6 +55,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the value of the <c>SelectionIndicatorBrush</c> attached property.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorBrush(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -67,6 +73,7 @@ namespace Crystal.UI.Controls
                 TabAssist.IsValidNonNegativeDouble);
 
         /// <summary>Gets the width of the selection indicator for the specified element; the default is 4.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetSelectionIndicatorWidth(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -74,6 +81,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the width of the selection indicator of the tab.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorWidth(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -92,6 +101,7 @@ namespace Crystal.UI.Controls
                 TabAssist.IsValidLengthOrAuto);
 
         /// <summary>Gets the height of the selection indicator for the specified element; <c>NaN</c>, the default, stretches it over the tab height.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static double GetSelectionIndicatorHeight(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -99,6 +109,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the height of the selection indicator of the tab.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorHeight(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -114,6 +126,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabAssist.DefaultIndicatorCornerRadius));
 
         /// <summary>Gets the corner radius of the selection indicator for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static CornerRadius GetSelectionIndicatorCornerRadius(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -121,6 +134,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the corner radius of the selection indicator of the tab.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorCornerRadius(DependencyObject element, CornerRadius value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -136,6 +151,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(TabAssist.DefaultIndicatorMargin));
 
         /// <summary>Gets the margin of the selection indicator for the specified element.</summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static Thickness GetSelectionIndicatorMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -143,6 +159,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the margin of the selection indicator of the tab.</summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetSelectionIndicatorMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

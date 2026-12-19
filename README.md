@@ -27,9 +27,11 @@ The expressiveness and convenient patterns of **Material Design** combined with 
   metrics, shadows; generated from the theme (`tools/gen_tokens_doc.py`).
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — a brand style on top of Crystal.UI (a brand in 6–10 keys).
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — an index of the demo sections by component.
+- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — the UI languages (ru neutral, en satellite), how to switch the language, how to add one.
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: DockablePane, theme, long-running operations.
 - [docs/MIGRATION.md](docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
 - [docs/SEMVER.md](docs/SEMVER.md) — the public API, SemVer and deprecation.
+- [docs/RELEASE.md](docs/RELEASE.md) — the release checklist: version, tag, the `pack` job, NuGet.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — the current by-role audit of the fork with findings and the round-3 plan.
 

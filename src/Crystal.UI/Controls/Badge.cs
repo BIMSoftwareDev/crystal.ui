@@ -89,6 +89,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Recomputes the inner and outer corner radii for the new size so the pill shape and the cutout stay in sync.</summary>
+        /// <param name="sizeInfo">The event data that carries the new size of the element.</param>
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);

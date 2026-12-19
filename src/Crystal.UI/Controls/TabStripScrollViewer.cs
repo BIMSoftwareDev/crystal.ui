@@ -171,6 +171,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Stores the last measure constraint and measures the tabs with it.</summary>
+        /// <param name="constraint">The available size that the parent can give to this element.</param>
         protected override Size MeasureOverride(Size constraint)
         {
             LastMeasureConstraint = constraint;
@@ -178,6 +179,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Updates the overflow and scroll direction flags after the offset of the viewer changed.</summary>
+        /// <param name="e">The event data of the scroll change.</param>
         protected override void OnScrollChanged(ScrollChangedEventArgs e)
         {
             base.OnScrollChanged(e);
@@ -185,6 +187,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Scrolls the tab strip along its orientation with the mouse wheel and marks the event handled when the strip scrolls.</summary>
+        /// <param name="e">The event data of the mouse wheel change.</param>
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
             if (!IsScrollable || !HasOverflow || e.Handled)

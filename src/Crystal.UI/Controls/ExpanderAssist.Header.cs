@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(BooleanBoxes.FalseBox, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets whether the expander shows a leading icon before its header.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static bool GetHasLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -29,6 +30,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets whether the expander shows a leading icon before its header.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetHasLeadingIcon(DependencyObject element, bool value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -44,6 +47,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(default(PackIconKind), OnLeadingIconChanged));
 
         /// <summary>Gets the pack icon shown before the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static PackIconKind GetLeadingIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -51,6 +55,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the pack icon shown before the header of the expander; setting it turns <c>HasLeadingIcon</c> on.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetLeadingIcon(DependencyObject element, PackIconKind value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -74,6 +80,7 @@ namespace Crystal.UI.Controls
         public static readonly DependencyProperty HasIconProperty = _hasIconPropertyKey.DependencyProperty;
 
         /// <summary>Gets whether an icon is set on the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [Browsable(false)]
         public static bool GetHasIcon(DependencyObject element)
         {
@@ -92,6 +99,7 @@ namespace Crystal.UI.Controls
                     (d, e) => d.SetValue(_hasIconPropertyKey, BooleanBoxes.Box(e.NewValue is not null))));
 
         /// <summary>Gets the icon shown in the header of the expander: a pack icon or any other content.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetIcon(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -99,6 +107,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the icon shown in the header of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIcon(DependencyObject element, object? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -114,6 +124,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the template that renders the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplate? GetIconTemplate(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -121,6 +132,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the template that renders the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconTemplate(DependencyObject element, DataTemplate? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -136,6 +149,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null));
 
         /// <summary>Gets the selector that chooses the template of the header icon at run time.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static DataTemplateSelector? GetIconTemplateSelector(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -143,6 +157,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the selector that chooses the template of the header icon at run time.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconTemplateSelector(DependencyObject element, DataTemplateSelector? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -158,6 +174,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         /// <summary>Gets the brush that paints the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Brush? GetIconForeground(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -165,6 +182,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the brush that paints the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconForeground(DependencyObject element, Brush? value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -181,6 +200,7 @@ namespace Crystal.UI.Controls
                 IsValidLengthOrAuto);
 
         /// <summary>Gets the size of the header icon of the expander; the default is 16.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         [TypeConverter(typeof(LengthConverter))]
         public static double GetIconSize(DependencyObject element)
         {
@@ -189,6 +209,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the size of the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconSize(DependencyObject element, double value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -204,6 +226,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(new Thickness(0, 0, 8, 0), FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         /// <summary>Gets the margin around the header icon of the expander; by default 8 units on the right keep the header text apart.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static Thickness GetIconMargin(DependencyObject element)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));
@@ -211,6 +234,8 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Sets the margin around the header icon of the expander.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIconMargin(DependencyObject element, Thickness value)
         {
             if (element is null) throw new ArgumentNullException(nameof(element));

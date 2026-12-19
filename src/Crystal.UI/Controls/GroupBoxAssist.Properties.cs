@@ -22,10 +22,13 @@ namespace Crystal.UI.Controls
                 IsValidCornerRadiusStruct);
 
         /// <summary>Gets the corner radius of the group box frame.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static CornerRadius GetCornerRadius(DependencyObject element)
             => (CornerRadius)element.GetValue(CornerRadiusProperty);
 
         /// <summary>Sets the corner radius of the group box frame.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetCornerRadius(DependencyObject element, CornerRadius value)
             => element.SetValue(CornerRadiusProperty, value);
 
@@ -42,10 +45,13 @@ namespace Crystal.UI.Controls
                 IsValidUniformCornerRadius);
 
         /// <summary>Gets the uniform corner radius of the group box frame.</summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
         public static double GetUniformCornerRadius(DependencyObject element)
             => (double)element.GetValue(UniformCornerRadiusProperty);
 
         /// <summary>Sets the uniform corner radius of the group box frame and copies it to the <c>CornerRadius</c> property.</summary>
+        /// <param name="element">The element whose attached property value is being set.</param>
+        /// <param name="value">The value to set on the attached property.</param>
         public static void SetUniformCornerRadius(DependencyObject element, double value)
             => element.SetValue(UniformCornerRadiusProperty, value);
 

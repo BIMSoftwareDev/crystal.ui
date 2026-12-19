@@ -106,13 +106,32 @@ jobs:
             tests/Crystal.UI.Tests/VisualBaselines
           if-no-files-found: ignore
 
-      - name: Template smoke (dotnet new + build)
+      - name: Startup performance summary
+        if: always()
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue
+          if (-not $files) {
+            Write-Host 'No startup-perf files found.'
+            exit 0
+          }
+          "## Startup performance" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          foreach ($file in $files) {
+            "**$($file.BaseName)**" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Get-Content $file.FullName | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+
+      - name: Template smoke (dotnet new + build, Revit 2025 and 2024)
         shell: pwsh
         run: |
           dotnet new install ./templates/crystal-revit-plugin
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'
           dotnet new crystal-revit-plugin -n ClashCheck -o $dir
           dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release `
+            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          $dir2024 = Join-Path $env:RUNNER_TEMP 'ClashCheck2024'
+          dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024
+          dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release `
             -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
 
   pack:
@@ -122,6 +141,8 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -146,6 +167,23 @@ jobs:
           dotnet pack src/Crystal.UI/Crystal.UI.csproj
           -c Release -o artifacts
           -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Attest build provenance (NuGet packages)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: artifacts/*.nupkg
+
+      - name: NuGet publish (only when NUGET_API_KEY is configured)
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if (-not $env:NUGET_API_KEY) {
+            Write-Host 'NUGET_API_KEY is not set - skipping the NuGet publish (the GitHub Release still gets the packages).'
+            exit 0
+          }
+          dotnet nuget push artifacts/*.nupkg --api-key $env:NUGET_API_KEY `
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2

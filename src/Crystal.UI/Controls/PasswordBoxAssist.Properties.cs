@@ -28,12 +28,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>CanRevealPassword</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetCanRevealPassword(DependencyObject element, bool value)
             => element.SetValue(CanRevealPasswordProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>CanRevealPassword</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static bool GetCanRevealPassword(DependencyObject element)
             => (bool)element.GetValue(CanRevealPasswordProperty);
 
@@ -53,12 +56,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>IsPasswordRevealed</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetIsPasswordRevealed(DependencyObject element, bool value)
             => element.SetValue(IsPasswordRevealedProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>IsPasswordRevealed</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static bool GetIsPasswordRevealed(DependencyObject element)
             => (bool)element.GetValue(IsPasswordRevealedProperty);
 
@@ -82,12 +88,15 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Sets the value of the <c>BindablePassword</c> attached property.
         /// </summary>
+        /// <param name="element">The element whose attached property value is set.</param>
+        /// <param name="value">The value to set.</param>
         public static void SetBindablePassword(DependencyObject element, string? value)
             => element.SetValue(BindablePasswordProperty, value);
 
         /// <summary>
         /// Gets the value of the <c>BindablePassword</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static string? GetBindablePassword(DependencyObject element)
             => (string?)element.GetValue(BindablePasswordProperty);
 
@@ -110,6 +119,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>PasswordLength</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static int GetPasswordLength(DependencyObject element)
             => (int)element.GetValue(PasswordLengthProperty);
 
@@ -132,6 +142,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Gets the value of the <c>HasPassword</c> attached property for the specified element.
         /// </summary>
+        /// <param name="element">The element whose attached property value is read.</param>
         public static bool GetHasPassword(DependencyObject element)
             => (bool)element.GetValue(HasPasswordProperty);
 

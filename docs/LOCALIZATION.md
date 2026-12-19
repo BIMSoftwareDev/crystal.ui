@@ -1,6 +1,6 @@
 ﻿# Localization
 
-Crystal.UI ships thirteen languages. All user-visible strings of the library are exposed as properties of
+Crystal.UI ships twenty-one languages. All user-visible strings of the library are exposed as properties of
 `Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
 
@@ -12,7 +12,8 @@ Crystal.UI ships thirteen languages. All user-visible strings of the library are
 | French | `fr`, `fr-*` | `Resources/Strings.fr.resx` — satellite |
 | Italian | `it`, `it-*` | `Resources/Strings.it.resx` — satellite |
 | Spanish | `es`, `es-*` | `Resources/Strings.es.resx` — satellite |
-| Portuguese | `pt`, `pt-*` | `Resources/Strings.pt.resx` — satellite |
+| Portuguese (Portugal) | `pt`, `pt-PT` | `Resources/Strings.pt.resx` — satellite |
+| Portuguese (Brazil) | `pt-BR` | `Resources/Strings.pt-BR.resx` — satellite |
 | Polish | `pl`, `pl-*` | `Resources/Strings.pl.resx` — satellite |
 | Czech | `cs`, `cs-*` | `Resources/Strings.cs.resx` — satellite |
 | Hungarian | `hu`, `hu-*` | `Resources/Strings.hu.resx` — satellite |
@@ -20,6 +21,12 @@ Crystal.UI ships thirteen languages. All user-visible strings of the library are
 | Korean | `ko`, `ko-*` | `Resources/Strings.ko.resx` — satellite |
 | Chinese (Simplified) | `zh-Hans`, `zh-CN` | `Resources/Strings.zh-Hans.resx` — satellite |
 | Chinese (Traditional) | `zh-Hant`, `zh-TW` | `Resources/Strings.zh-Hant.resx` — satellite |
+| Dutch | `nl`, `nl-*` | `Resources/Strings.nl.resx` — satellite |
+| Turkish | `tr`, `tr-*` | `Resources/Strings.tr.resx` — satellite |
+| Swedish | `sv`, `sv-*` | `Resources/Strings.sv.resx` — satellite |
+| Danish | `da`, `da-*` | `Resources/Strings.da.resx` — satellite |
+| Norwegian (Bokmål) | `nb`, `nb-NO` | `Resources/Strings.nb.resx` — satellite |
+| Finnish | `fi`, `fi-*` | `Resources/Strings.fi.resx` — satellite |
 
 The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
 `Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
@@ -37,9 +44,10 @@ using System.Globalization;
 // English (neutral; also the default when the culture is not set):
 CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 
-// One of the satellites: Russian, German, French, Italian, Spanish, Portuguese, Polish, Czech,
-// Hungarian, Japanese, Korean, Chinese (Simplified and Traditional):
-CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // e.g. "de-DE", "ja-JP", "zh-Hans"
+// One of the satellites (see the table above): Russian, German, French, Italian, Spanish, Portuguese,
+// Portuguese (Brazil), Polish, Czech, Hungarian, Japanese, Korean, Chinese (Simplified and Traditional),
+// Dutch, Turkish, Swedish, Danish, Norwegian, Finnish:
+CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // e.g. "de-DE", "ja-JP", "zh-Hans", "pt-BR"
 ```
 
 For a plugin with several threads set the default for new threads as well:
@@ -66,6 +74,13 @@ var culture = settings.Language switch
     "ko" => "ko-KR",
     "zh-Hans" => "zh-Hans",
     "zh-Hant" => "zh-Hant",
+    "nl" => "nl-NL",
+    "tr" => "tr-TR",
+    "sv" => "sv-SE",
+    "da" => "da-DK",
+    "nb" => "nb-NO",
+    "fi" => "fi-FI",
+    "pt-BR" => "pt-BR",
     _ => "en-US",
 };
 CultureInfo.CurrentUICulture = new CultureInfo(culture);

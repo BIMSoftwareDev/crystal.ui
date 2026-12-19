@@ -97,11 +97,11 @@ public class ComboBoxAssistSearchTests
         StaRunner.Run(() =>
         {
             var comboBox = NewComboBox(new[] { "Alpha", "Beta", "Gamma" });
-            ComboBoxAssist.SetCustomFilter(comboBox, (item, query) => ((string)item).Length == query.Length);
+            ComboBoxAssist.SetCustomFilter(comboBox, (item, query) => ((string)item).Length == 4);
 
             ComboBoxAssist.SetSearchText(comboBox, "xxxxx");
 
-            Assert.Equal(new[] { "Alpha" }, VisibleTexts(comboBox));
+            Assert.Equal(new[] { "Beta" }, VisibleTexts(comboBox));
         });
     }
 

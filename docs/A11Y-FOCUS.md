@@ -113,3 +113,38 @@ while the application runs needs `ThemeManager.SetTheme(ThemeManager.GetSystemTh
 `SystemParameters.StaticPropertyChanged` event is the place to listen). `docs/TOKENS.md` and
 `tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has no hex values of
 its own (`High_contrast_scheme_uses_only_system_colors`).
+
+## Manual pass on Windows (checklist)
+
+The automated tests cover the contrast pairs, the screen-reader names of the icon-only buttons, the tab order
+of the header and the dialogs, and the focus rings. What they cannot judge is how the UI is actually used by
+a person through the assistive technology of Windows. Run this pass on a Windows 10/11 machine before a
+release that touches the chrome, the dialogs, the inputs or a theme:
+
+1. **Narrator** (`Win+Ctrl+Enter`), with the demo application open:
+   - the window header reads the pin, minimise, maximise and close buttons with their names and states
+     (`ToggleButton` of the pin reads its on/off state);
+   - a dialog reads its title, the message, the accept / reject / cancel buttons and the close button
+     in that order, and the focus lands on the accept button;
+   - the `ComboBox` reads the search box and the "no results" state, the clear buttons read "Clear";
+   - a `DataGrid` with the empty state reads the EmptyText; a `Snackbar` reads its message and its Dismiss
+     button;
+   - no element is read twice and no decorative icon is read at all.
+2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
+   `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,
+   Space toggles the pin and the check boxes; the focus ring is always visible on the focused element.
+3. **Windows High Contrast** (Settings → Accessibility → Contrast themes, "High Contrast Black" and
+   "High Contrast White", then "Night sky"): start the demo with `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())`,
+   repeat steps 1–2, check that no text disappears on a same-coloured fill (the "text on a fill" keys map to
+   `HighlightText`, the muted text to `GrayText`) and that the focus ring stays visible.
+4. **Text scaling**: 200% (Settings → Accessibility → Text size) and WPF DPI 150%/200% — the header, the
+   dialog buttons and the `ComboBox` dropdown hold their content, nothing clips.
+5. **Reduced motion**: Settings → Accessibility → Visual effects → Animation effects off (and a
+   `SystemParameters.ClientAreaAnimation == false` check) — the `Crystal.Motion.*` durations are the only
+   animation lengths the theme uses; the UI stays usable with animations disabled.
+6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
+   (`Win++`) follows the focused element.
+
+Record the date, the Windows build, the theme and the names of who ran the pass in the release PR (or in
+`docs/AUDIT-2026-12-round4.md`); the automated part of the checklist is `AccessibilityFocusTests` and
+`tools/contrast_audit.py`.

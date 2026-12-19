@@ -13,6 +13,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- CodeQL runs on every push to `main`/`develop`, on pull requests to `main` and weekly
+  (`.github/workflows/codeql.yml`, `csharp`, manual build because the solution is an `.slnx`); the manual
+  Windows accessibility pass has its checklist in `docs/A11Y-FOCUS.md` ("Manual pass on Windows").
 - Performance budgets cover the per-window cost (round-4 `F4-PE-03`): `StartupPerformanceTests` creates three
   `CrystalWindow` instances on one shared theme and asserts under 400 ms per window, writes the measurement
   to the startup summary; `docs/PERF.md` names the warm-JIT scope of the numbers and the shared-theme rule.

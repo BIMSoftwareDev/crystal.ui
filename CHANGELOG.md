@@ -27,6 +27,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   4.08:1 in Dark. `tools/contrast_audit.py` now also audits the non-text pairs at 3:1.
 
 ### Added
+- Tests: behaviour tests for `DialogHost` (defaults, `IsOpen`), `DrawerHost` (open/toggle/close-all
+  bookkeeping), `DataGridAssist` and `TreeViewAssist` attached properties and `SideNavigation`
+  (`ControlBehaviourTests`); CI gained a "Test gates" step that reads the trx counters into the job
+  summary, fails on any skipped / failed / timed-out test and keeps line coverage above a 48 % floor
+  (measured: 53.5 %).
 - `docs/AUDIT-2026-12-round4.md` — the round-4 full by-role audit of the fork (`develop` at `170f69d`):
   seven role auditors (architect, designer/accessibility, QA, DevOps/security, technical writer, Revit
   consumer + performance, upstream PR reviewer), a fact inventory, a 48-row findings register with 4 P0,

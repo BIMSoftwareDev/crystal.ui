@@ -25,6 +25,7 @@
 
 ## 文档
 
+- [docs/README.md](docs/README.md) — 文档索引：docs/ 中每份指南一句话说明。
 - [docs/TOKENS.md](docs/TOKENS.md) — 令牌术语表：每个 `Crystal.Brush.*` 画刷（Light/Dark 的十六进制值）、
   度量、阴影；由主题自动生成（`tools/gen_tokens_doc.py`）。
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — 在 Crystal.UI 之上定制品牌风格（6–10 个键即可定义品牌）。
@@ -34,6 +35,7 @@
 - [docs/MIGRATION.md](docs/MIGRATION.md) — 从上游 `Crystal.UI` 1.0.0 及自有样式迁移。
 - [docs/SEMVER.md](docs/SEMVER.md) — 公共 API、SemVer 与弃用策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 发布清单：版本、标签、`pack` 作业、NuGet。
+- [docs/PERF.md](docs/PERF.md) — 启动与窗口创建开销：CI 实测数字、预算、每个进程一个主题。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 键盘焦点：控件的焦点环及其验证方式。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork 当前按角色的审计、发现与第 5 轮计划。
 

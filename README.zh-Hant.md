@@ -25,6 +25,7 @@
 
 ## 文件
 
+- [docs/README.md](docs/README.md) — 文件索引：docs/ 中每份指南一行說明。
 - [docs/TOKENS.md](docs/TOKENS.md) — 權杖詞彙表：每個 `Crystal.Brush.*` 筆刷（Light/Dark 的十六進位值）、
   度量、陰影；由主題產生（`tools/gen_tokens_doc.py`）。
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — 在 Crystal.UI 之上打造品牌風格（以 6–10 個鍵定義品牌）。
@@ -34,6 +35,7 @@
 - [docs/MIGRATION.md](docs/MIGRATION.md) — 從上游 `Crystal.UI` 1.0.0 與自有樣式遷移。
 - [docs/SEMVER.md](docs/SEMVER.md) — 公開 API、SemVer 與淘汰策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 發佈檢查清單：版本、標籤、`pack` 作業、NuGet。
+- [docs/PERF.md](docs/PERF.md) — 啟動與視窗建立成本：CI 實測數字、預算、每個處理程序一個主題。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 鍵盤焦點：各控制項的焦點環及其驗證方式。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork 目前依角色進行的稽核、發現與第 5 輪計畫。
 

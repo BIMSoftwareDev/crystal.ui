@@ -25,6 +25,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 ## Dokumentation
 
+- [docs/README.md](docs/README.md) — das Dokumentationsverzeichnis: jeder Leitfaden in docs/ mit einer Zeile.
 - [docs/TOKENS.md](docs/TOKENS.md) — das Token-Glossar: jeder `Crystal.Brush.*`-Pinsel (Light/Dark als Hex),
   Metriken, Schatten; erzeugt aus dem Theme (`tools/gen_tokens_doc.py`).
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — eine Marken-Optik auf Crystal.UI (eine Marke in 6–10 Schlüsseln).
@@ -34,6 +35,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 - [docs/MIGRATION.md](docs/MIGRATION.md) — die Migration von Upstream `Crystal.UI` 1.0.0 und von eigenen Styles.
 - [docs/SEMVER.md](docs/SEMVER.md) — die öffentliche API, SemVer und die Abkündigung.
 - [docs/RELEASE.md](docs/RELEASE.md) — die Release-Checkliste: Version, Tag, der `pack`-Job, NuGet.
+- [docs/PERF.md](docs/PERF.md) — Start- und Fensterkosten: die gemessenen CI-Werte, Budgets, ein Thema pro Prozess.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — der Tastaturfokus: die Fokusrahmen der Controls und wie sie geprüft werden.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — das aktuelle Audit des Forks nach Rollen mit Befunden und dem Plan für Runde 5.
 

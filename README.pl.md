@@ -25,6 +25,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 
 ## Dokumentacja
 
+- [docs/README.md](docs/README.md) — indeks dokumentacji: każdy przewodnik w docs/ w jednym wierszu.
 - [docs/TOKENS.md](docs/TOKENS.md) — słownik tokenów: każdy pędzel `Crystal.Brush.*` (Light/Dark w hex),
   metryki, cienie; generowany z motywu (`tools/gen_tokens_doc.py`).
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — styl marki na Crystal.UI (marka w 6–10 kluczach).
@@ -34,6 +35,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/MIGRATION.md](docs/MIGRATION.md) — migracja z upstreamowego `Crystal.UI` 1.0.0 i z własnych stylów.
 - [docs/SEMVER.md](docs/SEMVER.md) — publiczne API, SemVer i wycofywanie.
 - [docs/RELEASE.md](docs/RELEASE.md) — lista kontrolna wydania: wersja, tag, job `pack`, NuGet.
+- [docs/PERF.md](docs/PERF.md) — koszt startu i tworzenia okna: wyniki z CI, budżety, jeden temat na proces.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — fokus klawiatury: pierścienie fokusu kontrolek i ich weryfikacja.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — bieżący audyt forka według ról, z ustaleniami i planem rundy 5.
 

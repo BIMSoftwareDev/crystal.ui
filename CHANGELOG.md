@@ -15,6 +15,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- `docs/README.md` — the documentation index (every guide of `docs/` with one line, the extra files and the
+  tools that keep the documents honest), listed first in the Documentation section of all 12 READMEs;
+  `docs/PERF.md` is in that list too; the version badge of `Window.xaml` explains why its corner radius is
+  not a `Crystal.Radius.*` token.
 - CodeQL runs on every push to `main`/`develop`, on pull requests to `main` and weekly
   (`.github/workflows/codeql.yml`, `csharp`, manual build because the solution is an `.slnx`); the manual
   Windows accessibility pass has its checklist in `docs/A11Y-FOCUS.md` ("Manual pass on Windows").

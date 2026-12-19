@@ -203,6 +203,9 @@
                                                            TextTrimming="CharacterEllipsis"
                                                            Visibility="{TemplateBinding ShowTitle, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
+                                <!-- CornerRadius 4 is the badge shape, not a Crystal.Radius.* token: the radius scale is
+                                     BaseRadius-relative (Md = 0.8 x 6 = 4.8, Sm = 3.6), so the nearest token would change the
+                                     rendered badge and its golden. -->
                                                 <Border x:Name="VersionBadge"
                                                         Grid.Column="1"
                                                         Height="{DynamicResource Crystal.Tag.Height.Sm}"

@@ -25,6 +25,7 @@
 
 ## 문서
 
+- [docs/README.md](docs/README.md) — 문서 색인: docs/의 각 안내서를 한 줄로.
 - [docs/TOKENS.md](docs/TOKENS.md) — 토큰 용어집: 모든 `Crystal.Brush.*` 브러시(Light/Dark의 16진수 값),
   메트릭, 그림자; 테마에서 생성됩니다(`tools/gen_tokens_doc.py`).
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — Crystal.UI 위에 얹는 브랜드 스타일(6–10개의 키로 브랜드 정의).
@@ -34,6 +35,7 @@
 - [docs/MIGRATION.md](docs/MIGRATION.md) — 업스트림 `Crystal.UI` 1.0.0 및 자체 스타일에서의 마이그레이션.
 - [docs/SEMVER.md](docs/SEMVER.md) — 공개 API, SemVer, 사용 중단 정책.
 - [docs/RELEASE.md](docs/RELEASE.md) — 릴리스 체크리스트: 버전, 태그, `pack` 작업, NuGet.
+- [docs/PERF.md](docs/PERF.md) — 시작 및 창 생성 비용: CI 측정값, 예산, 프로세스당 하나의 테마.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 키보드 포커스: 컨트롤의 포커스 링과 검증 방법.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork의 현재 역할별 감사, 발견 사항, 5차 계획.
 

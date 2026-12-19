@@ -25,6 +25,7 @@
 
 ## ドキュメント
 
+- [docs/README.md](docs/README.md) — ドキュメントの索引：docs/ の各ガイドを一行で。
 - [docs/TOKENS.md](docs/TOKENS.md) — トークンの用語集: すべての `Crystal.Brush.*` ブラシ（Light/Dark の 16 進値）、
   メトリクス、シャドウ。テーマから生成されます（`tools/gen_tokens_doc.py`）。
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — Crystal.UI の上に載せるブランドスタイル（6〜10 個のキーでブランドを定義）。
@@ -34,6 +35,7 @@
 - [docs/MIGRATION.md](docs/MIGRATION.md) — 上流の `Crystal.UI` 1.0.0 や独自スタイルからの移行。
 - [docs/SEMVER.md](docs/SEMVER.md) — パブリック API、SemVer、非推奨化。
 - [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
+- [docs/PERF.md](docs/PERF.md) — 起動とウィンドウ作成のコスト：CI の実測値、予算、プロセスごとに1テーマ。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — キーボードフォーカス: コントロールのフォーカスリングとその検証方法。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — fork の役割別監査の現状と所見、第 5 回の計画。
 

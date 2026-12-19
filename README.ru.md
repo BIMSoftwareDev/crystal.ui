@@ -25,6 +25,7 @@
 
 ## Документация
 
+- [docs/README.md](docs/README.md) — индекс документации: каждый гайд в docs/ одной строкой.
 - [docs/TOKENS.md](docs/TOKENS.md) — глоссарий токенов: каждая кисть `Crystal.Brush.*` (Light/Dark в hex),
   метрики, тени; генерируется из темы (`tools/gen_tokens_doc.py`).
 - [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — фирменный стиль поверх Crystal.UI (бренд в 6–10 ключах).
@@ -34,6 +35,7 @@
 - [docs/MIGRATION.md](docs/MIGRATION.md) — переход с upstream-версии `Crystal.UI` 1.0.0 и со своих стилей.
 - [docs/SEMVER.md](docs/SEMVER.md) — публичный API, SemVer и устаревание.
 - [docs/RELEASE.md](docs/RELEASE.md) — чек-лист релиза: версия, тег, job `pack`, NuGet.
+- [docs/PERF.md](docs/PERF.md) — стоимость старта и создания окна: замеры CI, бюджеты, одна тема на процесс.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — клавиатурный фокус: рамки фокуса у контролов и как они проверяются.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — текущий аудит форка по ролям с находками и планом раунда 5.
 

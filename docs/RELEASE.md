@@ -12,7 +12,7 @@ attaches `artifacts/*` to a GitHub Release with generated release notes.
    a new public API — minor, fixes only — patch, an API break — major with an obsolete cycle first).
    Keep the entries user-facing.
 3. Bump `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` to the same number (the tag still wins at pack time).
-4. `docs/AUDIT-*.md` / the README do not need per-release edits.
+4. The README does not need per-release edits.
 5. Push the branch, wait for the green run, then tag and push the tag:
 
    ```bash

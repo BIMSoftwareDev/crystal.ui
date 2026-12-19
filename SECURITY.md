@@ -14,8 +14,7 @@ Security fixes are made on the latest released version of the library (the `main
 Please do **not** open a public issue for a security problem.
 
 Report it privately through the repository's security advisories:
-<https://github.com/BIMSoftwareDev/crystal.ui/security/advisories/new>
-(or, for the upstream project, <https://github.com/andreev777/Crystal.UI/security/advisories/new>).
+<https://github.com/andreev777/Crystal.UI/security/advisories/new>.
 
 Please include:
 

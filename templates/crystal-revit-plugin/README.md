@@ -34,7 +34,7 @@ dotnet build C:\src\ClashCheck\ClashCheck.csproj
 
 # or directly against the sources
 dotnet build C:\src\ClashCheck\ClashCheck.csproj ^
-  -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj
+  -p:CrystalUIProject=C:\src\Crystal.UI\src\Crystal.UI\Crystal.UI.csproj
 ```
 
 The Revit API packages are reference-only (`Nice3point.Revit.Api.RevitAPI`, `Nice3point.Revit.Api.RevitAPIUI`),

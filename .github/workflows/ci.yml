@@ -30,6 +30,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Fork-identity guard (upstream-pr only)
+        if: github.ref == 'refs/heads/upstream-pr'
+        shell: pwsh
+        run: |
+          # The upstream PR branch must not carry the fork's identity or fork-only audit docs.
+          git grep -nE 'BIMSoftwareDev|Crystal\.UI-fork|AUDIT-2026' -- . ':(exclude).github/workflows/ci.yml'
+          if ($LASTEXITCODE -eq 0) { throw 'Fork identity found on upstream-pr (see the matches above)' }
+
       - name: Setup .NET (8 for net8.0-windows, 9 for .slnx)
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:

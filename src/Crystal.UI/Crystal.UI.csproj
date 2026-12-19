@@ -20,7 +20,7 @@
 	  <RepositoryUrl>https://github.com/andreev777/Crystal.UI</RepositoryUrl>
 	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
-	  <Version>1.1.0</Version>
+	  <Version>1.0.0</Version>
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
 	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>

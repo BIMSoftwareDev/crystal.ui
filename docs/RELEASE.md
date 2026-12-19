@@ -1,4 +1,4 @@
-# Releasing
+﻿# Releasing
 
 The version comes from the git tag: the CI job `pack` runs on every `v*` tag, packs the library with
 `-p:Version=<tag without the leading v>` (`.nupkg` + `.snupkg`, SourceLink, deterministic build) and
@@ -20,7 +20,7 @@ attaches `artifacts/*` to a GitHub Release with generated release notes.
    git push origin v1.1.0
    ```
 
-6. Watch the `pack` job: it must publish the GitHub Release with `BIMSoftwareDev.Crystal.UI.<version>.nupkg`
+6. Watch the `pack` job: it must publish the GitHub Release with `Crystal.UI.<version>.nupkg`
    and the `.snupkg` symbols.
 7. NuGet (only when the repository has the secret `NUGET_API_KEY` configured): the same job pushes the
    package with `dotnet nuget push --skip-duplicate`. Without the secret the step prints a notice and
@@ -36,5 +36,3 @@ tag `v1.1.1`. `docs/SEMVER.md` describes the compatibility promises.
 ## After the release
 
 - Update the showcase/screenshots only when the UI changed (re-render from `preview/*.html`).
-- For the fork: the upstream PR stays on the `upstream-pr` branch; the fork keeps its own package id
-  (`BIMSoftwareDev.Crystal.UI`) and the fork changelog.

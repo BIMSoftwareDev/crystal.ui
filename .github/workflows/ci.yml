@@ -116,6 +116,33 @@ jobs:
           --logger "trx;LogFileName=test-results-net48.trx"
           --results-directory TestResults
 
+      - name: Test gates (trx counters + line coverage)
+        shell: pwsh
+        run: |
+          $summary = @()
+          $failed = $false
+          foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
+            [xml]$trx = Get-Content $file.FullName
+            $c = $trx.TestRun.ResultSummary.Counters
+            $summary += ("{0}: total={1} passed={2} failed={3} skipped={4} timeout={5} aborted={6}" -f `
+                $file.BaseName, $c.total, $c.passed, $c.failed, $c.notExecuted, $c.timeout, $c.aborted)
+            if ([int]$c.failed -ne 0 -or [int]$c.notExecuted -ne 0 -or [int]$c.timeout -ne 0 -or [int]$c.aborted -ne 0) {
+              $failed = $true
+            }
+          }
+          $floor = 0.48
+          $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
+          if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
+          foreach ($file in $covFiles) {
+            [xml]$cov = Get-Content $file.FullName
+            $rate = [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
+            $summary += ("line coverage {0}: {1:P1} ({2}/{3} lines), floor {4:P0}" -f `
+                $file.Directory.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid', $floor)
+            if ($rate -lt $floor) { $failed = $true }
+          }
+          $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
+          if ($failed) { throw 'Test gates failed: a test was skipped/failed, or line coverage is below the floor (see the summary).' }
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

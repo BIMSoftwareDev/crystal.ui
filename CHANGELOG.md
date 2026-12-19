@@ -27,7 +27,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   4.08:1 in Dark. `tools/contrast_audit.py` now also audits the non-text pairs at 3:1.
 
 ### Added
-- `CrystalWindow.ShowPinButton` — a pin toggle in the window header, **on by default** (`ShowPinButton="False"`
+- Tests: behaviour tests for `DialogHost` (defaults, `IsOpen`), `DrawerHost` (open/toggle/close-all
+  bookkeeping), `DataGridAssist` and `TreeViewAssist` attached properties and `SideNavigation`
+  (`ControlBehaviourTests`); CI gained a "Test gates" step that reads the trx counters into the job
+  summary, fails on any skipped / failed / timed-out test and keeps line coverage above a 48 % floor
+  (measured: 53.5 %).- `CrystalWindow.ShowPinButton` — a pin toggle in the window header, **on by default** (`ShowPinButton="False"`
   hides it), bound to `Window.Topmost`: a pinned window stays above all other windows. When checked the toggle
   turns primary-colored and its icon switches from `Pin` to `PinOff`; the tooltip switches between
   "Keep the window on top" and "Stop keeping the window on top" (`CrystalStrings.WindowPinToolTip`,

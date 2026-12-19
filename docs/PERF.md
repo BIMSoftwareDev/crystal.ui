@@ -6,7 +6,7 @@ Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025
 | --- | ---: | ---: |
 | `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | ~145 ms | ~121 ms |
 | `CrystalTheme` + control styles built | ~290 ms | ~529 ms |
-| a `CrystalWindow` created and templated on a shared theme | see the CI job summary (`CrystalWindow: ~N ms per window`, budget 400 ms) | same |
+| a `CrystalWindow` created and templated on a shared theme | ~16 ms per window | ~162 ms per window |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends

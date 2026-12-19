@@ -30,6 +30,13 @@
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiVersion)" PrivateAssets="all" />
   </ItemGroup>
 
+  <!--#if (revit2024)-->
+  <ItemGroup>
+    <!-- .NET Framework 4.8 has no System.Text.Json in the box (the window state uses it) -->
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
+  </ItemGroup>
+  <!--#endif-->
+
   <!-- Crystal.UI: the package from NuGet, or a ProjectReference to the sources:
        dotnet build -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj -->
   <ItemGroup Condition="'$(CrystalUIProject)' == ''">

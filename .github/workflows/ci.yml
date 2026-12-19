@@ -86,14 +86,22 @@ jobs:
             throw 'Vulnerable NuGet packages found.'
           }
 
-      - name: Test
+      - name: Test (net8.0-windows)
         run: >
           dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj
-          -c Release --no-build
+          -c Release --no-build -f net8.0-windows
           --collect:"XPlat Code Coverage"
           --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
-          --logger "console;verbosity=normal"
-          --logger "trx;LogFileName=test-results.trx"
+          --logger "trx;LogFileName=test-results-net8.trx"
+          --results-directory TestResults
+
+      - name: Test (net48)
+        run: >
+          dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj
+          -c Release --no-build -f net48
+          --collect:"XPlat Code Coverage"
+          --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+          --logger "trx;LogFileName=test-results-net48.trx"
           --results-directory TestResults
 
       - name: Upload test results

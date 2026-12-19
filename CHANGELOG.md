@@ -14,7 +14,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   (`CultureInfo.CurrentUICulture` / `DefaultThreadCurrentUICulture`), how to add a language; linked from the README.
 - `docs/RELEASE.md` — the release checklist (CHANGELOG, version, tag, the `pack` job, NuGet); linked from the README.
 - `dotnet new crystal-revit-plugin --revit2024` — the template now generates the Revit 2024 variant
-  (`net48`, `Nice3point.Revit.Api.*` 2024.3.60); CI builds both variants; `docs/REVIT-PLUGIN.md` has
+  (`net48`, `Nice3point.Revit.Api.*` 2024.3.60) — on .NET Framework the shims for `init`/records are
+  included, and `System.Text.Json` is added as a package; CI builds both variants; `docs/REVIT-PLUGIN.md` has
   a "Packaging the plugin" section.
 - CI: the startup performance numbers (`Icons.json` parse, theme creation) are written to
   `TestResults/startup-perf-*.md` and shown in the job summary; budgets tightened 5000 → 2000 ms.

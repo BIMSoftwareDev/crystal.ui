@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 209 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 63 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 66 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
@@ -406,6 +406,9 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.ControlHeight.Sm` | 28 |
 | `Crystal.ControlHeight.Md` | 32 |
 | `Crystal.ControlHeight.Lg` | 36 |
+| `Crystal.Window.HeaderHeight` | 53 |
+| `Crystal.Window.HeaderPadding` | 16,0,9,0 |
+| `Crystal.Window.LogoSize` | 24 |
 | `Crystal.FontSize.Button` | 13 |
 | `Crystal.FontSize.Button.Sm` | 13 |
 | `Crystal.FontSize.Button.Xs` | 12 |

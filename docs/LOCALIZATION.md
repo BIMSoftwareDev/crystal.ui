@@ -114,6 +114,15 @@ Per-culture formats: `CrystalStrings` contains the complete sentences and `Forma
 string.Format(CultureInfo.CurrentUICulture, CrystalStrings.ActionbarSelectionFormat, count)
 ```
 
+## Right-to-left languages
+
+The library does not mirror its layout and has no right-to-left UI languages: the window chrome, the
+drawer, the dialog action row and the control paddings are written for left-to-right text. A right-to-left
+satellite (`Strings.<culture>.resx` such as Arabic or Hebrew) would translate the strings but leave the
+layout unmirrored, so it is deliberately not shipped. If your plugin needs an RTL language, set
+`FlowDirection="RightToLeft"` on your own content and keep the library chrome left-to-right — or do not
+use a satellite at all; an RTL add-in is out of scope of this library.
+
 ## Adding another language
 
 1. Copy `src/Crystal.UI/Resources/Strings.resx` (English, the neutral resource) to `Strings.<culture>.resx`

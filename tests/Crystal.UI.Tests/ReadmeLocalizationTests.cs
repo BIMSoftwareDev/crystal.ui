@@ -35,6 +35,60 @@ public class ReadmeLocalizationTests
         return headings;
     }
 
+    private static List<string> FencedBlocks(string path)
+    {
+        var blocks = new List<string>();
+        var current = new System.Text.StringBuilder();
+        var inFence = false;
+
+        foreach (var line in File.ReadAllLines(path))
+        {
+            if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            {
+                if (inFence)
+                {
+                    blocks.Add(current.ToString());
+                    current.Clear();
+                }
+
+                inFence = !inFence;
+                continue;
+            }
+
+            if (inFence)
+                current.AppendLine(line);
+        }
+
+        return blocks;
+    }
+
+    private static List<string> LinkTargets(string path)
+    {
+        var text = File.ReadAllText(path);
+        var targets = new List<string>();
+
+        foreach (System.Text.RegularExpressions.Match match in _linkRegex.Matches(text))
+        {
+            var target = match.Groups[1].Value;
+
+            // In-page anchors follow the translated headings; the links between the READMEs themselves
+            // are checked by Every_readme_links_to_every_other_readme.
+            if (target.StartsWith("#", StringComparison.Ordinal) || _readmeLinkRegex.IsMatch(target))
+                continue;
+
+            targets.Add(target);
+        }
+
+        targets.Sort(StringComparer.Ordinal);
+        return targets;
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex _linkRegex =
+        new(@"\]\(([^)\s]+)\)", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static readonly System.Text.RegularExpressions.Regex _readmeLinkRegex =
+        new(@"^README(\.[A-Za-z-]+)?\.md$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     private static List<string> Translations()
     {
         return Directory
@@ -66,6 +120,32 @@ public class ReadmeLocalizationTests
         {
             var headings = Headings(Path.Combine(RepoPaths.Root, translation));
             Assert.Equal(english, headings);
+        }
+    }
+
+    [Fact]
+    public void Every_translation_has_the_code_blocks_of_the_english_readme()
+    {
+        var english = FencedBlocks(Path.Combine(RepoPaths.Root, "README.md"));
+        Assert.NotEmpty(english);
+
+        foreach (var translation in Translations())
+        {
+            var blocks = FencedBlocks(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(english, blocks);
+        }
+    }
+
+    [Fact]
+    public void Every_translation_has_the_link_targets_of_the_english_readme()
+    {
+        var english = LinkTargets(Path.Combine(RepoPaths.Root, "README.md"));
+        Assert.NotEmpty(english);
+
+        foreach (var translation in Translations())
+        {
+            var targets = LinkTargets(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(english, targets);
         }
     }
 

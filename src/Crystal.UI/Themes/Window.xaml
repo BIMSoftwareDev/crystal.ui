@@ -125,7 +125,7 @@
         <Setter Property="TitleFontFamily" Value="{DynamicResource Crystal.FontFamily.Heading}" />
         <Setter Property="TitleFontWeight" Value="Normal" />
         <Setter Property="UniformCornerRadius" Value="{DynamicResource Crystal.Radius.Window.Value}" />
-        <Setter Property="HeaderHeight" Value="53" />
+        <Setter Property="HeaderHeight" Value="{DynamicResource Crystal.Window.HeaderHeight}" />
         <Setter Property="ResizeMode" Value="CanResizeWithGrip" />
         <Setter Property="WindowStyle" Value="None" />
         <Setter Property="ShowMinimizeButton" Value="True" />
@@ -168,7 +168,7 @@
                                         <Grid x:Name="HeaderGrid"
                                               Grid.Row="0"
                                               Grid.ColumnSpan="3"
-                                              Margin="16,0,9,0">
+                                              Margin="{DynamicResource Crystal.Window.HeaderPadding}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
@@ -176,8 +176,8 @@
                                             </Grid.ColumnDefinitions>
 
                                             <controls:Logo Grid.Column="0"
-                                                           Width="24"
-                                                           Height="24"
+                                                           Width="{DynamicResource Crystal.Window.LogoSize}"
+                                                           Height="{DynamicResource Crystal.Window.LogoSize}"
                                                            Margin="0 0 8 0"
                                                            IconTemplate="{StaticResource CrystalLogoIcon}"
                                                            Visibility="{TemplateBinding ShowLabel, Converter={StaticResource BooleanToVisibilityConverter}}"

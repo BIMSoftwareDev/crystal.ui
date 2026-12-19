@@ -13,6 +13,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Round-4 P2 batch: `Crystal.Window.HeaderHeight`, `Crystal.Window.HeaderPadding` and `Crystal.Window.LogoSize`
+  tokens replace the raw header metrics of `Window.xaml`; the READMEs' repository tree shows `src/`,
+  `templates/`, `tests/`, `tools/` and `docs/`; `ReadmeLocalizationTests` now also compares the fenced code
+  blocks and the file link targets of every translation with `README.md`; a `CONTRIBUTING.md` section on
+  visual goldens and README translations; the golden comparison accepts a height drift of up to 2 px;
+  `docs/LOCALIZATION.md` states that right-to-left languages are not supported; the CI runs on pushes to
+  `upstream-pr`, keeps the `test-results` artifact for 14 days and caches NuGet in the pack job;
+  `docs/COMPONENTS.md` documents `ShowPinButton`; the migration checklist names 1.1.0.
 - The Revit plugin template ships as the `BIMSoftwareDev.Crystal.UI.Templates` NuGet template package
   (`templates/Crystal.UI.Templates.csproj`, `PackageType=Template`): `dotnet new install
   BIMSoftwareDev.Crystal.UI.Templates`. CI packs it and installs the template from the package for the

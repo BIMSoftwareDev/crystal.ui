@@ -86,4 +86,4 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.0.1" to your own CHANGELOG.
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.1.0" to your own CHANGELOG.

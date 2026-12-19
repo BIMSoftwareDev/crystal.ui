@@ -42,11 +42,37 @@ On Linux/macOS the WPF projects do not build: CI runs the build and the tests on
   the resolvability of the resources stay green.
 - Create WPF types inside `StaRunner.Run(...)` (an STA thread with a Dispatcher).
 
+## Visual goldens
+
+The demo pages (`tests/Crystal.UI.Tests/VisualBaseline`-driven `DemoViewGoldenTests`) and the scenes
+(`VisualScene` tests) are compared pixel by pixel with the PNG files under
+`tests/Crystal.UI.Tests/VisualBaselines/`. When a render differs, the test writes `<name>.actual.png`
+next to the baseline and fails; the CI artifact `test-results` carries the rendered images.
+
+To accept an intentional visual change:
+
+1. Run the tests, download the `test-results` artifact from the failed CI run (or use the local
+   `*.actual.png` files).
+2. Copy every `.actual.png` over its baseline (`git mv`/copy, drop the `.actual` suffix) and delete the
+   leftover `.actual.png` files (they are ignored by git: `tests/Crystal.UI.Tests/VisualBaselines/**/*.actual.png`).
+3. Describe the change in `CHANGELOG.md` and, for a theme change, note both Light and Dark.
+4. The image height may drift by up to 2 pixels (the same layout measured one line-height off) without
+   failing the test; anything above that is a real layout change and must be accepted as above.
+
+## README translations
+
+The READMEs are translated into 11 languages next to `README.md`. A translation repeats the English
+headings, the fenced code blocks and the file link targets verbatim, so a change to `README.md`
+(commands, links, code samples) is copied into every `README.*.md` in the same PR — `ReadmeLocalizationTests`
+fails otherwise. Prose is translated freely; native Russian text in the language switcher is allowed
+only in `README.ru.md` (the English-only guard allowlists that file).
+
 ## Commits and PRs
 
 - A commit in the imperative, with a scope: `fix(DialogHost): use Crystal.Brush.Overlay token`.
 - A PR: a "what/why" description, before/after screenshots for visual changes (Light and Dark),
-  a "Closes #…" note.
+  a "Closes #…" note; a change to `README.md` — the same change in the 11 translations (see
+  "README translations"); a visual change — the refreshed baselines committed.
 - A behavior change — a line in `CHANGELOG.md` (the `[Unreleased]` section).
 
 ## License

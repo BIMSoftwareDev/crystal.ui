@@ -211,5 +211,8 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 - **Modal windows (CrystalWindows / CrystalDialog / CrystalErrorDialog)** — Showing native modal windows with automatic attachment to the active CrystalWindow and enabling of the dimming mode (IsModalActive).
 - **In-window DialogHost** — Displays dialogs over content without creating a separate Windows window. Both the static DialogHost.Show call and RoutedCommands are supported.
+- **The pin toggle (CrystalWindow.ShowPinButton)** — A toggle button in the window header bound two-way to
+  `Window.Topmost`; on by default, `ShowPinButton="False"` hides it. The icon and the tooltip of the toggle
+  follow its state (`Window.PinToolTip` / `Window.UnpinToolTip`).
 - **The built-in window banner (CrystalWindow.ShowBanner)** — CrystalWindow contains PART_Banner right below the window header. The ShowBanner method uses SetCurrentValue without breaking MVVM bindings.
 - **The notification queue (Snackbar) and the modal scope (EnterModal)** — Control of the built-in PART_Snackbar at the top of the window, and a check of how the CrystalWindow.EnterModal() modality counter works.

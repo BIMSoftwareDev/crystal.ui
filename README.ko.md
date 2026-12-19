@@ -241,11 +241,15 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 ## 리포지토리 구조
 
 ```text
-├── Crystal.UI/               # Source of the library's styles, themes and controls (net48; net8.0-windows)
-├── Crystal.UI.Demo/          # Demo application and interactive component catalogue
+├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows)
+├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
-├── Crystal.UI.slnx           # Solution file (XML Solution format)
-└── LICENSE.txt               # License agreement
+├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (NuGet: BIMSoftwareDev.Crystal.UI.Templates)
+├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
+├── tools/                     # contrast, tokens, icons and README scripts
+├── docs/                      # guides, audits, screenshots
+├── Crystal.UI.slnx            # Solution file (XML Solution format)
+└── LICENSE.txt                # License agreement
 ```
 
 ---

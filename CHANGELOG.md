@@ -16,10 +16,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `python tools/trim_icons.py --subset Name1,Name2 [--out FILE]` — a trimmed `Icons.json` with only the named
   icons for a size-sensitive private build; `docs/REVIT-PLUGIN.md` notes it in "Packaging the plugin".
 - `.github/CODEOWNERS` (default owner).
+- Visual goldens for the 30 pages of the demo application (`tests/Crystal.UI.Tests/VisualBaselines/views/`,
+  light theme) — a regression inside a single page is caught, not only in the three scenes; the demo app is
+  net8.0-windows, so these cases run on that target framework only.
+- `TypeInitializerTests` — the static constructor of every public type is run, and `Every_demo_view_has_a_scene`
+  — a new demo page without a golden fails the test run.
 
 ### Changed
 - The visual regression test is now `Scene_matches_baseline(scene, variant, dpi)` over the three scenes
   (8 cases: showcase 4 + inputs 2 + content 2).
+- Tests run without a shadow-copy AppDomain on .NET Framework (`xunit.runner.json`: `appDomain: denied`,
+  `parallelizeTestCollections: false`) — the net48 test host no longer hangs after the last test.
+
+### Fixed
+- `DataGridAssist` threw `TypeInitializationException` when its static constructor ran: after the class was
+  split into partial files, dependency-property registrations in `DataGridAssist.Chrome.cs` and
+  `DataGridAssist.Columns.cs` read the boxed `_trueBox`/`_falseBox` fields before `DataGridAssist.cs`
+  initialized them (boxed bool defaults are now literals).
 
 ## [1.1.0] — 2026-12-19
 

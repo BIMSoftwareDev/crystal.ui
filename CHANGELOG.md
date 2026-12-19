@@ -13,6 +13,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+- Release process: the `pack` job refuses a tag when `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or
+  the `CHANGELOG.md` `## [<version>]` section does not match the tag; the GitHub Release body is that
+  CHANGELOG section instead of the auto-generated link; the NuGet push sends the `.snupkg` too and the
+  attestation covers every artifact; a missing `NUGET_API_KEY` is a `::warning::` annotation instead of a
+  silent green step; `concurrency` no longer cancels in-progress runs on tags.
+- README (all 12): the install line is `dotnet add package BIMSoftwareDev.Crystal.UI` and the clone URL is
+  the fork's; `README-nuget-eng.md` (the readme nuget.org shows) is generated from `README.md` by
+  `tools/gen_nuget_readme.py` (absolute links, no language switcher) and checked in CI (`--check`).
 - Accessibility: the 16 screen-reader names (`AutomationProperties.Name`) that were English literals in
   the theme XAML are now localized — \`Control.Clear\`, \`ComboBox.ClearSearch\`, \`Dialog.CopyDetails\`,
   \`PasswordBox.ShowPassword\`, \`Snackbar.Dismiss\`, \`Tab.CloseTab\`, \`Tab.ScrollBackward\`,

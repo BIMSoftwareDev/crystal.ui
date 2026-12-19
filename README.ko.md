@@ -67,7 +67,7 @@
 .NET CLI 또는 NuGet 패키지 관리자로 `Crystal.UI` 패키지를 설치합니다(대상 프레임워크 `net48` 또는 `net8.0-windows`가 자동으로 선택됩니다):
 
 ```bash
-dotnet add package Crystal.UI
+dotnet add package BIMSoftwareDev.Crystal.UI
 ```
 
 ### 2. `App.xaml`에서 설정
@@ -263,7 +263,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 명령줄에서 복제하고 데모 애플리케이션을 실행:
 
 ```bash
-git clone https://github.com/andreev777/Crystal.UI.git
+git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
 # Build the solution (requires .NET SDK 9.0.200+)

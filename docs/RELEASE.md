@@ -2,7 +2,12 @@
 
 The version comes from the git tag: the CI job `pack` runs on every `v*` tag, packs the library with
 `-p:Version=<tag without the leading v>` (`.nupkg` + `.snupkg`, SourceLink, deterministic build) and
-attaches `artifacts/*` to a GitHub Release with generated release notes.
+attaches `artifacts/*` to a GitHub Release whose body is the `## [<version>]` section of `CHANGELOG.md`
+(the step `Release notes from CHANGELOG` slices it into `release-body.md`).
+
+Before packing, the step `Check tag, csproj version and CHANGELOG agree` fails the run when the tag does
+not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.md` has no
+`## [<version>]` heading — the checklist below is enforced by CI, not only by prose.
 
 ## Checklist
 
@@ -23,8 +28,9 @@ attaches `artifacts/*` to a GitHub Release with generated release notes.
 6. Watch the `pack` job: it must publish the GitHub Release with `BIMSoftwareDev.Crystal.UI.<version>.nupkg`
    and the `.snupkg` symbols.
 7. NuGet (only when the repository has the secret `NUGET_API_KEY` configured): the same job pushes the
-   package with `dotnet nuget push --skip-duplicate`. Without the secret the step prints a notice and
-   skips — the GitHub Release assets are still produced.
+   `.nupkg` and the `.snupkg` with `dotnet nuget push --skip-duplicate`. Without the secret the step emits
+   a `::warning::` annotation (a visible warning, not a silent green step) and skips — the GitHub Release
+   assets are still produced.
 8. If the API changed — check the `PublicApi.snapshot.txt` diff in the CI artifacts and mention the change
    in the release notes.
 
@@ -32,6 +38,13 @@ attaches `artifacts/*` to a GitHub Release with generated release notes.
 
 Branch from the tag (`fix/v1.1.1`), cherry-pick the fix onto `develop` too, bump the patch version,
 tag `v1.1.1`. `docs/SEMVER.md` describes the compatibility promises.
+
+## Documentation touched by a release
+
+- When `README.md` changes, regenerate `README-nuget-eng.md` (the readme nuget.org shows):
+  `python3 tools/gen_nuget_readme.py`; CI runs the same script with `--check`.
+- When a theme brush or metric changes, `python3 tools/gen_tokens_doc.py` keeps `docs/TOKENS.md` in step
+  (CI: `--check`).
 
 ## After the release
 

@@ -67,7 +67,7 @@ O repositório contém três projetos:
 Instale o pacote `Crystal.UI` pelo .NET CLI ou pelo gerenciador de pacotes NuGet (o framework de destino `net48` ou `net8.0-windows` é escolhido automaticamente):
 
 ```bash
-dotnet add package Crystal.UI
+dotnet add package BIMSoftwareDev.Crystal.UI
 ```
 
 ### 2. Integração no `App.xaml`
@@ -263,7 +263,7 @@ As prévias HTML estão em `docs/preview/composites`.
 Clonar e executar a aplicação de demonstração pela linha de comando:
 
 ```bash
-git clone https://github.com/andreev777/Crystal.UI.git
+git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
 # Build the solution (requires .NET SDK 9.0.200+)

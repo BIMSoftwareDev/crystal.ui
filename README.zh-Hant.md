@@ -67,7 +67,7 @@
 透過 .NET CLI 或 NuGet 套件管理員安裝 `Crystal.UI`（目標框架 `net48` 或 `net8.0-windows` 會自動選擇）：
 
 ```bash
-dotnet add package Crystal.UI
+dotnet add package BIMSoftwareDev.Crystal.UI
 ```
 
 ### 2. 在 `App.xaml` 中設定
@@ -263,7 +263,7 @@ HTML 預覽位於 `docs/preview/composites`。
 從命令列複製並啟動示範應用程式：
 
 ```bash
-git clone https://github.com/andreev777/Crystal.UI.git
+git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
 # Build the solution (requires .NET SDK 9.0.200+)

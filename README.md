@@ -14,7 +14,7 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 </div>
 
-**Language:** English | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [German](README.de.md) | [French](README.fr.md) | [Spanish](README.es.md) | [Italian](README.it.md) | [Japanese](README.ja.md) | [Portuguese (Brazil)](README.pt-BR.md)
+**Language:** English | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [German](README.de.md) | [French](README.fr.md) | [Spanish](README.es.md) | [Italian](README.it.md) | [Japanese](README.ja.md) | [Korean](README.ko.md) | [Polish](README.pl.md) | [Portuguese (Brazil)](README.pt-BR.md) | [Chinese (Traditional)](README.zh-Hant.md)
 
 ---
 

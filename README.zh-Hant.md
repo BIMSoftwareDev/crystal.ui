@@ -1,0 +1,280 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
+
+# Crystal UI
+
+**適用於 WPF 的現代設計系統與 XAML 元件庫**  
+結合 **Material Design** 的表現力與便利模式，以及 **shadcn/ui** 簡潔的工程美學。
+
+[![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
+[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#環境需求與建置)
+[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#環境需求與建置)
+[![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要功能)
+[![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
+
+</div>
+
+**語言：** [English](README.md) | [Russian](README.ru.md) | [中文（简体）](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Italiano](README.it.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | 中文（繁體）
+
+---
+
+> **Fork。** 本儲存庫是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
+> fork 的套件為 `BIMSoftwareDev.Crystal.UI`（NuGet），儲存庫為 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
+> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 文件
+
+- [docs/TOKENS.md](docs/TOKENS.md) — 權杖詞彙表：每個 `Crystal.Brush.*` 筆刷（Light/Dark 的十六進位值）、
+  度量、陰影；由主題產生（`tools/gen_tokens_doc.py`）。
+- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — 在 Crystal.UI 之上打造品牌風格（以 6–10 個鍵定義品牌）。
+- [docs/COMPONENTS.md](docs/COMPONENTS.md) — 依元件索引的示範章節。
+- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — 介面語言（預設英文；俄文、德文、法文、義大利文、西班牙文、葡萄牙文與巴西葡萄牙文、波蘭文、捷克文、匈牙利文、荷蘭文、土耳其文、瑞典文、丹麥文、挪威文、芬蘭文、日文、韓文、簡體與繁體中文為附屬資源）、如何切換語言以及如何新增語言。
+- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — 在 Revit 外掛中使用 Crystal.UI：DockablePane、主題、長時間操作。
+- [docs/MIGRATION.md](docs/MIGRATION.md) — 從上游 `Crystal.UI` 1.0.0 與自有樣式遷移。
+- [docs/SEMVER.md](docs/SEMVER.md) — 公開 API、SemVer 與淘汰策略。
+- [docs/RELEASE.md](docs/RELEASE.md) — 發佈檢查清單：版本、標籤、`pack` 作業、NuGet。
+- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 鍵盤焦點：各控制項的焦點環及其驗證方式。
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — fork 目前依角色進行的稽核、發現與第 3 輪計畫。
+
+## 關於專案
+
+**Crystal UI（`Crystal XAML ToolKit`）** — 用於建構現代企業與桌面 WPF 應用程式的通用 UI 套件。此程式庫以清晰的排版、精確量測的間距、嚴格的語意色彩權杖體系，以及在經典 **.NET Framework 4.8** 與 **.NET 8** 上皆具高表現的視覺樹為核心。
+
+儲存庫包含三個專案：
+- **`Crystal.UI`** — 主題、權杖、標記延伸、`*Assist` 附加屬性與控制項的主程式庫（`net48`；`net8.0-windows`）。
+- **`Crystal.UI.Demo`** — 互動式示範應用程式（可即時切換主題與圓角半徑、檢視 XAML 原始碼的元件目錄）。
+- **`samples/CrystalClashRevitDemo`** — 以 Crystal.UI 打造的 Revit 碰撞檢測外掛視窗範例（截圖位於 `samples/CrystalClashRevitDemo/screenshots`）。
+
+---
+
+## 主要功能
+
+- **shadcn/ui 美學 + Material Design 模式** — 俐落的輪廓、語意的表面（`Background`、`Inset`、`Card`、`Popover`、`Header`、`Actionbar`）、不搶眼的微動畫，以及 WPF 開發者熟悉的附加屬性（`*Assist`）。
+- **單一 XAML 命名空間** — 所有主題、控制項、標記延伸與 `*Assist` 屬性都可透過共用結構描述 `http://schemas.crystalui.dev/xaml` 取得，不必堆疊一堆 `clr-namespace`。
+- **兩層色彩系統（`Light` 與 `Dark`）** — 基礎色階（`Crystal.Palette.*`）、延伸調色盤（`Crystal.Palette.Display.*`）、語意筆刷（`Crystal.Brush.*`），以及會隨主題切換反應的標記延伸 `PaletteBrush` / `DisplayPaletteBrush`。
+- **動態圓角半徑刻度（`BaseRadius`）** — `CrystalTheme` 上單一的 `BaseRadius` 屬性即可即時重算整個介面的幾何（`Sm`..`Xl4` 與元件別名 `Control`、`Card`、`Button`、`Window`）。
+- **開箱即用的效能** — 筆刷凍結（`po:Freeze="True"`）、自動為調色盤產生凍結的 `SolidColorBrush`，以及向量圖示幾何的延遲快取。
+- **Lucide 向量圖示（`PackIcon`）** — 內建圖示集，附尺寸預設、`{crystal:PackIcon}` 標記延伸、變換（`Flip`、`Rotation`、硬體加速的 `Spin`）以及語意底色容器 `PackIconContainer`。
+- **完整的視窗基礎設施（`CrystalWindow`）** — 自訂視窗，內建系統 `Banner`、`Snackbar` 通知佇列、視窗內 `DialogHost` 與模態視窗 `CrystalDialog` / `CrystalErrorDialog` 的插槽。
+
+---
+
+## 快速開始
+
+### 1. 安裝套件
+
+透過 .NET CLI 或 NuGet 套件管理員安裝 `Crystal.UI`（目標框架 `net48` 或 `net8.0-windows` 會自動選擇）：
+
+```bash
+dotnet add package Crystal.UI
+```
+
+### 2. 在 `App.xaml` 中設定
+
+引入根字典 `CrystalTheme` — 它會自動載入度量、陰影、圓角半徑刻度與所選主題（`Light` 或 `Dark`），並在 `IncludeControls="True"` 時將基礎樣式套用到所有原生 WPF 控制項：
+
+```xml
+<Application x:Class="MyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme Theme="Light"
+                                      BaseRadius="6"
+                                      IncludeControls="True" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+### 3. 使用視窗與元件
+
+如需自訂標題列以及內建的對話框、橫幅與通知基礎設施，請以 `CrystalWindow` 作為視窗的根項目：
+
+```xml
+<crystal:CrystalWindow x:Class="MyApp.MainWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:crystal="http://schemas.crystalui.dev/xaml"
+                       Title="My Application"
+                       Width="960"
+                       Height="640">
+    <Grid Margin="24">
+        <Button HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Content="Save changes" />
+    </Grid>
+</crystal:CrystalWindow>
+```
+
+> **注意：** 請確認程式碼後置（`MainWindow.xaml.cs`）中，`partial class MainWindow` 宣告的 `Window` 基底類別已被移除，或替換為 `CrystalWindow`。
+
+### 4. 從 C# 控制主題與圓角半徑
+
+在執行階段切換配色：
+
+```csharp
+using Crystal.UI.Theming;
+
+// Instant theme switch (Light / Dark)
+ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+```
+
+透過已載入的 `CrystalTheme` 執行個體動態變更基礎圓角半徑（`BaseRadius`）：
+
+```csharp
+using System.Linq;
+using System.Windows;
+using Crystal.UI.Theming;
+
+var crystalTheme = Application.Current.Resources.MergedDictionaries
+    .OfType<CrystalTheme>()
+    .FirstOrDefault();
+
+if (crystalTheme is not null)
+{
+    crystalTheme.BaseRadius = 10; // Recomputes the whole Crystal.Radius.* scale on the fly
+}
+```
+
+如有需要，也可以一次以程式方式建立 `CrystalTheme`（例如在顯示主視窗之前套用使用者設定）：
+
+```csharp
+var theme = new CrystalTheme(
+    theme: CrystalThemeVariant.Light,
+    baseRadius: 6,
+    includeControls: true);
+
+Application.Current.Resources.MergedDictionaries.Add(theme);
+```
+
+---
+
+## WPF 資源使用指南
+
+- **主題與半徑請用 `DynamicResource`：** 建立自己的範本與容器時，請以 `{DynamicResource ...}` 參照語意筆刷（`Crystal.Brush.*`）與圓角半徑權杖（`Crystal.Radius.*`）。`{StaticResource ...}` 會在 XAML 載入時固定取值，呼叫 `ThemeManager.SetTheme(...)` 或變更 `BaseRadius` 時項目不會更新。
+- **調色盤標記延伸：** 若要直接繫結到色階的色階並自動回應主題切換，請使用 `{crystal:PaletteBrush ...}` 與 `{crystal:DisplayPaletteBrush ...}`，而不要手動複製主題觸發程序。
+- **按需引入：** 若只需要設計權杖與調色盤，不想覆寫原生 WPF 項目的隱含樣式，請將 `CrystalTheme` 的 `IncludeControls` 設為 `"False"`。
+
+---
+
+## 函式庫內容
+
+### 設計權杖
+| 類別 | 說明 |
+| :--- | :--- |
+| **色彩** | 語意筆刷 `Crystal.Brush.*`（表面、強調色、狀態 `Primary`、`Success`、`Warning`、`Destructive`、`Done`，以及 `Chart.1`..`Chart.5` 系列）、基礎色階與 `Display` 調色盤。 |
+| **權杖** | 字體排版（`Crystal.FontSize.Heading`、`Title`、`Body`、`Caption`）、間距刻度 `Crystal.Spacing.*`（`4..32 px`）、標準控制項高度（`24..36 px`）以及動態 `Crystal.Radius.*` 刻度。 |
+
+### 元件與容器
+| 元件 | 用途 |
+| :--- | :--- |
+| **Window / DialogHost** | `CrystalWindow`、原生模態視窗 `CrystalDialog` 與 `CrystalErrorDialog`、視窗內遮罩層 `DialogHost`，以及內建的橫幅／通知管理。 |
+| **DrawerHost** | 覆蓋於內容之上、用於導覽與內容檢視器的滑出式側面板。 |
+| **Actionbar** | 用於批次與內容操作的浮動反色列，附選取計數、動畫，並可按 `Esc` 關閉。 |
+| **Banner & Snackbar** | 系統資訊列（`Subtle`、`Filled`、`Outline`；`Inline` / `Stacked`）與彈出通知佇列。 |
+| **PackIcon** | Lucide 向量圖示、`{crystal:PackIcon}` 標記延伸，以及 `PackIconContainer` 容器（`Outline`、`Subtle`、`Soft`、`Filled`、`Ghost`）。 |
+| **Button** | 多種樣式與尺寸的按鈕、圖示按鈕，以及透過 `ButtonAssist` 設定。 |
+| **Input** | 輸入欄位、選擇器與文字控制項，支援提示、圖示與驗證狀態。 |
+| **Card / GroupBox / Expander** | 可控制圓角與陰影的表面卡片（`ElevationAssist`）、分組與可摺疊區塊。 |
+| **Badge & Tag** | 精簡的指示器、計數器與語意標籤。 |
+| **DataGrid / ListView / Tab / Menu** | 已套用樣式的表格、清單、分頁、內容功能表、`Divider`、`ProgressBar` 與自訂 `ScrollViewer`。 |
+
+---
+
+## 示範應用程式（`Crystal.UI.Demo`）
+
+**`Crystal.UI.Demo`** 專案是設計系統的活文件與沙盒：
+- 檢視每個控制項的所有樣式變體、配色與狀態；
+- 任何範例旁的檢查器按鈕 **`</>`**（基於 `ShowMeTheXAML` 與 `AvalonEdit`），用來檢視與複製現成的 XAML 標記；
+- 在 **Light / Dark** 主題與不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件。
+
+<img src="docs/1.png" alt="畫面 1" />
+<img src="docs/2.png" alt="畫面 2" />
+<img src="docs/3.png" alt="畫面 3" />
+<img src="docs/4.png" alt="畫面 4" />
+<img src="docs/5.png" alt="畫面 5" />
+<img src="docs/6.png" alt="畫面 6" />
+---
+
+## 展示：碰撞檢測外掛視窗（`samples/CrystalClashRevitDemo`）
+
+一個假想的 Revit 外掛 **ClashCheck** 的示範視窗，完全只以本程式庫的控制項與權杖組成：
+碰撞搜尋、結果表格、元素卡片，以及深色主題的規則編輯器。
+XAML 原始碼位於 `samples/CrystalClashRevitDemo/Windows`，HTML 預覽位於
+`samples/CrystalClashRevitDemo/preview`，畫廊為 `samples/CrystalClashRevitDemo/screenshots.html`。
+
+<table>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="碰撞搜尋" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="檢查結果" /></td>
+</tr>
+<tr>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="元素卡片" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="檢查規則，深色主題" /></td>
+</tr>
+</table>
+
+### 外掛用複合元件（`Crystal.UI.Demo`）
+
+示範應用程式中的現成複合區塊（沒有新增控制項 — 僅使用 `Card`、`Tag`、`Badge`、
+`TreeView`、`ListView`、`CheckBox`、`Button`）：模型瀏覽器、規則編輯器與元素卡片。
+HTML 預覽位於 `docs/preview/composites`。
+
+<table>
+<tr>
+<td><img src="docs/composites/model-browser.png" alt="模型瀏覽器" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/rules-editor.png" alt="檢查規則編輯器" /></td>
+</tr>
+<tr>
+<td><img src="docs/composites/element-card.png" alt="元素卡片" /></td>
+</tr>
+</table>
+---
+
+## 儲存庫結構
+
+```text
+├── Crystal.UI/               # Source of the library's styles, themes and controls (net48; net8.0-windows)
+├── Crystal.UI.Demo/          # Demo application and interactive component catalogue
+├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
+├── Crystal.UI.slnx           # Solution file (XML Solution format)
+└── LICENSE.txt               # License agreement
+```
+
+---
+
+## 環境需求與建置
+
+### 在應用程式中使用套件
+- **作業系統：** Windows 10 / Windows 11（或支援 Desktop Experience 的 Windows Server）
+- **目標框架：** `.NET Framework 4.8` 或 `.NET 8.0+`（`net8.0-windows`）
+
+### 從原始碼建置儲存庫
+- **IDE：** Visual Studio 2022（**17.13+**，或啟用 `.slnx` 支援的 **17.10+**）或 JetBrains Rider **2024.2+**
+- **SDK：** `.NET Framework 4.8 Developer Pack` 與 `.NET 8 SDK`（若要直接用 CLI 建置 `.slnx` 檔案，建議使用 **.NET SDK 9.0.200+**）
+
+從命令列複製並啟動示範應用程式：
+
+```bash
+git clone https://github.com/andreev777/Crystal.UI.git
+cd Crystal.UI
+
+# Build the solution (requires .NET SDK 9.0.200+)
+dotnet build Crystal.UI.slnx -c Release
+
+# Or build and run the project directly (if only the .NET 8 SDK is installed)
+dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+```
+
+---
+
+## 授權
+
+散佈與使用條款載於 [LICENSE.txt](LICENSE.txt)。

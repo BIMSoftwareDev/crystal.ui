@@ -14,7 +14,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 
 </div>
 
-**Lingua:** [English](README.md) | [Russian](README.ru.md) | [Chinese (Simplified)](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | Italiano | [日本語](README.ja.md) | [Português (Brasil)](README.pt-BR.md)
+**Lingua:** [English](README.md) | [Russian](README.ru.md) | [中文（简体）](README.zh-Hans.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | Italiano | [日本語](README.ja.md) | [한국어](README.ko.md) | [Polski](README.pl.md) | [Português (Brasil)](README.pt-BR.md) | [中文（繁體）](README.zh-Hant.md)
 
 ---
 

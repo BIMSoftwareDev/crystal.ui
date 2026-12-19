@@ -74,6 +74,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - XML documentation for the entire public API (every public/protected type, member, enum value and interface member — about 4,250 doc blocks in 300 files). `<NoWarn>1591</NoWarn>` was replaced with `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`: an undocumented public member is now a build error. The generated `PackIconKind` enum (Lucide icon names, each with a `[Description]`) is exempt via `#pragma warning disable CS1591`.
 
+- `docs/AUDIT-2026-12-round2.md` — the second full by-role audit of the fork (`develop` at `c6ffefa`): fresh inventory,
+  score table vs round 1, what the round-1 plan delivered, a findings register (F-01 … F-23, no P0) and the round-3 plan (P1–P3).
+  `docs/AUDIT-2026-12.md` is marked as the round-1 historical baseline and linked from the README.
+
 ### Changed
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,

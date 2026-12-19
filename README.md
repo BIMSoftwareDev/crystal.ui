@@ -19,7 +19,7 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 > **Fork.** This is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > The fork's package is `BIMSoftwareDev.Crystal.UI` (NuGet), the repository is [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audit and plan are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (round 2), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
@@ -31,6 +31,7 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 - [docs/MIGRATION.md](docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
 - [docs/SEMVER.md](docs/SEMVER.md) — the public API, SemVer and deprecation.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — the current by-role audit of the fork with findings and the round-3 plan.
 
 ## About the project
 

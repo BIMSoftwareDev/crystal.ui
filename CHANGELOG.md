@@ -2,6 +2,25 @@
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `ThemeManager.Subscribe(Action<CrystalThemeChangedEventArgs>)` — a theme-change subscription held weakly
+  (a forgotten unsubscribe does not keep a window or pane alive); returns an `IDisposable` token; three tests
+  and the API snapshot entry.
+- `Microsoft.VisualStudio.Threading.Analyzers` with `VSTHRD100` (avoid `async void`) as a build error; the two
+  existing event/command handlers carry a justified `#pragma warning disable VSTHRD100`; the other threading
+  rules are `NoWarn`-ed (they target JoinableTaskFactory users).
+- Two more visual scenes with baselines: "inputs" (TextBox, PasswordBox, switch, CheckBox, ComboBox, buttons)
+  and "content" (Card, TabControl, ListView, ProgressBar), Light and Dark (`tests/Crystal.UI.Tests/VisualBaselines/`).
+- `python tools/trim_icons.py --subset Name1,Name2 [--out FILE]` — a trimmed `Icons.json` with only the named
+  icons for a size-sensitive private build; `docs/REVIT-PLUGIN.md` notes it in "Packaging the plugin".
+- `.github/CODEOWNERS` (default owner).
+
+### Changed
+- The visual regression test is now `Scene_matches_baseline(scene, variant, dpi)` over the three scenes
+  (8 cases: showcase 4 + inputs 2 + content 2).
+
 ## [1.1.0] — 2026-12-19
 
 ### Added

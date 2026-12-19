@@ -407,6 +407,7 @@ namespace Crystal.UI.Controls
             }
         }
 
+#pragma warning disable VSTHRD100 // A WPF command handler has to be async void; the whole body is wrapped in try/catch.
         private async void SelectNavigationItemCommandHandlerAsync(object sender, ExecutedRoutedEventArgs args)
         {
             try
@@ -432,6 +433,8 @@ namespace Crystal.UI.Controls
                 System.Diagnostics.Trace.TraceError(ex.ToString());
             }
         }
+
+#pragma warning restore VSTHRD100
 
         /// <summary>
         /// Fills the navigation items control with the given items and hooks their selection callback.

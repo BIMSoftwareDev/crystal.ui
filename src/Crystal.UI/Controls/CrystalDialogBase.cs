@@ -249,6 +249,7 @@ namespace Crystal.UI.Controls
 
         #region Copy Text
 
+#pragma warning disable VSTHRD100 // A WPF click handler has to be async void; the whole body is wrapped in try/catch.
         private async void OnCopyTextClick(object sender, RoutedEventArgs e)
         {
             try
@@ -266,6 +267,8 @@ namespace Crystal.UI.Controls
                 System.Diagnostics.Trace.TraceError(ex.ToString());
             }
         }
+
+#pragma warning restore VSTHRD100
 
         /// <summary>
         /// Builds the plain text the copy button places on the clipboard: the title, the message and the additional message when they are set.

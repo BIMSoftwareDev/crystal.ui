@@ -27,6 +27,7 @@ namespace Crystal.UI.Theming
     public static class ThemeManager
     {
         private static readonly List<WeakReference<CrystalTheme>> _targets = [];
+        private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
 
         /// <summary>Theme variant every registered element is currently using; <c>Light</c> until changed.</summary>
         public static CrystalThemeVariant Theme { get; private set; } = CrystalThemeVariant.Light;
@@ -61,7 +62,46 @@ namespace Crystal.UI.Theming
                 }
             }
 
-            ThemeChanged?.Invoke(null, new CrystalThemeChangedEventArgs(old, theme));
+            var args = new CrystalThemeChangedEventArgs(old, theme);
+            ThemeChanged?.Invoke(null, args);
+            NotifyWeakSubscriptions(args);
+        }
+
+        /// <summary>
+        /// Subscribes a handler that is called after <c>SetTheme</c> switched the theme and is held weakly:
+        /// a window or pane that forgot to unsubscribe is not kept alive by the subscription. The handler stops
+        /// being called once the object it is bound to (including a lambda closure) is collected; dispose the
+        /// returned token to unsubscribe earlier. Handlers of static methods are held strongly until disposed.
+        /// </summary>
+        /// <param name="handler">The handler invoked with the old and the new theme variant.</param>
+        /// <returns>A token that ends the subscription when disposed; disposing it twice is safe.</returns>
+        public static IDisposable Subscribe(Action<CrystalThemeChangedEventArgs> handler)
+        {
+            if (handler is null)
+                throw new ArgumentNullException(nameof(handler));
+
+            var subscription = new WeakThemeSubscription(handler);
+            lock (_weakSubscriptions)
+            {
+                _weakSubscriptions.Add(subscription);
+            }
+
+            return subscription;
+        }
+
+        private static void NotifyWeakSubscriptions(CrystalThemeChangedEventArgs args)
+        {
+            WeakThemeSubscription[] subscriptions;
+            lock (_weakSubscriptions)
+            {
+                _weakSubscriptions.RemoveAll(s => !s.IsAlive);
+                subscriptions = [.. _weakSubscriptions];
+            }
+
+            foreach (var subscription in subscriptions)
+            {
+                subscription.Invoke(args);
+            }
         }
 
         /// <summary>Switches between the light and the dark variant.</summary>
@@ -92,5 +132,50 @@ namespace Crystal.UI.Theming
         }
 
         private static void VerifyAccess() => Application.Current?.Dispatcher.VerifyAccess();
+
+        /// <summary>One <c>Subscribe</c> registration: a weak reference to the handler target (or the static handler until disposed).</summary>
+        private sealed class WeakThemeSubscription : IDisposable
+        {
+            private readonly WeakReference? _target;
+            private readonly System.Reflection.MethodInfo? _method;
+            private readonly Action<CrystalThemeChangedEventArgs>? _staticHandler;
+
+            public WeakThemeSubscription(Action<CrystalThemeChangedEventArgs> handler)
+            {
+                if (handler.Target is null)
+                {
+                    _staticHandler = handler;
+                }
+                else
+                {
+                    _target = new WeakReference(handler.Target);
+                    _method = handler.Method;
+                }
+            }
+
+            public bool IsAlive => _staticHandler is not null || _target?.IsAlive == true;
+
+            public void Invoke(CrystalThemeChangedEventArgs args)
+            {
+                if (_staticHandler is not null)
+                {
+                    _staticHandler(args);
+                    return;
+                }
+
+                if (_target?.Target is { } target)
+                {
+                    _method!.Invoke(target, [args]);
+                }
+            }
+
+            public void Dispose()
+            {
+                lock (_weakSubscriptions)
+                {
+                    _weakSubscriptions.Remove(this);
+                }
+            }
+        }
     }
 }

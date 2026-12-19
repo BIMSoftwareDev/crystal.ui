@@ -181,6 +181,10 @@ resources and, when used, the icon and font resources go together.
   and must not be shipped.
 - The Crystal.UI package brings `Crystal.UI.dll`, its `Strings.en` satellite and the embedded `Icons.json`
   (~2.9 MB) and fonts (~1 MB) — plan for ~4 MB per plugin folder.
+- If that is too heavy, build a private copy of the library with a smaller icon set:
+  `python tools/trim_icons.py --subset Search,X,AlertTriangle --out Icons.subset.json` writes a trimmed `Icons.json`
+  with only the named icons; copy it over `src/Crystal.UI/Themes/Resources/Icons.json` in your private build
+  (the shared repository keeps the full set — the CI `--check` expects it).
 - Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
   unregister the pane in the application's exit handler.
 - The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);

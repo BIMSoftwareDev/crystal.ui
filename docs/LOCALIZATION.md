@@ -28,6 +28,10 @@ Crystal.UI ships twenty-one languages. All user-visible strings of the library a
 | Norwegian (Bokmål) | `nb`, `nb-NO` | `Resources/Strings.nb.resx` — satellite |
 | Finnish | `fi`, `fi-*` | `Resources/Strings.fi.resx` — satellite |
 
+The UI strings are not the only localization: `README.ru.md` and `README.zh-Hans.md` are translations of
+`README.md` (a language switcher sits at the top of every README; `ReadmeLocalizationTests` keeps their section
+structure in sync). The files under `docs/` stay English — they are the reference for every language.
+
 The assembly declares `[assembly: NeutralResourcesLanguage("en")]` (the `NeutralLanguage` property in
 `Crystal.UI.csproj`), so any culture without a satellite resource gets the English strings.
 

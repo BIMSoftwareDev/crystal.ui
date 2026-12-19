@@ -24,6 +24,7 @@ public class EnglishOnlyTests
     private static readonly HashSet<string> _allowed = new(StringComparer.OrdinalIgnoreCase)
     {
         "src/Crystal.UI/Resources/Strings.ru.resx",
+        "README.ru.md",
     };
 
     private static readonly string[] _skippedDirectories =

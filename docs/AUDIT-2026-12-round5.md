@@ -12,6 +12,11 @@ What is new since round 4: the release 1.2.0 (tag `v1.2.0` = `main`), the docs i
 documentation list, the CodeQL workflow, and the `net10.0-windows` target (`dc23e51`, `4bdfd42`) with the
 template flags `--revit2027` / `--net10`, the SDK 10 pin and the visual goldens kept on net8.0-windows.
 
+
+Update 2026-12-20: the open upstream PR #4 was withdrawn by the fork (closed with a comment); there are
+no open upstream PRs at the moment. The slice branches `pr/1-foundations … pr/7-round4` and `upstream-pr`
+stay in the fork for a later, much smaller proposal — the F5-UP findings remain valid for that moment.
+
 ## 0. Summary
 
 **Verdict.** Round 4 is closed and 1.2.0 shipped properly: the release notes come from the CHANGELOG,

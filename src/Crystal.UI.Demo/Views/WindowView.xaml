@@ -82,6 +82,16 @@
                     Style="{StaticResource Crystal.Button.Secondary}" />
         </localcontrols:DemoSection>
 
+        <!-- 3. The pin toggle in the window header -->
+        <localcontrols:DemoSection Title="The pin toggle (CrystalWindow.ShowPinButton)"
+                                   Description="A toggle button in the window header bound two-way to Window.Topmost; on by default, ShowPinButton=False hides it. The icon and the tooltip of the toggle follow its state (Window.PinToolTip / Window.UnpinToolTip)."
+                                   Margin="0,0,0,20">
+            <ToggleButton Content="Keep the window on top (Topmost)"
+                          IsChecked="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Mode=TwoWay}"
+                          Style="{StaticResource Crystal.Button.Outline}"
+                          HorizontalAlignment="Center" />
+        </localcontrols:DemoSection>
+
         <localcontrols:DemoSection Title="The built-in window banner (CrystalWindow.ShowBanner)"
                                    Description="CrystalWindow contains PART_Banner right below the window header. The ShowBanner method uses SetCurrentValue without breaking MVVM bindings."
                                    Margin="0,0,0,20">

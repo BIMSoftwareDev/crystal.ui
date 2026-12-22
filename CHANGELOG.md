@@ -37,6 +37,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   tests (`ThemeTokenParityTests`): the field borders differ from the surface, the state fills are
   `HighlightColor` with `HighlightTextColor` text, and every `Crystal.Brush.*` the theme XAML references is
   defined in the High Contrast scheme (`F5-DS-07`).
+- `tools/gen_components_doc.py --check` is a CI step, and the pin toggle entry of `docs/COMPONENTS.md` is
+  a `DemoSection` of `WindowView.xaml` again (a `ToggleButton` bound to `Window.Topmost`), so running the
+  generator no longer deletes a hand-written line; the docs index names the tool (`F5-DS-11`, `F5-QA-06`,
+  `F5-DOC-05`).
 - `tools/contrast_audit.py` reads the brush opacity, audits the `FocusRing*` non-text pairs and the
   composited state pairs (text on a hover/pressed/selected overlay over its base surface) at 4.5:1; the
   `docs/A11Y-FOCUS.md` wording about what the automated tests cover matches the tests (`F5-DS-09`,

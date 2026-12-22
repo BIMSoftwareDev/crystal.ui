@@ -30,6 +30,7 @@ Start with the guide that matches what you are doing:
 ## Tooling that keeps the documents honest
 
 - `tools/gen_tokens_doc.py` — regenerates `TOKENS.md` from the theme XAML (CI runs `--check`);
+- `tools/gen_components_doc.py` — regenerates `COMPONENTS.md` from the `DemoSection` headers of the demo views (CI runs `--check`);
 - `tools/contrast_audit.py` — checks the contrast pairs quoted in `A11Y-FOCUS.md`;
 - `tools/gen_nuget_readme.py` — generates `README-nuget-eng.md` (the readme nuget.org shows) from `README.md`;
 - `tools/trim_icons.py` — the icon subset helper named in `REVIT-PLUGIN.md` and `PERF.md`;

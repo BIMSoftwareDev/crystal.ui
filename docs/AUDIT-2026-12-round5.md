@@ -260,8 +260,9 @@ content fixes (F5-UP-05 … F5-UP-11).
   `PackIconContainerSurface.cs:321` (`Crystal.Brush.Tag.{token}.Filled.Border`), so only
   `Banner.Done.Inverted.Icon` is unused today; it stays for the `Banner.*.Inverted.Icon` symmetry (the
   Snackbar has no Done kind).
-- Still open in 5-A: F5-DS-08 (re-capture the sample screenshots and the composites), F5-DS-11 / F5-QA-06 /
-  F5-DOC-05 (`gen_components_doc.py --check`, the pin `DemoSection`, the CI step, the index row), the
-  Snackbar close button state colours (the Inverted/Filled triggers set their own foreground).
+- Closed since: F5-DS-11 / F5-QA-06 / F5-DOC-05 — `gen_components_doc.py --check` with a CI step, the pin
+  toggle entry back as a `DemoSection` of `WindowView.xaml`, the tool named in `docs/README.md`.
+- Still open in 5-A: F5-DS-08 (re-capture the sample screenshots and the composites), the Snackbar close
+  button state colours (the Inverted/Filled triggers set their own foreground).
 - 5-B, 5-C and 5-D: not started.
 

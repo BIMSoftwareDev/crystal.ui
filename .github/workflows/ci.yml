@@ -57,6 +57,11 @@ jobs:
           PYTHONUTF8: "1"
         run: python tools/gen_tokens_doc.py --check
 
+      - name: Components index check
+        env:
+          PYTHONUTF8: "1"
+        run: python tools/gen_components_doc.py --check
+
       - name: NuGet readme check
         env:
           PYTHONUTF8: "1"

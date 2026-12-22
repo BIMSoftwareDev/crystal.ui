@@ -37,6 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — 릴리스 체크리스트: 버전, 태그, `pack` 작업, NuGet.
 - [docs/PERF.md](docs/PERF.md) — 시작 및 창 생성 비용: CI 측정값, 예산, 프로세스당 하나의 테마.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 키보드 포커스: 컨트롤의 포커스 링과 검증 방법.
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — 1차 감사: 아키텍처, 소비자, QA, 문서, 보안 지적 사항.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 2차 감사: 1차 이후 남아 있던 항목.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 4차 역할별 감사: 발견 사항 등록부(P0–P3), 계획과 1.2.0에서의 종료.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 5차 역할별 감사: 발견 사항 등록부(P0–P3)와 후속 계획.
 
@@ -72,6 +74,13 @@
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **아직 nuget.org에는 없습니다.** 포크 소유자가 NuGet API 키를 추가하기 전까지는 게시할 수 없으므로,
+> 지금은 `dotnet add package BIMSoftwareDev.Crystal.UI` 가 "찾을 수 없음"으로 응답합니다. 그때까지는
+> [최신 GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)에서 `Crystal.UI.*.nupkg`를 받거나
+> `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release`로 패키지를 빌드해 로컬 피드에 추가하세요
+> (`dotnet nuget add source artifacts --name crystal-local`). 템플릿 패키지
+> `BIMSoftwareDev.Crystal.UI.Templates`도 마찬가지로 미게시 상태입니다 — `docs/REVIT-PLUGIN.md`의 템플릿 절을 참고하세요.
 
 ### 2. `App.xaml`에서 설정
 

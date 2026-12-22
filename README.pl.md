@@ -37,6 +37,8 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/RELEASE.md](docs/RELEASE.md) — lista kontrolna wydania: wersja, tag, job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — koszt startu i tworzenia okna: wyniki z CI, budżety, jeden temat na proces.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — fokus klawiatury: pierścienie fokusu kontrolek i ich weryfikacja.
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — pierwsza runda audytu: ustalenia dotyczące architektury, konsumenta, QA, dokumentacji i bezpieczeństwa.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — druga runda audytu: co zostało otwarte po pierwszej.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — audyt rundy 4 według ról: rejestr (P0–P3), plan i jego zamknięcie w 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — audyt rundy 5 według ról: rejestr (P0–P3) i plan dalszych prac.
 
@@ -72,6 +74,14 @@ Zainstaluj pakiet `Crystal.UI` przez .NET CLI lub menedżer pakietów NuGet (doc
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **Jeszcze nie ma go na nuget.org.** Fork nie może opublikować pakietu, dopóki jego właściciel nie doda klucza
+> API NuGet, więc `dotnet add package BIMSoftwareDev.Crystal.UI` odpowiada dziś „nie znaleziono”. Do tego
+> czasu weź `Crystal.UI.*.nupkg` z [najnowszego GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
+> albo zbuduj pakiet przez `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` i dodaj go do lokalnego
+> feedu (`dotnet nuget add source artifacts --name crystal-local`). Pakiet szablonu
+> `BIMSoftwareDev.Crystal.UI.Templates` też nie jest opublikowany — zobacz sekcję o szablonie w
+> `docs/REVIT-PLUGIN.md`.
 
 ### 2. Podłączenie w `App.xaml`
 

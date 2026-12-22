@@ -46,6 +46,9 @@ tag `v1.1.1`. `docs/SEMVER.md` describes the compatibility promises.
 
 ## Documentation touched by a release
 
+- The version bump is `python3 tools/bump_version.py X.Y.Z`: it sets `<Version>` in the library csproj, in the
+  templates csproj and in the template's pinned `PackageReference`, and dates the `[Unreleased]` CHANGELOG
+  section; `python3 tools/bump_version.py --check` (run in CI) verifies that the three agree.
 - When `README.md` changes, regenerate `README-nuget-eng.md` (the readme nuget.org shows):
   `python3 tools/gen_nuget_readme.py`; CI runs the same script with `--check`.
 - When a theme brush or metric changes, `python3 tools/gen_tokens_doc.py` keeps `docs/TOKENS.md` in step

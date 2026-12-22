@@ -22,6 +22,11 @@ dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2027
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 ```
 
+> **The template package is not on nuget.org yet** either: `dotnet new install BIMSoftwareDev.Crystal.UI.Templates`
+> answers "package not found" until the fork publishes it. Install the template from the sources
+> (`dotnet new install .\templates\crystal-revit-plugin`), from the `.nupkg` of the latest GitHub Release, or from
+> the built package (`dotnet new install .\artifacts\BIMSoftwareDev.Crystal.UI.Templates.<version>.nupkg`).
+
 The generated project references the library by its pinned NuGet version (`BIMSoftwareDev.Crystal.UI`);
 CI checks that the version in `templates/crystal-revit-plugin/CrystalRevitPlugin.csproj` equals the
 `<Version>` of `src/Crystal.UI/Crystal.UI.csproj`, so a release must bump both.

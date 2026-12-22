@@ -25,20 +25,26 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 ## Documentation
 
-- [docs/README.md](docs/README.md) — the documentation index: every guide in docs/ with one line.
-- [docs/TOKENS.md](docs/TOKENS.md) — the token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex),
-  metrics, shadows; generated from the theme (`tools/gen_tokens_doc.py`).
-- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — a brand style on top of Crystal.UI (a brand in 6–10 keys).
-- [docs/COMPONENTS.md](docs/COMPONENTS.md) — an index of the demo sections by component.
-- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — the UI languages (English by default; Russian, German, French, Italian, Spanish, Portuguese and Brazilian Portuguese, Polish, Czech, Hungarian, Dutch, Turkish, Swedish, Danish, Norwegian, Finnish, Japanese, Korean, Chinese Simplified and Traditional as satellites), how to switch the language, how to add one.
-- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: DockablePane, theme, long-running operations.
-- [docs/MIGRATION.md](docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
-- [docs/SEMVER.md](docs/SEMVER.md) — the public API, SemVer and deprecation.
-- [docs/RELEASE.md](docs/RELEASE.md) — the release checklist: version, tag, the `pack` job, NuGet.
-- [docs/PERF.md](docs/PERF.md) — startup and per-window cost: the recorded CI numbers, budgets, one theme per process.
-- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
-- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — the round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0.
-- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — the round-5 by-role audit: the register (P0–P3) and the follow-up plan.
+- [docs/README.md](docs/README.md) — The documentation index: every guide in `docs/` with one line.
+- [docs/TOKENS.md](docs/TOKENS.md) — The token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex), the metrics and the shadows — generated from
+  the theme (`tools/gen_tokens_doc.py`).
+- [docs/COMPANY-THEME.md](docs/COMPANY-THEME.md) — A brand style on top of Crystal.UI: a brand in 6–10 keys.
+- [docs/COMPONENTS.md](docs/COMPONENTS.md) — The demo sections by component — generated from the `DemoSection` headers of the demo views
+  (`tools/gen_components_doc.py`).
+- [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — The UI languages (English by default and the satellites), switching the culture at runtime, adding a language,
+  right-to-left.
+- [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the
+  non-layered window opt-out and the icon subset.
+- [docs/MIGRATION.md](docs/MIGRATION.md) — Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 notes (English by
+  default).
+- [docs/SEMVER.md](docs/SEMVER.md) — The public API, SemVer and deprecation.
+- [docs/RELEASE.md](docs/RELEASE.md) — The release checklist: version, annotated tag, the `pack` job, NuGet.
+- [docs/PERF.md](docs/PERF.md) — Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size.
+- [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist.
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — The first round of the audit: the architecture, consumer, QA, docs and security findings.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — The second round of the audit: what was still open after the first one.
+- [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — The round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target.
 
 ## About the project
 
@@ -72,6 +78,14 @@ Install the `BIMSoftwareDev.Crystal.UI` package through the .NET CLI or the NuGe
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **Not on nuget.org yet.** The fork cannot publish to nuget.org until its owner adds the NuGet API key, so
+> `dotnet add package BIMSoftwareDev.Crystal.UI` answers "not found" today. Until then take
+> `Crystal.UI.*.nupkg` from the [latest GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
+> or build the package with `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` and add it to a local
+> feed (`dotnet nuget add source artifacts --name crystal-local`). The template package
+> `BIMSoftwareDev.Crystal.UI.Templates` is unpublished the same way — see the template section of
+> `docs/REVIT-PLUGIN.md`.
 
 ### 2. Wiring it up in `App.xaml`
 

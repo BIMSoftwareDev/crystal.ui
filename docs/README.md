@@ -5,20 +5,20 @@ Start with the guide that matches what you are doing:
 
 | Document | What it is for |
 | :--- | :--- |
-| [TOKENS.md](TOKENS.md) | The token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex), the metrics and the shadows — generated from the theme by `tools/gen_tokens_doc.py` |
-| [COMPANY-THEME.md](COMPANY-THEME.md) | A brand style on top of Crystal.UI: a brand in 6–10 keys |
-| [COMPONENTS.md](COMPONENTS.md) | The demo sections by component |
-| [LOCALIZATION.md](LOCALIZATION.md) | The UI languages (English by default and the satellites), switching the culture at runtime, adding a language, right-to-left |
-| [REVIT-PLUGIN.md](REVIT-PLUGIN.md) | Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the non-layered window opt-out and the icon subset |
-| [MIGRATION.md](MIGRATION.md) | Moving from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 notes (English by default) |
-| [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation |
-| [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet |
-| [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size |
-| [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist |
-| [AUDIT-2026-12.md](AUDIT-2026-12.md) | Audit round 1: the architecture, consumer, QA, docs and security findings |
-| [AUDIT-2026-12-round2.md](AUDIT-2026-12-round2.md) | Audit round 2: what was still open after round 1 |
-| [AUDIT-2026-12-round4.md](AUDIT-2026-12-round4.md) | Audit round 4: the by-role findings register (P0–P3), the plan and its status |
-| [AUDIT-2026-12-round5.md](AUDIT-2026-12-round5.md) | Audit round 5: the by-role findings register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target |
+| [TOKENS.md](TOKENS.md) | The token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex), the metrics and the shadows — generated from the theme (`tools/gen_tokens_doc.py`). |
+| [COMPANY-THEME.md](COMPANY-THEME.md) | A brand style on top of Crystal.UI: a brand in 6–10 keys. |
+| [COMPONENTS.md](COMPONENTS.md) | The demo sections by component — generated from the `DemoSection` headers of the demo views (`tools/gen_components_doc.py`). |
+| [LOCALIZATION.md](LOCALIZATION.md) | The UI languages (English by default and the satellites), switching the culture at runtime, adding a language, right-to-left. |
+| [REVIT-PLUGIN.md](REVIT-PLUGIN.md) | Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the non-layered window opt-out and the icon subset. |
+| [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 notes (English by default). |
+| [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation. |
+| [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet. |
+| [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |
+| [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist. |
+| [AUDIT-2026-12.md](AUDIT-2026-12.md) | The first round of the audit: the architecture, consumer, QA, docs and security findings. |
+| [AUDIT-2026-12-round2.md](AUDIT-2026-12-round2.md) | The second round of the audit: what was still open after the first one. |
+| [AUDIT-2026-12-round4.md](AUDIT-2026-12-round4.md) | The round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0. |
+| [AUDIT-2026-12-round5.md](AUDIT-2026-12-round5.md) | The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target. |
 
 ## Other things in this folder
 

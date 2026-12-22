@@ -37,6 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — чек-лист релиза: версия, тег, job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — стоимость старта и создания окна: замеры CI, бюджеты, одна тема на процесс.
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — клавиатурный фокус: рамки фокуса у контролов и как они проверяются.
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — первый раунд аудита: находки по архитектуре, потребителю, QA, документации и безопасности.
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — второй раунд аудита: что осталось открытым после первого.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — аудит раунда 4 по ролям: реестр (P0–P3), план и его закрытие в 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — аудит раунда 5 по ролям: реестр (P0–P3) и план дальнейших работ.
 
@@ -72,6 +74,13 @@
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **На nuget.org пакета пока нет.** Форк не может опубликовать пакет, пока его владелец не добавит ключ
+> API NuGet, поэтому `dotnet add package BIMSoftwareDev.Crystal.UI` сейчас отвечает «не найдено». До этого
+> берите `Crystal.UI.*.nupkg` из [последнего GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
+> или соберите пакет командой `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` и добавьте его в
+> локальный фид (`dotnet nuget add source artifacts --name crystal-local`). Пакет шаблона
+> `BIMSoftwareDev.Crystal.UI.Templates` не опубликован так же — см. раздел о шаблоне в `docs/REVIT-PLUGIN.md`.
 
 ### 2. Подключение в `App.xaml`
 

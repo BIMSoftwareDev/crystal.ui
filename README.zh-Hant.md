@@ -37,6 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — 發佈檢查清單：版本、標籤、`pack` 作業、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 啟動與視窗建立成本：CI 實測數字、預算、每個處理程序一個主題。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — 鍵盤焦點：各控制項的焦點環及其驗證方式。
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — 第一輪稽核：架構、使用方、QA、文件與安全方面的發現。
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 第二輪稽核：第一輪之後仍未解決的問題。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 第 4 輪分角色稽核：發現清單（P0–P3）、計畫及其在 1.2.0 中的收尾。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 第 5 輪分角色稽核：發現清單（P0–P3）與後續計畫。
 
@@ -72,6 +74,12 @@
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **尚未發佈到 nuget.org。** 在倉庫擁有者加入 NuGet API 金鑰之前，這個 fork 無法發佈，因此目前
+> `dotnet add package BIMSoftwareDev.Crystal.UI` 會回傳「找不到」。在此之前，請從[最新的 GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
+> 取得 `Crystal.UI.*.nupkg`，或用 `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` 建置套件並加入本機來源
+> （`dotnet nuget add source artifacts --name crystal-local`）。範本套件 `BIMSoftwareDev.Crystal.UI.Templates`
+> 同樣尚未發佈 —— 見 `docs/REVIT-PLUGIN.md` 的範本一節。
 
 ### 2. 在 `App.xaml` 中設定
 

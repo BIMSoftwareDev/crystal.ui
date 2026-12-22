@@ -37,6 +37,8 @@
 - [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 起動とウィンドウ作成のコスト：CI の実測値、予算、プロセスごとに1テーマ。
 - [docs/A11Y-FOCUS.md](docs/A11Y-FOCUS.md) — キーボードフォーカス: コントロールのフォーカスリングとその検証方法。
+- [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) — 第 1 回監査: アーキテクチャ、利用者、QA、ドキュメント、セキュリティの指摘。
+- [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 第 2 回監査: 1 回目で残った課題。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — ラウンド4の役割別監査：所見一覧（P0–P3）、計画、1.2.0 での完了。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — ラウンド5の役割別監査：所見一覧（P0–P3）とフォローアップ計画。
 
@@ -72,6 +74,13 @@
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
 ```
+
+> **nuget.org にはまだ公開されていません。** フォークの持ち主が NuGet API キーを追加するまで公開できないため、
+> 現在 `dotnet add package BIMSoftwareDev.Crystal.UI` は「見つかりません」と返します。それまでは
+> [最新の GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases) から `Crystal.UI.*.nupkg` を入手するか、
+> `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` でパッケージをビルドし、ローカル フィードに追加してください
+> （`dotnet nuget add source artifacts --name crystal-local`）。テンプレート パッケージ
+> `BIMSoftwareDev.Crystal.UI.Templates` も同様に未公開です — `docs/REVIT-PLUGIN.md` のテンプレートの節を参照してください。
 
 ### 2. `App.xaml` での設定
 

@@ -273,8 +273,10 @@ content fixes (F5-UP-05 … F5-UP-11).
   F5-CON-09 (net10 numbers in `docs/PERF.md`), F5-QA-03 (the 8 scene goldens run on all three targets —
   checked in the net10 / net48 trx — and `docs/PERF.md` says so), F5-QA-08 (`BaselineInventoryTests`),
   F5-DOC-09 / F5-DOC-10 (CHANGELOG subsections merged, escaped backticks removed, checklist line) and
-  F5-DOC-11 (NuGet readme links at `main`) closed; still open: F5-OPS-01 (needs the secret), F5-OPS-07
-  (repo hygiene), F5-QA-05, F5-DOC-06 / F5-CON-04 (getting-the-package note), F5-DOC-12 (index wording),
-  F5-DS-08 (screenshots), F5-ARCH-02 / F5-CON-01 (the 1.3.0 bump and release).
+  F5-DOC-11 (NuGet readme links at `main`), F5-DOC-06 / F5-CON-04 (the getting-the-package note in the 12
+  READMEs and `docs/REVIT-PLUGIN.md`) and F5-DOC-12 (one wording for the documentation lists, audit rounds 1
+  and 2 in the README list, `bump_version.py` in `docs/RELEASE.md`) closed; still open: F5-OPS-01 (needs the
+  secret), F5-OPS-07 (repo hygiene), F5-QA-05, F5-DS-08 (screenshots), F5-ARCH-02 / F5-CON-01 (the 1.3.0 bump
+  and release).
 - 5-B, 5-C and 5-D: not started.
 

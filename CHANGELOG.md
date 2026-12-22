@@ -57,6 +57,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Changed
 
+- The 12 READMEs and `docs/REVIT-PLUGIN.md` say that neither `BIMSoftwareDev.Crystal.UI` nor
+  `BIMSoftwareDev.Crystal.UI.Templates` is on nuget.org yet and how to get them meanwhile: the `.nupkg` of the
+  latest GitHub Release, `dotnet pack`, a local feed, the template from the sources (`F5-DOC-06`, `F5-CON-04`).
+- The documentation list of the READMEs and the table of `docs/README.md` name the same documents with the same
+  one-liners (audit rounds 1 and 2 are in the README list too) and `docs/RELEASE.md` names
+  `tools/bump_version.py` (`F5-DOC-12`).
+
 - The NuGet readme (`README-nuget-eng.md`) links at `main` instead of `develop`, so the links of a published
   package open the released tree (`F5-DOC-11`; regenerated with `tools/gen_nuget_readme.py`).
 - The CHANGELOG has one subsection per type per version (1.2.0 had two `### Changed`, 1.1.0 two

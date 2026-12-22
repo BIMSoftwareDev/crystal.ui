@@ -1,0 +1,80 @@
+#if CRYSTAL_GOLDENS
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Crystal.UI.Tests.Visual;
+using Crystal.UI.Theming;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Guards the golden image folders against stale files (round-5 F5-QA-08): every PNG under VisualBaselines has
+/// to be the baseline of a test case of this target framework, and every test case has to have its PNG (the
+/// golden test itself fails when the file is missing). Without this guard a golden of a renamed or removed
+/// test stays in the repository forever.
+/// </summary>
+public class BaselineInventoryTests
+{
+    private static string BaselinesDir =>
+        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
+
+    /// <summary>The golden folders with the baseline names they are expected to hold (without the extension).</summary>
+    public static IEnumerable<object[]> Folders => new[]
+    {
+        new object[]
+        {
+            string.Empty,
+            VisualRegressionTests.Scenes
+                .Select(c => VisualRegressionTests.CaseName((string)c[0], (CrystalThemeVariant)c[1], (int)c[2]))
+                .ToArray()
+        },
+        new object[]
+        {
+            "views",
+            DemoViewGoldenTests.Views.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray()
+        },
+        new object[]
+        {
+            "views-dark",
+            DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray()
+        },
+        new object[] { "samples", SampleWindowGoldenTests.BaselineNames },
+        new object[] { "template", TemplateViewGoldenTests.Baselines },
+    };
+
+    [Fact]
+    public void No_golden_folder_is_left_out()
+    {
+        var known = Folders.Select(f => (string)f[0]).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        var onDisk = Directory.GetDirectories(BaselinesDir)
+            .Select(Path.GetFileName)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(known, onDisk);
+    }
+
+    [Theory]
+    [MemberData(nameof(Folders))]
+    public void Golden_folder_holds_exactly_the_baselines_of_the_test_cases(string folder, string[] expected)
+    {
+        var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
+        Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
+
+        var onDisk = Directory.GetFiles(directory, "*.png")
+            .Select(Path.GetFileNameWithoutExtension)
+            .Where(n => !n!.EndsWith(".actual", StringComparison.Ordinal))
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+        var wanted = expected.OrderBy(n => n, StringComparer.Ordinal).ToArray();
+
+        var stale = onDisk.Except(wanted).ToArray();
+        var missing = wanted.Except(onDisk).ToArray();
+        Assert.True(
+            stale.Length == 0 && missing.Length == 0,
+            $"Golden folder '{folder}': stale [{string.Join(", ", stale)}], missing [{string.Join(", ", missing)}]");
+    }
+}
+#endif

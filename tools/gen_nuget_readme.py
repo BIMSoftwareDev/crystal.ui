@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/BIMSoftwareDev/crystal.ui"
-BRANCH = "develop"
+BRANCH = "main"
 SOURCE = ROOT / "README.md"
 TARGET = ROOT / "README-nuget-eng.md"
 

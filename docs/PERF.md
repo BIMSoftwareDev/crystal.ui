@@ -4,8 +4,10 @@ Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025
 Revit 2027, and 2025.5 / 2026.5 hosts whose Revit API is .NET 10; net48 = Revit 2024). The runner is shared
 and the spread is wide — the same test has measured 16–41 ms (net8) and 19–261 ms (net10) per window across
 runs — so read these as orders of magnitude.
-The visual goldens stay on net8.0-windows: WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of
-the pixels, up to a few dozen channel steps), so the same baselines would report a diff on every page.
+The 8 scene goldens run on all three targets and match their baselines everywhere. The 42 page, sample and
+template goldens stay on net8.0-windows alone: WPF on .NET 10 rasterizes the pages' text slightly differently
+(0.2–0.5 % of the pixels, up to a few dozen channel steps), so the same baselines would report a diff on every
+page; the scenes stay inside the tolerance of the exact comparison.
 
 | Measurement | net8.0-windows | net10.0-windows | net48 |
 | --- | ---: | ---: | ---: |

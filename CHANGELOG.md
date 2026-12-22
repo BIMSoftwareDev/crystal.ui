@@ -26,38 +26,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   persist credentials, dependabot watches the root build props package, and the tests project silences
   VSTHRD001 for its dispatcher runner.
 
-### Changed
-
-- Startup performance budgets (round-5 `F5-CON-08`, `F5-QA-04`): a `CrystalWindow` must now cost less than
-  half of the theme build measured in the same run (the old fixed 400 ms per window was 25× the net8
-  baseline, so a window that rebuilt the theme still passed); the window test warms up with one window before
-  timing three, because the first window of a process pays the JIT. `docs/PERF.md` gains the net10.0-windows
-  measurements (previously it said net10 "uses the same net8 budgets" with nothing measured) and the spread
-  seen across runs.
-
-- Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,
-  `F5-ARCH-06`): the READMEs (12 languages) and `CONTRIBUTING.md` name the .NET SDK **10.0.100+** that
-  `global.json` pins (`.NET 10 SDK` added to the SDK bullet, the build comment updated), the English README says
-  three projects, `docs/REVIT-PLUGIN.md` says `CopyLocalLockFileAssemblies` is `true` in the template and sizes
-  the plugin folder at ~6 MB (the assembly is 5.6 MB) and describes `--net10` as experimental (no 2025.5 /
-  2026.5 API package exists yet; the 2024/2025/2026/2027/TFM lists in `CONTRIBUTING`, `RELEASE`, `SECURITY`,
-  the bug-report form and the template package Description now include net10); `docs/PERF.md` states the real
-  budget ratios (per-window 25×); the stale 1.1.0 pins in `MIGRATION.md` and the sample README are 1.2.0; the
-  unused `DemoViewScene.BaselinePath` helper is gone; `README-nuget-eng.md` is regenerated.
-
-### Added
-
-- `docs/AUDIT-2026-12-round5.md` — the round-5 by-role audit: 68 findings (P0 1, P1 13, P2 28, P3 26), the scores and the follow-up plan; linked from the docs index and all 12 READMEs.
-- `net10.0-windows` target of the library and of the test project: the Revit API of Revit 2027 — and of
-  the Revit 2025.5 / 2026.5 point releases — is .NET 10. The package now ships `net48`,
-  `net8.0-windows` and `net10.0-windows` assets; the behaviour tests run on all three in CI, the visual
-  goldens stay on net8.0-windows (WPF on .NET 10 rasterizes text slightly differently — see `docs/PERF.md`).
-- The `crystal-revit-plugin` template grows `--revit2027` (`net10.0-windows`, `Nice3point.Revit.Api.*`
-  2027.4.0) and `--net10` (the 2025/2026 API packages on `net10.0-windows`, for a 2025.5 / 2026.5 host).
-- `global.json` moves the SDK pin to 10.0.100 (`rollForward: latestFeature`); CI installs .NET 8 and .NET 10.
-
-### Fixed
-
 - High Contrast and the focus ring (round-5 `F5-DS-01`, `F5-DS-02`, `F5-DS-03`, `F5-DS-04`):
   `Crystal.Brush.Input` is mapped to `SystemColors.WindowFrameColor` (it was the window colour, so text
   fields had no visible border in High Contrast); the Underlined tab indicator uses the new semantic
@@ -89,14 +57,57 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Changed
 
+- The NuGet readme (`README-nuget-eng.md`) links at `main` instead of `develop`, so the links of a published
+  package open the released tree (`F5-DOC-11`; regenerated with `tools/gen_nuget_readme.py`).
+- The CHANGELOG has one subsection per type per version (1.2.0 had two `### Changed`, 1.1.0 two
+  `### Fixed`) and plain backticks instead of the escaped ones that rendered literally in the GitHub release
+  body (`F5-DOC-09`, `F5-DOC-10`); `docs/RELEASE.md` asks for both in its checklist. `docs/PERF.md` states
+  that the 8 scene goldens run on all three target frameworks while the 42 page, sample and template goldens
+  are net8-only (`F5-QA-03`).
+
+- Startup performance budgets (round-5 `F5-CON-08`, `F5-QA-04`): a `CrystalWindow` must now cost less than
+  half of the theme build measured in the same run (the old fixed 400 ms per window was 25× the net8
+  baseline, so a window that rebuilt the theme still passed); the window test warms up with one window before
+  timing three, because the first window of a process pays the JIT. `docs/PERF.md` gains the net10.0-windows
+  measurements (previously it said net10 "uses the same net8 budgets" with nothing measured) and the spread
+  seen across runs.
+
+- Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,
+  `F5-ARCH-06`): the READMEs (12 languages) and `CONTRIBUTING.md` name the .NET SDK **10.0.100+** that
+  `global.json` pins (`.NET 10 SDK` added to the SDK bullet, the build comment updated), the English README says
+  three projects, `docs/REVIT-PLUGIN.md` says `CopyLocalLockFileAssemblies` is `true` in the template and sizes
+  the plugin folder at ~6 MB (the assembly is 5.6 MB) and describes `--net10` as experimental (no 2025.5 /
+  2026.5 API package exists yet; the 2024/2025/2026/2027/TFM lists in `CONTRIBUTING`, `RELEASE`, `SECURITY`,
+  the bug-report form and the template package Description now include net10); `docs/PERF.md` states the real
+  budget ratios (per-window 25×); the stale 1.1.0 pins in `MIGRATION.md` and the sample README are 1.2.0; the
+  unused `DemoViewScene.BaselinePath` helper is gone; `README-nuget-eng.md` is regenerated.
+
 - `docs/README.md` — the documentation index (every guide of `docs/` with one line, the extra files and the
   tools that keep the documents honest), listed first in the Documentation section of all 12 READMEs;
   `docs/PERF.md` is in that list too; the version badge of `Window.xaml` explains why its corner radius is
   not a `Crystal.Radius.*` token.
 
+### Added
+
+- `BaselineInventoryTests` guards the golden folders against stale images (`F5-QA-08`): every PNG under
+  `VisualBaselines` must be the baseline of a test case of the target framework and every test case must
+  have its PNG; the case lists of the golden tests (`VisualRegressionTests.Scenes` with `CaseName`,
+  `SampleWindowGoldenTests.BaselineNames`, `TemplateViewGoldenTests.Baselines`) are the single source of the
+  names.
+
+- `docs/AUDIT-2026-12-round5.md` — the round-5 by-role audit: 68 findings (P0 1, P1 13, P2 28, P3 26), the scores and the follow-up plan; linked from the docs index and all 12 READMEs.
+- `net10.0-windows` target of the library and of the test project: the Revit API of Revit 2027 — and of
+  the Revit 2025.5 / 2026.5 point releases — is .NET 10. The package now ships `net48`,
+  `net8.0-windows` and `net10.0-windows` assets; the behaviour tests run on all three in CI, the visual
+  goldens stay on net8.0-windows (WPF on .NET 10 rasterizes text slightly differently — see `docs/PERF.md`).
+- The `crystal-revit-plugin` template grows `--revit2027` (`net10.0-windows`, `Nice3point.Revit.Api.*`
+  2027.4.0) and `--net10` (the 2025/2026 API packages on `net10.0-windows`, for a 2025.5 / 2026.5 host).
+- `global.json` moves the SDK pin to 10.0.100 (`rollForward: latestFeature`); CI installs .NET 8 and .NET 10.
+
 ## [1.2.0] — 2026-12-19
 
 ### Breaking
+
 - The default UI language is **English** (it was Russian in 1.1.0): the neutral resource is
   `Resources/Strings.resx`, Russian moved to the satellite `Resources/Strings.ru.resx`, and the assembly
   declares `[assembly: NeutralResourcesLanguage("en")]`. An application that wants Russian sets
@@ -105,6 +116,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   is **1.2.0** (`docs/SEMVER.md` records the deliberate exception).
 
 ### Changed
+
 - CodeQL runs on every push to `main`/`develop`, on pull requests to `main` and weekly
   (`.github/workflows/codeql.yml`, `csharp`, manual build because the solution is an `.slnx`); the manual
   Windows accessibility pass has its checklist in `docs/A11Y-FOCUS.md` ("Manual pass on Windows").
@@ -166,19 +178,32 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   the fork's; `README-nuget-eng.md` (the readme nuget.org shows) is generated from `README.md` by
   `tools/gen_nuget_readme.py` (absolute links, no language switcher) and checked in CI (`--check`).
 - Accessibility: the 16 screen-reader names (`AutomationProperties.Name`) that were English literals in
-  the theme XAML are now localized — \`Control.Clear\`, \`ComboBox.ClearSearch\`, \`Dialog.CopyDetails\`,
-  \`PasswordBox.ShowPassword\`, \`Snackbar.Dismiss\`, \`Tab.CloseTab\`, \`Tab.ScrollBackward\`,
-  \`Tab.ScrollForward\`, \`Tab.NewTab\`, \`Window.Minimize\`, \`Window.Maximize\`, \`Window.Restore\`,
-  \`Window.Close\`, \`Tag.Remove\` (plus \`Dialog.Close\` for the dialog and banner close buttons), 14 new keys in
-  all 21 languages and 14 new \`CrystalStrings\` properties; the new test
-  \`AccessibilityFocusTests.Screen_reader_names_come_from_CrystalStrings_not_literals\` fails on any literal
+  the theme XAML are now localized — `Control.Clear`, `ComboBox.ClearSearch`, `Dialog.CopyDetails`,
+  `PasswordBox.ShowPassword`, `Snackbar.Dismiss`, `Tab.CloseTab`, `Tab.ScrollBackward`,
+  `Tab.ScrollForward`, `Tab.NewTab`, `Window.Minimize`, `Window.Maximize`, `Window.Restore`,
+  `Window.Close`, `Tag.Remove` (plus `Dialog.Close` for the dialog and banner close buttons), 14 new keys in
+  all 21 languages and 14 new `CrystalStrings` properties; the new test
+  `AccessibilityFocusTests.Screen_reader_names_come_from_CrystalStrings_not_literals` fails on any literal
   name left in a theme file.
 - Contrast (WCAG 1.4.11, 3:1 for non-text): `Crystal.Brush.Input` raised in both themes (Light
   `Neutral.7`, Dark `Neutral.8`), new `Crystal.Brush.Border.Control` used by the Outline button frame, and
   new `Crystal.Brush.Link` (Light `Blue.5`, Dark `Blue.4`) used by `Crystal.Button.Link` — it was
   4.08:1 in Dark. `tools/contrast_audit.py` now also audits the non-text pairs at 3:1.
 
+- The demo application screenshots in the READMEs (`docs/1.png`..`docs/6.png`) are now English renders of the
+  demo pages (Home, Button, Card, Input, TreeView, Snackbar — the same images as the visual baselines), one
+  set for every language.
+- The default UI language is now **English**: the neutral resource is `Resources/Strings.resx` (English),
+  Russian is the satellite `Resources/Strings.ru.resx`, and the assembly declares
+  `[assembly: NeutralResourcesLanguage("en")]`. A culture without a satellite now gets English strings;
+  an application that wants Russian sets `CultureInfo.CurrentUICulture` to `ru-RU` (see `docs/LOCALIZATION.md`).
+- The visual regression test is now `Scene_matches_baseline(scene, variant, dpi)` over the three scenes
+  (8 cases: showcase 4 + inputs 2 + content 2).
+- Tests run without a shadow-copy AppDomain on .NET Framework (`xunit.runner.json`: `appDomain: denied`,
+  `parallelizeTestCollections: false`) — the net48 test host no longer hangs after the last test.
+
 ### Added
+
 - Windows High Contrast theme (round-4 `F4-DS-06`): `CrystalThemeVariant.HighContrast` and
   `Themes/Schemes/HighContrast.xaml` map all 209 `Crystal.Brush.*` keys to `SystemColors` entries
   (`Window`/`WindowText`, `Highlight`/`HighlightText`, `HotTrack`, `GrayText`, `WindowFrame`);
@@ -232,20 +257,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `TypeInitializerTests` — the static constructor of every public type is run, and `Every_demo_view_has_a_scene`
   — a new demo page without a golden fails the test run.
 
-### Changed
-- The demo application screenshots in the READMEs (`docs/1.png`..`docs/6.png`) are now English renders of the
-  demo pages (Home, Button, Card, Input, TreeView, Snackbar — the same images as the visual baselines), one
-  set for every language.
-- The default UI language is now **English**: the neutral resource is `Resources/Strings.resx` (English),
-  Russian is the satellite `Resources/Strings.ru.resx`, and the assembly declares
-  `[assembly: NeutralResourcesLanguage("en")]`. A culture without a satellite now gets English strings;
-  an application that wants Russian sets `CultureInfo.CurrentUICulture` to `ru-RU` (see `docs/LOCALIZATION.md`).
-- The visual regression test is now `Scene_matches_baseline(scene, variant, dpi)` over the three scenes
-  (8 cases: showcase 4 + inputs 2 + content 2).
-- Tests run without a shadow-copy AppDomain on .NET Framework (`xunit.runner.json`: `appDomain: denied`,
-  `parallelizeTestCollections: false`) — the net48 test host no longer hangs after the last test.
-
 ### Fixed
+
 - `DataGridAssist` threw `TypeInitializationException` when its static constructor ran: after the class was
   split into partial files, dependency-property registrations in `DataGridAssist.Chrome.cs` and
   `DataGridAssist.Columns.cs` read the boxed `_trueBox`/`_falseBox` fields before `DataGridAssist.cs`
@@ -254,6 +267,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 ## [1.1.0] — 2026-12-19
 
 ### Added
+
 - XML `<param>` documentation for every public/protected method parameter (about 1,200 methods in 208 files);
   `CS1572`, `CS1573` and `CS1574` are now build errors together with `CS1591`, so a mismatched, missing or
   unresolved `cref`/`param` fails the build.
@@ -361,11 +375,66 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   rewritten with explicit backing fields so the build no longer depends on the newest SDK on the runner.
 
 ### Fixed
+
 - Security: `Microsoft.SourceLink.GitHub` 8.0.0 → 10.0.405 (`Microsoft.Build.Tasks.Git` 8.0.0 carried advisory
   GHSA-23fw-v26w-5fgq, moderate); the new NuGet vulnerability-scan CI step found it and now reports all four
   solution projects clean.
 
+- Token contrast (WCAG AA 4.5:1):
+  - `Crystal.Brush.Pale.Foreground`: Light Neutral.7 → Neutral.8 (3.45 → 5.30), Dark Neutral.8 → Neutral.9 (3.57 → 6.50);
+  - Light `Crystal.Brush.Warning.Foreground` → Neutral.0 (on `Warning`: 3.25 → 4.87);
+  - Light `Crystal.Brush.Banner.Warning.Filled.Foreground` → Neutral.13 (3.14 → 5.03);
+  - dark theme: destructive text via `Destructive.Text` (4.11 → 7.51).
+- `Logo`: the default style now has `IconTemplate` = the built-in `CrystalLogoIcon`.
+  Without it the template's `ContentPresenter` handed the control itself to itself as content and crashed with
+  `ArgumentException: Must disconnect specified child from current parent Visual`
+  (previously it worked only when `IconTemplate` was set explicitly, as in the demo).
+- Visual tests host the theme like a real application: `StaRunner` creates one `Application`
+  per STA thread, `VisualTestHost.UseTheme` puts `CrystalTheme` into `Application.Current.Resources`.
+  Without an `Application` WPF does not enable implicit-style lookup (`ShouldLookupImplicitStyles`),
+  the implicit `Tag` style is not applied, and rendering fails on the `ThemeStyle` from `Themes/Generic.xaml`.
+  `ThemeManagerTests` are now on an STA thread too (`ThemeManager.VerifyAccess` checks the dispatcher).
+- Compiler nullable warnings (29 unique lines in 14 files: CS8602/CS8603/CS8604/CS8612/
+  CS8618/CS8622/CS8625/CS8765/CS8767) eliminated in `Crystal.UI` and the demo application:
+  - `RelayCommand` brought to `ICommand` in a nullable context (`Execute`/`CanExecute` accept `object?`,
+    the event is `EventHandler?`, the actions are `Action<object?>`);
+  - `WillSelectNavigationItemEventArgs`, the `WillSelectNavigationItemCallbackAsync` delegate and the
+    `WillSelectNavigationItemCallbackAsync` property allow `null` (the first selection, no current item);
+  - `ShadowConverter.Convert(Elevation)` returns `DropShadowEffect?`; in `ShadowOpacityMaskConverter`
+    the always-true `is var` check was removed — when there is no shadow the converter returns `null`
+    instead of throwing a `NullReferenceException`;
+  - `SnackbarMessageTypeConverter` and `BooleanAndConverter`/`BooleanOrConverter` match the signatures
+    of their base classes/interfaces (`ITypeDescriptorContext?`, `CultureInfo?`, `object? parameter`);
+  - `BooleanBoxes.Box(bool?)` returns `object?`, `NavigationRail` no longer fails on a `null` list item;
+  - in the demo, the non-nullable `init` properties of `ColorsViewModel`/`TabViewModel` got default values.
+- `Themes/SmartHint.xaml` is included in `Crystal.Defaults.xaml`: the dictionary was an orphan (included
+  neither in Defaults nor in Generic), `SmartHint` got no template and the placeholder hint in
+  `TextBox`/`ComboBox`/`PasswordBox` did not show up.
+- `PopupBox.xaml` merges `Tokens/Metrics.xaml`: `{StaticResource Crystal.Motion.Normal}` inside
+  the `ControlTemplate` could not be resolved from its own dictionary (a template load error).
+- `CrystalStrings.DialogClose` (`Dialog.Close`: "Close" / "Close") instead of the hard-coded
+  Russian string in `Crystal.ErrorDialog` (`Window.Dialog.xaml`).
+- `ThemeDictionaryStructureTests`: added a check that every `{StaticResource Crystal.*}`
+  resolves from its own dictionary and its `MergedDictionaries`; the `SmartHint.xaml` allowlist is gone.
+  The single theme dictionary budget was tightened from 700 to 650 lines (the largest is `ComboBox.Template.xaml`, 631).
+- `CrystalDialogBase.OnCopyTextClick`: the `async void` handler is wrapped in `try/catch` with `Trace.TraceError`
+  (as in `SideNavigation`) — an exception during copying no longer takes the process down.
+- Keyboard focus: `Crystal.Banner.CloseButton` (`Focusable`/`IsTabStop` = True) no longer
+  hides the focus adorner (`FocusVisualStyle={x:Null}` removed) — it inherits `Crystal.FocusVisual`
+  from `Crystal.Button` (for `IconXs` — `.Compact`). The focus audit is `docs/A11Y-FOCUS.md`, the test is
+  `AccessibilityFocusTests.No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`.
+- Localization: the last hard-coded Cyrillic in XAML — "Copied" on the copy button of
+  `Crystal.Dialog` — moved to `CrystalStrings.DialogCopied` (`Dialog.Copied`, ru/en);
+  the `PublicApi.snapshot.txt` snapshot updated (+1 property on `CrystalStrings`).
+- Added `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1).
+- Accessibility: `AutomationProperties.Name` on icon-only buttons — clear in `TextBox`/`ComboBox`/`PasswordBox`,
+  password reveal, closing `Snackbar`/`TabItem`/`Actionbar`, scrolling and adding tabs in
+  `TabControl`, the window buttons of `CrystalWindow`; on `Actionbar` the name comes from
+  the localized `CloseButtonToolTip`. The test is
+  `AccessibilityFocusTests.Icon_only_buttons_have_automation_name`, the section is in `docs/A11Y-FOCUS.md`.
+
 ### Changed
+
 - The repository is English-only: code comments and XML docs, exception/`[Obsolete]` messages,
   the demo application texts, tests, tools docstrings, templates, samples, HTML previews,
   documentation and GitHub templates were translated to English; the showcase screenshots
@@ -468,65 +537,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `ThemeDictionaryStructureTests`: a budget for theme dictionary size (≤ 700 lines), a check that every
   `Source` in `MergedDictionaries` exists, and that every theme file is included somewhere.
 
-### Fixed
-- Token contrast (WCAG AA 4.5:1):
-  - `Crystal.Brush.Pale.Foreground`: Light Neutral.7 → Neutral.8 (3.45 → 5.30), Dark Neutral.8 → Neutral.9 (3.57 → 6.50);
-  - Light `Crystal.Brush.Warning.Foreground` → Neutral.0 (on `Warning`: 3.25 → 4.87);
-  - Light `Crystal.Brush.Banner.Warning.Filled.Foreground` → Neutral.13 (3.14 → 5.03);
-  - dark theme: destructive text via `Destructive.Text` (4.11 → 7.51).
-- `Logo`: the default style now has `IconTemplate` = the built-in `CrystalLogoIcon`.
-  Without it the template's `ContentPresenter` handed the control itself to itself as content and crashed with
-  `ArgumentException: Must disconnect specified child from current parent Visual`
-  (previously it worked only when `IconTemplate` was set explicitly, as in the demo).
-- Visual tests host the theme like a real application: `StaRunner` creates one `Application`
-  per STA thread, `VisualTestHost.UseTheme` puts `CrystalTheme` into `Application.Current.Resources`.
-  Without an `Application` WPF does not enable implicit-style lookup (`ShouldLookupImplicitStyles`),
-  the implicit `Tag` style is not applied, and rendering fails on the `ThemeStyle` from `Themes/Generic.xaml`.
-  `ThemeManagerTests` are now on an STA thread too (`ThemeManager.VerifyAccess` checks the dispatcher).
-- Compiler nullable warnings (29 unique lines in 14 files: CS8602/CS8603/CS8604/CS8612/
-  CS8618/CS8622/CS8625/CS8765/CS8767) eliminated in `Crystal.UI` and the demo application:
-  - `RelayCommand` brought to `ICommand` in a nullable context (`Execute`/`CanExecute` accept `object?`,
-    the event is `EventHandler?`, the actions are `Action<object?>`);
-  - `WillSelectNavigationItemEventArgs`, the `WillSelectNavigationItemCallbackAsync` delegate and the
-    `WillSelectNavigationItemCallbackAsync` property allow `null` (the first selection, no current item);
-  - `ShadowConverter.Convert(Elevation)` returns `DropShadowEffect?`; in `ShadowOpacityMaskConverter`
-    the always-true `is var` check was removed — when there is no shadow the converter returns `null`
-    instead of throwing a `NullReferenceException`;
-  - `SnackbarMessageTypeConverter` and `BooleanAndConverter`/`BooleanOrConverter` match the signatures
-    of their base classes/interfaces (`ITypeDescriptorContext?`, `CultureInfo?`, `object? parameter`);
-  - `BooleanBoxes.Box(bool?)` returns `object?`, `NavigationRail` no longer fails on a `null` list item;
-  - in the demo, the non-nullable `init` properties of `ColorsViewModel`/`TabViewModel` got default values.
-- `Themes/SmartHint.xaml` is included in `Crystal.Defaults.xaml`: the dictionary was an orphan (included
-  neither in Defaults nor in Generic), `SmartHint` got no template and the placeholder hint in
-  `TextBox`/`ComboBox`/`PasswordBox` did not show up.
-- `PopupBox.xaml` merges `Tokens/Metrics.xaml`: `{StaticResource Crystal.Motion.Normal}` inside
-  the `ControlTemplate` could not be resolved from its own dictionary (a template load error).
-- `CrystalStrings.DialogClose` (`Dialog.Close`: "Close" / "Close") instead of the hard-coded
-  Russian string in `Crystal.ErrorDialog` (`Window.Dialog.xaml`).
-- `ThemeDictionaryStructureTests`: added a check that every `{StaticResource Crystal.*}`
-  resolves from its own dictionary and its `MergedDictionaries`; the `SmartHint.xaml` allowlist is gone.
-  The single theme dictionary budget was tightened from 700 to 650 lines (the largest is `ComboBox.Template.xaml`, 631).
-- `CrystalDialogBase.OnCopyTextClick`: the `async void` handler is wrapped in `try/catch` with `Trace.TraceError`
-  (as in `SideNavigation`) — an exception during copying no longer takes the process down.
-- Keyboard focus: `Crystal.Banner.CloseButton` (`Focusable`/`IsTabStop` = True) no longer
-  hides the focus adorner (`FocusVisualStyle={x:Null}` removed) — it inherits `Crystal.FocusVisual`
-  from `Crystal.Button` (for `IconXs` — `.Compact`). The focus audit is `docs/A11Y-FOCUS.md`, the test is
-  `AccessibilityFocusTests.No_tabbable_style_hides_the_focus_visual_without_own_focus_ring`.
-- Localization: the last hard-coded Cyrillic in XAML — "Copied" on the copy button of
-  `Crystal.Dialog` — moved to `CrystalStrings.DialogCopied` (`Dialog.Copied`, ru/en);
-  the `PublicApi.snapshot.txt` snapshot updated (+1 property on `CrystalStrings`).
-- Added `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1).
-- Accessibility: `AutomationProperties.Name` on icon-only buttons — clear in `TextBox`/`ComboBox`/`PasswordBox`,
-  password reveal, closing `Snackbar`/`TabItem`/`Actionbar`, scrolling and adding tabs in
-  `TabControl`, the window buttons of `CrystalWindow`; on `Actionbar` the name comes from
-  the localized `CloseButtonToolTip`. The test is
-  `AccessibilityFocusTests.Icon_only_buttons_have_automation_name`, the section is in `docs/A11Y-FOCUS.md`.
-
 ## [1.0.1] — 2026-12-17 — BIMSoftwareDev fork
 
 The fork's first release. The base is upstream Crystal.UI 1.0.0 (commit db199fa).
 
 ### Added
+
 - The test project `tests/Crystal.UI.Tests` (xUnit, net8.0-windows): Light/Dark key parity
   (palette and schemes), resolvability of every `{DynamicResource/StaticResource Crystal.*}` reference,
   a ban on raw hex colors outside Palette/Schemes/Tokens, converter tests, `ThemeManager` and `BaseRadius`.
@@ -538,6 +554,7 @@ The fork's first release. The base is upstream Crystal.UI 1.0.0 (commit db199fa)
 - XML documentation in the NuGet package (`GenerateDocumentationFile`), SourceLink, symbols (`snupkg`).
 
 ### Changed
+
 - Fork package: `PackageId` → `BIMSoftwareDev.Crystal.UI`, `Authors` → `andreev777; BIMSoftwareDev`,
   `Company` → `BIMSoftwareDev`, `RepositoryUrl`/`PackageProjectUrl` → the fork, `Version` → 1.0.1.
 - `GeneratePackageOnBuild` is off: the package is built only by an explicit `dotnet pack` (or in CI on a tag).
@@ -547,6 +564,7 @@ The fork's first release. The base is upstream Crystal.UI 1.0.0 (commit db199fa)
   in Dark it matches `DrawerHost`).
 
 ### Fixed
+
 - `CrystalDialogBase`: the clipboard retry no longer blocks the UI thread — `Thread.Sleep(20)` →
   `await Task.Delay(20)` (the `OnCopyTextClick` handler became async).
 - `SideNavigation`: the `async void` command handler is wrapped in try/catch (the exception is written to `Trace`

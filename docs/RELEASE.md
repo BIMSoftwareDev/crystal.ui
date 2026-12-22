@@ -15,7 +15,9 @@ not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.m
    tests on `net48`, `net8.0-windows` and `net10.0-windows`, vulnerability scan, template smoke).
 2. `CHANGELOG.md`: move `## [Unreleased]` to `## [1.X.Y] — YYYY-MM-DD` (SemVer: see `docs/SEMVER.md`;
    a new public API — minor, fixes only — patch, an API break — major with an obsolete cycle first).
-   Keep the entries user-facing.
+   Keep the entries user-facing; one `### Added` / `### Changed` / `### Fixed` per version (no repeated
+   subsections), plain backticks — an escaped `` \` `` renders literally in the GitHub release body, which is
+   this section verbatim.
 3. Bump `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` to the same number (the tag still wins at pack time).
 4. `docs/AUDIT-*.md` / the README do not need per-release edits.
 5. Push the branch, wait for the green run, then tag and push the tag:

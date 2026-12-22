@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using Crystal.UI.Theming;
 using Xunit;
@@ -23,19 +25,31 @@ public class VisualRegressionTests
     private static string BaselinesDir =>
         Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
 
+    /// <summary>
+    /// The scene cases: scene, theme variant, DPI. Read by the theory below and by the baseline inventory test,
+    /// so the expected baseline names have one source.
+    /// </summary>
+    public static IEnumerable<object[]> Scenes => new[]
+    {
+        new object[] { "showcase", CrystalThemeVariant.Light, 96 },
+        new object[] { "showcase", CrystalThemeVariant.Dark, 96 },
+        new object[] { "showcase", CrystalThemeVariant.Light, 144 },
+        new object[] { "showcase", CrystalThemeVariant.Dark, 144 },
+        new object[] { "inputs", CrystalThemeVariant.Light, 96 },
+        new object[] { "inputs", CrystalThemeVariant.Dark, 96 },
+        new object[] { "content", CrystalThemeVariant.Light, 96 },
+        new object[] { "content", CrystalThemeVariant.Dark, 96 },
+    };
+
+    /// <summary>The baseline file name of a scene case, without the extension.</summary>
+    public static string CaseName(string scene, CrystalThemeVariant variant, int dpi) =>
+        $"{scene}-{variant.ToString().ToLowerInvariant()}-{(dpi == 96 ? "100" : "150")}";
+
     [Theory]
-    [InlineData("showcase", CrystalThemeVariant.Light, 96)]
-    [InlineData("showcase", CrystalThemeVariant.Dark, 96)]
-    [InlineData("showcase", CrystalThemeVariant.Light, 144)]
-    [InlineData("showcase", CrystalThemeVariant.Dark, 144)]
-    [InlineData("inputs", CrystalThemeVariant.Light, 96)]
-    [InlineData("inputs", CrystalThemeVariant.Dark, 96)]
-    [InlineData("content", CrystalThemeVariant.Light, 96)]
-    [InlineData("content", CrystalThemeVariant.Dark, 96)]
+    [MemberData(nameof(Scenes))]
     public void Scene_matches_baseline(string scene, CrystalThemeVariant variant, int dpi)
     {
-        var dpiLabel = dpi == 96 ? "100" : "150";
-        var name = $"{scene}-{variant.ToString().ToLowerInvariant()}-{dpiLabel}";
+        var name = CaseName(scene, variant, dpi);
 
         byte[]? png = null;
 

@@ -1,5 +1,6 @@
 #if CRYSTAL_GOLDENS
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Crystal.UI.Controls;
@@ -21,6 +22,9 @@ public class SampleWindowGoldenTests
     {
         "ClashSearchWindow", "ClashResultsWindow", "ClashDetailWindow", "ClashRulesWindow"
     }.Select(name => new object[] { name });
+
+    /// <summary>The baseline file names of the sample windows, without the extension.</summary>
+    public static string[] BaselineNames => Windows.Select(w => ((string)w[0]).ToLowerInvariant()).ToArray();
 
     private static CrystalWindow Create(string name) => name switch
     {

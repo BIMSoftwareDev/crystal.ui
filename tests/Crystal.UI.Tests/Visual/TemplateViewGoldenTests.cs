@@ -18,6 +18,9 @@ public class TemplateViewGoldenTests
 {
     private const double PaneWidth = 420;
 
+    /// <summary>The baseline file names of the template views, without the extension.</summary>
+    public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
+
     [Fact]
     public void Clash_pane_matches_baseline()
     {
@@ -46,7 +49,7 @@ public class TemplateViewGoldenTests
             }
         });
 
-        VisualBaseline.AssertMatches(TemplateBaselinesDir(), "clash-pane", png!);
+        VisualBaseline.AssertMatches(TemplateBaselinesDir(), Baselines[0], png!);
     }
 
     [Fact]
@@ -78,7 +81,7 @@ public class TemplateViewGoldenTests
             }
         });
 
-        VisualBaseline.AssertMatches(TemplateBaselinesDir(), "clash-results-window", png!);
+        VisualBaseline.AssertMatches(TemplateBaselinesDir(), Baselines[1], png!);
     }
 
     private static string TemplateBaselinesDir() =>

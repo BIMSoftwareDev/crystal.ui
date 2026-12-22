@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
 
 # Crystal UI
 
@@ -11,7 +11,7 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#requirements-and-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#requirements-and-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#key-features)
-[![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/LICENSE.txt)
+[![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/LICENSE.txt)
 
 </div>
 
@@ -19,24 +19,24 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 > **Fork.** This is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > The fork's package is `BIMSoftwareDev.Crystal.UI` (NuGet), the repository is [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Fork changes are in [CHANGELOG.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12-round2.md) (round 2), and [docs/AUDIT-2026-12-round4.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12-round4.md) (round 4), [docs/AUDIT-2026-12-round5.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12-round5.md) (round 5), the rules of participation are in [CONTRIBUTING.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/CONTRIBUTING.md).
+> Fork changes are in [CHANGELOG.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round2.md) (round 2), and [docs/AUDIT-2026-12-round4.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round4.md) (round 4), [docs/AUDIT-2026-12-round5.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round5.md) (round 5), the rules of participation are in [CONTRIBUTING.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/CONTRIBUTING.md).
 
 ## Documentation
 
-- [docs/README.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/README.md) — the documentation index: every guide in docs/ with one line.
-- [docs/TOKENS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/TOKENS.md) — the token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex),
+- [docs/README.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/README.md) — the documentation index: every guide in docs/ with one line.
+- [docs/TOKENS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/TOKENS.md) — the token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex),
   metrics, shadows; generated from the theme (`tools/gen_tokens_doc.py`).
-- [docs/COMPANY-THEME.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/COMPANY-THEME.md) — a brand style on top of Crystal.UI (a brand in 6–10 keys).
-- [docs/COMPONENTS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/COMPONENTS.md) — an index of the demo sections by component.
-- [docs/LOCALIZATION.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/LOCALIZATION.md) — the UI languages (English by default; Russian, German, French, Italian, Spanish, Portuguese and Brazilian Portuguese, Polish, Czech, Hungarian, Dutch, Turkish, Swedish, Danish, Norwegian, Finnish, Japanese, Korean, Chinese Simplified and Traditional as satellites), how to switch the language, how to add one.
-- [docs/REVIT-PLUGIN.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: DockablePane, theme, long-running operations.
-- [docs/MIGRATION.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
-- [docs/SEMVER.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/SEMVER.md) — the public API, SemVer and deprecation.
-- [docs/RELEASE.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/RELEASE.md) — the release checklist: version, tag, the `pack` job, NuGet.
-- [docs/PERF.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/PERF.md) — startup and per-window cost: the recorded CI numbers, budgets, one theme per process.
-- [docs/A11Y-FOCUS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
-- [docs/AUDIT-2026-12-round4.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12-round4.md) — the round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0.
-- [docs/AUDIT-2026-12-round5.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/docs/AUDIT-2026-12-round5.md) — the round-5 by-role audit: the register (P0–P3) and the follow-up plan.
+- [docs/COMPANY-THEME.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/COMPANY-THEME.md) — a brand style on top of Crystal.UI (a brand in 6–10 keys).
+- [docs/COMPONENTS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/COMPONENTS.md) — an index of the demo sections by component.
+- [docs/LOCALIZATION.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/LOCALIZATION.md) — the UI languages (English by default; Russian, German, French, Italian, Spanish, Portuguese and Brazilian Portuguese, Polish, Czech, Hungarian, Dutch, Turkish, Swedish, Danish, Norwegian, Finnish, Japanese, Korean, Chinese Simplified and Traditional as satellites), how to switch the language, how to add one.
+- [docs/REVIT-PLUGIN.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/REVIT-PLUGIN.md) — Crystal.UI in a Revit plugin: DockablePane, theme, long-running operations.
+- [docs/MIGRATION.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/MIGRATION.md) — migrating from upstream `Crystal.UI` 1.0.0 and from your own styles.
+- [docs/SEMVER.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/SEMVER.md) — the public API, SemVer and deprecation.
+- [docs/RELEASE.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/RELEASE.md) — the release checklist: version, tag, the `pack` job, NuGet.
+- [docs/PERF.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/PERF.md) — startup and per-window cost: the recorded CI numbers, budgets, one theme per process.
+- [docs/A11Y-FOCUS.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/A11Y-FOCUS.md) — keyboard focus: the controls' focus rings and how they are verified.
+- [docs/AUDIT-2026-12-round4.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round4.md) — the round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0.
+- [docs/AUDIT-2026-12-round5.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round5.md) — the round-5 by-role audit: the register (P0–P3) and the follow-up plan.
 
 ## About the project
 
@@ -194,12 +194,12 @@ The **`Crystal.UI.Demo`** project serves as living documentation and a sandbox f
 - an inspector button **`</>`** next to any example (based on `ShowMeTheXAML` and `AvalonEdit`) for viewing and copying the ready XAML markup;
 - instant checking of components in the **Light / Dark** themes and at different **BaseRadius** presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/1.png" alt="Screen 1" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/2.png" alt="Screen 2" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/3.png" alt="Screen 3" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/4.png" alt="Screen 4" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/5.png" alt="Screen 5" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/6.png" alt="Screen 6" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/1.png" alt="Screen 1" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/2.png" alt="Screen 2" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/3.png" alt="Screen 3" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/4.png" alt="Screen 4" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/5.png" alt="Screen 5" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/6.png" alt="Screen 6" />
 ---
 
 ## Showcase: clash detection plugin windows (`samples/CrystalClashRevitDemo`)
@@ -211,12 +211,12 @@ XAML sources are in `samples/CrystalClashRevitDemo/Windows`, HTML previews are i
 
 <table>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Clash search" /></td>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Check results" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Clash search" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Check results" /></td>
 </tr>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Item card" /></td>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Check rules, dark theme" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Item card" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Check rules, dark theme" /></td>
 </tr>
 </table>
 
@@ -228,13 +228,13 @@ HTML previews are in `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/composites/model-browser.png" alt="Model browser" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/model-browser.png" alt="Model browser" /></td>
 </tr>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/composites/rules-editor.png" alt="Check rules editor" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/rules-editor.png" alt="Check rules editor" /></td>
 </tr>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/develop/docs/composites/element-card.png" alt="Item card" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/element-card.png" alt="Item card" /></td>
 </tr>
 </table>
 ---
@@ -282,4 +282,4 @@ dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 
 ## License
 
-The terms of distribution and use are given in [LICENSE.txt](https://github.com/BIMSoftwareDev/crystal.ui/blob/develop/LICENSE.txt).
+The terms of distribution and use are given in [LICENSE.txt](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/LICENSE.txt).

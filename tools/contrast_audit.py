@@ -2,9 +2,11 @@
 """Contrast audit of the Crystal.UI semantic tokens (WCAG 2.1).
 
 Reads the Light/Dark palettes and schemes from src/Crystal.UI/Themes, computes
-the contrast ratio of the 'text on background' pairs (AA: 4.5:1) and of the
+the contrast ratio of the 'text on background' pairs (AA: 4.5:1), of the
 non-text pairs — control borders, the focus ring, the outline button frame
-(WCAG 1.4.11: 3:1) — and exits with code 1 if any pair is below its threshold.
+(WCAG 1.4.11: 3:1) — and of the state pairs (text over a hover/pressed overlay
+composited on its base surface) and exits with code 1 if any pair is below its
+threshold.
 
 Run locally:  python tools/contrast_audit.py
 """
@@ -71,7 +73,7 @@ TEXT_PAIRS = [
 
 # (foreground, background) — non-text contrast, WCAG 1.4.11 (3:1): the boundary of a control that
 # identifies it (input borders, the outline button frame) and the focus ring have to stand out from
-# the surface next to them. The FocusRing* brushes carry Opacity=0.5, so they are not in this list.
+# the surface next to them. The FocusRing* brushes are opaque, so the plain colors are compared.
 UI_PAIRS = [
     ("Input", "Background"),
     ("Input", "Card"),
@@ -79,12 +81,39 @@ UI_PAIRS = [
     ("Border.Control", "Card"),
     ("Ring", "Background"),
     ("Ring", "Card"),
+    ("FocusRing", "Background"),
+    ("FocusRing", "Card"),
+    ("FocusRing.Success", "Background"),
+    ("FocusRing.Success", "Card"),
+    ("FocusRing.Warning", "Background"),
+    ("FocusRing.Warning", "Card"),
+    ("FocusRing.Destructive", "Background"),
+    ("FocusRing.Destructive", "Card"),
+]
+
+# (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is
+# composited over the base surface and the foreground is contrasted with the result.
+STATE_PAIRS = [
+    ("Primary.Foreground", "Primary.Hover", "Primary"),
+    ("Primary.Foreground", "Primary.Pressed", "Primary"),
+    ("Destructive.Foreground", "Destructive.Hover", "Destructive"),
+    ("Destructive.Foreground", "Destructive.Pressed", "Destructive"),
+    ("Secondary.Foreground", "Secondary.Hover", "Secondary"),
+    ("Secondary.Foreground", "Secondary.Pressed", "Secondary"),
+    ("Secondary.Foreground", "Secondary.Selected", "Secondary"),
+    ("Foreground", "Hover", "Background"),
+    ("Foreground", "Hover", "Card"),
+    ("Foreground", "Selected", "Background"),
+    ("Foreground", "Selected", "Card"),
+    ("Actionbar.Foreground", "Actionbar.Hover", "Actionbar"),
+    ("Actionbar.Foreground", "Actionbar.Pressed", "Actionbar"),
 ]
 
 _PALETTE_RE = re.compile(r'<Color x:Key="([^"]+)">([^<]+)</Color>')
 _SCHEME_RE = re.compile(
     r'x:Key="([^"]+)"\s+Color="\{StaticResource ([^}]+)\}"'
 )
+_OPACITY_RE = re.compile(r'Opacity="([^"]+)"')
 
 
 def parse_palette(path: Path) -> dict[str, str]:
@@ -92,9 +121,17 @@ def parse_palette(path: Path) -> dict[str, str]:
     return {k: v.strip().upper() for k, v in _PALETTE_RE.findall(text)}
 
 
-def parse_scheme(path: Path) -> dict[str, str]:
+def parse_scheme(path: Path) -> dict[str, tuple[str, float]]:
+    """key -> (palette reference, opacity). A brush without an Opacity attribute is opaque."""
     text = path.read_text(encoding="utf-8-sig")
-    return {k: ref.strip() for k, ref in _SCHEME_RE.findall(text)}
+    scheme: dict[str, tuple[str, float]] = {}
+    for line in text.splitlines():
+        m = _SCHEME_RE.search(line)
+        if not m:
+            continue
+        opacity = _OPACITY_RE.search(line)
+        scheme[m.group(1)] = (m.group(2).strip(), float(opacity.group(1)) if opacity else 1.0)
+    return scheme
 
 
 def _channel(value: float) -> float:
@@ -113,7 +150,15 @@ def contrast(a: str, b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
-def audit(name: str, palette: dict[str, str], scheme: dict[str, str],
+def blend(foreground: str, alpha: float, background: str) -> str:
+    """The overlay color composited over the base color at the given alpha."""
+    f = [int(foreground.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    b = [int(background.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    mixed = (round(alpha * f[i] + (1 - alpha) * b[i]) for i in range(3))
+    return "#" + "".join(f"{c:02X}" for c in mixed)
+
+
+def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float]],
           pairs: list[tuple[str, str]], threshold: float) -> list[str]:
     problems: list[str] = []
     rows = []
@@ -122,7 +167,9 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, str],
         if key_fg not in scheme or key_bg not in scheme:
             problems.append(f"[{name}] missing key: {key_fg if key_fg not in scheme else key_bg}")
             continue
-        color_fg, color_bg = palette.get(scheme[key_fg]), palette.get(scheme[key_bg])
+        ref_fg, _ = scheme[key_fg]
+        ref_bg, _ = scheme[key_bg]
+        color_fg, color_bg = palette.get(ref_fg), palette.get(ref_bg)
         if not color_fg or not color_bg:
             problems.append(f"[{name}] color not found in the palette: {fg} / {bg}")
             continue
@@ -137,6 +184,42 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, str],
     print(f"== {name}: {len(rows)} pairs, threshold {threshold}:1")
     for ratio, status, fg, bg, color_fg, color_bg in sorted(rows):
         print(f"  {ratio:5.2f} {status:4} {fg:38} on {bg:28} {color_fg} / {color_bg}")
+    return problems
+
+
+def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float]],
+                 pairs: list[tuple[str, str, str]], threshold: float) -> list[str]:
+    """Text on a state layer: the translucent overlay is composited over the base surface."""
+    problems: list[str] = []
+    rows = []
+    for fg, overlay, base in pairs:
+        key_fg = f"Crystal.Brush.{fg}"
+        key_overlay = f"Crystal.Brush.{overlay}"
+        key_base = f"Crystal.Brush.{base}"
+        missing = [k for k in (key_fg, key_overlay, key_base) if k not in scheme]
+        if missing:
+            problems.append(f"[{name}] missing key: {', '.join(missing)}")
+            continue
+        color_fg = palette.get(scheme[key_fg][0])
+        overlay_color = palette.get(scheme[key_overlay][0])
+        color_base = palette.get(scheme[key_base][0])
+        if not color_fg or not overlay_color or not color_base:
+            problems.append(f"[{name}] color not found in the palette: {fg} / {overlay} / {base}")
+            continue
+        alpha = scheme[key_overlay][1]
+        surface = blend(overlay_color, alpha, color_base)
+        ratio = contrast(color_fg, surface)
+        status = "ok" if ratio >= threshold else "FAIL"
+        rows.append((ratio, status, f"{fg} on {overlay} over {base}", surface, color_fg))
+        if ratio < threshold:
+            problems.append(
+                f"[{name}] {fg} on {overlay} over {base}: {ratio:.2f} < {threshold} "
+                f"({color_fg} on {surface}, {overlay_color} at {alpha})"
+            )
+
+    print(f"== {name} states: {len(rows)} pairs, threshold {threshold}:1")
+    for ratio, status, pair, surface, color_fg in sorted(rows):
+        print(f"  {ratio:5.2f} {status:4} {pair:52} {color_fg} / {surface}")
     return problems
 
 
@@ -155,6 +238,7 @@ def main() -> int:
         scheme = parse_scheme(THEMES / scheme_file)
         problems.extend(audit(f"{name} text", palette, scheme, TEXT_PAIRS, AA_TEXT))
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
+        problems.extend(audit_states(name, palette, scheme, STATE_PAIRS, AA_TEXT))
 
     if problems:
         print("\nCONTRAST FAILURES:")
@@ -162,7 +246,8 @@ def main() -> int:
             print("  " + p)
         return 1
 
-    print("\nContrast: every text pair passes AA (4.5:1) and every non-text pair passes 3:1.")
+    print("\nContrast: every text pair passes AA (4.5:1), every non-text pair passes 3:1 and "
+          "every state pair passes AA (4.5:1).")
     return 0
 
 

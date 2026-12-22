@@ -15,6 +15,22 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   2027.4.0) and `--net10` (the 2025/2026 API packages on `net10.0-windows`, for a 2025.5 / 2026.5 host).
 - `global.json` moves the SDK pin to 10.0.100 (`rollForward: latestFeature`); CI installs .NET 8 and .NET 10.
 
+### Fixed
+
+- High Contrast and the focus ring (round-5 `F5-DS-01`, `F5-DS-02`, `F5-DS-03`, `F5-DS-04`):
+  `Crystal.Brush.Input` is mapped to `SystemColors.WindowFrameColor` (it was the window colour, so text
+  fields had no visible border in High Contrast); the Underlined tab indicator uses the new semantic
+  `Crystal.Brush.Tab.Indicator` (Light/Dark = the Coral.3 palette colour it had, High Contrast =
+  `HighlightColor`) instead of a palette brush that scheme did not define; the `FocusRing*` brushes are
+  opaque again (`Opacity=0.5` put the ring at 2.16:1 Light / 1.88:1 Dark, below 3:1).
+- Dark theme: the Primary and Destructive hover/pressed overlays darken the base colour now (`Blue.6`@0.3 /
+  `Blue.7`@0.5, `Red.6`@0.3 / `Red.7`@0.5, the Light values). They lightened it and the label fell to
+  3.87:1 (hover) and 2.95:1 (pressed) against white (`F5-DS-05`).
+- `tools/contrast_audit.py` reads the brush opacity, audits the `FocusRing*` non-text pairs and the
+  composited state pairs (text on a hover/pressed/selected overlay over its base surface) at 4.5:1; the
+  `docs/A11Y-FOCUS.md` wording about what the automated tests cover matches the tests (`F5-DS-09`,
+  `F5-QA-07`).
+
 ### Changed
 
 - `docs/README.md` — the documentation index (every guide of `docs/` with one line, the extra files and the

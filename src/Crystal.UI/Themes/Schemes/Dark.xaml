@@ -20,8 +20,8 @@
 
     <!-- Primary -->
     <SolidColorBrush x:Key="Crystal.Brush.Primary"                 Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Primary.Hover"           Color="{StaticResource Crystal.Palette.Blue.3}"     po:Freeze="True" Opacity="0.3" />
-    <SolidColorBrush x:Key="Crystal.Brush.Primary.Pressed"         Color="{StaticResource Crystal.Palette.Blue.2}"     po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Primary.Hover"           Color="{StaticResource Crystal.Palette.Blue.6}"     po:Freeze="True" Opacity="0.3" />
+    <SolidColorBrush x:Key="Crystal.Brush.Primary.Pressed"         Color="{StaticResource Crystal.Palette.Blue.7}"     po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Foreground"      Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Link"                    Color="{StaticResource Crystal.Palette.Blue.4}"     po:Freeze="True" />
 
@@ -34,8 +34,8 @@
 
     <!-- Destructive -->
     <SolidColorBrush x:Key="Crystal.Brush.Destructive"             Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Hover"       Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" Opacity="0.3" />
-    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Pressed"     Color="{StaticResource Crystal.Palette.Red.2}"      po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Hover"       Color="{StaticResource Crystal.Palette.Red.6}"      po:Freeze="True" Opacity="0.3" />
+    <SolidColorBrush x:Key="Crystal.Brush.Destructive.Pressed"     Color="{StaticResource Crystal.Palette.Red.7}"      po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Subtle"      Color="{StaticResource Crystal.Palette.Red.9}"      po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Foreground"  Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Destructive.Text"        Color="{StaticResource Crystal.Palette.Red.3}"      po:Freeze="True" />
@@ -72,10 +72,10 @@
     <SolidColorBrush x:Key="Crystal.Brush.Accent.Border"           Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Input"                   Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Ring"                    Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.FocusRing"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" Opacity="0.5" />
-    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Success"       Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" Opacity="0.5" />
-    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Warning"       Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" Opacity="0.5" />
-    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Destructive"   Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing"               Color="{StaticResource Crystal.Palette.Blue.5}"     po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Success"       Color="{StaticResource Crystal.Palette.Green.4}"    po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Warning"       Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.FocusRing.Destructive"   Color="{StaticResource Crystal.Palette.Red.5}"      po:Freeze="True" />
 
     <!-- Banner — Base / Neutral -->
     <SolidColorBrush x:Key="Crystal.Brush.Banner"                           Color="{StaticResource Crystal.Palette.Neutral.2}"  po:Freeze="True" />
@@ -154,6 +154,7 @@
     <!-- ActionList / Menu -->
     <SolidColorBrush x:Key="Crystal.Brush.Hover"                   Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.12" />
     <SolidColorBrush x:Key="Crystal.Brush.Selected"                Color="{StaticResource Crystal.Palette.Neutral.9}"  po:Freeze="True" Opacity="0.20" />
+    <SolidColorBrush x:Key="Crystal.Brush.Tab.Indicator"           Color="{StaticResource Crystal.Palette.Coral.3}"   po:Freeze="True" />
 
     <!-- ScrollBar -->
     <SolidColorBrush x:Key="Crystal.Brush.ScrollBar.Track"         Color="Transparent"                                 po:Freeze="True" />

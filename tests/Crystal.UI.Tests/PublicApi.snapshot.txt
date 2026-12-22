@@ -5515,6 +5515,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+Brushes :: class static
   field System.String SuccessHover = Crystal.Brush.Success.Hover
   field System.String SuccessPressed = Crystal.Brush.Success.Pressed
   field System.String SuccessSubtle = Crystal.Brush.Success.Subtle
+  field System.String TabIndicator = Crystal.Brush.Tab.Indicator
   field System.String ToolTip = Crystal.Brush.ToolTip
   field System.String ToolTipBorder = Crystal.Brush.ToolTip.Border
   field System.String ToolTipForeground = Crystal.Brush.ToolTip.Foreground

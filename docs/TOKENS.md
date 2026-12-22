@@ -15,7 +15,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 209 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Brushes `Crystal.Brush.*` | 210 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
 | Metrics (sizes, spacing, fonts, motion) | 68 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -42,8 +42,8 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | Brush | Light | Dark |
 | --- | --- | --- |
 | `Primary` | #0969DA | #1F6FEB |
-| `Primary.Hover` | #0550AE ×0.3 | #58A6FF ×0.3 |
-| `Primary.Pressed` | #033D8B ×0.5 | #79C0FF ×0.5 |
+| `Primary.Hover` | #0550AE ×0.3 | #1158C7 ×0.3 |
+| `Primary.Pressed` | #033D8B ×0.5 | #0D419D ×0.5 |
 | `Primary.Foreground` | #FFFFFF | #FFFFFF |
 | `Link` | #0969DA | #388BFD |
 
@@ -62,8 +62,8 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | Brush | Light | Dark |
 | --- | --- | --- |
 | `Destructive` | #CF222E | #DA3633 |
-| `Destructive.Hover` | #A40E26 ×0.3 | #FF7B72 ×0.3 |
-| `Destructive.Pressed` | #82071E ×0.5 | #FFA198 ×0.5 |
+| `Destructive.Hover` | #A40E26 ×0.3 | #B62324 ×0.3 |
+| `Destructive.Pressed` | #82071E ×0.5 | #8E1519 ×0.5 |
 | `Destructive.Subtle` | #FFEBE9 | #490202 |
 | `Destructive.Foreground` | #FFFFFF | #FFFFFF |
 | `Destructive.Text` | #CF222E | #FF7B72 |
@@ -109,10 +109,10 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Accent.Border` | #818B98 | #656C76 |
 | `Input` | #818B98 | #656C76 |
 | `Ring` | #0969DA | #1F6FEB |
-| `FocusRing` | #0969DA ×0.5 | #1F6FEB ×0.5 |
-| `FocusRing.Success` | #1A7F37 ×0.5 | #2EA043 ×0.5 |
-| `FocusRing.Warning` | #9A6700 ×0.5 | #BB8009 ×0.5 |
-| `FocusRing.Destructive` | #CF222E ×0.5 | #DA3633 ×0.5 |
+| `FocusRing` | #0969DA | #1F6FEB |
+| `FocusRing.Success` | #1A7F37 | #2EA043 |
+| `FocusRing.Warning` | #9A6700 | #BB8009 |
+| `FocusRing.Destructive` | #CF222E | #DA3633 |
 
 ### Banner — Base / Neutral
 
@@ -218,6 +218,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | --- | --- | --- |
 | `Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
 | `Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
+| `Tab.Indicator` | #FD8C73 | #F78166 |
 
 ### ScrollBar
 

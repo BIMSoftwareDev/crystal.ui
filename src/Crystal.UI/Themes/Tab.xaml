@@ -338,7 +338,7 @@
     </Style>
 
     <Style x:Key="Crystal.TabControl.Underlined" TargetType="{x:Type TabControl}" BasedOn="{StaticResource Crystal.TabControl}">
-        <Setter Property="controls:TabAssist.IndicatorBrush" Value="{DynamicResource Crystal.Brush.Palette.Coral.3}" />
+        <Setter Property="controls:TabAssist.IndicatorBrush" Value="{DynamicResource Crystal.Brush.Tab.Indicator}" />
     </Style>
 
     <Style x:Key="Crystal.TabControl.Segmented" TargetType="{x:Type TabControl}" BasedOn="{StaticResource Crystal.TabControl}">

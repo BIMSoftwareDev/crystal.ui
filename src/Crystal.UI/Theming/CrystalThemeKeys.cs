@@ -210,6 +210,9 @@
             /// <summary>Theme key of the <c>Crystal.Brush.Selected</c> brush.</summary>
             public const string Selected = "Crystal.Brush.Selected";
 
+            /// <summary>Theme key of the <c>Crystal.Brush.Tab.Indicator</c> brush.</summary>
+            public const string TabIndicator = "Crystal.Brush.Tab.Indicator";
+
             /// <summary>Theme key of the <c>Crystal.Brush.ScrollBar.Track</c> brush.</summary>
             public const string ScrollBarTrack = "Crystal.Brush.ScrollBar.Track";
             /// <summary>Theme key of the <c>Crystal.Brush.ScrollBar.Thumb</c> brush.</summary>

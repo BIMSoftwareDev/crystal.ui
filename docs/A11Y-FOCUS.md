@@ -57,9 +57,12 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
   (`Focusable`/`IsTabStop` = True) and draw neither `PART_FocusRing` nor an
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
 - The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
-  `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the opaque tokens: the text pairs at
-  4.5:1 (WCAG AA) and the non-text pairs — `Input`, `Border.Control`, `Ring` on `Background`/`Card` — at
-  3:1 (WCAG 1.4.11). The `FocusRing*` brushes carry `Opacity=0.5`, so the script does not compute them.
+  `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA), the
+  non-text pairs — `Input`, `Border.Control`, `Ring` and the opaque `FocusRing*` brushes on
+  `Background`/`Card` — at 3:1 (WCAG 1.4.11), and the state pairs: the text on a translucent hover /
+  pressed overlay is composited over its base surface (`Primary.Foreground` on `Primary.Hover` over
+  `Primary`, `Foreground` on `Hover` over `Card`, …). The `FocusRing*` brushes are opaque; at
+  `Opacity=0.5` the ring measured 2.16:1 in Light and 1.88:1 in Dark, below the 3:1 the audit enforces.
 
 ## Screen reader name (`AutomationProperties.Name`)
 
@@ -116,9 +119,11 @@ its own (`High_contrast_scheme_uses_only_system_colors`).
 
 ## Manual pass on Windows (checklist)
 
-The automated tests cover the contrast pairs, the screen-reader names of the icon-only buttons, the tab order
-of the header and the dialogs, and the focus rings. What they cannot judge is how the UI is actually used by
-a person through the assistive technology of Windows. Run this pass on a Windows 10/11 machine before a
+The automated tests cover the contrast pairs (text, non-text and the composited state pairs), the
+screen-reader names of the icon-only buttons, the names that come from the resource strings, and the rule
+that a tabbable style cannot hide its focus visual. The tab order of the header and the dialogs and the
+rendered focus ring are checked by hand — that is what this pass is for. What the tests cannot judge is how
+the UI is actually used by a person through the assistive technology of Windows. Run this pass on a Windows 10/11 machine before a
 release that touches the chrome, the dialogs, the inputs or a theme:
 
 1. **Narrator** (`Win+Ctrl+Enter`), with the demo application open:

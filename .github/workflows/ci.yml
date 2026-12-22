@@ -390,8 +390,9 @@ jobs:
           # (--revit2027 / --net10): the library package must carry all three or a variant would silently
           # fall back to an older asset (round-5 F5-CON-01).
           $expected = @('net10.0-windows7.0', 'net48', 'net8.0-windows7.0')
-          $package = Get-ChildItem artifacts -Filter 'Crystal.UI.*.nupkg' |
-            Where-Object { $_.Name -notlike '*Templates*' } | Select-Object -First 1
+          $package = Get-ChildItem artifacts -Filter '*.nupkg' |
+            Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } |
+            Select-Object -First 1
           if (-not $package) { throw 'no Crystal.UI package in artifacts' }
           $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
           try {

@@ -111,8 +111,13 @@ public class PublicApiSnapshotTests
                     if (field.GetValue(null) is System.Windows.DependencyProperty dp)
                     {
                         // GetMetadata(owner) is the metadata the owner type registers: DefaultMetadata answers
-                        // differently on .NET Framework and .NET Core WPF for a read-only property.
-                        var metadata = dp.OwnerType is null ? dp.DefaultMetadata : dp.GetMetadata(dp.OwnerType);
+                        // differently on .NET Framework and .NET Core WPF for a read-only property. An attached
+                        // property is registered by a static class that has no DependencyObjectType, so its
+                        // DefaultMetadata is the only metadata there is.
+                        var owner = dp.OwnerType;
+                        var metadata = owner is not null && typeof(System.Windows.DependencyObject).IsAssignableFrom(owner)
+                            ? dp.GetMetadata(owner)
+                            : dp.DefaultMetadata;
                         value = " = default " + FormatValue(metadata.DefaultValue);
                     }
                 }

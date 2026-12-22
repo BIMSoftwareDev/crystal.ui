@@ -19,7 +19,7 @@ Report it privately through the repository's security advisories:
 
 Please include:
 
-- the version and target framework (`net48` / `net8.0-windows`) where the problem occurs;
+- the version and target framework (`net48` / `net8.0-windows` / `net10.0-windows`) where the problem occurs;
 - a short description of the impact and the steps to reproduce;
 - a minimal sample (XAML or C#) if one is possible.
 

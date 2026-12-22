@@ -34,10 +34,12 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 The default project targets Revit 2025 / 2026 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60
 packages). `--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*`
 2024.3.60); `--revit2027` generates the Revit 2027 variant (`net10.0-windows`, `Nice3point.Revit.Api.*`
-2027.4.0 — the Revit API is .NET 10 there); `--net10` keeps the 2025/2026 API packages but switches the
-project to `net10.0-windows`, which is what a Revit 2025.5 / 2026.5 host on .NET 10 needs. A plugin must
-target the same runtime the host runs: a `net10.0-windows` plugin cannot use the `net8.0-windows` reference
-assemblies of the Revit API, and a `net8.0-windows` plugin does not load a .NET 10 host's API.
+2027.4.0 — the Revit API is .NET 10 there); `--net10` keeps the 2025/2026 API packages (`2025.4.60`,
+which are `net8.0-windows`; a `net10.0-windows` project can reference them) and switches only the project to
+`net10.0-windows` — a plugin for a Revit 2025.5 / 2026.5 host that runs on .NET 10. That variant is
+experimental: there is no `2025.5` / `2026.5` API package on nuget.org yet, so the API surface it compiles
+against is the `2025.4.60` one. A plugin targets the runtime of its host: a `net8.0-windows` plugin binary
+does not run inside a .NET 10 Revit, so for a .NET 10 host build the plugin for `net10.0-windows`.
 
 The library itself ships `net48`, `net8.0-windows` and `net10.0-windows` assets; NuGet picks the one that
 matches the plugin's target framework, so the same `BIMSoftwareDev.Crystal.UI` package serves all of them.
@@ -218,11 +220,12 @@ resources and, when used, the icon and font resources go together.
 
 - The `.addin` manifest (`<Name>.addin`) lists `<Assembly>` pointing at the DLL; copy it into
   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (or the machine-wide `%PROGRAMDATA%` folder).
-- `CopyLocalLockFileAssemblies` stays `false`: the Revit API packages are reference-only (`PrivateAssets="all"`)
-  and must not be shipped.
+- `CopyLocalLockFileAssemblies` is `true` in the template: the Revit API packages are reference-only
+  (`PrivateAssets="all"`) and are never copied, while `Crystal.UI.dll` and its satellite resources are copied
+  next to the add-in — so they are deployed with the plugin folder.
 - The Crystal.UI package brings `Crystal.UI.dll` (English is the neutral resource), the embedded
   `Icons.json` (~2.9 MB) and fonts (~1 MB); each of the 20 satellite languages adds a ~6 KB folder under
-  `ru/`, `de/`, … — plan for ~4 MB per plugin folder.
+  `ru/`, `de/`, … — `Crystal.UI.dll` alone is ~5.6 MB; plan for ~6 MB per plugin folder.
 - If that is too heavy, build a private copy of the library with a smaller icon set:
   `python tools/trim_icons.py --subset Search,X,AlertTriangle --out Icons.subset.json` writes a trimmed `Icons.json`
   with only the named icons, then

@@ -12,7 +12,7 @@ Changes go through a pull request into `develop` only; into `main` — from `dev
 
 ## Build and tests (Windows required)
 
-The .NET SDK is required (9.0.200+ for `.slnx`; the .NET 8 SDK is enough for the project without the solution):
+The .NET SDK **10.0.100+** is required — `global.json` pins it (the same SDK builds all three targets):
 
 ```powershell
 dotnet build Crystal.UI.slnx -c Release
@@ -21,7 +21,7 @@ dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj -c Release
 dotnet run --project src/Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 
-The library is multi-target: `net48;net8.0-windows` — both targets must build without errors.
+The library is multi-target: `net48;net8.0-windows;net10.0-windows` — all three targets must build without errors.
 On Linux/macOS the WPF projects do not build: CI runs the build and the tests on `windows-latest`.
 
 ## Code rules

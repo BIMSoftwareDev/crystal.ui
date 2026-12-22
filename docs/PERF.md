@@ -19,9 +19,12 @@ the file to the job summary of every run.
 ## Budgets
 
 The tests assert `Icons.json` parses in under 600 ms, the theme builds in under 1000 ms on net8 /
-1600 ms on net48 and a `CrystalWindow` is created and templated in under 400 ms per window — about 3× the
-recorded values, so a noisy runner does not flake while an order-of-magnitude regression fails the build.
-When the recorded baseline moves, update the table above and the constants in the test together.
+1600 ms on net48 and a `CrystalWindow` is created and templated in under 400 ms per window. The budgets are
+headroom for a noisy runner, not a fixed multiple of the recorded numbers: the icon budget is 4.1× the net8
+value and the theme budget 3.4×, while the per-window budget is 25× the recorded ~16 ms — a window that
+rebuilt the theme would still pass, so that number is the first to tighten (see `F5-CON-08` in
+`AUDIT-2026-12-round5.md`). When the recorded baseline moves, update the table above and the constants in
+the test together.
 
 The numbers are in-process and warm-JIT: the CLR and assembly load of the host application is not part of
 them, and the first touch of a type pays its JIT. The cold start of a plugin is dominated by the host

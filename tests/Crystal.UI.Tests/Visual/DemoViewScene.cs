@@ -62,11 +62,6 @@ internal static class DemoViewScene
     /// <summary>Names of the pages that have a golden image; the same names are the baseline file names.</summary>
     public static IReadOnlyList<string> Names { get; } = [.. _factories.Keys];
 
-    private static string BaselinesDir =>
-        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "views");
-
-    public static string BaselinePath(string name) => Path.Combine(BaselinesDir, name.ToLowerInvariant() + ".png");
-
     /// <summary>Builds the page hosted in a fixed-width border, with the height the page asks for.</summary>
     public static FrameworkElement Build(string name, CrystalThemeVariant variant)
     {

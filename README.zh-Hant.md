@@ -265,7 +265,7 @@ HTML 預覽位於 `docs/preview/composites`。
 
 ### 從原始碼建置儲存庫
 - **IDE：** Visual Studio 2022（**17.13+**，或啟用 `.slnx` 支援的 **17.10+**）或 JetBrains Rider **2024.2+**
-- **SDK：** `.NET Framework 4.8 Developer Pack` 與 `.NET 8 SDK`（若要直接用 CLI 建置 `.slnx` 檔案，建議使用 **.NET SDK 9.0.200+**）
+- **SDK：** `.NET Framework 4.8 Developer Pack`、`.NET 8 SDK` 與 `.NET 10 SDK`（若要直接用 CLI 建置 `.slnx` 檔案，需要 **.NET SDK 10.0.100+** — 由 `global.json` 固定）
 
 從命令列複製並啟動示範應用程式：
 
@@ -273,10 +273,10 @@ HTML 預覽位於 `docs/preview/composites`。
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
-# Build the solution (requires .NET SDK 9.0.200+)
+# Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
-# Or build and run the project directly (if only the .NET 8 SDK is installed)
+# Or build and run the demo application directly
 dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 

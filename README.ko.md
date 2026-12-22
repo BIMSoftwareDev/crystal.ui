@@ -265,7 +265,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ### 소스에서 리포지토리 빌드
 - **IDE:** Visual Studio 2022(**17.13+**, 또는 `.slnx` 지원을 켠 **17.10+**) 또는 JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`과 `.NET 8 SDK`(`.slnx` 파일을 CLI로 직접 빌드하려면 **.NET SDK 9.0.200+** 권장)
+- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK`와 `.NET 10 SDK`(`.slnx` 파일을 CLI로 직접 빌드하려면 **.NET SDK 10.0.100+** 필요 — `global.json`에서 고정)
 
 명령줄에서 복제하고 데모 애플리케이션을 실행:
 
@@ -273,10 +273,10 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
-# Build the solution (requires .NET SDK 9.0.200+)
+# Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
-# Or build and run the project directly (if only the .NET 8 SDK is installed)
+# Or build and run the demo application directly
 dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 

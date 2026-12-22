@@ -10,14 +10,14 @@ body:
     id: version
     attributes:
       label: Crystal.UI version
-      placeholder: "1.0.1"
+      placeholder: "1.2.0"
     validations:
       required: true
   - type: input
     id: target
     attributes:
       label: Target framework
-      placeholder: "net48 / net8.0-windows"
+      placeholder: "net48 / net8.0-windows / net10.0-windows"
     validations:
       required: true
   - type: input

@@ -265,7 +265,7 @@ Les aperçus HTML sont dans `docs/preview/composites`.
 
 ### Construire le dépôt depuis les sources
 - **IDE :** Visual Studio 2022 (**17.13+** ou **17.10+** avec la prise en charge de `.slnx` activée) ou JetBrains Rider **2024.2+**
-- **SDK :** `.NET Framework 4.8 Developer Pack` et `.NET 8 SDK` (pour un build en CLI du fichier `.slnx` directement, **.NET SDK 9.0.200+** est recommandé)
+- **SDK :** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` et `.NET 10 SDK` (pour un build en CLI du fichier `.slnx` directement, **.NET SDK 10.0.100+** est requis — `global.json` le fixe)
 
 Cloner et lancer l'application de démonstration depuis la ligne de commande :
 
@@ -273,10 +273,10 @@ Cloner et lancer l'application de démonstration depuis la ligne de commande :
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
-# Build the solution (requires .NET SDK 9.0.200+)
+# Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
-# Or build and run the project directly (if only the .NET 8 SDK is installed)
+# Or build and run the demo application directly
 dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 

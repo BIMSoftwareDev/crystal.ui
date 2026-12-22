@@ -42,7 +42,7 @@ The expressiveness and convenient patterns of **Material Design** combined with 
 
 **Crystal UI (`Crystal XAML ToolKit`)** — a general-purpose UI kit for building modern corporate and desktop WPF applications. The library is designed around clean typography, well-measured spacing, a strict system of semantic color tokens and high visual tree performance on both classic **.NET Framework 4.8** and **.NET 8**.
 
-The repository contains two projects:
+The repository contains three projects:
 - **`Crystal.UI`** — the main library of themes, tokens, markup extensions, Assist properties and controls (`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — an interactive demo application (a component catalogue with live theme and radius switching and XAML source viewing).
 - **`samples/CrystalClashRevitDemo`** — a sample of clash detection Revit plugin windows built on Crystal.UI (screenshots in `samples/CrystalClashRevitDemo/screenshots`).
@@ -263,7 +263,7 @@ HTML previews are in `docs/preview/composites`.
 
 ### Building the repository from source
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack` and `.NET 8 SDK` (for a CLI build of the `.slnx` file directly, **.NET SDK 9.0.200+** is recommended)
+- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` and `.NET 10 SDK` (the CLI build of the `.slnx` file needs **.NET SDK 10.0.100+** — `global.json` pins it)
 
 Cloning and running the demo application from the command line:
 
@@ -271,10 +271,10 @@ Cloning and running the demo application from the command line:
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
-# Build the solution (requires .NET SDK 9.0.200+)
+# Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
-# Or build and run the project directly (if only the .NET 8 SDK is installed)
+# Or build and run the demo application directly
 dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 

@@ -265,7 +265,7 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 ### ソースからリポジトリをビルドする
 - **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack` と `.NET 8 SDK`（`.slnx` ファイルを CLI で直接ビルドするには **.NET SDK 9.0.200+** を推奨）
+- **SDK:** `.NET Framework 4.8 Developer Pack`、`.NET 8 SDK` と `.NET 10 SDK`（`.slnx` ファイルを CLI で直接ビルドするには **.NET SDK 10.0.100+** が必要 — `global.json` で固定）
 
 コマンドラインからクローンしてデモアプリケーションを起動する:
 
@@ -273,10 +273,10 @@ HTML プレビューは `docs/preview/composites` にあります。
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
 cd Crystal.UI
 
-# Build the solution (requires .NET SDK 9.0.200+)
+# Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
-# Or build and run the project directly (if only the .NET 8 SDK is installed)
+# Or build and run the demo application directly
 dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
 ```
 

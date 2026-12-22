@@ -11,8 +11,8 @@ not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.m
 
 ## Checklist
 
-1. `develop` is green (CI `build-test`: contrast/icons/tokens checks, build of both target frameworks,
-   tests on `net48` and `net8.0-windows`, vulnerability scan, template smoke).
+1. `develop` is green (CI `build-test`: contrast/icons/tokens checks, build of all three target frameworks,
+   tests on `net48`, `net8.0-windows` and `net10.0-windows`, vulnerability scan, template smoke).
 2. `CHANGELOG.md`: move `## [Unreleased]` to `## [1.X.Y] — YYYY-MM-DD` (SemVer: see `docs/SEMVER.md`;
    a new public API — minor, fixes only — patch, an API break — major with an obsolete cycle first).
    Keep the entries user-facing.

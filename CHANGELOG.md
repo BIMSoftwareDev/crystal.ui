@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,
+  `F5-ARCH-06`): the READMEs (12 languages) and `CONTRIBUTING.md` name the .NET SDK **10.0.100+** that
+  `global.json` pins (`.NET 10 SDK` added to the SDK bullet, the build comment updated), the English README says
+  three projects, `docs/REVIT-PLUGIN.md` says `CopyLocalLockFileAssemblies` is `true` in the template and sizes
+  the plugin folder at ~6 MB (the assembly is 5.6 MB) and describes `--net10` as experimental (no 2025.5 /
+  2026.5 API package exists yet; the 2024/2025/2026/2027/TFM lists in `CONTRIBUTING`, `RELEASE`, `SECURITY`,
+  the bug-report form and the template package Description now include net10); `docs/PERF.md` states the real
+  budget ratios (per-window 25×); the stale 1.1.0 pins in `MIGRATION.md` and the sample README are 1.2.0; the
+  unused `DemoViewScene.BaselinePath` helper is gone; `README-nuget-eng.md` is regenerated.
+
 ### Added
 
 - `docs/AUDIT-2026-12-round5.md` — the round-5 by-role audit: 68 findings (P0 1, P1 13, P2 28, P3 26), the scores and the follow-up plan; linked from the docs index and all 12 READMEs.

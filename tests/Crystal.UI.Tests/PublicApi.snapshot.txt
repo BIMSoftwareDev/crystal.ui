@@ -1,4 +1,4 @@
-type Crystal.UI.Controls.AcceptButtonType :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.AcceptButtonType :: enum sealed
   field Crystal.UI.Controls.AcceptButtonType Default = 0
   field Crystal.UI.Controls.AcceptButtonType Destructive = 1
 type Crystal.UI.Controls.Actionbar :: class | base System.Windows.Controls.ItemsControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -144,7 +144,7 @@ type Crystal.UI.Controls.BadgeAssist :: class static
   method static System.Windows.Media.Brush GetBadgeBackground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetBadgeForeground(System.Windows.DependencyObject element)
   method static System.Windows.Point GetOffset(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.BadgePlacementMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.BadgePlacementMode :: enum sealed
   field Crystal.UI.Controls.BadgePlacementMode Bottom = 5
   field Crystal.UI.Controls.BadgePlacementMode BottomLeft = 6
   field Crystal.UI.Controls.BadgePlacementMode BottomRight = 4
@@ -230,25 +230,25 @@ type Crystal.UI.Controls.BannerAutomationPeer :: class | base System.Windows.Aut
 type Crystal.UI.Controls.BannerClosingEventArgs :: class sealed | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source)
   prop System.Boolean Cancel { get; set; }
-type Crystal.UI.Controls.BannerClosingEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.BannerClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
   method System.Void Invoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e)
-type Crystal.UI.Controls.BannerColor :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.BannerColor :: enum sealed
   field Crystal.UI.Controls.BannerColor Done = 5
   field Crystal.UI.Controls.BannerColor Error = 4
   field Crystal.UI.Controls.BannerColor Info = 1
   field Crystal.UI.Controls.BannerColor None = 0
   field Crystal.UI.Controls.BannerColor Success = 2
   field Crystal.UI.Controls.BannerColor Warning = 3
-type Crystal.UI.Controls.BannerLayout :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.BannerLayout :: enum sealed
   field Crystal.UI.Controls.BannerLayout Inline = 0
   field Crystal.UI.Controls.BannerLayout Stacked = 1
-type Crystal.UI.Controls.BannerSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.BannerSize :: enum sealed
   field Crystal.UI.Controls.BannerSize Default = 0
   field Crystal.UI.Controls.BannerSize Large = 1
-type Crystal.UI.Controls.BannerVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.BannerVariant :: enum sealed
   field Crystal.UI.Controls.BannerVariant Filled = 1
   field Crystal.UI.Controls.BannerVariant Outline = 2
   field Crystal.UI.Controls.BannerVariant Subtle = 0
@@ -394,10 +394,10 @@ type Crystal.UI.Controls.CheckBoxAssist :: class static
   prop static System.Windows.Data.IMultiValueConverter ThumbOffsetConverter { get; }
   prop static System.Windows.Data.IValueConverter FocusRingRadiusConverter { get; }
   prop static System.Windows.Data.IValueConverter HalfRadiusConverter { get; }
-type Crystal.UI.Controls.CheckBoxContentPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CheckBoxContentPlacement :: enum sealed
   field Crystal.UI.Controls.CheckBoxContentPlacement Left = 1
   field Crystal.UI.Controls.CheckBoxContentPlacement Right = 0
-type Crystal.UI.Controls.CheckBoxSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CheckBoxSize :: enum sealed
   field Crystal.UI.Controls.CheckBoxSize Lg = 2
   field Crystal.UI.Controls.CheckBoxSize Md = 1
   field Crystal.UI.Controls.CheckBoxSize Sm = 0
@@ -565,12 +565,12 @@ type Crystal.UI.Controls.ComboBoxAssist :: class static
   method static System.Windows.Media.Brush GetLabelForeground(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetHelperTextMargin(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetLabelMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ComboBoxSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ComboBoxSize :: enum sealed
   field Crystal.UI.Controls.ComboBoxSize Lg = 3
   field Crystal.UI.Controls.ComboBoxSize Md = 2
   field Crystal.UI.Controls.ComboBoxSize Sm = 1
   field Crystal.UI.Controls.ComboBoxSize Xs = 0
-type Crystal.UI.Controls.ComboBoxState :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ComboBoxState :: enum sealed
   field Crystal.UI.Controls.ComboBoxState Error = 1
   field Crystal.UI.Controls.ComboBoxState None = 0
   field Crystal.UI.Controls.ComboBoxState Success = 3
@@ -585,7 +585,7 @@ type Crystal.UI.Controls.CornerRadiusOffsetConverter :: class sealed | implement
   field Crystal.UI.Controls.CornerRadiusOffsetConverter Instance
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed
   field Crystal.UI.Controls.CrystalBadgeVariant Destructive = 0
   field Crystal.UI.Controls.CrystalBadgeVariant Done = 6
   field Crystal.UI.Controls.CrystalBadgeVariant Neutral = 3
@@ -594,7 +594,7 @@ type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed | implements System.
   field Crystal.UI.Controls.CrystalBadgeVariant Secondary = 2
   field Crystal.UI.Controls.CrystalBadgeVariant Success = 4
   field Crystal.UI.Controls.CrystalBadgeVariant Warning = 5
-type Crystal.UI.Controls.CrystalButtonSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalButtonSize :: enum sealed
   field Crystal.UI.Controls.CrystalButtonSize Default = 0
   field Crystal.UI.Controls.CrystalButtonSize Icon = 4
   field Crystal.UI.Controls.CrystalButtonSize IconLg = 7
@@ -670,12 +670,12 @@ type Crystal.UI.Controls.CrystalErrorDialog :: class | base Crystal.UI.Controls.
   ctor (System.String title, System.Exception exception)
   ctor (System.String title, System.String message)
   ctor (System.String title, System.String message, System.String additionalMessage)
-type Crystal.UI.Controls.CrystalProgressSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalProgressSize :: enum sealed
   field Crystal.UI.Controls.CrystalProgressSize Lg = 3
   field Crystal.UI.Controls.CrystalProgressSize Md = 2
   field Crystal.UI.Controls.CrystalProgressSize Sm = 1
   field Crystal.UI.Controls.CrystalProgressSize Xs = 0
-type Crystal.UI.Controls.CrystalProgressVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalProgressVariant :: enum sealed
   field Crystal.UI.Controls.CrystalProgressVariant Default = 0
   field Crystal.UI.Controls.CrystalProgressVariant Destructive = 4
   field Crystal.UI.Controls.CrystalProgressVariant Done = 5
@@ -695,7 +695,7 @@ type Crystal.UI.Controls.CrystalTabControl :: class | base System.Windows.Contro
   prop System.Boolean IsContentCached { get; set; }
 type Crystal.UI.Controls.CrystalTabControlAutomationPeer :: class | base System.Windows.Automation.Peers.TabControlAutomationPeer | implements System.Windows.Automation.Provider.IItemContainerProvider, System.Windows.Automation.Provider.ISelectionProvider
   ctor (Crystal.UI.Controls.CrystalTabControl owner)
-type Crystal.UI.Controls.CrystalTabSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalTabSize :: enum sealed
   field Crystal.UI.Controls.CrystalTabSize Lg = 2
   field Crystal.UI.Controls.CrystalTabSize Md = 1
   field Crystal.UI.Controls.CrystalTabSize Sm = 0
@@ -707,15 +707,15 @@ type Crystal.UI.Controls.CrystalTabStripPanel :: class | base System.Windows.Con
   prop System.Boolean IsFullWidth { get; set; }
   prop System.Double ItemSpacing { get; set; }
   prop System.Windows.Controls.Dock Placement { get; set; }
-type Crystal.UI.Controls.CrystalTabVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalTabVariant :: enum sealed
   field Crystal.UI.Controls.CrystalTabVariant Pills = 2
   field Crystal.UI.Controls.CrystalTabVariant Segmented = 1
   field Crystal.UI.Controls.CrystalTabVariant Underlined = 0
-type Crystal.UI.Controls.CrystalTreeSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalTreeSize :: enum sealed
   field Crystal.UI.Controls.CrystalTreeSize Lg = 2
   field Crystal.UI.Controls.CrystalTreeSize Md = 1
   field Crystal.UI.Controls.CrystalTreeSize Sm = 0
-type Crystal.UI.Controls.CrystalTreeVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.CrystalTreeVariant :: enum sealed
   field Crystal.UI.Controls.CrystalTreeVariant Accent = 1
   field Crystal.UI.Controls.CrystalTreeVariant Subtle = 0
 type Crystal.UI.Controls.CrystalTreeView :: class | base System.Windows.Controls.TreeView | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -775,7 +775,7 @@ type Crystal.UI.Controls.CrystalWindow :: class | base System.Windows.Window | i
   method System.Void ShowBanner(System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure)
   method System.Void ShowBanner(System.Object content, Crystal.UI.Controls.BannerColor color = Info, System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure = null)
   method System.Void ShowBanner(System.Object header, System.Object content, Crystal.UI.Controls.BannerColor color = Info, System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure = null)
-  method System.Void ShowSnackbar(System.Object message, Crystal.UI.Controls.SnackbarKind kind = Default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  method System.Void ShowSnackbar(System.Object message, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
   prop Crystal.UI.Controls.BannerColor BannerColor { get; set; }
   prop Crystal.UI.Controls.BannerLayout BannerLayout { get; set; }
   prop Crystal.UI.Controls.BannerSize BannerSize { get; set; }
@@ -966,7 +966,7 @@ type Crystal.UI.Controls.DataGridAssist :: class static
   method static System.Windows.Thickness GetColumnHeaderPadding(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetFooterPadding(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetLabelMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.DataGridDensity :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DataGridDensity :: enum sealed
   field Crystal.UI.Controls.DataGridDensity Comfortable = 2
   field Crystal.UI.Controls.DataGridDensity Compact = 0
   field Crystal.UI.Controls.DataGridDensity Standard = 1
@@ -980,7 +980,7 @@ type Crystal.UI.Controls.DialogClosedEventArgs :: class | base System.Windows.Ro
   ctor (Crystal.UI.Controls.DialogSession session, System.Windows.RoutedEvent routedEvent, System.Object source = null)
   prop Crystal.UI.Controls.DialogSession Session { get; }
   prop System.Object Parameter { get; }
-type Crystal.UI.Controls.DialogClosedEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.DialogClosedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
@@ -991,7 +991,7 @@ type Crystal.UI.Controls.DialogClosingEventArgs :: class | base System.Windows.R
   prop Crystal.UI.Controls.DialogSession Session { get; }
   prop System.Boolean IsCancelled { get; }
   prop System.Object Parameter { get; }
-type Crystal.UI.Controls.DialogClosingEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.DialogClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
@@ -1102,7 +1102,7 @@ type Crystal.UI.Controls.DialogHostControl :: class | base Crystal.UI.Controls.D
   ctor (System.Action<Crystal.UI.Controls.DialogHostControlOptions> configure)
   method System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowDialogAsync(System.Object dialogIdentifier, System.Threading.CancellationToken cancellationToken = default)
   method System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowDialogAsync(System.Threading.CancellationToken cancellationToken = default)
-  method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowConfirmDialogAsync(System.String title, System.String message, System.String acceptLabel = null, System.String cancelLabel = null, System.Boolean isDestructive = false, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
+  method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowConfirmDialogAsync(System.String title, System.String message, System.String acceptLabel = null, System.String cancelLabel = null, System.Boolean isDestructive = default, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowErrorDialogAsync(System.String title, System.String message, System.String additionalMessage = null, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowInfoDialogAsync(System.String title, System.String message, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowSuccessDialogAsync(System.String title, System.String message, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
@@ -1191,7 +1191,7 @@ type Crystal.UI.Controls.DialogHostControlOptions :: class sealed
   prop System.Windows.Media.Brush IconBackground { get; set; }
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Media.Geometry IconGeometry { get; set; }
-type Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource :: enum sealed
   field Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource DialogHostInstance = 1
   field Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource None = 2
   field Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource SenderElement = 0
@@ -1200,7 +1200,7 @@ type Crystal.UI.Controls.DialogHosts :: class sealed | base System.Windows.Contr
   field System.Windows.DependencyProperty ParentWindowProperty = default null
   method Crystal.UI.Controls.DialogHost FindByIdentifier(System.Object identifier)
   prop Crystal.UI.Controls.CrystalWindow ParentWindow { get; }
-type Crystal.UI.Controls.DialogLevelType :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DialogLevelType :: enum sealed
   field Crystal.UI.Controls.DialogLevelType Error = 2
   field Crystal.UI.Controls.DialogLevelType Info = 1
   field Crystal.UI.Controls.DialogLevelType None = 0
@@ -1209,7 +1209,7 @@ type Crystal.UI.Controls.DialogLevelType :: enum sealed | implements System.ICom
 type Crystal.UI.Controls.DialogOpenedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (Crystal.UI.Controls.DialogSession session, System.Windows.RoutedEvent routedEvent, System.Object source = null)
   prop Crystal.UI.Controls.DialogSession Session { get; }
-type Crystal.UI.Controls.DialogOpenedEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.DialogOpenedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
@@ -1270,7 +1270,7 @@ type Crystal.UI.Controls.Divider :: class | base System.Windows.Controls.Control
   prop System.Windows.Thickness Inset { get; set; }
 type Crystal.UI.Controls.DividerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.Divider owner)
-type Crystal.UI.Controls.DividerHeaderPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DividerHeaderPlacement :: enum sealed
   field Crystal.UI.Controls.DividerHeaderPlacement Center = 0
   field Crystal.UI.Controls.DividerHeaderPlacement CenterBottom = 4
   field Crystal.UI.Controls.DividerHeaderPlacement CenterTop = 7
@@ -1290,7 +1290,7 @@ type Crystal.UI.Controls.DividerLine :: class sealed | base System.Windows.Frame
   prop System.Double LineThickness { get; set; }
   prop System.Windows.Controls.Orientation Orientation { get; set; }
   prop System.Windows.Media.Brush Stroke { get; set; }
-type Crystal.UI.Controls.DividerLineStyle :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DividerLineStyle :: enum sealed
   field Crystal.UI.Controls.DividerLineStyle Dashed = 1
   field Crystal.UI.Controls.DividerLineStyle Dotted = 2
   field Crystal.UI.Controls.DividerLineStyle Solid = 0
@@ -1481,14 +1481,14 @@ type Crystal.UI.Controls.DrawerHost :: class | base System.Windows.Controls.Cont
   prop System.Windows.Thickness LeftDrawerBorderThickness { get; set; }
   prop System.Windows.Thickness RightDrawerBorderThickness { get; set; }
   prop System.Windows.Thickness TopDrawerBorderThickness { get; set; }
-type Crystal.UI.Controls.DrawerHostOpenMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.DrawerHostOpenMode :: enum sealed
   field Crystal.UI.Controls.DrawerHostOpenMode Default = 0
   field Crystal.UI.Controls.DrawerHostOpenMode Modal = 0
   field Crystal.UI.Controls.DrawerHostOpenMode Standard = 1
 type Crystal.UI.Controls.DrawerOpenedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.Controls.Dock dock, System.Windows.RoutedEvent routedEvent)
   prop System.Windows.Controls.Dock Dock { get; }
-type Crystal.UI.Controls.Elevation :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.Elevation :: enum sealed
   field Crystal.UI.Controls.Elevation Huge = 4
   field Crystal.UI.Controls.Elevation Large = 3
   field Crystal.UI.Controls.Elevation Medium = 2
@@ -1661,11 +1661,11 @@ type Crystal.UI.Controls.ExpanderHeaderToggleButton :: class | base System.Windo
   field System.Windows.DependencyProperty TogglePlacementProperty = default Right
   prop Crystal.UI.Controls.ExpanderTogglePlacement TogglePlacement { get; set; }
   prop System.Windows.Controls.ExpandDirection ExpandDirection { get; set; }
-type Crystal.UI.Controls.ExpanderToggleKind :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ExpanderToggleKind :: enum sealed
   field Crystal.UI.Controls.ExpanderToggleKind Chevron = 0
   field Crystal.UI.Controls.ExpanderToggleKind None = 2
   field Crystal.UI.Controls.ExpanderToggleKind PlusMinus = 1
-type Crystal.UI.Controls.ExpanderTogglePlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ExpanderTogglePlacement :: enum sealed
   field Crystal.UI.Controls.ExpanderTogglePlacement Inline = 2
   field Crystal.UI.Controls.ExpanderTogglePlacement Left = 1
   field Crystal.UI.Controls.ExpanderTogglePlacement Right = 0
@@ -1779,7 +1779,7 @@ type Crystal.UI.Controls.Helpers :: class static
 type Crystal.UI.Controls.HintProxyFabric :: class static
   method static Crystal.UI.Controls.IHintProxy Get(System.Windows.Controls.Control control)
   method static System.Void RegisterBuilder(System.Func<System.Windows.Controls.Control, System.Boolean> canBuild, System.Func<System.Windows.Controls.Control, Crystal.UI.Controls.IHintProxy> build)
-type Crystal.UI.Controls.IHintProxy :: interface abstract | implements System.IDisposable
+type Crystal.UI.Controls.IHintProxy :: interface abstract
   event System.EventHandler ContentChanged
   event System.EventHandler FocusedChanged
   event System.EventHandler IsVisibleChanged
@@ -1794,14 +1794,14 @@ type Crystal.UI.Controls.INavigationItem :: interface abstract | implements Syst
   prop Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
   prop System.Boolean IsSelectable { get; set; }
   prop System.Boolean IsSelected { get; set; }
-type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract | implements System.IDisposable
+type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract
   method System.Void Clear()
   method System.Void DismissCurrent()
   method System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
-  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = Default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
   prop System.Boolean DiscardDuplicates { get; set; }
   prop System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
-type Crystal.UI.Controls.LabelPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.LabelPlacement :: enum sealed
   field Crystal.UI.Controls.LabelPlacement Left = 1
   field Crystal.UI.Controls.LabelPlacement Top = 0
 type Crystal.UI.Controls.ListSortDirectionIndicator :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -1913,7 +1913,7 @@ type Crystal.UI.Controls.NavigationItem :: class | base Crystal.UI.Controls.Base
   prop System.Object Icon { get; set; }
   prop System.String Label { get; set; }
   prop System.Windows.DataTemplate IconTemplate { get; set; }
-type Crystal.UI.Controls.NavigationItemSelectedCallback :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.NavigationItemSelectedCallback :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem navigationItem, System.AsyncCallback callback, System.Object object)
   method System.Object EndInvoke(System.IAsyncResult result)
@@ -1921,7 +1921,7 @@ type Crystal.UI.Controls.NavigationItemSelectedCallback :: delegate sealed | bas
 type Crystal.UI.Controls.NavigationItemSelectedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source, Crystal.UI.Controls.INavigationItem navigationItem)
   prop Crystal.UI.Controls.INavigationItem NavigationItem { get; }
-type Crystal.UI.Controls.NavigationItemSelectedEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.NavigationItemSelectedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.NavigationItemSelectedEventArgs args, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
@@ -1937,7 +1937,7 @@ type Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter :: class seal
   field Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter Instance
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.OverscrollBehavior :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.OverscrollBehavior :: enum sealed
   field Crystal.UI.Controls.OverscrollBehavior Auto = 2
   field Crystal.UI.Controls.OverscrollBehavior Contain = 1
   field Crystal.UI.Controls.OverscrollBehavior None = 0
@@ -2003,7 +2003,7 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
   prop System.Windows.Thickness IconMargin { get; set; }
 type Crystal.UI.Controls.PackIconContainerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.PackIconContainer owner)
-type Crystal.UI.Controls.PackIconContainerColor :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconContainerColor :: enum sealed
   field Crystal.UI.Controls.PackIconContainerColor Coral = 8
   field Crystal.UI.Controls.PackIconContainerColor Destructive = 4
   field Crystal.UI.Controls.PackIconContainerColor Done = 5
@@ -2013,11 +2013,11 @@ type Crystal.UI.Controls.PackIconContainerColor :: enum sealed | implements Syst
   field Crystal.UI.Controls.PackIconContainerColor Primary = 1
   field Crystal.UI.Controls.PackIconContainerColor Success = 2
   field Crystal.UI.Controls.PackIconContainerColor Warning = 3
-type Crystal.UI.Controls.PackIconContainerShape :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconContainerShape :: enum sealed
   field Crystal.UI.Controls.PackIconContainerShape Circle = 1
   field Crystal.UI.Controls.PackIconContainerShape Rounded = 0
   field Crystal.UI.Controls.PackIconContainerShape Square = 2
-type Crystal.UI.Controls.PackIconContainerSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconContainerSize :: enum sealed
   field Crystal.UI.Controls.PackIconContainerSize Lg = 3
   field Crystal.UI.Controls.PackIconContainerSize Md = 2
   field Crystal.UI.Controls.PackIconContainerSize Sm = 1
@@ -2039,7 +2039,7 @@ type Crystal.UI.Controls.PackIconContainerSurface :: class sealed | base System.
   prop System.Windows.Media.Brush ExplicitBorderBrush { get; set; }
   prop System.Windows.Media.Brush ExplicitForeground { get; set; }
   prop System.Windows.Media.Brush ResolvedForeground { get; }
-type Crystal.UI.Controls.PackIconContainerVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconContainerVariant :: enum sealed
   field Crystal.UI.Controls.PackIconContainerVariant Filled = 3
   field Crystal.UI.Controls.PackIconContainerVariant Ghost = 4
   field Crystal.UI.Controls.PackIconContainerVariant Outline = 0
@@ -2064,7 +2064,7 @@ type Crystal.UI.Controls.PackIconExtension :: class | base System.Windows.Markup
   prop System.Nullable<System.Double> SpinDuration { get; set; }
   prop System.Nullable<System.Windows.Thickness> Margin { get; set; }
   prop System.Windows.Media.Brush Foreground { get; set; }
-type Crystal.UI.Controls.PackIconFlipOrientation :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconFlipOrientation :: enum sealed
   field Crystal.UI.Controls.PackIconFlipOrientation Both = 3
   field Crystal.UI.Controls.PackIconFlipOrientation Horizontal = 1
   field Crystal.UI.Controls.PackIconFlipOrientation None = 0
@@ -2076,7 +2076,7 @@ type Crystal.UI.Controls.PackIconImageExtension :: class | base System.Windows.M
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Double PaddingRatio { get; set; }
   prop System.Windows.Media.Brush Brush { get; set; }
-type Crystal.UI.Controls.PackIconKind :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PackIconKind :: enum sealed
   field Crystal.UI.Controls.PackIconKind AArrowDown = 1
   field Crystal.UI.Controls.PackIconKind AArrowUp = 2
   field Crystal.UI.Controls.PackIconKind ALargeSmall = 7
@@ -3709,7 +3709,7 @@ type Crystal.UI.Controls.PopupBoxAutomationPeer :: class | base System.Windows.A
   method System.Void Collapse()
   method System.Void Expand()
   prop System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
-type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed
   field Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignCentres = 2
   field Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignLeftEdges = 0
   field Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignRightEdges = 1
@@ -3722,7 +3722,7 @@ type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed | implements Syste
   field Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignCentres = 5
   field Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignLeftEdges = 3
   field Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignRightEdges = 4
-type Crystal.UI.Controls.PopupBoxPopupMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.PopupBoxPopupMode :: enum sealed
   field Crystal.UI.Controls.PopupBoxPopupMode Click = 0
   field Crystal.UI.Controls.PopupBoxPopupMode MouseOver = 1
   field Crystal.UI.Controls.PopupBoxPopupMode MouseOverEager = 2
@@ -3804,7 +3804,7 @@ type Crystal.UI.Controls.ProgressControl :: class | base System.Windows.Controls
   prop System.Windows.DataTemplate MessageTemplate { get; set; }
   prop System.Windows.DataTemplate TitleTemplate { get; set; }
   prop System.Windows.Input.ICommand CancelCommand { get; set; }
-type Crystal.UI.Controls.PropertyChangeNotifier :: class sealed | base System.Windows.DependencyObject | implements System.IDisposable
+type Crystal.UI.Controls.PropertyChangeNotifier :: class sealed | base System.Windows.DependencyObject
   ctor (System.Windows.DependencyObject propertySource, System.String path)
   ctor (System.Windows.DependencyObject propertySource, System.Windows.DependencyProperty property)
   ctor (System.Windows.DependencyObject propertySource, System.Windows.PropertyPath property)
@@ -3862,10 +3862,10 @@ type Crystal.UI.Controls.RadioButtonAssist :: class static
   method static System.Windows.Media.Brush GetHelperTextForeground(System.Windows.DependencyObject element)
   prop static System.Windows.Data.IValueConverter FocusRingRadiusConverter { get; }
   prop static System.Windows.Data.IValueConverter HalfRadiusConverter { get; }
-type Crystal.UI.Controls.RadioButtonContentPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.RadioButtonContentPlacement :: enum sealed
   field Crystal.UI.Controls.RadioButtonContentPlacement Left = 1
   field Crystal.UI.Controls.RadioButtonContentPlacement Right = 0
-type Crystal.UI.Controls.RadioButtonSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.RadioButtonSize :: enum sealed
   field Crystal.UI.Controls.RadioButtonSize Lg = 2
   field Crystal.UI.Controls.RadioButtonSize Md = 1
   field Crystal.UI.Controls.RadioButtonSize Sm = 0
@@ -3878,7 +3878,7 @@ type Crystal.UI.Controls.ResizableTextBox :: class | base System.Windows.Control
   ctor ()
   field System.Windows.DependencyProperty ResizeDirectionProperty = default None
   prop Crystal.UI.Controls.ResizeDirection ResizeDirection { get; set; }
-type Crystal.UI.Controls.ResizeDirection :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeDirection :: enum sealed
   field Crystal.UI.Controls.ResizeDirection Both = 3
   field Crystal.UI.Controls.ResizeDirection Horizontal = 1
   field Crystal.UI.Controls.ResizeDirection None = 0
@@ -3915,25 +3915,25 @@ type Crystal.UI.Controls.ResizeGripAssist :: class static
   method static System.Windows.FrameworkElement GetTarget(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetActiveForeground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetHoverForeground(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ResizeGripCorner :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeGripCorner :: enum sealed
   field Crystal.UI.Controls.ResizeGripCorner BottomLeft = 1
   field Crystal.UI.Controls.ResizeGripCorner BottomRight = 0
   field Crystal.UI.Controls.ResizeGripCorner TopLeft = 3
   field Crystal.UI.Controls.ResizeGripCorner TopRight = 2
-type Crystal.UI.Controls.ResizeGripDirection :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeGripDirection :: enum sealed
   field Crystal.UI.Controls.ResizeGripDirection Both = 0
   field Crystal.UI.Controls.ResizeGripDirection Horizontal = 1
   field Crystal.UI.Controls.ResizeGripDirection Vertical = 2
-type Crystal.UI.Controls.ResizeGripMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeGripMode :: enum sealed
   field Crystal.UI.Controls.ResizeGripMode Auto = 0
   field Crystal.UI.Controls.ResizeGripMode Element = 2
   field Crystal.UI.Controls.ResizeGripMode VisualOnly = 3
   field Crystal.UI.Controls.ResizeGripMode Window = 1
-type Crystal.UI.Controls.ResizeGripSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeGripSize :: enum sealed
   field Crystal.UI.Controls.ResizeGripSize Lg = 2
   field Crystal.UI.Controls.ResizeGripSize Md = 1
   field Crystal.UI.Controls.ResizeGripSize Sm = 0
-type Crystal.UI.Controls.ResizeGripVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ResizeGripVariant :: enum sealed
   field Crystal.UI.Controls.ResizeGripVariant Corner = 2
   field Crystal.UI.Controls.ResizeGripVariant Dots = 0
   field Crystal.UI.Controls.ResizeGripVariant Lines = 1
@@ -3956,7 +3956,7 @@ type Crystal.UI.Controls.ScrollBarAssist :: class static
   method static System.Void SetThumbMinLength(System.Windows.DependencyObject element, System.Double value)
   method static System.Void SetThumbThickness(System.Windows.DependencyObject element, System.Double value)
   method static System.Windows.CornerRadius GetThumbCornerRadius(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ScrollBarPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ScrollBarPlacement :: enum sealed
   field Crystal.UI.Controls.ScrollBarPlacement Docked = 1
   field Crystal.UI.Controls.ScrollBarPlacement Overlay = 0
 type Crystal.UI.Controls.ScrollBarThumbThicknessConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
@@ -4141,18 +4141,18 @@ type Crystal.UI.Controls.Snackbar :: class | base System.Windows.Controls.Contro
   prop System.Windows.Media.Animation.IEasingFunction OpacityEasing { get; set; }
   prop System.Windows.Style ActionButtonStyle { get; set; }
   prop System.Windows.Style CloseButtonStyle { get; set; }
-type Crystal.UI.Controls.SnackbarActionButtonPlacementMode :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.SnackbarActionButtonPlacementMode :: enum sealed
   field Crystal.UI.Controls.SnackbarActionButtonPlacementMode Auto = 0
   field Crystal.UI.Controls.SnackbarActionButtonPlacementMode Inline = 1
   field Crystal.UI.Controls.SnackbarActionButtonPlacementMode SeparateLine = 2
-type Crystal.UI.Controls.SnackbarAppearance :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.SnackbarAppearance :: enum sealed
   field Crystal.UI.Controls.SnackbarAppearance Filled = 3
   field Crystal.UI.Controls.SnackbarAppearance Inverted = 1
   field Crystal.UI.Controls.SnackbarAppearance Subtle = 2
   field Crystal.UI.Controls.SnackbarAppearance Surface = 0
 type Crystal.UI.Controls.SnackbarHelper :: class static
-  method static System.Void ShowSnackbar(System.Windows.Window window, System.String snackbarName, System.Object message = null, Crystal.UI.Controls.SnackbarKind kind = Default, System.Double milliseconds = 3500)
-type Crystal.UI.Controls.SnackbarKind :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  method static System.Void ShowSnackbar(System.Windows.Window window, System.String snackbarName, System.Object message = null, Crystal.UI.Controls.SnackbarKind kind = default, System.Double milliseconds = 3500)
+type Crystal.UI.Controls.SnackbarKind :: enum sealed
   field Crystal.UI.Controls.SnackbarKind Default = 0
   field Crystal.UI.Controls.SnackbarKind Error = 4
   field Crystal.UI.Controls.SnackbarKind Info = 1
@@ -4217,12 +4217,12 @@ type Crystal.UI.Controls.SnackbarMessageEventArgs :: class | base System.Windows
   ctor (System.Windows.RoutedEvent routedEvent, Crystal.UI.Controls.SnackbarMessage message)
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source, Crystal.UI.Controls.SnackbarMessage message)
   prop Crystal.UI.Controls.SnackbarMessage Message { get; }
-type Crystal.UI.Controls.SnackbarMessageEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.SnackbarMessageEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
   method System.Void Invoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e)
-type Crystal.UI.Controls.SnackbarMessageQueue :: class | implements Crystal.UI.Controls.ISnackbarMessageQueue, System.IDisposable
+type Crystal.UI.Controls.SnackbarMessageQueue :: class | implements Crystal.UI.Controls.ISnackbarMessageQueue
   ctor ()
   ctor (System.TimeSpan messageDuration)
   ctor (System.TimeSpan messageDuration, System.Windows.Threading.Dispatcher dispatcher)
@@ -4231,11 +4231,11 @@ type Crystal.UI.Controls.SnackbarMessageQueue :: class | implements Crystal.UI.C
   method System.Void DismissCurrent()
   method System.Void Dispose()
   method System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
-  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = Default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
   prop System.Boolean DiscardDuplicates { get; set; }
   prop System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
-type Crystal.UI.Controls.SnackbarMessageQueueItem :: class sealed | implements System.IEquatable<Crystal.UI.Controls.SnackbarMessageQueueItem>
-  ctor (System.Object content, System.TimeSpan duration, Crystal.UI.Controls.SnackbarKind kind = Default, System.Object title = null, System.Object actionContent = null, System.Action<System.Object> actionHandler = null, System.Object actionArgument = null, System.Boolean isPromoted = false, System.Boolean alwaysShow = false, System.Nullable<Crystal.UI.Controls.SnackbarAppearance> appearance = default, System.Nullable<Crystal.UI.Controls.SnackbarPlacement> placement = default, System.Nullable<Crystal.UI.Controls.SnackbarSlideDirection> slideDirection = default, System.Nullable<Crystal.UI.Controls.SnackbarActionButtonPlacementMode> actionPlacement = default, System.Nullable<System.Boolean> isClosable = default, System.Nullable<System.Boolean> showIcon = default, System.Nullable<Crystal.UI.Controls.PackIconKind> iconKind = default, System.Boolean fadeBackground = false)
+type Crystal.UI.Controls.SnackbarMessageQueueItem :: class sealed
+  ctor (System.Object content, System.TimeSpan duration, Crystal.UI.Controls.SnackbarKind kind = default, System.Object title = null, System.Object actionContent = null, System.Action<System.Object> actionHandler = null, System.Object actionArgument = null, System.Boolean isPromoted = default, System.Boolean alwaysShow = default, System.Nullable<Crystal.UI.Controls.SnackbarAppearance> appearance = default, System.Nullable<Crystal.UI.Controls.SnackbarPlacement> placement = default, System.Nullable<Crystal.UI.Controls.SnackbarSlideDirection> slideDirection = default, System.Nullable<Crystal.UI.Controls.SnackbarActionButtonPlacementMode> actionPlacement = default, System.Nullable<System.Boolean> isClosable = default, System.Nullable<System.Boolean> showIcon = default, System.Nullable<Crystal.UI.Controls.PackIconKind> iconKind = default, System.Boolean fadeBackground = default)
   method System.Boolean Equals(Crystal.UI.Controls.SnackbarMessageQueueItem other)
   method System.Boolean Equals(System.Object obj)
   method System.Boolean IsDuplicate(Crystal.UI.Controls.SnackbarMessageQueueItem other)
@@ -4259,7 +4259,7 @@ type Crystal.UI.Controls.SnackbarMessageQueueItem :: class sealed | implements S
   prop System.Object Title { get; }
   prop System.TimeSpan Duration { get; }
 type Crystal.UI.Controls.SnackbarOptions :: class sealed
-  ctor (Crystal.UI.Controls.SnackbarKind kind = Default)
+  ctor (Crystal.UI.Controls.SnackbarKind kind = default)
   method Crystal.UI.Controls.SnackbarOptions WithAction(System.Object actionContent, System.Action actionHandler)
   method Crystal.UI.Controls.SnackbarOptions WithAction(System.Object actionContent, System.Action<TArgument> actionHandler, TArgument argument)
   prop Crystal.UI.Controls.SnackbarKind Kind { get; set; }
@@ -4278,7 +4278,7 @@ type Crystal.UI.Controls.SnackbarOptions :: class sealed
   prop System.Object ActionArgument { get; set; }
   prop System.Object ActionContent { get; set; }
   prop System.Object Title { get; set; }
-type Crystal.UI.Controls.SnackbarPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.SnackbarPlacement :: enum sealed
   field Crystal.UI.Controls.SnackbarPlacement BottomCenter = 0
   field Crystal.UI.Controls.SnackbarPlacement BottomLeft = 2
   field Crystal.UI.Controls.SnackbarPlacement BottomRight = 1
@@ -4286,7 +4286,7 @@ type Crystal.UI.Controls.SnackbarPlacement :: enum sealed | implements System.IC
   field Crystal.UI.Controls.SnackbarPlacement TopCenter = 3
   field Crystal.UI.Controls.SnackbarPlacement TopLeft = 5
   field Crystal.UI.Controls.SnackbarPlacement TopRight = 4
-type Crystal.UI.Controls.SnackbarSlideDirection :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.SnackbarSlideDirection :: enum sealed
   field Crystal.UI.Controls.SnackbarSlideDirection Auto = 0
   field Crystal.UI.Controls.SnackbarSlideDirection Horizontal = 2
   field Crystal.UI.Controls.SnackbarSlideDirection Vertical = 1
@@ -4394,7 +4394,7 @@ type Crystal.UI.Controls.TabAssist :: class static
   method static System.Windows.Media.Brush GetSelectionIndicatorBrush(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetStripBorderBrush(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetSelectionIndicatorMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.TabCloseButtonDisplay :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TabCloseButtonDisplay :: enum sealed
   field Crystal.UI.Controls.TabCloseButtonDisplay Always = 0
   field Crystal.UI.Controls.TabCloseButtonDisplay HoverOrSelected = 1
   field Crystal.UI.Controls.TabCloseButtonDisplay SelectedOnly = 2
@@ -4620,12 +4620,12 @@ type Crystal.UI.Controls.TagAutomationPeer :: class | base System.Windows.Automa
 type Crystal.UI.Controls.TagClosingEventArgs :: class sealed | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source)
   prop System.Boolean Cancel { get; set; }
-type Crystal.UI.Controls.TagClosingEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.TagClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
   method System.Void Invoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e)
-type Crystal.UI.Controls.TagColor :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TagColor :: enum sealed
   field Crystal.UI.Controls.TagColor Coral = 8
   field Crystal.UI.Controls.TagColor Destructive = 4
   field Crystal.UI.Controls.TagColor Done = 5
@@ -4635,11 +4635,11 @@ type Crystal.UI.Controls.TagColor :: enum sealed | implements System.IComparable
   field Crystal.UI.Controls.TagColor Primary = 1
   field Crystal.UI.Controls.TagColor Success = 2
   field Crystal.UI.Controls.TagColor Warning = 3
-type Crystal.UI.Controls.TagSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TagSize :: enum sealed
   field Crystal.UI.Controls.TagSize Lg = 2
   field Crystal.UI.Controls.TagSize Md = 1
   field Crystal.UI.Controls.TagSize Sm = 0
-type Crystal.UI.Controls.TagVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TagVariant :: enum sealed
   field Crystal.UI.Controls.TagVariant Filled = 3
   field Crystal.UI.Controls.TagVariant Outline = 0
   field Crystal.UI.Controls.TagVariant Soft = 2
@@ -4775,17 +4775,17 @@ type Crystal.UI.Controls.TextBoxCharacterCounterConverter :: class sealed | impl
   field Crystal.UI.Controls.TextBoxCharacterCounterConverter Instance
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.TextBoxSize :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TextBoxSize :: enum sealed
   field Crystal.UI.Controls.TextBoxSize Lg = 3
   field Crystal.UI.Controls.TextBoxSize Md = 2
   field Crystal.UI.Controls.TextBoxSize Sm = 1
   field Crystal.UI.Controls.TextBoxSize Xs = 0
-type Crystal.UI.Controls.TextBoxState :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TextBoxState :: enum sealed
   field Crystal.UI.Controls.TextBoxState Error = 1
   field Crystal.UI.Controls.TextBoxState None = 0
   field Crystal.UI.Controls.TextBoxState Success = 3
   field Crystal.UI.Controls.TextBoxState Warning = 2
-type Crystal.UI.Controls.ToolTipAlignment :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ToolTipAlignment :: enum sealed
   field Crystal.UI.Controls.ToolTipAlignment Auto = 0
   field Crystal.UI.Controls.ToolTipAlignment Center = 1
   field Crystal.UI.Controls.ToolTipAlignment End = 3
@@ -4856,13 +4856,13 @@ type Crystal.UI.Controls.ToolTipObjectResolverConverter :: class sealed | implem
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.ToolTipObjectResolverConverter Instance { get; }
-type Crystal.UI.Controls.ToolTipPlacement :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ToolTipPlacement :: enum sealed
   field Crystal.UI.Controls.ToolTipPlacement Auto = 0
   field Crystal.UI.Controls.ToolTipPlacement Bottom = 2
   field Crystal.UI.Controls.ToolTipPlacement Left = 3
   field Crystal.UI.Controls.ToolTipPlacement Right = 4
   field Crystal.UI.Controls.ToolTipPlacement Top = 1
-type Crystal.UI.Controls.ToolTipVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.ToolTipVariant :: enum sealed
   field Crystal.UI.Controls.ToolTipVariant Auto = 0
   field Crystal.UI.Controls.ToolTipVariant Compact = 1
   field Crystal.UI.Controls.ToolTipVariant Rich = 2
@@ -4876,7 +4876,7 @@ type Crystal.UI.Controls.TreeItemsCollapseDecorator :: class sealed | base Syste
   field System.Windows.DependencyProperty IsExpandedProperty = default false
   prop System.Boolean IsAnimationEnabled { get; set; }
   prop System.Boolean IsExpanded { get; set; }
-type Crystal.UI.Controls.TreeTrailingContentDisplay :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Controls.TreeTrailingContentDisplay :: enum sealed
   field Crystal.UI.Controls.TreeTrailingContentDisplay Always = 0
   field Crystal.UI.Controls.TreeTrailingContentDisplay HoverOnly = 2
   field Crystal.UI.Controls.TreeTrailingContentDisplay HoverOrSelected = 1
@@ -5101,7 +5101,7 @@ type Crystal.UI.Controls.ValidationAssist :: class static
   method static System.Windows.Controls.Primitives.PlacementMode GetPopupPlacement(System.Windows.DependencyObject element)
   method static System.Windows.HorizontalAlignment GetHorizontalAlignment(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetBackground(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.WillSelectNavigationItemCallbackAsync :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.WillSelectNavigationItemCallbackAsync :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect, System.AsyncCallback callback, System.Object object)
   method System.Threading.Tasks.Task<System.Boolean> EndInvoke(System.IAsyncResult result)
@@ -5111,7 +5111,7 @@ type Crystal.UI.Controls.WillSelectNavigationItemEventArgs :: class | base Syste
   prop Crystal.UI.Controls.INavigationItem CurrentNavigationItem { get; }
   prop Crystal.UI.Controls.INavigationItem NavigationItemToSelect { get; }
   prop System.Boolean Cancel { get; set; }
-type Crystal.UI.Controls.WillSelectNavigationItemEventHandler :: delegate sealed | base System.MulticastDelegate | implements System.ICloneable, System.Runtime.Serialization.ISerializable
+type Crystal.UI.Controls.WillSelectNavigationItemEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
   method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.WillSelectNavigationItemEventArgs args, System.AsyncCallback callback, System.Object object)
   method System.Void EndInvoke(System.IAsyncResult result)
@@ -5230,7 +5230,7 @@ type Crystal.UI.Converters.MathMultipleConverter :: class sealed | implements Sy
   method System.Object Convert(System.Object[] value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.MathOperation Operation { get; set; }
-type Crystal.UI.Converters.MathOperation :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Converters.MathOperation :: enum sealed
   field Crystal.UI.Converters.MathOperation Add = 0
   field Crystal.UI.Converters.MathOperation Divide = 3
   field Crystal.UI.Converters.MathOperation Multiply = 2
@@ -5272,7 +5272,7 @@ type Crystal.UI.Converters.PointValueConverter :: class | implements System.Wind
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.PopupOffsetAxis :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Converters.PopupOffsetAxis :: enum sealed
   field Crystal.UI.Converters.PopupOffsetAxis Horizontal = 0
   field Crystal.UI.Converters.PopupOffsetAxis Vertical = 1
 type Crystal.UI.Converters.PopupShadowOffsetConverter :: class sealed | implements System.Windows.Data.IValueConverter
@@ -5341,7 +5341,7 @@ type Crystal.UI.Converters.ThicknessCloneConverter :: class | implements System.
   prop System.Double FixedRight { get; set; }
   prop System.Double FixedTop { get; set; }
   prop System.Double NonClonedEdgeValue { get; set; }
-type Crystal.UI.Converters.ThicknessEdges :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Converters.ThicknessEdges :: enum sealed
   field Crystal.UI.Converters.ThicknessEdges All = 15
   field Crystal.UI.Converters.ThicknessEdges Bottom = 8
   field Crystal.UI.Converters.ThicknessEdges Left = 1
@@ -5394,7 +5394,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String WindowPinToolTip { get; }
   prop static System.String WindowRestore { get; }
   prop static System.String WindowUnpinToolTip { get; }
-type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum sealed
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Blue = 12
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Brown = 2
@@ -5414,7 +5414,7 @@ type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum sealed | implements S
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Red = 17
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Teal = 10
   field Crystal.UI.Theming.CrystalDisplayPaletteColor Yellow = 5
-type Crystal.UI.Theming.CrystalPaletteColor :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Theming.CrystalPaletteColor :: enum sealed
   field Crystal.UI.Theming.CrystalPaletteColor Blue = 1
   field Crystal.UI.Theming.CrystalPaletteColor Coral = 8
   field Crystal.UI.Theming.CrystalPaletteColor Green = 2
@@ -5424,7 +5424,7 @@ type Crystal.UI.Theming.CrystalPaletteColor :: enum sealed | implements System.I
   field Crystal.UI.Theming.CrystalPaletteColor Purple = 6
   field Crystal.UI.Theming.CrystalPaletteColor Red = 5
   field Crystal.UI.Theming.CrystalPaletteColor Yellow = 3
-type Crystal.UI.Theming.CrystalTheme :: class sealed | base System.Windows.ResourceDictionary | implements System.Collections.ICollection, System.Collections.IDictionary, System.Collections.IEnumerable, System.ComponentModel.ISupportInitialize, System.Windows.Markup.INameScope, System.Windows.Markup.IUriContext
+type Crystal.UI.Theming.CrystalTheme :: class sealed | base System.Windows.ResourceDictionary | implements System.ComponentModel.ISupportInitialize, System.Windows.Markup.INameScope, System.Windows.Markup.IUriContext
   ctor ()
   ctor (Crystal.UI.Theming.CrystalThemeVariant theme, System.Double baseRadius = 6, System.Boolean includeControls = true)
   field System.Double DefaultBaseRadius = 6
@@ -5748,7 +5748,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+ToolTipTimings :: class static
   field System.String BetweenShowDelay = Crystal.ToolTip.BetweenShowDelay
   field System.String InitialShowDelay = Crystal.ToolTip.InitialShowDelay
   field System.String ShowDuration = Crystal.ToolTip.ShowDuration
-type Crystal.UI.Theming.CrystalThemeVariant :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Theming.CrystalThemeVariant :: enum sealed
   field Crystal.UI.Theming.CrystalThemeVariant Dark = 1
   field Crystal.UI.Theming.CrystalThemeVariant HighContrast = 2
   field Crystal.UI.Theming.CrystalThemeVariant Light = 0
@@ -5766,7 +5766,7 @@ type Crystal.UI.Theming.PaletteBrushExtension :: class sealed | base System.Wind
   method System.Object ProvideValue(System.IServiceProvider serviceProvider)
   prop Crystal.UI.Theming.CrystalPaletteColor Color { get; set; }
   prop System.Int32 Shade { get; set; }
-type Crystal.UI.Theming.SharedResourceDictionary :: class sealed | base System.Windows.ResourceDictionary | implements System.Collections.ICollection, System.Collections.IDictionary, System.Collections.IEnumerable, System.ComponentModel.ISupportInitialize, System.Windows.Markup.INameScope, System.Windows.Markup.IUriContext
+type Crystal.UI.Theming.SharedResourceDictionary :: class sealed | base System.Windows.ResourceDictionary | implements System.ComponentModel.ISupportInitialize, System.Windows.Markup.INameScope, System.Windows.Markup.IUriContext
   ctor ()
   prop System.Uri Source { get; set; }
 type Crystal.UI.Theming.ThemeManager :: class static
@@ -5777,7 +5777,7 @@ type Crystal.UI.Theming.ThemeManager :: class static
   method static System.Void SetTheme(Crystal.UI.Theming.CrystalThemeVariant theme)
   method static System.Void Toggle()
   prop static Crystal.UI.Theming.CrystalThemeVariant Theme { get; }
-type Crystal.UI.Windows.CrystalDialogResult :: enum sealed | implements System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+type Crystal.UI.Windows.CrystalDialogResult :: enum sealed
   field Crystal.UI.Windows.CrystalDialogResult Accepted = 1
   field Crystal.UI.Windows.CrystalDialogResult Canceled = 0
   field Crystal.UI.Windows.CrystalDialogResult Rejected = 2

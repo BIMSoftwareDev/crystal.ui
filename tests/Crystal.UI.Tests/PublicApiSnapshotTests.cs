@@ -201,6 +201,8 @@ public class PublicApiSnapshotTests
     /// The default value of an optional parameter: a value type's zero value is written <c>default</c> — the
     /// reflection result for it differs between .NET Framework and .NET 8 (<c>IntPtr</c>: null vs zero).
     /// </summary>
+    private static string G15(double value) => value.ToString("G15", CultureInfo.InvariantCulture);
+
     private static string DefaultLiteral(ParameterInfo parameter)
     {
         if (parameter.DefaultValue is null)
@@ -243,9 +245,13 @@ public class PublicApiSnapshotTests
                 return Convert.ToString(Convert.ToInt64(member, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) ?? "0";
             case double number:
                 // .NET 8 prints the shortest round-trip form, .NET Framework 15 digits: G15 on both.
-                return number.ToString("G15", CultureInfo.InvariantCulture);
+                return G15(number);
             case float number32:
                 return number32.ToString("G7", CultureInfo.InvariantCulture);
+            case System.Windows.CornerRadius corner:
+                return string.Join(",", G15(corner.TopLeft), G15(corner.TopRight), G15(corner.BottomRight), G15(corner.BottomLeft));
+            case System.Windows.Thickness thickness:
+                return string.Join(",", G15(thickness.Left), G15(thickness.Top), G15(thickness.Right), G15(thickness.Bottom));
             case IFormattable formattable:
                 return formattable.ToString(null, CultureInfo.InvariantCulture);
             default:

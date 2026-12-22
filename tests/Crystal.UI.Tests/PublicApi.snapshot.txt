@@ -4535,10 +4535,10 @@ type Crystal.UI.Controls.Tag :: class | base System.Windows.Controls.ContentCont
   field System.Windows.DependencyProperty CommandParameterProperty = default null
   field System.Windows.DependencyProperty CommandProperty = default null
   field System.Windows.DependencyProperty CommandTargetProperty = default null
-  field System.Windows.DependencyProperty CornerRadiusProperty = default 4.800000000000001,4.800000000000001,4.800000000000001,4.800000000000001
+  field System.Windows.DependencyProperty CornerRadiusProperty = default 4.8,4.8,4.8,4.8
   field System.Windows.DependencyProperty DotBrushProperty = default null
-  field System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 4.800000000000001,4.800000000000001,4.800000000000001,4.800000000000001
-  field System.Windows.DependencyProperty FocusRingCornerRadiusProperty = default 7.800000000000001,7.800000000000001,7.800000000000001,7.800000000000001
+  field System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 4.8,4.8,4.8,4.8
+  field System.Windows.DependencyProperty FocusRingCornerRadiusProperty = default 7.8,7.8,7.8,7.8
   field System.Windows.DependencyProperty HasIconForegroundProperty = default false
   field System.Windows.DependencyProperty HasLeadingIconProperty = default false
   field System.Windows.DependencyProperty HasLeftContentProperty = default false
@@ -4546,7 +4546,7 @@ type Crystal.UI.Controls.Tag :: class | base System.Windows.Controls.ContentCont
   field System.Windows.DependencyProperty HoverBackgroundProperty = default null
   field System.Windows.DependencyProperty IconForegroundProperty = default null
   field System.Windows.DependencyProperty IconSizeProperty = default 12
-  field System.Windows.DependencyProperty InnerCornerRadiusProperty = default 4.800000000000001,4.800000000000001,4.800000000000001,4.800000000000001
+  field System.Windows.DependencyProperty InnerCornerRadiusProperty = default 4.8,4.8,4.8,4.8
   field System.Windows.DependencyProperty IsCheckableProperty = default false
   field System.Windows.DependencyProperty IsClickableProperty = default false
   field System.Windows.DependencyProperty IsInteractiveProperty = default false

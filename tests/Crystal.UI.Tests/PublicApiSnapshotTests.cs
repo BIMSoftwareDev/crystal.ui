@@ -109,7 +109,12 @@ public class PublicApiSnapshotTests
                     // The default a dependency property registers (round-5 F5-QA-05): the metadata does not
                     // carry it, so the registered property is read here.
                     if (field.GetValue(null) is System.Windows.DependencyProperty dp)
-                        value = " = default " + FormatValue(dp.DefaultMetadata.DefaultValue);
+                    {
+                        // GetMetadata(owner) is the metadata the owner type registers: DefaultMetadata answers
+                        // differently on .NET Framework and .NET Core WPF for a read-only property.
+                        var metadata = dp.OwnerType is null ? dp.DefaultMetadata : dp.GetMetadata(dp.OwnerType);
+                        value = " = default " + FormatValue(metadata.DefaultValue);
+                    }
                 }
                 var mods = field.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
                 members.Add($"  field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
@@ -151,6 +156,7 @@ public class PublicApiSnapshotTests
             sb.Append(" | base ").Append(TypeName(baseType));
 
         var interfaces = type.GetInterfaces()
+            .Where(i => !IsCoreLibrary(i))
             .Select(TypeName)
             .Distinct()
             .OrderBy(n => n, StringComparer.Ordinal)
@@ -159,6 +165,16 @@ public class PublicApiSnapshotTests
             sb.Append(" | implements ").Append(string.Join(", ", interfaces));
 
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// The core library differs between the target frameworks — an enum implements <c>ISpanFormattable</c> on
+    /// .NET 8 and not on .NET Framework — so the interfaces it declares are not part of the snapshot.
+    /// </summary>
+    private static bool IsCoreLibrary(Type type)
+    {
+        var name = type.Assembly.GetName().Name;
+        return name == "mscorlib" || name == "System.Runtime" || name == "System.Private.CoreLib" || name == "netstandard";
     }
 
     private static string KindOf(Type type)
@@ -173,8 +189,36 @@ public class PublicApiSnapshotTests
     private static string Parameters(ParameterInfo[] parameters) =>
         string.Join(", ", parameters.Select(p =>
             p.HasDefaultValue
-                ? $"{TypeName(p.ParameterType)} {p.Name} = {(p.DefaultValue is null && p.ParameterType.IsValueType ? "default" : FormatValue(p.DefaultValue))}"
+                ? $"{TypeName(p.ParameterType)} {p.Name} = {DefaultLiteral(p)}"
                 : $"{TypeName(p.ParameterType)} {p.Name}"));
+
+    /// <summary>
+    /// The default value of an optional parameter: a value type's zero value is written <c>default</c> — the
+    /// reflection result for it differs between .NET Framework and .NET 8 (<c>IntPtr</c>: null vs zero).
+    /// </summary>
+    private static string DefaultLiteral(ParameterInfo parameter)
+    {
+        if (parameter.DefaultValue is null)
+            return parameter.ParameterType.IsValueType ? "default" : "null";
+
+        if (parameter.ParameterType.IsValueType)
+        {
+            object? zero;
+            try
+            {
+                zero = Activator.CreateInstance(parameter.ParameterType);
+            }
+            catch (Exception)
+            {
+                zero = null;
+            }
+
+            if (zero is not null && zero.Equals(parameter.DefaultValue))
+                return "default";
+        }
+
+        return FormatValue(parameter.DefaultValue);
+    }
 
     private static string FormatValue(object? value)
     {

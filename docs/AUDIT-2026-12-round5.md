@@ -269,8 +269,9 @@ content fixes (F5-UP-05 … F5-UP-11).
   F5-CON-04 (the "getting the package" note), F5-CON-09 (net10 perf numbers), F5-DOC-12 (index wording),
   F5-DS-08 (screenshots).
 - 5-C: F5-QA-01, F5-QA-02, F5-OPS-02, F5-OPS-03, F5-OPS-05, F5-OPS-06, F5-OPS-08, F5-ARCH-03, F5-ARCH-04 and
-  the `Publish (manual)` workflow closed; still open: F5-OPS-01 (needs the secret), F5-OPS-07 (repo
-  hygiene), F5-CON-08 / F5-QA-04 (budgets), F5-QA-03 (net10 visual), F5-QA-05, F5-QA-08, F5-DOC-09 …
-  F5-DOC-11, F5-ARCH-02 / F5-CON-01 (the 1.3.0 bump and release).
+  the `Publish (manual)` workflow, F5-CON-08 / F5-QA-04 (per-run relative window budget, warm-up) and
+  F5-CON-09 (net10 numbers in `docs/PERF.md`) closed; still open: F5-OPS-01 (needs the secret), F5-OPS-07
+  (repo hygiene), F5-QA-03 (net10 visual), F5-QA-05, F5-QA-08, F5-DOC-09 … F5-DOC-11, F5-ARCH-02 /
+  F5-CON-01 (the 1.3.0 bump and release).
 - 5-B, 5-C and 5-D: not started.
 

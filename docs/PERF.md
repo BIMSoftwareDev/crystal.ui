@@ -1,16 +1,20 @@
 # Performance — what is measured and what it costs
 
-Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025 / 2026; net48 = Revit 2024).
-The `net10.0-windows` target (the Revit API of Revit 2027 and the 2025.5 / 2026.5 point releases is .NET 10)
-runs the same behaviour tests and uses the same net8 budgets: 1000 ms for the theme, 400 ms per window.
+Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025 / 2026; net10.0-windows =
+Revit 2027, and 2025.5 / 2026.5 hosts whose Revit API is .NET 10; net48 = Revit 2024). The runner is shared
+and the spread is wide — the same test has measured 16–41 ms (net8) and 19–261 ms (net10) per window across
+runs — so read these as orders of magnitude.
 The visual goldens stay on net8.0-windows: WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of
 the pixels, up to a few dozen channel steps), so the same baselines would report a diff on every page.
 
-| Measurement | net8.0-windows | net48 |
-| --- | ---: | ---: |
-| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | ~145 ms | ~121 ms |
-| `CrystalTheme` + control styles built | ~290 ms | ~529 ms |
-| a `CrystalWindow` created and templated on a shared theme | ~16 ms per window | ~162 ms per window |
+| Measurement | net8.0-windows | net10.0-windows | net48 |
+| --- | ---: | ---: | ---: |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | ~175 ms | ~205 ms | ~163 ms |
+| `CrystalTheme` + control styles built | ~29 ms | ~204 ms | ~22 ms |
+| a `CrystalWindow` created and templated on a shared theme | ~21 ms per window | ~209 ms per window | ~5 ms per window |
+
+The numbers are the test output of the last recorded run (run `51091254141`, the `trx` of each TFM); a run
+re-measures them, the table is the last manual transcription.
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
@@ -18,19 +22,20 @@ the file to the job summary of every run.
 
 ## Budgets
 
-The tests assert `Icons.json` parses in under 600 ms, the theme builds in under 1000 ms on net8 /
-1600 ms on net48 and a `CrystalWindow` is created and templated in under 400 ms per window. The budgets are
-headroom for a noisy runner, not a fixed multiple of the recorded numbers: the icon budget is 4.1× the net8
-value and the theme budget 3.4×, while the per-window budget is 25× the recorded ~16 ms — a window that
-rebuilt the theme would still pass, so that number is the first to tighten (see `F5-CON-08` in
-`AUDIT-2026-12-round5.md`). When the recorded baseline moves, update the table above and the constants in
-the test together.
+The tests assert `Icons.json` parses in under 600 ms, the theme builds in under 1000 ms on net8 / net10 and
+1600 ms on net48, and a `CrystalWindow` costs less than half of the theme build measured by the same test:
+a window shares the theme, so a window that rebuilt it would spend about the whole theme time (round-5
+`F5-CON-08`; the previous fixed budget of 400 ms was 25× the net8 baseline and would have let that pass).
+The window test warms up with one window before timing three, because the first window of a process pays
+the JIT of the template code. The icon and theme budgets are headroom for a noisy runner — several times
+the values in the table. When the recorded baseline moves, update the table above and the constants in the
+test together.
 
 The numbers are in-process and warm-JIT: the CLR and assembly load of the host application is not part of
 them, and the first touch of a type pays its JIT. The cold start of a plugin is dominated by the host
 (Revit), so the library keeps the per-window cost at zero extra theme work: create the theme once
 (`UiTheme.Shared` in the template) and let every window share it; a window then only instantiates the
-template (the 400 ms budget).
+template (less than half of the theme build, the window budget).
 
 ## One theme per process
 

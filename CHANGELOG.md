@@ -28,6 +28,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Changed
 
+- Startup performance budgets (round-5 `F5-CON-08`, `F5-QA-04`): a `CrystalWindow` must now cost less than
+  half of the theme build measured in the same run (the old fixed 400 ms per window was 25× the net8
+  baseline, so a window that rebuilt the theme still passed); the window test warms up with one window before
+  timing three, because the first window of a process pays the JIT. `docs/PERF.md` gains the net10.0-windows
+  measurements (previously it said net10 "uses the same net8 budgets" with nothing measured) and the spread
+  seen across runs.
+
 - Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,
   `F5-ARCH-06`): the READMEs (12 languages) and `CONTRIBUTING.md` name the .NET SDK **10.0.100+** that
   `global.json` pins (`.NET 10 SDK` added to the SDK bullet, the build comment updated), the English README says

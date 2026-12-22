@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-12-22
+
+### Changed
+
+- The public API snapshot records more of the contract (round-5 `F5-QA-05`): `sealed` / `abstract` on types,
+  the base type and the implemented interfaces, the default value a dependency property registers, the
+  `static` modifier of a property, `[Obsolete]` on properties, fields and events, and the default values of
+  optional parameters. The baseline `PublicApi.snapshot.txt` was regenerated from the CI run.
+
 ## [1.3.0] — 2026-12-22
 
 ### Fixed

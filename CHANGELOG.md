@@ -4,6 +4,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-22
+
 ### Fixed
 
 - Template variants (round-5 `F5-CON-03`, `F5-CON-06`, `F5-CON-07`, `F5-ARCH-05`, `F5-CON-11`): the `.addin`
@@ -57,6 +59,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Changed
 
+- The stale `1.2.0` / `1.0.1` pins in `docs/MIGRATION.md`, the sample README and the sample csproj comment
+  moved to `1.3.0`, and the bug-report form suggests `1.3.0` (`F5-CON-10`).
+- Release integrity (round-5 `F5-ARCH-02`, `F5-CON-01`): the pack job checks that the library package carries
+  `lib/net48`, `lib/net8.0-windows7.0` and `lib/net10.0-windows7.0` — the three target frameworks the template
+  variants can emit — so no variant can silently fall back to an older asset; `tools/bump_version.py --check`
+  fails when `[Unreleased]` still has notes while the current version's CHANGELOG section is already dated.
 - The 12 READMEs and `docs/REVIT-PLUGIN.md` say that neither `BIMSoftwareDev.Crystal.UI` nor
   `BIMSoftwareDev.Crystal.UI.Templates` is on nuget.org yet and how to get them meanwhile: the `.nupkg` of the
   latest GitHub Release, `dotnet pack`, a local feed, the template from the sources (`F5-DOC-06`, `F5-CON-04`).

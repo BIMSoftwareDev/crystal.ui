@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, develop, upstream-pr ]
+    branches: [ main, develop ]
     tags: [ 'v*' ]
   pull_request:
     branches: [ main, develop ]
@@ -381,6 +381,32 @@ jobs:
           && dotnet pack templates/Crystal.UI.Templates.csproj
           -c Release -o artifacts
           -p:Version=$env:VERSION
+
+      - name: Check the package carries every target framework the template can emit
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          # The template variants emit net48 (--revit2024), net8.0-windows (default) and net10.0-windows
+          # (--revit2027 / --net10): the library package must carry all three or a variant would silently
+          # fall back to an older asset (round-5 F5-CON-01).
+          $expected = @('net10.0-windows7.0', 'net48', 'net8.0-windows7.0')
+          $package = Get-ChildItem artifacts -Filter 'Crystal.UI.*.nupkg' |
+            Where-Object { $_.Name -notlike '*Templates*' } | Select-Object -First 1
+          if (-not $package) { throw 'no Crystal.UI package in artifacts' }
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $lib = @($zip.Entries |
+              Where-Object { $_.FullName -like 'lib/*/*' } |
+              ForEach-Object { ($_.FullName -split '/')[1] } |
+              Sort-Object -Unique)
+          }
+          finally { $zip.Dispose() }
+          $missing = @($expected | Where-Object { $lib -notcontains $_ })
+          $extra = @($lib | Where-Object { $expected -notcontains $_ })
+          if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
+            throw "package lib/ folders [$($lib -join ', ')] — missing [$($missing -join ', ')], unexpected [$($extra -join ', ')]"
+          }
+          Write-Host "package carries $($lib -join ', ')"
 
       - name: Release notes from CHANGELOG
         shell: pwsh

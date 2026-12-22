@@ -11,7 +11,8 @@ The version lives in three files:
     templates/crystal-revit-plugin/CrystalRevitPlugin.csproj   the PackageReference to the library
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
-the template's pin.
+the template's pin. `--check` also fails when `## [Unreleased]` still has notes while the current
+version's CHANGELOG section is already dated — those notes belong to a version that was not bumped.
 """
 from __future__ import annotations
 
@@ -56,6 +57,16 @@ def write(path: pathlib.Path, pattern: re.Pattern[str], version: str) -> None:
     path.write_bytes((b"\xef\xbb\xbf" if bom else b"") + updated.encode("utf-8"))
 
 
+def section(changelog: str, header: str) -> str:
+    """The body of the section that starts with the given header line, up to the next '## ['."""
+    start = changelog.find(header)
+    if start < 0:
+        return ""
+    body = changelog.find("\n", start) + 1
+    end = changelog.find("\n## [", body)
+    return changelog[body: end if end >= 0 else len(changelog)]
+
+
 def check() -> int:
     found = versions()
     distinct = sorted(set(found.values()))
@@ -74,6 +85,16 @@ def check() -> int:
     elif distinct and f"## [{distinct[0]}]" not in changelog:
         print(f"CHANGELOG.md has no '## [{distinct[0]}]' section for the current version")
         ok = False
+    elif distinct:
+        # The current version's section is dated (published or about to be tagged) while [Unreleased] still
+        # carries notes: the next version has to be opened by a bump first (round-5 F5-ARCH-02).
+        dated = re.search(r"^## \[" + re.escape(distinct[0]) + r"\] — \d{4}-\d{2}-\d{2}", changelog, re.M)
+        if dated and section(changelog, "## [Unreleased]").strip():
+            print(
+                f"CHANGELOG.md has pending notes under '## [Unreleased]' while '## [{distinct[0]}]' is already "
+                "dated — bump the version to open the next section"
+            )
+            ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

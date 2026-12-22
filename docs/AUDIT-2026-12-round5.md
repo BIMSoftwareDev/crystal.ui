@@ -278,7 +278,8 @@ content fixes (F5-UP-05 … F5-UP-11).
   and 2 in the README list, `bump_version.py` in `docs/RELEASE.md`) and F5-OPS-07 (the `pr/*` branches deleted
   — every one was an ancestor of `upstream-pr`, which stays as the archive; GitHub issues enabled so the
   issue templates and the bug-report form are reachable; local `main` fast-forwarded to `origin/main`) closed;
-  still open: F5-OPS-01 (needs the secret), F5-QA-05, F5-DS-08 (screenshots), F5-ARCH-02 / F5-CON-01 (the 1.3.0
-  bump and release).
+  F5-ARCH-02 / F5-CON-01 (the 1.3.0 bump, the pack-job check that `lib/` carries the three TFMs the template
+  can emit, and the release) and F5-CON-10 (stale version pins) closed; still open: F5-OPS-01 (needs the
+  secret), F5-QA-05, F5-DS-08 (screenshots).
 - 5-B, 5-C and 5-D: not started.
 

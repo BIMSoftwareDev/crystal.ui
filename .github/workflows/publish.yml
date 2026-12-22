@@ -1,0 +1,62 @@
+name: Publish (manual)
+
+# Pushes the packages of an existing GitHub Release to nuget.org — the way to publish a release that was
+# cut while NUGET_API_KEY was missing (the tag runs leave nuget.org alone then, and the release holds the
+# packages). Creates nothing: the tag has to exist with its GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag whose assets are pushed (e.g. v1.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+
+jobs:
+  publish:
+    name: Push the release packages to nuget.org
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.nupkg' --pattern '*.snupkg' --dir artifacts
+          ls -l artifacts
+
+      - name: The tag must be on main
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          git fetch origin main --quiet
+          sha=$(git rev-parse --verify "$TAG^{commit}")
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::the tag $TAG is not on main — only a release cut from main is published"
+            exit 1
+          fi
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::NUGET_API_KEY is not set — add the repository secret first"
+            exit 1
+          fi
+          dotnet nuget push artifacts/*.nupkg --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push artifacts/*.snupkg --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate

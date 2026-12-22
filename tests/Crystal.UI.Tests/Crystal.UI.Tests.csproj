@@ -7,6 +7,13 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>Crystal.UI.Tests</RootNamespace>
     <AssemblyName>Crystal.UI.Tests</AssemblyName>
+    <!-- StaRunner.cs drives a Dispatcher loop on purpose: the threading analyzer cannot see it. -->
+    <NoWarn>$(NoWarn);VSTHRD001</NoWarn>
+  </PropertyGroup>
+
+  <!-- The visual goldens render the demo, the sample and the template: they exist on net8.0-windows alone. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <DefineConstants>$(DefineConstants);CRYSTAL_GOLDENS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

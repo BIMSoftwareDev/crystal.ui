@@ -24,12 +24,14 @@ jobs:
   build-test:
     name: Build and test (Windows)
     runs-on: windows-latest
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -129,11 +131,19 @@ jobs:
           --logger "trx;LogFileName=test-results-net48.trx"
           --results-directory TestResults
 
-      - name: Test gates (trx counters + line coverage)
+      - name: Test gates (trx counters, test totals + per-TFM line coverage)
         shell: pwsh
         run: |
           $summary = @()
           $failed = $false
+          # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
+          # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
+          $expected = @{
+            'test-results-net8'  = 361
+            'test-results-net10' = 318
+            'test-results-net48' = 318
+          }
+          $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
             [xml]$trx = Get-Content $file.FullName
             $c = $trx.TestRun.ResultSummary.Counters
@@ -142,24 +152,46 @@ jobs:
             if ([int]$c.failed -ne 0 -or [int]$c.notExecuted -ne 0 -or [int]$c.timeout -ne 0 -or [int]$c.aborted -ne 0) {
               $failed = $true
             }
+            $seen[$file.BaseName] = [int]$c.total
+            if ($expected.ContainsKey($file.BaseName) -and [int]$c.total -ne $expected[$file.BaseName]) {
+              $summary += ("{0}: total {1} is not the expected {2}" -f $file.BaseName, $c.total, $expected[$file.BaseName])
+              $failed = $true
+            }
           }
-          # The coverage of the three TFMs differs (net8 and net10 exercise the demo views too); the gate holds
-          # the best of them (the cobertura file appears under two paths per run, hence the max).
-          $floor = 0.50
+          foreach ($name in $expected.Keys) {
+            if (-not $seen.ContainsKey($name)) { $summary += "missing $name.trx"; $failed = $true }
+          }
+          # Per-TFM line coverage floors: net8 also renders the demo, the sample and the template (the goldens),
+          # net10 and net48 run the behaviour tests alone. Each TFM has its own floor and a TFM without a
+          # coverage file fails the gate (the cobertura file appears under two paths per run, the max counts).
+          $floors = @{ 'net8.0-windows' = 0.50; 'net10.0-windows' = 0.45; 'net48' = 0.45 }
+          $rates = @{}
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
-          $best = 0.0
           foreach ($file in $covFiles) {
             [xml]$cov = Get-Content $file.FullName
             $rate = [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
-            $summary += ("line coverage {0} ({1}): {2:P1} ({3}/{4} lines)" -f `
-                $file.Directory.Name, $file.Directory.Parent.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid')
-            if ($rate -gt $best) { $best = $rate }
+            # The target framework is in a class path of the report: obj\Release\<tfm>\...
+            $tfm = 'unknown'
+            $first = @($cov.coverage.packages.package | Select-Object -First 1)
+            if ($first.Count -gt 0) {
+              $cls = @($first[0].classes.class | Select-Object -First 1)
+              if ($cls.Count -gt 0 -and $cls[0].filename -match 'Release[\\/]([^\\/]+)[\\/]') { $tfm = $Matches[1] }
+            }
+            $summary += ("line coverage {0} ({1}): {2:P1} ({3}/{4} lines)" -f $tfm, $file.Directory.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid')
+            if (-not $rates.ContainsKey($tfm) -or $rate -gt $rates[$tfm]) { $rates[$tfm] = $rate }
           }
-          $summary += ("best line coverage {0:P1}, floor {1:P0}" -f $best, $floor)
-          if ($covFiles -and $best -lt $floor) { $failed = $true }
+          foreach ($tfm in $floors.Keys) {
+            if (-not $rates.ContainsKey($tfm)) {
+              $summary += ("no coverage for {0} (floor {1:P0})" -f $tfm, $floors[$tfm])
+              $failed = $true
+              continue
+            }
+            $summary += ("{0} line coverage {1:P1}, floor {2:P0}" -f $tfm, $rates[$tfm], $floors[$tfm])
+            if ($rates[$tfm] -lt $floors[$tfm]) { $failed = $true }
+          }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
-          if ($failed) { throw 'Test gates failed: a test was skipped/failed, or line coverage is below the floor (see the summary).' }
+          if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its line coverage floor (see the summary).' }
 
       - name: Upload test results
         if: always()
@@ -276,6 +308,7 @@ jobs:
     needs: build-test
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       id-token: write
@@ -284,6 +317,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -300,13 +334,16 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = "${{ github.ref_name }}".TrimStart('v')
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
           "version=$version" >> $env:GITHUB_OUTPUT
 
-      - name: Check tag, csproj version and CHANGELOG agree
+      - name: Check tag, csproj version, CHANGELOG and main
         shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $version = "${{ steps.version.outputs.version }}"
+          $version = $env:VERSION
+          $tag = $env:GITHUB_REF_NAME
           $csproj = Get-Content src/Crystal.UI/Crystal.UI.csproj -Raw
           if ($csproj -notmatch "<Version>$([regex]::Escape($version))</Version>") {
             throw "src/Crystal.UI/Crystal.UI.csproj <Version> is not $version - bump it before tagging v$version"
@@ -315,33 +352,42 @@ jobs:
           if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($version))\]") {
             throw "CHANGELOG.md has no '## [$version]' section - move [Unreleased] to [$version] before tagging"
           }
+          # The release commit must be on main: fast-forward main to it before tagging.
+          git fetch origin main --quiet
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) {
+            throw "HEAD is not on main - fast-forward main to this commit before tagging $tag (git push origin develop:main)"
+          }
           # The release tag must be an annotated tag (git tag -a). actions/checkout fetches a shallow tag
-          # ref that can point straight at the commit, so ask the remote: a peeled ref (refs/tags/v1.2.0^{})
-          # exists only for an annotated tag.
-          # The pattern must keep the refs/tags/ prefix: a bare name matches the tag only and git then
-          # omits the peeled line; refs/tags/<name>* returns refs/tags/v1.2.0 and refs/tags/v1.2.0^{}.
-          $tagRefs = @(git ls-remote --tags origin "refs/tags/${{ github.ref_name }}*")
-          $peeled = @($tagRefs | Where-Object { $_ -like '*^{}' })
-          if ($tagRefs.Count -eq 0) {
-            throw "the tag ${{ github.ref_name }} is not on the remote"
+          # ref that can point straight at the commit, so ask the remote for the exact refs: the peeled ref
+          # (refs/tags/v1.2.0^{}) exists only for an annotated tag.
+          $tagRefs = @(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
+          $exact = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag" })
+          $peeled = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag^{}" })
+          if ($exact.Count -eq 0) {
+            throw "the tag $tag is not on the remote"
           }
           if ($peeled.Count -eq 0) {
-            throw "the tag ${{ github.ref_name }} is lightweight - create it with: git tag -a ${{ github.ref_name }} -m 'Crystal.UI $version'"
+            throw "the tag $tag is lightweight - create it with: git tag -a $tag -m 'Crystal.UI $version'"
           }
 
       - name: Pack
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: >
           dotnet pack src/Crystal.UI/Crystal.UI.csproj
           -c Release -o artifacts
-          -p:Version=${{ steps.version.outputs.version }}
+          -p:Version=$env:VERSION
           && dotnet pack templates/Crystal.UI.Templates.csproj
           -c Release -o artifacts
-          -p:Version=${{ steps.version.outputs.version }}
+          -p:Version=$env:VERSION
 
       - name: Release notes from CHANGELOG
         shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $version = "${{ steps.version.outputs.version }}"
+          $version = $env:VERSION
           $lines = Get-Content CHANGELOG.md
           $start = -1
           for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -360,23 +406,36 @@ jobs:
         with:
           subject-path: artifacts/*
 
-      - name: NuGet publish (only when NUGET_API_KEY is configured)
-        shell: pwsh
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if (-not $env:NUGET_API_KEY) {
-            Write-Host '::warning::NUGET_API_KEY is not set - the packages were NOT published to nuget.org (the GitHub Release still gets them).'
-            exit 0
-          }
-          dotnet nuget push artifacts/*.nupkg --api-key $env:NUGET_API_KEY `
-            --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push artifacts/*.snupkg --api-key $env:NUGET_API_KEY `
-            --source https://api.nuget.org/v3/index.json --skip-duplicate
-
       - name: GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: artifacts/*
           body_path: release-body.md
           generate_release_notes: false
+
+      - name: NuGet publish (only when NUGET_API_KEY is configured)
+        id: nuget
+        continue-on-error: true
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if (-not $env:NUGET_API_KEY) {
+            Write-Host '::error::NUGET_API_KEY is not set - the packages were NOT published to nuget.org (the GitHub Release has them).'
+            exit 1
+          }
+          dotnet nuget push artifacts/*.nupkg --api-key $env:NUGET_API_KEY `
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push artifacts/*.snupkg --api-key $env:NUGET_API_KEY `
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Confirm the release is complete
+        shell: pwsh
+        env:
+          PUBLISH: ${{ steps.nuget.outcome }}
+          ALLOW_UNPUBLISHED: ${{ vars.ALLOW_UNPUBLISHED_RELEASE }}
+        run: |
+          if ($env:PUBLISH -ne 'success' -and $env:ALLOW_UNPUBLISHED -ne 'true') {
+            throw 'The GitHub Release exists but nuget.org was not updated. Set the NUGET_API_KEY secret and run the Publish workflow for this tag, or set the repository variable ALLOW_UNPUBLISHED_RELEASE=true to accept a release that lives on GitHub alone.'
+          }
+          Write-Host "Release complete: GitHub Release created, nuget.org updated ($($env:PUBLISH))."

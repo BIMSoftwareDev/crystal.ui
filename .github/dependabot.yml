@@ -9,6 +9,14 @@ updates:
         patterns: [ '*' ]
 
   - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      build:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
     directory: /src/Crystal.UI
     schedule:
       interval: weekly

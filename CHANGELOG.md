@@ -14,6 +14,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   the `--net10` variant too, and the template symbols say that `--revit2027` wins over `--revit2024` /
   `--net10`.
 
+- CI gates hardened (round-5 `F5-QA-01`, `F5-QA-02`, `F5-OPS-02`, `F5-OPS-03`, `F5-OPS-05`, `F5-OPS-06`,
+  `F5-OPS-08`, `F5-ARCH-03`, `F5-ARCH-04`): the test gate asserts the expected total per TFM (net8 361,
+  net10 318, net48 318) and a line coverage floor per TFM (net8 50 %, net10 45 %, net48 45 %; a TFM without a
+  coverage file fails); the visual goldens are behind a `CRYSTAL_GOLDENS` constant instead of the exact
+  `NET8_0` symbol; the pack job checks that the tag is on main and asks the remote for the exact tag refs,
+  passes `GITHUB_REF_NAME` / `VERSION` through the environment, creates the GitHub Release before the NuGet
+  push and fails the run when nuget.org was not updated unless the repository variable
+  `ALLOW_UNPUBLISHED_RELEASE=true` is set; a new manual `Publish (manual)` workflow pushes the packages of an
+  existing release to nuget.org once a key exists; both jobs have `timeout-minutes`, checkouts do not
+  persist credentials, dependabot watches the root build props package, and the tests project silences
+  VSTHRD001 for its dispatcher runner.
+
 ### Changed
 
 - Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,

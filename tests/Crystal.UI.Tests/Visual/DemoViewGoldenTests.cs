@@ -1,4 +1,4 @@
-#if NET8_0
+#if CRYSTAL_GOLDENS
 using System.IO;
 using System.Windows;
 using Crystal.UI.Demo.Views;

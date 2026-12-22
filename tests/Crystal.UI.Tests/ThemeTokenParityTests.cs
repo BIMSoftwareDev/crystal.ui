@@ -96,4 +96,63 @@ public class ThemeTokenParityTests
 
         Assert.True(missing.Count == 0, "Dark scheme references missing palette keys: " + string.Join(", ", missing));
     }
+
+    private static readonly Regex _colorRegex = new(@"x:Key=""([^""]+)""\s+Color=""([^""]+)""", RegexOptions.Compiled);
+    private static readonly Regex _brushRefRegex = new(@"Crystal\.Brush\.[A-Za-z0-9_.]+", RegexOptions.Compiled);
+
+    private static Dictionary<string, string> Colors(string relativePath)
+    {
+        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Match m in _colorRegex.Matches(text))
+            map[m.Groups[1].Value] = m.Groups[2].Value;
+        return map;
+    }
+
+    [Fact]
+    public void High_contrast_field_borders_stand_out_from_the_surface()
+    {
+        var highContrast = Colors("Schemes/HighContrast.xaml");
+
+        Assert.NotEqual(highContrast["Crystal.Brush.Input"], highContrast["Crystal.Brush.Background"]);
+        Assert.NotEqual(highContrast["Crystal.Brush.Border.Control"], highContrast["Crystal.Brush.Background"]);
+        Assert.NotEqual(highContrast["Crystal.Brush.Border.Control"], highContrast["Crystal.Brush.Card"]);
+    }
+
+    [Fact]
+    public void High_contrast_state_fills_pair_with_highlight_text()
+    {
+        var highContrast = Colors("Schemes/HighContrast.xaml");
+        const string fill = "{x:Static SystemColors.HighlightColor}";
+        const string text = "{x:Static SystemColors.HighlightTextColor}";
+
+        foreach (var key in new[]
+                 {
+                     "Hover", "Selected", "Secondary.Hover", "Secondary.Pressed", "Secondary.Selected",
+                     "Actionbar.Hover", "Actionbar.Pressed"
+                 })
+            Assert.Equal(fill, highContrast["Crystal.Brush." + key]);
+
+        foreach (var key in new[] { "State.Foreground", "Primary.Foreground", "Destructive.Foreground", "Accent.Foreground" })
+            Assert.Equal(text, highContrast["Crystal.Brush." + key]);
+    }
+
+    [Fact]
+    public void Every_brush_the_theme_xaml_references_is_defined_in_high_contrast()
+    {
+        var highContrast = Keys("Schemes/HighContrast.xaml");
+        var missing = new SortedSet<string>(StringComparer.Ordinal);
+
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        {
+            foreach (Match m in _brushRefRegex.Matches(File.ReadAllText(file)))
+            {
+                var key = m.Value.TrimEnd('.');
+                if (!highContrast.Contains(key))
+                    missing.Add(key + " (" + Path.GetFileName(file) + ")");
+            }
+        }
+
+        Assert.True(missing.Count == 0, "Brushes the themes reference but High Contrast does not define: " + string.Join(", ", missing));
+    }
 }

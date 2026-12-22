@@ -250,4 +250,18 @@ F5-DOC-11.
 `pr/**` to CI and widen the identity guard (F5-UP-03, F5-UP-04), re-cut slices (F5-UP-02), then the
 content fixes (F5-UP-05 … F5-UP-11).
 
-Status: **open** — the audit changed no file; the slices above are the work of the next rounds.
+## 5. Progress
+
+- Slice 5-A, 2026-12-22. Closed: F5-DS-01, F5-DS-02 (the High Contrast state text on the rows, the buttons,
+  the menus, the combo box, the tab item, the tab strip buttons and the expander headers),
+  F5-DS-03, F5-DS-04, F5-DS-05, F5-DS-07 (three structural High Contrast tests), F5-DS-09 —
+  commits `4148121`, `8d5bb66`, `7d7c6b0` and the one that adds this note.
+- **Correction to F5-DS-10**: eight of the nine "dead" tokens are built dynamically by
+  `PackIconContainerSurface.cs:321` (`Crystal.Brush.Tag.{token}.Filled.Border`), so only
+  `Banner.Done.Inverted.Icon` is unused today; it stays for the `Banner.*.Inverted.Icon` symmetry (the
+  Snackbar has no Done kind).
+- Still open in 5-A: F5-DS-08 (re-capture the sample screenshots and the composites), F5-DS-11 / F5-QA-06 /
+  F5-DOC-05 (`gen_components_doc.py --check`, the pin `DemoSection`, the CI step, the index row), the
+  Snackbar close button state colours (the Inverted/Filled triggers set their own foreground).
+- 5-B, 5-C and 5-D: not started.
+

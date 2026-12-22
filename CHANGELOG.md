@@ -32,6 +32,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   `HighlightTextColor`) is used by the hover/pressed/selected triggers of the buttons (Outline, Ghost,
   Secondary), ListView items, TreeView items, DataGrid rows, ComboBox items, menus (top level and submenu)
   and the tab item. `CrystalThemeKeys.Brushes.StateForeground` is new.
+- High Contrast state foregrounds extended to the tab strip buttons (`Tab.Parts.xaml`, pressed) and the
+  expander headers (`Expander.Header.xaml`, `Expander.Header.Vertical.xaml`); the structural High Contrast
+  tests (`ThemeTokenParityTests`): the field borders differ from the surface, the state fills are
+  `HighlightColor` with `HighlightTextColor` text, and every `Crystal.Brush.*` the theme XAML references is
+  defined in the High Contrast scheme (`F5-DS-07`).
 - `tools/contrast_audit.py` reads the brush opacity, audits the `FocusRing*` non-text pairs and the
   composited state pairs (text on a hover/pressed/selected overlay over its base surface) at 4.5:1; the
   `docs/A11Y-FOCUS.md` wording about what the automated tests cover matches the tests (`F5-DS-09`,

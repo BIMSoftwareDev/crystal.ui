@@ -115,6 +115,7 @@
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -189,6 +190,7 @@
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.35" />
@@ -265,6 +267,7 @@
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="PART_HoverLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />

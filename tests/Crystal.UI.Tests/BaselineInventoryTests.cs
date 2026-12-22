@@ -47,7 +47,12 @@ public class BaselineInventoryTests
     [Fact]
     public void No_golden_folder_is_left_out()
     {
-        var known = Folders.Select(f => (string)f[0]).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        // The empty name is the VisualBaselines folder itself — it holds the scene goldens, not a sub-folder.
+        var known = Folders
+            .Select(f => (string)f[0])
+            .Where(n => n.Length > 0)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
         var onDisk = Directory.GetDirectories(BaselinesDir)
             .Select(Path.GetFileName)
             .OrderBy(n => n, StringComparer.Ordinal)

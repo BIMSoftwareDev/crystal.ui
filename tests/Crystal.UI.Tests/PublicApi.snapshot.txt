@@ -5507,8 +5507,8 @@ type Crystal.UI.Theming.CrystalThemeKeys+Brushes :: class static
   field System.String SidebarPrimary = Crystal.Brush.Sidebar.Primary
   field System.String SidebarPrimaryForeground = Crystal.Brush.Sidebar.Primary.Foreground
   field System.String SidebarRing = Crystal.Brush.Sidebar.Ring
-  field System.String StateForeground = Crystal.Brush.State.Foreground
   field System.String Skeleton = Crystal.Brush.Skeleton
+  field System.String StateForeground = Crystal.Brush.State.Foreground
   field System.String Success = Crystal.Brush.Success
   field System.String SuccessEmphasis = Crystal.Brush.Success.Emphasis
   field System.String SuccessEmphasisBorder = Crystal.Brush.Success.Emphasis.Border

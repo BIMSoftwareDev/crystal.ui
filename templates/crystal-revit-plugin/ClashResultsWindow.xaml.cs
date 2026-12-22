@@ -18,6 +18,12 @@ public partial class ClashResultsWindow : CrystalWindow
         Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
 
+#if NETFRAMEWORK
+        // Revit 2024 runs on .NET Framework: a layered window (AllowsTransparency) has a known price there,
+        // so the window uses the plain, non-layered style (docs/REVIT-PLUGIN.md — "Opt-out for net48").
+        Style = (Style)FindResource("Crystal.Window.Square");
+#endif
+
         _placement.Restore(this);
         _placement.Track(this);
     }

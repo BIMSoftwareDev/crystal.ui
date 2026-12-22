@@ -43,7 +43,7 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Target Revit 2027 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0): the Revit API on .NET 10."
+      "description": "Target Revit 2027 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0): the Revit API on .NET 10. Takes precedence over --revit2024 and --net10."
     },
     "net10": {
       "type": "parameter",
@@ -51,5 +51,38 @@
       "defaultValue": "false",
       "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows: a Revit 2025.5 / 2026.5 host on .NET 10."
     }
-  }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(revit2024)",
+          "exclude": [
+            "CrystalRevitPlugin.addin",
+            "CrystalRevitPlugin.2027.addin"
+          ],
+          "rename": {
+            "CrystalRevitPlugin.2024.addin": "CrystalRevitPlugin.addin"
+          }
+        },
+        {
+          "condition": "(revit2027)",
+          "exclude": [
+            "CrystalRevitPlugin.addin",
+            "CrystalRevitPlugin.2024.addin"
+          ],
+          "rename": {
+            "CrystalRevitPlugin.2027.addin": "CrystalRevitPlugin.addin"
+          }
+        },
+        {
+          "condition": "(!revit2024 && !revit2027)",
+          "exclude": [
+            "CrystalRevitPlugin.2024.addin",
+            "CrystalRevitPlugin.2027.addin"
+          ]
+        }
+      ]
+    }
+  ]
 }

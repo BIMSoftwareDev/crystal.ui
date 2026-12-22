@@ -264,5 +264,9 @@ content fixes (F5-UP-05 … F5-UP-11).
   toggle entry back as a `DemoSection` of `WindowView.xaml`, the tool named in `docs/README.md`.
 - Still open in 5-A: F5-DS-08 (re-capture the sample screenshots and the composites), the Snackbar close
   button state colours (the Inverted/Filled triggers set their own foreground).
+- 5-B: F5-DOC-01 … F5-DOC-08, F5-CON-05, F5-ARCH-06 closed (`fd82ee5`); F5-CON-03, F5-CON-06, F5-CON-07,
+  F5-ARCH-05 and the `--net10` package-path smoke closed (`F5-CON-11` partly). Still open: F5-DOC-06 /
+  F5-CON-04 (the "getting the package" note), F5-CON-09 (net10 perf numbers), F5-DOC-12 (index wording),
+  F5-DS-08 (screenshots).
 - 5-B, 5-C and 5-D: not started.
 

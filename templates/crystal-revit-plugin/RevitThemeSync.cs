@@ -30,9 +30,11 @@ internal static class RevitThemeSync
 
     private static void ApplyFromRevit()
     {
-        var variant = UIThemeManager.CurrentTheme == UITheme.Dark
-            ? CrystalThemeVariant.Dark
-            : CrystalThemeVariant.Light;
+        var variant = System.Windows.SystemParameters.HighContrast
+            ? CrystalThemeVariant.HighContrast
+            : UIThemeManager.CurrentTheme == UITheme.Dark
+                ? CrystalThemeVariant.Dark
+                : CrystalThemeVariant.Light;
 
         if (ThemeManager.Theme != variant)
             ThemeManager.SetTheme(variant);

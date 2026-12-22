@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Revit plugin manifest. Copy it (together with the build folder) to
+     %APPDATA%\Autodesk\Revit\Addins\2027\ and check the path in <Assembly>. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>CrystalRevitPlugin</Name>
+    <Assembly>%APPDATA%\Autodesk\Revit\Addins\2027\CrystalRevitPlugin\CrystalRevitPlugin.dll</Assembly>
+    <ClientId>11111111-1111-1111-1111-111111111111</ClientId>
+    <FullClassName>CrystalRevitPlugin.PluginApplication</FullClassName>
+    <VendorId>BIM</VendorId>
+    <VendorDescription>BIMSoftwareDev</VendorDescription>
+  </AddIn>
+</RevitAddIns>

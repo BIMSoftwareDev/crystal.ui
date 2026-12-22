@@ -108,7 +108,9 @@ themed and the pin toggle keeps working — you only lose the rounded window cor
 ## 3. Syncing the theme with Revit
 
 Revit 2024+ exposes the UI theme: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
-the events `UIControlledApplication.ThemeChanged` and `UIApplication.ThemeChanged`.
+the events `UIControlledApplication.ThemeChanged` and `UIApplication.ThemeChanged`. Windows High Contrast
+wins over the Revit theme: `SystemParameters.HighContrast` selects `CrystalThemeVariant.HighContrast`
+(`ThemeManager.GetSystemTheme()` answers the same).
 
 ```csharp
 internal static class RevitThemeSync
@@ -131,9 +133,11 @@ internal static class RevitThemeSync
 
     private static void ApplyFromRevit()
     {
-        var variant = UIThemeManager.CurrentTheme == UITheme.Dark
-            ? CrystalThemeVariant.Dark
-            : CrystalThemeVariant.Light;
+        var variant = System.Windows.SystemParameters.HighContrast
+            ? CrystalThemeVariant.HighContrast
+            : UIThemeManager.CurrentTheme == UITheme.Dark
+                ? CrystalThemeVariant.Dark
+                : CrystalThemeVariant.Light;
 
         if (ThemeManager.Theme != variant)
             ThemeManager.SetTheme(variant);

@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Template variants (round-5 `F5-CON-03`, `F5-CON-06`, `F5-CON-07`, `F5-ARCH-05`, `F5-CON-11`): the `.addin`
+  manifest now carries the year of the variant (2024 / 2025 / 2027) — three manifest files in the template,
+  one selected per variant via `sources` modifiers; the template's `RevitThemeSync` selects
+  `CrystalThemeVariant.HighContrast` when Windows High Contrast is on; the results window of the Revit 2024
+  variant (`NETFRAMEWORK`) uses the non-layered `Crystal.Window.Square`; the package-path CI smoke builds
+  the `--net10` variant too, and the template symbols say that `--revit2027` wins over `--revit2024` /
+  `--net10`.
+
 ### Changed
 
 - Documentation tells the truth after the net10 move (round-5 `F5-DOC-01` … `F5-DOC-08`, `F5-CON-05`,

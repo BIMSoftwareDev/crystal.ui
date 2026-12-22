@@ -247,13 +247,15 @@ jobs:
             '  </packageSources>'
             '</configuration>'
           ) -join "`n"
-          foreach ($variant in @('25', '24', '27')) {
+          foreach ($variant in @('25', '24', '27', 'net10')) {
             $name = "ClashCheckPkg$variant"
             $dir = Join-Path $env:RUNNER_TEMP $name
             if ($variant -eq '24') {
               dotnet new crystal-revit-plugin -n $name -o $dir --revit2024
             } elseif ($variant -eq '27') {
               dotnet new crystal-revit-plugin -n $name -o $dir --revit2027
+            } elseif ($variant -eq 'net10') {
+              dotnet new crystal-revit-plugin -n $name -o $dir --net10
             } else {
               dotnet new crystal-revit-plugin -n $name -o $dir
             }

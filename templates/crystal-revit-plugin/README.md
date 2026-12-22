@@ -52,7 +52,7 @@ they are not copied to the output.
 
 1. Build the project (`Release`, `x64`).
 2. Copy `bin\Release\CrystalRevitPlugin.dll`, `Crystal.UI.dll` and the `.addin` manifest to
-   `%APPDATA%\Autodesk\Revit\Addins\2025\` (to the path specified in `<Assembly>`).
+   `%APPDATA%\Autodesk\Revit\Addins\<year>\ (the year the template wrote into the manifest: 2024, 2025 or 2027)` (to the path specified in `<Assembly>`).
 3. Launch Revit: on the ribbon open the “Crystal.UI” tab → “Clash search”; the pane opens on the right.
 
 ## More

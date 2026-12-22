@@ -60,6 +60,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - The 12 READMEs and `docs/REVIT-PLUGIN.md` say that neither `BIMSoftwareDev.Crystal.UI` nor
   `BIMSoftwareDev.Crystal.UI.Templates` is on nuget.org yet and how to get them meanwhile: the `.nupkg` of the
   latest GitHub Release, `dotnet pack`, a local feed, the template from the sources (`F5-DOC-06`, `F5-CON-04`).
+- Repository hygiene (`F5-OPS-07`): the seven `pr/*` branches are deleted (each was an ancestor of
+  `upstream-pr`, which stays as the archive of the upstream-facing work), GitHub issues are enabled so the
+  issue templates are reachable, and the local `main` matches `origin/main`.
 - The documentation list of the READMEs and the table of `docs/README.md` name the same documents with the same
   one-liners (audit rounds 1 and 2 are in the README list too) and `docs/RELEASE.md` names
   `tools/bump_version.py` (`F5-DOC-12`).

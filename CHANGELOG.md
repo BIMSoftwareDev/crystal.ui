@@ -26,6 +26,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Dark theme: the Primary and Destructive hover/pressed overlays darken the base colour now (`Blue.6`@0.3 /
   `Blue.7`@0.5, `Red.6`@0.3 / `Red.7`@0.5, the Light values). They lightened it and the label fell to
   3.87:1 (hover) and 2.95:1 (pressed) against white (`F5-DS-05`).
+- High Contrast state text (round-5 `F5-DS-02`): the hover/selected fills of High Contrast are
+  `SystemColors.HighlightColor`, so the text on them has to be `HighlightTextColor` — the new
+  `Crystal.Brush.State.Foreground` token (Light/Dark = the normal text colour, High Contrast =
+  `HighlightTextColor`) is used by the hover/pressed/selected triggers of the buttons (Outline, Ghost,
+  Secondary), ListView items, TreeView items, DataGrid rows, ComboBox items, menus (top level and submenu)
+  and the tab item. `CrystalThemeKeys.Brushes.StateForeground` is new.
 - `tools/contrast_audit.py` reads the brush opacity, audits the `FocusRing*` non-text pairs and the
   composited state pairs (text on a hover/pressed/selected overlay over its base surface) at 4.5:1; the
   `docs/A11Y-FOCUS.md` wording about what the automated tests cover matches the tests (`F5-DS-09`,

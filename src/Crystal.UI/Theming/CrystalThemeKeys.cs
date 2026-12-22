@@ -213,6 +213,9 @@
             /// <summary>Theme key of the <c>Crystal.Brush.Tab.Indicator</c> brush.</summary>
             public const string TabIndicator = "Crystal.Brush.Tab.Indicator";
 
+            /// <summary>Theme key of the <c>Crystal.Brush.State.Foreground</c> brush — the text drawn on a hover, pressed or selected state fill.</summary>
+            public const string StateForeground = "Crystal.Brush.State.Foreground";
+
             /// <summary>Theme key of the <c>Crystal.Brush.ScrollBar.Track</c> brush.</summary>
             public const string ScrollBarTrack = "Crystal.Brush.ScrollBar.Track";
             /// <summary>Theme key of the <c>Crystal.Brush.ScrollBar.Thumb</c> brush.</summary>

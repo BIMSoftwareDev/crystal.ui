@@ -154,6 +154,7 @@
     <!-- ActionList / Menu. ⚠ In index.css both hover and selected = neutral-7, check with the designer -->
     <SolidColorBrush x:Key="Crystal.Brush.Hover"                   Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" Opacity="0.1" />
     <SolidColorBrush x:Key="Crystal.Brush.Selected"                Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" Opacity="0.15" />
+    <SolidColorBrush x:Key="Crystal.Brush.State.Foreground"       Color="{StaticResource Crystal.Palette.Neutral.13}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tab.Indicator"           Color="{StaticResource Crystal.Palette.Coral.3}"     po:Freeze="True" />
 
     <!-- ScrollBar -->

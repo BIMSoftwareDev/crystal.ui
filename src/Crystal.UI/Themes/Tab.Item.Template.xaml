@@ -186,6 +186,7 @@
                 <Setter TargetName="PART_HoverLayer"
                         Property="Background"
                         Value="{DynamicResource Crystal.Brush.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
             </Trigger>
 
             <Trigger Property="controls:TabItemAssist.HasLeadingContent" Value="True">
@@ -343,7 +344,7 @@
                     <Condition Property="controls:TabItemAssist.Variant" Value="Pills" />
                     <Condition Property="IsSelected" Value="True" />
                 </MultiTrigger.Conditions>
-                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                 <Setter Property="controls:TabItemAssist.LeadingIconForeground" Value="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                 <Setter TargetName="PART_BaseLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
                 <Setter TargetName="PART_CounterBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />

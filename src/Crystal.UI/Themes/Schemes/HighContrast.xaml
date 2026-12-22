@@ -218,5 +218,6 @@
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Border" Color="{x:Static SystemColors.WindowFrameColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground" Color="{x:Static SystemColors.HighlightTextColor}" po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.State.Foreground" Color="{x:Static SystemColors.HighlightTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tab.Indicator" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />
 </ResourceDictionary>

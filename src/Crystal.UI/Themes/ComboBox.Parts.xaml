@@ -167,10 +167,12 @@
 
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="PART_ItemBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
 
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="PART_ItemBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">

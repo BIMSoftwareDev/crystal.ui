@@ -115,11 +115,13 @@
 
             <Trigger Property="IsHighlighted" Value="True">
                 <Setter TargetName="HighlightBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                 <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
             </Trigger>
 
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="HighlightBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
             </Trigger>
 
             <Trigger Property="controls:MenuAssist.IsDestructive" Value="True">
@@ -255,12 +257,14 @@
 
             <Trigger Property="IsHighlighted" Value="True">
                 <Setter TargetName="HighlightBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                 <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
                 <Setter TargetName="ChevronIcon" Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
             </Trigger>
 
             <Trigger Property="IsSubmenuOpen" Value="True">
                 <Setter TargetName="HighlightBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
             </Trigger>
 
             <Trigger Property="IsEnabled" Value="False">

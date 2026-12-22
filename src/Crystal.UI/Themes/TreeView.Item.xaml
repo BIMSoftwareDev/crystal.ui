@@ -263,6 +263,7 @@
                     <Condition Binding="{Binding Path=(controls:TreeViewItemAssist.ShowHover), RelativeSource={RelativeSource Self}}" Value="True" />
                 </MultiDataTrigger.Conditions>
                 <Setter TargetName="PART_RowSurface" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
             </MultiDataTrigger>
 
             <MultiTrigger>
@@ -272,7 +273,7 @@
                     <Condition Property="IsSelected" Value="True" />
                 </MultiTrigger.Conditions>
                 <Setter TargetName="PART_RowSurface" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Selected}" />
-                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                 <Setter Property="FontWeight" Value="{Binding Path=(controls:TreeViewAssist.SelectedFontWeight), RelativeSource={RelativeSource AncestorType={x:Type TreeView}}}" />
                 <Setter TargetName="PART_CounterBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Accent}" />
                 <Setter TargetName="PART_CounterText" Property="Foreground" Value="{DynamicResource Crystal.Brush.Accent.Foreground}" />
@@ -286,6 +287,7 @@
                     <Condition Property="IsSelectionActive" Value="False" />
                 </MultiTrigger.Conditions>
                 <Setter TargetName="PART_RowSurface" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
             </MultiTrigger>
 
             <MultiTrigger>

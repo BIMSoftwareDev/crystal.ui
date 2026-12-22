@@ -15,7 +15,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 210 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Brushes `Crystal.Brush.*` | 211 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
 | Metrics (sizes, spacing, fonts, motion) | 68 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -218,6 +218,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | --- | --- | --- |
 | `Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
 | `Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
+| `State.Foreground` | #1F2328 | #F0F6FC |
 | `Tab.Indicator` | #FD8C73 | #F78166 |
 
 ### ScrollBar

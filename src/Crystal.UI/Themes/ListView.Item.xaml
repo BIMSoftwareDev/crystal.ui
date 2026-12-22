@@ -139,6 +139,7 @@
                             <Setter TargetName="PART_StateLayer"
                                     Property="Background"
                                     Value="{DynamicResource Crystal.Brush.Hover}" />
+                        <Setter TargetName="PART_ContentHost" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -176,7 +177,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_ContentHost"
                                     Property="TextElement.Foreground"
-                                    Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <Trigger Property="IsEnabled" Value="False">

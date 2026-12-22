@@ -308,6 +308,7 @@
                                 <Condition Property="controls:DataGridAssist.HoverBackground" Value="{x:Null}" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_StateLayer" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
+                        <Setter TargetName="PART_RowContentHost" Property="TextElement.Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <Trigger Property="IsSelected" Value="True">
@@ -334,7 +335,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_RowContentHost"
                                     Property="TextElement.Foreground"
-                                    Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>

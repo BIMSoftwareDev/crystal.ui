@@ -283,6 +283,14 @@
         <Setter Property="controls:ButtonAssist.IconForeground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         <Setter Property="controls:ButtonAssist.HoverBackground" Value="{DynamicResource Crystal.Brush.Secondary.Hover}" />
         <Setter Property="controls:ButtonAssist.PressedBackground" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="Crystal.Button.Secondary" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Crystal.Button.Outline}">
@@ -295,6 +303,14 @@
     <Style x:Key="Crystal.Button.Ghost" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Crystal.Button}">
         <Setter Property="controls:ButtonAssist.HoverBackground" Value="{DynamicResource Crystal.Brush.Secondary.Hover}" />
         <Setter Property="controls:ButtonAssist.PressedBackground" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="Crystal.Button.Destructive" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Crystal.Button}">

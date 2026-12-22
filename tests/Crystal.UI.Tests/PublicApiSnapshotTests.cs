@@ -69,8 +69,16 @@ public class PublicApiSnapshotTests
             sb.Append("type ").Append(type.FullName).Append(" :: ").Append(KindOf(type));
             if (type.IsAbstract && type.IsSealed)
                 sb.Append(" static");
+            else
+            {
+                if (type.IsAbstract)
+                    sb.Append(" abstract");
+                if (type.IsSealed)
+                    sb.Append(" sealed");
+            }
             if (type.GetCustomAttribute<ObsoleteAttribute>() is not null)
                 sb.Append(" [obsolete]");
+            sb.Append(Lineage(type));
             sb.Append('\n');
 
             var members = new List<string>();
@@ -83,21 +91,35 @@ public class PublicApiSnapshotTests
             {
                 var accessors = (prop.GetMethod?.IsPublic == true ? " get;" : "") +
                                 (prop.SetMethod?.IsPublic == true ? " set;" : "");
-                members.Add($"  prop {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
+                var mods = (prop.GetMethod ?? prop.SetMethod)?.IsStatic == true ? " static" : "";
+                if (prop.GetCustomAttribute<ObsoleteAttribute>() is not null)
+                    mods += " [obsolete]";
+                members.Add($"  prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
             }
 
             foreach (var field in type.GetFields(flags))
             {
                 if (field.IsSpecialName)
                     continue;
-                var value = field.IsLiteral
-                    ? " = " + Convert.ToString(field.GetRawConstantValue(), CultureInfo.InvariantCulture)
-                    : "";
-                members.Add($"  field {TypeName(field.FieldType)} {field.Name}{value}");
+                var value = "";
+                if (field.IsLiteral)
+                    value = " = " + Convert.ToString(field.GetRawConstantValue(), CultureInfo.InvariantCulture);
+                else if (field.IsStatic && typeof(System.Windows.DependencyProperty).IsAssignableFrom(field.FieldType))
+                {
+                    // The default a dependency property registers (round-5 F5-QA-05): the metadata does not
+                    // carry it, so the registered property is read here.
+                    if (field.GetValue(null) is System.Windows.DependencyProperty dp)
+                        value = " = default " + FormatValue(dp.DefaultMetadata.DefaultValue);
+                }
+                var mods = field.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
+                members.Add($"  field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
             }
 
             foreach (var evt in type.GetEvents(flags))
-                members.Add($"  event {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
+            {
+                var mods = evt.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
+                members.Add($"  event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
+            }
 
             foreach (var method in type.GetMethods(flags))
             {
@@ -117,6 +139,28 @@ public class PublicApiSnapshotTests
         return sb.ToString();
     }
 
+    /// <summary>
+    /// The base type and the implemented interfaces of a type as they appear in the snapshot: the public
+    /// contract includes what a type is assignable to (round-5 F5-QA-05).
+    /// </summary>
+    private static string Lineage(Type type)
+    {
+        var sb = new StringBuilder();
+        var baseType = type.BaseType;
+        if (baseType is not null && baseType != typeof(object) && baseType != typeof(ValueType) && baseType != typeof(Enum))
+            sb.Append(" | base ").Append(TypeName(baseType));
+
+        var interfaces = type.GetInterfaces()
+            .Select(TypeName)
+            .Distinct()
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+        if (interfaces.Length > 0)
+            sb.Append(" | implements ").Append(string.Join(", ", interfaces));
+
+        return sb.ToString();
+    }
+
     private static string KindOf(Type type)
     {
         if (type.IsEnum) return "enum";
@@ -127,7 +171,31 @@ public class PublicApiSnapshotTests
     }
 
     private static string Parameters(ParameterInfo[] parameters) =>
-        string.Join(", ", parameters.Select(p => $"{TypeName(p.ParameterType)} {p.Name}"));
+        string.Join(", ", parameters.Select(p =>
+            p.HasDefaultValue
+                ? $"{TypeName(p.ParameterType)} {p.Name} = {(p.DefaultValue is null && p.ParameterType.IsValueType ? "default" : FormatValue(p.DefaultValue))}"
+                : $"{TypeName(p.ParameterType)} {p.Name}"));
+
+    private static string FormatValue(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                return "null";
+            case string text:
+                return "\"" + text + "\"";
+            case bool flag:
+                return flag ? "true" : "false";
+            case char character:
+                return "'" + character + "'";
+            case Enum member:
+                return Convert.ToString(member, CultureInfo.InvariantCulture) ?? member.ToString();
+            case IFormattable formattable:
+                return formattable.ToString(null, CultureInfo.InvariantCulture);
+            default:
+                return value.ToString() ?? "null";
+        }
+    }
 
     private static string TypeName(Type type)
     {

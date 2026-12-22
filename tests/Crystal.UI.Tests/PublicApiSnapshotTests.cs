@@ -218,7 +218,7 @@ public class PublicApiSnapshotTests
                 zero = null;
             }
 
-            if (zero is not null && zero.Equals(parameter.DefaultValue))
+            if (zero is not null && FormatValue(zero) == FormatValue(parameter.DefaultValue))
                 return "default";
         }
 
@@ -238,7 +238,14 @@ public class PublicApiSnapshotTests
             case char character:
                 return "'" + character + "'";
             case Enum member:
-                return Convert.ToString(member, CultureInfo.InvariantCulture) ?? member.ToString();
+                // An enum may give one value two names (DrawerHostOpenMode.Modal == Default) and the name a
+                // framework prints differs: the number is the stable form.
+                return Convert.ToString(Convert.ToInt64(member, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) ?? "0";
+            case double number:
+                // .NET 8 prints the shortest round-trip form, .NET Framework 15 digits: G15 on both.
+                return number.ToString("G15", CultureInfo.InvariantCulture);
+            case float number32:
+                return number32.ToString("G7", CultureInfo.InvariantCulture);
             case IFormattable formattable:
                 return formattable.ToString(null, CultureInfo.InvariantCulture);
             default:

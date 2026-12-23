@@ -16,6 +16,9 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 (English by default) and 1.2.0 → 1.3.x notes. |
 | [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation. |
 | [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet. |
+| [ROADMAP.md](ROADMAP.md) | Near-term plans and the known issues that outlive a slice. |
+| [UPSTREAM.md](UPSTREAM.md) | The upstream policy: no default PRs, the baseline tag, the sync procedure. |
+| [.github/SUPPORT.md](../.github/SUPPORT.md) | Support and release cadence. |
 | [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |
 | [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist. |
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | The first round of the audit: the architecture, consumer, QA, docs and security findings. |

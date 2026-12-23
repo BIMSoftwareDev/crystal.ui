@@ -18,8 +18,9 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     private string _setB = "Pipes and ducts";
     private string _tolerance = "10";
     private double _progress;
-    private string _status = "Ready to check";
+    private string _status = "Ready: run the clash search";
     private bool _isBusy;
+    private ClashResultsWindow? _resultsWindow;
 
     public ClashPaneViewModel()
     {
@@ -36,7 +37,16 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     public string Tolerance { get => _tolerance; set => SetField(ref _tolerance, value); }
     public double Progress { get => _progress; set => SetField(ref _progress, value); }
     public string Status { get => _status; set => SetField(ref _status, value); }
-    public bool IsBusy { get => _isBusy; private set => SetField(ref _isBusy, value); }
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set
+        {
+            SetField(ref _isBusy, value);
+            // The library RelayCommand takes CanExecuteChanged from CommandManager: re-ask.
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
 
     public ICommand ScanCommand { get; }
     public ICommand CancelCommand { get; }
@@ -62,7 +72,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             var progress = new Progress<double>(value =>
             {
                 Progress = value;
-                Status = $"Checked {value:0}%…";
+                Status = $"Searching… {value:0}%";
             });
 
             var found = await _service.FindClashesAsync(SetA, SetB, tolerance, progress, token);
@@ -73,20 +83,28 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             Progress = 100;
             Status = $"Clashes found: {found.Count}";
 
+            // Show the modeless results window (created once, then reused with fresh results);
+            // WindowPlacement inside it restores and saves the position. In a real plugin set
+            // its Owner to the Revit main window (UIApplication.MainWindowHandle) — see
+            // docs/REVIT-PLUGIN.md, "Calling the Revit API from a modeless window".
+            _resultsWindow ??= new ClashResultsWindow();
+            _resultsWindow.ShowResults(found);
+            _resultsWindow.Show();
+
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue($"Check complete: {found.Count} clashes", SnackbarKind.Success);
+            MessageQueue.Enqueue($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
         }
         catch (OperationCanceledException)
         {
-            Status = "Check cancelled";
+            Status = "Clash search cancelled";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue("Check cancelled", SnackbarKind.Warning);
+            MessageQueue.Enqueue("Clash search cancelled", SnackbarKind.Warning);
         }
         catch (Exception ex)
         {
-            Status = "Check failed";
+            Status = "Clash search failed";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue($"Check failed: {ex.Message}", SnackbarKind.Error);
+            MessageQueue.Enqueue($"Clash search failed: {ex.Message}", SnackbarKind.Error);
         }
         finally
         {
@@ -112,16 +130,3 @@ public sealed record ClashResult(string Id, string Severity, string ElementA, st
     public string Pair => $"{ElementA} × {ElementB}";
 }
 
-/// <summary>A minimal ICommand so the template does not pull in an MVVM framework.</summary>
-internal sealed class RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null) : ICommand
-{
-    public event EventHandler? CanExecuteChanged
-    {
-        add { }
-        remove { }
-    }
-
-    public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter) ?? true;
-
-    public void Execute(object? parameter) => execute(parameter);
-}

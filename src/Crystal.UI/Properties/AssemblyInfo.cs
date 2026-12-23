@@ -1,5 +1,8 @@
-﻿using System.Windows;
+﻿using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Markup;
+
+[assembly: InternalsVisibleTo("Crystal.UI.Tests")]
 
 [assembly: ThemeInfo(
         ResourceDictionaryLocation.None,

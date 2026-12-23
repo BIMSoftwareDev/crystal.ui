@@ -3,8 +3,11 @@ namespace CrystalRevitPlugin;
 /// <summary>
 /// Clash search stub. In a real plugin the Revit API does the work here:
 /// collecting elements via FilteredElementCollector and testing pairs
-/// (ElementIntersectsElementFilter / clearance). Do the heavy part in Task.Run
-/// and report progress through <see cref="IProgress{T}"/>.
+/// (ElementIntersectsElementFilter / clearance). Revit API calls must run on the
+/// Revit UI thread inside an ExternalEvent handler (docs/REVIT-PLUGIN.md, "Calling
+/// the Revit API from a modeless window") — never in Task.Run. Only pure
+/// computation between API calls may go to a background thread; report progress
+/// through <see cref="IProgress{T}"/>.
 /// </summary>
 public sealed class ClashScanService
 {

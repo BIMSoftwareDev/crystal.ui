@@ -198,6 +198,23 @@ namespace Crystal.UI.Theming
             theme.ApplyTheme(Theme);
         }
 
+        /// <summary>
+        /// A live theme instance registered with the manager, if one exists. <see cref="CrystalThemeFallback"/>
+        /// reuses it instead of building a second full theme for an element that carries none.
+        /// </summary>
+        internal static CrystalTheme? FindCurrentInstance()
+        {
+            for (var i = _targets.Count - 1; i >= 0; i--)
+            {
+                if (!_targets[i].TryGetTarget(out var target))
+                    _targets.RemoveAt(i);
+                else
+                    return target;
+            }
+
+            return null;
+        }
+
         private static void VerifyAccess() => Application.Current?.Dispatcher.VerifyAccess();
 
         /// <summary>One <c>Subscribe</c> registration: the handler is held until the token is disposed.</summary>

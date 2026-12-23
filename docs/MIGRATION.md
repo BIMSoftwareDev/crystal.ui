@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.6" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.7" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -81,6 +81,12 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   `DialogCopyTextToolTip` and `DialogCopyDetails` (and their resx keys) are removed — use
   `DialogAccept` and `DialogCopyText`.
 
+- **1.3.7** — the round-6 close-out: license texts inside the nupkg, a CycloneDX SBOM in every release,
+  stricter release/tag checks, protected API surface in the snapshot, a tighter golden tolerance and
+  coverage floors, min-of-three performance budgets without a floor, and template fixes (relative
+  `.addin` assembly path, the library `RelayCommand`, the results window actually opens, the
+  `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md`).
+
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).
 
@@ -105,4 +111,4 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.6" to your own CHANGELOG.
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.7" to your own CHANGELOG.

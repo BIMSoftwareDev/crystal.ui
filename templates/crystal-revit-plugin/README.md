@@ -56,8 +56,16 @@ they are not copied to the output.
 ## Installing in Revit
 
 1. Build the project (`Release`, `x64`).
-2. Copy `bin\Release\CrystalRevitPlugin.dll`, `Crystal.UI.dll` and the `.addin` manifest to
-   `%APPDATA%\Autodesk\Revit\Addins\<year>\ (the year the template wrote into the manifest: 2024, 2025 or 2027)` (to the path specified in `<Assembly>`).
+2. Copy the `.addin` manifest and the build output to
+   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (2024, 2025 or 2027 — the manifest's `<Assembly>`
+   is the plain file name, relative to the manifest): `CrystalRevitPlugin.dll`, `Crystal.UI.dll`,
+   the satellite folders (`<culture>\Crystal.UI.resources.dll`) for the cultures you ship, and the
+   `.addin` itself. On Revit 2024 (net48) also copy `System.Text.Json.dll` and its dependencies
+   (`System.Text.Encodings.Web.dll`, `Microsoft.Bcl.AsyncInterfaces.dll`, `System.Memory.dll`,
+   `System.Runtime.CompilerServices.Unsafe.dll`, `System.Threading.Tasks.Extensions.dll`).
+   Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
+   The default (2025) build also loads in Revit 2026 when placed in `Addins\2026\`
+   (the 2025 API is forward-compatible for this template).
 3. Launch Revit: on the Add-Ins tab open the “Crystal.UI” panel → “Clash search”; the pane opens on the right.
 
 ## More

@@ -389,3 +389,21 @@ defects (F6-CON-01, F6-CON-02, F6-CON-03, F6-CON-04, F6-CON-06, F6-CON-07), the 
   the High Contrast subscription (F6-CON-09), the ribbon panel text (F6-CON-10), the implemented
   revit2027 precedence (F6-CON-11), the pane text (F6-CON-12) and the GitHub templates (F6-UP-06).
   Released as 1.3.6.
+- Slice 6-D, 2026-12-23: closed with two external blockers (OPS-01 needs the NUGET_API_KEY secret;
+  PM-11's 1.0.1 ghost release is historical). Closed: the SBOM in every release and the license pack
+  (F6-OPS-05, F6-PM-06), lock files with locked-mode restores (F6-OPS-06), the gh-CLI release and the
+  publish verification (F6-OPS-04, F6-OPS-07), CodeQL credentials/PR branches/cancellation (F6-OPS-08),
+  the strict tag regex (F6-OPS-10), rulesets and Dependabot/security settings via the API (F6-OPS-02,
+  F6-OPS-03, F6-UP-02, F6-UP-03), the min-of-three budgets without the floor and the cache-cleared theme
+  measurement (F6-PERF-01…F6-PERF-04, F6-QA-03, F6-QA-04, F6-QA-12), the fallback theme reuse (F6-PERF-09),
+  the virtualization smoke test (F6-PERF-07), the icon memory assert (F6-PERF-08), the search cache
+  (F6-PERF-11), the protected snapshot surface (F6-QA-07), the tighter tolerance (F6-QA-08), the coverage
+  ratchet (F6-QA-09) and the widened static-resource scan (F6-QA-10), the template defects (F6-CON-01,
+  F6-CON-02, F6-CON-03, F6-CON-04, F6-CON-06, F6-CON-07), the snapshot contract in SEMVER.md (F6-PM-03),
+  the why-a-fork section (F6-PM-04, F6-PM-05, root README), the human release summary (F6-PM-08), the
+  roadmap/support cadence (F6-PM-02, F6-PM-12), the local `Latest` tag deleted and the
+  `upstream-v1.0.0` baseline (F6-PM-11, F6-UP-04, F6-UP-07), the repo description/topics (F6-UP-08),
+  the release-body heading and compare link (F6-UP-09), the commit rule aligned (F6-UP-10), the
+  SECURITY branch fix (F6-UP-11) and UPSTREAM.md (F6-UP-01). Left open by design: package signing
+  (needs a certificate), F6-PERF-06's real Show/render timing and F6-PERF-12's wider coverage (recorded
+  in docs/PERF.md / ROADMAP.md), F6-UP-05's second maintainer (a person, not a commit). Released as 1.3.7.

@@ -69,7 +69,7 @@ only in `README.ru.md` (the English-only guard allowlists that file).
 
 ## Commits and PRs
 
-- A commit in the imperative, with a scope: `fix(DialogHost): use Crystal.Brush.Overlay token`.
+- A commit subject in the imperative (English). A conventional prefix (`fix(DialogHost): …`) is welcome but not enforced — the history contains both styles (round-6 F6-UP-10).
 - A PR: a "what/why" description, before/after screenshots for visual changes (Light and Dark),
   a "Closes #…" note; a change to `README.md` — the same change in the 11 translations (see
   "README translations"); a visual change — the refreshed baselines committed.

@@ -12,7 +12,10 @@ The Crystal.UI fork follows [Semantic Versioning](https://semver.org/) and
 - Attached properties `*Assist` and their names.
 
 The public API snapshot is `tests/Crystal.UI.Tests/PublicApi.snapshot.txt`; the
-`PublicApiSnapshotTests` test fails on any divergence and shows the diff.
+`PublicApiSnapshotTests` test fails on any divergence and shows the diff. The snapshot pins signatures,
+sealed/abstract modifiers, the base type and implemented interfaces (core-library interfaces excluded),
+dependency-property defaults and `[Obsolete]` markers — changing any of them is an API change even when
+no signature moves.
 
 ## Version bump rules
 

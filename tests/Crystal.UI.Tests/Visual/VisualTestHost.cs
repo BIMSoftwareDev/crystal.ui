@@ -28,7 +28,7 @@ internal static class VisualTestHost
     }
 
     /// <summary>Allowed fraction of differing pixels relative to the total.</summary>
-    public const double AllowedDiffFraction = 0.002;
+    public const double AllowedDiffFraction = 0.001;
 
     /// <summary>Channel threshold below which a difference counts as anti-aliasing noise.</summary>
     public const int ChannelNoiseThreshold = 4;

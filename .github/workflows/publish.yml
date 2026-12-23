@@ -37,6 +37,46 @@ jobs:
             --pattern '*.nupkg' --pattern '*.snupkg' --dir artifacts
           ls -l artifacts
 
+      - name: Verify the assets against the release record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::tag '$TAG' is not vX.Y.Z"; exit 1 ;;
+          esac
+          version="${TAG#v}"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.name, .digest] | @tsv' > release-assets.tsv
+          while IFS=$'\t' read -r name digest; do
+            case "$name" in
+              *.nupkg|*.snupkg) ;;
+              *) continue ;;
+            esac
+            expected="${digest#sha256:}"
+            actual="$(sha256sum "artifacts/$name" | cut -d' ' -f1)"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::SHA-256 mismatch for $name (release record $expected, downloaded $actual)"
+              exit 1
+            fi
+            case "$name" in
+              "BIMSoftwareDev.Crystal.UI.$version.nupkg"|"BIMSoftwareDev.Crystal.UI.$version.snupkg"|"BIMSoftwareDev.Crystal.UI.Templates.$version.nupkg") ;;
+              *) echo "::error::unexpected asset $name for tag $TAG"; exit 1 ;;
+            esac
+          done < release-assets.tsv
+          python3 - <<'PYEOF'
+          import glob, zipfile
+          for path in sorted(glob.glob('artifacts/*.nupkg')):
+              if 'Templates' in path:
+                  continue
+              with zipfile.ZipFile(path) as z:
+                  libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
+              expected = ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0']
+              assert libs == expected, (path, libs)
+          print('package lib/ check ok')
+          PYEOF
+
       - name: The tag must be on main
         env:
           TAG: ${{ inputs.tag }}

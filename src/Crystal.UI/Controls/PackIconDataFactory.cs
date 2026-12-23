@@ -108,8 +108,7 @@ namespace Crystal.UI.Controls
             for (var i = 0; i < index.Length; i++)
             {
                 var entry = index[i];
-                if (entry.Key.ToString().IndexOf(trimmed, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    entry.Value.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (entry.Value.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     matches.Add(entry.Key);
                 }
@@ -145,7 +144,9 @@ namespace Crystal.UI.Controls
                     continue;
 
                 var descAttr = (DescriptionAttribute?)Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
-                list.Add(new KeyValuePair<PackIconKind, string>(kind, descAttr?.Description ?? string.Empty));
+                list.Add(new KeyValuePair<PackIconKind, string>(
+                    kind,
+                    kind.ToString() + " " + (descAttr?.Description ?? string.Empty)));
             }
 
             return list.ToArray();

@@ -16,7 +16,10 @@ page; the scenes stay inside the tolerance of the exact comparison.
 | a `CrystalWindow` created and templated on a shared theme | ~21 ms per window | ~209 ms per window | ~5 ms per window |
 
 The numbers are the test output of the last recorded run (run `51091254141`, the `trx` of each TFM); a run
-re-measures them, the table is the last manual transcription.
+re-measures them, the table is the last manual transcription. The net10 column predates the warm-up fix
+(round-6 `F6-PERF-03`): current runs measure the theme there in tens of milliseconds too — the budget rule
+below, not this column, is the contract. All numbers were recorded under the CI coverage collector, which
+inflates them; read them as upper bounds.
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
@@ -24,20 +27,29 @@ the file to the job summary of every run.
 
 ## Budgets
 
-The tests assert `Icons.json` parses in under 600 ms, the theme builds in under 1000 ms on net8 / net10 and
-1600 ms on net48, and a `CrystalWindow` costs less than half of the theme build measured by the same test:
-a window shares the theme, so a window that rebuilt it would spend about the whole theme time (round-5
-`F5-CON-08`; the previous fixed budget of 400 ms was 25× the net8 baseline and would have let that pass).
-The window test warms up with one window before timing three, because the first window of a process pays
-the JIT of the template code. The icon and theme budgets are headroom for a noisy runner — several times
-the values in the table. When the recorded baseline moves, update the table above and the constants in the
-test together.
+Every measurement warms up first (untimed) and then takes the minimum of three runs: a single stopwatch
+reading on a shared runner measures the loudest neighbour, not the library. The theme measurement clears
+the per-thread shared-dictionary cache before each timed build, so it times the parse the first theme in a
+process pays, regardless of test order. The tests assert `Icons.json` parses in under 600 ms, the theme
+builds in under 200 ms on net8/net48 and 350 ms on net10 (recorded ~29/~22/~32 ms), and a `CrystalWindow`
+costs less than half of the theme build measured by the same test — with **no floor**: a window shares the
+theme, so a window that rebuilt it would spend about the whole theme time and fail on every framework
+(round-5 `F5-CON-08`; round-6 `F6-PERF-01`…`F6-PERF-04`). The window timing is ApplyTemplate plus a
+Measure/Arrange pass, not a real Show/render. The icon index memory is asserted too: under 3.1M chars of
+path data (the ~2.89M chars above are kept for the process lifetime, about 5.8 MB as UTF-16). When the
+recorded baseline moves, update the table above and the constants in the test together.
 
 The numbers are in-process and warm-JIT: the CLR and assembly load of the host application is not part of
 them, and the first touch of a type pays its JIT. The cold start of a plugin is dominated by the host
 (Revit), so the library keeps the per-window cost at zero extra theme work: create the theme once
 (`UiTheme.Shared` in the template) and let every window share it; a window then only instantiates the
 template (less than half of the theme build, the window budget).
+
+## Virtualization
+
+The `DataGrid` and `ListBox` templates virtualize by default, so a 1,000-row list realizes only the
+visible rows — a smoke test renders a thousand-row grid offscreen to keep that pinned. Grouping switches
+virtualization off: grouped lists realize every container, so group only what fits.
 
 ## One theme per process
 

@@ -133,4 +133,59 @@ public class ControlSmokeTests
             Assert.IsType<PackIcon>(icon);
         });
     }
+
+    [Fact]
+    public void Virtualizing_grid_renders_a_thousand_rows()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var grid = new DataGrid
+                {
+                    Width = 640,
+                    Height = 320,
+                    AutoGenerateColumns = true,
+                    IsReadOnly = true,
+                };
+                grid.ItemsSource = Enumerable.Range(0, 1000).Select(i => new VirtualizationRow(i)).ToList();
+                grid.Measure(new Size(640, 320));
+                grid.Arrange(new Rect(0, 0, 640, 320));
+                grid.UpdateLayout();
+
+                Assert.Equal(1000, grid.Items.Count);
+                Assert.True(VirtualizingPanel.GetIsVirtualizing(grid), "the DataGrid template turned virtualization off");
+                Assert.False(VirtualizingPanel.GetIsVirtualizingWhenGrouping(grid),
+                    "grouping is expected to stay non-virtualizing (docs/PERF.md)");
+
+                var realized = 0;
+                CountRows(grid, ref realized);
+                Assert.InRange(realized, 1, 100);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    private static void CountRows(DependencyObject parent, ref int count)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is DataGridRow)
+                count++;
+            CountRows(child, ref count);
+        }
+    }
+
+    private sealed class VirtualizationRow(int id)
+    {
+        public int Id { get; } = id;
+    }
 }

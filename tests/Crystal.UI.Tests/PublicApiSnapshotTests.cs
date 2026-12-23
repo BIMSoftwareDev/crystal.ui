@@ -86,25 +86,39 @@ public class PublicApiSnapshotTests
             sb.Append('\n');
 
             var members = new List<string>();
-            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-            foreach (var ctor in type.GetConstructors(flags))
-                members.Add($"  ctor ({Parameters(ctor.GetParameters())})");
+            foreach (var ctor in type.GetConstructors(flags).Where(c => c.IsPublic || c.IsFamily || c.IsFamilyOrAssembly))
+            {
+                var prefix = ctor.IsPublic ? "" : "protected ";
+                members.Add($"  {prefix}ctor ({Parameters(ctor.GetParameters())})");
+            }
 
             foreach (var prop in type.GetProperties(flags))
             {
-                var accessors = (prop.GetMethod?.IsPublic == true ? " get;" : "") +
-                                (prop.SetMethod?.IsPublic == true ? " set;" : "");
-                var mods = (prop.GetMethod ?? prop.SetMethod)?.IsStatic == true ? " static" : "";
+                var get = prop.GetMethod;
+                var set = prop.SetMethod;
+                if (!IsVisibleAccessor(get) && !IsVisibleAccessor(set))
+                    continue;
+
+                var accessors = AccessorText(get) + AccessorText(set);
+                var mods = (get ?? set)?.IsStatic == true ? " static" : "";
                 if (prop.GetCustomAttribute<ObsoleteAttribute>() is not null)
                     mods += " [obsolete]";
-                members.Add($"  prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
+                var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : "protected ";
+                members.Add($"  {prefix}prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
             }
 
             foreach (var field in type.GetFields(flags))
             {
-                if (field.IsSpecialName)
+                var visible = field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly;
+                if (!visible || field.IsSpecialName ||
+                    field.GetCustomAttribute<System.Runtime.CompilerServices.CompilerGeneratedAttribute>() is not null)
+                {
                     continue;
+                }
+
+                var prefix = field.IsPublic ? "" : "protected ";
                 var value = "";
                 if (field.IsLiteral)
                     value = " = " + Convert.ToString(field.GetRawConstantValue(), CultureInfo.InvariantCulture);
@@ -126,23 +140,30 @@ public class PublicApiSnapshotTests
                     }
                 }
                 var mods = field.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
-                members.Add($"  field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
+                members.Add($"  {prefix}field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
             }
 
             foreach (var evt in type.GetEvents(flags))
             {
+                var add = evt.AddMethod;
+                if (add is null || !(add.IsPublic || add.IsFamily || add.IsFamilyOrAssembly))
+                    continue;
+
+                var prefix = add.IsPublic ? "" : "protected ";
                 var mods = evt.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
-                members.Add($"  event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
+                members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
             }
 
             foreach (var method in type.GetMethods(flags))
             {
-                if (method.IsSpecialName)
+                if (method.IsSpecialName || !(method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly))
                     continue;
+
+                var prefix = method.IsPublic ? "" : "protected ";
                 var mods = method.IsStatic ? " static" : "";
                 if (method.GetCustomAttribute<ObsoleteAttribute>() is not null)
                     mods += " [obsolete]";
-                members.Add($"  method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())})");
+                members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())})");
             }
 
             members.Sort(StringComparer.Ordinal);
@@ -151,6 +172,20 @@ public class PublicApiSnapshotTests
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>Whether an accessor is part of the snapshot: public, or a protected extension point (round-6 F6-QA-07).</summary>
+    private static bool IsVisibleAccessor(MethodInfo? accessor) =>
+        accessor is not null && (accessor.IsPublic || accessor.IsFamily || accessor.IsFamilyOrAssembly);
+
+    /// <summary>The snapshot text of one accessor: <c> get;</c> when public, <c> protected get;</c> for an extension point.</summary>
+    private static string AccessorText(MethodInfo? accessor)
+    {
+        if (!IsVisibleAccessor(accessor))
+            return "";
+
+        var name = accessor!.Name.StartsWith("get_", StringComparison.Ordinal) ? "get" : "set";
+        return accessor.IsPublic ? $" {name};" : $" protected {name};";
     }
 
     /// <summary>

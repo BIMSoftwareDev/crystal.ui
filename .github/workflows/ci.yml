@@ -75,7 +75,7 @@ jobs:
         run: python tools/bump_version.py --check
 
       - name: Restore
-        run: dotnet restore Crystal.UI.slnx
+        run: dotnet restore Crystal.UI.slnx --locked-mode
 
       - name: Build
         run: dotnet build Crystal.UI.slnx -c Release --no-restore
@@ -139,9 +139,9 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           $expected = @{
-            'test-results-net8'  = 378
-            'test-results-net10' = 329
-            'test-results-net48' = 329
+            'test-results-net8'  = 379
+            'test-results-net10' = 330
+            'test-results-net48' = 330
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -164,7 +164,7 @@ jobs:
           # Per-TFM line coverage floors: net8 also renders the demo, the sample and the template (the goldens),
           # net10 and net48 run the behaviour tests alone. Each TFM has its own floor and a TFM without a
           # coverage file fails the gate (the cobertura file appears under two paths per run, the max counts).
-          $floors = @{ 'net8.0-windows' = 0.50; 'net10.0-windows' = 0.45; 'net48' = 0.45 }
+          $floors = @{ 'net8.0-windows' = 0.53; 'net10.0-windows' = 0.47; 'net48' = 0.47 }
           $rates = @{}
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
@@ -238,7 +238,7 @@ jobs:
           # not from the loose folder.
           $tplFeed = Join-Path $env:RUNNER_TEMP 'crystal-templates'
           New-Item -ItemType Directory -Force -Path $tplFeed | Out-Null
-          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed
+          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true
           $tplPackage = Get-ChildItem $tplFeed -Filter '*.Templates.*.nupkg' | Select-Object -First 1
           if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
           dotnet new install $tplPackage.FullName
@@ -268,7 +268,7 @@ jobs:
           # the csproj <Version>.
           $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
           New-Item -ItemType Directory -Force -Path $feed | Out-Null
-          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed
+          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true
           $nugetConfig = @(
             '<?xml version="1.0" encoding="utf-8"?>'
             '<configuration>'
@@ -334,7 +334,10 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)$') {
+            throw "tag '$env:GITHUB_REF_NAME' is not vX.Y.Z - the pack job only runs for a version tag"
+          }
+          $version = $Matches[1]
           "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Check tag, csproj version, CHANGELOG and main
@@ -377,10 +380,10 @@ jobs:
         run: >
           dotnet pack src/Crystal.UI/Crystal.UI.csproj
           -c Release -o artifacts
-          -p:Version=$env:VERSION
+          -p:Version=$env:VERSION -p:RestoreLockedMode=true
           && dotnet pack templates/Crystal.UI.Templates.csproj
           -c Release -o artifacts
-          -p:Version=$env:VERSION
+          -p:Version=$env:VERSION -p:RestoreLockedMode=true
 
       - name: Check the package carries every target framework the template can emit
         shell: pwsh
@@ -413,6 +416,7 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $version = $env:VERSION
           $lines = Get-Content CHANGELOG.md
@@ -421,12 +425,77 @@ jobs:
             if ($lines[$i] -match ("^## \[" + [regex]::Escape($version) + "\]")) { $start = $i; break }
           }
           if ($start -lt 0) { throw "no CHANGELOG section for $version" }
-          $body = @()
+          # The heading (version + date) stays, a one-line summary leads, the compare link closes (UP-09, PM-08).
+          $body = @($lines[$start], '',
+            "Crystal.UI $version for net48, net8.0-windows and net10.0-windows (Light, Dark and High Contrast schemes; 21 UI languages).",
+            'BIMSoftwareDev.Crystal.UI (.nupkg/.snupkg) and BIMSoftwareDev.Crystal.UI.Templates; SBOM (CycloneDX) attached.',
+            '')
           for ($i = $start + 1; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match '^## \[') { break }
             $body += $lines[$i]
           }
+          try {
+            $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/tags?per_page=10" --jq '.[].name' | Where-Object { $_ -ne $env:GITHUB_REF_NAME })
+            if ($tags.Count -gt 0) {
+              $body += '', "**Full Changelog**: https://github.com/$env:GITHUB_REPOSITORY/compare/$($tags[0])...$env:GITHUB_REF_NAME"
+            }
+          } catch { Write-Host "compare link skipped: $_" }
           Set-Content -Path release-body.md -Value ($body -join "`n") -Encoding utf8
+
+      - name: SBOM (CycloneDX) for the release artifacts
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # A CycloneDX inventory of what ships: every artifact with its SHA-256, the library
+          # package itself and its declared dependencies. Generated from the artifacts, so it
+          # cannot drift from what is uploaded (F6-OPS-05; package signing waits for a certificate).
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $components = @()
+          foreach ($file in Get-ChildItem artifacts -File | Sort-Object Name) {
+            $components += @{
+              type = 'file'
+              name = $file.Name
+              hashes = @(@{ alg = 'SHA-256'; content = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
+            }
+          }
+          $lib = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } | Select-Object -First 1
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
+          try {
+            $nuspecEntry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+            $reader = New-Object System.IO.StreamReader($nuspecEntry.Open())
+            try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            $components += @{
+              type = 'library'
+              'bom-ref' = "pkg:nuget/BIMSoftwareDev.Crystal.UI@$env:VERSION"
+              name = 'BIMSoftwareDev.Crystal.UI'
+              version = $env:VERSION
+              licenses = @(@{ license = @{ name = 'MIT' } })
+              purl = "pkg:nuget/BIMSoftwareDev.Crystal.UI@$env:VERSION"
+            }
+            $meta = $nuspec.package.metadata
+            if ($meta.dependencies) {
+              foreach ($group in @($meta.dependencies.group)) {
+                foreach ($dep in @($group.dependency)) {
+                  if ($dep) { $components += @{ type = 'library'; name = [string]$dep.id; version = [string]$dep.version } }
+                }
+              }
+            }
+          } finally { $zip.Dispose() }
+          $sbom = @{
+            bomFormat = 'CycloneDX'
+            specVersion = '1.5'
+            version = 1
+            metadata = @{
+              timestamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+              tools = @(@{ vendor = 'BIMSoftwareDev'; name = 'Crystal.UI release pipeline'; version = $env:VERSION })
+              component = @{ type = 'library'; name = 'Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev' }
+            }
+            components = $components
+          }
+          $path = Join-Path artifacts "Crystal.UI-$env:VERSION-sbom.cdx.json"
+          $sbom | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding utf8
+          Write-Host "SBOM written to $path"
 
       - name: Attest build provenance (NuGet packages)
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
@@ -434,11 +503,21 @@ jobs:
           subject-path: artifacts/*
 
       - name: GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          files: artifacts/*
-          body_path: release-body.md
-          generate_release_notes: false
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The first-party gh CLI instead of a third-party action holding write credentials (F6-OPS-07).
+          $tag = $env:GITHUB_REF_NAME
+          $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $files --clobber
+          } else {
+            gh release create $tag --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
+          }
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation/upload failed for $tag" }
 
       - name: NuGet publish (only when NUGET_API_KEY is configured)
         id: nuget

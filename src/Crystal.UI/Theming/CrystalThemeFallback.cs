@@ -19,7 +19,7 @@ namespace Crystal.UI.Theming
             if (HasCrystalTheme(Application.Current?.Resources) || HasCrystalTheme(element.Resources))
                 return;
 
-            _sharedFallbackTheme ??= new CrystalTheme(ThemeManager.Theme);
+            _sharedFallbackTheme ??= ThemeManager.FindCurrentInstance() ?? new CrystalTheme(ThemeManager.Theme);
             element.Resources.MergedDictionaries.Insert(0, _sharedFallbackTheme);
         }
 

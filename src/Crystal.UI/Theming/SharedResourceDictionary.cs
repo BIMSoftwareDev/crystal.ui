@@ -47,5 +47,9 @@ namespace Crystal.UI.Theming
                 }
             }
         }
+
+        /// <summary>Drops every dictionary cached on the current thread. The startup measurement clears the
+        /// cache so a theme build is timed the way the first theme in a process is built.</summary>
+        internal static void ClearCache() => _sharedCache?.Clear();
     }
 }

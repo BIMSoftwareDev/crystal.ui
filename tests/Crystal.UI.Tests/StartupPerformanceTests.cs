@@ -11,16 +11,22 @@ namespace Crystal.UI.Tests;
 
 /// <summary>
 /// Cold start budget: parsing Icons.json (2.9 MB after trimming) and building the theme.
-/// The budgets: <c>Icons.json</c> parses in under 600 ms, the theme builds in under 1000 ms on net8 / net10
-/// and 1600 ms on net48 — headroom over the values recorded in <c>docs/PERF.md</c> (windows-latest) for a
-/// noisy runner. The test catches a regression of an order of magnitude.
-/// The actual milliseconds go to the test output and to <c>startup-perf-*.md</c> next to the test assembly,
-/// which the CI step "Startup performance summary" appends to the job summary.
-/// The window budget measures the per-window cost of an already created theme (a plugin keeps one theme,
-/// docs/PERF.md): the theme is built first, one window warms up the JIT, three <c>CrystalWindow</c> instances
-/// are created and templated, and a window must cost less than half of that theme build — a window that
-/// rebuilt the theme would spend about the whole of it (round-5 F5-CON-08: the old fixed 400 ms was 25x the
-/// net8 baseline).
+/// Every measurement warms up first (untimed) and then takes the minimum of three timed runs —
+/// a single stopwatch reading on a shared runner measures the loudest neighbour, not the library
+/// (round-6 F6-QA-12, F6-PERF-04). The theme measurement clears the per-thread shared-dictionary
+/// cache before each timed build (F6-PERF-05), so the XAML parse the first theme in a process
+/// pays is measured, whatever ran before it.
+/// Budgets are set from the values recorded in <c>docs/PERF.md</c> (windows-latest) with a wide
+/// margin for a noisy runner — they catch an order-of-magnitude regression, not jitter:
+/// Icons.json parses in under 600 ms; the theme builds in under 200 ms on net8/net48 and 350 ms
+/// on net10 (recorded ~29/~22/~32 ms).
+/// The window budget has no floor (round-6 F6-QA-03, F6-PERF-02): a window must cost less than
+/// half of the theme build measured in the same run, so a window that secretly rebuilt the theme
+/// fails on every framework. The window timing is ApplyTemplate plus a Measure/Arrange pass —
+/// not a real Show/render, whose layered-window price stays unmeasured (docs/PERF.md).
+/// The actual milliseconds go to the test output and to one <c>startup-perf-*.md</c> file per
+/// measurement next to the test assembly (overwritten, not appended), which the CI step
+/// "Startup performance summary" collects into the job summary.
 /// The numbers are warm-JIT in-process numbers; the cold process start (CLR + assembly load) is not part of
 /// the unit test run.
 /// </summary>
@@ -31,29 +37,28 @@ public class StartupPerformanceTests
 
     private const long IconBudgetMs = 600;
 
+    /// <summary>Memory budget for the icon index: the trimmed JSON path data as chars (`docs/PERF.md` records ~2.89M).</summary>
+    private const long IconCharsBudget = 3_100_000;
+
     /// <summary>A window must cost less than this share of the theme build measured in the same run.</summary>
     private const int WindowShareOfTheme = 2;
 
-    /// <summary>The floor of the window budget for a tiny theme build (the whole theme is the theme of a plugin).</summary>
-    private const long WindowBudgetFloorMs = 50;
-
-    private static long ThemeBudgetMs => IsNetFramework ? 1600 : 1000;
+    private static long ThemeBudgetMs => IsNetFramework ? 200 : Environment.Version.Major >= 10 ? 350 : 200;
 
     private readonly ITestOutputHelper _output;
 
     public StartupPerformanceTests(ITestOutputHelper output) => _output = output;
 
-    /// <summary>Writes a line to the per-framework markdown file the CI job summary is built from.</summary>
-    private static void WriteSummary(string line)
+    /// <summary>Writes one markdown file per measurement for the CI job summary.</summary>
+    private static void WriteSummary(string slug, string line)
     {
         try
         {
-            var directory = AppContext.BaseDirectory;
             var framework = RuntimeInformation.FrameworkDescription
                 .Replace(' ', '-')
                 .Replace('/', '-');
-            var path = Path.Combine(directory, $"startup-perf-{framework}.md");
-            File.AppendAllText(path, "- " + line + Environment.NewLine);
+            var path = Path.Combine(AppContext.BaseDirectory, $"startup-perf-{framework}-{slug}.md");
+            File.WriteAllText(path, "- " + line + Environment.NewLine);
         }
         catch (IOException)
         {
@@ -63,19 +68,50 @@ public class StartupPerformanceTests
         }
     }
 
+    /// <summary>Warms up, then builds the theme three times with a cleared cache; the minimum is the measurement.</summary>
+    private static (long BestMs, CrystalTheme Theme) MeasureTheme()
+    {
+        _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+
+        CrystalTheme? first = null;
+        var best = long.MaxValue;
+        for (var i = 0; i < 3; i++)
+        {
+            SharedResourceDictionary.ClearCache();
+            var sw = Stopwatch.StartNew();
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            sw.Stop();
+            first ??= theme;
+            best = Math.Min(best, sw.ElapsedMilliseconds);
+        }
+
+        return (best, first!);
+    }
+
     [Fact]
     public void Icon_data_parse_fits_budget()
     {
-        var sw = Stopwatch.StartNew();
         var data = PackIconDataFactory.CreateIcons();
-        sw.Stop();
+        var best = long.MaxValue;
+        for (var i = 0; i < 3; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            data = PackIconDataFactory.CreateIcons();
+            sw.Stop();
+            best = Math.Min(best, sw.ElapsedMilliseconds);
+        }
 
-        var iconsLine = $"Icons.json: {data.Count} icons, parsed in {sw.ElapsedMilliseconds} ms (budget {IconBudgetMs} ms)";
+        long chars = 0;
+        foreach (var value in data.Values)
+            chars += value.Length;
+
+        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best} ms (budget {IconBudgetMs} ms)";
         _output.WriteLine(iconsLine);
-        WriteSummary(iconsLine);
+        WriteSummary("icons", iconsLine);
 
         Assert.NotEmpty(data);
-        Assert.True(sw.ElapsedMilliseconds < IconBudgetMs, $"Parsing Icons.json took {sw.ElapsedMilliseconds} ms (budget {IconBudgetMs} ms)");
+        Assert.True(chars < IconCharsBudget, $"The icon index grew to {chars} chars (budget {IconCharsBudget}) — it is kept for the process lifetime (docs/PERF.md)");
+        Assert.True(best < IconBudgetMs, $"Parsing Icons.json took {best} ms (budget {IconBudgetMs} ms)");
     }
 
     [Fact]
@@ -88,12 +124,7 @@ public class StartupPerformanceTests
             var initial = ThemeManager.Theme;
             try
             {
-                var sw = Stopwatch.StartNew();
-                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
-                sw.Stop();
-                elapsed = sw.ElapsedMilliseconds;
-
-                Assert.NotNull(theme);
+                (elapsed, _) = MeasureTheme();
             }
             finally
             {
@@ -101,9 +132,9 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: created in {elapsed} ms (budget {ThemeBudgetMs} ms)";
+        var themeLine = $"CrystalTheme + controls: created in {elapsed} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms)";
         _output.WriteLine(themeLine);
-        WriteSummary(themeLine);
+        WriteSummary("theme", themeLine);
 
         Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed} ms (budget {ThemeBudgetMs} ms)");
     }
@@ -111,8 +142,7 @@ public class StartupPerformanceTests
     [Fact]
     public void Window_creation_fits_budget()
     {
-        const int windows = 3;
-        var elapsed = 0L;
+        var perWindow = 0L;
         var themeElapsed = 0L;
 
         StaRunner.Run(() =>
@@ -122,27 +152,29 @@ public class StartupPerformanceTests
             {
                 // One theme shared by the windows: the way a plugin keeps it (docs/PERF.md). Its build time is
                 // the scale of the window budget of this run.
-                var build = Stopwatch.StartNew();
-                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
-                build.Stop();
-                themeElapsed = build.ElapsedMilliseconds;
-                VisualTestHost.UseTheme(theme);
+                var measured = MeasureTheme();
+                themeElapsed = measured.BestMs;
+                VisualTestHost.UseTheme(measured.Theme);
 
                 // Warm up: the first window of a process pays the JIT of the template code and the style lookup.
                 var warmup = new CrystalWindow();
                 warmup.ApplyTemplate();
                 warmup.Close();
 
-                var sw = Stopwatch.StartNew();
-                for (var i = 0; i < windows; i++)
+                var best = long.MaxValue;
+                for (var i = 0; i < 3; i++)
                 {
+                    var sw = Stopwatch.StartNew();
                     var window = new CrystalWindow();
                     window.ApplyTemplate();
+                    window.Measure(new System.Windows.Size(1200, 800));
+                    window.Arrange(new System.Windows.Rect(0, 0, 1200, 800));
+                    sw.Stop();
                     window.Close();
+                    best = Math.Min(best, sw.ElapsedMilliseconds);
                 }
 
-                sw.Stop();
-                elapsed = sw.ElapsedMilliseconds;
+                perWindow = best;
             }
             finally
             {
@@ -150,11 +182,10 @@ public class StartupPerformanceTests
             }
         });
 
-        var perWindow = elapsed / windows;
-        var budget = Math.Max(WindowBudgetFloorMs, themeElapsed / WindowShareOfTheme);
-        var windowLine = $"CrystalWindow: ~{perWindow} ms per window ({elapsed} ms for {windows} windows; budget {budget} ms per window = {WindowShareOfTheme}.0 part of the {themeElapsed} ms theme build)";
+        var budget = Math.Max(1L, themeElapsed / WindowShareOfTheme);
+        var windowLine = $"CrystalWindow: {perWindow} ms per window (min of 3, ApplyTemplate + Measure/Arrange; budget {budget} ms per window = {themeElapsed} ms theme build / {WindowShareOfTheme})";
         _output.WriteLine(windowLine);
-        WriteSummary(windowLine);
+        WriteSummary("window", windowLine);
 
         Assert.True(perWindow < budget, $"Creating a CrystalWindow took {perWindow} ms per window (budget {budget} ms per window, theme build {themeElapsed} ms)");
     }

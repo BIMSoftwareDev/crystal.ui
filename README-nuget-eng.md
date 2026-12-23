@@ -66,6 +66,20 @@ The repository contains three projects:
 - **Performance out of the box** — brush freezing (`po:Freeze="True"`), automatic generation of frozen `SolidColorBrush` objects for palettes and lazy caching of vector icon geometry.
 - **Lucide vector icons (`PackIcon`)** — a built-in icon set with size presets, the `{crystal:PackIcon}` markup extension, transforms (`Flip`, `Rotation`, hardware-backed `Spin`) and semantic backdrops `PackIconContainer`.
 - **A complete window infrastructure (`CrystalWindow`)** — a custom window with built-in slots for the system `Banner`, the `Snackbar` notification queue, an in-window `DialogHost` and the modal `CrystalDialog` / `CrystalErrorDialog` windows.
+- **Built for Revit plugins** — targets `net48` (Revit 2024), `net8.0-windows` (Revit 2025/2026) and `net10.0-windows` (Revit 2027 / .NET 10 hosts) from one package, ships a `dotnet new` Revit template, and themes panes and windows created by hand (`CrystalTheme` in `UserControl.Resources`; dialogs get the shared fallback theme).
+- **High Contrast and 21 languages out of the box** — a third, system-color scheme that follows the Windows setting, and English-first UI strings with 20 satellite languages (see `docs/LOCALIZATION.md`).
+
+Why a fork? The upstream 1.0.0 was the theme core; this fork adds the Revit hosts, the High Contrast scheme, the localization, the template and the test gates above. Fit for Revit-plugin work, compared with the established toolkits:
+
+|  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
+| --- | --- | --- | --- | --- | --- |
+| Revit hosts (net48 + net8 + net10 presets) | yes | — | — | — | — |
+| Light / Dark / High Contrast schemes | yes | — | — | — | — |
+| 21 UI languages | yes | — | — | — | — |
+| `dotnet new` Revit plugin template | yes | — | — | — | — |
+| Package dependencies | none | — | — | — | — |
+
+— means "not that toolkit's focus", not "missing": each of them is excellent at its own scope.
 
 ---
 

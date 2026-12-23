@@ -4,6 +4,39 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.7] — 2026-12-23
+
+### Added
+
+- Slice 6-D of the round-6 audit (release, performance, product and upstream — the last slice):
+  a CycloneDX SBOM (`Crystal.UI-<version>-sbom.cdx.json`) in every GitHub Release; `LICENSE.txt` and
+  `NOTICE.md` inside the nupkg; `packages.lock.json` for every project with `--locked-mode` restores in
+  CI and CodeQL; rulesets for `main`/`develop` and `v*` tags, Dependabot alerts and private vulnerability
+  reporting enabled; the `upstream-v1.0.0` baseline tag and `docs/UPSTREAM.md`; `docs/ROADMAP.md` and
+  `.github/SUPPORT.md`; a virtualization smoke test (1,000-row grid).
+- The Revit template: the `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md` (the Revit API from a
+  modeless window, the window `Owner` pattern); the results window actually opens after a scan and
+  reuses its saved placement.
+
+### Changed
+
+- Release pipeline: strict `vX.Y.Z` tag regex; the GitHub Release is created by the first-party `gh`
+  CLI (no third-party release action); the release body keeps the version heading and date, leads with a
+  one-line summary and closes with the Full Changelog compare link; the manual Publish workflow verifies
+  asset hashes, names and package contents before pushing. CodeQL no longer persists credentials, scans
+  PRs to `develop` too, and push/schedule runs are not cancelled.
+- Performance budgets: warm-up + min-of-three everywhere, the shared-dictionary cache cleared before each
+  timed theme build, the window budget is half the same-run theme build with **no floor**, and the theme
+  budgets are 200 ms (net8/net48) / 350 ms (net10); the icon index memory is asserted (< 3.1M chars).
+  The dialog fallback reuses the registered theme instance instead of building a second theme, and icon
+  search no longer runs `Enum.ToString()` per query. Golden tolerance tightened (0.002 → 0.001) and the
+  coverage floors ratcheted (53% net8, 47% net10/net48); the public-API snapshot now includes the
+  protected surface, and the theme-structure scan covers every static resource key, not only `Crystal.*`.
+- Template: the `.addin` `<Assembly>` is the plain file name next to the manifest (Revit does not expand
+  `%APPDATA%`); the pane ViewModel uses the library `RelayCommand` (Cancel enables while busy) and the
+  required install file list is documented.
+
+
 ## [1.3.6] — 2026-12-23
 
 ### Added

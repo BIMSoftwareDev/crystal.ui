@@ -14,7 +14,7 @@ public class ThemeDictionaryStructureTests
     private const int MaxLines = 650;
 
     private static readonly Regex _sourceRegex =
-        new(@"ResourceDictionary\s+Source=""pack://application:,,,/Crystal\.UI;component/Themes/([^""]+)""",
+        new(@"ResourceDictionary\s+Source=""(?:pack://application:,,,/Crystal\.UI;component/Themes/)?([^""]+\.xaml)""",
             RegexOptions.Compiled);
 
     private static readonly Regex _keyRegex = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
@@ -54,9 +54,11 @@ public class ThemeDictionaryStructureTests
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
+            var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            var dir = rel.Contains('/') ? rel.Substring(0, rel.LastIndexOf('/')) : "";
             foreach (Match m in _sourceRegex.Matches(text))
             {
-                var target = RepoPaths.ThemesFile(m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar));
+                var target = RepoPaths.ThemesFile(NormalizeMerge(dir, m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar)));
                 if (!File.Exists(target))
                     missing.Add($"{RepoPaths.RelativeTo(RepoPaths.ThemesDir, file)} -> {m.Groups[1].Value}");
             }
@@ -71,8 +73,13 @@ public class ThemeDictionaryStructureTests
     {
         var merged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        {
+            var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
+            var dir = rel.Contains('/') ? rel.Substring(0, rel.LastIndexOf('/')) : "";
             foreach (Match m in _sourceRegex.Matches(File.ReadAllText(file)))
-                merged.Add(m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar));
+                merged.Add(NormalizeMerge(dir, m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar))
+                    .Replace('/', Path.DirectorySeparatorChar));
+        }
 
         var entryPoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -94,6 +101,11 @@ public class ThemeDictionaryStructureTests
             "Theme dictionary files not merged anywhere:" + Environment.NewLine + string.Join(Environment.NewLine, orphans));
     }
 
+    /// <summary>A relative merge source resolves against the folder of the dictionary that declares it;
+    /// a pack-URI source (or a source in a root dictionary) is already relative to the Themes folder.</summary>
+    private static string NormalizeMerge(string dir, string captured)
+        => captured.Contains('/') || dir.Length == 0 ? captured : dir + "/" + captured;
+
     [Fact]
     public void Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary()
     {
@@ -110,7 +122,10 @@ public class ThemeDictionaryStructureTests
             var text = File.ReadAllText(file);
             texts[rel] = text;
             keys[rel] = _keyRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-            merges[rel] = _sourceRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value.Replace('\\', '/')).ToList();
+            var dir = rel.Contains('/') ? rel.Substring(0, rel.LastIndexOf('/')) : "";
+            merges[rel] = _sourceRegex.Matches(text).Cast<Match>()
+                .Select(m => NormalizeMerge(dir, m.Groups[1].Value.Replace('\\', '/')))
+                .ToList();
         }
 
         var keysByRel = keys.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
@@ -143,7 +158,7 @@ public class ThemeDictionaryStructureTests
             foreach (Match m in _staticRefRegex.Matches(texts[rel]))
             {
                 var key = m.Groups[1].Value;
-                if (key.StartsWith("Crystal.", StringComparison.Ordinal) && !reachable.Contains(key))
+                if (!reachable.Contains(key))
                     unreachable.Add($"{rel}: {key}");
             }
         }

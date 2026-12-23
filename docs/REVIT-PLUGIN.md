@@ -196,19 +196,59 @@ public SnackbarMessageQueue MessageQueue { get; } = new(TimeSpan.FromSeconds(4))
 MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);   // stays until DismissCurrent
 ...
 MessageQueue.DismissCurrent();
-MessageQueue.Enqueue($"Check completed: {found.Count} clashes", SnackbarKind.Success);
+MessageQueue.Enqueue($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
 ```
 
 `SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
 (`DismissCurrent()`), and the `catch` block uses `SnackbarKind.Error` / `Warning`.
-Keep the heavy part in `Task.Run` + `IProgress<double>` for the `ProgressBar` (update the value on
-the UI thread), and cancellation via a `CancellationTokenSource` and a "Cancel" button.
+Keep the pure computation (no Revit API calls) in `Task.Run` + `IProgress<double>` for the
+`ProgressBar` (update the value on the UI thread), and cancellation via a `CancellationTokenSource`
+and a "Cancel" button. Revit API work itself belongs in an `ExternalEvent` handler — next subsection.
 
 ```xml
 <controls:Snackbar MessageQueue="{Binding MessageQueue}"
                    Placement="BottomCenter"
                    Margin="12" />
 ```
+
+### Calling the Revit API from a modeless window
+
+A DockablePane and a modeless window live outside an API event: their handlers run on the Revit UI
+thread, but **not** in an API context — `FilteredElementCollector`, transactions and every other Revit
+API call throw there, and `Task.Run` makes it worse (wrong thread, no context). The way in is
+`ExternalEvent`: a handler object created once with `ExternalEvent.Create(handler)`, raised with
+`Raise()`, and executed by Revit on the UI thread inside an API context:
+
+```csharp
+internal sealed class ClashSearchHandler : IExternalEventHandler
+{
+    private readonly ClashPaneViewModel _viewModel;
+
+    public string GetName() => "Crystal.UI clash search";
+
+    public ExternalEvent CreateEvent() => ExternalEvent.Create(this); // once, at startup
+
+    public void Execute(UIApplication app)
+    {
+        // Revit API context: collect, test, transact here. Pure computation between
+        // calls may go to Task.Run, but every API call stays on this thread.
+        _viewModel.CompleteSearch(app);
+    }
+}
+```
+
+From the pane or window, the button only raises the event (`searchEvent.Raise();`) — never call the
+API inline, and never `Task.Run` the API part. Ownership: set a modeless window's `Owner` to the
+Revit main window handle so it stays above Revit and closes with it:
+
+```csharp
+var window = new ClashResultsWindow();
+new System.Windows.Interop.WindowInteropHelper(window).Owner = app.MainWindowHandle;
+window.Show();
+```
+
+`Idling` is the lighter alternative for periodic polls ("do a little work when Revit is idle"); for a
+user-triggered operation, `ExternalEvent` is the recipe.
 
 ## 6. Window position between runs
 

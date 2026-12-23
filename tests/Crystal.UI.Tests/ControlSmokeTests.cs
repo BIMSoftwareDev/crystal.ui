@@ -300,7 +300,16 @@ public class ControlSmokeTests
                             control.ApplyTemplate();
                         }
 
-                        if (control.Template is null)
+                        // Template exists on Control (and Window via ControlTemplate inheritance
+                        // through FrameworkElement.Style's shadow): read it through the concrete kind.
+                        static ControlTemplate? TemplateOf(FrameworkElement element) => element switch
+                        {
+                            System.Windows.Controls.Control templated => templated.Template,
+                            Window window => window.Template,
+                            _ => null,
+                        };
+
+                        if (TemplateOf(control) is null)
                         {
                             // Keyed-style controls get no template standalone: assign the keyed
                             // style a consumer would set in XAML, then realize it.
@@ -311,7 +320,7 @@ public class ControlSmokeTests
                             {
                                 control.SetResourceReference(FrameworkElement.StyleProperty, styleKey);
                                 control.ApplyTemplate();
-                                if (control.Template is not null)
+                                if (TemplateOf(control) is not null)
                                     break;
                             }
 

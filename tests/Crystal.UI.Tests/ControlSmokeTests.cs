@@ -129,7 +129,7 @@ public class ControlSmokeTests
             Assert.IsType<CrystalWindow>(window);
 
             var icon = XamlReader.Parse(
-                "<crystal:PackIcon xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Kind=\"Home\" />");
+                "<crystal:PackIcon xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Kind=\"House\" />");
             Assert.IsType<PackIcon>(icon);
         });
     }

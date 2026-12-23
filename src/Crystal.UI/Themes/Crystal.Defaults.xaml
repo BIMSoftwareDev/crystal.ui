@@ -5,6 +5,7 @@
         <theming:SharedResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Generic.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/CheckBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ComboBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/DataGrid.xaml" />

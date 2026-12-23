@@ -41,7 +41,7 @@
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
                         </MultiTrigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource Crystal.Brush.Pressed}" />
+                            <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource Crystal.Brush.Secondary.Pressed}" />
                             <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">

@@ -312,4 +312,5 @@
                       ShadowDepth="10"
                       Color="#000000"
                       po:Freeze="True" />
+    <Color x:Key="Crystal.Shadow.Color">#000000</Color>
 </ResourceDictionary>

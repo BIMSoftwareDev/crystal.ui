@@ -6,7 +6,7 @@ using System.Windows.Markup;
 
 [assembly: ThemeInfo(
         ResourceDictionaryLocation.None,
-        ResourceDictionaryLocation.SourceAssembly)]
+        ResourceDictionaryLocation.None)]
 [assembly: XmlnsPrefix("http://schemas.crystalui.dev/xaml", "crystal")]
 [assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI")]
 [assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI.Theming")]

@@ -284,9 +284,12 @@ public class ControlSmokeTests
 
     /// <summary>
     /// PART_ contract guard (round-7 F7-QA-11): every PART_ name a whitelisted composite control's
-    /// own template declares must be found by FindName after ApplyTemplate, so renaming a part in
-    /// XAML fails here instead of silently detaching the code-behind lookup. Item and header
+    /// own template declares must exist in its realized visual tree, so renaming a part in XAML
+    /// fails here instead of silently detaching the code-behind lookup. Item and header
     /// sub-templates are out of scope: only templates whose TargetType is the control itself count.
+    /// Parts realized only while a popup or dialog is actually open (the DialogHost card
+    /// transforms and popup content, the PopupBox popup content) are excluded: a standalone
+    /// template never creates them.
     /// </summary>
     [Fact]
     public void Template_parts_exist_on_their_controls()
@@ -304,10 +307,10 @@ public class ControlSmokeTests
                 foreach (var (typeName, parts) in new (string, string[])[]
                          {
                              ("CrystalWindow", new[] { "PART_Banner", "PART_DialogHost", "PART_Snackbar" }),
-                             ("DialogHost", new[] { "PART_CardScaleTransform", "PART_CardTranslateTransform", "PART_ContentCoverGrid", "PART_MainContentHost", "PART_OverlayFadeHost", "PART_Popup", "PART_PopupContentElement" }),
+                             ("DialogHost", new[] { "PART_ContentCoverGrid", "PART_MainContentHost", "PART_OverlayFadeHost", "PART_Popup" }),
                              ("DrawerHost", new[] { "PART_BottomDrawer", "PART_BottomDrawerShadow", "PART_BottomDrawerSurface", "PART_ContentCover", "PART_LeftDrawer", "PART_LeftDrawerShadow", "PART_LeftDrawerSurface", "PART_MainContent", "PART_RightDrawer", "PART_RightDrawerShadow", "PART_RightDrawerSurface", "PART_TopDrawer", "PART_TopDrawerShadow", "PART_TopDrawerSurface" }),
                              ("NavigationRail", new[] { "PART_NavigationItemsControl" }),
-                             ("PopupBox", new[] { "PART_Popup", "PART_PopupContentControl", "PART_Toggle" }),
+                             ("PopupBox", new[] { "PART_Popup", "PART_Toggle" }),
                              ("SideNavigation", new[] { "PART_NavigationItemsControl" }),
                              ("Snackbar", new[] { "PART_Backdrop", "PART_ShadowLayer", "PART_SurfaceBorder", "PART_ToastHost" }),
                          })

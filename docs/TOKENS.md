@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 211 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 68 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 69 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
@@ -159,7 +159,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | --- | --- | --- |
 | `Banner.Warning.Subtle` | #FFF8C5 | #341A00 |
 | `Banner.Warning.Subtle.Border` | #EAC54F | #693E00 |
-| `Banner.Warning.Icon` | #BF8700 | #D29922 |
+| `Banner.Warning.Icon` | #9A6700 | #D29922 |
 | `Banner.Warning.Filled` | #BF8700 | #9E6A03 |
 | `Banner.Warning.Filled.Border` | #9A6700 | #BB8009 |
 | `Banner.Warning.Filled.Foreground` | #1F2328 | #FFFFFF |
@@ -452,6 +452,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Motion.Slow` | 0:0:0.25 |
 | `Crystal.Motion.Long` | 0:0:0.8 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
+| `Crystal.Motion.SpeedRatio` | 1 |
 
 ## Shadows (`Themes/Tokens/Shadows.xaml`)
 

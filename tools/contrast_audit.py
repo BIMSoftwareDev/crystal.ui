@@ -5,7 +5,8 @@ Reads the Light/Dark palettes and schemes from src/Crystal.UI/Themes, computes
 the contrast ratio of the 'text on background' pairs (AA: 4.5:1), of the
 non-text pairs — control borders, the focus ring, the outline button frame
 (WCAG 1.4.11: 3:1) — and of the state pairs (text over a hover/pressed overlay
-composited on its base surface) and exits with code 1 if any pair is below its
+composited on its base surface), and of the High Contrast
+scheme SystemColors mapping, and exits with code 1 if any pair is below its
 threshold.
 
 Run locally:  python tools/contrast_audit.py
@@ -89,6 +90,7 @@ UI_PAIRS = [
     ("FocusRing.Warning", "Card"),
     ("FocusRing.Destructive", "Background"),
     ("FocusRing.Destructive", "Card"),
+    ("Banner.Warning.Icon", "Banner.Warning.Subtle"),
 ]
 
 # (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is
@@ -107,6 +109,10 @@ STATE_PAIRS = [
     ("Foreground", "Selected", "Card"),
     ("Actionbar.Foreground", "Actionbar.Hover", "Actionbar"),
     ("Actionbar.Foreground", "Actionbar.Pressed", "Actionbar"),
+    ("State.Foreground", "Hover", "Background"),
+    ("State.Foreground", "Hover", "Card"),
+    ("State.Foreground", "Selected", "Background"),
+    ("State.Foreground", "Selected", "Card"),
 ]
 
 _PALETTE_RE = re.compile(r'<Color x:Key="([^"]+)">([^<]+)</Color>')
@@ -223,6 +229,47 @@ def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str
     return problems
 
 
+
+def audit_high_contrast() -> list[str]:
+    """Structural check of the High Contrast scheme: every audited role maps to its SystemColors entry."""
+    text = (THEMES / "Schemes/HighContrast.xaml").read_text(encoding="utf-8-sig")
+    scheme = dict(re.findall(
+        r'x:Key="([^"]+)"\s+Color="\{x:Static SystemColors\.(\w+)\}"', text))
+    required = {
+        "Crystal.Brush.State.Foreground": "HighlightTextColor",
+        "Crystal.Brush.Primary.Foreground": "HighlightTextColor",
+        "Crystal.Brush.Destructive.Foreground": "HighlightTextColor",
+        "Crystal.Brush.Accent.Foreground": "HighlightTextColor",
+        "Crystal.Brush.Hover": "HighlightColor",
+        "Crystal.Brush.Selected": "HighlightColor",
+        "Crystal.Brush.Secondary.Hover": "HighlightColor",
+        "Crystal.Brush.Secondary.Pressed": "HighlightColor",
+        "Crystal.Brush.Secondary.Selected": "HighlightColor",
+        "Crystal.Brush.Actionbar.Hover": "HighlightColor",
+        "Crystal.Brush.Actionbar.Pressed": "HighlightColor",
+        "Crystal.Brush.Input": "WindowFrameColor",
+        "Crystal.Brush.Border.Control": "WindowFrameColor",
+        "Crystal.Brush.FocusRing": "HighlightColor",
+        "Crystal.Brush.Background": "WindowColor",
+        "Crystal.Brush.Card": "WindowColor",
+        "Crystal.Brush.Foreground": "WindowTextColor",
+    }
+    problems: list[str] = []
+    rows = []
+    for key, expected in required.items():
+        actual = scheme.get(key, "(missing)")
+        status = "ok" if actual == expected else "FAIL"
+        rows.append((status, key, actual))
+        if actual != expected:
+            problems.append(
+                f"[HighContrast] {key}: expected SystemColors.{expected}, found {actual}")
+
+    print(f"== HighContrast structure: {len(rows)} roles")
+    for status, key, actual in sorted(rows):
+        print(f"  {status:4} {key:48} -> {actual}")
+    return problems
+
+
 def main() -> int:
     # On Windows stdout defaults to cp1252 — non-ASCII output in the report crashes the script.
     if hasattr(sys.stdout, "reconfigure"):
@@ -240,14 +287,17 @@ def main() -> int:
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
         problems.extend(audit_states(name, palette, scheme, STATE_PAIRS, AA_TEXT))
 
+    problems.extend(audit_high_contrast())
+
     if problems:
         print("\nCONTRAST FAILURES:")
         for p in problems:
             print("  " + p)
         return 1
 
-    print("\nContrast: every text pair passes AA (4.5:1), every non-text pair passes 3:1 and "
-          "every state pair passes AA (4.5:1).")
+    print("\nContrast: every audited text pair passes AA (4.5:1), every audited non-text pair passes 3:1, "
+          "every audited state pair passes AA (4.5:1) and the High Contrast scheme maps every audited "
+          "role to its system colour.")
     return 0
 
 

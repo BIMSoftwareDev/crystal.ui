@@ -220,4 +220,17 @@
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground" Color="{x:Static SystemColors.HighlightTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.State.Foreground" Color="{x:Static SystemColors.HighlightTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tab.Indicator" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />
+
+    <!-- Logo palette for High Contrast: the logo template references these palette colours in every theme. -->
+    <Color x:Key="Crystal.Palette.Display.Blue.2">{x:Static SystemColors.HighlightColor}</Color>
+    <Color x:Key="Crystal.Palette.Display.Blue.3">{x:Static SystemColors.HighlightColor}</Color>
+    <Color x:Key="Crystal.Palette.Display.Blue.4">{x:Static SystemColors.HighlightColor}</Color>
+    <Color x:Key="Crystal.Palette.Display.Blue.5">{x:Static SystemColors.HighlightColor}</Color>
+    <Color x:Key="Crystal.Palette.Display.Blue.6">{x:Static SystemColors.HighlightColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.4">{x:Static SystemColors.GrayTextColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.5">{x:Static SystemColors.GrayTextColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.6">{x:Static SystemColors.WindowTextColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.8">{x:Static SystemColors.WindowTextColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.10">{x:Static SystemColors.WindowTextColor}</Color>
+    <Color x:Key="Crystal.Palette.Neutral.11">{x:Static SystemColors.WindowTextColor}</Color>
 </ResourceDictionary>

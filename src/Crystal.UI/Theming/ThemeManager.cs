@@ -44,6 +44,23 @@ namespace Crystal.UI.Theming
         /// <summary>Occurs after <c>SetTheme</c> switched the theme, once every registered element has been updated.</summary>
         public static event EventHandler<CrystalThemeChangedEventArgs>? ThemeChanged;
 
+        static ThemeManager()
+        {
+            SystemParameters.StaticPropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(SystemParameters.ClientAreaAnimation))
+                    return;
+
+                for (var i = _targets.Count - 1; i >= 0; i--)
+                {
+                    if (_targets[i].TryGetTarget(out var target))
+                        target.RefreshMotionSpeedRatio();
+                    else
+                        _targets.RemoveAt(i);
+                }
+            };
+        }
+
         /// <summary>
         /// Switches the application theme to the given variant, updates every registered theme and raises
         /// <c>ThemeChanged</c>. Does nothing when the variant is already active. Call from the UI thread only.

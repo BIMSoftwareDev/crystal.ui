@@ -57,7 +57,7 @@
                                 <VisualState x:Name="Unchecked" />
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Dot"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -90,7 +90,7 @@
                                         IsHitTestVisible="False"
                                         Visibility="Collapsed"
                                         BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
-                                        BorderThickness="1.5"
+                                        BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
                                         CornerRadius="{Binding Path=(controls:RadioButtonAssist.IndicatorSize), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:RadioButtonAssist.HalfRadiusConverter}, ConverterParameter=2.5}" />
 
                                 <Border x:Name="PART_OuterCircle"
@@ -218,8 +218,16 @@
                             <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
                         </Trigger>
 
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_OuterCircle" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Control}" />
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

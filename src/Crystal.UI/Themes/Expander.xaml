@@ -16,7 +16,7 @@
                 <VisualStateGroup x:Name="ExpansionStates">
                     <VisualStateGroup.Transitions>
                         <VisualTransition To="Expanded">
-                            <Storyboard>
+                            <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                 <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
                                                                Storyboard.TargetProperty="Visibility"
                                                                Duration="0">
@@ -46,7 +46,7 @@
                         </VisualTransition>
 
                         <VisualTransition To="Collapsed">
-                            <Storyboard>
+                            <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                 <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="0"
@@ -77,7 +77,7 @@
                     </VisualStateGroup.Transitions>
 
                     <VisualState x:Name="Expanded">
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1"
@@ -95,7 +95,7 @@
                     </VisualState>
 
                     <VisualState x:Name="Collapsed">
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0"

@@ -4,6 +4,29 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.4] — 2026-12-23
+
+### Fixed
+
+- Slice 6-A of the round-6 audit (`F6-A11Y-01` … `F6-A11Y-09`, `F6-CMP-01` … `F6-CMP-10`, `F6-DSGN-01` … `F6-DSGN-03`,
+  `F6-QA-01`, `F6-QA-02`, `F6-QA-05`, `F6-QA-06`, `F6-QA-11`): the High Contrast grid/list headers and the
+  `State.Foreground` triggers no longer paint text that disappears on `Highlight` (a local `Foreground` on the
+  caption, actionbar and dialog buttons is gone, so the state triggers win); `Snackbar` and `Banner` are live
+  regions and `SnackbarMessage.Title` is shown again; the focus ring of `CheckBox` and its switch variants
+  follows `CheckBoxAssist.IsFocusVisible` (new read-only attached property, like the radio button's) and uses
+  the `Crystal.FocusRing.Thickness` token in all three templates; a clickable `Tag` shows its hover and
+  pressed layers; `ButtonAssist.IconForeground` and `ButtonAssist.TextMargin` are read by the button template
+  (`CoalesceValueConverter`); the clear, reveal and close icon buttons are 24×24 and reachable by keyboard;
+  the Light warning banner icon is darkened to meet 3:1 and audited; the logo palette resolves in High
+  Contrast; `Button.xaml` no longer references the missing `ToolTipInitialShowDelay` key; finite theme
+  storyboards run at `Crystal.Motion.SpeedRatio` (new token), which the theme sets to an effectively instant
+  value while Windows animations are off; `contrast_audit.py` also audits the `State.Foreground` pairs, the
+  warning icon pair and the High Contrast `SystemColors` mapping; the focus and icon-only guards were
+  throwing false negatives (the Setter form of `FocusVisualStyle`, a derived icon-button list, the dialog
+  close and copy buttons named); the High Contrast theme is instantiated by tests with its system colours
+  compared, `ThemeManager.GetSystemTheme()` is tested, and the dialog windows render in a smoke test;
+  `docs/A11Y-FOCUS.md` states the real key count, the `Input` mapping and the reduced-motion mechanism.
+
 ## [1.3.3] — 2026-12-23
 
 ### Added

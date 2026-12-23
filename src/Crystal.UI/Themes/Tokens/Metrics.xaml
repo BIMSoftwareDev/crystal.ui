@@ -95,4 +95,5 @@
     <Duration x:Key="Crystal.Motion.Slow">0:0:0.25</Duration>
     <Duration x:Key="Crystal.Motion.Long">0:0:0.8</Duration>
     <Duration x:Key="Crystal.Motion.ProgressIndeterminate">0:0:2</Duration>
+    <sys:Double x:Key="Crystal.Motion.SpeedRatio">1</sys:Double>
 </ResourceDictionary>

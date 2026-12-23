@@ -141,8 +141,13 @@ namespace Crystal.UI.Theming
             UpdateControlsDictionary();
         }
 
+        internal void RefreshMotionSpeedRatio() =>
+            this[CrystalThemeKeys.Motion.SpeedRatio] =
+                SystemParameters.ClientAreaAnimation ? 1.0d : 100000.0d;
+
         internal void ApplyTheme(CrystalThemeVariant theme)
         {
+            RefreshMotionSpeedRatio();
             if (!_themeCache.TryGetValue(theme, out var next))
             {
                 next = new ResourceDictionary

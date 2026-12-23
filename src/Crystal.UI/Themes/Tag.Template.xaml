@@ -200,6 +200,12 @@
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="PART_Surface" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
             </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="PART_HoverLayer" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="PART_PressedLayer" Property="Visibility" Value="Visible" />
+            </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 </ResourceDictionary>

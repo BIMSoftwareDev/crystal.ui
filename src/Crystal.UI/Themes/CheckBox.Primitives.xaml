@@ -63,7 +63,7 @@
                                 <VisualState x:Name="Unchecked" />
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Glyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -72,7 +72,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Indeterminate">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Glyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -103,7 +103,7 @@
                                         IsHitTestVisible="False"
                                         Visibility="Collapsed"
                                         BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
-                                        BorderThickness="1.5"
+                                        BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
                                         CornerRadius="{Binding Path=(controls:CheckBoxAssist.CornerRadius), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:CheckBoxAssist.FocusRingRadiusConverter}, ConverterParameter=2}" />
 
                                 <Border x:Name="PART_Box"
@@ -265,12 +265,23 @@
                             <Setter TargetName="PART_LabelContainer" Property="Visibility" Value="Collapsed" />
                         </MultiTrigger>
 
+                        <Trigger Property="controls:CheckBoxAssist.IsFocusVisible" Value="True">
+                            <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="controls:CheckBoxAssist.IsInvalid" Value="True">
                             <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
                         </Trigger>
 
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Box" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Control}" />
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

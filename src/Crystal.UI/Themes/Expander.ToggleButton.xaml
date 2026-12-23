@@ -24,7 +24,7 @@
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Unchecked" To="Checked">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
@@ -37,7 +37,7 @@
                                     </VisualTransition>
 
                                     <VisualTransition From="Checked" To="Unchecked">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
@@ -51,7 +51,7 @@
                                 </VisualStateGroup.Transitions>
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                          Storyboard.TargetProperty="Angle"
                                                          To="180"
@@ -60,7 +60,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Unchecked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                          Storyboard.TargetProperty="Angle"
                                                          To="0"
@@ -99,7 +99,7 @@
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Unchecked" To="Checked">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
@@ -120,7 +120,7 @@
                                     </VisualTransition>
 
                                     <VisualTransition From="Checked" To="Unchecked">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
@@ -142,7 +142,7 @@
                                 </VisualStateGroup.Transitions>
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
@@ -155,7 +155,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Unchecked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"

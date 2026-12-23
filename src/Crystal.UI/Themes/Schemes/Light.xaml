@@ -110,7 +110,7 @@
     <!-- Banner — Warning -->
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Subtle"            Color="{StaticResource Crystal.Palette.Yellow.0}"   po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Subtle.Border"     Color="{StaticResource Crystal.Palette.Yellow.2}"   po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Icon"              Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
+    <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Icon"              Color="{StaticResource Crystal.Palette.Yellow.5}"   po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled"            Color="{StaticResource Crystal.Palette.Yellow.4}"   po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled.Border"     Color="{StaticResource Crystal.Palette.Yellow.5}"   po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Banner.Warning.Filled.Foreground" Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />

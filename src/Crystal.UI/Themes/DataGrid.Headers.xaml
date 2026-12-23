@@ -172,7 +172,7 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -193,14 +193,14 @@
                         </MultiTrigger>
 
                         <Trigger Property="SortDirection" Value="Ascending">
-                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                             <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_SortIcon" Property="Data" Value="{StaticResource Crystal.Geometry.DataGrid.SortAsc}" />
                             <Setter TargetName="PART_SortIcon" Property="Stroke" Value="{DynamicResource Crystal.Brush.Primary}" />
                         </Trigger>
 
                         <Trigger Property="SortDirection" Value="Descending">
-                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                             <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_SortIcon" Property="Data" Value="{StaticResource Crystal.Geometry.DataGrid.SortDesc}" />
                             <Setter TargetName="PART_SortIcon" Property="Stroke" Value="{DynamicResource Crystal.Brush.Primary}" />
@@ -249,7 +249,7 @@
                         </Trigger>
                         <Trigger Property="IsRowSelected" Value="True">
                             <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

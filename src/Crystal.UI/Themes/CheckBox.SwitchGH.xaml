@@ -36,7 +36,7 @@
                                 <VisualState x:Name="Unchecked" />
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Track"
                                                          Storyboard.TargetProperty="(controls:CheckBoxAssist.ThumbProgress)"
                                                          To="1"
@@ -65,7 +65,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Indeterminate">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <DoubleAnimation Storyboard.TargetName="PART_Track"
                                                          Storyboard.TargetProperty="(controls:CheckBoxAssist.ThumbProgress)"
                                                          To="0.5"
@@ -313,6 +313,9 @@
                             <Setter TargetName="PART_LabelContainer" Property="Visibility" Value="Collapsed" />
                         </MultiTrigger>
 
+                        <Trigger Property="controls:CheckBoxAssist.IsFocusVisible" Value="True">
+                            <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="controls:CheckBoxAssist.IsInvalid" Value="True">
                             <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
                         </Trigger>
@@ -327,6 +330,7 @@
 
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

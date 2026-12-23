@@ -38,7 +38,7 @@
                             <VisualStateGroup x:Name="PopupStates">
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Closed" To="Open">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <BooleanAnimationUsingKeyFrames Storyboard.TargetName="PART_Popup"
                                                                             Storyboard.TargetProperty="IsOpen">
                                                 <DiscreteBooleanKeyFrame KeyTime="0:0:0" Value="True" />
@@ -97,7 +97,7 @@
                                     </VisualTransition>
 
                                     <VisualTransition From="Open" To="Closed">
-                                        <Storyboard>
+                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                             <BooleanAnimationUsingKeyFrames Storyboard.TargetName="PART_Popup"
                                                                             Storyboard.TargetProperty="IsOpen">
                                                 <DiscreteBooleanKeyFrame KeyTime="0:0:0.12" Value="False" />
@@ -140,7 +140,7 @@
                                 </VisualStateGroup.Transitions>
 
                                 <VisualState x:Name="Open">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <BooleanAnimationUsingKeyFrames Storyboard.TargetName="PART_Popup"
                                                                         Storyboard.TargetProperty="IsOpen"
                                                                         Duration="0">
@@ -170,7 +170,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Closed">
-                                    <Storyboard>
+                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                         <BooleanAnimationUsingKeyFrames Storyboard.TargetName="PART_Popup"
                                                                         Storyboard.TargetProperty="IsOpen"
                                                                         Duration="0">

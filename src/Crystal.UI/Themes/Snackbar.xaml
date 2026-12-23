@@ -24,6 +24,7 @@
 
             <Grid Margin="{TemplateBinding Padding}">
                 <Grid x:Name="PART_ToastHost"
+                      AutomationProperties.LiveSetting="Polite"
                       Visibility="Collapsed"
                       Opacity="0"
                       MinWidth="{TemplateBinding MinToastWidth}"

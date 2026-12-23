@@ -8,7 +8,7 @@
        by the CI step "Check the template pins the library version". -->
   <PropertyGroup>
     <PackageId>BIMSoftwareDev.Crystal.UI.Templates</PackageId>
-    <Version>1.3.3</Version>
+    <Version>1.3.4</Version>
     <Title>Crystal.UI templates</Title>
     <Authors>BIMSoftwareDev</Authors>
     <Description>Project templates for Crystal.UI: "dotnet new crystal-revit-plugin" generates a Revit plugin on Crystal.UI (DockablePane, theme sync, Snackbar, window placement; Revit 2025 / 2026 .NET 8, Revit 2024 .NET Framework 4.8, Revit 2027 .NET 10 variants, plus a --net10 switch for a Revit 2025.5 / 2026.5 host on .NET 10).</Description>

@@ -344,3 +344,12 @@ defects (F6-CON-01, F6-CON-02, F6-CON-03, F6-CON-04, F6-CON-06, F6-CON-07), the 
 
 - Entry state, 2026-12-23: nothing of round 6 is closed yet. This report is the register at `3d12b50`
   (v1.3.2); the audits ran read-only and changed no file of the repository.
+- Slice 6-A, 2026-12-23: closed. High Contrast header/state text (F6-A11Y-01, F6-A11Y-02), live regions and
+  the snackbar title (F6-A11Y-03, F6-CMP-02), the contrast audit coverage (F6-A11Y-04), the focus and icon
+  guards (F6-A11Y-05 = F6-QA-01, F6-QA-02), reduced motion via `Crystal.Motion.SpeedRatio` (F6-A11Y-06),
+  keyboard-reachable 24×24 icon buttons (F6-A11Y-07, F6-A11Y-08), the A11Y-FOCUS corrections (F6-A11Y-09),
+  the check box focus ring with `CheckBoxAssist.IsFocusVisible` (F6-CMP-01), the tag layers (F6-CMP-03),
+  `ButtonAssist.IconForeground`/`TextMargin` (F6-CMP-04), the ring thickness token and the hover/disabled
+  cursor (F6-CMP-06, F6-CMP-07), the warning banner icon (F6-DSGN-01), the High Contrast logo palette
+  (F6-DSGN-02), the tooltip key (F6-DSGN-03), the High Contrast instantiation and colour tests (F6-QA-05,
+  F6-QA-11) and the dialog smoke test (F6-QA-06). Released as 1.3.4.

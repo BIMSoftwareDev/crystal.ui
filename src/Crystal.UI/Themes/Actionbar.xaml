@@ -106,7 +106,6 @@
                                             Visibility="Collapsed"
                                             Command="{x:Static controls:Actionbar.DismissActionbarCommand}"
                                             ToolTip="{TemplateBinding CloseButtonToolTip}"
-                                            Foreground="{DynamicResource Crystal.Brush.Actionbar.MutedForeground}"
                                             Style="{StaticResource Crystal.Actionbar.MenuButton}"
                                             controls:ButtonAssist.Size="IconSm"
                                             controls:ButtonAssist.HasLeadingIcon="True"

@@ -1,4 +1,8 @@
 ﻿using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -38,8 +42,10 @@ public class ThemeTokenParityTests
     [Fact]
     public void High_contrast_scheme_has_the_same_keys_as_light()
     {
-        var light = Keys("Schemes/Light.xaml");
-        var highContrast = Keys("Schemes/HighContrast.xaml");
+        // The High Contrast scheme also carries the logo palette colours; the parity that matters is the
+        // semantic brushes every theme must define.
+        var light = Keys("Schemes/Light.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal));
+        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal));
 
         Assert.NotEmpty(highContrast);
         Assert.Equal(light.OrderBy(x => x), highContrast.OrderBy(x => x));
@@ -135,6 +141,44 @@ public class ThemeTokenParityTests
 
         foreach (var key in new[] { "State.Foreground", "Primary.Foreground", "Destructive.Foreground", "Accent.Foreground" })
             Assert.Equal(text, highContrast["Crystal.Brush." + key]);
+    }
+
+
+    [Fact]
+    public void High_contrast_theme_instantiates_and_resolves_system_colors()
+    {
+        var text = File.ReadAllText(RepoPaths.ThemesFile("Schemes/HighContrast.xaml"));
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Match m in Regex.Matches(text, @"x:Key=""([^""]+)""\s+Color=""\{x:Static SystemColors\.(\w+)\}"""))
+            expected[m.Groups[1].Value] = m.Groups[2].Value;
+
+        Assert.NotEmpty(expected);
+
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.HighContrast, includeControls: false);
+            foreach (var pair in expected)
+            {
+                var key = pair.Key;
+                var colorName = pair.Value;
+                var brush = Assert.IsType<SolidColorBrush>(theme[key]);
+                var expectedColor = (Color)typeof(SystemColors).GetProperty(colorName)!.GetValue(null)!;
+                Assert.True(expectedColor == brush.Color,
+                    $"{key}: expected SystemColors.{colorName} ({expectedColor}), got {brush.Color}");
+            }
+        });
+    }
+
+    [Fact]
+    public void GetSystemTheme_follows_the_windows_high_contrast_setting()
+    {
+        StaRunner.Run(() =>
+        {
+            var expected = SystemParameters.HighContrast
+                ? CrystalThemeVariant.HighContrast
+                : CrystalThemeVariant.Light;
+            Assert.Equal(expected, ThemeManager.GetSystemTheme());
+        });
     }
 
     [Fact]

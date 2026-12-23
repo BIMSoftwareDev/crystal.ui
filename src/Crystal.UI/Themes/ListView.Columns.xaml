@@ -70,7 +70,7 @@
                                 <Condition Property="Role" Value="Normal" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Hover}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -79,6 +79,7 @@
                                 <Condition Property="Role" Value="Normal" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                         </MultiTrigger>
 
                         <Trigger Property="Role" Value="Padding">

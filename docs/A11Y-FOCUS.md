@@ -92,18 +92,18 @@ not only `ToolTip`) or a control's own localized property (`{TemplateBinding Clo
 ## Windows High Contrast
 
 `CrystalThemeVariant.HighContrast` is the third theme variant: `Themes/Schemes/HighContrast.xaml` maps every
-`Crystal.Brush.*` of the Light/Dark schemes (209 keys, the same set — `ThemeTokenParityTests` checks it) to a
+`Crystal.Brush.*` of the Light/Dark schemes (211 keys, the same set — `ThemeTokenParityTests` checks it) to a
 `SystemColors` entry, so the UI follows the Windows High Contrast scheme the user picked:
 
 | Brushes | SystemColors |
 | :--- | :--- |
-| surfaces (`Background`, `Card`, `Popover`, `Muted`, `Secondary`, `Input`, `ToolTip`, the `*.Subtle` fills, …) | `Window` |
+| surfaces (`Background`, `Card`, `Popover`, `Muted`, `Secondary`, `ToolTip`, the `*.Subtle` fills, …) | `Window` |
 | text (`Foreground`, `*.Foreground`, the text of outlined/subtle tags, the inverted banner icons) | `WindowText` |
 | fills, states, icons, dots, focus rings (`Primary`, `Accent`, `Success`, `Destructive`, `Hover`, `Selected`, `FocusRing*`, `Banner.*.Icon`, `Tag.*.Dot`, `Chart.1`) | `Highlight` |
 | text on a fill (`Primary.Foreground`, `*.Filled.Foreground`, `Tag.*.Filled.Foreground`, …) | `HighlightText` |
 | links and accent text (`Link`, `HotTrack`, `Destructive.Text`, `Actionbar.Destructive.Foreground`) | `HotTrack` |
 | muted text (`Muted.Foreground`, `Pale.Foreground`, `Banner.Description`, `Border.Muted`, scroll bar thumb, `Chart.4`) | `GrayText` |
-| borders (`Border`, `Border.Primary`, `Border.Control`, every `*.Border`) | `WindowFrame` |
+| borders (`Input`, `Border`, `Border.Primary`, `Border.Control`, every `*.Border`) | `WindowFrame` |
 
 `Crystal.Brush.Overlay` stays black at 50% opacity. To follow the Windows setting on startup:
 
@@ -145,8 +145,10 @@ release that touches the chrome, the dialogs, the inputs or a theme:
 4. **Text scaling**: 200% (Settings → Accessibility → Text size) and WPF DPI 150%/200% — the header, the
    dialog buttons and the `ComboBox` dropdown hold their content, nothing clips.
 5. **Reduced motion**: Settings → Accessibility → Visual effects → Animation effects off (and a
-   `SystemParameters.ClientAreaAnimation == false` check) — the `Crystal.Motion.*` durations are the only
-   animation lengths the theme uses; the UI stays usable with animations disabled.
+   `SystemParameters.ClientAreaAnimation == false` check) — every finite theme storyboard runs at
+   `Crystal.Motion.SpeedRatio`, which the theme sets to an effectively instant value while the setting is
+   off; the UI stays usable with animations disabled (the indeterminate progress animations are the exception
+   everyone still needs to see progress).
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 

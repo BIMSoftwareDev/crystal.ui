@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Crystal.UI.Controls
@@ -10,6 +11,66 @@ namespace Crystal.UI.Controls
     /// </summary>
     public static partial class CheckBoxAssist
     {
+        #region FocusVisible (:focus-visible)
+
+        private static readonly DependencyPropertyKey IsFocusVisiblePropertyKey =
+            DependencyProperty.RegisterAttachedReadOnly(
+                "IsFocusVisible",
+                typeof(bool),
+                typeof(CheckBoxAssist),
+                new PropertyMetadata(BooleanBoxes.FalseBox));
+
+        /// <summary>
+        /// Identifies the read-only attached property that tells whether the focus ring of a <c>CheckBox</c> should be shown, following the focus-visible behaviour of the web.
+        /// </summary>
+        public static readonly DependencyProperty IsFocusVisibleProperty =
+            IsFocusVisiblePropertyKey.DependencyProperty;
+
+        /// <summary>
+        /// Gets a value indicating whether the focus ring of the check box should be visible.
+        /// </summary>
+        /// <param name="element">The element whose attached property value is being read.</param>
+        public static bool GetIsFocusVisible(DependencyObject element)
+        {
+            if (element is null) throw new ArgumentNullException(nameof(element));
+            return (bool)element.GetValue(IsFocusVisibleProperty);
+        }
+
+        private static void OnCheckBoxPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is DependencyObject d)
+            {
+                d.SetValue(IsFocusVisiblePropertyKey, BooleanBoxes.FalseBox);
+            }
+        }
+
+        private static void OnCheckBoxPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (sender is UIElement { IsKeyboardFocused: true } element &&
+                e.Key is Key.Tab or Key.Space or Key.Enter)
+            {
+                element.SetValue(IsFocusVisiblePropertyKey, BooleanBoxes.TrueBox);
+            }
+        }
+
+        private static void OnCheckBoxGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (sender is DependencyObject d)
+            {
+                var isKeyboard = InputManager.Current?.MostRecentInputDevice is KeyboardDevice;
+                d.SetValue(IsFocusVisiblePropertyKey, BooleanBoxes.Box(isKeyboard));
+            }
+        }
+
+        private static void OnCheckBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (sender is DependencyObject d)
+            {
+                d.SetValue(IsFocusVisiblePropertyKey, BooleanBoxes.FalseBox);
+            }
+        }
+
+        #endregion FocusVisible (:focus-visible)
         #region Size & Layout
 
         /// <summary>

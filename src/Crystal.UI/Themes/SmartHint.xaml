@@ -22,7 +22,7 @@
                 <VisualStateGroup x:Name="ContentStates">
                     <VisualStateGroup.Transitions>
                         <VisualTransition From="*" To="HintHidden">
-                            <Storyboard>
+                            <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                 <DoubleAnimation EasingFunction="{StaticResource Crystal.Easing.SmartHint}"
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
@@ -31,7 +31,7 @@
                             </Storyboard>
                         </VisualTransition>
                         <VisualTransition From="*" To="HintVisible">
-                            <Storyboard>
+                            <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                                 <DoubleAnimation EasingFunction="{StaticResource Crystal.Easing.SmartHint}"
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
@@ -42,7 +42,7 @@
                     </VisualStateGroup.Transitions>
 
                     <VisualState x:Name="HintVisible">
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_HintPresenter"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1"
@@ -51,7 +51,7 @@
                     </VisualState>
 
                     <VisualState x:Name="HintHidden">
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_HintPresenter"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0"

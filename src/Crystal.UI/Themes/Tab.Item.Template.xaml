@@ -287,7 +287,7 @@
                 </MultiTrigger.Conditions>
                 <MultiTrigger.EnterActions>
                     <BeginStoryboard>
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1"
@@ -301,7 +301,7 @@
                 </MultiTrigger.EnterActions>
                 <MultiTrigger.ExitActions>
                     <BeginStoryboard>
-                        <Storyboard>
+                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
                             <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0"

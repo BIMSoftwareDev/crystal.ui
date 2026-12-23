@@ -29,10 +29,16 @@ public class AccessibilityFocusTests
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
+            // The template a style points at can live in the same file outside the style block
+            // (GridSplitter), so the ring check also looks at the whole file.
+            var fileHasRing = Has(text, "PART_FocusRing")
+                || Has(text, "IsKeyboardFocused")
+                || Has(text, "IsKeyboardFocusWithin");
             foreach (Match m in _styleBlock.Matches(text))
             {
                 var block = m.Value;
-                if (!Has(block, "FocusVisualStyle=\"{x:Null}\""))
+                if (!Has(block, "FocusVisualStyle=\"{x:Null}\"")
+                    && !Has(block, "Property=\"FocusVisualStyle\" Value=\"{x:Null}\""))
                     continue;
 
                 var tabbable = Has(block, "Property=\"IsTabStop\" Value=\"True\"")
@@ -42,7 +48,8 @@ public class AccessibilityFocusTests
 
                 var ownRing = Has(block, "PART_FocusRing")
                     || Has(block, "IsKeyboardFocused")
-                    || Has(block, "IsKeyboardFocusWithin");
+                    || Has(block, "IsKeyboardFocusWithin")
+                    || fileHasRing;
                 if (ownRing)
                     continue;
 
@@ -57,57 +64,83 @@ public class AccessibilityFocusTests
     }
 
     // Icon-only buttons without text content: a screen reader takes the name only from
-    // AutomationProperties.Name — it must be set on the element (or in its style).
-    private static readonly (string File, string Part)[] _iconButtons =
-    {
-        ("Actionbar.xaml", "PART_CloseButton"),
-        ("ComboBox.Template.xaml", "PART_ClearButton"),
-        ("ComboBox.Template.xaml", "PART_SearchClearButton"),
-        ("DialogHost.Control.xaml", "PART_CloseButton"),
-        ("DialogHost.Control.xaml", "PART_CopyTextButton"),
-        ("PasswordBox.Template.xaml", "PART_ClearButton"),
-        ("PasswordBox.Template.xaml", "PART_RevealButton"),
-        ("Snackbar.Message.xaml", "PART_CloseButton"),
-        ("Tab.Item.Template.xaml", "PART_CloseButton"),
-        ("Tab.xaml", "PART_ScrollBackButton"),
-        ("Tab.xaml", "PART_ScrollForwardButton"),
-        ("Tab.xaml", "PART_AddTabButton"),
-        ("TextBox.Template.xaml", "PART_ClearButton"),
-        ("Window.xaml", "PinButton"),
-        ("Window.xaml", "MinimizeButton"),
-        ("Window.xaml", "MaximizeButton"),
-        ("Window.xaml", "RestoreButton"),
-        ("Window.xaml", "CloseButton"),
-    };
+    // AutomationProperties.Name — it must be set on the element (or in its style). The candidates are
+    // derived from the theme XAML: a button whose content is an icon (a PackIcon, a Path, or a
+    // ButtonAssist leading/trailing icon) and no text.
+    private static readonly Regex _buttonStart =
+        new(@"<(Button|ToggleButton|RepeatButton)\b[^>]*>", RegexOptions.Singleline | RegexOptions.Compiled);
+
+    private static readonly Regex _styleRef =
+        new(@"Style=""\{(?:Static|Dynamic)Resource\s+([^}]+)\}""", RegexOptions.Compiled);
+
+    private static readonly Regex _targetTypeName =
+        new(@"TargetType=""\{x:Type\s+(?:[^}\s:]+:)?([A-Za-z0-9_]+)\}""", RegexOptions.Compiled);
+
+    private static readonly Regex _elementName =
+        new(@"x:Name=""([^""]+)""", RegexOptions.Compiled);
 
     [Fact]
     public void Icon_only_buttons_have_automation_name()
     {
         var missing = new List<string>();
 
-        foreach (var (file, part) in _iconButtons)
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
-            var path = Path.Combine(RepoPaths.ThemesDir, file);
-            var lines = File.ReadAllLines(path);
-            var start = Array.FindIndex(lines, l => Has(l, $"x:Name=\"{part}\""));
-            if (start < 0)
+            var text = File.ReadAllText(file);
+
+            var namedStyles = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Match style in _styleBlock.Matches(text))
             {
-                missing.Add($"{file}: {part} (element not found)");
-                continue;
+                if (!Has(style.Value, "AutomationProperties.Name"))
+                    continue;
+
+                var key = _key.Match(style.Value).Groups[1].Value;
+                if (key.Length > 0)
+                    namedStyles.Add(key);
+
+                var target = _targetTypeName.Match(style.Value).Groups[1].Value;
+                if (target.Length > 0)
+                    namedStyles.Add("implicit:" + target);
             }
 
-            var end = Math.Min(lines.Length, start + 30);
-            var hasName = false;
-            for (var i = start; i < end; i++)
+            foreach (Match m in _buttonStart.Matches(text))
             {
-                if (Has(lines[i], "AutomationProperties.Name"))
+                var startTag = m.Value;
+                var inner = "";
+                if (!startTag.EndsWith("/>", StringComparison.Ordinal))
                 {
-                    hasName = true;
-                    break;
+                    var close = text.IndexOf("</" + m.Groups[1].Value + ">", m.Index + m.Length, StringComparison.Ordinal);
+                    if (close < 0)
+                        continue;
+
+                    inner = text.Substring(m.Index + m.Length, close - (m.Index + m.Length));
                 }
+
+                var iconOnly = Has(startTag, "LeadingIcon=") || Has(startTag, "TrailingIcon=")
+                    || Has(inner, "PackIcon") || Has(inner, "<Path");
+                if (!iconOnly)
+                    continue;
+
+                // A button whose content is supplied by the consumer, or that carries text, is not icon-only.
+                if (Has(inner, "Content=\"{TemplateBinding Content}\"")
+                    || Has(startTag, "Content=\"{TemplateBinding"))
+                    continue;
+                if (!string.IsNullOrWhiteSpace(Regex.Replace(inner, "<[^>]*>", " ")))
+                    continue;
+
+                if (Has(startTag, "AutomationProperties.Name") || Has(inner, "AutomationProperties.Name"))
+                    continue;
+
+                var styleRef = _styleRef.Match(startTag).Groups[1].Value.Trim();
+                if (styleRef.Length > 0 && namedStyles.Contains(styleRef))
+                    continue;
+                if (namedStyles.Contains("implicit:" + m.Groups[1].Value))
+                    continue;
+
+                var line = text.Substring(0, m.Index).Count(c => c == '\n') + 1;
+                var name = _elementName.Match(startTag).Groups[1].Value;
+                missing.Add($"{Path.GetFileName(file)}:{line} <{m.Groups[1].Value}> {(name.Length > 0 ? name : "(no x:Name)")}");
             }
-            if (!hasName)
-                missing.Add($"{file}: {part}");
         }
 
         Assert.True(missing.Count == 0,

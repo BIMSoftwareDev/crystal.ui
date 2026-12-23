@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Data;
 using System.Windows.Media;
 
@@ -44,6 +46,39 @@ namespace Crystal.UI.Controls
     /// </summary>
     public static partial class CheckBoxAssist
     {
+        private static class BooleanBoxes
+        {
+            internal static readonly object TrueBox = true;
+            internal static readonly object FalseBox = false;
+
+            internal static object Box(bool value) => value ? TrueBox : FalseBox;
+        }
+
+        static CheckBoxAssist()
+        {
+            EventManager.RegisterClassHandler(
+                typeof(CheckBox),
+                UIElement.PreviewMouseDownEvent,
+                new MouseButtonEventHandler(OnCheckBoxPreviewMouseDown),
+                handledEventsToo: true);
+
+            EventManager.RegisterClassHandler(
+                typeof(CheckBox),
+                UIElement.PreviewKeyDownEvent,
+                new KeyEventHandler(OnCheckBoxPreviewKeyDown),
+                handledEventsToo: true);
+
+            EventManager.RegisterClassHandler(
+                typeof(CheckBox),
+                UIElement.GotKeyboardFocusEvent,
+                new KeyboardFocusChangedEventHandler(OnCheckBoxGotKeyboardFocus));
+
+            EventManager.RegisterClassHandler(
+                typeof(CheckBox),
+                UIElement.LostKeyboardFocusEvent,
+                new KeyboardFocusChangedEventHandler(OnCheckBoxLostKeyboardFocus));
+        }
+
         /// <summary>
         /// Converter that adds the focus ring offset to a corner radius, so the focus visual follows the rounded indicator.
         /// </summary>

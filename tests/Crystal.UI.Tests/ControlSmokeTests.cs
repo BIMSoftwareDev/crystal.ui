@@ -75,4 +75,46 @@ public class ControlSmokeTests
         Assert.True(failures.Count == 0,
             "Some controls did not render offscreen:\n" + string.Join("\n", failures));
     }
+
+    [Fact]
+    public void Dialog_windows_apply_their_template_without_exception()
+    {
+        var failures = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                foreach (var (key, create) in new (string, Func<CrystalDialogBase>)[]
+                         {
+                             ("Crystal.Dialog", () => new CrystalDialog()),
+                             ("Crystal.ErrorDialog", () => new CrystalErrorDialog()),
+                         })
+                {
+                    try
+                    {
+                        var dialog = create();
+                        dialog.SetResourceReference(FrameworkElement.StyleProperty, key);
+                        dialog.ApplyTemplate();
+                        Assert.NotNull(dialog.Template);
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add($"{key}: {ex.GetType().Name}: {ex.Message}");
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0,
+            "Dialog windows did not apply their template:\n" + string.Join("\n", failures));
+    }
 }

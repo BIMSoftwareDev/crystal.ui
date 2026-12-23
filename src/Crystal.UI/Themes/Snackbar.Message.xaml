@@ -5,12 +5,15 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     xmlns:loc="clr-namespace:Crystal.UI.Localization"
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters"
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Snackbar.Parts.xaml" />
     </ResourceDictionary.MergedDictionaries>
+
+    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
 
     <Style x:Key="Crystal.SnackbarMessage" TargetType="{x:Type controls:SnackbarMessage}">
         <Setter Property="Focusable" Value="False" />
@@ -24,7 +27,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:SnackbarMessage}">
-                    <Grid MaxHeight="{Binding Path=(controls:SnackbarMessage.ContentMaxHeight), RelativeSource={RelativeSource TemplatedParent}}">
+                    <Grid AutomationProperties.LiveSetting="Polite"
+                              MaxHeight="{Binding Path=(controls:SnackbarMessage.ContentMaxHeight), RelativeSource={RelativeSource TemplatedParent}}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
@@ -84,7 +88,7 @@
                                         VerticalAlignment="Center"
                                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
                                 <ContentPresenter x:Name="PART_TitlePresenter"
-                                                  Visibility="Collapsed"
+                                                  Visibility="{TemplateBinding Title, Converter={StaticResource TextVisibilityConverter}}"
                                                   Margin="0,0,0,2"
                                                   Content="{TemplateBinding Title}"
                                                   ContentTemplate="{TemplateBinding TitleTemplate}"

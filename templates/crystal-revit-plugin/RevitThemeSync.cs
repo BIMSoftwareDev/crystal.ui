@@ -34,7 +34,7 @@ internal static class RevitThemeSync
     private static void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is not null
-            && e.PropertyName.Contains("HighContrast", StringComparison.OrdinalIgnoreCase))
+            && e.PropertyName.IndexOf("HighContrast", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             ApplyFromRevit();
         }

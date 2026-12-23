@@ -71,7 +71,7 @@
     <value>結果なし</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
-    <value>承諾</value>
+    <value>承認</value>
   </data>
   <data name="Dialog.Reject" xml:space="preserve">
     <value>いいえ</value>
@@ -93,6 +93,9 @@
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>表示するデータがありません</value>
+  </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
   </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>キャンセル</value>

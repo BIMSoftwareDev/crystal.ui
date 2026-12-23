@@ -200,7 +200,7 @@
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Tag_LeadingIcon">
                         <StackPanel Orientation="Horizontal">
-                            <controls:Tag Content="v2.4.0"
+                            <controls:Tag Content="v1.4.0"
                                           LeadingIcon="CodeXml"
                                           Variant="Outline"
                                           Color="Primary"

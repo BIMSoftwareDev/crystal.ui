@@ -77,7 +77,7 @@ public partial class ClashResultsWindow : CrystalWindow
         catch (Exception ex)
         {
             DismissCurrentSnackbar();
-            ShowSnackbar($"Clash search failed: {ex.Message}", SnackbarKind.Error);
+            ShowSnackbar("Clash search failed. See the Revit Output window for details.", SnackbarKind.Error);
         }
     }
 }

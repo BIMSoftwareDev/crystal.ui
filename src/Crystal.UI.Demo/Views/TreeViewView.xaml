@@ -200,7 +200,7 @@
                     <smtx:XamlDisplay UniqueKey="TreeView_Counters_And_Icons">
                         <TreeView Width="320"
                                   Style="{StaticResource Crystal.TreeView.Bordered}">
-                            <TreeViewItem Header="Release tasks v2.4"
+                            <TreeViewItem Header="Release tasks v1.4"
                                           IsExpanded="True"
                                           controls:TreeViewItemAssist.LeadingIcon="Folder"
                                           controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen"
@@ -239,6 +239,7 @@
                                 <controls:TreeViewItemAssist.TrailingContent>
                                     <Button Style="{StaticResource Crystal.Button.Ghost}"
                                             ToolTip="Add a file"
+                                            AutomationProperties.Name="Add a file"
                                             controls:ButtonAssist.Size="IconXs"
                                             controls:ButtonAssist.HasLeadingIcon="True"
                                             controls:ButtonAssist.LeadingIcon="Plus" />
@@ -250,6 +251,7 @@
                                     <controls:TreeViewItemAssist.TrailingContent>
                                         <Button Style="{StaticResource Crystal.Button.Ghost}"
                                                 ToolTip="Advanced"
+                                                AutomationProperties.Name="Advanced"
                                                 controls:ButtonAssist.Size="IconXs"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Ellipsis" />
@@ -261,6 +263,7 @@
                                     <controls:TreeViewItemAssist.TrailingContent>
                                         <Button Style="{StaticResource Crystal.Button.Ghost}"
                                                 ToolTip="Advanced"
+                                                AutomationProperties.Name="Advanced"
                                                 controls:ButtonAssist.Size="IconXs"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Ellipsis" />

@@ -68,7 +68,7 @@
                     BorderThickness="0 0 0 1"
                     controls:ElevationAssist.Elevation="Large">
                 <Grid>
-                    <TextBlock Text="Crystal XAML ToolKit"
+                    <TextBlock Text="Crystal.UI"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -122,6 +122,7 @@
 
                         <CheckBox Margin="8 0 8 0"
                                   IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
+                                  AutomationProperties.Name="Dark theme"
                                   Style="{StaticResource Crystal.SwitchCheckBox}" />
 
                         <controls:PackIcon Kind="Moon"

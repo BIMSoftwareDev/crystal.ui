@@ -55,7 +55,8 @@
                                     Padding="0"
                                     BorderThickness="0"
                                     Background="Transparent"
-                                    ToolTip="{Binding Key}">
+                                    ToolTip="{Binding Key}"
+                                    AutomationProperties.Name="{Binding Key}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Height="44"

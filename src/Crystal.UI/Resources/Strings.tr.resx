@@ -94,6 +94,9 @@
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Görüntülenecek veri yok</value>
   </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Tümünü seç</value>
+  </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>İptal</value>
   </data>

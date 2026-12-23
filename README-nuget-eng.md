@@ -293,7 +293,7 @@ HTML previews are in `docs/preview/composites`.
 
 ### Building the repository from source
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` and `.NET 10 SDK` (the CLI build of the `.slnx` file needs **.NET SDK 10.0.100+** — `global.json` pins it)
+- **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100), `.NET 8 SDK` (net8.0-windows tests), `.NET Framework 4.8 Developer Pack` (net48 target)
 
 Cloning and running the demo application from the command line:
 

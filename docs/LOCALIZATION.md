@@ -54,12 +54,18 @@ CultureInfo.CurrentUICulture = new CultureInfo("en-US");
 // Portuguese (Brazil), Polish, Czech, Hungarian, Japanese, Korean, Chinese (Simplified and Traditional),
 // Dutch, Turkish, Swedish, Danish, Norwegian, Finnish:
 CultureInfo.CurrentUICulture = new CultureInfo("ru-RU"); // e.g. "de-DE", "ja-JP", "zh-Hans", "pt-BR"
+CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture;
 ```
+
+Set **both** cultures. The UI strings follow `CurrentUICulture`, but formatted numbers, percents,
+dates and search folding follow `CurrentCulture` — setting only the UI culture leaves those in the
+OS culture and produces a mixed-locale UI (round-7 F7-I18N-01).
 
 For a plugin with several threads set the default for new threads as well:
 
 ```csharp
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture;
 ```
 
 The culture is the user's (or the saved setting's) choice; a typical recipe:
@@ -91,6 +97,7 @@ var culture = settings.Language switch
 };
 CultureInfo.CurrentUICulture = new CultureInfo(culture);
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture;
 ```
 
 Already-created controls keep the strings they were loaded with: changing the culture at runtime affects
@@ -135,6 +142,13 @@ use a satellite at all; an RTL add-in is out of scope of this library.
    `Satellite_placeholders_match_the_neutral_resource` and `Satellites_do_not_copy_the_neutral_english_text`
    guard the key parity, the `{n}` placeholders and untranslated copies for every satellite.
 
+### Regional aliases
+
+The satellite lookup is the standard .NET resource fallback (exact culture, then parents, then the
+neutral English). Regional spellings without their own satellite resolve to the nearest shipped one:
+`pt-PT`/`pt-AO` → `pt`, `nb-NO`/`nn-NO` → `nb`, `zh-CN`/`zh-SG` → `zh-Hans`, `zh-TW`/`zh-HK` →
+`zh-Hant`, `en-GB`/`en-AU` → neutral English. `zh-CN`, `zh-TW` and `pt-PT` are covered by tests.
+
 ## What is localized, what is not
 
 - Localized: dialog buttons and titles, the search box hint and the "no results" text, the empty DataGrid
@@ -147,3 +161,6 @@ use a satellite at all; an RTL add-in is out of scope of this library.
 - Not localized: the demo application and the sample windows (English, by design), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
 - The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
+- Not localized: the five `RoutedUICommand` texts (`Clear`, `Close` and similar command labels) and
+  PackIcon glyph names stay English — a command's text is also its menu-header fallback, so apps that
+  show it should localize at the menu level (round-7 F7-I18N-02).

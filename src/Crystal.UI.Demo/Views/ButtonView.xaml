@@ -195,6 +195,7 @@
                     <smtx:XamlDisplay UniqueKey="Button_IconOnly_Xs">
                         <Button Content="{x:Null}"
                                 ToolTip="Copy (IconXs)"
+                                AutomationProperties.Name="Copy (IconXs)"
                                 Style="{StaticResource Crystal.Button.Outline}"
                                 controls:ButtonAssist.Size="IconXs"
                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -207,6 +208,7 @@
                     <smtx:XamlDisplay UniqueKey="Button_IconOnly_Sm">
                         <Button Content="{x:Null}"
                                 ToolTip="Code (IconSm)"
+                                AutomationProperties.Name="Code (IconSm)"
                                 Style="{StaticResource Crystal.Button.Secondary}"
                                 controls:ButtonAssist.Size="IconSm"
                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -219,6 +221,7 @@
                     <smtx:XamlDisplay UniqueKey="Button_IconOnly_Default">
                         <Button Content="{x:Null}"
                                 ToolTip="Information (Icon)"
+                                AutomationProperties.Name="Information (Icon)"
                                 Style="{StaticResource Crystal.Button.Primary}"
                                 controls:ButtonAssist.Size="Icon"
                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -231,6 +234,7 @@
                     <smtx:XamlDisplay UniqueKey="Button_IconOnly_Lg">
                         <Button Content="{x:Null}"
                                 ToolTip="Confirm (IconLg)"
+                                AutomationProperties.Name="Confirm (IconLg)"
                                 Style="{StaticResource Crystal.Button.Success}"
                                 controls:ButtonAssist.Size="IconLg"
                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -243,6 +247,7 @@
                     <smtx:XamlDisplay UniqueKey="Button_IconOnly_Ghost">
                         <Button Content="{x:Null}"
                                 ToolTip="Close (Ghost)"
+                                AutomationProperties.Name="Close (Ghost)"
                                 Style="{StaticResource Crystal.Button.Ghost}"
                                 controls:ButtonAssist.Size="Icon"
                                 controls:ButtonAssist.HasLeadingIcon="True"

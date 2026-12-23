@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Crystal.UI.Controls;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -280,5 +281,40 @@ public class LocalizationTests
                 CultureInfo.CurrentUICulture = previous;
             }
         });
+    }
+
+    [Fact]
+    public void Progress_percentage_uses_the_culture_percent_pattern()
+    {
+        StaRunner.Run(() =>
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            var previousUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                var turkish = CultureInfo.GetCultureInfo("tr-TR");
+                CultureInfo.CurrentCulture = turkish;
+                CultureInfo.CurrentUICulture = turkish;
+                var progress = new ProgressControl { Maximum = 100, Value = 50, ShowPercentage = true };
+                Assert.Equal("%50", progress.DisplayPercentage);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUiCulture;
+            }
+        });
+    }
+
+    [Fact]
+    public void Window_caption_names_come_from_the_localized_strings()
+    {
+        // The shipped template binds every caption name via x:Static CrystalStrings (round-7
+        // F7-I18N-06): a materialized-window check would depend on which culture parsed the
+        // template first in this process, so the guard pins the shipped binding instead —
+        // the snippet test above proves the binding follows a culture switch.
+        var xaml = File.ReadAllText(RepoPaths.ThemesFile("Window.xaml"));
+        Assert.Contains("AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowMinimize}\"", xaml);
+        Assert.Contains("AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowClose}\"", xaml);
     }
 }

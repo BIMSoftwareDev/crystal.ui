@@ -94,6 +94,9 @@
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Nessun dato da visualizzare</value>
   </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Seleziona tutto</value>
+  </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Annulla</value>
   </data>

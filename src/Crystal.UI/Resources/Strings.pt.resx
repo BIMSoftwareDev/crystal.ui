@@ -94,6 +94,9 @@
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Sem dados para exibir</value>
   </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
@@ -113,7 +116,7 @@
     <value>Mostrar palavra-passe</value>
   </data>
   <data name="PasswordBox.HidePassword" xml:space="preserve">
-    <value>Ocultar senha</value>
+    <value>Ocultar palavra-passe</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Dispensar</value>

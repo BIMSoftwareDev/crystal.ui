@@ -329,6 +329,7 @@
                                       IsChecked="{Binding IsPopupOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                       IsTabStop="{TemplateBinding IsTabStop}"
                                       TabIndex="{TemplateBinding TabIndex}"
+                                      AutomationProperties.Name="{TemplateBinding ToggleAutomationName}"
                                       Style="{StaticResource Crystal.FloatingFabToggleStyle}" />
 
                         <controls:PopupEx x:Name="PART_Popup"

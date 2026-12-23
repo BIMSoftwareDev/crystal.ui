@@ -98,6 +98,20 @@ namespace Crystal.UI.Controls
             set => SetValue(ToggleStyleProperty, value);
         }
 
+        /// <summary>Identifies the <c>ToggleAutomationName</c> dependency property.</summary>
+        public static readonly DependencyProperty ToggleAutomationNameProperty =
+            DependencyProperty.Register(nameof(ToggleAutomationName), typeof(string), typeof(PopupBox), new PropertyMetadata(null));
+
+        /// <summary>
+        /// Gets or sets the automation name of the toggle button. Set it when the toggle shows only
+        /// an icon, so screen readers can announce it (round-7 F7-A11Y-07).
+        /// </summary>
+        public string? ToggleAutomationName
+        {
+            get => (string?)GetValue(ToggleAutomationNameProperty);
+            set => SetValue(ToggleAutomationNameProperty, value);
+        }
+
         #endregion Toggle Properties
 
         #region Popup Content & Appearance Properties

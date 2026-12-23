@@ -94,6 +94,9 @@
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Nincs megjeleníthető adat</value>
   </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Mind kijelölése</value>
+  </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Mégse</value>
   </data>
@@ -131,10 +134,10 @@
     <value>Új lap</value>
   </data>
   <data name="Window.Minimize" xml:space="preserve">
-    <value>Kis méret</value>
+    <value>Kisebbítés</value>
   </data>
   <data name="Window.Maximize" xml:space="preserve">
-    <value>Nagy méret</value>
+    <value>Nagyobbítás</value>
   </data>
   <data name="Window.Restore" xml:space="preserve">
     <value>Visszaállítás</value>

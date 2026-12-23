@@ -18,7 +18,7 @@
                        FontSize="{DynamicResource Crystal.FontSize.Heading}"
                        FontWeight="SemiBold" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Checking intersections between sets of model elements"
+                       Text="Finding intersections between sets of model elements"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        TextWrapping="Wrap" />
         </StackPanel>

@@ -4,6 +4,31 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-23
+
+### Added
+
+- Slice 7-C of the round-7 audit: `PopupBox.ToggleAutomationName` for naming an icon-only popup
+  toggle; a localized, keyboard-focusable DataGrid select-all corner (`DataGrid.SelectAll` in all
+  21 languages); automation names on the demo's and sample's icon-only controls (theme switch, tree
+  trailing buttons, icon-size showcase, rule delete, set swap); tr-TR percent-pattern and
+  shipped-template caption-name guard tests.
+
+### Changed
+
+- Sample vocabulary unified on "clash search" with severity (`Critical`/`Warning`) kept apart from
+  status (`New`/`In progress`/`Resolved`); the sample numbers reconcile (12 critical + 35 soft = 47,
+  card shows 35); "Ignorings" → "Ignored". Demo brand and framework voice unified (`Crystal.UI`,
+  .NET Framework 4.8 + .NET 8 + .NET 10, v1.4 demo data). `docs/LOCALIZATION.md` prescribes setting
+  both cultures, documents the regional-alias fallback and scopes the unlocalized command/icon texts.
+
+### Fixed
+
+- Three translations: pt-PT hide-password now uses the Portugal term, ja dialog Accept is 承認,
+  hu Minimize/Maximize are verbs (Kisebbítés/Nagyobbítás). Template failure snackbars no longer leak
+  raw exception text. Dialog XML docs say "Accept", not "OK". The README SDK requirement names
+  .NET SDK 10.0.100+ as required.
+
 ## [1.4.1] — 2026-12-23
 
 ### Fixed

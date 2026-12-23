@@ -74,6 +74,7 @@ it is the same in both themes.
 
 - After changing the accent, run `python tools/contrast_audit.py` if you
   override `Primary`/`Accent`/`Destructive` — the text contrast on them
-  must be at least 4.5:1.
+  must be at least 4.5:1. The audit checks the library's own themes; check
+  your brand pairs against the same 4.5:1 text / 3:1 UI thresholds.
 - The tests in `tests/Crystal.UI.Tests` keep an eye on Light/Dark key parity and
   reference resolvability: new or renamed keys in the theme must exist in all three schemes (Light, Dark and High Contrast).

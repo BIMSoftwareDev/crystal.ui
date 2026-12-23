@@ -123,7 +123,7 @@
                                 <ColumnDefinition Width="360" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:Card Grid.Column="0" Header="Ignorings · 3 pairs">
+                            <controls:Card Grid.Column="0" Header="Ignored · 3 pairs">
                                 <StackPanel Margin="16,8">
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
@@ -203,7 +203,7 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Ignorings">
+            <TabItem Header="Ignored">
                 <TextBlock Margin="16"
                            Text="The list of ignored pairs is the bottom card on the “Check rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />

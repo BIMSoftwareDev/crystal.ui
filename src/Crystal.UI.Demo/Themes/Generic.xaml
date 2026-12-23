@@ -188,6 +188,7 @@
                                                         Command="{x:Static local:XamlDisplayEx.CopyXamlCommand}"
                                                         CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                                         ToolTip="Copy the XAML"
+                                                        AutomationProperties.Name="Copy the XAML"
                                                         Margin="0,0,2,0"
                                                         Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
@@ -197,6 +198,7 @@
 
                                                 <Button Command="{x:Static controls:PopupBox.ClosePopupCommand}"
                                                         ToolTip="Close (Esc)"
+                                                        AutomationProperties.Name="Close (Esc)"
                                                         Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
                                                         controls:ButtonAssist.Size="IconXs"

@@ -14,7 +14,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="New check" Margin="0,0,8,0"
+                    <Button Content="New clash search" Margin="0,0,8,0"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Search"
@@ -58,7 +58,7 @@
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Needs review" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="23" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock Text="35" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="soft, clearance under 10 mm" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>

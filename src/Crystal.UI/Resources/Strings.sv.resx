@@ -94,6 +94,9 @@
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Inga data att visa</value>
   </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Markera alla</value>
+  </data>
   <data name="Progress.Cancel" xml:space="preserve">
     <value>Avbryt</value>
   </data>

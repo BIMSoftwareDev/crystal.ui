@@ -14,7 +14,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 
 ```xml
 <!-- before -->
-<PackageReference Include="Crystal.UI" Version="1.4.1" />
+<PackageReference Include="Crystal.UI" Version="1.5.0" />
 <!-- after -->
 <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.4.0" />
 ```
@@ -90,6 +90,12 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 - **1.4.0** (round 7, slice 7-A) — behavior of the 6-B controls completed: `Slider` ticks + focus
   ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
   icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
+
+- **1.5.0** (round 7, slice 7-C) — `PopupBox.ToggleAutomationName` for naming an icon-only popup
+  toggle and a localized, keyboard-focusable DataGrid select-all corner; sample/demo text and
+  translation corrections. No public API removed or changed in shape. (The unused
+  `SelectionBackgroundOpacity`/`IconForeground` navigation DPs and the UIA toggle pattern for
+  navigation items are decided in 7-D.)
 
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).

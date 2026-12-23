@@ -55,6 +55,9 @@ public static class CrystalStrings
     /// <summary>Text of the empty DataGrid table.</summary>
     public static string DataGridEmptyText => Get("DataGrid.EmptyText");
 
+    /// <summary>Gets the localized "select all" name of the DataGrid corner button.</summary>
+    public static string DataGridSelectAll => Get("DataGrid.SelectAll");
+
     /// <summary>Cancel button in the progress indicator.</summary>
     public static string ProgressCancel => Get("Progress.Cancel");
 

@@ -94,7 +94,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         // Long operation: keep the “Loading” notification while the check runs,
         // and close it when it finishes.
-        MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);
+        MessageQueue.Enqueue("Searching the model…", SnackbarKind.Loading);
 
         try
         {
@@ -143,7 +143,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         {
             Status = "Clash search failed";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue($"Clash search failed: {ex.Message}", SnackbarKind.Error);
+            MessageQueue.Enqueue("Clash search failed. See the Revit Output window for details.", SnackbarKind.Error);
         }
         finally
         {

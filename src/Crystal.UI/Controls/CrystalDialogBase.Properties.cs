@@ -243,7 +243,7 @@ namespace Crystal.UI.Controls
                 new PropertyMetadata(null, null, CoerceAcceptButtonLabel));
 
         /// <summary>
-        /// Text of the accept button; the localized "OK" by default.
+        /// Text of the accept button; the localized "Accept" by default.
         /// </summary>
         public string? AcceptButtonLabel
         {

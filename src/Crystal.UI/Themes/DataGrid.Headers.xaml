@@ -61,7 +61,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
         <Setter Property="BorderThickness" Value="0,0,1,0" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Focusable" Value="False" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="UseLayoutRounding" Value="True" />

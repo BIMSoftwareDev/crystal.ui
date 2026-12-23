@@ -139,7 +139,6 @@
                         <ComboBox SelectedIndex="1" Margin="0,0,0,12">
                             <ComboBoxItem Content="New" />
                             <ComboBoxItem Content="In progress" />
-                            <ComboBoxItem Content="Confirmed" />
                             <ComboBoxItem Content="Resolved" />
                         </ComboBox>
                         <TextBlock Text="Assignee" Margin="0,0,0,6" />

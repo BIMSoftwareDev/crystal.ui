@@ -21,8 +21,8 @@ public static class DemoClashData
         new() { Id = "C-007", Severity = "Critical", ElementA = "Beam B-3 · 300×600", ElementB = "Duct 400×200", Level = "Level 3", Depth = "18 mm", Status = "New" },
         new() { Id = "C-021", Severity = "Warning", ElementA = "Floor S-1", ElementB = "Cable tray 200×50", Level = "Level 2", Depth = "clearance 4 mm", Status = "In progress" },
         new() { Id = "C-003", Severity = "Critical", ElementA = "Column K-7 · 400×400", ElementB = "Heating pipe Ø57", Level = "Level 1", Depth = "31 mm", Status = "In progress" },
-        new() { Id = "C-034", Severity = "Warning", ElementA = "Cast-in-place wall 200", ElementB = "Duct Ø250", Level = "Level 3", Depth = "clearance 7 mm", Status = "Confirmed" },
+        new() { Id = "C-034", Severity = "Warning", ElementA = "Cast-in-place wall 200", ElementB = "Duct Ø250", Level = "Level 3", Depth = "clearance 7 mm", Status = "In progress" },
         new() { Id = "C-041", Severity = "Warning", ElementA = "Beam B-5 · 250×500", ElementB = "Water supply pipe Ø40", Level = "Level 2", Depth = "clearance 2 mm", Status = "New" },
-        new() { Id = "C-009", Severity = "Resolved", ElementA = "Floor S-2", ElementB = "Drainage pipe Ø110", Level = "Level 1", Depth = "—", Status = "Resolved" },
+        new() { Id = "C-009", Severity = "Warning", ElementA = "Floor S-2", ElementB = "Drainage pipe Ø110", Level = "Level 1", Depth = "—", Status = "Resolved" },
     ];
 }

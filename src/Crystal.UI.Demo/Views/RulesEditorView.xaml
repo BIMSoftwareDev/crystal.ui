@@ -73,6 +73,7 @@
                                 <Button Grid.Column="3"
                                         Content="{x:Null}"
                                         ToolTip="Delete the rule"
+                                        AutomationProperties.Name="Delete the rule"
                                         Style="{StaticResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="IconSm"
                                         controls:ButtonAssist.HasLeadingIcon="True"

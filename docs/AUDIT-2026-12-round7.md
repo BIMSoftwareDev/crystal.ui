@@ -344,3 +344,23 @@ dead code and converter consolidation (F7-ARCH-05/06/08/09/10), spacing/radius/t
   heading (F7-DOCS-02); CONTRIBUTING/SEMVER/COMPANY-THEME teach the three-scheme sync (F7-DOCS-03);
   the COMPANY-THEME snippets declare po:/crystal: (F7-DOCS-04); the bump guard covers the sample
   README/csproj pins and the MIGRATION pin (F7-DOCS-05). Released as 1.4.1.
+
+- Slice 7-C, 2026-12-23: closed. Demo/sample icon-only controls gained automation names copied from
+  their tooltips (18 sites by script), the theme switch CheckBox is named "Dark theme" (F7-UXW-01;
+  the XAML copy/close buttons live in the external ShowMeTheXaml template and stay unnamed — a
+  dependency limitation, recorded here). Sample: severity/status separated (no more "Resolved"
+  severity or "Confirmed" status; the detail combo loses the Confirmed item), numbers reconciled
+  (12 critical + 35 soft = 47; the card now reads 35), "Run check"/"New check"/"Check scope" →
+  clash search wording, "Ignorings" → "Ignored" (F7-UXW-02/03/05/06). Demo brand unified to
+  Crystal.UI with three TFMs and v1.4 demo data (F7-UXW-04/11). Template failure snackbars are
+  generic (F7-UXW-09, also in the results window from 7-B). Culture recipe sets both cultures with
+  the split explained (F7-I18N-01); the unlocalized command/icon texts are scoped in the doc
+  (F7-I18N-02); the template UI stays English-only by design and says so (F7-I18N-03 — bound via
+  CrystalStrings will follow with the template's own localization decision in 7-D if ever);
+  percent guard test (tr-TR %50) (F7-I18N-04); three translation fixes (F7-I18N-05); the
+  localization guard now also pins the shipped Window.xaml caption bindings (F7-I18N-06 — a
+  materialized-window check would race the process-wide template parse); regional alias table
+  (F7-I18N-07). DataGrid corner: localized name (new DataGrid.SelectAll string) + keyboard focus
+  with focus visuals (F7-A11Y-06). PopupBox.ToggleAutomationName DP + template binding
+  (F7-A11Y-07). A11Y-FOCUS count wording deferred with 7-D docs pass (F7-A11Y-08/F7-DOCS-08 stay
+  open — the 212+11 clarification did not land in this slice). Released as 1.5.0.

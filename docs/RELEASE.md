@@ -16,7 +16,7 @@ runs on every `v*` tag and refuses to continue unless:
    `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
    in the GitHub release body, which is this section verbatim).
 2. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs and the
-   template's pinned `PackageReference`, and dates the `[Unreleased]` section with today's date.
+   template's pinned `PackageReference`, and dates the `[Unreleased]` section with today's date (the notes move under the new heading; `[Unreleased]` starts empty).
 3. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
    all three target frameworks, tests with the per-TFM totals and coverage floors, template smoke).
 4. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
@@ -26,7 +26,7 @@ runs on every `v*` tag and refuses to continue unless:
 
    ```bash
    git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"
-   git push origin v1.3.6
+   git push origin vX.Y.Z
    ```
 
 6. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
@@ -48,7 +48,7 @@ workflow (`workflow_dispatch`, input `tag`): it downloads the existing release a
 
 ## Hotfix
 
-Branch from the tag (`fix/v1.3.7`), cherry-pick the fix onto `develop` too, bump the patch version,
+Branch from the tag (`fix/vX.Y.Z`), cherry-pick the fix onto `develop` too, bump the patch version,
 tag as above. `docs/SEMVER.md` describes the compatibility promises.
 
 ## Documentation touched by a release

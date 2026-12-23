@@ -46,6 +46,6 @@ note, maintainer-approved MINOR) — and only this once; the next major stays re
 
 - [ ] `dotnet test` is green; if the API change is intentional, update `PublicApi.snapshot.txt`.
 - [ ] An entry in `CHANGELOG.md` (`[Unreleased]`): `Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`.
-- [ ] Theme keys added/changed synchronously in `Schemes/Light.xaml` and `Schemes/Dark.xaml` (parity is checked by a test).
+- [ ] Theme keys added/changed synchronously in `Schemes/Light.xaml`, `Schemes/Dark.xaml` and `Schemes/HighContrast.xaml` (parity is checked by a test).
 - [ ] When colors change — `python tools/contrast_audit.py` passes (WCAG AA).
 - [ ] A link to the PR explaining "why" (an issue or an ADR note in the description).

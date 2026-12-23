@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows.Interop;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -53,6 +54,36 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     private async Task ScanAsync()
     {
+        // Inside Revit the API part must run in an ExternalEvent (docs/REVIT-PLUGIN.md):
+        // raise it and the handler calls ExecuteSearch on the Revit UI thread inside
+        // an API context. Outside Revit (tests, design time) there is no event — run directly.
+        try
+        {
+            if (ExternalSearchRaiser?.Invoke(this) == true)
+                return;
+        }
+        catch (Exception)
+        {
+            // No Revit runtime here: fall through to the direct run.
+        }
+
+        await ExecuteSearchAsync();
+    }
+
+    /// <summary>
+    /// Set by PluginApplication inside Revit: raises the ClashSearchHandler ExternalEvent for this
+    /// ViewModel and reports whether Revit accepted it. Null outside Revit (tests, design time),
+    /// where the search runs directly. A delegate (not a Revit type) keeps this file compilable
+    /// in the Revit-less TemplateHost.
+    /// </summary>
+    internal static Func<ClashPaneViewModel, bool>? ExternalSearchRaiser { get; set; }
+
+    /// <summary>Entry from <see cref="ClashSearchHandler"/>: already on the Revit UI thread inside
+    /// an API context. <see cref="ExecuteSearchAsync"/> handles its own errors.</summary>
+    internal Task ExecuteSearch() => ExecuteSearchAsync();
+
+    private async Task ExecuteSearchAsync()
+    {
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
@@ -83,13 +114,21 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             Progress = 100;
             Status = $"Clashes found: {found.Count}";
 
-            // Show the modeless results window (created once, then reused with fresh results);
-            // WindowPlacement inside it restores and saves the position. In a real plugin set
-            // its Owner to the Revit main window (UIApplication.MainWindowHandle) — see
-            // docs/REVIT-PLUGIN.md, "Calling the Revit API from a modeless window".
-            _resultsWindow ??= new ClashResultsWindow();
+            // Show the modeless results window owned by the Revit main window (so it stays above
+            // Revit and closes with it); recreated after the user closes it (Closed clears the field).
+            if (_resultsWindow is null)
+            {
+                _resultsWindow = new ClashResultsWindow();
+                if (UiTheme.MainWindowHandle != IntPtr.Zero)
+                    new WindowInteropHelper(_resultsWindow).Owner = UiTheme.MainWindowHandle;
+                _resultsWindow.Closed += (_, _) => _resultsWindow = null;
+            }
+
             _resultsWindow.ShowResults(found);
-            _resultsWindow.Show();
+            if (_resultsWindow.IsVisible)
+                _resultsWindow.Activate();
+            else
+                _resultsWindow.Show();
 
             MessageQueue.DismissCurrent();
             MessageQueue.Enqueue($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);

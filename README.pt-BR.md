@@ -79,8 +79,8 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 > **Ainda não está no nuget.org.** O fork não consegue publicar até que o dono adicione a chave de API do
 > NuGet, então hoje `dotnet add package BIMSoftwareDev.Crystal.UI` responde "não encontrado". Até lá, pegue o
-> `Crystal.UI.*.nupkg` na [última GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases) ou
-> compile o pacote com `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` e adicione-o a um feed local
+> `BIMSoftwareDev.Crystal.UI.*.nupkg` na [última GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases) ou
+> compile o pacote com `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o artifacts` e adicione-o a um feed local
 > (`dotnet nuget add source artifacts --name crystal-local`). O pacote de modelo
 > `BIMSoftwareDev.Crystal.UI.Templates` também não está publicado — veja a seção do modelo em
 > `docs/REVIT-PLUGIN.md`.

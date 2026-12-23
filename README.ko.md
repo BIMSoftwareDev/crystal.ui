@@ -79,8 +79,8 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 > **아직 nuget.org에는 없습니다.** 포크 소유자가 NuGet API 키를 추가하기 전까지는 게시할 수 없으므로,
 > 지금은 `dotnet add package BIMSoftwareDev.Crystal.UI` 가 "찾을 수 없음"으로 응답합니다. 그때까지는
-> [최신 GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)에서 `Crystal.UI.*.nupkg`를 받거나
-> `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release`로 패키지를 빌드해 로컬 피드에 추가하세요
+> [최신 GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)에서 `BIMSoftwareDev.Crystal.UI.*.nupkg`를 받거나
+> `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o artifacts`로 패키지를 빌드해 로컬 피드에 추가하세요
 > (`dotnet nuget add source artifacts --name crystal-local`). 템플릿 패키지
 > `BIMSoftwareDev.Crystal.UI.Templates`도 마찬가지로 미게시 상태입니다 — `docs/REVIT-PLUGIN.md`의 템플릿 절을 참고하세요.
 

@@ -11,11 +11,21 @@ public sealed class PluginApplication : IExternalApplication
 {
     public const string ClashPaneTitle = "Clash search";
 
+    /// <summary>The clash-search <see cref="ExternalEvent"/> handler, created once and kept alive.</summary>
+    internal static readonly ClashSearchHandler SearchHandler = new();
+
     public Result OnStartup(UIControlledApplication application)
     {
         // Revit has no Application.Current, so a modal Crystal dialog cannot resolve an owner window:
         // the Revit main window handle plays that role (centres dialogs over Revit).
         CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;
+        UiTheme.MainWindowHandle = application.MainWindowHandle;
+        _ = SearchHandler.Event;
+        ClashPaneViewModel.ExternalSearchRaiser = viewModel =>
+        {
+            SearchHandler.ViewModel = viewModel;
+            return SearchHandler.Event.Raise() == ExternalEventRequest.Accepted;
+        };
 
         RevitThemeSync.Attach(application);
 

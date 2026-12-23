@@ -12,14 +12,15 @@
   (`Loading` → `Success` / `Error`), `ProgressBar`, cancellation via `CancellationToken`;
 - `ClashResultsWindow` — a modeless `CrystalWindow` with a `DataGrid`;
 - `WindowPlacement` — saves window positions/sizes in
-  `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json`.
+  `%LOCALAPPDATA%\<ProjectName>\window-state.json`.
 
 ## Creating a project
 
 ```powershell
-# the NuGet template package (BIMSoftwareDev.Crystal.UI.Templates), or from a source checkout:
-# dotnet new install .\templates\crystal-revit-plugin
-dotnet new install BIMSoftwareDev.Crystal.UI.Templates
+# until the template package is published, install from a source checkout of the library:
+dotnet new install .\templates\crystal-revit-plugin
+# after publication, the NuGet form works too:
+# dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
 # Revit 2024 instead of the default Revit 2025 / 2026:
@@ -61,7 +62,7 @@ they are not copied to the output.
    is the plain file name, relative to the manifest): `CrystalRevitPlugin.dll`, `Crystal.UI.dll`,
    the satellite folders (`<culture>\Crystal.UI.resources.dll`) for the cultures you ship, and the
    `.addin` itself. On Revit 2024 (net48) also copy `System.Text.Json.dll` and its dependencies
-   (`System.Text.Encodings.Web.dll`, `Microsoft.Bcl.AsyncInterfaces.dll`, `System.Memory.dll`,
+   (`System.Buffers.dll`, `System.ValueTuple.dll`, `System.Text.Encodings.Web.dll`, `Microsoft.Bcl.AsyncInterfaces.dll`, `System.Memory.dll`,
    `System.Runtime.CompilerServices.Unsafe.dll`, `System.Threading.Tasks.Extensions.dll`).
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
    The default (2025) build also loads in Revit 2026 when placed in `Addins\2026\`

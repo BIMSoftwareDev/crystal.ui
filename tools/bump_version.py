@@ -4,11 +4,14 @@
     python3 tools/bump_version.py 1.2.0     # set the version everywhere, date the CHANGELOG section
     python3 tools/bump_version.py --check   # verify the version files agree and [Unreleased] exists
 
-The version lives in three files:
+The version lives in:
 
     src/Crystal.UI/Crystal.UI.csproj                           <Version>
     templates/Crystal.UI.Templates.csproj                      <Version>
     templates/crystal-revit-plugin/CrystalRevitPlugin.csproj   the PackageReference to the library
+    samples/CrystalClashRevitDemo/README.md                    the copied PackageReference snippet
+    samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj every BIMSoftwareDev.Crystal.UI pin (incl. the commented one)
+    docs/MIGRATION.md                                          the install example pin
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
 the template's pin. `--check` also fails when `## [Unreleased]` still has notes while the current
@@ -25,6 +28,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIBRARY_CSPROJ = ROOT / "src" / "Crystal.UI" / "Crystal.UI.csproj"
 TEMPLATES_CSPROJ = ROOT / "templates" / "Crystal.UI.Templates.csproj"
 TEMPLATE_PROJECT_CSPROJ = ROOT / "templates" / "crystal-revit-plugin" / "CrystalRevitPlugin.csproj"
+SAMPLE_README = ROOT / "samples" / "CrystalClashRevitDemo" / "README.md"
+SAMPLE_CSPROJ = ROOT / "samples" / "CrystalClashRevitDemo" / "CrystalClashRevitDemo.csproj"
+MIGRATION = ROOT / "docs" / "MIGRATION.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
 
 VERSION_RE = re.compile(r"<Version>([^<]+)</Version>")
@@ -39,12 +45,33 @@ def read(path: pathlib.Path, pattern: re.Pattern[str]) -> str:
     return match.group(1)
 
 
+def read_all(path: pathlib.Path, pattern: re.Pattern[str]) -> str:
+    """The single distinct version pinned anywhere in a file (a comment pin counts too)."""
+    values = pattern.findall(path.read_text(encoding="utf-8-sig"))
+    if not values or len(set(values)) != 1:
+        raise SystemExit(f"{path.relative_to(ROOT)}: expected one distinct pinned version, found {sorted(set(values))}")
+    return values[0]
+
+
 def versions() -> dict[str, str]:
     return {
         LIBRARY_CSPROJ.relative_to(ROOT).as_posix(): read(LIBRARY_CSPROJ, VERSION_RE),
         TEMPLATES_CSPROJ.relative_to(ROOT).as_posix(): read(TEMPLATES_CSPROJ, VERSION_RE),
         TEMPLATE_PROJECT_CSPROJ.relative_to(ROOT).as_posix(): read(TEMPLATE_PROJECT_CSPROJ, PIN_RE),
+        SAMPLE_README.relative_to(ROOT).as_posix(): read_all(SAMPLE_README, PIN_RE),
+        SAMPLE_CSPROJ.relative_to(ROOT).as_posix(): read_all(SAMPLE_CSPROJ, PIN_RE),
+        MIGRATION.relative_to(ROOT).as_posix(): read(MIGRATION, PIN_RE),
     }
+
+
+def write_all(path: pathlib.Path, pattern: re.Pattern[str], version: str) -> None:
+    raw = path.read_bytes()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = (raw[3:] if bom else raw).decode("utf-8")
+    updated, count = pattern.subn(lambda m: m.group(0).replace(m.group(1), version), text)
+    if count < 1:
+        raise SystemExit(f"{path.relative_to(ROOT)}: no version pin to replace")
+    path.write_bytes((b"\xef\xbb\xbf" if bom else b"") + updated.encode("utf-8"))
 
 
 def write(path: pathlib.Path, pattern: re.Pattern[str], version: str) -> None:
@@ -117,15 +144,29 @@ def bump(new_version: str) -> int:
         return 1
 
     today = datetime.date.today().isoformat()
-    text = text.replace("## [Unreleased]", f"## [Unreleased]\n\n## [{new_version}] — {today}", 1)
+    heading = f"## [{new_version}] — {today}"
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines = text.split(newline)
+    unreleased_at = next(i for i, line in enumerate(lines) if line.strip() == "## [Unreleased]")
+    section_end = next((i for i in range(unreleased_at + 1, len(lines)) if lines[i].startswith("## [")), len(lines))
+    notes = lines[unreleased_at + 1:section_end]
+    while notes and not notes[0].strip():
+        notes.pop(0)
+    while notes and not notes[-1].strip():
+        notes.pop()
+    # The notes move under the new dated heading; [Unreleased] starts empty (round-7 F7-DOCS-02).
+    text = newline.join(lines[:unreleased_at + 1] + ["", heading, ""] + notes + ([""] if notes else []) + lines[section_end:])
 
     write(LIBRARY_CSPROJ, VERSION_RE, new_version)
     write(TEMPLATES_CSPROJ, VERSION_RE, new_version)
     write(TEMPLATE_PROJECT_CSPROJ, PIN_RE, new_version)
+    write_all(SAMPLE_README, PIN_RE, new_version)
+    write_all(SAMPLE_CSPROJ, PIN_RE, new_version)
+    write(MIGRATION, PIN_RE, new_version)
     CHANGELOG.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
     print(f"version set to {new_version}; CHANGELOG section '## [{new_version}] — {today}' opened")
-    print("next: fill the CHANGELOG section, commit, tag v" + new_version)
+    print("next: the notes moved under the new heading — fill gaps if any, commit, tag v" + new_version)
     return 0
 
 

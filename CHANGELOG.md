@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-23
+
+### Fixed
+
+- Slice 7-B of the round-7 audit: the template results window recreates after close and opens owned by
+  the Revit main window; the template ships a real `ClashSearchHandler` ExternalEvent (created once,
+  `Raise()` checked, Transaction in `Execute`) mirrored in the REVIT-PLUGIN recipe; Export writes a real
+  CSV and Search again rescans and dismisses its Loading snackbar; the net48 Square opt-out is a runtime
+  check and the net48-only shim is excluded from other variants at generation (CI asserts both); the
+  net48 deployment list and CI gate now include the full System.Text.Json closure (`System.Buffers`,
+  `System.ValueTuple`). The fallback install path in all 13 READMEs names
+  `BIMSoftwareDev.Crystal.UI.*.nupkg` and packs with `-o artifacts`; `bump_version.py` moves
+  `[Unreleased]` notes under the dated heading and guards the sample and MIGRATION pins; contributor
+  docs teach the three-scheme sync and the COMPANY-THEME examples compile as copied.
+
 ## [1.4.0] — 2026-12-23
 
 ### Added

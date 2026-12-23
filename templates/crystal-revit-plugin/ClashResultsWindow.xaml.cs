@@ -1,4 +1,5 @@
 using System.Windows;
+using System.IO;
 using Crystal.UI.Controls;
 
 namespace CrystalRevitPlugin;
@@ -18,29 +19,60 @@ public partial class ClashResultsWindow : CrystalWindow
         Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
 
-#if NETFRAMEWORK
-        // Revit 2024 runs on .NET Framework: a layered window (AllowsTransparency) has a known price there,
-        // so the window uses the plain, non-layered style (docs/REVIT-PLUGIN.md — "Opt-out for net48").
-        Style = (Style)FindResource("Crystal.Window.Square");
-#endif
+        // Revit 2024 runs on .NET Framework (Environment.Version 4.x): a layered window
+        // (AllowsTransparency) has a known price there, so the window uses the plain,
+        // non-layered style (docs/REVIT-PLUGIN.md — "Opt-out for net48"). A runtime check,
+        // not #if: dotnet templating eats bare preprocessor blocks in generated projects.
+        if (Environment.Version.Major < 5)
+            Style = (Style)FindResource("Crystal.Window.Square");
 
         _placement.Restore(this);
         _placement.Track(this);
     }
 
+    private IReadOnlyList<ClashResult> _results = Array.Empty<ClashResult>();
+
     public void ShowResults(IEnumerable<ClashResult> results)
     {
-        ResultsGrid.ItemsSource = results;
+        _results = results.ToList();
+        ResultsGrid.ItemsSource = _results;
     }
 
     private void OnExportClick(object sender, RoutedEventArgs e)
     {
-        // In a real plugin this is where the Excel/HTML export goes.
-        ShowSnackbar("Report saved: clashes.xlsx", SnackbarKind.Success);
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "CSV files (*.csv)|*.csv",
+            FileName = "clashes.csv",
+        };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        var lines = new List<string> { "Id,Severity,ElementA,ElementB" };
+        foreach (var result in _results)
+            lines.Add($"{result.Id},{result.Severity},{EscapeCsv(result.ElementA)},{EscapeCsv(result.ElementB)}");
+        File.WriteAllLines(dialog.FileName, lines);
+        ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
     }
 
-    private void OnRescanClick(object sender, RoutedEventArgs e)
+    private static string EscapeCsv(string value) =>
+        value.Contains(',') || value.Contains('"') ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
+
+    private async void OnRescanClick(object sender, RoutedEventArgs e)
     {
-        ShowSnackbar("Re-running the check…", SnackbarKind.Loading);
+        ShowSnackbar("Searching…", SnackbarKind.Loading);
+        try
+        {
+            var found = await new ClashScanService().FindClashesAsync(
+                string.Empty, string.Empty, 10, new Progress<double>(), CancellationToken.None);
+            ShowResults(found);
+            DismissCurrentSnackbar();
+            ShowSnackbar($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
+        }
+        catch (Exception ex)
+        {
+            DismissCurrentSnackbar();
+            ShowSnackbar($"Clash search failed: {ex.Message}", SnackbarKind.Error);
+        }
     }
 }

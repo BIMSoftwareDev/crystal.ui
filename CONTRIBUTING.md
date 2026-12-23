@@ -27,8 +27,10 @@ On Linux/macOS the WPF projects do not build: CI runs the build and the tests on
 ## Code rules
 
 - Semantic colors and sizes — `Crystal.*` tokens only; a raw `#RRGGBB` in the theme XAML is forbidden
-  (checked by a test). A new color goes into both `Palette.Light.xaml` and `Palette.Dark.xaml`
-  and into both `Schemes/Light.xaml` / `Schemes/Dark.xaml` with the same set of keys.
+  (checked by a test). A new palette color goes into both `Palette.Light.xaml` and `Palette.Dark.xaml`;
+  a new semantic brush key goes into `Schemes/Light.xaml`, `Schemes/Dark.xaml` and
+  `Schemes/HighContrast.xaml` (HighContrast maps it to a `SystemColors` entry) — all three schemes
+  keep the same key set (checked by a test).
 - Key naming: `Crystal.Brush.<Role>[.<State>]`, `Crystal.Radius.<Step>`,
   `Crystal.FontSize.*`, `Crystal.Spacing.*`, `Crystal.Motion.*`.
 - The public API is a contract: renaming/removal only in a major version, and `[Obsolete]` first.

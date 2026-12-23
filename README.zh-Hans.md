@@ -79,7 +79,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 > **尚未发布到 nuget.org。** 在仓库所有者加入 NuGet API 密钥之前，这个 fork 无法发布，因此目前
 > `dotnet add package BIMSoftwareDev.Crystal.UI` 会返回“找不到”。在此之前，请从[最新的 GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
-> 获取 `Crystal.UI.*.nupkg`，或用 `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release` 构建包并添加到本地源
+> 获取 `BIMSoftwareDev.Crystal.UI.*.nupkg`，或用 `dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o artifacts` 构建包并添加到本地源
 > （`dotnet nuget add source artifacts --name crystal-local`）。模板包 `BIMSoftwareDev.Crystal.UI.Templates`
 > 同样尚未发布 —— 见 `docs/REVIT-PLUGIN.md` 的模板一节。
 

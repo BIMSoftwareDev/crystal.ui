@@ -12,6 +12,10 @@ namespace CrystalRevitPlugin;
 /// </summary>
 internal static class UiTheme
 {
+    /// <summary>The Revit main window handle, captured by PluginApplication at startup:
+    /// modeless windows set it as Owner so they stay above Revit.</summary>
+    internal static IntPtr MainWindowHandle { get; set; }
+
     private static CrystalTheme? _shared;
 
     /// <summary>Gets the shared theme; created on first use, on the UI thread.</summary>

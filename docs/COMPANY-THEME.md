@@ -11,7 +11,8 @@ semantic keys in your own dictionary merged **after** the theme.
 
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
 
     <!-- 1. Accent: Primary buttons, focus ring, links, selected items -->
     <SolidColorBrush x:Key="Crystal.Brush.Primary"        Color="#0057B8" po:Freeze="True" />
@@ -30,14 +31,16 @@ semantic keys in your own dictionary merged **after** the theme.
 `App.xaml` — the brand dictionary is placed **after** the theme, so it wins during resource lookup:
 
 ```xml
-<Application.Resources>
-    <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <crystal:CrystalTheme Theme="Light" IncludeControls="False" />
-            <ResourceDictionary Source="/Themes/CompanyTheme.xaml" />
-        </ResourceDictionary.MergedDictionaries>
-    </ResourceDictionary>
-</Application.Resources>
+<Application xmlns:crystal="http://schemas.crystalui.dev/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <crystal:CrystalTheme Theme="Light" IncludeControls="False" />
+                <ResourceDictionary Source="/Themes/CompanyTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
 ```
 
 ## What to override first
@@ -73,4 +76,4 @@ it is the same in both themes.
   override `Primary`/`Accent`/`Destructive` — the text contrast on them
   must be at least 4.5:1.
 - The tests in `tests/Crystal.UI.Tests` keep an eye on Light/Dark key parity and
-  reference resolvability: new or renamed keys in the theme must exist in both schemes.
+  reference resolvability: new or renamed keys in the theme must exist in all three schemes (Light, Dark and High Contrast).

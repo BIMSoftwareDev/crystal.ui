@@ -81,6 +81,12 @@
             "CrystalRevitPlugin.2024.addin",
             "CrystalRevitPlugin.2027.addin"
           ]
+        },
+        {
+          "condition": "(!revit2024)",
+          "exclude": [
+            "NetFrameworkShims.cs"
+          ]
         }
       ]
     }

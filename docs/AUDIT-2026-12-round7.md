@@ -328,3 +328,19 @@ dead code and converter consolidation (F7-ARCH-05/06/08/09/10), spacing/radius/t
   Card default-elevation render budget test (F7-PERF-01 measurement; the Medium default stays —
   the cost is the cloned effect per card, now measured). Released as 1.4.0 (MINOR: the 6-B template
   fixes are behavior changes; the forward features = MINOR rule is recorded for 7-D).
+
+- Slice 7-B, 2026-12-23: closed. Results-window lifecycle: Closed clears the field, Activate on
+  reuse, Revit owner from UiTheme.MainWindowHandle (F7-CON-01/03). Shipped
+  ClashSearchHandler (ExternalEvent created once and kept alive, Raise() result checked with a
+  direct fallback, Transaction with rollback in Execute) and the REVIT-PLUGIN recipe rewritten to
+  mirror it (F7-CON-04). Export writes a real CSV via SaveFileDialog; Search again rescans through
+  ClashScanService and dismisses its Loading snackbar; the double-click promise is removed
+  (F7-CON-05). The net48 Square opt-out is a runtime Environment.Version check (preprocessor-safe)
+  and NetFrameworkShims.cs is excluded from non-revit2024 outputs via sources.modifiers, with CI
+  content asserts for both directions (F7-CON-02). System.Buffers/System.ValueTuple join the net48
+  deployment list and the CI package gate (F7-CON-08). The fallback install path is corrected in
+  all 13 READMEs (asset glob + `dotnet pack -o artifacts`) and the template README/REVIT-PLUGIN
+  lead with the source install (F7-DOCS-01); bump_version moves [Unreleased] notes under the dated
+  heading (F7-DOCS-02); CONTRIBUTING/SEMVER/COMPANY-THEME teach the three-scheme sync (F7-DOCS-03);
+  the COMPANY-THEME snippets declare po:/crystal: (F7-DOCS-04); the bump guard covers the sample
+  README/csproj pins and the MIGRATION pin (F7-DOCS-05). Released as 1.4.1.

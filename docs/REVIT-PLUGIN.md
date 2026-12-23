@@ -8,8 +8,10 @@ positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` templa
 ## 1. Template
 
 ```powershell
-# the template package (or: dotnet new install .\templates\crystal-revit-plugin from a source checkout)
-dotnet new install BIMSoftwareDev.Crystal.UI.Templates
+# until the template package is published, install from a source checkout (or pack it first):
+# dotnet pack templates\Crystal.UI.Templates.csproj -c Release -o artifacts
+# dotnet new install .\artifacts\BIMSoftwareDev.Crystal.UI.Templates.<version>.nupkg
+dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
 # Revit 2024 instead of the default Revit 2025 / 2026:
@@ -177,7 +179,7 @@ public sealed class ClashPaneProvider : IDockablePaneProvider
 Registration — in `IExternalApplication.OnStartup(UIControlledApplication)`:
 
 ```csharp
-application.RegisterDockablePane(PaneIds.ClashPane, "Clash detection", new ClashPaneProvider());
+application.RegisterDockablePane(PaneIds.ClashPane, "Clash search", new ClashPaneProvider());
 ```
 
 `DockablePaneId` is `new DockablePaneId(guid)`; the GUID is generated once (the template generates it).
@@ -216,34 +218,67 @@ and a "Cancel" button. Revit API work itself belongs in an `ExternalEvent` handl
 A DockablePane and a modeless window live outside an API event: their handlers run on the Revit UI
 thread, but **not** in an API context — `FilteredElementCollector`, transactions and every other Revit
 API call throw there, and `Task.Run` makes it worse (wrong thread, no context). The way in is
-`ExternalEvent`: a handler object created once with `ExternalEvent.Create(handler)`, raised with
-`Raise()`, and executed by Revit on the UI thread inside an API context:
+`ExternalEvent`: a handler created once with `ExternalEvent.Create(handler)`, raised with `Raise()`,
+and executed by Revit on the UI thread inside an API context. The template ships one
+(`ClashSearchHandler.cs`); its shape:
 
 ```csharp
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private readonly ClashPaneViewModel _viewModel;
+    private ExternalEvent? _event;
+
+    public ClashPaneViewModel? ViewModel { get; set; }
+
+    public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
 
     public string GetName() => "Crystal.UI clash search";
 
-    public ExternalEvent CreateEvent() => ExternalEvent.Create(this); // once, at startup
-
-    public void Execute(UIApplication app)
+    public void Execute(UIApplication application)
     {
-        // Revit API context: collect, test, transact here. Pure computation between
-        // calls may go to Task.Run, but every API call stays on this thread.
-        _viewModel.CompleteSearch(app);
+        var document = application.ActiveUIDocument?.Document;
+        if (document is null)
+        {
+            ViewModel?.ExecuteSearch(application);
+            return;
+        }
+
+        // Writes need an explicit transaction: an ExternalEvent does not start one for you.
+        using var transaction = new Transaction(document, "Clash search");
+        transaction.Start();
+        try
+        {
+            ViewModel?.ExecuteSearch(application);
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.RollBack();
+            throw;
+        }
     }
 }
 ```
 
-From the pane or window, the button only raises the event (`searchEvent.Raise();`) — never call the
-API inline, and never `Task.Run` the API part. Ownership: set a modeless window's `Owner` to the
-Revit main window handle so it stays above Revit and closes with it:
+Created once in `PluginApplication.OnStartup` (`SearchHandler.Event`, kept alive for the session).
+From the pane, the button only registers itself and raises; the ViewModel checks the `Raise()` result
+and falls back to a direct run outside Revit:
 
 ```csharp
-var window = new ClashResultsWindow();
-new System.Windows.Interop.WindowInteropHelper(window).Owner = app.MainWindowHandle;
+PluginApplication.SearchHandler.ViewModel = this;
+if (PluginApplication.SearchHandler.Event.Raise() == ExternalEventRequest.Accepted)
+    return;
+await ExecuteSearchAsync(); // outside Revit (tests, design time)
+```
+
+Note the transaction: an `ExternalEvent` does **not** start one for you (that belongs to
+`IExternalCommand`); writes without `Transaction.Start()` throw "no active transaction". Pure
+computation between API calls may go to `Task.Run`, but every API call stays on this thread.
+Ownership: set a modeless window's `Owner` to the Revit main window handle so it stays above Revit
+and closes with it — the template keeps the handle from `OnStartup`
+(`UiTheme.MainWindowHandle`) and sets it when the results window is created:
+
+```csharp
+new System.Windows.Interop.WindowInteropHelper(window).Owner = UiTheme.MainWindowHandle;
 window.Show();
 ```
 
@@ -253,7 +288,7 @@ user-triggered operation, `ExternalEvent` is the recipe.
 ## 6. Window position between runs
 
 `WindowPlacement.For("ClashResultsWindow")` writes json to
-`%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json`:
+`%LOCALAPPDATA%\<ProjectName>\window-state.json`:
 
 ```csharp
 var placement = WindowPlacement.For("ClashResultsWindow");
@@ -285,5 +320,5 @@ resources and, when used, the icon and font resources go together.
 - Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
   Revit has no API to unregister a pane — there is
   no exit-handler unregistration; the registration lives and dies with the plugin deployment.
-- The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);
+- The window positions live in `%LOCALAPPDATA%\<ProjectName>\window-state.json` (the template);
   the folder is per user and needs no admin rights.

@@ -42,6 +42,7 @@ jobs:
           cache: true
           cache-dependency-path: |
             **/*.csproj
+            **/packages.lock.json
             global.json
 
       - name: Contrast audit (WCAG AA)
@@ -78,12 +79,13 @@ jobs:
         run: dotnet restore Crystal.UI.slnx --locked-mode
 
       - name: Upload package lock files (regeneration source)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: package-locks
           path: |
             **/packages.lock.json
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Build
         run: dotnet build Crystal.UI.slnx -c Release --no-restore
@@ -91,12 +93,11 @@ jobs:
       - name: Vulnerability scan (NuGet)
         shell: pwsh
         run: |
-          $projects = @(
-            'src/Crystal.UI/Crystal.UI.csproj',
-            'src/Crystal.UI.Demo/Crystal.UI.Demo.csproj',
-            'tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj',
-            'samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj'
-          )
+          # Every project in the tree (round-7 F7-QA-07): a hand-kept list silently stops
+          # covering a project the day one is added.
+          $projects = Get-ChildItem -Recurse -Filter '*.csproj' |
+            Where-Object { $_.FullName -notlike '*\obj\*' } |
+            ForEach-Object FullName
           $vulnerable = $false
           foreach ($project in $projects) {
             $output = & dotnet list $project package --vulnerable --include-transitive 2>&1 | Out-String
@@ -147,9 +148,9 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           $expected = @{
-            'test-results-net8'  = 383
-            'test-results-net10' = 334
-            'test-results-net48' = 334
+            'test-results-net8'  = 385
+            'test-results-net10' = 336
+            'test-results-net48' = 336
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -179,13 +180,20 @@ jobs:
           foreach ($file in $covFiles) {
             [xml]$cov = Get-Content $file.FullName
             $rate = [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
-            # The target framework is in a class path of the report: obj\Release\<tfm>\...
+            # Attribute the TFM from the report's own path first (round-7 F7-QA-07): the run
+            # directory carries it (...\Release\<tfm>\...); the class-path probe is only a
+            # fallback, and a disagreement between the two fails the gate instead of picking one.
             $tfm = 'unknown'
+            if ($file.FullName -match 'Release[\\/](net8\.0-windows|net10\.0-windows|net48)[\\/]') { $tfm = $Matches[1] }
             $first = @($cov.coverage.packages.package | Select-Object -First 1)
             if ($first.Count -gt 0) {
               $cls = @($first[0].classes.class | Select-Object -First 1)
-              if ($cls.Count -gt 0 -and $cls[0].filename -match 'Release[\\/]([^\\/]+)[\\/]') { $tfm = $Matches[1] }
+              if ($cls.Count -gt 0 -and $cls[0].filename -match 'Release[\\/]([^\\/]+)[\\/]') {
+                if ($tfm -ne 'unknown' -and $Matches[1] -ne $tfm) { $summary += "coverage TFM disagreement: path=$tfm class=$($Matches[1]) ($($file.FullName))"; $failed = $true }
+                if ($tfm -eq 'unknown') { $tfm = $Matches[1] }
+              }
             }
+            if ($tfm -notin @('net8.0-windows', 'net10.0-windows', 'net48')) { $summary += "coverage TFM unattributed: $($file.FullName)"; $failed = $true }
             $summary += ("line coverage {0} ({1}): {2:P1} ({3}/{4} lines)" -f $tfm, $file.Directory.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid')
             if (-not $rates.ContainsKey($tfm) -or $rate -gt $rates[$tfm]) { $rates[$tfm] = $rate }
           }
@@ -338,6 +346,7 @@ jobs:
           cache: true
           cache-dependency-path: |
             **/*.csproj
+            **/packages.lock.json
             global.json
 
       - name: Resolve version from tag
@@ -440,6 +449,11 @@ jobs:
             "Crystal.UI $version for net48, net8.0-windows and net10.0-windows (Light, Dark and High Contrast schemes; 21 UI languages).",
             'BIMSoftwareDev.Crystal.UI (.nupkg/.snupkg) and BIMSoftwareDev.Crystal.UI.Templates; SBOM (CycloneDX) attached.',
             '')
+          $humanSummary = Join-Path 'docs/releases' "$version.md"
+          if (Test-Path $humanSummary) {
+            # A hand-written summary leads the release body instead of the generated one-liner (F7-PM-08).
+            $body = @($lines[$start], '') + (Get-Content $humanSummary) + @('')
+          }
           for ($i = $start + 1; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match '^## \[') { break }
             $body += $lines[$i]
@@ -523,7 +537,7 @@ jobs:
           $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
           gh release view $tag --json tagName *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $files --clobber
+            gh release upload $tag $files
           } else {
             gh release create $tag --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
           }

@@ -32,6 +32,10 @@ public static class CrystalStrings
     /// <summary>Confirm button of the dialog ("OK").</summary>
     public static string DialogAccept => Get("Dialog.Accept");
 
+    /// <summary>Gets the same string as <see cref="DialogAccept"/> (obsolete alias, removal in 2.0).</summary>
+    [System.Obsolete("Use DialogAccept instead. Removal in 2.0.")]
+    public static string DialogConfirm => DialogAccept;
+
     /// <summary>Reject button of the dialog ("No").</summary>
     public static string DialogReject => Get("Dialog.Reject");
 
@@ -50,6 +54,14 @@ public static class CrystalStrings
 
     /// <summary>Copy-text button in the dialog ("Copy text").</summary>
     public static string DialogCopyText => Get("Dialog.CopyText");
+
+    /// <summary>Gets the same string as <see cref="DialogCopyText"/> (obsolete alias, removal in 2.0).</summary>
+    [System.Obsolete("Use DialogCopyText instead. Removal in 2.0.")]
+    public static string DialogCopyTextToolTip => DialogCopyText;
+
+    /// <summary>Gets the same string as <see cref="DialogCopyText"/> (obsolete alias, removal in 2.0).</summary>
+    [System.Obsolete("Use DialogCopyText instead. Removal in 2.0.")]
+    public static string DialogCopyDetails => DialogCopyText;
 
 
     /// <summary>Text of the empty DataGrid table.</summary>

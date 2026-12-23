@@ -74,3 +74,7 @@ they are not copied to the output.
 See `docs/REVIT-PLUGIN.md` in the library repository: why the theme is wired
 in `UserControl.Resources`, how the theme syncs with Revit, what recipe to use for long
 operations and how to store the window position.
+
+## Third-party licenses
+
+The icons and fonts this template builds on are third-party materials of the Crystal.UI library; their full license texts (ISC and SIL Open Font License 1.1) ship as `LICENSE-THIRD-PARTY.txt` in the template package. Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI); see NOTICE.md there for the upstream notices.

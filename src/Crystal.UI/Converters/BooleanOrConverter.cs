@@ -4,6 +4,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that answers <c>true</c> when at least one bound boolean value is <c>true</c>.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BooleanOrConverter : IMultiValueConverter
     {
         /// <summary>Returns <c>true</c> when any of the bound values is <c>true</c>, and <c>false</c> otherwise.</summary>

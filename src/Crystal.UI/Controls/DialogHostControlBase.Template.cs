@@ -64,14 +64,11 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            try
+            // Same retry policy as the dialogs (Internal.ClipboardCopy, F7-ARCH-09); on failure
+            // the copied feedback simply does not show, which is the user-visible signal.
+            if (Internal.ClipboardCopy.TrySetWithRetry(textToCopy))
             {
-                Clipboard.SetDataObject(textToCopy, copy: true);
                 ShowCopiedFeedback();
-            }
-            catch (ExternalException)
-            {
-                // The clipboard may be briefly locked by RDP or a third-party clipboard manager
             }
         }
 

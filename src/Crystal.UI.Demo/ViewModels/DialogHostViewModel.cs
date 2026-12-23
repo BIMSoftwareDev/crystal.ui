@@ -29,7 +29,7 @@ namespace Crystal.UI.Demo.ViewModels
 
         private async Task ShowConfirmDialogAsync()
         {
-            if (DialogHost.IsDialogOpen(AsyncHostId))
+            if (await DialogHost.IsDialogOpenAsync(AsyncHostId))
                 return;
 
             var dialog = new DialogHostControl
@@ -48,7 +48,7 @@ namespace Crystal.UI.Demo.ViewModels
 
         private async Task ShowDestructiveDialogAsync()
         {
-            if (DialogHost.IsDialogOpen(AsyncHostId))
+            if (await DialogHost.IsDialogOpenAsync(AsyncHostId))
                 return;
 
             var dialog = new DialogHostControl

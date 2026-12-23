@@ -81,7 +81,7 @@ public class PublicApiSnapshotTests
                     sb.Append(" sealed");
             }
             if (type.GetCustomAttribute<ObsoleteAttribute>() is not null)
-                sb.Append(" [obsolete]");
+                sb.Append(ObsoleteSuffix(type));
             sb.Append(Lineage(type));
             sb.Append('\n');
 
@@ -107,8 +107,7 @@ public class PublicApiSnapshotTests
                     mods += " abstract";
                 else if ((get ?? set)?.IsVirtual == true)
                     mods += " virtual";
-                if (prop.GetCustomAttribute<ObsoleteAttribute>() is not null)
-                    mods += " [obsolete]";
+                mods += ObsoleteSuffix(prop);
                 var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : "protected ";
                 members.Add($"  {prefix}prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
             }
@@ -143,7 +142,7 @@ public class PublicApiSnapshotTests
                         value = " = default " + FormatValue(metadata.DefaultValue);
                     }
                 }
-                var mods = field.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
+                var mods = ObsoleteSuffix(field);
                 members.Add($"  {prefix}field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
             }
 
@@ -155,8 +154,7 @@ public class PublicApiSnapshotTests
 
                 var prefix = add.IsPublic ? "" : "protected ";
                 var mods = add.IsAbstract ? " abstract" : add.IsVirtual ? " virtual" : "";
-                if (evt.GetCustomAttribute<ObsoleteAttribute>() is not null)
-                    mods += " [obsolete]";
+                mods += ObsoleteSuffix(evt);
                 members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
             }
 
@@ -172,8 +170,7 @@ public class PublicApiSnapshotTests
                 else if (method.IsVirtual)
                     mods += " virtual";
 
-                if (method.GetCustomAttribute<ObsoleteAttribute>() is not null)
-                    mods += " [obsolete]";
+                mods += ObsoleteSuffix(method);
                 members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())})");
             }
 
@@ -186,6 +183,14 @@ public class PublicApiSnapshotTests
     }
 
     /// <summary>Whether an accessor is part of the snapshot: public, or a protected extension point (round-6 F6-QA-07).</summary>
+    /// <summary>The snapshot suffix for an obsolete member: its message is pinned too, so rewording
+    /// one is a reviewed API change like any other (round-7 F7-PM-11).</summary>
+    private static string ObsoleteSuffix(MemberInfo member)
+    {
+        var attr = member.GetCustomAttribute<ObsoleteAttribute>();
+        return attr is null ? "" : $" [obsolete: {attr.Message}]";
+    }
+
     private static bool IsVisibleAccessor(MethodInfo? accessor) =>
         accessor is not null && (accessor.IsPublic || accessor.IsFamily || accessor.IsFamilyOrAssembly);
 

@@ -238,7 +238,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         var document = application.ActiveUIDocument?.Document;
         if (document is null)
         {
-            ViewModel?.ExecuteSearch(application);
+            _ = ViewModel?.ExecuteSearchAsync();
             return;
         }
 
@@ -247,7 +247,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         transaction.Start();
         try
         {
-            ViewModel?.ExecuteSearch(application);
+            _ = ViewModel?.ExecuteSearchAsync();
             transaction.Commit();
         }
         catch

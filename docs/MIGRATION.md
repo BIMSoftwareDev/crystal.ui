@@ -14,7 +14,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 
 ```xml
 <!-- before -->
-<PackageReference Include="Crystal.UI" Version="1.5.0" />
+<PackageReference Include="Crystal.UI" Version="1.6.0" />
 <!-- after -->
 <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.4.0" />
 ```
@@ -91,6 +91,10 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
   icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
 
+- **1.6.0** (round 7, slice 7-D) — DialogHost's blocking sync methods (`Close`, `GetDialogSession`) are
+  `[Obsolete]` in favor of `CloseAsync` / `GetDialogSessionAsync` / `IsDialogOpenAsync`;
+  `CrystalStrings.DialogConfirm` / `DialogCopyTextToolTip` / `DialogCopyDetails` are back as
+  `[Obsolete]` aliases; new theme keys `Crystal.Radius.PopupBox` and `Crystal.FontSize.Xs`.
 - **1.5.0** (round 7, slice 7-C) — `PopupBox.ToggleAutomationName` for naming an icon-only popup
   toggle and a localized, keyboard-focusable DataGrid select-all corner; sample/demo text and
   translation corrections. No public API removed or changed in shape. (The unused

@@ -138,7 +138,7 @@
                                       Visibility="Collapsed"
                                       Data="{StaticResource Crystal.Geometry.DataGrid.SortNeutral}"
                                       Stroke="{DynamicResource Crystal.Brush.Pale.Foreground}"
-                                      StrokeThickness="1.5"
+                                      StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"
                                       StrokeLineJoin="Round" />

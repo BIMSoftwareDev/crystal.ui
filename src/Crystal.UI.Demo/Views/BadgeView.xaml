@@ -264,7 +264,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_TopLeft">
                         <controls:Badged Badge="1" BadgePlacementMode="TopLeft" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="TopLeft" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="TopLeft" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -274,7 +274,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_Top">
                         <controls:Badged Badge="2" BadgePlacementMode="Top" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="Top" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="Top" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -284,7 +284,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_TopRight">
                         <controls:Badged Badge="3" BadgePlacementMode="TopRight" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="TopRight" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="TopRight" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -294,7 +294,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_Right">
                         <controls:Badged Badge="4" BadgePlacementMode="Right" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="Right" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="Right" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -304,7 +304,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_BottomRight">
                         <controls:Badged Badge="5" BadgePlacementMode="BottomRight" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="BottomRight" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="BottomRight" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -314,7 +314,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_Bottom">
                         <controls:Badged Badge="6" BadgePlacementMode="Bottom" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="Bottom" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="Bottom" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -324,7 +324,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_BottomLeft">
                         <controls:Badged Badge="7" BadgePlacementMode="BottomLeft" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="BottomLeft" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="BottomLeft" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>
@@ -334,7 +334,7 @@
                     <smtx:XamlDisplay UniqueKey="Placement_Left">
                         <controls:Badged Badge="8" BadgePlacementMode="Left" ShowCutout="True" Variant="Primary">
                             <Border Style="{StaticResource PlacementBoxStyle}">
-                                <TextBlock Text="Left" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Text="Left" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </controls:Badged>
                     </smtx:XamlDisplay>

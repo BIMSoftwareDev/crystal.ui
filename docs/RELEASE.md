@@ -37,8 +37,9 @@ runs on every `v*` tag and refuses to continue unless:
 ## NuGet
 
 The same job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
-repository secret `NUGET_API_KEY` is set**; without the secret the step is skipped with a warning
-annotation. The job then fails in "Confirm the release is complete" unless the package is live on
+repository secret `NUGET_API_KEY` is set**; without the secret the step logs an `::error::`
+annotation and is allowed to fail (`continue-on-error`) — nothing is published. The job then
+fails in "Confirm the release is complete" unless the package is live on
 nuget.org **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set — the fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
@@ -57,3 +58,9 @@ tag as above. `docs/SEMVER.md` describes the compatibility promises.
 - `python3 tools/gen_tokens_doc.py` when a theme brush or metric changes (CI: `--check`).
 - `python3 tools/gen_components_doc.py` when demo sections change (CI: `--check`).
 - `docs/AUDIT-*.md` and the READMEs need no per-release edits beyond the above.
+
+## Human-written release summaries
+
+Before tagging, write `docs/releases/<version>.md` with a short human summary of the release. The
+pack job prepends it to the release body when the file exists (replacing the generated one-liner)
+and falls back to the generated text when it does not (F7-PM-08).

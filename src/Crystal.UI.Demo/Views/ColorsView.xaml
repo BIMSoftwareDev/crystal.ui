@@ -68,7 +68,7 @@
                                                 SnapsToDevicePixels="True">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Shade}"
-                                                           FontSize="11"
+                                                           FontSize="{DynamicResource Crystal.FontSize.Xs}"
                                                            FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                            Foreground="{Binding LabelBrush}" />
                                                 <TextBlock Text="{Binding Hex}"
@@ -159,7 +159,7 @@
                             Background="{DynamicResource Crystal.Brush.Background}">
                         <StackPanel>
                             <TextBlock Text="Background" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Background" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Background" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -167,7 +167,7 @@
                             Background="{DynamicResource Crystal.Brush.Background.Inset}">
                         <StackPanel>
                             <TextBlock Text="Background.Inset" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Background.Inset" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Background.Inset" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -175,7 +175,7 @@
                             Background="{DynamicResource Crystal.Brush.Card}">
                         <StackPanel>
                             <TextBlock Text="Card" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Card.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -183,7 +183,7 @@
                             Background="{DynamicResource Crystal.Brush.Header}">
                         <StackPanel>
                             <TextBlock Text="Header" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Header" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Header" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -192,7 +192,7 @@
                             BorderBrush="{DynamicResource Crystal.Brush.Actionbar.Border}">
                         <StackPanel>
                             <TextBlock Text="Actionbar" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Actionbar.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Actionbar" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Actionbar.MutedForeground}" />
+                            <TextBlock Text="Crystal.Brush.Actionbar" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Actionbar.MutedForeground}" />
                         </StackPanel>
                     </Border>
                 </WrapPanel>
@@ -206,7 +206,7 @@
                             BorderThickness="0">
                         <StackPanel>
                             <TextBlock Text="Primary" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Primary" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Primary" FontSize="{DynamicResource Crystal.FontSize.Xs}" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -214,7 +214,7 @@
                             Background="{DynamicResource Crystal.Brush.Secondary}">
                         <StackPanel>
                             <TextBlock Text="Secondary" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Secondary" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Secondary" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -223,7 +223,7 @@
                             BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}">
                         <StackPanel>
                             <TextBlock Text="Accent" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Accent" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Accent" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -232,7 +232,7 @@
                             BorderThickness="0">
                         <StackPanel>
                             <TextBlock Text="Success" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Success" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Success" FontSize="{DynamicResource Crystal.FontSize.Xs}" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -241,7 +241,7 @@
                             BorderThickness="0">
                         <StackPanel>
                             <TextBlock Text="Warning" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Warning" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Warning" FontSize="{DynamicResource Crystal.FontSize.Xs}" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -250,7 +250,7 @@
                             BorderThickness="0">
                         <StackPanel>
                             <TextBlock Text="Destructive" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Destructive" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Destructive" FontSize="{DynamicResource Crystal.FontSize.Xs}" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
                         </StackPanel>
                     </Border>
 
@@ -259,7 +259,7 @@
                             BorderThickness="0">
                         <StackPanel>
                             <TextBlock Text="Done" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
-                            <TextBlock Text="Crystal.Brush.Done" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
+                            <TextBlock Text="Crystal.Brush.Done" FontSize="{DynamicResource Crystal.FontSize.Xs}" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
                         </StackPanel>
                     </Border>
                 </WrapPanel>

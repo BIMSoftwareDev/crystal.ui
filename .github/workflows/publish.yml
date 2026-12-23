@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  attestations: read
 
 concurrency:
   group: publish-${{ inputs.tag }}
@@ -87,6 +88,20 @@ jobs:
             echo "::error::the tag $TAG is not on main — only a release cut from main is published"
             exit 1
           fi
+
+      - name: Verify attestations and the SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          # Build provenance: every package about to be pushed was attested by the pack job (F7-OPS-02).
+          for pkg in artifacts/*.nupkg; do
+            gh attestation verify "$pkg" --repo "$GITHUB_REPOSITORY"
+          done
+          # The SBOM ships with the release alongside the packages; it must be present
+          # before anything is pushed (the digest loop above covers only the packages).
+          test -f "artifacts/Crystal.UI-${TAG#v}-sbom.cdx.json"
 
       - name: Push to nuget.org
         env:

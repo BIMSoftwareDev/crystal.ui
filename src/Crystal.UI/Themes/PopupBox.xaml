@@ -243,7 +243,7 @@
                                     <ControlTemplate TargetType="{x:Type ToggleButton}">
                                         <controls:Card Background="{TemplateBinding Background}"
                                                        BorderThickness="0"
-                                                       UniformCornerRadius="24"
+                                                       UniformCornerRadius="{DynamicResource Crystal.Radius.PopupBox}"
                                                        Padding="0"
                                                        ClipContent="True"
                                                        controls:ElevationAssist.Elevation="Large">
@@ -294,13 +294,13 @@
                                                 <Border x:Name="HoverLayer"
                                                         Opacity="0"
                                                         IsHitTestVisible="False"
-                                                        CornerRadius="24"
+                                                        CornerRadius="{DynamicResource Crystal.Radius.PopupBox}"
                                                         Background="{DynamicResource Crystal.Brush.Primary.Hover}" />
 
                                                 <Border x:Name="PressedLayer"
                                                         Opacity="0"
                                                         IsHitTestVisible="False"
-                                                        CornerRadius="24"
+                                                        CornerRadius="{DynamicResource Crystal.Radius.PopupBox}"
                                                         Background="{DynamicResource Crystal.Brush.Primary.Pressed}" />
 
                                                 <controls:PackIcon Width="22"

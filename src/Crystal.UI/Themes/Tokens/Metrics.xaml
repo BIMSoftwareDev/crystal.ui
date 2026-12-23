@@ -82,6 +82,7 @@
     <sys:Double x:Key="Crystal.Badge.MinHeight">16</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Badge">11</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Micro">9.5</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Xs">11</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Small">14</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Large">16</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Display">30</sys:Double>

@@ -78,7 +78,7 @@ public class ControlSmokeTests
     }
 
     [Fact]
-    public void Dialog_windows_apply_their_template_without_exception()
+    public void Dialog_windows_apply_their_template_in_every_scheme()
     {
         var failures = new List<string>();
 
@@ -87,25 +87,34 @@ public class ControlSmokeTests
             var initial = ThemeManager.Theme;
             try
             {
-                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
-                VisualTestHost.UseTheme(theme);
-
-                foreach (var (key, create) in new (string, Func<CrystalDialogBase>)[]
-                         {
-                             ("Crystal.Dialog", () => new CrystalDialog()),
-                             ("Crystal.ErrorDialog", () => new CrystalErrorDialog()),
-                         })
+                // Every scheme (round-7 F7-QA-03): this fact previously applied the dialog templates
+                // in Light only and never rendered them, so a Dark/HighContrast-only break shipped first.
+                foreach (var variant in new[] { CrystalThemeVariant.Light, CrystalThemeVariant.Dark, CrystalThemeVariant.HighContrast })
                 {
-                    try
+                    VisualTestHost.UseTheme(new CrystalTheme(variant, includeControls: true));
+
+                    foreach (var (key, create) in new (string, Func<CrystalDialogBase>)[]
+                             {
+                                 ("Crystal.Dialog", () => new CrystalDialog()),
+                                 ("Crystal.ErrorDialog", () => new CrystalErrorDialog()),
+                             })
                     {
-                        var dialog = create();
-                        dialog.SetResourceReference(FrameworkElement.StyleProperty, key);
-                        dialog.ApplyTemplate();
-                        Assert.NotNull(dialog.Template);
-                    }
-                    catch (Exception ex)
-                    {
-                        failures.Add($"{key}: {ex.GetType().Name}: {ex.Message}");
+                        try
+                        {
+                            var dialog = create();
+                            dialog.Width = 420;
+                            dialog.Height = 260;
+                            dialog.SetResourceReference(FrameworkElement.StyleProperty, key);
+                            dialog.ApplyTemplate();
+                            Assert.NotNull(dialog.Template);
+                            dialog.Measure(new Size(420, 260));
+                            dialog.Arrange(new Rect(0, 0, 420, 260));
+                            VisualTestHost.Render(dialog, dpi: 96);
+                        }
+                        catch (Exception ex)
+                        {
+                            failures.Add(variant + "/" + key + ": " + ex.GetType().Name + ": " + ex.Message);
+                        }
                     }
                 }
             }
@@ -116,7 +125,100 @@ public class ControlSmokeTests
         });
 
         Assert.True(failures.Count == 0,
-            "Dialog windows did not apply their template:\n" + string.Join("\n", failures));
+            "Dialog windows did not apply/render in every scheme:\n" + string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// High-contrast render smoke (round-7 F7-QA-05): the HighContrast scheme previously ran only
+    /// with includeControls: false, so a broken HC control template passed every test.
+    /// </summary>
+    [Fact]
+    public void Every_public_control_renders_in_high_contrast()
+    {
+        var failures = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.HighContrast, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var host = new Border
+                {
+                    Width = 320,
+                    Height = 200,
+                    Background = Brushes.White,
+                };
+
+                var assembly = typeof(CrystalWindow).Assembly;
+                var controlTypes = assembly.GetExportedTypes()
+                    .Where(t => typeof(FrameworkElement).IsAssignableFrom(t))
+                    .Where(t => !t.IsAbstract && !t.IsGenericTypeDefinition)
+                    .Where(t => !typeof(Window).IsAssignableFrom(t))
+                    .Where(t => t.GetConstructor(Type.EmptyTypes) is not null)
+                    .OrderBy(t => t.FullName, StringComparer.Ordinal)
+                    .ToList();
+
+                foreach (var type in controlTypes)
+                {
+                    try
+                    {
+                        var element = (FrameworkElement)Activator.CreateInstance(type)!;
+                        host.Child = element;
+                        VisualTestHost.Render(host, dpi: 96);
+                    }
+                    catch (TargetInvocationException ex) when (ex.InnerException is not null)
+                    {
+                        failures.Add($"{type.Name}: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add($"{type.Name}: {ex.GetType().Name}: {ex.Message}");
+                    }
+                    finally
+                    {
+                        host.Child = null;
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0,
+            "Some controls did not render in HighContrast:\n" + string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// Inventory guard (round-7 F7-QA-03): the smoke enumeration silently skips Window-derived,
+    /// generic-open and constructor-bound controls. Pin those shapes here so a new public control
+    /// of any of them fails until it is reviewed and added explicitly (the dialog fact above covers
+    /// the Window-derived shapes by applying and rendering their templates in every scheme).
+    /// </summary>
+    [Fact]
+    public void Every_exempted_control_shape_is_pinned()
+    {
+        var assembly = typeof(CrystalWindow).Assembly;
+
+        string[] Names(Func<Type, bool> predicate) => assembly.GetExportedTypes()
+            .Where(t => typeof(FrameworkElement).IsAssignableFrom(t) && !t.IsAbstract && predicate(t))
+            .Select(t => t.FullName!)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            "Crystal.UI.Controls.CrystalDialog",
+            "Crystal.UI.Controls.CrystalErrorDialog",
+            "Crystal.UI.Controls.CrystalWindow"
+        }, Names(t => typeof(Window).IsAssignableFrom(t)));
+        Assert.Equal(new string[0], Names(t => t.IsGenericTypeDefinition && !typeof(Window).IsAssignableFrom(t)));
+        Assert.Equal(new string[0], Names(t => t.GetConstructor(Type.EmptyTypes) is null
+            && !t.IsGenericTypeDefinition && !typeof(Window).IsAssignableFrom(t)));
     }
 
     [Fact]
@@ -131,7 +233,74 @@ public class ControlSmokeTests
             var icon = XamlReader.Parse(
                 "<crystal:PackIcon xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Kind=\"House\" />");
             Assert.IsType<PackIcon>(icon);
+
+            // The name promises converters and localization too (round-7 F7-QA-10): parse both
+            // through the same prefix, so a broken inner-namespace mapping fails here.
+            var converter = XamlReader.Parse(
+                "<crystal:BooleanToVisibilityConverter xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" />");
+            Assert.IsType<Crystal.UI.Converters.BooleanToVisibilityConverter>(converter);
+
+            var caption = XamlReader.Parse(
+                "<TextBlock xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Text=\"{x:Static crystal:CrystalStrings.DialogAccept}\" />");
+            Assert.Equal(Crystal.UI.Localization.CrystalStrings.DialogAccept, ((TextBlock)caption).Text);
         });
+    }
+
+    /// <summary>
+    /// PART_ contract guard (round-7 F7-QA-11): every PART_ name a whitelisted composite control's
+    /// own template declares must be found by FindName after ApplyTemplate, so renaming a part in
+    /// XAML fails here instead of silently detaching the code-behind lookup. Item and header
+    /// sub-templates are out of scope: only templates whose TargetType is the control itself count.
+    /// </summary>
+    [Fact]
+    public void Template_parts_exist_on_their_controls()
+    {
+        var failures = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                var assembly = typeof(CrystalWindow).Assembly;
+
+                foreach (var (typeName, parts) in new (string, string[])[]
+                         {
+                             ("CrystalWindow", new[] { "PART_Banner", "PART_DialogHost", "PART_Snackbar" }),
+                             ("DialogHost", new[] { "PART_CardScaleTransform", "PART_CardTranslateTransform", "PART_ContentCoverGrid", "PART_MainContentHost", "PART_OverlayFadeHost", "PART_Popup", "PART_PopupContentElement" }),
+                             ("DrawerHost", new[] { "PART_BottomDrawer", "PART_BottomDrawerShadow", "PART_BottomDrawerSurface", "PART_ContentCover", "PART_LeftDrawer", "PART_LeftDrawerShadow", "PART_LeftDrawerSurface", "PART_MainContent", "PART_RightDrawer", "PART_RightDrawerShadow", "PART_RightDrawerSurface", "PART_TopDrawer", "PART_TopDrawerShadow", "PART_TopDrawerSurface" }),
+                             ("NavigationRail", new[] { "PART_NavigationItemsControl" }),
+                             ("PopupBox", new[] { "PART_Popup", "PART_PopupContentControl", "PART_Toggle" }),
+                             ("SideNavigation", new[] { "PART_NavigationItemsControl" }),
+                             ("Snackbar", new[] { "PART_Backdrop", "PART_ShadowLayer", "PART_SurfaceBorder", "PART_ToastHost" }),
+                         })
+                {
+                    try
+                    {
+                        var type = assembly.GetType("Crystal.UI.Controls." + typeName, throwOnError: true)!;
+                        var control = (FrameworkElement)Activator.CreateInstance(type)!;
+                        control.ApplyTemplate();
+                        foreach (var part in parts)
+                        {
+                            if (control.FindName(part) is null)
+                                failures.Add(typeName + ": " + part + " not found");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add(typeName + ": " + ex.GetType().Name + ": " + ex.Message);
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0,
+            "Missing template parts:\n" + string.Join("\n", failures));
     }
 
     [Fact]

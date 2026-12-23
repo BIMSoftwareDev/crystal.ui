@@ -145,6 +145,7 @@ namespace Crystal.UI.Controls
         /// Closes the dialog of the host with the given identifier; <c>null</c> addresses the main host.
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
+        [Obsolete("Use CloseAsync instead. Removal in 2.0.")]
         public static void Close(object? dialogIdentifier)
             => Close(dialogIdentifier, null);
 
@@ -153,6 +154,7 @@ namespace Crystal.UI.Controls
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
         /// <param name="parameter">The parameter passed on to the result of the dialog task.</param>
+        [Obsolete("Use CloseAsync instead. Removal in 2.0.")]
         public static void Close(object? dialogIdentifier, object? parameter)
         {
             var host = GetInstance(dialogIdentifier);
@@ -177,10 +179,38 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
+        /// Asynchronously closes the dialog of the host with the given identifier; <c>null</c> addresses the main host.
+        /// </summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
+        public static Task CloseAsync(object? dialogIdentifier)
+            => CloseAsync(dialogIdentifier, null);
+
+        /// <summary>
+        /// Asynchronously closes the dialog of the host with the given identifier, passing the parameter on to the result of the dialog task.
+        /// </summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
+        /// <param name="parameter">The parameter passed on to the result of the dialog task.</param>
+        public static async Task CloseAsync(object? dialogIdentifier, object? parameter)
+        {
+            var host = await GetInstanceAsync(dialogIdentifier);
+            if (!host.CheckAccess())
+            {
+                await host.Dispatcher.InvokeAsync(() => CloseOnDispatcher(host, parameter));
+                return;
+            }
+
+            CloseOnDispatcher(host, parameter);
+        }
+
+        /// <summary>
         /// Gets the session of the dialog that is open in the host with the given identifier, or <c>null</c> when there is none.
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
+        [Obsolete("Use GetDialogSessionAsync instead. Removal in 2.0.")]
         public static DialogSession? GetDialogSession(object? dialogIdentifier)
+            => GetDialogSessionSync(dialogIdentifier);
+
+        private static DialogSession? GetDialogSessionSync(object? dialogIdentifier)
         {
             var host = GetInstance(dialogIdentifier);
             return host.CheckAccess()
@@ -189,11 +219,108 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
+        /// Asynchronously gets the session of the dialog that is open in the host with the given identifier, or <c>null</c> when there is none.
+        /// </summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
+        public static async Task<DialogSession?> GetDialogSessionAsync(object? dialogIdentifier)
+        {
+            var host = await GetInstanceAsync(dialogIdentifier);
+            return host.CheckAccess()
+                ? host.CurrentSession
+                : await host.Dispatcher.InvokeAsync(() => host.CurrentSession);
+        }
+
+        /// <summary>
         /// Whether a dialog is currently open in the host with the given identifier.
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
         public static bool IsDialogOpen(object? dialogIdentifier)
-            => GetDialogSession(dialogIdentifier)?.IsEnded == false;
+            => GetDialogSessionSync(dialogIdentifier)?.IsEnded == false;
+
+        /// <summary>
+        /// Asynchronously whether a dialog is currently open in the host with the given identifier.
+        /// </summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
+        public static async Task<bool> IsDialogOpenAsync(object? dialogIdentifier)
+            => (await GetDialogSessionAsync(dialogIdentifier))?.IsEnded == false;
+
+        /// <summary>
+        /// The asynchronous counterpart of <see cref="GetInstance"/>: host lookup without a blocking
+        /// dispatcher call, for <see cref="CloseAsync(object?, object?)"/> and friends (F7-ARCH-05).
+        /// </summary>
+        /// <param name="dialogIdentifier">The identifier of the dialog host to find; <c>null</c> addresses the main host.</param>
+        private static async Task<DialogHost> GetInstanceAsync(object? dialogIdentifier)
+        {
+            List<DialogHost> aliveHosts;
+            lock (_loadedInstancesLock)
+            {
+                if (_loadedInstances.Count == 0)
+                {
+                    throw new InvalidOperationException("No loaded DialogHost instances.");
+                }
+
+                aliveHosts = new List<DialogHost>(_loadedInstances.Count);
+                _loadedInstances.RemoveWhere(weakRef =>
+                {
+                    if (weakRef.TryGetTarget(out var target))
+                    {
+                        aliveHosts.Add(target);
+                        return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            if (aliveHosts.Count == 0)
+            {
+                throw new InvalidOperationException("No loaded DialogHost instances.");
+            }
+
+            var exactMatches = await MatchHostsAsync(aliveHosts, dialogIdentifier);
+
+            // If called without an identifier and the only/main host is marked DefaultIdentifier — support it too
+            if (exactMatches.Count == 0 && dialogIdentifier is null)
+            {
+                exactMatches = await MatchHostsAsync(aliveHosts, DefaultIdentifier);
+                if (exactMatches.Count == 0 && aliveHosts.Count == 1)
+                {
+                    return aliveHosts[0];
+                }
+            }
+
+            if (exactMatches.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"No loaded DialogHost has an {nameof(Identifier)} matching '{dialogIdentifier}'.");
+            }
+
+            if (exactMatches.Count > 1)
+            {
+                throw new InvalidOperationException(
+                    "Multiple viable DialogHosts found. Specify a unique Identifier on each DialogHost.");
+            }
+
+            return exactMatches[0];
+        }
+
+        private static async Task<List<DialogHost>> MatchHostsAsync(List<DialogHost> hosts, object? expectedIdentifier)
+        {
+            var matches = new List<DialogHost>(1);
+            foreach (var host in hosts)
+            {
+                var actualIdentifier = host.CheckAccess()
+                    ? host.Identifier
+                    : await host.Dispatcher.InvokeAsync(() => host.Identifier);
+
+                if (Equals(expectedIdentifier, actualIdentifier))
+                {
+                    matches.Add(host);
+                }
+            }
+
+            return matches;
+        }
 
         private static DialogHost GetInstance(object? dialogIdentifier)
         {

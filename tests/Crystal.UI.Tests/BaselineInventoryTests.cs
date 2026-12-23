@@ -53,12 +53,20 @@ public class BaselineInventoryTests
             .Where(n => n.Length > 0)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
-        var onDisk = Directory.GetDirectories(BaselinesDir)
-            .Select(Path.GetFileName)
+        var onDisk = Directory.EnumerateDirectories(BaselinesDir, "*", SearchOption.AllDirectories)
+            .Select(d => Path.GetRelativePath(BaselinesDir, d).Replace('\\', '/'))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
 
         Assert.Equal(known, onDisk);
+
+        // A committed *.actual.png is a failed golden somebody forgot to delete (round-7 F7-QA-09).
+        var actuals = Directory.EnumerateFiles(BaselinesDir, "*.actual.png", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(BaselinesDir, f).Replace('\\', '/'))
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+        Assert.True(actuals.Length == 0,
+            "Committed golden failure artifacts must not be in the repository: " + string.Join(", ", actuals));
     }
 
     [Theory]
@@ -68,9 +76,10 @@ public class BaselineInventoryTests
         var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
         Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
 
-        var onDisk = Directory.GetFiles(directory, "*.png")
-            .Select(Path.GetFileNameWithoutExtension)
-            .Where(n => !n!.EndsWith(".actual", StringComparison.Ordinal))
+        var onDisk = Directory.EnumerateFiles(directory, "*.png", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(directory, f).Replace('\\', '/'))
+            .Select(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? n[..^4] : n)
+            .Where(n => !n.EndsWith(".actual", StringComparison.Ordinal))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
         var wanted = expected.OrderBy(n => n, StringComparer.Ordinal).ToArray();

@@ -171,7 +171,7 @@ namespace Crystal.UI.Controls
                     if (shadow is not null)
                     {
                         var startShadowOpacity = shadow.Opacity;
-                        var shadowDuration = TimeSpan.FromTicks(Math.Min(effectiveDuration.Ticks, _shadowFadeTimeSpan.Ticks));
+                        var shadowDuration = TimeSpan.FromTicks(Math.Min(effectiveDuration.Ticks, MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Fast, _shadowFadeTimeSpan).Ticks));
                         shadow.Opacity = 1d;
 
                         if (startShadowOpacity < 0.99d && shadowDuration > TimeSpan.Zero)
@@ -283,7 +283,7 @@ namespace Crystal.UI.Controls
                     // The shadow stays static (1.0) during the slide and fades only in the last 40 ms at the very edge
                     if (shadow is not null && shadow.Opacity > 0d)
                     {
-                        var fadeDuration = TimeSpan.FromTicks(Math.Min(effectiveDuration.Ticks, _shadowFadeTimeSpan.Ticks));
+                        var fadeDuration = TimeSpan.FromTicks(Math.Min(effectiveDuration.Ticks, MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Fast, _shadowFadeTimeSpan).Ticks));
                         var beginTime = effectiveDuration > fadeDuration ? effectiveDuration - fadeDuration : TimeSpan.Zero;
 
                         shadow.BeginAnimation(OpacityProperty, new DoubleAnimation

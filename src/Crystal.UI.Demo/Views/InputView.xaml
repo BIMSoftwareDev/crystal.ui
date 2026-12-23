@@ -308,7 +308,7 @@
                             <controls:ComboBoxAssist.PopupFooterContent>
                                 <TextBlock Text="4 categories in total"
                                            Margin="6,2"
-                                           FontSize="11"
+                                           FontSize="{DynamicResource Crystal.FontSize.Xs}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </controls:ComboBoxAssist.PopupFooterContent>
                             <ComboBoxItem Content="Bug / Error" />

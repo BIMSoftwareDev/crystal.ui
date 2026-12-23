@@ -32,3 +32,5 @@ The bus factor is currently one (round-6 F6-UP-05): all commits are by BIMSoftwa
 (no signing key configured). A second maintainer with push access is the real fix, not a document —
 until then, the `main`/`develop` rulesets (required checks, admin bypass) and the CI gates are the
 guardrail.
+
+Baseline tag: `upstream-v1.0.0` points at `db199fa` (the upstream 1.0.0 release merge). It was first pushed at the root commit `a6ff86f` by mistake in 6-D and force-moved to `db199fa` in 7-D; that recorded move is intentional.

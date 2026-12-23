@@ -128,8 +128,6 @@ namespace Crystal.UI.Theming
             if (_isInitialized || _isInitializing)
                 return;
 
-            _isInitialized = true;
-
             MergedDictionaries.Clear();
 
             MergedDictionaries.Add(new ResourceDictionary { Source = _metricsUri });
@@ -142,6 +140,9 @@ namespace Crystal.UI.Theming
 
             // 4. Controls always come after the tokens and the theme
             UpdateControlsDictionary();
+
+            // Only now, after every fallible step: a throwing Register must leave the theme retryable (F7-ARCH-10).
+            _isInitialized = true;
         }
 
         /// <summary>
@@ -270,10 +271,19 @@ namespace Crystal.UI.Theming
 
         private static void CollectPaletteColors(
             ResourceDictionary dictionary,
-            List<(string Key, SolidColorBrush Brush)> target)
+            List<(string Key, SolidColorBrush Brush)> target) =>
+            CollectPaletteColors(dictionary, target, new HashSet<ResourceDictionary>());
+
+        private static void CollectPaletteColors(
+            ResourceDictionary dictionary,
+            List<(string Key, SolidColorBrush Brush)> target,
+            HashSet<ResourceDictionary> visited)
         {
+            if (!visited.Add(dictionary))
+                return;
+
             foreach (var merged in dictionary.MergedDictionaries)
-                CollectPaletteColors(merged, target);
+                CollectPaletteColors(merged, target, visited);
 
             foreach (DictionaryEntry entry in dictionary)
             {
@@ -347,6 +357,8 @@ namespace Crystal.UI.Theming
             this[CrystalThemeKeys.Radius.CardValue] = xl;
 
             this[CrystalThemeKeys.Radius.Window] = new CornerRadius(xl2);
+            // PopupBox keeps its fixed 24dp corner (round-7 F7-DSGN-05, previously a template literal).
+            this[CrystalThemeKeys.Radius.PopupBox] = new CornerRadius(24);
             this[CrystalThemeKeys.Radius.WindowValue] = xl2;
 
             this[CrystalThemeKeys.Radius.Button] = new CornerRadius(lg);

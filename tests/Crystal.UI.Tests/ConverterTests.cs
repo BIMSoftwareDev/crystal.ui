@@ -22,35 +22,8 @@ public class ConverterTests
         Assert.Equal(expected, Assert.IsType<Visibility>(actual));
     }
 
-    [Theory]
-    [InlineData(5, Visibility.Visible)]
-    [InlineData(0, Visibility.Collapsed)]
-    [InlineData(null, Visibility.Collapsed)]
-    public void CountToVisibilityConverter_shows_positive_counts_only(object? value, Visibility expected)
-    {
-        var converter = new CountToVisibilityConverter();
+    // The CountToVisibility/BooleanAnd/BooleanOr converter tests were removed with their
+    // obsoletion (round-7 F7-ARCH-06): those APIs are removal-bound, and the public-api
+    // snapshot keeps guarding that they still exist until 2.0.
 
-        var actual = converter.Convert(value, typeof(Visibility), null, _culture);
-
-        Assert.Equal(expected, Assert.IsType<Visibility>(actual));
-    }
-
-    [Fact]
-    public void BooleanAndConverter_returns_true_only_when_all_values_are_true()
-    {
-        var converter = new BooleanAndConverter();
-
-        Assert.Equal(true, converter.Convert([true, true], typeof(bool), null, _culture));
-        Assert.Equal(false, converter.Convert([true, false], typeof(bool), null, _culture));
-        Assert.Equal(false, converter.Convert([], typeof(bool), null, _culture));
-    }
-
-    [Fact]
-    public void BooleanOrConverter_returns_true_when_any_value_is_true()
-    {
-        var converter = new BooleanOrConverter();
-
-        Assert.Equal(true, converter.Convert([false, true], typeof(bool), null, _culture));
-        Assert.Equal(false, converter.Convert([false, false], typeof(bool), null, _culture));
-    }
 }

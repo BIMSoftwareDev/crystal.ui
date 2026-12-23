@@ -188,6 +188,25 @@ def build() -> str:
         lines.append(f"| `{name}` | {light_cell} | {dark_cell} |")
     lines.append("")
 
+    alias_rows = [
+        (key, color.removeprefix("{StaticResource ").rstrip("}"))
+        for _, key, color, _opacity in light_rows
+        if color.startswith("{StaticResource Crystal.Brush.")
+    ]
+    if alias_rows:
+        lines += [
+            "## Brush aliases (`Crystal.Brush.*` forwarding to another brush)",
+            "",
+            "These semantic brushes state no color of their own; each forwards to another brush, so the",
+            "scheme files stay readable (danger = error) while the palette stays the single source of color.",
+            "",
+            "| Alias | Forwards to |",
+            "| --- | --- |",
+        ]
+        for key, target in alias_rows:
+            lines.append(f"| `{key.removeprefix('Crystal.Brush.')}` | `{target.removeprefix('Crystal.Brush.')}` |")
+        lines.append("")
+
     lines += [
         "## Metrics (`Themes/Tokens/Metrics.xaml`)",
         "",

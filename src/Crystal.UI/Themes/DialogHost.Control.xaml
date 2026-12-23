@@ -101,7 +101,7 @@
                                           Stretch="Uniform"
                                           Data="{StaticResource Crystal.Geometry.Dialog.Close}"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
-                                          StrokeThickness="1.5"
+                                          StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" />
                                 </Button>

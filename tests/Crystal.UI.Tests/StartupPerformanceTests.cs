@@ -48,6 +48,19 @@ public class StartupPerformanceTests
 
     private static long ThemeBudgetMs => IsNetFramework ? 200 : Environment.Version.Major >= 10 ? 350 : 200;
 
+    /// <summary>Absolute per-window ceiling (round-7 F7-PERF-02): the proportional budget alone would
+    /// loosen when the theme build regresses toward its own budget.</summary>
+    private const long WindowCeilingMs = 500;
+
+    /// <summary>Budget for one Light&lt;-&gt;Dark switch of an already-built theme (round-7 F7-PERF-03).</summary>
+    private const long ThemeSwitchBudgetMs = 250;
+
+    /// <summary>Budget for parsing the first 24 PackIcon geometries (round-7 F7-PERF-03).</summary>
+    private const long FirstGeometryBudgetMs = 1000;
+
+    /// <summary>Budget for showing a CrystalWindow (layered window) and closing it (round-7 F7-PERF-03).</summary>
+    private const long ShowWindowBudgetMs = 2000;
+
     private readonly ITestOutputHelper _output;
 
     public StartupPerformanceTests(ITestOutputHelper output) => _output = output;
@@ -191,6 +204,7 @@ public class StartupPerformanceTests
         WriteSummary("window", windowLine);
 
         Assert.True(perWindow < budget, $"Creating a CrystalWindow took {perWindow} ms per window (budget {budget} ms per window, theme build {themeElapsed} ms)");
+        Assert.True(perWindow < WindowCeilingMs, $"Creating a CrystalWindow took {perWindow} ms per window (absolute ceiling {WindowCeilingMs} ms, round-7 F7-PERF-02)");
     }
 
     [Fact]
@@ -250,4 +264,140 @@ public class StartupPerformanceTests
 
         Assert.True(elapsed < 2000, $"Rendering 50 default-elevation Cards took {elapsed} ms (budget 2000 ms)");
     }
+    /// <summary>SetTheme switch cost (round-7 F7-PERF-03): switching between already-built Light/Dark
+    /// themes must stay a dictionary swap, not a re-parse.</summary>
+    [Fact]
+    public void Theme_switch_fits_budget()
+    {
+        var best = long.MaxValue;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var light = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                var dark = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
+                VisualTestHost.UseTheme(light);
+
+                // Warm up both directions: the first switch to a variant pays its scheme parse.
+                ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+
+                for (var i = 0; i < 3; i++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                    sw.Stop();
+                    best = Math.Min(best, sw.ElapsedMilliseconds);
+
+                    sw.Restart();
+                    ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                    sw.Stop();
+                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var switchLine = $"Theme switch Light<->Dark: best {best} ms (budget {ThemeSwitchBudgetMs} ms)";
+        _output.WriteLine(switchLine);
+        WriteSummary("theme-switch", switchLine);
+
+        Assert.True(best < ThemeSwitchBudgetMs, $"Switching the theme took best {best} ms (budget {ThemeSwitchBudgetMs} ms)");
+    }
+
+    /// <summary>First PackIcon geometry parse (round-7 F7-PERF-03): the first distinct kinds pay the
+    /// stream lookup and the StreamGeometry parse with no cache reuse.</summary>
+    [Fact]
+    public void First_pack_icon_geometry_parse_fits_budget()
+    {
+        var parsed = 0;
+        var elapsed = 0L;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
+                var values = Enum.GetValues(typeof(PackIconKind));
+                var sw = Stopwatch.StartNew();
+                for (var i = 0; i < values.Length && parsed < 24; i++)
+                {
+                    if (PackIconDataFactory.GetOrCreateGeometry((PackIconKind)values.GetValue(i)!) is not null)
+                        parsed++;
+                }
+
+                sw.Stop();
+                elapsed = sw.ElapsedMilliseconds;
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var geometryLine = $"First PackIcon geometry parses: {parsed} kinds in {elapsed} ms (budget {FirstGeometryBudgetMs} ms)";
+        _output.WriteLine(geometryLine);
+        WriteSummary("first-geometry", geometryLine);
+
+        Assert.True(parsed >= 20 && elapsed < FirstGeometryBudgetMs,
+            $"Parsing the first geometries took {elapsed} ms for {parsed} kinds (budget {FirstGeometryBudgetMs} ms for 24 kinds)");
+    }
+
+    /// <summary>Real Show/render price (round-7 F7-PERF-03): CrystalWindow is a layered window
+    /// (WindowStyle None + AllowsTransparency), whose creation the ApplyTemplate timing cannot see.</summary>
+    [Fact]
+    public void Showing_a_crystal_window_fits_budget()
+    {
+        var best = long.MaxValue;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
+                void ShowClose()
+                {
+                    var window = new CrystalWindow
+                    {
+                        Width = 480,
+                        Height = 320,
+                        Content = new Button { Content = "Probe" },
+                    };
+                    window.Show();
+                    window.UpdateLayout();
+                    window.Close();
+                }
+
+                ShowClose(); // warm up the layered-window path
+
+                for (var i = 0; i < 3; i++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    ShowClose();
+                    sw.Stop();
+                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var showLine = $"CrystalWindow Show+layout+Close: best {best} ms (budget {ShowWindowBudgetMs} ms)";
+        _output.WriteLine(showLine);
+        WriteSummary("show-window", showLine);
+
+        Assert.True(best < ShowWindowBudgetMs, $"Showing a CrystalWindow took best {best} ms (budget {ShowWindowBudgetMs} ms)");
+    }
+
 }

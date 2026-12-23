@@ -61,8 +61,9 @@ namespace Crystal.UI.Controls
                 {
                     return _propertySource.IsAlive ? _propertySource.Target as DependencyObject : null;
                 }
-                catch
+                catch (InvalidOperationException)
                 {
+                    // The weak source died between IsAlive and Target: treat as collected (F7-ARCH-09).
                     return null;
                 }
             }

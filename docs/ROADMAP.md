@@ -10,6 +10,8 @@ slice live here instead of only inside the audit rounds in this folder.
   Release (see [RELEASE.md](RELEASE.md)).
 - **Package signing** — waits for a signing certificate; until then, releases carry build-provenance
   attestations and a CycloneDX SBOM.
+- **Support window** — stated in `.github/SUPPORT.md` (newest 1.x, at least 90 days); an LTS
+  stance is revisited only if a corporate consumer pins a version long-term.
 - **A second maintainer** — bus factor 1 today (see [UPSTREAM.md](UPSTREAM.md)).
 
 ## Known issues
@@ -17,9 +19,8 @@ slice live here instead of only inside the audit rounds in this folder.
 - Commits are unsigned (no signing key on the maintainer machine).
 - The demo application is a showcase, not an accessibility reference: a demo-wide automation-name
   pass is still open (round-6 F6-UXW-05 remainder).
-- Performance: the layered-window price on net48 and the cost of `ThemeManager.SetTheme` are not
-  measured (round-6 F6-PERF-06/12); the recorded numbers are warm-JIT, in-process, under the CI
-  coverage collector.
+- Performance: budgets are warm-JIT, in-process numbers under the CI coverage collector; a cold
+  process start is not measured in the test run (see `docs/PERF.md`).
 - No generated docs site — see the decision in this folder's [README.md](README.md).
 
 ## Done

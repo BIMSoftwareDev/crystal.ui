@@ -614,6 +614,8 @@
             public const string CardValue = "Crystal.Radius.Card.Value";
             /// <summary>Theme key of the <c>Crystal.Radius.Window</c> corner radius metric.</summary>
             public const string Window = "Crystal.Radius.Window";
+            /// <summary>Theme key of the fixed <c>Crystal.Radius.PopupBox</c> corner radius.</summary>
+            public const string PopupBox = "Crystal.Radius.PopupBox";
             /// <summary>Theme key of the <c>Crystal.Radius.Window.Value</c> corner radius metric.</summary>
             public const string WindowValue = "Crystal.Radius.Window.Value";
 
@@ -675,6 +677,8 @@
             public const string SizeHeading = "Crystal.FontSize.Heading";
             /// <summary>Theme key of the <c>Crystal.FontSize.Button</c> typography metric.</summary>
             public const string SizeButton = "Crystal.FontSize.Button";
+            /// <summary>Theme key of the <c>Crystal.FontSize.Xs</c> typography metric.</summary>
+            public const string SizeXs = "Crystal.FontSize.Xs";
             /// <summary>Theme key of the <c>Crystal.FontSize.Button.Sm</c> typography metric.</summary>
             public const string SizeButtonSm = "Crystal.FontSize.Button.Sm";
             /// <summary>Theme key of the <c>Crystal.FontSize.Button.Xs</c> typography metric.</summary>

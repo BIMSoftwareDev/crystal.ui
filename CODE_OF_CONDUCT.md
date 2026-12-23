@@ -13,8 +13,8 @@ on behalf of the project.
 
 ## Reporting a violation
 
-Write to the repository maintainer (the fork owner or the upstream author) privately — through GitHub issues
-or a contact from the profile. Reports are handled confidentially; as a result a participant may receive
+Write to the repository maintainer (the fork owner or the upstream author) privately — through GitHub private vulnerability reporting
+(the repository's Security advisories page). Reports are handled confidentially; as a result a participant may receive
 a warning, a temporary or a permanent ban.
 
 ## Maintainer responsibilities

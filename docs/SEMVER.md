@@ -27,6 +27,13 @@ no signature moves.
 
 While the major version is `1.x`, breaking changes are not allowed — use `[Obsolete]` instead.
 
+New behavior that changes what existing code observes — while keeping every public signature, key
+and default — is a feature, not a fix: it ships as MINOR (the round-7 control revamps shipped as
+1.4.0). PATCH stays for fixes that restore documented behavior, contrast/documentation fixes and
+internal changes. One historical exception is closed, not repeated: 1.3.6 removed three
+`CrystalStrings` string properties inside a PATCH; the properties were restored as `[Obsolete]`
+aliases in 1.6.0. From now on removals always go through the deprecation procedure below.
+
 **One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
 major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are
 not part of the API snapshot — but an application that relied on the Russian default now gets English

@@ -6,6 +6,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Multi-value converter that returns <c>true</c> only when every bound value is a boolean equal to <c>true</c>.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BooleanAndConverter : IMultiValueConverter
     {
         /// <summary>

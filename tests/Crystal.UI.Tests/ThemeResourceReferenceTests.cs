@@ -5,8 +5,9 @@ using Xunit;
 namespace Crystal.UI.Tests;
 
 /// <summary>
-/// Every {DynamicResource/StaticResource Crystal.*} reference in XAML must resolve
-/// to a key declared either in the theme XAML or in Theming/*.cs.
+/// Every {DynamicResource/StaticResource ...} reference in XAML must resolve
+/// to a key declared either in the theme XAML or in Theming/*.cs (round-7 F7-QA-08: the guard
+/// is no longer Crystal.*-only, and a doc-comment mention is not a definition).
 /// </summary>
 public class ThemeResourceReferenceTests
 {
@@ -28,14 +29,22 @@ public class ThemeResourceReferenceTests
 
         var themingDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Theming");
         foreach (var file in Directory.EnumerateFiles(themingDir, "*.cs"))
-            foreach (Match m in _codeKeyRegex.Matches(File.ReadAllText(file)))
-                keys.Add(m.Groups[1].Value);
+        {
+            foreach (var line in File.ReadLines(file))
+            {
+                if (line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                    continue;
+
+                foreach (Match m in _codeKeyRegex.Matches(line))
+                    keys.Add(m.Groups[1].Value);
+            }
+        }
 
         return keys;
     }
 
     [Fact]
-    public void Every_crystal_resource_reference_resolves()
+    public void Every_resource_reference_resolves()
     {
         var defined = DefinedKeys();
         var missing = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -45,8 +54,6 @@ public class ThemeResourceReferenceTests
             foreach (Match m in _refRegex.Matches(File.ReadAllText(file)))
             {
                 var key = m.Groups[1].Value;
-                if (!key.StartsWith("Crystal.", StringComparison.Ordinal))
-                    continue;
 
                 if (!defined.Contains(key) && !missing.ContainsKey(key))
                     missing[key] = RepoPaths.RelativeTo(RepoPaths.Root, file);
@@ -54,7 +61,7 @@ public class ThemeResourceReferenceTests
         }
 
         var report = string.Join(Environment.NewLine, missing.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key} (first seen in {kv.Value})"));
-        Assert.True(missing.Count == 0, "Unresolved Crystal.* resource references:" + Environment.NewLine + report);
+        Assert.True(missing.Count == 0, "Unresolved resource references:" + Environment.NewLine + report);
     }
 
     [Fact]

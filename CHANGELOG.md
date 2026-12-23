@@ -4,6 +4,40 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-23
+
+### Added
+
+- Slice 7-D of the round-7 audit (the last slice): the asynchronous DialogHost API
+  (`CloseAsync`, `GetDialogSessionAsync`, `IsDialogOpenAsync`; the synchronous methods are
+  `[Obsolete]`); `CrystalStrings.DialogConfirm` / `DialogCopyTextToolTip` / `DialogCopyDetails`
+  restored as `[Obsolete]` aliases (the 1.3.6 removal corrected); the generated
+  `Crystal.Radius.PopupBox` key and the `Crystal.FontSize.Xs` token; third-party license texts
+  (ISC + SIL Open Font License 1.1) packed into both packages as `LICENSE-THIRD-PARTY.txt`; new
+  performance budgets for theme switching, the first PackIcon geometry parse and a real
+  `CrystalWindow` Show, plus an absolute per-window ceiling; the CodeQL check is now required by
+  the branch ruleset; dialog templates render in every scheme in tests, a HighContrast render
+  smoke covers every control, exempted control shapes are pinned, template `PART_` names are
+  contract-checked, and contrast pairs are derived from the scheme keys.
+
+### Changed
+
+- Support window stated (`.github/SUPPORT.md`, `docs/ROADMAP.md`): the newest 1.x release is
+  supported for at least 90 days, no LTS branch. `docs/SEMVER.md` records the forward rule
+  (observed-behavior changes are features and ship as MINOR) and closes the 1.3.6 exception. The
+  baseline tag `upstream-v1.0.0` was force-moved from the root commit to the 1.0.0 release merge
+  (`db199fa`); see `docs/UPSTREAM.md`.
+
+### Fixed
+
+- Dead internal types removed and the three missed public converters obsoleted (removal in 2.0);
+  one clipboard retry policy shared by the dialogs and DialogHost; `CrystalTheme` initialization
+  is retryable after a failed registration; palette collection is cycle-guarded; the drawer
+  shadow fade honors reduced motion; palette brushes are defined statically in the Light/Dark
+  schemes; the PopupBox corner, icon stroke, demo captions and sample display headings use
+  tokens instead of literals; the release upload no longer clobbers existing assets; the
+  templates package ships the third-party licenses and credits the upstream author.
+
 ## [1.5.0] — 2026-12-23
 
 ### Added

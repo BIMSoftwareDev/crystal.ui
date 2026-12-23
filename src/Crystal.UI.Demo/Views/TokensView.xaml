@@ -261,7 +261,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.ButtonXs}">
-                            <TextBlock Text="Xs · 24px" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="Xs · 24px" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
 

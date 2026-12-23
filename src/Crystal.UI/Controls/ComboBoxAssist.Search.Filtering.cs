@@ -207,8 +207,10 @@ namespace Crystal.UI.Controls
 
                 return Expression.Lambda<Func<object, object?>>(boxed, param).Compile();
             }
-            catch
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
+                // A bad property path disables filtering for this combo only (round-7 F7-ARCH-09).
+                _ = ex;
                 return null;
             }
         }

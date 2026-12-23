@@ -183,6 +183,67 @@ public class AccessibilityFocusTests
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
+    // Composites and hosts: keyboard focus belongs to their child elements, which carry
+    // their own rings; tabbing into the container standalone is not a supported scenario
+    // (round-7 F7-QA-02 follow-up — the list is the guard's whole exemption surface).
+    private static readonly HashSet<string> _compositeExemptions = new(StringComparer.Ordinal)
+    {
+        "Crystal.UI.Controls.Badge", "Crystal.UI.Controls.Badged", "Crystal.UI.Controls.Banner",
+        "Crystal.UI.Controls.Card", "Crystal.UI.Controls.CrystalDialog", "Crystal.UI.Controls.CrystalErrorDialog",
+        "Crystal.UI.Controls.CrystalTabControl", "Crystal.UI.Controls.CrystalTreeView", "Crystal.UI.Controls.CrystalWindow",
+        "Crystal.UI.Controls.CrystalWindowCommands", "Crystal.UI.Controls.CrystalWindowCommandsItem",
+        "Crystal.UI.Controls.DialogHost", "Crystal.UI.Controls.DialogHostControl", "Crystal.UI.Controls.DialogHosts",
+        "Crystal.UI.Controls.Divider", "Crystal.UI.Controls.DrawerHost", "Crystal.UI.Controls.ExpanderHeaderToggleButton",
+        "Crystal.UI.Controls.ListSortDirectionIndicator", "Crystal.UI.Controls.Logo", "Crystal.UI.Controls.NavigationRail",
+        "Crystal.UI.Controls.PackIcon", "Crystal.UI.Controls.PackIconContainer", "Crystal.UI.Controls.PopupBox",
+        "Crystal.UI.Controls.ProgressControl", "Crystal.UI.Controls.SideNavigation", "Crystal.UI.Controls.SmartHint",
+        "Crystal.UI.Controls.Snackbar", "Crystal.UI.Controls.SnackbarMessage", "Crystal.UI.Controls.Snackbars",
+        "Crystal.UI.Controls.Tag",
+    };
+
+    /// <summary>Pins the focus-guard exemption surface (round-7 F7-QA-03): exempting a control from
+    /// the built-style focus guard is a reviewed decision, so the set is asserted verbatim.</summary>
+    [Fact]
+    public void Composite_focus_exemptions_are_pinned()
+    {
+        var expected = new[]
+        {
+            "Crystal.UI.Controls.Badge",
+            "Crystal.UI.Controls.Badged",
+            "Crystal.UI.Controls.Banner",
+            "Crystal.UI.Controls.Card",
+            "Crystal.UI.Controls.CrystalDialog",
+            "Crystal.UI.Controls.CrystalErrorDialog",
+            "Crystal.UI.Controls.CrystalTabControl",
+            "Crystal.UI.Controls.CrystalTreeView",
+            "Crystal.UI.Controls.CrystalWindow",
+            "Crystal.UI.Controls.CrystalWindowCommands",
+            "Crystal.UI.Controls.CrystalWindowCommandsItem",
+            "Crystal.UI.Controls.DialogHost",
+            "Crystal.UI.Controls.DialogHostControl",
+            "Crystal.UI.Controls.DialogHosts",
+            "Crystal.UI.Controls.Divider",
+            "Crystal.UI.Controls.DrawerHost",
+            "Crystal.UI.Controls.ExpanderHeaderToggleButton",
+            "Crystal.UI.Controls.ListSortDirectionIndicator",
+            "Crystal.UI.Controls.Logo",
+            "Crystal.UI.Controls.NavigationRail",
+            "Crystal.UI.Controls.PackIcon",
+            "Crystal.UI.Controls.PackIconContainer",
+            "Crystal.UI.Controls.PopupBox",
+            "Crystal.UI.Controls.ProgressControl",
+            "Crystal.UI.Controls.SideNavigation",
+            "Crystal.UI.Controls.SmartHint",
+            "Crystal.UI.Controls.Snackbar",
+            "Crystal.UI.Controls.SnackbarMessage",
+            "Crystal.UI.Controls.Snackbars",
+            "Crystal.UI.Controls.Tag"
+        };
+        Assert.Equal(
+            expected.OrderBy(n => n, StringComparer.Ordinal).ToArray(),
+            _compositeExemptions.OrderBy(n => n, StringComparer.Ordinal).ToArray());
+    }
+
     [Fact]
     public void Tabbable_controls_have_a_focus_visual_or_own_ring()
     {
@@ -196,30 +257,13 @@ public class AccessibilityFocusTests
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
-                // Composites and hosts: keyboard focus belongs to their child elements, which carry
-                // their own rings; tabbing into the container standalone is not a supported scenario
-                // (round-7 F7-QA-02 follow-up — the list is the guard's whole exemption surface).
-                var compositeExemptions = new HashSet<string>(StringComparer.Ordinal)
-                {
-                    "Crystal.UI.Controls.Badge", "Crystal.UI.Controls.Badged", "Crystal.UI.Controls.Banner",
-                    "Crystal.UI.Controls.Card", "Crystal.UI.Controls.CrystalDialog", "Crystal.UI.Controls.CrystalErrorDialog",
-                    "Crystal.UI.Controls.CrystalTabControl", "Crystal.UI.Controls.CrystalTreeView", "Crystal.UI.Controls.CrystalWindow",
-                    "Crystal.UI.Controls.CrystalWindowCommands", "Crystal.UI.Controls.CrystalWindowCommandsItem",
-                    "Crystal.UI.Controls.DialogHost", "Crystal.UI.Controls.DialogHostControl", "Crystal.UI.Controls.DialogHosts",
-                    "Crystal.UI.Controls.Divider", "Crystal.UI.Controls.DrawerHost", "Crystal.UI.Controls.ExpanderHeaderToggleButton",
-                    "Crystal.UI.Controls.ListSortDirectionIndicator", "Crystal.UI.Controls.Logo", "Crystal.UI.Controls.NavigationRail",
-                    "Crystal.UI.Controls.PackIcon", "Crystal.UI.Controls.PackIconContainer", "Crystal.UI.Controls.PopupBox",
-                    "Crystal.UI.Controls.ProgressControl", "Crystal.UI.Controls.SideNavigation", "Crystal.UI.Controls.SmartHint",
-                    "Crystal.UI.Controls.Snackbar", "Crystal.UI.Controls.SnackbarMessage", "Crystal.UI.Controls.Snackbars",
-                    "Crystal.UI.Controls.Tag",
-                };
 
                 var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
                 foreach (var type in assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal))
                 {
                     if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
                         continue;
-                    if (compositeExemptions.Contains(type.FullName!))
+                    if (_compositeExemptions.Contains(type.FullName!))
                         continue;
                     if (type.GetConstructor(Type.EmptyTypes) is null)
                         continue;
@@ -241,7 +285,7 @@ public class AccessibilityFocusTests
                     control.ApplyTemplate();
                     var style = theme[type] as Style ?? control.Style;
                     if (!HasFocusVisual(style) && !HasOwnRing(control, style))
-                        offenders.Add(type.FullName);
+                        offenders.Add(type.FullName!);
                 }
             }
             finally

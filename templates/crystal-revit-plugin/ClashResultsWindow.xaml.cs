@@ -74,7 +74,7 @@ public partial class ClashResultsWindow : CrystalWindow
             DismissCurrentSnackbar();
             ShowSnackbar($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             DismissCurrentSnackbar();
             ShowSnackbar("Clash search failed. See the Revit Output window for details.", SnackbarKind.Error);

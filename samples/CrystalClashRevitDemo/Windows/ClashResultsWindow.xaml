@@ -43,14 +43,14 @@
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Total clashes" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="47" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock Text="47" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="1,842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Critical" Foreground="{DynamicResource Crystal.Brush.Destructive}" />
-                    <TextBlock Text="12" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0"
+                    <TextBlock Text="12" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Destructive}" />
                     <TextBlock Text="hard body intersections" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
@@ -58,14 +58,14 @@
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Needs review" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="35" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock Text="35" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="soft, clearance under 10 mm" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card>
                 <StackPanel Margin="16">
                     <TextBlock Text="Resolved since the last run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="8" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0"
+                    <TextBlock Text="8" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Success.Emphasis}" />
                     <TextBlock Text="was 55 · −15%" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>

@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that shows its target when the bound count is greater than zero and hides it otherwise.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class CountToVisibilityConverter : IValueConverter
     {
         /// <summary>

@@ -75,7 +75,7 @@
                               Stretch="Uniform"
                               Data="{StaticResource Crystal.Geometry.Tabs.Close}"
                               Stroke="{TemplateBinding Foreground}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
                     </Grid>
@@ -149,7 +149,7 @@
                               Stretch="Uniform"
                               Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                               Stroke="{TemplateBinding Foreground}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
                     </Grid>
@@ -222,7 +222,7 @@
                               Stretch="Uniform"
                               Data="{StaticResource Crystal.Geometry.Tabs.Plus}"
                               Stroke="{TemplateBinding Foreground}"
-                              StrokeThickness="1.5"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
                     </Grid>

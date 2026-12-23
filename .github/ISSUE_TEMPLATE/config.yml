@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Security policy
+    url: https://github.com/BIMSoftwareDev/crystal.ui/blob/main/SECURITY.md
+    about: Report vulnerabilities privately through security advisories, never as public issues.

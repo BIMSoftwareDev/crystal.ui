@@ -55,7 +55,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     private async Task ScanAsync()
     {
         // Inside Revit the API part must run in an ExternalEvent (docs/REVIT-PLUGIN.md):
-        // raise it and the handler calls ExecuteSearch on the Revit UI thread inside
+        // raise it and the handler calls ExecuteSearchAsync on the Revit UI thread inside
         // an API context. Outside Revit (tests, design time) there is no event — run directly.
         try
         {
@@ -80,9 +80,8 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     /// <summary>Entry from <see cref="ClashSearchHandler"/>: already on the Revit UI thread inside
     /// an API context. <see cref="ExecuteSearchAsync"/> handles its own errors.</summary>
-    internal Task ExecuteSearch() => ExecuteSearchAsync();
 
-    private async Task ExecuteSearchAsync()
+    internal async Task ExecuteSearchAsync()
     {
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
@@ -139,7 +138,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             MessageQueue.DismissCurrent();
             MessageQueue.Enqueue("Clash search cancelled", SnackbarKind.Warning);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             Status = "Clash search failed";
             MessageQueue.DismissCurrent();

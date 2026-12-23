@@ -183,49 +183,49 @@
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 01" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Shift + Wheel" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Shift + Wheel" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 02" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Horizontal" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Horizontal" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 03" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 04" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 05" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 06" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 07" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="Card" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource DemoChipItemStyle}" Margin="0">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Section 08" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
-                                    <TextBlock Text="End of feed" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                                    <TextBlock Text="End of feed" FontSize="{DynamicResource Crystal.FontSize.Xs}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

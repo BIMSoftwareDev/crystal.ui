@@ -195,6 +195,24 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float
     return problems
 
 
+def derived_state_pairs(scheme: dict[str, tuple[str, float]]) -> list[tuple[str, str, str]]:
+    """State pairs derived from the scheme's own keys (round-7 F7-QA-14): for every brush X that
+    has an X.Foreground text brush and X.Hover/X.Pressed/X.Selected state layers, that text must
+    stay readable on each state over the X surface — no hand-kept list to drift from the theme."""
+    keys = {k.removeprefix("Crystal.Brush.") for k in scheme}
+    pairs = []
+    for key in sorted(keys):
+        if not key.endswith(".Foreground"):
+            continue
+        base = key[: -len(".Foreground")]
+        if base not in keys:
+            continue
+        for overlay in ("Hover", "Pressed", "Selected"):
+            if f"{base}.{overlay}" in keys:
+                pairs.append((key, f"{base}.{overlay}", base))
+    return pairs
+
+
 def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float]],
                  pairs: list[tuple[str, str, str]], threshold: float) -> list[str]:
     """Text on a state layer: the translucent overlay is composited over the base surface."""
@@ -287,7 +305,8 @@ def main() -> int:
         scheme = parse_scheme(THEMES / scheme_file)
         problems.extend(audit(f"{name} text", palette, scheme, TEXT_PAIRS, AA_TEXT))
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
-        problems.extend(audit_states(name, palette, scheme, STATE_PAIRS, AA_TEXT))
+        pairs = STATE_PAIRS + [pair for pair in derived_state_pairs(scheme) if pair not in STATE_PAIRS]
+        problems.extend(audit_states(name, palette, scheme, pairs, AA_TEXT))
 
     problems.extend(audit_high_contrast())
 

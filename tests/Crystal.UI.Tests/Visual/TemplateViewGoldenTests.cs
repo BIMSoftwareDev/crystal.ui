@@ -1,5 +1,6 @@
 #if CRYSTAL_GOLDENS
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Crystal.UI.Theming;
@@ -18,8 +19,13 @@ public class TemplateViewGoldenTests
 {
     private const double PaneWidth = 420;
 
-    /// <summary>The baseline file names of the template views, without the extension.</summary>
-    public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
+    /// <summary>The baseline file names of the template views, without the extension, derived from the
+    /// VisualBaselines/template folder itself (round-7 F7-QA-06: no second hand-kept list to drift).</summary>
+    public static readonly string[] Baselines = Directory
+        .GetFiles(Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "template"), "*.png")
+        .Select(f => Path.GetFileNameWithoutExtension(f)!)
+        .OrderBy(n => n, StringComparer.Ordinal)
+        .ToArray();
 
     [Fact]
     public void Clash_pane_matches_baseline()

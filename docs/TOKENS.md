@@ -15,10 +15,10 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 212 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 85 | `Themes/Tokens/Metrics.xaml` |
+| Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 86 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/*.xaml` |
-| Radius scale `Crystal.Radius.*` | 37 generated keys | `CrystalTheme.ApplyRadiusScale` |
+| Radius scale `Crystal.Radius.*` | 38 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
 ## Semantic brushes (`Crystal.Brush.*`)
@@ -382,6 +382,22 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Tag.Coral.Filled.Border` | #9E2F1C | #EA6045 |
 | `Tag.Coral.Filled.Foreground` | #FFFFFF | #FFFFFF |
 
+### Elevation shadows (per theme)
+
+| Brush | Light | Dark |
+| --- | --- | --- |
+| `Palette.Neutral.4` | #E0E6EB | #262C36 |
+| `Palette.Neutral.5` | #D1D9E0 | #2A313C |
+| `Palette.Neutral.6` | #B7BFC7 | #2F3742 |
+| `Palette.Neutral.8` | #656C76 | #656C76 |
+| `Palette.Neutral.10` | #454C54 | #B7BDC8 |
+| `Palette.Neutral.11` | #393F46 | #D1D7E0 |
+| `Palette.Display.Blue.2` | #A8CFFF | #023072 |
+| `Palette.Display.Blue.3` | #74B1FF | #04439C |
+| `Palette.Display.Blue.4` | #3D8EFF | #0858C8 |
+| `Palette.Display.Blue.5` | #0969DA | #1F74E7 |
+| `Palette.Display.Blue.6` | #0451B0 | #4795FF |
+
 ## Metrics (`Themes/Tokens/Metrics.xaml`)
 
 | Key | Value |
@@ -445,6 +461,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Badge.MinHeight` | 16 |
 | `Crystal.FontSize.Badge` | 11 |
 | `Crystal.FontSize.Micro` | 9.5 |
+| `Crystal.FontSize.Xs` | 11 |
 | `Crystal.FontSize.Small` | 14 |
 | `Crystal.FontSize.Large` | 16 |
 | `Crystal.FontSize.Display` | 30 |
@@ -499,6 +516,7 @@ radius and the whole scale follows. Values below are at the default base radius.
 | `Crystal.Radius.Card` | xl | 8.4 |
 | `Crystal.Radius.Card.Value` | xl | 8.4 |
 | `Crystal.Radius.Window` | xl2 | 10.8 |
+| `Crystal.Radius.PopupBox` | 24 | 24 |
 | `Crystal.Radius.Window.Value` | xl2 | 10.8 |
 | `Crystal.Radius.Button` | lg | 6 |
 | `Crystal.Radius.Button.Xs` | Math.Min(md, 10) | 4.8 |

@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>Подтвердить</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>Закрыть</value>
   </data>
@@ -93,9 +90,6 @@
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
     <value>Копировать текст</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
-    <value>Скопировать текст</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Нет данных для отображения</value>
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>Очистить поиск</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>Копировать подробности</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>Показать пароль</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>Скрыть пароль</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Скрыть</value>

@@ -139,9 +139,9 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           $expected = @{
-            'test-results-net8'  = 373
-            'test-results-net10' = 324
-            'test-results-net48' = 324
+            'test-results-net8'  = 378
+            'test-results-net10' = 329
+            'test-results-net48' = 329
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -294,7 +294,7 @@ jobs:
             Set-Content -Path (Join-Path $dir 'nuget.config') -Value $nugetConfig -Encoding utf8
             dotnet build (Join-Path $dir "$name.csproj") -c Release
             $out = Join-Path $dir 'bin\Release'
-            $required = @('Crystal.UI.dll', 'ru\Crystal.UI.resources.dll')
+            $required = @('Crystal.UI.dll', 'cs\Crystal.UI.resources.dll', 'da\Crystal.UI.resources.dll', 'de\Crystal.UI.resources.dll', 'es\Crystal.UI.resources.dll', 'fi\Crystal.UI.resources.dll', 'fr\Crystal.UI.resources.dll', 'hu\Crystal.UI.resources.dll', 'it\Crystal.UI.resources.dll', 'ja\Crystal.UI.resources.dll', 'ko\Crystal.UI.resources.dll', 'nb\Crystal.UI.resources.dll', 'nl\Crystal.UI.resources.dll', 'pl\Crystal.UI.resources.dll', 'pt\Crystal.UI.resources.dll', 'pt-BR\Crystal.UI.resources.dll', 'ru\Crystal.UI.resources.dll', 'sv\Crystal.UI.resources.dll', 'tr\Crystal.UI.resources.dll', 'zh-Hans\Crystal.UI.resources.dll', 'zh-Hant\Crystal.UI.resources.dll')
             if ($variant -eq '24') { $required += 'System.Text.Json.dll' }
             foreach ($file in $required) {
               if (-not (Test-Path (Join-Path $out $file))) {

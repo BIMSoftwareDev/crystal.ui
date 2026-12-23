@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>Avbryt</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>Bekreft</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>Lukk</value>
   </data>
@@ -92,9 +89,6 @@
     <value>Kopiert</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>Kopier tekst</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
     <value>Kopier tekst</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>Tøm søk</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>Kopier detaljer</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>Vis passord</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>Skjul passord</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Avvis</value>

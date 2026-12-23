@@ -370,3 +370,22 @@ defects (F6-CON-01, F6-CON-02, F6-CON-03, F6-CON-04, F6-CON-06, F6-CON-07), the 
   (F6-CMP-09), demo sections for the navigation controls and `ResizableTextBox` (F6-DOCS-10) and the
   obsolete messages (F6-PM-10). Exceptions: F6-DSGN-11 (hue tag keys) is accepted as an intentional
   feature, and F6-CMP-10 (the duplicated switch templates) is left as is. Released as 1.3.5.
+- Slice 6-C, 2026-12-23: closed (UXW-05 partly). Closed: RELEASE.md rewritten to match ci.yml
+  (F6-DOCS-01, F6-OPS-09), the quick start in all 13 READMEs (F6-DOCS-02), three schemes and three TFMs
+  in the READMEs with the net10 badge (F6-DOCS-03, F6-UXW-02), the REVIT-PLUGIN performance numbers aligned
+  to PERF.md (F6-DOCS-04, F6-CON-08), A11Y-FOCUS at 212 keys (F6-DOCS-05, F6-A11Y-09), MIGRATION to 1.3.x
+  (F6-DOCS-06, F6-PM-09), the sample SDK (F6-DOCS-07), the template README schemes (F6-DOCS-09), the docs
+  site decision recorded in docs/README.md — markdown in the repo, no DocFX (F6-DOCS-11), LOCALIZATION.md
+  truth (F6-DOCS-08, F6-I18N-01, F6-I18N-02, F6-I18N-09, F6-I18N-11, F6-I18N-12), the percent format via P0
+  (F6-I18N-03), the Japanese Window.Restore (F6-I18N-04), the i18n guard tests — placeholders, untranslated
+  copies, template-string culture switch, zh-CN/zh-TW aliases (F6-I18N-05, F6-I18N-06, F6-I18N-08), the
+  CrystalStrings doc wording (F6-I18N-07), the CI satellite smoke over all 20 cultures (F6-I18N-10), the
+  demo on the fork package and repository (F6-UXW-01), the unified dialog accept and copy-text labels with
+  the redundant keys removed (F6-UXW-03, F6-UXW-08, F6-UXW-09), the show/hide password name (F6-UXW-04),
+  real header and carousel names/tooltips (F6-UXW-05, partly: a demo-wide automation pass remains with
+  demo users), one "Clash search" term (F6-UXW-06), the experimental NET10 wording (F6-UXW-07), en-US digit
+  grouping in the sample (F6-UXW-10; its dates were already single-format ISO), one carousel voice
+  (F6-UXW-11), the template results empty state (F6-UXW-12), the local-feed template guide (F6-CON-05),
+  the High Contrast subscription (F6-CON-09), the ribbon panel text (F6-CON-10), the implemented
+  revit2027 precedence (F6-CON-11), the pane text (F6-CON-12) and the GitHub templates (F6-UP-06).
+  Released as 1.3.6.

@@ -3,7 +3,7 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="ClashCheck · Check results"
+                        Title="ClashCheck · Clash search results"
                         Version="v0.9 demo"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
@@ -28,7 +28,7 @@
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="FileText" />
                 </StackPanel>
-                <TextBlock Text="Check results"
+                <TextBlock Text="Clash search results"
                            FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
                            FontSize="{DynamicResource Crystal.FontSize.Heading}"
                            FontWeight="SemiBold" />
@@ -44,7 +44,7 @@
                 <StackPanel Margin="16">
                     <TextBlock Text="Total clashes" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock Text="47" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,0" />
-                    <TextBlock Text="1 842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="1,842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">

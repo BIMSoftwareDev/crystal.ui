@@ -49,14 +49,14 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows: a Revit 2025.5 / 2026.5 host on .NET 10."
+      "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows (experimental; for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases)."
     }
   },
   "sources": [
     {
       "modifiers": [
         {
-          "condition": "(revit2024)",
+          "condition": "(revit2024 && !revit2027)",
           "exclude": [
             "CrystalRevitPlugin.addin",
             "CrystalRevitPlugin.2027.addin"

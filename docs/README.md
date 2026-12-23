@@ -3,14 +3,17 @@
 The guides of Crystal.UI live in this folder. They are written in English; the READMEs speak 12 languages.
 Start with the guide that matches what you are doing:
 
+There is no generated docs site (no DocFX): these markdown files are the documentation, rendered by
+GitHub as they are. Revisit the decision when the guides outgrow a repository folder.
+
 | Document | What it is for |
 | :--- | :--- |
-| [TOKENS.md](TOKENS.md) | The token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex), the metrics and the shadows — generated from the theme (`tools/gen_tokens_doc.py`). |
+| [TOKENS.md](TOKENS.md) | The token glossary: every `Crystal.Brush.*` brush (Light/Dark in hex, High Contrast by system role), the metrics and the shadows — generated from the theme (`tools/gen_tokens_doc.py`). |
 | [COMPANY-THEME.md](COMPANY-THEME.md) | A brand style on top of Crystal.UI: a brand in 6–10 keys. |
 | [COMPONENTS.md](COMPONENTS.md) | The demo sections by component — generated from the `DemoSection` headers of the demo views (`tools/gen_components_doc.py`). |
 | [LOCALIZATION.md](LOCALIZATION.md) | The UI languages (English by default and the satellites), switching the culture at runtime, adding a language, right-to-left. |
 | [REVIT-PLUGIN.md](REVIT-PLUGIN.md) | Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the non-layered window opt-out and the icon subset. |
-| [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 notes (English by default). |
+| [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 (English by default) and 1.2.0 → 1.3.x notes. |
 | [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation. |
 | [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet. |
 | [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |

@@ -16,14 +16,14 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.6" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
    the repository), reference the project and do not pack the library:
 
 ```xml
-<ProjectReference Include="..\Crystal.UI\src\Crystal.UI\Crystal.UI.csproj" />
+<ProjectReference Include="<path-to-a-crystal.ui-checkout>\src\Crystal.UI\Crystal.UI.csproj" />
 ```
 
 3. Leave `App.xaml` with `<crystal:CrystalTheme Theme="Light" BaseRadius="6" />` as it is —
@@ -41,7 +41,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 | `Crystal.Brush.Overlay` / `DialogHost` | The dialog overlay takes its color from the `Crystal.Brush.Overlay` token instead of a hard-coded `#000000`. In Light the look is unchanged, in Dark it matches `DrawerHost`. If your style sets `OverlayOpacity` — reduce it to `1`, the transparency is already in the brush. |
 | `Crystal.Brush.Destructive.Text` | A new token for destructive text/icons on a surface (CheckBox, ComboBox, Menu, PasswordBox, RadioButton, TextBox, Window). When overriding the brand, define it both in the theme and in the palette. |
 | `Logo` | In the default style `IconTemplate` = the built-in `CrystalLogoIcon`; previously `Logo` without an explicit `IconTemplate` failed on load. If you have your own `IconTemplate` — it takes priority. |
-| Localization | Dialog, Actionbar, ComboBox, DataGrid and ProgressControl texts come from `Crystal.UI.Localization.CrystalStrings` (the neutral resource is English, `Strings.ru.resx` is the Russian satellite, resolved by `CultureInfo.CurrentUICulture`). If you changed these texts via reflection or by overriding the control template — override `CultureInfo` or the template, as before. |
+| Localization | Dialog, Actionbar, ComboBox, DataGrid and ProgressControl texts come from `Crystal.UI.Localization.CrystalStrings` (the neutral resource is English with 20 satellites — `Strings.ru.resx` among them — resolved by `CultureInfo.CurrentUICulture`). If you changed these texts via reflection or by overriding the control template — override `CultureInfo` or the template, as before. |
 | `Nullable` annotations | Public members got more precise `?`: `RelayCommand` accepts `object?` in `Execute`/`CanExecute`, `ShadowConverter.Convert(Elevation)` returns `DropShadowEffect?`, `WillSelectNavigationItemEventArgs.CurrentNavigationItem`/`NavigationItemToSelect`, `WillSelectNavigationItemCallbackAsync` and the property of the same name allow `null`. Code under `#nullable enable` may get new warnings — a hint, not a break. |
 | `ShadowOpacityMaskConverter` | Returns `null` when there is no shadow (previously a `NullReferenceException` was possible). |
 | Package | `PackageId` is `BIMSoftwareDev.Crystal.UI`, `GeneratePackageOnBuild` is off: `dotnet pack` must be called explicitly. |
@@ -61,6 +61,25 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 - Cultures without a satellite (`uk-UA`, `kk-KZ`, …) now get English instead of Russian.
 - `CrystalWindow.ShowPinButton` is on by default — a pin toggle in the window header bound to
   `Window.Topmost`; set `ShowPinButton="False"` to hide it.
+
+### Upgrading from 1.2.0 to 1.3.x
+
+- **1.3.0** adds the `net10.0-windows` target (Revit 2027 / .NET 10 hosts). The package now carries
+  `net48`, `net8.0-windows` and `net10.0-windows`; consumers keep picking by their project target.
+- **1.3.1** — the public-API snapshot also pins dependency-property defaults, `sealed`, base types
+  and interfaces. No code changes; the snapshot is a guard, not a feature.
+- **1.3.4 (accessibility)** — the third scheme `HighContrast` follows the Windows setting; focus rings
+  are visible on the CheckBox family and switches; `SnackbarMessage.Title` is rendered; the toast and
+  banner live regions announce to screen readers. If you copied control templates, re-copy them.
+- **1.3.5** — styled `Slider`, `ListBox`/`ListBoxItem` and a global `ToggleButton` join the implicit
+  styles (`DatePicker`, `Calendar` and `RichTextBox` keep the default Windows styles). Converters are
+  centralized in `Themes/Converters.xaml`.
+- **1.3.6** — one dialog accept label everywhere (`Accept`); the copy-text button tooltip and
+  automation name are both "Copy text"; the password reveal button announces "Hide password" while
+  the password is shown; `ProgressControl` renders the default percentage with the culture percent
+  pattern (`P0`, so tr-TR shows `%50`). The redundant `CrystalStrings` properties `DialogConfirm`,
+  `DialogCopyTextToolTip` and `DialogCopyDetails` (and their resx keys) are removed — use
+  `DialogAccept` and `DialogCopyText`.
 
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).
@@ -82,8 +101,8 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 ## 3. What to do before an update inside the company
 
 - [ ] Replace `PackageReference` with `BIMSoftwareDev.Crystal.UI` and pin the version.
-- [ ] Run `dotnet build` (net48 and net8.0-windows) and `dotnet test` on your own projects.
+- [ ] Run `dotnet build` (net48, net8.0-windows and net10.0-windows) and `dotnet test` on your own projects.
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.1.0" to your own CHANGELOG.
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.6" to your own CHANGELOG.

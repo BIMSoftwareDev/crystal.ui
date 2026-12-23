@@ -138,8 +138,8 @@
                                             VerticalAlignment="Top"
                                             Visibility="Collapsed"
                                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
-                                            ToolTip="{x:Static loc:CrystalStrings.DialogCopyTextToolTip}"
-                                            AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogCopyDetails}"
+                                            ToolTip="{x:Static loc:CrystalStrings.DialogCopyText}"
+                                            AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogCopyText}"
                                             Style="{DynamicResource Crystal.Button.Ghost}"
                                             controls:ButtonAssist.Size="IconXs">
                                         <Path x:Name="PART_CopyGlyph"

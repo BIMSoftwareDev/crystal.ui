@@ -193,7 +193,7 @@
 
                         <Button Style="{StaticResource Home.GitHubActionButtonStyle}"
                                 Click="OnOpenGitHubClick"
-                                ToolTip="https://github.com/andreev777/Crystal.UI">
+                                ToolTip="https://github.com/BIMSoftwareDev/crystal.ui">
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <Path Width="24"
@@ -217,7 +217,7 @@
                                                    VerticalAlignment="Center"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 <TextBlock x:Name="NuGetButtonText"
-                                           Text="dotnet add package Crystal.UI"
+                                           Text="dotnet add package BIMSoftwareDev.Crystal.UI"
                                            FontFamily="{StaticResource XamlDisplay.Font.Mono}"
                                            FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            VerticalAlignment="Center" />
@@ -562,9 +562,9 @@
                         Click="OnOpenGitHubClick"
                         Style="{StaticResource Crystal.Button.Ghost}"
                         Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}"
-                        ToolTip="Open https://github.com/andreev777/Crystal.UI">
+                        ToolTip="Open https://github.com/BIMSoftwareDev/crystal.ui">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="github.com/andreev777/Crystal.UI"
+                        <TextBlock Text="github.com/BIMSoftwareDev/crystal.ui"
                                    FontFamily="{StaticResource XamlDisplay.Font.Mono}"
                                    FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    VerticalAlignment="Center" />

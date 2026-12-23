@@ -11,7 +11,7 @@
     <DockPanel Margin="20">
 
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="Check results"
+            <TextBlock Text="Clash search results"
                        Style="{StaticResource Crystal.TextBlock.Heading}" />
             <TextBlock Margin="0,4,0,0"
                        Text="Double-clicking a row jumps to the pair in the Revit model"
@@ -26,7 +26,7 @@
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="Download"
                         Click="OnExportClick" />
-                <Button Content="Check again"
+                <Button Content="Search again"
                         Style="{StaticResource Crystal.Button.Primary}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="RefreshCcw"
@@ -34,6 +34,7 @@
             </StackPanel>
         </DockPanel>
 
+        <Grid>
         <DataGrid x:Name="ResultsGrid"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
@@ -48,5 +49,21 @@
                 <DataGridTextColumn Header="Element B" Binding="{Binding ElementB}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
+
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="No clashes found"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ElementName=ResultsGrid, Path=Items.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
     </DockPanel>
 </controls:CrystalWindow>

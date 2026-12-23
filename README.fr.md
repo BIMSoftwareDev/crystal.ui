@@ -10,6 +10,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#prérequis-et-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#prérequis-et-build)
+[![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#prérequis-et-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#fonctionnalités-clés)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
 
@@ -58,7 +59,7 @@ Le dépôt contient trois projets :
 
 - **Esthétique shadcn/ui + motifs Material Design** — contours soignés, surfaces sémantiques (`Background`, `Inset`, `Card`, `Popover`, `Header`, `Actionbar`), micro-animations discrètes et propriétés attachées familières aux développeurs WPF (`*Assist`).
 - **Un seul espace de noms XAML** — tous les thèmes, contrôles, extensions de balisage et propriétés `*Assist` sont disponibles via le schéma commun `http://schemas.crystalui.dev/xaml`, sans une pile d'entrées `clr-namespace`.
-- **Un système de couleurs à deux niveaux (`Light` et `Dark`)** — les échelles de base (`Crystal.Palette.*`), les palettes étendues (`Crystal.Palette.Display.*`), les pinceaux sémantiques (`Crystal.Brush.*`) et les extensions de balisage réactives `PaletteBrush` / `DisplayPaletteBrush`.
+- **Trois schémas de couleurs intégrés (`Light`, `Dark` et High Contrast)** — les échelles de base (`Crystal.Palette.*`), les palettes étendues (`Crystal.Palette.Display.*`), les pinceaux sémantiques (`Crystal.Brush.*`) et les extensions de balisage réactives `PaletteBrush` / `DisplayPaletteBrush`.
 - **Une échelle dynamique de rayon d'arrondi (`BaseRadius`)** — la seule propriété `BaseRadius` de `CrystalTheme` recalcule à la volée toute la géométrie de l'interface (`Sm`..`Xl4` et les alias de composants `Control`, `Card`, `Button`, `Window`).
 - **Performance immédiate** — gel des pinceaux (`po:Freeze="True"`), génération automatique de `SolidColorBrush` gelés pour les palettes et mise en cache paresseuse de la géométrie des icônes vectorielles.
 - **Icônes vectorielles Lucide (`PackIcon`)** — un jeu d'icônes intégré avec préréglages de taille, l'extension de balisage `{crystal:PackIcon}`, des transformations (`Flip`, `Rotation`, `Spin` accéléré par le matériel) et les fonds sémantiques `PackIconContainer`.
@@ -282,13 +283,13 @@ Cloner et lancer l'application de démonstration depuis la ligne de commande :
 
 ```bash
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
-cd Crystal.UI
+cd crystal.ui
 
 # Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
 ```
 
 ---

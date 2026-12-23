@@ -18,7 +18,8 @@
     <controls:CrystalWindow.LeftCommands>
         <controls:CrystalWindowCommands>
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Example button"
+                    ToolTip="Refresh"
+                    AutomationProperties.Name="Refresh"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="RefreshCcw" />
@@ -28,13 +29,15 @@
     <controls:CrystalWindow.RightCommands>
         <controls:CrystalWindowCommands>
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Example button"
+                    ToolTip="Documentation"
+                    AutomationProperties.Name="Documentation"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="BookOpen" />
 
             <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Example button"
+                    ToolTip="Settings"
+                    AutomationProperties.Name="Settings"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="Settings" />
@@ -81,7 +84,7 @@
                                           controls:ButtonAssist.LeadingIcon="Menu"
                                           Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="Previous slide"
+                            <Button ToolTip="Go to the previous slide" AutomationProperties.Name="Go to the previous slide"
                                     Margin="6 0 0 0"
                                     Command="{Binding MovePrevCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -90,7 +93,7 @@
                                     controls:ButtonAssist.LeadingIcon="ArrowLeft"
                                     Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="Next slide"
+                            <Button ToolTip="Go to the next slide" AutomationProperties.Name="Go to the next slide"
                                     Margin="6 0 0 0"
                                     Command="{Binding MoveNextCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
@@ -99,7 +102,7 @@
                                     controls:ButtonAssist.LeadingIcon="ArrowRight"
                                     Style="{StaticResource Crystal.Button.Ghost}" />
 
-                            <Button ToolTip="Go to the home page"
+                            <Button ToolTip="Go to the first slide" AutomationProperties.Name="Go to the first slide"
                                     Margin="6 0 0 0"
                                     Command="{Binding HomeCommand}"
                                     Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"

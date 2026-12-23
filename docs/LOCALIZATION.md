@@ -104,14 +104,14 @@ captions, the `ProgressControl` cancel text, the `Actionbar` selection format an
 inside the control templates (`{x:Static loc:CrystalStrings.*}` captions, tooltips and automation names)
 are resolved when the template is applied to a control. So setting the culture after the library's types
 were first touched (for example when the language setting is read inside a single command) still reaches
-every control created afterwards. Create the theme (`new CrystalTheme(...)`) after setting the culture as
-well: a `CrystalTheme` reads its strings when the theme object is built.
+every control created afterwards. The theme object itself holds no localized strings, so it does not need to be rebuilt after a
+culture switch.
 
 Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
 (e.g. `Actionbar.SelectionFormat` = `Selected: {0}`), so pass a culture-aware string for the argument:
 
 ```csharp
-string.Format(CultureInfo.CurrentUICulture, CrystalStrings.ActionbarSelectionFormat, count)
+string.Format(CultureInfo.CurrentCulture, CrystalStrings.ActionbarSelectionFormat, count)
 ```
 
 ## Right-to-left languages
@@ -129,16 +129,21 @@ use a satellite at all; an RTL add-in is out of scope of this library.
    (e.g. `Strings.pl.resx`).
 2. Translate the `<value>` of every `<data name="...">` entry; do not rename the keys.
 3. Rebuild: the satellite assembly is picked up automatically, `Strings.pl.resx` needs no code changes.
-4. Add the new file to `LocalizationTests.Supported_languages_...` (the fixture of supported languages) and
-   a row to the `[InlineData]` cases of `Satellite_culture_switches_the_strings`;
-   `Every_satellite_declares_the_same_keys_as_the_neutral_resource` guards the key parity for every satellite.
+4. Add the culture to the expected list in `Supported_languages_are_english_and_its_satellites` and a
+   row to the `[InlineData]` cases of `Satellite_culture_switches_the_strings` (the `Dialog.Accept` and
+   search-hint strings of the new language). `Every_satellite_declares_the_same_keys_as_the_neutral_resource`,
+   `Satellite_placeholders_match_the_neutral_resource` and `Satellites_do_not_copy_the_neutral_english_text`
+   guard the key parity, the `{n}` placeholders and untranslated copies for every satellite.
 
 ## What is localized, what is not
 
 - Localized: dialog buttons and titles, the search box hint and the "no results" text, the empty DataGrid
   text, the Actionbar selection line and tooltips, the copy-text dialog ("Copied"), the snackbar action
-  area, and the automation names of icon-only buttons that come from a localized tooltip.
+  area, and the automation names of icon-only buttons (localized `CrystalStrings`, resolved in the
+  templates).
+- READMEs: 12 of the 21 UI languages have a localized README (en, ru, de, fr, it, es, ja, ko, pl,
+  pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
+  English README.
 - Not localized: the demo application and the sample windows (English, by design), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
-- The accessibility names of icon-only buttons without a localized tooltip are English literals
-  (`Clear`, `Show password`, ...); see `docs/A11Y-FOCUS.md`.
+- The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.

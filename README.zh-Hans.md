@@ -10,6 +10,7 @@
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#环境要求与构建)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#环境要求与构建)
+[![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#环境要求与构建)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要特性)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
 
@@ -58,7 +59,7 @@
 
 - **shadcn/ui 美学 + Material Design 模式** — 整洁的描边、语义化表面（`Background`、`Inset`、`Card`、`Popover`、`Header`、`Actionbar`）、不打扰的微动画，以及 WPF 开发者熟悉的附加属性（`*Assist`）。
 - **单一 XAML 命名空间** — 所有主题、控件、标记扩展与 `*Assist` 属性都通过共享架构 `http://schemas.crystalui.dev/xaml` 提供，无需一堆 `clr-namespace`。
-- **两级颜色系统（`Light` 与 `Dark`）** — 基础色阶（`Crystal.Palette.*`）、扩展调色板（`Crystal.Palette.Display.*`）、语义画刷（`Crystal.Brush.*`）以及响应式标记扩展 `PaletteBrush` / `DisplayPaletteBrush`。
+- **三种内置颜色方案（`Light`、`Dark` 与 High Contrast）** — 基础色阶（`Crystal.Palette.*`）、扩展调色板（`Crystal.Palette.Display.*`）、语义画刷（`Crystal.Brush.*`）以及响应式标记扩展 `PaletteBrush` / `DisplayPaletteBrush`。
 - **动态圆角半径刻度（`BaseRadius`）** — `CrystalTheme` 上的单个 `BaseRadius` 属性即可实时重算整个界面几何（`Sm`..`Xl4` 及组件别名 `Control`、`Card`、`Button`、`Window`）。
 - **开箱即用的性能** — 画刷冻结（`po:Freeze="True"`）、自动生成冻结的调色板 `SolidColorBrush`，以及矢量图标几何的延迟缓存。
 - **Lucide 矢量图标（`PackIcon`）** — 内置图标集，带尺寸预设、`{crystal:PackIcon}` 标记扩展、变换（`Flip`、`Rotation`、硬件加速的 `Spin`）以及语义化底色容器 `PackIconContainer`。
@@ -280,13 +281,13 @@ HTML 预览位于 `docs/preview/composites`。
 
 ```bash
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
-cd Crystal.UI
+cd crystal.ui
 
 # Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
 ```
 
 ---

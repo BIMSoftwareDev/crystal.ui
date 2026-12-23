@@ -4,8 +4,8 @@ using System.Resources;
 namespace Crystal.UI.Localization;
 
 /// <summary>
-/// Library UI strings. The neutral resource is English (<c>Resources/Strings.resx</c>),
-/// and Russian is supplied by the <c>Resources/Strings.ru.resx</c> satellite.
+/// Library UI strings. The neutral resource is English (<c>Resources/Strings.resx</c>);
+/// the other 20 supported languages are supplied by <c>Strings.&lt;culture&gt;.resx</c> satellites.
 /// The language is chosen from <see cref="CultureInfo.CurrentUICulture"/>; if you override
 /// the language in the application, the strings are picked up on the next read of a property.
 /// </summary>
@@ -38,8 +38,6 @@ public static class CrystalStrings
     /// <summary>Cancel button of the dialog ("Cancel").</summary>
     public static string DialogCancel => Get("Dialog.Cancel");
 
-    /// <summary>Confirm button in the confirmation dialog ("Confirm").</summary>
-    public static string DialogConfirm => Get("Dialog.Confirm");
 
     /// <summary>Close button of the error dialog ("Close").</summary>
     public static string DialogClose => Get("Dialog.Close");
@@ -53,8 +51,6 @@ public static class CrystalStrings
     /// <summary>Copy-text button in the dialog ("Copy text").</summary>
     public static string DialogCopyText => Get("Dialog.CopyText");
 
-    /// <summary>Tooltip of the copy button ("Copy text").</summary>
-    public static string DialogCopyTextToolTip => Get("Dialog.CopyText.ToolTip");
 
     /// <summary>Text of the empty DataGrid table.</summary>
     public static string DataGridEmptyText => Get("DataGrid.EmptyText");
@@ -74,11 +70,11 @@ public static class CrystalStrings
     /// <summary>Screen-reader name of the clear button of the ComboBox search box ("Clear search").</summary>
     public static string ComboBoxClearSearch => Get("ComboBox.ClearSearch");
 
-    /// <summary>Screen-reader name of the copy-details button of a dialog ("Copy details").</summary>
-    public static string DialogCopyDetails => Get("Dialog.CopyDetails");
 
     /// <summary>Screen-reader name of the password reveal button ("Show password").</summary>
     public static string PasswordBoxShowPassword => Get("PasswordBox.ShowPassword");
+    /// <summary>Screen-reader name of the password reveal button ("Hide password").</summary>
+    public static string PasswordBoxHidePassword => Get("PasswordBox.HidePassword");
 
     /// <summary>Screen-reader name of the close button of a snackbar message ("Dismiss").</summary>
     public static string SnackbarDismiss => Get("Snackbar.Dismiss");

@@ -63,8 +63,8 @@ where `OverridesDefaultStyle` is not allowed, and the control fails during initi
 
 The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
 per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
-control styles (a few hundred milliseconds on the UI thread — measured 290 ms on net8 and 529 ms on net48
-in CI), so the DockablePane and every window should merge the same instance:
+control styles (a few tens of milliseconds on the UI thread — measured ~29 ms on net8 and ~22 ms on
+net48 in CI, see [PERF.md](PERF.md)), so the DockablePane and every window should merge the same instance:
 
 ```csharp
 internal static class UiTheme
@@ -114,8 +114,9 @@ themed and the pin toggle keeps working — you only lose the rounded window cor
 
 Revit 2024+ exposes the UI theme: `UIThemeManager.CurrentTheme` (`UITheme.Light` / `UITheme.Dark`),
 the events `UIControlledApplication.ThemeChanged` and `UIApplication.ThemeChanged`. Windows High Contrast
-wins over the Revit theme: `SystemParameters.HighContrast` selects `CrystalThemeVariant.HighContrast`
-(`ThemeManager.GetSystemTheme()` answers the same).
+wins over the Revit theme: `SystemParameters.HighContrast` selects `CrystalThemeVariant.HighContrast`.
+(`ThemeManager.GetSystemTheme()` sees only Windows and cannot answer for the Revit theme, so the
+sync reads `UIThemeManager.CurrentTheme` itself.)
 
 ```csharp
 internal static class RevitThemeSync
@@ -242,6 +243,7 @@ resources and, when used, the icon and font resources go together.
   file instead of the full set (`CrystalUI_IconsJson` is the MSBuild property; the shared repository keeps the
   full set — the CI `--check` expects it). Icons outside the subset stay in `PackIconKind` but render nothing.
 - Register the DockablePane with a stable GUID (the template generates one) and keep it across versions;
-  unregister the pane in the application's exit handler.
+  Revit has no API to unregister a pane — there is
+  no exit-handler unregistration; the registration lives and dies with the plugin deployment.
 - The window positions live in `%LOCALAPPDATA%\CrystalRevitPlugin\window-state.json` (the template);
   the folder is per user and needs no admin rights.

@@ -176,7 +176,7 @@ namespace Crystal.UI.Controls
                 options.ShowIcon = isDestructive;
                 options.Title = title;
                 options.Message = message;
-                options.AcceptButtonLabel = acceptLabel ?? CrystalStrings.DialogConfirm;
+                options.AcceptButtonLabel = acceptLabel ?? CrystalStrings.DialogAccept;
                 options.CancelButtonLabel = cancelLabel ?? CrystalStrings.DialogCancel;
                 options.ShowCancelButton = true;
             });

@@ -10,6 +10,7 @@
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#требования-и-сборка)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#требования-и-сборка)
+[![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#требования-и-сборка)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#ключевые-возможности)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
 
@@ -58,7 +59,7 @@
 
 - **Эстетика shadcn/ui + паттерны Material Design** — аккуратные обводки, семантические поверхности (`Background`, `Inset`, `Card`, `Popover`, `Header`, `Actionbar`), ненавязчивые микроанимации и привычные WPF-разработчику присоединённые свойства (`*Assist`).
 - **Единое XAML-пространство имён** — все темы, контролы, markup-расширения и свойства `*Assist` доступны через общую схему `http://schemas.crystalui.dev/xaml` без груды `clr-namespace`.
-- **Двухуровневая цветовая система (`Light` и `Dark`)** — базовые шкалы (`Crystal.Palette.*`), расширенные палитры (`Crystal.Palette.Display.*`), семантические кисти (`Crystal.Brush.*`) и реактивные markup-расширения `PaletteBrush` / `DisplayPaletteBrush`.
+- **Три встроенные цветовые схемы (`Light`, `Dark` и High Contrast)** — базовые шкалы (`Crystal.Palette.*`), расширенные палитры (`Crystal.Palette.Display.*`), семантические кисти (`Crystal.Brush.*`) и реактивные markup-расширения `PaletteBrush` / `DisplayPaletteBrush`.
 - **Динамическая шкала скруглений (`BaseRadius`)** — единственное свойство `BaseRadius` у `CrystalTheme` пересчитывает геометрию всего интерфейса (`Sm`..`Xl4` и алиасы компонентов `Control`, `Card`, `Button`, `Window`) на лету.
 - **Производительность «из коробки»** — заморозка кистей (`po:Freeze="True"`), автоматическая генерация замороженных `SolidColorBrush` для палитр и ленивое кеширование геометрии векторных иконок.
 - **Векторные иконки Lucide (`PackIcon`)** — встроенный набор иконок с пресетами размеров, markup-расширение `{crystal:PackIcon}`, трансформации (`Flip`, `Rotation`, `Spin` на аппаратном ускорении) и семантические подложки `PackIconContainer`.
@@ -281,13 +282,13 @@ HTML-превью — в `docs/preview/composites`.
 
 ```bash
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
-cd Crystal.UI
+cd crystal.ui
 
 # Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
 ```
 
 ---

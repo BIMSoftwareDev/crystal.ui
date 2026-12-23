@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>취소</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>확인</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>닫기</value>
   </data>
@@ -92,9 +89,6 @@
     <value>복사됨</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>텍스트 복사</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
     <value>텍스트 복사</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>검색 지우기</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>세부 정보 복사</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>비밀번호 표시</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>비밀번호 숨기기</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>닫기</value>

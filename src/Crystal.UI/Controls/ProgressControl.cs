@@ -195,9 +195,9 @@ namespace Crystal.UI.Controls
                 nameof(PercentageStringFormat),
                 typeof(string),
                 typeof(ProgressControl),
-                new PropertyMetadata("{0:0}%", OnPercentageSourceChanged));
+                new PropertyMetadata(null, OnPercentageSourceChanged));
 
-        /// <summary>Gets or sets the format string of the percentage text. Default is <c>{0:0}%</c>.</summary>
+        /// <summary>Gets or sets the format string of the percentage text. When null or empty, the culture percent pattern (P0) is used.</summary>
         public string PercentageStringFormat
         {
             get => (string)GetValue(PercentageStringFormatProperty);
@@ -411,8 +411,11 @@ namespace Crystal.UI.Controls
             }
             else if (ShowPercentage && !IsIndeterminate)
             {
-                var format = string.IsNullOrEmpty(PercentageStringFormat) ? "{0:0}%" : PercentageStringFormat;
-                DisplayPercentage = string.Format(CultureInfo.CurrentCulture, format, percent);
+                // Without a custom format the culture's own percent pattern (P0) applies,
+                // so tr-TR renders %50 rather than a literal trailing %.
+                DisplayPercentage = string.IsNullOrEmpty(PercentageStringFormat)
+                    ? (percent / 100.0).ToString("P0", CultureInfo.CurrentCulture)
+                    : string.Format(CultureInfo.CurrentCulture, PercentageStringFormat, percent);
             }
             else
             {

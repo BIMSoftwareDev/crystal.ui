@@ -51,7 +51,7 @@ namespace Crystal.UI.Controls
                 typeof(DialogHostControlBase),
                 new PropertyMetadata(null, null, CoerceAcceptButtonLabel));
 
-        /// <summary>Text of the accept button of the dialog; defaults to the localized OK label.</summary>
+        /// <summary>Text of the accept button of the dialog; defaults to the localized accept label.</summary>
         public string AcceptButtonLabel
         {
             get => (string)GetValue(AcceptButtonLabelProperty);

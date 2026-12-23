@@ -1,6 +1,15 @@
 ﻿using System.Globalization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Markup;
 using System.IO;
 using System.Reflection;
+using System.Xml;
 using System.Xml.Linq;
 using Crystal.UI.Localization;
 using Xunit;
@@ -79,6 +88,8 @@ public class LocalizationTests
     [InlineData("ko-KR", "수락", "검색...")]
     [InlineData("zh-Hans", "接受", "搜索...")]
     [InlineData("zh-Hant", "接受", "搜尋...")]
+    [InlineData("zh-CN", "接受", "搜索...")]
+    [InlineData("zh-TW", "接受", "搜尋...")]
     [InlineData("nl-NL", "Accepteren", "Zoeken...")]
     [InlineData("tr-TR", "Kabul et", "Ara...")]
     [InlineData("sv-SE", "Godkänn", "Sök...")]
@@ -191,5 +202,83 @@ public class LocalizationTests
         {
             CultureInfo.CurrentUICulture = original;
         }
+    }
+
+    [Fact]
+    public void Satellite_placeholders_match_the_neutral_resource()
+    {
+        var neutral = ReadResx("Strings.resx");
+        var mismatches = new List<string>();
+        foreach (var satellite in SatelliteFiles())
+        {
+            var values = ReadResx(satellite);
+            foreach (var pair in neutral)
+            {
+                var expected = Placeholders(pair.Value);
+                var actual = Placeholders(values[pair.Key]);
+                if (!expected.SetEquals(actual))
+                {
+                    mismatches.Add(
+                        satellite + " " + pair.Key + ": [" + string.Join(",", expected.OrderBy(x => x, StringComparer.Ordinal)) +
+                        "] != [" + string.Join(",", actual.OrderBy(x => x, StringComparer.Ordinal)) + "]");
+                }
+            }
+        }
+
+        Assert.True(mismatches.Count == 0,
+            "Placeholder mismatches:" + Environment.NewLine + string.Join(Environment.NewLine, mismatches));
+    }
+
+    private static HashSet<string> Placeholders(string value) =>
+        new(Regex.Matches(value, @"\{(\d+)").Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.Ordinal);
+
+    [Fact]
+    public void Satellites_do_not_copy_the_neutral_english_text()
+    {
+        // Correct translations that are spelled exactly like the English neutral text.
+        var allowList = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "es:Dialog.Reject",
+            "es:Dialog.ErrorTitle",
+            "it:Dialog.Reject",
+        };
+        var neutral = ReadResx("Strings.resx");
+        var copies = new List<string>();
+        foreach (var satellite in SatelliteFiles())
+        {
+            var culture = satellite.Substring(
+                "Strings.".Length,
+                satellite.Length - "Strings.".Length - ".resx".Length);
+            foreach (var pair in ReadResx(satellite))
+            {
+                if (pair.Value == neutral[pair.Key] && !allowList.Contains(culture + ":" + pair.Key))
+                    copies.Add(satellite + " " + pair.Key);
+            }
+        }
+
+        Assert.True(copies.Count == 0,
+            "Untranslated copies of the neutral text:" + Environment.NewLine + string.Join(Environment.NewLine, copies));
+    }
+
+    [Fact]
+    public void Template_strings_follow_a_culture_switch()
+    {
+        StaRunner.Run(() =>
+        {
+            var previous = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+                var button = (Button)XamlReader.Load(XmlReader.Create(new StringReader(
+                    "<Button xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" " +
+                    "xmlns:loc=\"clr-namespace:Crystal.UI.Localization;assembly=Crystal.UI\" " +
+                    "AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowMinimize}\" />")));
+                Assert.Equal("Minimieren", AutomationProperties.GetName(button));
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
+        });
     }
 }

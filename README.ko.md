@@ -10,6 +10,7 @@
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#요구-사항-및-빌드)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#요구-사항-및-빌드)
+[![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#요구-사항-및-빌드)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#주요-기능)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
 
@@ -58,7 +59,7 @@
 
 - **shadcn/ui 미학 + Material Design 패턴** — 정돈된 외곽선, 시맨틱 서피스(`Background`, `Inset`, `Card`, `Popover`, `Header`, `Actionbar`), 은은한 마이크로 애니메이션, WPF 개발자에게 익숙한 첨부 속성(`*Assist`).
 - **단일 XAML 네임스페이스** — 모든 테마, 컨트롤, 마크업 확장, `*Assist` 속성이 공통 스키마 `http://schemas.crystalui.dev/xaml`을 통해 제공되어 `clr-namespace` 목록을 잔뜩 쓸 필요가 없습니다.
-- **2단계 컬러 시스템(`Light` / `Dark`)** — 기본 스케일(`Crystal.Palette.*`), 확장 팔레트(`Crystal.Palette.Display.*`), 시맨틱 브러시(`Crystal.Brush.*`), 테마 전환에 반응하는 마크업 확장 `PaletteBrush` / `DisplayPaletteBrush`.
+- **내장된 3가지 컬러 스킴(`Light`, `Dark`, High Contrast)** — 기본 스케일(`Crystal.Palette.*`), 확장 팔레트(`Crystal.Palette.Display.*`), 시맨틱 브러시(`Crystal.Brush.*`), 테마 전환에 반응하는 마크업 확장 `PaletteBrush` / `DisplayPaletteBrush`.
 - **동적 모서리 반경 스케일(`BaseRadius`)** — `CrystalTheme`의 단일 속성 `BaseRadius`가 전체 인터페이스의 기하(`Sm`..`Xl4` 및 컴포넌트 별칭 `Control`, `Card`, `Button`, `Window`)를 즉시 다시 계산합니다.
 - **기본 성능** — 브러시 고정(`po:Freeze="True"`), 팔레트용 고정 `SolidColorBrush` 자동 생성, 벡터 아이콘 기하의 지연 캐시.
 - **Lucide 벡터 아이콘(`PackIcon`)** — 크기 프리셋이 있는 내장 아이콘 세트, `{crystal:PackIcon}` 마크업 확장, 변환(`Flip`, `Rotation`, 하드웨어 가속 `Spin`), 시맨틱 배경 `PackIconContainer`.
@@ -281,13 +282,13 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ```bash
 git clone https://github.com/BIMSoftwareDev/crystal.ui.git
-cd Crystal.UI
+cd crystal.ui
 
 # Build the solution (requires .NET SDK 10.0.100+ — global.json pins it)
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project Crystal.UI.Demo -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
 ```
 
 ---

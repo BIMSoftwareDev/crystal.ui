@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>Annuler</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>Confirmer</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>Fermer</value>
   </data>
@@ -92,9 +89,6 @@
     <value>Copié</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>Copier le texte</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
     <value>Copier le texte</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>Effacer la recherche</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>Copier les détails</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>Afficher le mot de passe</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>Masquer le mot de passe</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Ignorer</value>

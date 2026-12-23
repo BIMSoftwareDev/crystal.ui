@@ -4,6 +4,46 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.6] — 2026-12-23
+
+### Added
+
+- Slice 6-C of the round-6 audit (documentation, content and localization truth): the password reveal
+  button announces "Hide password" while the password is shown (`CrystalStrings.PasswordBoxHidePassword`
+  in all 21 languages); guard tests for satellite `{n}` placeholders, untranslated copies of the neutral
+  text, template strings following a culture switch, and the `zh-CN` / `zh-TW` culture aliases; the Revit
+  template ships a `nuget.config` with a local feed and documents it (the package is not on nuget.org yet);
+  `.github/ISSUE_TEMPLATE/config.yml`.
+
+### Changed
+
+- One dialog accept label everywhere: `ShowConfirmDialogAsync` now defaults to `DialogAccept` ("Accept")
+  like the dialog windows; the copy-text button tooltip and automation name are both "Copy text".
+  `ProgressControl` renders the default percentage with the culture percent pattern (`P0` — tr-TR shows
+  `%50`); `PercentageStringFormat` now defaults to null. The demo teaches the fork package
+  (`BIMSoftwareDev.Crystal.UI`) and repository; header and carousel buttons have real tooltips and
+  automation names; one term ("Clash search") across the template and the sample; en-US digit grouping
+  in the sample; `RevitThemeSync` also follows Windows High Contrast changes; the template's `--revit2027`
+  precedence over `--revit2024`/`--net10` is now implemented in the csproj conditions and the source
+  modifiers; the template results window has a localized-style empty state. `docs/RELEASE.md` is rewritten
+  to match `ci.yml` (annotated tag on `main`, the `ALLOW_UNPUBLISHED_RELEASE` variable, the manual
+  publish workflow); the README quick start paths work from the clone root in all 13 READMEs, which now
+  name the three schemes (Light, Dark, High Contrast) and carry the net10 badge; `docs/MIGRATION.md`
+  covers 1.2.0 → 1.3.x; `docs/LOCALIZATION.md` no longer claims English-literal accessibility names or a
+  theme rebuild on culture switch. The docs-site decision is recorded in `docs/README.md`: markdown in
+  the repository, no DocFX.
+
+### Removed
+
+- `CrystalStrings.DialogConfirm`, `DialogCopyTextToolTip` and `DialogCopyDetails` and their resx keys —
+  use `DialogAccept` and `DialogCopyText` (`Dialog.CopyText`).
+
+### Fixed
+
+- Japanese `Window.Restore` was the word for "undo"; it now means restoring the window size. The Revit
+  guide's theme-build numbers are the `PERF.md` ones (~29 ms net8 / ~22 ms net48); the nonexistent
+  "unregister the pane in the exit handler" is removed; `A11Y-FOCUS.md` counts 212 brush keys.
+
 ## [1.3.5] — 2026-12-23
 
 ### Fixed

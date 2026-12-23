@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>キャンセル</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>確認</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>閉じる</value>
   </data>
@@ -92,9 +89,6 @@
     <value>コピーしました</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>テキストをコピー</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
     <value>テキストをコピー</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>検索をクリア</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>詳細をコピー</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>パスワードを表示</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>パスワードを非表示</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>閉じる</value>
@@ -143,7 +137,7 @@
     <value>最大化</value>
   </data>
   <data name="Window.Restore" xml:space="preserve">
-    <value>元に戻す</value>
+    <value>元のサイズに戻す</value>
   </data>
   <data name="Window.Close" xml:space="preserve">
     <value>ウィンドウを閉じる</value>

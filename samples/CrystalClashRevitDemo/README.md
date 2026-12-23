@@ -34,7 +34,7 @@ The XAML windows in this project are shipped code: on Windows they produce the s
 
 ## Running on Windows
 
-Requires the .NET 8 SDK and Windows. The project references `src/Crystal.UI` of this repository:
+Requires the .NET 10 SDK (the version `global.json` pins) and Windows. The project references `src/Crystal.UI` of this repository:
 
 ```powershell
 dotnet run --project samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj

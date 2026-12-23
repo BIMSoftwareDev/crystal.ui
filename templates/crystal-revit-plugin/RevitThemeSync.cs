@@ -6,7 +6,8 @@ namespace CrystalRevitPlugin;
 
 /// <summary>
 /// Keeps the Crystal.UI theme in line with the Revit UI theme
-/// (<see cref="UIThemeManager.CurrentTheme"/>).
+/// (<see cref="UIThemeManager.CurrentTheme"/>) and with the Windows High Contrast setting,
+/// which can change without a Revit theme change.
 /// </summary>
 internal static class RevitThemeSync
 {
@@ -14,11 +15,13 @@ internal static class RevitThemeSync
     {
         ApplyFromRevit();
         application.ThemeChanged += OnThemeChanged;
+        System.Windows.SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
     }
 
     public static void Detach(UIControlledApplication application)
     {
         application.ThemeChanged -= OnThemeChanged;
+        System.Windows.SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
     }
 
     private static void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
@@ -26,6 +29,15 @@ internal static class RevitThemeSync
         // CanvasTheme changes only the drawing-area background — panes and windows are not affected.
         if (e.ThemeChangedType == ThemeType.UITheme)
             ApplyFromRevit();
+    }
+
+    private static void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not null
+            && e.PropertyName.Contains("HighContrast", StringComparison.OrdinalIgnoreCase))
+        {
+            ApplyFromRevit();
+        }
     }
 
     private static void ApplyFromRevit()

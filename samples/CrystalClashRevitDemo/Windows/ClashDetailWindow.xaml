@@ -49,7 +49,7 @@
                 <controls:Card Header="Position in the model" Margin="0,0,0,16">
                     <StackPanel Margin="16">
                         <TextBlock Margin="0,0,0,10"
-                                   Text="Intersection point: X 18 420 · Y 6 115 · Z 3 280 mm"
+                                   Text="Intersection point: X 18,420 · Y 6,115 · Z 3,280 mm"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         <Border CornerRadius="8" BorderThickness="1" Height="240"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"

@@ -1,61 +1,59 @@
 # Releasing
 
-The version comes from the git tag: the CI job `pack` runs on every `v*` tag, packs the library with
-`-p:Version=<tag without the leading v>` (`.nupkg` + `.snupkg`, SourceLink, deterministic build) and
-attaches `artifacts/*` to a GitHub Release whose body is the `## [<version>]` section of `CHANGELOG.md`
-(the step `Release notes from CHANGELOG` slices it into `release-body.md`).
+The version is the single source of truth in the csprojs; the tag must match it. The CI job `pack`
+runs on every `v*` tag and refuses to continue unless:
 
-Before packing, the step `Check tag, csproj version and CHANGELOG agree` fails the run when the tag does
-not match `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` or when `CHANGELOG.md` has no
-`## [<version>]` heading — the checklist below is enforced by CI, not only by prose.
+- the tag is **annotated** (a lightweight tag fails the job);
+- the tagged commit is on `main`;
+- the tag version equals `<Version>` in `src/Crystal.UI/Crystal.UI.csproj`,
+  `templates/Crystal.UI.Templates.csproj` and the template's pinned `PackageReference`;
+- `CHANGELOG.md` has a dated `## [<version>]` section (`tools/bump_version.py --check` also fails
+  when `[Unreleased]` still has notes while the current version is already dated).
 
 ## Checklist
 
-1. `develop` is green (CI `build-test`: contrast/icons/tokens checks, build of all three target frameworks,
-   tests on `net48`, `net8.0-windows` and `net10.0-windows`, vulnerability scan, template smoke).
-2. `CHANGELOG.md`: move `## [Unreleased]` to `## [1.X.Y] — YYYY-MM-DD` (SemVer: see `docs/SEMVER.md`;
-   a new public API — minor, fixes only — patch, an API break — major with an obsolete cycle first).
-   Keep the entries user-facing; one `### Added` / `### Changed` / `### Fixed` per version (no repeated
-   subsections), plain backticks — an escaped `` \` `` renders literally in the GitHub release body, which is
-   this section verbatim.
-3. Bump `<Version>` in `src/Crystal.UI/Crystal.UI.csproj` to the same number (the tag still wins at pack time).
-4. `docs/AUDIT-*.md` / the README do not need per-release edits.
-5. Push the branch, wait for the green run, then tag and push the tag:
+1. Write the user-facing notes under `## [Unreleased]` in `CHANGELOG.md` (one `### Added` /
+   `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
+   in the GitHub release body, which is this section verbatim).
+2. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs and the
+   template's pinned `PackageReference`, and dates the `[Unreleased]` section with today's date.
+3. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
+   all three target frameworks, tests with the per-TFM totals and coverage floors, template smoke).
+4. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
+   then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
+   CHANGELOG section agree.
+5. Tag the `main` commit and push the tag:
 
    ```bash
-   git tag -a v1.1.0 -m "Crystal.UI 1.1.0"   # annotated: the pack job refuses a lightweight tag
-   git push origin v1.1.0
+   git tag -a v1.3.6 -m "Crystal.UI 1.3.6"
+   git push origin v1.3.6
    ```
 
-6. Watch the `pack` job: it must publish the GitHub Release with `BIMSoftwareDev.Crystal.UI.<version>.nupkg`
-   and the `.snupkg` symbols.
-7. NuGet (only when the repository has the secret `NUGET_API_KEY` configured): the same job pushes the
-   `.nupkg` and the `.snupkg` with `dotnet nuget push --skip-duplicate`. Without the secret the step emits
-   a `::warning::` annotation (a visible warning, not a silent green step) and skips — the GitHub Release
-   assets are still produced.
-8. If the API changed — check the `PublicApi.snapshot.txt` diff in the CI artifacts and mention the change
-   in the release notes.
-9. Fast-forward `main` to the release commit (`git checkout main && git merge --ff-only develop &&
-   git push origin main`) so the default branch, the tag and the newest CHANGELOG section agree;
-   `SECURITY.md` assumes it.
+6. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
+   `net48`, `net8.0-windows7.0`, `net10.0-windows7.0`, then creates the **GitHub Release** (body =
+   the `## [<version>]` CHANGELOG section) with the library `.nupkg` + `.snupkg` and the templates
+   `.nupkg`. The release is created **before** any NuGet push, so a failed push never loses it.
+
+## NuGet
+
+The same job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
+repository secret `NUGET_API_KEY` is set**; without the secret the step is skipped with a warning
+annotation. The job then fails in "Confirm the release is complete" unless the package is live on
+nuget.org **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set — the fork's current
+state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
+package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
+
+When the secret is added later, publish an already-cut release with the manual **Publish (manual)**
+workflow (`workflow_dispatch`, input `tag`): it downloads the existing release assets and pushes them.
 
 ## Hotfix
 
-Branch from the tag (`fix/v1.1.1`), cherry-pick the fix onto `develop` too, bump the patch version,
-tag `v1.1.1`. `docs/SEMVER.md` describes the compatibility promises.
+Branch from the tag (`fix/v1.3.7`), cherry-pick the fix onto `develop` too, bump the patch version,
+tag as above. `docs/SEMVER.md` describes the compatibility promises.
 
 ## Documentation touched by a release
 
-- The version bump is `python3 tools/bump_version.py X.Y.Z`: it sets `<Version>` in the library csproj, in the
-  templates csproj and in the template's pinned `PackageReference`, and dates the `[Unreleased]` CHANGELOG
-  section; `python3 tools/bump_version.py --check` (run in CI) verifies that the three agree.
-- When `README.md` changes, regenerate `README-nuget-eng.md` (the readme nuget.org shows):
-  `python3 tools/gen_nuget_readme.py`; CI runs the same script with `--check`.
-- When a theme brush or metric changes, `python3 tools/gen_tokens_doc.py` keeps `docs/TOKENS.md` in step
-  (CI: `--check`).
-
-## After the release
-
-- Update the showcase/screenshots only when the UI changed (re-render from `preview/*.html`).
-- For the fork: the upstream PR stays on the `upstream-pr` branch; the fork keeps its own package id
-  (`BIMSoftwareDev.Crystal.UI`) and the fork changelog.
+- `python3 tools/gen_nuget_readme.py` when `README.md` changes (CI runs it with `--check`).
+- `python3 tools/gen_tokens_doc.py` when a theme brush or metric changes (CI: `--check`).
+- `python3 tools/gen_components_doc.py` when demo sections change (CI: `--check`).
+- `docs/AUDIT-*.md` and the READMEs need no per-release edits beyond the above.

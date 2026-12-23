@@ -37,7 +37,7 @@
         <!-- Footer with the primary action -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <TextBlock VerticalAlignment="Center"
-                       Text="≈ 2 min · 1 842 pairs · an HTML and Excel report"
+                       Text="≈ 2 min · 1,842 pairs · an HTML and Excel report"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Save set" Margin="0,0,8,0"
@@ -153,8 +153,8 @@
                         <TextBlock Margin="0,12,0,0" TextWrapping="Wrap"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                             <Run Text="Pairs to be checked: " />
-                            <Run Text="1 842" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <Run Text=" of 1 842 possible after bounding-box culling · about 2 minutes" />
+                            <Run Text="1,842" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <Run Text=" of 1,842 possible after bounding-box culling · about 2 minutes" />
                         </TextBlock>
                     </StackPanel>
 

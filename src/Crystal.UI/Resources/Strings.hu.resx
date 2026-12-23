@@ -79,9 +79,6 @@
   <data name="Dialog.Cancel" xml:space="preserve">
     <value>Mégse</value>
   </data>
-  <data name="Dialog.Confirm" xml:space="preserve">
-    <value>Megerősít</value>
-  </data>
   <data name="Dialog.Close" xml:space="preserve">
     <value>Bezár</value>
   </data>
@@ -92,9 +89,6 @@
     <value>Másolva</value>
   </data>
   <data name="Dialog.CopyText" xml:space="preserve">
-    <value>Szöveg másolása</value>
-  </data>
-  <data name="Dialog.CopyText.ToolTip" xml:space="preserve">
     <value>Szöveg másolása</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
@@ -115,11 +109,11 @@
   <data name="ComboBox.ClearSearch" xml:space="preserve">
     <value>Keresés törlése</value>
   </data>
-  <data name="Dialog.CopyDetails" xml:space="preserve">
-    <value>Részletek másolása</value>
-  </data>
   <data name="PasswordBox.ShowPassword" xml:space="preserve">
     <value>Jelszó megjelenítése</value>
+  </data>
+  <data name="PasswordBox.HidePassword" xml:space="preserve">
+    <value>Jelszó elrejtése</value>
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Elvetés</value>

@@ -6,8 +6,8 @@ namespace Crystal.UI.Demo.Views
 {
     public partial class HomeView
     {
-        private const string _gitHubPlaceholderUrl = "https://github.com/andreev777/Crystal.UI";
-        private const string _nuGetInstallCommand = "dotnet add package Crystal.UI";
+        private const string _gitHubPlaceholderUrl = "https://github.com/BIMSoftwareDev/crystal.ui";
+        private const string _nuGetInstallCommand = "dotnet add package BIMSoftwareDev.Crystal.UI";
 
         private const string _appXamlSnippet =
             """

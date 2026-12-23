@@ -88,3 +88,19 @@ Slices 7-A…7-D are released (1.4.0, 1.4.1, 1.5.0, 1.6.0) and most closures hol
 ## 5. Progress
 
 Round 8 audit state at `4c5c59d` (post-1.6.0): average 6.62 (round 7: 6.38), totals P0 0 · P1 10 · P2 52 · P3 79 (141 findings). Slices 8-A…8-D proposed above; no round-8 code changes yet. External blockers carried from round 7 are unchanged (see the last bullet of 8-D).
+
+### Slice 8-A \u2014 foundations (shipped as 1.8.0, tag run 51460536341)
+
+- ThemeManager.SetTheme isolates per-target failures (Trace.TraceError, loop continues); SharedResourceDictionary source-switch cleanup (stale merged cache removed, no-op on same URI).
+- Sync DialogHost.IsDialogOpen obsoleted (use IsDialogOpenAsync); SnackbarHelper superseding cancels without disposing (the superseded invocation disposes its own CTS).
+- ListBox template ScrollViewer bindings (CanContentScroll/scroll-bar visibility) + IsVirtualizingWhenGrouping; Slider TickBar BottomRight margin trigger only (the TickPlacement enum has TopLeft/BottomRight only).
+- NavigationRail items carry AutomationProperties.Name from Label; dead SideNavigation IconForeground/SelectionBackgroundOpacity obsoleted; PopupBox toggle automation name bound in the main template; DataGrid select-all corner keyboard-focus trigger.
+- Converter convention documented (Converter.Instance singletons via x:Static; no new keyed converters); CHANGELOG errata corrects the reverted 1.4.0 ToggleButton claim \u2014 the UIA toggle pattern for navigation items stays deferred (no keyed ghost ToggleButton style exists to base on, and basing on the implicit style throws).
+
+### Slice 8-B \u2014 guards and honesty (shipped as 1.8.1, tag run 51466664419)
+
+- Public API snapshot records override vs virtual, field modifiers (const/static/readonly), protected internal, generic constraints and ref/out/in parameters; baseline refreshed from CI.
+- Focus guard extended to BCL-typed controls that carry a Crystal theme style: HasOwnRing now searches the realized template tree and checks both the control template and the theme-style template (ring element, template triggers, element-level focus triggers). Delegating containers/display-only controls (DataGrid, TreeView, TabControl, Menu/MenuItem, ContextMenu, ScrollViewer, Expander, ListView, ProgressBar, ToolTip, ResizeGrip, ScrollBar) are pinned in a separate verbatim exemption set with an existence check. The guard found three real gaps \u2014 GridViewColumnHeader, ComboBoxItem and ListBox had no focus visual \u2014 fixed with dictionary-local FocusVisualStyles (the reachability guard forbids borrowing Crystal.FocusVisual across dictionaries). CI totals now 389/340/340.
+- Golden failure artifacts (*.actual.png) are written under TestResults/actual-goldens instead of beside baselines; the baseline inventory again forbids committed actuals.
+- Performance measurements made honest: fractional milliseconds; Cards measured as creation+first render and as resize (every elevation bitmap recreated; net8 160.2/108.6 ms, net10 155.3/103.0, net48 151.8/102.1); theme switch measured over a shown populated window (16.1/11.4/3.0 ms); icon geometry measured with a cleared cache; Show pays a render tick + offscreen render (72.3/126.0/78.5 ms); window absolute ceiling retuned to ThemeBudget/4 and the window test asserts its own theme build. ElevationInfo reads shadows from the active theme instance instead of re-parsing the scheme file. PERF.md re-recorded from run 51465018936.
+- bump_version pin guard fixed both ways (fork pin managed via its own regex; the upstream example pin asserted at 1.0.0); MIGRATION version bullets completed and reordered newest-first.

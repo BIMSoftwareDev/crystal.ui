@@ -55,8 +55,11 @@ public partial class ClashResultsWindow : CrystalWindow
         ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
     }
 
-    private static string EscapeCsv(string value) =>
-        value.Contains(',') || value.Contains('"') ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
+    private static string EscapeCsv(string value)
+    {
+        var quote = '"';
+        return quote + value.Replace(quote.ToString(), new string(quote, 2)) + quote;
+    }
 
     private void OnRescanClick(object sender, RoutedEventArgs e) => _ = RescanAsync();
 

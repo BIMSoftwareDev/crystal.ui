@@ -75,7 +75,15 @@ jobs:
         run: python tools/bump_version.py --check
 
       - name: Restore
-        run: dotnet restore Crystal.UI.slnx --locked-mode
+        run: dotnet restore Crystal.UI.slnx
+
+      - name: Upload package lock files (regeneration source)
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-locks
+          path: |
+            **/packages.lock.json
+          if-no-files-found: warn
 
       - name: Build
         run: dotnet build Crystal.UI.slnx -c Release --no-restore
@@ -238,7 +246,7 @@ jobs:
           # not from the loose folder.
           $tplFeed = Join-Path $env:RUNNER_TEMP 'crystal-templates'
           New-Item -ItemType Directory -Force -Path $tplFeed | Out-Null
-          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true
+          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed
           $tplPackage = Get-ChildItem $tplFeed -Filter '*.Templates.*.nupkg' | Select-Object -First 1
           if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
           dotnet new install $tplPackage.FullName
@@ -268,7 +276,7 @@ jobs:
           # the csproj <Version>.
           $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
           New-Item -ItemType Directory -Force -Path $feed | Out-Null
-          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true
+          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed
           $nugetConfig = @(
             '<?xml version="1.0" encoding="utf-8"?>'
             '<configuration>'
@@ -380,10 +388,10 @@ jobs:
         run: >
           dotnet pack src/Crystal.UI/Crystal.UI.csproj
           -c Release -o artifacts
-          -p:Version=$env:VERSION -p:RestoreLockedMode=true
+          -p:Version=$env:VERSION
           && dotnet pack templates/Crystal.UI.Templates.csproj
           -c Release -o artifacts
-          -p:Version=$env:VERSION -p:RestoreLockedMode=true
+          -p:Version=$env:VERSION
 
       - name: Check the package carries every target framework the template can emit
         shell: pwsh

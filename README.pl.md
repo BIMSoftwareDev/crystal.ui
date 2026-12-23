@@ -41,6 +41,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — druga runda audytu: co zostało otwarte po pierwszej.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — audyt rundy 4 według ról: rejestr (P0–P3), plan i jego zamknięcie w 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — audyt rundy 5 według ról: rejestr (P0–P3) i plan dalszych prac.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — szósta runda audytu systemu projektowego: rejestr (P0–P3) z trzynastu ról i plan po 1.3.2.
 
 ## O projekcie
 

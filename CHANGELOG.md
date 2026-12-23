@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.3] — 2026-12-23
+
+### Added
+
+- `docs/AUDIT-2026-12-round6.md` — the round-6 audit of the design system and the library by thirteen roles
+  (architect, design system designer, component engineer, accessibility, QA, performance, localization,
+  content design, docs, consumer, product manager, devops, upstream): the register of 145 findings
+  (P0 0, P1 19, P2 71, P3 55), the score table round 5 → round 6 and the follow-up plan (slices 6-A … 6-D).
+  The audit ran read-only on `3d12b50` (v1.3.2); the round-6 findings are the state of that commit.
+
 ## [1.3.2] — 2026-12-23
 
 ### Fixed

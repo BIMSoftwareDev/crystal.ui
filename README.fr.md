@@ -41,6 +41,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — la deuxième passe d'audit : ce qui restait ouvert après la première.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit du tour 4 par rôle : le registre (P0–P3), le plan et sa clôture dans 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — l'audit du tour 5 par rôle : le registre (P0–P3) et le plan.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — la sixième passe d'audit du design system : le registre (P0–P3) par treize rôles et le plan après 1.3.2.
 
 ## À propos du projet
 

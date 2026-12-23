@@ -239,7 +239,7 @@ public class AccessibilityFocusTests
                         continue;
 
                     control.ApplyTemplate();
-                    var style = theme[control.DefaultStyleKey] as Style ?? control.Style;
+                    var style = theme[type] as Style ?? control.Style;
                     if (!HasFocusVisual(style) && !HasOwnRing(control, style))
                         offenders.Add(type.FullName);
                 }
@@ -269,12 +269,26 @@ public class AccessibilityFocusTests
         return false;
     }
 
+    private static ControlTemplate? GetStyleTemplate(Style? initialStyle)
+    {
+        for (var style = initialStyle; style is not null; style = style.BasedOn)
+        {
+            foreach (var setter in style.Setters)
+            {
+                if (setter is Setter s && s.Property == Control.TemplateProperty)
+                    return s.Value as ControlTemplate;
+            }
+        }
+
+        return null;
+    }
+
     private static bool HasOwnRing(Control control, Style? style)
     {
         if (control.FindName("PART_FocusRing") is not null)
             return true;
 
-        var template = control.Template ?? style?.Template;
+        var template = control.Template ?? GetStyleTemplate(style);
         if (template is null)
             return false;
 

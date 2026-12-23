@@ -5842,6 +5842,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+Radius :: class static
   field System.String Popover = Crystal.Radius.Popover
   field System.String PopoverValue = Crystal.Radius.Popover.Value
   field System.String PopupBox = Crystal.Radius.PopupBox
+  field System.String PopupBoxValue = Crystal.Radius.PopupBox.Value
   field System.String Sm = Crystal.Radius.Sm
   field System.String SmValue = Crystal.Radius.Sm.Value
   field System.String Tag = Crystal.Radius.Tag

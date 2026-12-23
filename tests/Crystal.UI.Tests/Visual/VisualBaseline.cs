@@ -12,6 +12,25 @@ internal static class VisualBaseline
     /// <summary>The allowed height drift in pixels between a render and its baseline.</summary>
     public const int HeightDrift = 2;
 
+    /// <summary>
+    /// Where a failed golden's actual PNG goes: under TestResults/actual-goldens (round-8 F8-QA-05),
+    /// NOT beside the baseline — actuals written into the baselines tree made a committed
+    /// *.actual.png indistinguishable from a same-run failure artifact, so the inventory could not
+    /// forbid them. The CI test-results artifact includes TestResults, so refreshed goldens are
+    /// still downloadable from the run.
+    /// </summary>
+    private static string ActualPathFor(string baselinesDir, string name)
+    {
+        var marker = "VisualBaselines";
+        var idx = baselinesDir.IndexOf(marker, StringComparison.Ordinal);
+        var tail = idx >= 0
+            ? baselinesDir.Substring(idx + marker.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            : Path.GetFileName(baselinesDir);
+        var dir = Path.Combine(RepoPaths.Root, "TestResults", "actual-goldens", tail);
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, name + ".actual.png");
+    }
+
     public static void AssertMatches(string baselinesDir, string name, byte[] actualPng)
     {
         var baselinePath = Path.Combine(baselinesDir, name + ".png");
@@ -33,7 +52,7 @@ internal static class VisualBaseline
         // height may drift by HeightDrift pixels; only the shared top part is compared.
         if (expected.Width != actual.Width || Math.Abs(expected.Height - actual.Height) > HeightDrift)
         {
-            var actualPath = Path.Combine(baselinesDir, name + ".actual.png");
+            var actualPath = ActualPathFor(baselinesDir, name);
             File.WriteAllBytes(actualPath, actualPng);
             Assert.Fail(
                 $"The rendered image size {actual.Width}×{actual.Height} does not match the baseline " +
@@ -65,7 +84,7 @@ internal static class VisualBaseline
 
         if (diffPixels < 0 || diffPixels > allowed)
         {
-            var actualPath = Path.Combine(baselinesDir, name + ".actual.png");
+            var actualPath = ActualPathFor(baselinesDir, name);
             File.WriteAllBytes(actualPath, actualPng);
 
             Assert.Fail(

@@ -59,6 +59,16 @@ public class BaselineInventoryTests
             .ToArray();
 
         Assert.Equal(known, onDisk);
+
+        // A committed *.actual.png is a failed golden somebody forgot to delete. Safe to assert
+        // now: golden tests write actuals under TestResults/actual-goldens, not beside baselines
+        // (round-8 F8-QA-05).
+        var actuals = Directory.EnumerateFiles(BaselinesDir, "*.actual.png", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(BaselinesDir, f).Replace('\\', '/'))
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+        Assert.True(actuals.Length == 0,
+            "Committed golden failure artifacts must not be in the repository: " + string.Join(", ", actuals));
     }
 
     [Theory]

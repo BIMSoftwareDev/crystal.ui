@@ -14,9 +14,9 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 
 ```xml
 <!-- before -->
-<PackageReference Include="Crystal.UI" Version="1.8.0" />
+<PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.4.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.8.1" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -87,10 +87,16 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   `.addin` assembly path, the library `RelayCommand`, the results window actually opens, the
   `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md`).
 
-- **1.4.0** (round 7, slice 7-A) — behavior of the 6-B controls completed: `Slider` ticks + focus
-  ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
-  icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
-
+- **1.8.0** (round 8, slice 8-A) — theme switching isolates faulty registered themes,
+  `SharedResourceDictionary` source switches replace contents instead of accumulating,
+  `DialogHost.IsDialogOpen` and the dead `SideNavigation.IconForeground`/`SelectionBackgroundOpacity`
+  are `[Obsolete]`, ListBox scrollbar bindings, PopupBox main-template automation name, DataGrid
+  corner focus ring, NavigationRail accessible names. The 1.4.0 entry's ToggleButton claim is
+  corrected in CHANGELOG; the UIA toggle pattern stays deferred.
+- **1.7.0** (round 8 calibration) — PopupBox toggle corner binds the new
+  `Crystal.Radius.PopupBox.Value` double token (the `CornerRadius` token silently failed to
+  convert); guard tests for double-token bindings and `[TemplatePart]` contracts. No other
+  consumer-visible change.
 - **1.6.0** (round 7, slice 7-D) — DialogHost's blocking sync methods (`Close`, `GetDialogSession`) are
   `[Obsolete]` in favor of `CloseAsync` / `GetDialogSessionAsync` / `IsDialogOpenAsync`;
   `CrystalStrings.DialogConfirm` / `DialogCopyTextToolTip` / `DialogCopyDetails` are back as
@@ -100,6 +106,13 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   translation corrections. No public API removed or changed in shape. (The unused
   `SelectionBackgroundOpacity`/`IconForeground` navigation DPs and the UIA toggle pattern for
   navigation items are decided in 7-D.)
+- **1.4.1** (round 7, slice 7-B) — template fixes, no library API change: the results window
+  recreates after close and is owned by the Revit main window, searches run through a real
+  `ExternalEvent` handler with an explicit transaction, CSV export actually writes the file, and
+  the net48 template avoids Square's .NET 5+ APIs at runtime.
+- **1.4.0** (round 7, slice 7-A) — behavior of the 6-B controls completed: `Slider` ticks + focus
+  ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
+  icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
 
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).

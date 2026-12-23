@@ -35,6 +35,8 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 
 VERSION_RE = re.compile(r"<Version>([^<]+)</Version>")
 PIN_RE = re.compile(r'Include="(?:BIMSoftwareDev\.)?Crystal\.UI" Version="([^"]+)"')
+MIGRATION_FORK_PIN_RE = re.compile(r'Include="BIMSoftwareDev\.Crystal\.UI" Version="([^"]+)"')
+MIGRATION_UPSTREAM_PIN_RE = re.compile(r'Include="Crystal\.UI" Version="([^"]+)"')
 VERSION_ARG_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -60,7 +62,7 @@ def versions() -> dict[str, str]:
         TEMPLATE_PROJECT_CSPROJ.relative_to(ROOT).as_posix(): read(TEMPLATE_PROJECT_CSPROJ, PIN_RE),
         SAMPLE_README.relative_to(ROOT).as_posix(): read_all(SAMPLE_README, PIN_RE),
         SAMPLE_CSPROJ.relative_to(ROOT).as_posix(): read_all(SAMPLE_CSPROJ, PIN_RE),
-        MIGRATION.relative_to(ROOT).as_posix(): read(MIGRATION, PIN_RE),
+        MIGRATION.relative_to(ROOT).as_posix(): read(MIGRATION, MIGRATION_FORK_PIN_RE),
     }
 
 
@@ -103,6 +105,14 @@ def check() -> int:
         print("The version files disagree:")
         for name, value in found.items():
             print(f"  {name}: {value}")
+        ok = False
+
+    # The managed MIGRATION pin is the fork ("after") example; the upstream ("before") example must
+    # stay at the upstream baseline (round-8 F8-PM-02: the guard used to read the first pin, so it
+    # happily bumped the upstream example to the fork version and left the instruction stale).
+    upstream_pin = read(MIGRATION, MIGRATION_UPSTREAM_PIN_RE)
+    if upstream_pin != "1.0.0":
+        print(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
         ok = False
 
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
@@ -162,7 +172,7 @@ def bump(new_version: str) -> int:
     write(TEMPLATE_PROJECT_CSPROJ, PIN_RE, new_version)
     write_all(SAMPLE_README, PIN_RE, new_version)
     write_all(SAMPLE_CSPROJ, PIN_RE, new_version)
-    write(MIGRATION, PIN_RE, new_version)
+    write(MIGRATION, MIGRATION_FORK_PIN_RE, new_version)
     CHANGELOG.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
     print(f"version set to {new_version}; CHANGELOG section '## [{new_version}] — {today}' opened")

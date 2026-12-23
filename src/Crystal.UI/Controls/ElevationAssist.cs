@@ -50,6 +50,12 @@ namespace Crystal.UI.Controls
 
         private static IDictionary<Elevation, DropShadowEffect?> LoadShadows(CrystalThemeVariant variant)
         {
+            // Prefer the active theme instance's already-parsed scheme dictionary over parsing
+            // the scheme file again on a first-frame path (round-8 F8-PERF-05).
+            var active = ThemeManager.FindCurrentInstance();
+            if (active is not null && variant == ThemeManager.Theme)
+                return ShadowsFrom(active);
+
             var scheme = variant switch
             {
                 CrystalThemeVariant.Dark => "Dark",
@@ -61,15 +67,17 @@ namespace Crystal.UI.Controls
                 Source = new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/{scheme}.xaml", UriKind.Absolute)
             };
 
-            return new Dictionary<Elevation, DropShadowEffect?>
-            {
-                { Elevation.None, null },
-                { Elevation.Small, resourceDictionary["Crystal.Shadow.Sm"] as DropShadowEffect },
-                { Elevation.Medium, resourceDictionary["Crystal.Shadow.Md"] as DropShadowEffect },
-                { Elevation.Large, resourceDictionary["Crystal.Shadow.Lg"] as DropShadowEffect },
-                { Elevation.Huge, resourceDictionary["Crystal.Shadow.Xl"] as DropShadowEffect },
-            };
+            return ShadowsFrom(resourceDictionary);
         }
+
+        private static IDictionary<Elevation, DropShadowEffect?> ShadowsFrom(ResourceDictionary dictionary) =>
+            new Dictionary<Elevation, DropShadowEffect?>
+            {
+                { Elevation.Small, dictionary["Crystal.Shadow.Sm"] as DropShadowEffect },
+                { Elevation.Medium, dictionary["Crystal.Shadow.Md"] as DropShadowEffect },
+                { Elevation.Large, dictionary["Crystal.Shadow.Lg"] as DropShadowEffect },
+                { Elevation.Huge, dictionary["Crystal.Shadow.Xl"] as DropShadowEffect },
+            };
     }
 
     /// <summary>Attached properties that give an element the drop shadow of one of the elevation levels.</summary>

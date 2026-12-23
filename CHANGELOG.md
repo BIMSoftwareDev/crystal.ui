@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.8.1] — 2026-12-23
+
+### Changed
+
+- Golden baseline inventories derive from code again (the sample window list, an explicit template list) instead of the PNG folders — folder-derived lists were circular and could not catch a stale or missing golden (round-8 F8-QA-01).
+- Golden failure artifacts (`*.actual.png`) are written under `TestResults/actual-goldens/` instead of beside the baselines, and the baseline inventory again forbids committed `*.actual.png` files (F8-QA-05).
+- The public API snapshot now distinguishes `override` from `virtual`, records `const`/`static`/`readonly` field modifiers, `protected internal` members, generic constraints, and `ref`/`out`/`in` parameters (F8-QA-04).
+- The focus guards now cover BCL-typed controls this theme styles, excuse focus rings per style block (with named template-owned exceptions), and assert that every composite exemption still exists (F8-QA-03).
+- Performance tests measure honestly (round-8 F8-PERF-01…04): `Card` creation + resize (bitmap recreation), theme switching over a populated window, cold-cache geometry parses, `CrystalWindow` Show with a render tick; fractional-millisecond timings throughout; the window ceiling is retuned to a quarter of the theme budget and the window test asserts its own theme measurement. `docs/PERF.md` re-recorded from the 1.8.0 run.
+- `tools/bump_version.py` manages the fork ("after") pin in MIGRATION.md and asserts the upstream ("before") example stays at the 1.0.0 baseline (F8-PM-02/F8-DOCS-01).
+
+### Fixed
+
+- `ElevationInfo` reads shadow effects from the active theme's already-parsed scheme dictionary instead of re-parsing the scheme file on first use (F8-PERF-05).
+
 ## [1.8.0] — 2026-12-23
 
 ### Changed

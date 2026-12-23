@@ -48,9 +48,10 @@ public class StartupPerformanceTests
 
     private static long ThemeBudgetMs => IsNetFramework ? 200 : Environment.Version.Major >= 10 ? 350 : 200;
 
-    /// <summary>Absolute per-window ceiling (round-7 F7-PERF-02): the proportional budget alone would
-    /// loosen when the theme build regresses toward its own budget.</summary>
-    private const long WindowCeilingMs = 500;
+    /// <summary>Absolute per-window ceiling (round-7 F7-PERF-02, retuned round-8 F8-PERF-02): a quarter
+    /// of the theme budget (50 ms net8/net48, 87 ms net10) — tight enough that a window regressing
+    /// toward a full theme build fails even when the theme build itself also regressed.</summary>
+    private static long WindowCeilingMs => ThemeBudgetMs / 4;
 
     /// <summary>Budget for one Light&lt;-&gt;Dark switch of an already-built theme (round-7 F7-PERF-03).</summary>
     private const long ThemeSwitchBudgetMs = 250;
@@ -85,12 +86,12 @@ public class StartupPerformanceTests
     }
 
     /// <summary>Warms up, then builds the theme three times with a cleared cache; the minimum is the measurement.</summary>
-    private static (long BestMs, CrystalTheme Theme) MeasureTheme()
+    private static (double BestMs, CrystalTheme Theme) MeasureTheme()
     {
         _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
 
         CrystalTheme? first = null;
-        var best = long.MaxValue;
+        var best = double.MaxValue;
         for (var i = 0; i < 3; i++)
         {
             SharedResourceDictionary.ClearCache();
@@ -98,7 +99,7 @@ public class StartupPerformanceTests
             var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
             sw.Stop();
             first ??= theme;
-            best = Math.Min(best, sw.ElapsedMilliseconds);
+            best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
         }
 
         return (best, first!);
@@ -108,32 +109,32 @@ public class StartupPerformanceTests
     public void Icon_data_parse_fits_budget()
     {
         var data = PackIconDataFactory.CreateIcons();
-        var best = long.MaxValue;
+        var best = double.MaxValue;
         for (var i = 0; i < 3; i++)
         {
             var sw = Stopwatch.StartNew();
             data = PackIconDataFactory.CreateIcons();
             sw.Stop();
-            best = Math.Min(best, sw.ElapsedMilliseconds);
+            best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
         }
 
         long chars = 0;
         foreach (var value in data.Values)
             chars += value.Length;
 
-        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best} ms (budget {IconBudgetMs} ms)";
+        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms)";
         _output.WriteLine(iconsLine);
         WriteSummary("icons", iconsLine);
 
         Assert.NotEmpty(data);
         Assert.True(chars < IconCharsBudget, $"The icon index grew to {chars} chars (budget {IconCharsBudget}) — it is kept for the process lifetime (docs/PERF.md)");
-        Assert.True(best < IconBudgetMs, $"Parsing Icons.json took {best} ms (budget {IconBudgetMs} ms)");
+        Assert.True(best < IconBudgetMs, $"Parsing Icons.json took {best:F1} ms (budget {IconBudgetMs} ms)");
     }
 
     [Fact]
     public void Theme_creation_fits_budget()
     {
-        var elapsed = 0L;
+        var elapsed = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -148,18 +149,18 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: created in {elapsed} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms)";
+        var themeLine = $"CrystalTheme + controls: created in {elapsed:F1} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms)";
         _output.WriteLine(themeLine);
         WriteSummary("theme", themeLine);
 
-        Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed} ms (budget {ThemeBudgetMs} ms)");
+        Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed:F1} ms (budget {ThemeBudgetMs} ms)");
     }
 
     [Fact]
     public void Window_creation_fits_budget()
     {
-        var perWindow = 0L;
-        var themeElapsed = 0L;
+        var perWindow = 0.0;
+        var themeElapsed = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -177,7 +178,7 @@ public class StartupPerformanceTests
                 warmup.ApplyTemplate();
                 warmup.Close();
 
-                var best = long.MaxValue;
+                var best = double.MaxValue;
                 for (var i = 0; i < 3; i++)
                 {
                     var sw = Stopwatch.StartNew();
@@ -187,7 +188,7 @@ public class StartupPerformanceTests
                     window.Arrange(new System.Windows.Rect(0, 0, 1200, 800));
                     sw.Stop();
                     window.Close();
-                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                    best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
                 }
 
                 perWindow = best;
@@ -198,19 +199,21 @@ public class StartupPerformanceTests
             }
         });
 
-        var budget = Math.Max(1L, themeElapsed / WindowShareOfTheme);
-        var windowLine = $"CrystalWindow: {perWindow} ms per window (min of 3, ApplyTemplate + Measure/Arrange; budget {budget} ms per window = {themeElapsed} ms theme build / {WindowShareOfTheme})";
+        var budget = Math.Max(1.0, themeElapsed / WindowShareOfTheme);
+        var windowLine = $"CrystalWindow: {perWindow:F1} ms per window (min of 3, ApplyTemplate + Measure/Arrange; budget {budget} ms per window = {themeElapsed:F1} ms theme build / {WindowShareOfTheme})";
         _output.WriteLine(windowLine);
         WriteSummary("window", windowLine);
 
-        Assert.True(perWindow < budget, $"Creating a CrystalWindow took {perWindow} ms per window (budget {budget} ms per window, theme build {themeElapsed} ms)");
-        Assert.True(perWindow < WindowCeilingMs, $"Creating a CrystalWindow took {perWindow} ms per window (absolute ceiling {WindowCeilingMs} ms, round-7 F7-PERF-02)");
+        Assert.True(perWindow < budget, $"Creating a CrystalWindow took {perWindow:F1} ms per window (budget {budget} ms per window, theme build {themeElapsed:F1} ms)");
+        Assert.True(perWindow < WindowCeilingMs, $"Creating a CrystalWindow took {perWindow:F1} ms per window (absolute ceiling {WindowCeilingMs} ms, round-7 F7-PERF-02)");
+        Assert.True(themeElapsed < ThemeBudgetMs, $"Theme build took {themeElapsed:F1} ms (budget {ThemeBudgetMs} ms)");
     }
 
     [Fact]
     public void Cards_with_default_elevation_fit_budget()
     {
-        var elapsed = 0L;
+        var creationMs = 0.0;
+        var resizeMs = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -220,37 +223,60 @@ public class StartupPerformanceTests
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
-                var host = new WrapPanel
+                WrapPanel MakeHost()
                 {
-                    Width = 800,
-                    Height = 600,
-                    Background = Brushes.White,
-                };
-                for (var i = 0; i < 50; i++)
-                {
-                    host.Children.Add(new Card
+                    var created = new WrapPanel
                     {
-                        Content = new TextBlock { Text = "Card" },
-                        Width = 150,
-                        Height = 90,
-                        Margin = new Thickness(4),
-                    });
+                        Width = 800,
+                        Height = 600,
+                        Background = Brushes.White,
+                    };
+                    for (var i = 0; i < 50; i++)
+                    {
+                        created.Children.Add(new Card
+                        {
+                            Content = new TextBlock { Text = "Card" },
+                            Width = 150,
+                            Height = 90,
+                            Margin = new Thickness(4),
+                        });
+                    }
+
+                    return created;
                 }
 
-                VisualTestHost.Render(host, 96);
-
-                var best = long.MaxValue;
+                // Creation + first render (elevation bitmaps included), fresh cards per rep.
+                var bestCreation = double.MaxValue;
+                WrapPanel host = null!;
                 for (var i = 0; i < 3; i++)
                 {
-                    host.InvalidateMeasure();
-                    host.InvalidateArrange();
+                    host = MakeHost();
                     var sw = Stopwatch.StartNew();
                     VisualTestHost.Render(host, 96);
                     sw.Stop();
-                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                    bestCreation = Math.Min(bestCreation, sw.Elapsed.TotalMilliseconds);
                 }
 
-                elapsed = best;
+                creationMs = bestCreation;
+
+                // Resize: every card's elevation bitmap is recreated (round-8 F8-PERF-01) — the
+                // same-size re-render this test used to measure never paid that cost.
+                var bestResize = double.MaxValue;
+                for (var i = 0; i < 3; i++)
+                {
+                    foreach (Card card in host.Children)
+                    {
+                        card.Width = 150 + ((i + 1) * 10);
+                        card.Height = 90 + ((i + 1) * 10);
+                    }
+
+                    var sw = Stopwatch.StartNew();
+                    VisualTestHost.Render(host, 96);
+                    sw.Stop();
+                    bestResize = Math.Min(bestResize, sw.Elapsed.TotalMilliseconds);
+                }
+
+                resizeMs = bestResize;
             }
             finally
             {
@@ -258,27 +284,48 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"50 Cards (default Medium elevation): rendered in {elapsed} ms (budget 2000 ms)";
+        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (budget 2000 ms each)";
         _output.WriteLine(line);
         WriteSummary("cards", line);
 
-        Assert.True(elapsed < 2000, $"Rendering 50 default-elevation Cards took {elapsed} ms (budget 2000 ms)");
+        Assert.True(creationMs < 2000, $"Creating/rendering 50 default-elevation Cards took {creationMs:F1} ms (budget 2000 ms)");
+        Assert.True(resizeMs < 2000, $"Resizing 50 default-elevation Cards took {resizeMs:F1} ms (budget 2000 ms)");
     }
+
     /// <summary>SetTheme switch cost (round-7 F7-PERF-03): switching between already-built Light/Dark
     /// themes must stay a dictionary swap, not a re-parse.</summary>
     [Fact]
     public void Theme_switch_fits_budget()
     {
-        var best = long.MaxValue;
+        var best = double.MaxValue;
 
         StaRunner.Run(() =>
         {
             var initial = ThemeManager.Theme;
+            Window? window = null;
             try
             {
                 var light = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 var dark = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
                 VisualTestHost.UseTheme(light);
+
+                // A populated live tree (round-8 F8-PERF-03): switching with a shown window
+                // pays template/style invalidation across it, unlike an empty application.
+                window = new CrystalWindow
+                {
+                    Width = 480,
+                    Height = 320,
+                    Content = new StackPanel
+                    {
+                        Children =
+                        {
+                            new TextBlock { Text = "probe" },
+                            new Button { Content = "Probe" },
+                            new Card { Content = new TextBlock { Text = "Card" }, Width = 150, Height = 90 },
+                        },
+                    },
+                };
+                window.Show();
 
                 // Warm up both directions: the first switch to a variant pays its scheme parse.
                 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
@@ -289,25 +336,26 @@ public class StartupPerformanceTests
                     var sw = Stopwatch.StartNew();
                     ThemeManager.SetTheme(CrystalThemeVariant.Dark);
                     sw.Stop();
-                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                    best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
 
                     sw.Restart();
                     ThemeManager.SetTheme(CrystalThemeVariant.Light);
                     sw.Stop();
-                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                    best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
                 }
             }
             finally
             {
+                window?.Close();
                 ThemeManager.SetTheme(initial);
             }
         });
 
-        var switchLine = $"Theme switch Light<->Dark: best {best} ms (budget {ThemeSwitchBudgetMs} ms)";
+        var switchLine = $"Theme switch Light<->Dark (populated window): best {best:F1} ms (budget {ThemeSwitchBudgetMs} ms)";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
-        Assert.True(best < ThemeSwitchBudgetMs, $"Switching the theme took best {best} ms (budget {ThemeSwitchBudgetMs} ms)");
+        Assert.True(best < ThemeSwitchBudgetMs, $"Switching the theme over a populated window took best {best:F1} ms (budget {ThemeSwitchBudgetMs} ms)");
     }
 
     /// <summary>First PackIcon geometry parse (round-7 F7-PERF-03): the first distinct kinds pay the
@@ -316,7 +364,7 @@ public class StartupPerformanceTests
     public void First_pack_icon_geometry_parse_fits_budget()
     {
         var parsed = 0;
-        var elapsed = 0L;
+        var elapsed = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -326,6 +374,7 @@ public class StartupPerformanceTests
                 VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
 
                 var values = Enum.GetValues(typeof(PackIconKind));
+                PackIconDataFactory.ClearGeometryCache(); // cold geometry cache (round-8 F8-PERF-03)
                 var sw = Stopwatch.StartNew();
                 for (var i = 0; i < values.Length && parsed < 24; i++)
                 {
@@ -334,7 +383,7 @@ public class StartupPerformanceTests
                 }
 
                 sw.Stop();
-                elapsed = sw.ElapsedMilliseconds;
+                elapsed = sw.Elapsed.TotalMilliseconds;
             }
             finally
             {
@@ -342,12 +391,12 @@ public class StartupPerformanceTests
             }
         });
 
-        var geometryLine = $"First PackIcon geometry parses: {parsed} kinds in {elapsed} ms (budget {FirstGeometryBudgetMs} ms)";
+        var geometryLine = $"First PackIcon geometry parses: {parsed} kinds in {elapsed:F1} ms (budget {FirstGeometryBudgetMs} ms)";
         _output.WriteLine(geometryLine);
         WriteSummary("first-geometry", geometryLine);
 
         Assert.True(parsed >= 20 && elapsed < FirstGeometryBudgetMs,
-            $"Parsing the first geometries took {elapsed} ms for {parsed} kinds (budget {FirstGeometryBudgetMs} ms for 24 kinds)");
+            $"Parsing the first geometries took {elapsed:F1} ms for {parsed} kinds (budget {FirstGeometryBudgetMs} ms for 24 kinds)");
     }
 
     /// <summary>Real Show/render price (round-7 F7-PERF-03): CrystalWindow is a layered window
@@ -355,7 +404,7 @@ public class StartupPerformanceTests
     [Fact]
     public void Showing_a_crystal_window_fits_budget()
     {
-        var best = long.MaxValue;
+        var best = double.MaxValue;
 
         StaRunner.Run(() =>
         {
@@ -373,7 +422,10 @@ public class StartupPerformanceTests
                         Content = new Button { Content = "Probe" },
                     };
                     window.Show();
+                    window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
                     window.UpdateLayout();
+                    var renderTarget = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.Width, (int)window.Height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    renderTarget.Render(window.Content as System.Windows.Media.Visual);
                     window.Close();
                 }
 
@@ -384,7 +436,7 @@ public class StartupPerformanceTests
                     var sw = Stopwatch.StartNew();
                     ShowClose();
                     sw.Stop();
-                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                    best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
                 }
             }
             finally
@@ -393,11 +445,11 @@ public class StartupPerformanceTests
             }
         });
 
-        var showLine = $"CrystalWindow Show+layout+Close: best {best} ms (budget {ShowWindowBudgetMs} ms)";
+        var showLine = $"CrystalWindow Show+render+Close: best {best:F1} ms (budget {ShowWindowBudgetMs} ms)";
         _output.WriteLine(showLine);
         WriteSummary("show-window", showLine);
 
-        Assert.True(best < ShowWindowBudgetMs, $"Showing a CrystalWindow took best {best} ms (budget {ShowWindowBudgetMs} ms)");
+        Assert.True(best < ShowWindowBudgetMs, $"Showing a CrystalWindow took best {best:F1} ms (budget {ShowWindowBudgetMs} ms)");
     }
 
 }

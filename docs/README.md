@@ -13,7 +13,7 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [COMPONENTS.md](COMPONENTS.md) | The demo sections by component — generated from the `DemoSection` headers of the demo views (`tools/gen_components_doc.py`). |
 | [LOCALIZATION.md](LOCALIZATION.md) | The UI languages (English by default and the satellites), switching the culture at runtime, adding a language, right-to-left. |
 | [REVIT-PLUGIN.md](REVIT-PLUGIN.md) | Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the non-layered window opt-out and the icon subset. |
-| [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 (English by default) and 1.2.0 → 1.3.x notes. |
+| [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 (English by default) and the per-version walkthrough up to the current release. |
 | [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation. |
 | [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet. |
 | [ROADMAP.md](ROADMAP.md) | Near-term plans and the known issues that outlive a slice. |

@@ -26,6 +26,10 @@ namespace Crystal.UI.Controls
         /// <summary>Path data of every icon, keyed by icon kind; the index is loaded on first use.</summary>
         public static IReadOnlyDictionary<PackIconKind, string> Icons => _dataIndex.Value;
 
+        /// <summary>Drops every cached geometry: the test hook for cold-cache measurement (round-8 F8-PERF-03).</summary>
+        internal static void ClearGeometryCache() => _geometryCache.Clear();
+
+
         /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()
         {

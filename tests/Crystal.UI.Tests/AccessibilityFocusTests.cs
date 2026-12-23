@@ -33,11 +33,16 @@ public class AccessibilityFocusTests
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
-            // The template a style points at can live in the same file outside the style block
-            // (GridSplitter), so the ring check also looks at the whole file.
-            var fileHasRing = Has(text, "PART_FocusRing")
-                || Has(text, "IsKeyboardFocused")
-                || Has(text, "IsKeyboardFocusWithin");
+            // The ring excuse is per style block (round-8 F8-QA-03): a ring anywhere else in the
+            // file does not cover this style. Styles whose TEMPLATE owns the ring (the ring lives
+            // in the template, outside the style block) are named in TemplateRingExceptions below.
+        // Styles whose template (not the style block) owns the focus ring: file:key, with the
+        // reason each is excused here instead of in its block (round-8 F8-QA-03).
+        var TemplateRingExceptions = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "GridSplitter.xaml:Crystal.GridSplitter", // ring lives in the GridSplitter template (PART_FocusRing), outside the style block
+        };
+
             foreach (Match m in _styleBlock.Matches(text))
             {
                 var block = m.Value;
@@ -50,14 +55,14 @@ public class AccessibilityFocusTests
                 if (!tabbable)
                     continue;
 
+                var key = _key.Match(block).Groups[1].Value;
                 var ownRing = Has(block, "PART_FocusRing")
                     || Has(block, "IsKeyboardFocused")
                     || Has(block, "IsKeyboardFocusWithin")
-                    || fileHasRing;
+                    || TemplateRingExceptions.Contains($"{Path.GetFileName(file)}:{(key.Length > 0 ? key : "(implicit)")}");
                 if (ownRing)
                     continue;
 
-                var key = _key.Match(block).Groups[1].Value;
                 offenders.Add($"{Path.GetFileName(file)}: {(key.Length > 0 ? key : "(implicit)")}");
             }
         }
@@ -242,6 +247,10 @@ public class AccessibilityFocusTests
         Assert.Equal(
             expected.OrderBy(n => n, StringComparer.Ordinal).ToArray(),
             _compositeExemptions.OrderBy(n => n, StringComparer.Ordinal).ToArray());
+
+        var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
+        var missing = _compositeExemptions.Where(n => assembly.GetType(n) is null).ToArray();
+        Assert.True(missing.Length == 0, "Composite exemptions that no longer exist: " + string.Join(", ", missing));
     }
 
     [Fact]
@@ -285,6 +294,37 @@ public class AccessibilityFocusTests
                     control.ApplyTemplate();
                     var style = theme[type] as Style ?? control.Style;
                     if (!HasFocusVisual(style) && !HasOwnRing(control, style))
+                        offenders.Add(type.FullName!);
+                }
+
+                // BCL-typed controls this theme styles (round-8 F8-QA-03): the same check over
+                // PresentationFramework types that actually have a Crystal theme style.
+                foreach (var type in typeof(System.Windows.Controls.Button).Assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal))
+                {
+                    if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
+                        continue;
+                    if (type.GetConstructor(Type.EmptyTypes) is null)
+                        continue;
+                    if (theme[type] is null)
+                        continue;
+
+                    Control bclControl;
+                    try
+                    {
+                        bclControl = (Control)Activator.CreateInstance(type)!;
+                    }
+                    catch (Exception ex)
+                    {
+                        offenders.Add(type.FullName + " (cannot create: " + ex.GetType().Name + ")");
+                        continue;
+                    }
+
+                    if (!bclControl.IsTabStop && !bclControl.Focusable)
+                        continue;
+
+                    bclControl.ApplyTemplate();
+                    var bclStyle = theme[type] as Style ?? bclControl.Style;
+                    if (!HasFocusVisual(bclStyle) && !HasOwnRing(bclControl, bclStyle))
                         offenders.Add(type.FullName!);
                 }
             }

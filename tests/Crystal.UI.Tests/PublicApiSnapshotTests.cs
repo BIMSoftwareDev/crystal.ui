@@ -83,6 +83,7 @@ public class PublicApiSnapshotTests
             if (type.GetCustomAttribute<ObsoleteAttribute>() is not null)
                 sb.Append(ObsoleteSuffix(type));
             sb.Append(Lineage(type));
+            sb.Append(GenericConstraints(type));
             sb.Append('\n');
 
             var members = new List<string>();
@@ -90,7 +91,7 @@ public class PublicApiSnapshotTests
 
             foreach (var ctor in type.GetConstructors(flags).Where(c => c.IsPublic || c.IsFamily || c.IsFamilyOrAssembly))
             {
-                var prefix = ctor.IsPublic ? "" : "protected ";
+                var prefix = ctor.IsPublic ? "" : ctor.IsFamilyOrAssembly ? "protected internal " : "protected ";
                 members.Add($"  {prefix}ctor ({Parameters(ctor.GetParameters())})");
             }
 
@@ -102,13 +103,16 @@ public class PublicApiSnapshotTests
                     continue;
 
                 var accessors = AccessorText(get) + AccessorText(set);
-                var mods = (get ?? set)?.IsStatic == true ? " static" : "";
-                if ((get ?? set)?.IsAbstract == true)
-                    mods += " abstract";
-                else if ((get ?? set)?.IsVirtual == true)
+                var accessor = get ?? set;
+                var mods = accessor?.IsStatic == true ? " static" : "";
+                if (accessor?.IsAbstract == true)
+                    mods += IsOverride(accessor) ? " abstract override" : " abstract";
+                else if (IsOverride(accessor))
+                    mods += " override";
+                else if (accessor?.IsVirtual == true)
                     mods += " virtual";
                 mods += ObsoleteSuffix(prop);
-                var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : "protected ";
+                var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : (get?.IsFamilyOrAssembly == true || set?.IsFamilyOrAssembly == true) ? "protected internal " : "protected ";
                 members.Add($"  {prefix}prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
             }
 
@@ -121,7 +125,7 @@ public class PublicApiSnapshotTests
                     continue;
                 }
 
-                var prefix = field.IsPublic ? "" : "protected ";
+                var prefix = field.IsPublic ? "" : field.IsFamilyOrAssembly ? "protected internal " : "protected ";
                 var value = "";
                 if (field.IsLiteral)
                     value = " = " + Convert.ToString(field.GetRawConstantValue(), CultureInfo.InvariantCulture);
@@ -142,7 +146,10 @@ public class PublicApiSnapshotTests
                         value = " = default " + FormatValue(metadata.DefaultValue);
                     }
                 }
-                var mods = ObsoleteSuffix(field);
+                var fmods = field.IsLiteral ? " const" : field.IsStatic ? " static" : "";
+                if (field.IsInitOnly && !field.IsLiteral)
+                    fmods += " readonly";
+                var mods = fmods + ObsoleteSuffix(field);
                 members.Add($"  {prefix}field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
             }
 
@@ -152,8 +159,8 @@ public class PublicApiSnapshotTests
                 if (add is null || !(add.IsPublic || add.IsFamily || add.IsFamilyOrAssembly))
                     continue;
 
-                var prefix = add.IsPublic ? "" : "protected ";
-                var mods = add.IsAbstract ? " abstract" : add.IsVirtual ? " virtual" : "";
+                var prefix = add.IsPublic ? "" : add.IsFamilyOrAssembly ? "protected internal " : "protected ";
+                var mods = add.IsAbstract ? (IsOverride(add) ? " abstract override" : " abstract") : IsOverride(add) ? " override" : add.IsVirtual ? " virtual" : "";
                 mods += ObsoleteSuffix(evt);
                 members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
             }
@@ -163,15 +170,17 @@ public class PublicApiSnapshotTests
                 if (method.IsSpecialName || !(method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly))
                     continue;
 
-                var prefix = method.IsPublic ? "" : "protected ";
+                var prefix = method.IsPublic ? "" : method.IsFamilyOrAssembly ? "protected internal " : "protected ";
                 var mods = method.IsStatic ? " static" : "";
                 if (method.IsAbstract)
-                    mods += " abstract";
+                    mods += IsOverride(method) ? " abstract override" : " abstract";
+                else if (IsOverride(method))
+                    mods += " override";
                 else if (method.IsVirtual)
                     mods += " virtual";
 
                 mods += ObsoleteSuffix(method);
-                members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())})");
+                members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}");
             }
 
             members.Sort(StringComparer.Ordinal);
@@ -183,6 +192,55 @@ public class PublicApiSnapshotTests
     }
 
     /// <summary>Whether an accessor is part of the snapshot: public, or a protected extension point (round-6 F6-QA-07).</summary>
+    /// <summary>True when a virtual method/accessor overrides a base definition (round-8 F8-QA-04):
+    /// IsVirtual alone cannot tell an override from a fresh virtual slot.</summary>
+    private static bool IsOverride(MethodInfo? method) =>
+        method is not null && method.IsVirtual && method.GetBaseDefinition().DeclaringType != method.DeclaringType;
+
+    /// <summary>Generic parameter constraints (round-8 F8-QA-04): dropping a constraint is a binary
+    /// break, so the snapshot records it for generic types and methods.</summary>
+    private static string GenericConstraints(Type type) => GenericConstraints(type.GetGenericArguments());
+
+    private static string GenericConstraints(MethodInfo method) => GenericConstraints(method.GetGenericArguments());
+
+    private static string GenericConstraints(Type[] parameters)
+    {
+        var parts = new List<string>();
+        foreach (var parameter in parameters)
+        {
+            var cons = new List<string>();
+            var attributes = parameter.GenericParameterAttributes;
+            if (attributes.HasFlag(GenericParameterAttributes.ReferenceTypeConstraint))
+                cons.Add("class");
+            else if (attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint))
+                cons.Add("struct");
+            if (attributes.HasFlag(GenericParameterAttributes.DefaultConstructorConstraint) &&
+                !attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint))
+                cons.Add("new()");
+            foreach (var constraint in parameter.GetGenericParameterConstraints())
+                cons.Add(TypeName(constraint));
+            if (cons.Count > 0)
+                parts.Add($"where {parameter.Name} : {string.Join(", ", cons)}");
+        }
+
+        return parts.Count == 0 ? "" : " " + string.Join("; ", parts);
+    }
+
+    /// <summary>Parameter type text with ref/out/in preserved (round-8 F8-QA-04): a ByRef parameter
+    /// rendered as a plain type hides a signature break.</summary>
+    private static string ParameterText(ParameterInfo parameter)
+    {
+        var type = parameter.ParameterType;
+        if (!type.IsByRef)
+            return TypeName(type);
+
+        var element = TypeName(type.GetElementType()!);
+        if (parameter.IsOut)
+            return "out " + element;
+
+        return (parameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.InteropServices.InAttribute)) ? "in " : "ref ") + element;
+    }
+
     /// <summary>The snapshot suffix for an obsolete member: its message is pinned too, so rewording
     /// one is a reviewed API change like any other (round-7 F7-PM-11).</summary>
     private static string ObsoleteSuffix(MemberInfo member)
@@ -201,7 +259,7 @@ public class PublicApiSnapshotTests
             return "";
 
         var name = accessor!.Name.StartsWith("get_", StringComparison.Ordinal) ? "get" : "set";
-        return accessor.IsPublic ? $" {name};" : $" protected {name};";
+        return accessor.IsPublic ? $" {name};" : accessor.IsFamilyOrAssembly ? $" protected internal {name};" : $" protected {name};";
     }
 
     /// <summary>
@@ -249,8 +307,8 @@ public class PublicApiSnapshotTests
     private static string Parameters(ParameterInfo[] parameters) =>
         string.Join(", ", parameters.Select(p =>
             p.HasDefaultValue
-                ? $"{TypeName(p.ParameterType)} {p.Name} = {DefaultLiteral(p)}"
-                : $"{TypeName(p.ParameterType)} {p.Name}"));
+                ? $"{ParameterText(p)} {p.Name} = {DefaultLiteral(p)}"
+                : $"{ParameterText(p)} {p.Name}"));
 
     /// <summary>
     /// The default value of an optional parameter: a value type's zero value is written <c>default</c> — the

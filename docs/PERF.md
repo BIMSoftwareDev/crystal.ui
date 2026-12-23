@@ -10,12 +10,12 @@ The table below is transcribed from run `51459408318` (the 1.8.0 build); every r
 | `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 90 ms | 107 ms | 89 ms | 600 ms (+ index < 3.1M chars) |
 | `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 55 ms | 68 ms | 47 ms | 200 ms net8/net48, 350 ms net10 |
 | A `CrystalWindow` created and templated on a shared theme, per window | 4 ms | 9 ms | 7 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) |
-| 50 `Card`s, default (Medium) elevation: created + first rendered (fresh cards per repetition) | recorded from the 8-B run | recorded from the 8-B run | recorded from the 8-B run | 2000 ms |
-| 50 `Card`s resized (every elevation bitmap recreated) | recorded from the 8-B run | recorded from the 8-B run | recorded from the 8-B run | 2000 ms |
+| 50 `Card`s, default (Medium) elevation: created + first rendered (fresh cards per repetition) | 160.2 ms | 155.3 ms | 151.8 ms | 2000 ms |
+| 50 `Card`s resized (every elevation bitmap recreated) | 108.6 ms | 103.0 ms | 102.1 ms | 2000 ms |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced) | 87 ms | 87 ms | 92 ms | — |
-| Theme switch Light↔Dark over a shown, populated window | recorded from the 8-B run | recorded from the 8-B run | recorded from the 8-B run | 250 ms (empty-application switch in the recorded run: 10/5/3 ms) |
-| First 24 `PackIcon` geometry parses | 1 ms | 4 ms | 0 ms | 1000 ms (cache state depended on test order in the recorded run; cleared from 8-B) |
-| `CrystalWindow` Show + render tick + close | recorded from the 8-B run | recorded from the 8-B run | recorded from the 8-B run | 2000 ms (Show+layout without render in the recorded run: 93/102/93 ms) |
+| Theme switch Light↔Dark over a shown, populated window | 16.1 ms | 11.4 ms | 3.0 ms | 250 ms (empty-application switch in the recorded run: 10/5/3 ms) |
+| First 24 `PackIcon` geometry parses | 1.8 ms | 3.7 ms | 1.4 ms | 1000 ms (cache state depended on test order in the recorded run; cleared from 8-B) |
+| `CrystalWindow` Show + render tick + close | 72.3 ms | 126.0 ms | 78.5 ms | 2000 ms (Show+layout without render in the recorded run: 93/102/93 ms) |
 
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a

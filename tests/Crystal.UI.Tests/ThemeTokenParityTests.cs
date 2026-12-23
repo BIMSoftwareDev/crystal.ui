@@ -44,8 +44,8 @@ public class ThemeTokenParityTests
     {
         // The High Contrast scheme also carries the logo palette colours; the parity that matters is the
         // semantic brushes every theme must define.
-        var light = Keys("Schemes/Light.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal));
-        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal));
+        var light = Keys("Schemes/Light.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal));
+        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal));
 
         Assert.NotEmpty(highContrast);
         Assert.Equal(light.OrderBy(x => x), highContrast.OrderBy(x => x));

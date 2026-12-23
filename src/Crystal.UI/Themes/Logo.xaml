@@ -45,99 +45,27 @@
 
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                <Setter TargetName="FacetTopLeft"     Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.2}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreTop"          Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.2}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetTopRight"    Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.3}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetLeft"        Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.3}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetRight"       Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.4}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreLeft"         Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.4}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetBottomLeft"  Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.5}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreRight"        Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.5}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetBottomRight" Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Display.Blue.6}" />
-                    </Setter.Value>
-                </Setter>
+                <Setter TargetName="FacetTopLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.2}" />
+                <Setter TargetName="CoreTop" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.2}" />
+                <Setter TargetName="FacetTopRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.3}" />
+                <Setter TargetName="FacetLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.3}" />
+                <Setter TargetName="FacetRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.4}" />
+                <Setter TargetName="CoreLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.4}" />
+                <Setter TargetName="FacetBottomLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.5}" />
+                <Setter TargetName="CoreRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.5}" />
+                <Setter TargetName="FacetBottomRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Display.Blue.6}" />
             </DataTrigger>
 
             <DataTrigger Binding="{Binding IsActive}" Value="False">
-                <Setter TargetName="FacetTopLeft"     Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.4}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreTop"          Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.4}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetTopRight"    Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.5}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetLeft"        Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.6}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetRight"       Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.8}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreLeft"         Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.8}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetBottomLeft"  Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.10}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="CoreRight"        Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.10}" />
-                    </Setter.Value>
-                </Setter>
-                <Setter TargetName="FacetBottomRight" Property="Fill">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{DynamicResource Crystal.Palette.Neutral.11}" />
-                    </Setter.Value>
-                </Setter>
+                <Setter TargetName="FacetTopLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.4}" />
+                <Setter TargetName="CoreTop" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.4}" />
+                <Setter TargetName="FacetTopRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.5}" />
+                <Setter TargetName="FacetLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.6}" />
+                <Setter TargetName="FacetRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.8}" />
+                <Setter TargetName="CoreLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.8}" />
+                <Setter TargetName="FacetBottomLeft" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.10}" />
+                <Setter TargetName="CoreRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.10}" />
+                <Setter TargetName="FacetBottomRight" Property="Fill" Value="{DynamicResource Crystal.Brush.Palette.Neutral.11}" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

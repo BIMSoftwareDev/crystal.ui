@@ -5551,11 +5551,12 @@ type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field System.String WeightHeading = Crystal.FontWeight.Heading
 type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
   field System.String Fast = Crystal.Motion.Fast
+  field System.String Instant = Crystal.Motion.Instant
+  field System.String Long = Crystal.Motion.Long
   field System.String Normal = Crystal.Motion.Normal
   field System.String ProgressIndeterminate = Crystal.Motion.ProgressIndeterminate
   field System.String Shimmer = Crystal.Motion.Shimmer
   field System.String Slow = Crystal.Motion.Slow
-  field System.String SpeedRatio = Crystal.Motion.SpeedRatio
 type Crystal.UI.Theming.CrystalThemeKeys+Opacity :: class static
   field System.String Disabled = Crystal.Opacity.Disabled
 type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static

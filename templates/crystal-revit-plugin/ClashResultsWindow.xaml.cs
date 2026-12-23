@@ -58,7 +58,9 @@ public partial class ClashResultsWindow : CrystalWindow
     private static string EscapeCsv(string value) =>
         value.Contains(',') || value.Contains('"') ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
 
-    private async void OnRescanClick(object sender, RoutedEventArgs e)
+    private void OnRescanClick(object sender, RoutedEventArgs e) => _ = RescanAsync();
+
+    private async Task RescanAsync()
     {
         ShowSnackbar("Searching…", SnackbarKind.Loading);
         try

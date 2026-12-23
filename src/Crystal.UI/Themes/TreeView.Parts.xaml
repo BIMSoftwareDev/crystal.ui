@@ -61,8 +61,8 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_Chevron"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          To="90"
-                                                         Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -73,8 +73,8 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_Chevron"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          To="0"
-                                                         Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>

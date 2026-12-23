@@ -105,6 +105,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **Password field (PasswordBox)** — Supports all TextBoxAssist visual properties, a built-in password reveal button (CanRevealPassword), a clear button and a character counter.
 - **Drop-down list (ComboBox and ComboBoxAssist)** — Built-in search with real-time filtering (IsSearchEnabled), a reset button, a pinned footer, a loading indicator and an option to place the label on the left.
 - **Semantic states (State)** — Consistent highlighting of the border, focus ring, helper text and error icon (ShowValidationIcon) for TextBox, PasswordBox and ComboBox.
+- **Resizable text box (ResizableTextBox)** — A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).
 
 ## List
 
@@ -214,3 +215,4 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **The pin toggle (CrystalWindow.ShowPinButton)** — A toggle button in the window header bound two-way to Window.Topmost; on by default, ShowPinButton=False hides it. The icon and the tooltip of the toggle follow its state (Window.PinToolTip / Window.UnpinToolTip).
 - **The built-in window banner (CrystalWindow.ShowBanner)** — CrystalWindow contains PART_Banner right below the window header. The ShowBanner method uses SetCurrentValue without breaking MVVM bindings.
 - **The notification queue (Snackbar) and the modal scope (EnterModal)** — Control of the built-in PART_Snackbar at the top of the window, and a check of how the CrystalWindow.EnterModal() modality counter works.
+- **Navigation (SideNavigation / NavigationRail)** — SideNavigation and NavigationRail with selectable navigation items.

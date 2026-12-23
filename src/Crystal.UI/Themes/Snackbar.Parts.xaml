@@ -99,8 +99,8 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -111,8 +111,8 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -207,14 +207,14 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_ActiveGlyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -225,13 +225,13 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_ActiveGlyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                         Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                            
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>

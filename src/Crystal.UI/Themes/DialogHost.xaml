@@ -48,40 +48,40 @@
                                                              Storyboard.TargetProperty="Opacity"
                                                              From="0"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_PopupContentElement"
                                                              Storyboard.TargetProperty="Opacity"
                                                              From="0"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"
                                                              Storyboard.TargetProperty="ScaleX"
                                                              From="0.96"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"
                                                              Storyboard.TargetProperty="ScaleY"
                                                              From="0.96"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardTranslateTransform"
                                                              Storyboard.TargetProperty="Y"
                                                              From="6"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -96,15 +96,15 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_OverlayFadeHost"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Fast}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Accelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Accelerate}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_PopupContentElement"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Fast}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Accelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Accelerate}">
+                                                
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"

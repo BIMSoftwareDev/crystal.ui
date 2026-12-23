@@ -172,22 +172,11 @@
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
-            <localcontrols:DemoSection Title="Navigation (SideNavigation / NavigationRail)">
+            <localcontrols:DemoSection Title="Navigation (SideNavigation / NavigationRail)"
+                                                        Description="SideNavigation and NavigationRail with selectable navigation items.">
             <StackPanel Orientation="Horizontal">
-                <controls:SideNavigation Width="190" Height="160" Margin="0,0,12,0">
-                    <controls:SideNavigation.Items>
-                        <controls:FirstLevelNavigationItem Label="Overview" IsSelected="True" />
-                        <controls:FirstLevelNavigationItem Label="Clashes" />
-                        <controls:FirstLevelNavigationItem Label="Exports" />
-                    </controls:SideNavigation.Items>
-                </controls:SideNavigation>
-                <controls:NavigationRail Height="160">
-                    <controls:NavigationRail.Items>
-                        <controls:FirstLevelNavigationItem Label="Overview" IsSelected="True" />
-                        <controls:FirstLevelNavigationItem Label="Clashes" />
-                        <controls:FirstLevelNavigationItem Label="Exports" />
-                    </controls:NavigationRail.Items>
-                </controls:NavigationRail>
+                <controls:SideNavigation x:Name="DemoSideNavigation" Width="190" Height="160" Margin="0,0,12,0" />
+                <controls:NavigationRail x:Name="DemoNavigationRail" Height="160" />
             </StackPanel>
         </localcontrols:DemoSection>
 </StackPanel>

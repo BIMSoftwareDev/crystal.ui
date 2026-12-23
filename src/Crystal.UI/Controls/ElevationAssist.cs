@@ -26,7 +26,7 @@ namespace Crystal.UI.Controls
 
         static ElevationInfo()
         {
-            const string shadowsUri = "pack://application:,,,/Crystal.UI;component/Themes/Tokens/Shadows.xaml";
+            const string shadowsUri = "pack://application:,,,/Crystal.UI;component/Themes/Schemes/Light.xaml";
 
             var resourceDictionary = new ResourceDictionary
             {

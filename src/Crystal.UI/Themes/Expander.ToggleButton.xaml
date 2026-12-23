@@ -28,8 +28,8 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -39,8 +39,8 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Rotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -99,14 +99,14 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_Minus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -116,14 +116,14 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_Plus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_Minus"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>

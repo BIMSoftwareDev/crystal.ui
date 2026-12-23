@@ -4825,7 +4825,7 @@ type Crystal.UI.Controls.ToolTipAssist :: class static
   method static System.Object GetHeader(System.Windows.DependencyObject element)
   method static System.Object GetIcon(System.Windows.DependencyObject element)
   method static System.String GetShortcut(System.Windows.DependencyObject element)
-  method static System.Void ApplyDefaultServiceTimings(System.Int32 initialShowDelay = 250, System.Int32 betweenShowDelay = 100, System.Int32 showDuration = 12000, System.Boolean showOnDisabled = true)
+  method static System.Void ApplyDefaultServiceTimings(System.Int32 initialShowDelay = 150, System.Int32 betweenShowDelay = 100, System.Int32 showDuration = 12000, System.Boolean showOnDisabled = true)
   method static System.Void SetAlignment(System.Windows.DependencyObject element, Crystal.UI.Controls.ToolTipAlignment value)
   method static System.Void SetCornerRadius(System.Windows.DependencyObject element, System.Windows.CornerRadius value)
   method static System.Void SetDescriptionForeground(System.Windows.DependencyObject element, System.Windows.Media.Brush value)
@@ -5122,7 +5122,7 @@ type Crystal.UI.Converters.BooleanAndConverter :: class | implements System.Wind
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.BooleanAndToVisibilityConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.BooleanAndToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5138,7 +5138,7 @@ type Crystal.UI.Converters.BooleanOrConverter :: class | implements System.Windo
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.BooleanOrToVisibilityConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.BooleanOrToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5146,11 +5146,11 @@ type Crystal.UI.Converters.BooleanOrToVisibilityConverter :: class | implements 
   prop System.Windows.Visibility TrueValue { get; set; }
 type Crystal.UI.Converters.BooleanToVisibilityConverter :: class sealed | base Crystal.UI.Converters.BooleanConverter<System.Windows.Visibility> | implements System.Windows.Data.IValueConverter
   ctor ()
-type Crystal.UI.Converters.BrushOpacityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.BrushOpacityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.BrushRoundConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.BrushRoundConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5160,7 +5160,7 @@ type Crystal.UI.Converters.CoalesceValueConverter :: class | implements System.W
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.ComboBoxDropdownMenuWidthConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.ComboBoxDropdownMenuWidthConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5170,28 +5170,28 @@ type Crystal.UI.Converters.CountToVisibilityConverter :: class | implements Syst
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility FalseValue { get; set; }
   prop System.Windows.Visibility TrueValue { get; set; }
-type Crystal.UI.Converters.CursorConverter :: class sealed | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.CursorConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Input.Cursor FallbackCursor { get; set; }
-type Crystal.UI.Converters.DrawerOffsetConverter :: class sealed | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.DrawerOffsetConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Converters.DrawerOffsetConverter Instance { get; }
-type Crystal.UI.Converters.EmptyEnumerableToBoolConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.EmptyEnumerableToBoolConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Boolean EmptyValue { get; set; }
-type Crystal.UI.Converters.EmptyEnumerableVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.EmptyEnumerableVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility EmptyVisibility { get; set; }
   prop System.Windows.Visibility NotEmptyVisibility { get; set; }
-type Crystal.UI.Converters.EqualityToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.EqualityToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5203,35 +5203,35 @@ type Crystal.UI.Converters.GroupBoxHeaderCornerRadiusConverter :: class sealed |
   field Crystal.UI.Converters.GroupBoxHeaderCornerRadiusConverter Instance
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.HeightToUniformCornerRadiusConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.HeightToUniformCornerRadiusConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.HintProxyFabricConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.HintProxyFabricConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Converters.HintProxyFabricConverter Instance { get; }
-type Crystal.UI.Converters.HorizontalThicknessConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.HorizontalThicknessConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.InverseBooleanToVisibilityConverter :: class sealed | base Crystal.UI.Converters.BooleanConverter<System.Windows.Visibility> | implements System.Windows.Data.IValueConverter
   ctor ()
-type Crystal.UI.Converters.IsNotNullConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.IsNotNullConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.IsTransparentBrushConverter :: class sealed | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.IsTransparentBrushConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.MathConverter :: class sealed | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.MathConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.MathOperation Operation { get; set; }
-type Crystal.UI.Converters.MathMultipleConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.MathMultipleConverter :: class sealed [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5242,39 +5242,39 @@ type Crystal.UI.Converters.MathOperation :: enum sealed
   field Crystal.UI.Converters.MathOperation Multiply = 2
   field Crystal.UI.Converters.MathOperation Pow = 4
   field Crystal.UI.Converters.MathOperation Subtract = 1
-type Crystal.UI.Converters.NotConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NotConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.NotNullBooleanConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NotNullBooleanConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.NotNullToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NotNullToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility NullValue { get; set; }
-type Crystal.UI.Converters.NotZeroConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NotZeroConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.NotZeroToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NotZeroToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.NullableToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.NullableToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility NotNullValue { get; set; }
   prop System.Windows.Visibility NullValue { get; set; }
-type Crystal.UI.Converters.ObjectCollectionToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.ObjectCollectionToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility EmptyValue { get; set; }
-type Crystal.UI.Converters.PointValueConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.PointValueConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5288,7 +5288,7 @@ type Crystal.UI.Converters.PopupShadowOffsetConverter :: class sealed | implemen
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.PopupOffsetAxis Axis { get; set; }
-type Crystal.UI.Converters.RangeLengthConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.RangeLengthConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5303,7 +5303,7 @@ type Crystal.UI.Converters.ShadowOpacityMaskConverter :: class | implements Syst
   field Crystal.UI.Converters.ShadowOpacityMaskConverter Instance
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.SnackbarActionButtonPlacementModeConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.SnackbarActionButtonPlacementModeConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5311,19 +5311,19 @@ type Crystal.UI.Converters.SnackbarMessageTypeConverter :: class | base System.C
   ctor ()
   method System.Boolean CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType)
   method System.Object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, System.Object value)
-type Crystal.UI.Converters.TextFieldHelperTextVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.TextFieldHelperTextVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
-type Crystal.UI.Converters.TextFieldHintVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.TextFieldHintVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
-type Crystal.UI.Converters.TextFieldPrefixTextVisibilityConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.TextFieldPrefixTextVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5333,7 +5333,7 @@ type Crystal.UI.Converters.TextVisibilityConverter :: class | implements System.
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
-type Crystal.UI.Converters.ThicknessCloneConverter :: class | implements System.Windows.Data.IValueConverter
+type Crystal.UI.Converters.ThicknessCloneConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5354,7 +5354,7 @@ type Crystal.UI.Converters.ThicknessEdges :: enum sealed
   field Crystal.UI.Converters.ThicknessEdges None = 0
   field Crystal.UI.Converters.ThicknessEdges Right = 4
   field Crystal.UI.Converters.ThicknessEdges Top = 2
-type Crystal.UI.Converters.ToolBarOverflowButtonVisibilityConverter :: class | implements System.Windows.Data.IMultiValueConverter
+type Crystal.UI.Converters.ToolBarOverflowButtonVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5363,11 +5363,6 @@ type Crystal.UI.Converters.VerticalAlignmentConverter :: class | implements Syst
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.VerticalAlignment StretchReplacement { get; set; }
-type Crystal.UI.Internal.ClearText :: class static
-  field System.Windows.DependencyProperty HandlesClearCommandProperty = default false
-  field System.Windows.Input.RoutedCommand ClearCommand
-  method static System.Boolean GetHandlesClearCommand(System.Windows.DependencyObject obj)
-  method static System.Void SetHandlesClearCommand(System.Windows.DependencyObject obj, System.Boolean value)
 type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String ActionbarCloseButtonToolTip { get; }
   prop static System.String ActionbarSelectionFormat { get; }
@@ -5813,5 +5808,3 @@ type Crystal.UI.Windows.Options.CrystalDialogOptions :: class
   prop System.String Title { get; set; }
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Window Owner { get; set; }
-type XamlGeneratedNamespace.GeneratedInternalTypeHelper :: class sealed | base System.Windows.Markup.InternalTypeHelper
-  ctor ()

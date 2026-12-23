@@ -163,8 +163,8 @@ public class ControlSmokeTests
 
                 Assert.Equal(1000, grid.Items.Count);
                 Assert.True(VirtualizingPanel.GetIsVirtualizing(grid), "the DataGrid template turned virtualization off");
-                Assert.False(VirtualizingPanel.GetIsVirtualizingWhenGrouping(grid),
-                    "grouping is expected to stay non-virtualizing (docs/PERF.md)");
+                Assert.True(VirtualizingPanel.GetIsVirtualizingWhenGrouping(grid),
+                    "the DataGrid template is expected to keep virtualization on when grouping (docs/PERF.md)");
 
                 var realized = 0;
                 CountRows(grid, ref realized);

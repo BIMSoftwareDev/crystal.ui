@@ -48,8 +48,8 @@ template (less than half of the theme build, the window budget).
 ## Virtualization
 
 The `DataGrid` and `ListBox` templates virtualize by default, so a 1,000-row list realizes only the
-visible rows — a smoke test renders a thousand-row grid offscreen to keep that pinned. Grouping switches
-virtualization off: grouped lists realize every container, so group only what fits.
+visible rows — a smoke test renders a thousand-row grid offscreen to keep that pinned, and asserts the
+template also keeps virtualization on when grouping.
 
 ## One theme per process
 

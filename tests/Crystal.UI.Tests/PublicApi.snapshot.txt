@@ -1092,7 +1092,6 @@ type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.Cont
   method static Crystal.UI.Controls.DialogClosedEventHandler GetDialogClosedAttached(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.DialogClosingEventHandler GetDialogClosingAttached(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.DialogOpenedEventHandler GetDialogOpenedAttached(System.Windows.DependencyObject element)
-  method static System.Boolean IsDialogOpen(System.Object dialogIdentifier)
   method static System.Threading.Tasks.Task CloseAsync(System.Object dialogIdentifier)
   method static System.Threading.Tasks.Task CloseAsync(System.Object dialogIdentifier, System.Object parameter)
   method static System.Threading.Tasks.Task<Crystal.UI.Controls.DialogSession> GetDialogSessionAsync(System.Object dialogIdentifier)
@@ -1115,6 +1114,7 @@ type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.Cont
   method static [obsolete: Use CloseAsync instead. Removal in 2.0.] System.Void Close(System.Object dialogIdentifier)
   method static [obsolete: Use CloseAsync instead. Removal in 2.0.] System.Void Close(System.Object dialogIdentifier, System.Object parameter)
   method static [obsolete: Use GetDialogSessionAsync instead. Removal in 2.0.] Crystal.UI.Controls.DialogSession GetDialogSession(System.Object dialogIdentifier)
+  method static [obsolete: Use IsDialogOpenAsync instead. Removal in 2.0.] System.Boolean IsDialogOpen(System.Object dialogIdentifier)
   method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.DialogClosedEventHandler DialogClosedCallback { get; set; }
   prop Crystal.UI.Controls.DialogClosingEventHandler DialogClosingCallback { get; set; }
@@ -4149,16 +4149,16 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   prop Crystal.UI.Controls.WillSelectNavigationItemCallbackAsync WillSelectNavigationItemCallbackAsync { get; set; }
   prop System.Collections.IList Items { get; set; }
   prop System.Double LabelFontSize { get; set; }
-  prop System.Double SelectionBackgroundOpacity { get; set; }
   prop System.Windows.CornerRadius SelectionCornerRadius { get; set; }
   prop System.Windows.Input.ICommand NavigationItemSelectedCommand { get; set; }
   prop System.Windows.Input.ICommand WillSelectNavigationItemCommand { get; set; }
-  prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Media.Brush LabelForeground { get; set; }
   prop System.Windows.Media.Brush NavigationItemFeedback { get; set; }
   prop System.Windows.Media.Brush SelectionBackground { get; set; }
   prop System.Windows.Media.Brush SelectionForeground { get; set; }
   prop System.Windows.Thickness SelectionMargin { get; set; }
+  prop [obsolete: Not consumed by the item template (the selected background is the opaque SelectionBackground brush). Scheduled for removal in 2.0.] System.Double SelectionBackgroundOpacity { get; set; }
+  prop [obsolete: Not consumed by the item template since 1.4.0 (icons inherit the item Foreground, including the selected state). Scheduled for removal in 2.0.] System.Windows.Media.Brush IconForeground { get; set; }
   protected field System.Windows.Controls.ItemsControl NavigationItemsControl
   protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.SideNavigationCommands :: class

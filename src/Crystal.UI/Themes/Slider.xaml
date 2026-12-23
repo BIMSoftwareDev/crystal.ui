@@ -73,7 +73,7 @@
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
                             <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="TickPlacement" Value="Bottom">
+                        <Trigger Property="TickPlacement" Value="BottomRight">
                             <Setter TargetName="PART_TickBar" Property="Margin" Value="0,0,0,6" />
                         </Trigger>
                         <Trigger Property="TickPlacement" Value="TopAndBottom">

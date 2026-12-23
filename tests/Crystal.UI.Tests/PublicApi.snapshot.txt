@@ -3754,6 +3754,7 @@ type Crystal.UI.Controls.PopupBox :: class | base System.Windows.Controls.Conten
   field System.Windows.DependencyProperty PopupVerticalOffsetProperty = default 0
   field System.Windows.DependencyProperty SideOffsetProperty = default 4
   field System.Windows.DependencyProperty StaysOpenProperty = default false
+  field System.Windows.DependencyProperty ToggleAutomationNameProperty = default null
   field System.Windows.DependencyProperty ToggleCheckedContentCommandParameterProperty = default null
   field System.Windows.DependencyProperty ToggleCheckedContentCommandProperty = default null
   field System.Windows.DependencyProperty ToggleCheckedContentProperty = default null
@@ -3783,6 +3784,7 @@ type Crystal.UI.Controls.PopupBox :: class | base System.Windows.Controls.Conten
   prop System.Object ToggleCheckedContent { get; set; }
   prop System.Object ToggleCheckedContentCommandParameter { get; set; }
   prop System.Object ToggleContent { get; set; }
+  prop System.String ToggleAutomationName { get; set; }
   prop System.Windows.Controls.Orientation UnfurlOrientation { get; set; }
   prop System.Windows.Controls.Primitives.CustomPopupPlacementCallback PopupPlacementMethod { get; }
   prop System.Windows.DataTemplate PopupContentTemplate { get; set; }
@@ -5506,6 +5508,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String ComboBoxSearchHint { get; }
   prop static System.String ControlClear { get; }
   prop static System.String DataGridEmptyText { get; }
+  prop static System.String DataGridSelectAll { get; }
   prop static System.String DialogAccept { get; }
   prop static System.String DialogCancel { get; }
   prop static System.String DialogClose { get; }

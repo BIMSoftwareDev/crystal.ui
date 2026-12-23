@@ -85,7 +85,7 @@ public class LocalizationTests
     [InlineData("pl-PL", "Akceptuj", "Szukaj...")]
     [InlineData("cs-CZ", "Přijmout", "Hledat...")]
     [InlineData("hu-HU", "Elfogad", "Keresés...")]
-    [InlineData("ja-JP", "承諾", "検索...")]
+    [InlineData("ja-JP", "承認", "検索...")]
     [InlineData("ko-KR", "수락", "검색...")]
     [InlineData("zh-Hans", "接受", "搜索...")]
     [InlineData("zh-Hant", "接受", "搜尋...")]

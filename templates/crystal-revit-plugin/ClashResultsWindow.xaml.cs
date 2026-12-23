@@ -22,7 +22,7 @@ public partial class ClashResultsWindow : CrystalWindow
         // Revit 2024 runs on .NET Framework (Environment.Version 4.x): a layered window
         // (AllowsTransparency) has a known price there, so the window uses the plain,
         // non-layered style (docs/REVIT-PLUGIN.md — "Opt-out for net48"). A runtime check,
-        // not #if: dotnet templating eats bare preprocessor blocks in generated projects.
+        // not a preprocessor directive: dotnet templating eats bare ones in generated projects.
         if (Environment.Version.Major < 5)
             Style = (Style)FindResource("Crystal.Window.Square");
 

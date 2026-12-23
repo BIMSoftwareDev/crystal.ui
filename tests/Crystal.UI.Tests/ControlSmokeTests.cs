@@ -255,6 +255,17 @@ public class ControlSmokeTests
         });
     }
 
+    /// <summary>Reads the applied template through the concrete kind: Template lives on Control
+    /// (and on Window), not on bare FrameworkElement.</summary>
+    private static ControlTemplate? TemplateOf(FrameworkElement element)
+    {
+        if (element is System.Windows.Controls.Control templated)
+            return templated.Template;
+        if (element is System.Windows.Window window)
+            return window.Template;
+        return null;
+    }
+
     /// <summary>
     /// PART_ contract guard (round-7 F7-QA-11): every PART_ name a whitelisted composite control's
     /// own template declares must be found by FindName after ApplyTemplate, so renaming a part in
@@ -299,15 +310,6 @@ public class ControlSmokeTests
                         {
                             control.ApplyTemplate();
                         }
-
-                        // Template exists on Control (and Window via ControlTemplate inheritance
-                        // through FrameworkElement.Style's shadow): read it through the concrete kind.
-                        static ControlTemplate? TemplateOf(FrameworkElement element) => element switch
-                        {
-                            System.Windows.Controls.Control templated => templated.Template,
-                            Window window => window.Template,
-                            _ => null,
-                        };
 
                         if (TemplateOf(control) is null)
                         {

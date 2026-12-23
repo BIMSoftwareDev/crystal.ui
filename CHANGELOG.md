@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-12-23
+
+### Added
+
+- Audit round 8 report (`docs/AUDIT-2026-12-round8.md`): thirteen role auditors, 141 findings (P0 0 · P1 10 · P2 52 · P3 79), average score 6.62 (round 7: 6.38). No public API changes.
+
 ## [1.6.0] — 2026-12-23
 
 ### Added

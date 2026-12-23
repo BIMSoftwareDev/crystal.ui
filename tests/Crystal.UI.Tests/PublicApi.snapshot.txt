@@ -352,6 +352,7 @@ type Crystal.UI.Controls.CheckBoxAssist :: class static
   field System.Windows.DependencyProperty HelperTextProperty = default null
   field System.Windows.DependencyProperty IndicatorHeightProperty = default 16
   field System.Windows.DependencyProperty IndicatorWidthProperty = default 16
+  field System.Windows.DependencyProperty IsFocusVisibleProperty = default false
   field System.Windows.DependencyProperty IsInvalidProperty = default false
   field System.Windows.DependencyProperty SizeProperty = default 1
   field System.Windows.DependencyProperty ThumbBrushProperty = default null
@@ -361,6 +362,7 @@ type Crystal.UI.Controls.CheckBoxAssist :: class static
   method static Crystal.UI.Controls.CheckBoxSize GetSize(System.Windows.DependencyObject element)
   method static System.Boolean GetHasErrorText(System.Windows.DependencyObject element)
   method static System.Boolean GetHasHelperText(System.Windows.DependencyObject element)
+  method static System.Boolean GetIsFocusVisible(System.Windows.DependencyObject element)
   method static System.Boolean GetIsInvalid(System.Windows.DependencyObject element)
   method static System.Double GetHelperTextFontSize(System.Windows.DependencyObject element)
   method static System.Double GetIndicatorHeight(System.Windows.DependencyObject element)
@@ -5154,6 +5156,10 @@ type Crystal.UI.Converters.BrushRoundConverter :: class | implements System.Wind
   method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Media.Brush HighValue { get; set; }
   prop System.Windows.Media.Brush LowValue { get; set; }
+type Crystal.UI.Converters.CoalesceValueConverter :: class | implements System.Windows.Data.IMultiValueConverter
+  ctor ()
+  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.ComboBoxDropdownMenuWidthConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
   method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
@@ -5549,6 +5555,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
   field System.String ProgressIndeterminate = Crystal.Motion.ProgressIndeterminate
   field System.String Shimmer = Crystal.Motion.Shimmer
   field System.String Slow = Crystal.Motion.Slow
+  field System.String SpeedRatio = Crystal.Motion.SpeedRatio
 type Crystal.UI.Theming.CrystalThemeKeys+Opacity :: class static
   field System.String Disabled = Crystal.Opacity.Disabled
 type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static

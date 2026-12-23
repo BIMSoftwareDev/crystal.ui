@@ -251,7 +251,7 @@
                                                 <VisualStateGroup x:Name="CommonStates">
                                                     <VisualState x:Name="Normal" />
                                                     <VisualState x:Name="MouseOver">
-                                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                                        <Storyboard>
                                                             <DoubleAnimation Storyboard.TargetName="HoverLayer"
                                                                              Storyboard.TargetProperty="Opacity"
                                                                              To="1"
@@ -259,7 +259,7 @@
                                                         </Storyboard>
                                                     </VisualState>
                                                     <VisualState x:Name="Pressed">
-                                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                                        <Storyboard>
                                                             <DoubleAnimation Storyboard.TargetName="PressedLayer"
                                                                              Storyboard.TargetProperty="Opacity"
                                                                              To="1"
@@ -279,7 +279,7 @@
                                                     </VisualStateGroup.Transitions>
                                                     <VisualState x:Name="Unchecked" />
                                                     <VisualState x:Name="Checked">
-                                                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                                        <Storyboard>
                                                             <DoubleAnimation Storyboard.TargetName="IconRotateTransform"
                                                                              Storyboard.TargetProperty="Angle"
                                                                              To="45"

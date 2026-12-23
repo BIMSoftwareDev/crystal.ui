@@ -19,8 +19,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
   (`CoalesceValueConverter`); the clear, reveal and close icon buttons are 24×24 and reachable by keyboard;
   the Light warning banner icon is darkened to meet 3:1 and audited; the logo palette resolves in High
   Contrast; `Button.xaml` no longer references the missing `ToolTipInitialShowDelay` key; finite theme
-  storyboards run at `Crystal.Motion.SpeedRatio` (new token), which the theme sets to an effectively instant
-  value while Windows animations are off; `contrast_audit.py` also audits the `State.Foreground` pairs, the
+  motion durations are zeroed while the Windows animation setting is off (the indeterminate progress
+  duration is kept); `contrast_audit.py` also audits the `State.Foreground` pairs, the
   warning icon pair and the High Contrast `SystemColors` mapping; the focus and icon-only guards were
   throwing false negatives (the Setter form of `FocusVisualStyle`, a derived icon-button list, the dialog
   close and copy buttons named); the High Contrast theme is instantiated by tests with its system colours

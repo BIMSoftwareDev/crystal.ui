@@ -63,7 +63,7 @@
                                 <VisualState x:Name="Unchecked" />
 
                                 <VisualState x:Name="Checked">
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_Glyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -72,7 +72,7 @@
                                 </VisualState>
 
                                 <VisualState x:Name="Indeterminate">
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_Glyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"

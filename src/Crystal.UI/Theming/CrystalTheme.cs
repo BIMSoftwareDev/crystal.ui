@@ -141,13 +141,32 @@ namespace Crystal.UI.Theming
             UpdateControlsDictionary();
         }
 
-        internal void RefreshMotionSpeedRatio() =>
-            this[CrystalThemeKeys.Motion.SpeedRatio] =
-                SystemParameters.ClientAreaAnimation ? 1.0d : 100000.0d;
+        /// <summary>
+        /// Applies the Windows animation setting to the duration tokens: while
+        /// <see cref="SystemParameters.ClientAreaAnimation" /> is off, the finite motion durations
+        /// (<c>Instant</c>, <c>Fast</c>, <c>Normal</c>, <c>Slow</c>, <c>Long</c>) are zero, so every
+        /// transition completes instantly. The indeterminate-progress duration is left alone:
+        /// a progress indicator that does not move tells the user nothing.
+        /// </summary>
+        internal void RefreshMotionDurations()
+        {
+            foreach (var key in new[]
+                     {
+                         CrystalThemeKeys.Motion.Instant, CrystalThemeKeys.Motion.Fast,
+                         CrystalThemeKeys.Motion.Normal, CrystalThemeKeys.Motion.Slow,
+                         CrystalThemeKeys.Motion.Long,
+                     })
+            {
+                if (SystemParameters.ClientAreaAnimation)
+                    Remove(key);
+                else
+                    this[key] = new Duration(TimeSpan.Zero);
+            }
+        }
 
         internal void ApplyTheme(CrystalThemeVariant theme)
         {
-            RefreshMotionSpeedRatio();
+            RefreshMotionDurations();
             if (!_themeCache.TryGetValue(theme, out var next))
             {
                 next = new ResourceDictionary

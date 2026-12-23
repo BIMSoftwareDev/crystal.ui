@@ -145,10 +145,9 @@ release that touches the chrome, the dialogs, the inputs or a theme:
 4. **Text scaling**: 200% (Settings → Accessibility → Text size) and WPF DPI 150%/200% — the header, the
    dialog buttons and the `ComboBox` dropdown hold their content, nothing clips.
 5. **Reduced motion**: Settings → Accessibility → Visual effects → Animation effects off (and a
-   `SystemParameters.ClientAreaAnimation == false` check) — every finite theme storyboard runs at
-   `Crystal.Motion.SpeedRatio`, which the theme sets to an effectively instant value while the setting is
-   off; the UI stays usable with animations disabled (the indeterminate progress animations are the exception
-   everyone still needs to see progress).
+   `SystemParameters.ClientAreaAnimation == false` check) — while the setting is off, the theme zeroes the
+   finite `Crystal.Motion.*` duration tokens, so transitions complete instantly; the indeterminate progress
+   animation keeps its duration, because a progress indicator that does not move tells the user nothing.
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 

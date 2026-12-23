@@ -822,6 +822,10 @@
         {
             /// <summary>Theme key of the <c>Crystal.Motion.Fast</c> motion metric.</summary>
             public const string Fast = "Crystal.Motion.Fast";
+            /// <summary>Theme key of the <c>Crystal.Motion.Instant</c> motion metric.</summary>
+            public const string Instant = "Crystal.Motion.Instant";
+            /// <summary>Theme key of the <c>Crystal.Motion.Long</c> motion metric.</summary>
+            public const string Long = "Crystal.Motion.Long";
             /// <summary>Theme key of the <c>Crystal.Motion.Normal</c> motion metric.</summary>
             public const string Normal = "Crystal.Motion.Normal";
             /// <summary>Theme key of the <c>Crystal.Motion.ProgressIndeterminate</c> motion metric.</summary>
@@ -830,8 +834,6 @@
             public const string Shimmer = "Crystal.Motion.Shimmer";
             /// <summary>Theme key of the <c>Crystal.Motion.Slow</c> motion metric.</summary>
             public const string Slow = "Crystal.Motion.Slow";
-            /// <summary>Theme key of the <c>Crystal.Motion.SpeedRatio</c> motion metric: 1 normally, effectively infinite while the Windows animation setting is off.</summary>
-            public const string SpeedRatio = "Crystal.Motion.SpeedRatio";
         }
 
         /// <summary>Theme keys of the tooltip timing metrics.</summary>

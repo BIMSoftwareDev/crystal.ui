@@ -145,7 +145,7 @@
                             <Setter TargetName="PART_HorizontalScrollBar" Property="IsHitTestVisible" Value="False" />
                             <MultiTrigger.EnterActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
@@ -167,7 +167,7 @@
                             </MultiTrigger.EnterActions>
                             <MultiTrigger.ExitActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"

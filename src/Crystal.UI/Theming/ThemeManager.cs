@@ -54,7 +54,7 @@ namespace Crystal.UI.Theming
                 for (var i = _targets.Count - 1; i >= 0; i--)
                 {
                     if (_targets[i].TryGetTarget(out var target))
-                        target.RefreshMotionSpeedRatio();
+                        target.RefreshMotionDurations();
                     else
                         _targets.RemoveAt(i);
                 }

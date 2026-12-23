@@ -83,7 +83,7 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -97,7 +97,7 @@
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
@@ -161,7 +161,7 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -175,7 +175,7 @@
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
@@ -238,7 +238,7 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
@@ -252,7 +252,7 @@
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
-                                    <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                                    <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"

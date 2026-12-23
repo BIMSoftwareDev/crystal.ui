@@ -118,7 +118,7 @@
             <Trigger SourceName="PART_Thumb" Property="IsDragging" Value="True">
                 <Trigger.EnterActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.95"
@@ -128,7 +128,7 @@
                 </Trigger.EnterActions>
                 <Trigger.ExitActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.72"
@@ -145,7 +145,7 @@
                 </MultiTrigger.Conditions>
                 <MultiTrigger.EnterActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="0"
@@ -167,7 +167,7 @@
                 </MultiTrigger.EnterActions>
                 <MultiTrigger.ExitActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="1"
@@ -226,7 +226,7 @@
             <Trigger SourceName="PART_Thumb" Property="IsDragging" Value="True">
                 <Trigger.EnterActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.95"
@@ -236,7 +236,7 @@
                 </Trigger.EnterActions>
                 <Trigger.ExitActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.72"
@@ -253,7 +253,7 @@
                 </MultiTrigger.Conditions>
                 <MultiTrigger.EnterActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="0"
@@ -275,7 +275,7 @@
                 </MultiTrigger.EnterActions>
                 <MultiTrigger.ExitActions>
                     <BeginStoryboard>
-                        <Storyboard SpeedRatio="{DynamicResource Crystal.Motion.SpeedRatio}">
+                        <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="1"

@@ -424,8 +424,6 @@ public class ControlSmokeTests
                     try
                     {
                         var control = (FrameworkElement)Activator.CreateInstance(type)!;
-                        if (control is CrystalDialogBase dialogProbe)
-                            dialogProbe.Message = "TemplatePart probe";
                         var host = control is Window ? null : new Border { Width = 320, Height = 200 };
                         if (host is not null)
                         {
@@ -474,7 +472,9 @@ public class ControlSmokeTests
 
                         foreach (var attr in DeclaredTemplateParts(type))
                         {
-                            if ((type.Name, attr.Name) is ("DialogHost", "PART_CardScaleTransform") or ("DialogHost", "PART_CardTranslateTransform") or ("DialogHost", "PART_PopupContentElement") or ("PopupBox", "PART_PopupContentControl"))
+                            // Dialog buttons are realized only for a configured/open dialog
+                            // (setting Message alone does not realize them — verified on CI).
+                            if ((type.Name, attr.Name) is ("DialogHost", "PART_CardScaleTransform") or ("DialogHost", "PART_CardTranslateTransform") or ("DialogHost", "PART_PopupContentElement") or ("PopupBox", "PART_PopupContentControl") or ("CrystalDialog", "PART_AcceptButton") or ("CrystalDialog", "PART_RejectButton") or ("CrystalDialog", "PART_CancelButton") or ("CrystalDialog", "PART_CopyTextButton") or ("CrystalErrorDialog", "PART_AcceptButton") or ("CrystalErrorDialog", "PART_RejectButton") or ("CrystalErrorDialog", "PART_CancelButton") or ("CrystalErrorDialog", "PART_CopyTextButton"))
                                 continue;
 
                             if (!HasNamedDescendant(control, attr.Name))

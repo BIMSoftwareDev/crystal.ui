@@ -255,6 +255,22 @@ public class ControlSmokeTests
         });
     }
 
+    /// <summary>Finds a named element in the realized visual tree: template parts live in the
+    /// template namescope, which bare FindName on the templated root does not search.</summary>
+    private static bool HasNamedDescendant(DependencyObject root, string name)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is FrameworkElement element && element.Name == name)
+                return true;
+            if (HasNamedDescendant(child, name))
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Reads the applied template through the concrete kind: Template lives on Control
     /// (and on Window), not on bare FrameworkElement.</summary>
     private static ControlTemplate? TemplateOf(FrameworkElement element)
@@ -341,7 +357,7 @@ public class ControlSmokeTests
 
                         foreach (var part in parts)
                         {
-                            if (control.FindName(part) is null)
+                            if (!HasNamedDescendant(control, part))
                                 failures.Add(typeName + ": " + part + " not found");
                         }
                     }

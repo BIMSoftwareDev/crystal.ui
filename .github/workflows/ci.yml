@@ -150,9 +150,9 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           $expected = @{
-            'test-results-net8'  = 385
-            'test-results-net10' = 336
-            'test-results-net48' = 336
+            'test-results-net8'  = 388
+            'test-results-net10' = 339
+            'test-results-net48' = 339
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {

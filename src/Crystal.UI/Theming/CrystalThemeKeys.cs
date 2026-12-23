@@ -616,6 +616,8 @@
             public const string Window = "Crystal.Radius.Window";
             /// <summary>Theme key of the fixed <c>Crystal.Radius.PopupBox</c> corner radius.</summary>
             public const string PopupBox = "Crystal.Radius.PopupBox";
+            /// <summary>Theme key of the <c>Crystal.Radius.PopupBox.Value</c> double twin (for double DPs such as UniformCornerRadius).</summary>
+            public const string PopupBoxValue = "Crystal.Radius.PopupBox.Value";
             /// <summary>Theme key of the <c>Crystal.Radius.Window.Value</c> corner radius metric.</summary>
             public const string WindowValue = "Crystal.Radius.Window.Value";
 

@@ -18,7 +18,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
 | Metrics (sizes, spacing, fonts, motion) | 86 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/*.xaml` |
-| Radius scale `Crystal.Radius.*` | 38 generated keys | `CrystalTheme.ApplyRadiusScale` |
+| Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
 ## Semantic brushes (`Crystal.Brush.*`)
@@ -517,6 +517,7 @@ radius and the whole scale follows. Values below are at the default base radius.
 | `Crystal.Radius.Card.Value` | xl | 8.4 |
 | `Crystal.Radius.Window` | xl2 | 10.8 |
 | `Crystal.Radius.PopupBox` | 24 | 24 |
+| `Crystal.Radius.PopupBox.Value` | 24.0 | 24 |
 | `Crystal.Radius.Window.Value` | xl2 | 10.8 |
 | `Crystal.Radius.Button` | lg | 6 |
 | `Crystal.Radius.Button.Xs` | Math.Min(md, 10) | 4.8 |

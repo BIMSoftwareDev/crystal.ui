@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-23
+
+### Added
+
+- `Crystal.Radius.PopupBox.Value` double token (the `.Value` twin of `Crystal.Radius.PopupBox`, mirroring the Popover pattern) and `CrystalThemeKeys.Radius.PopupBoxValue`.
+
+### Changed
+
+- Golden baseline inventories are derived from code again (the sample window list, an explicit template list) instead of the PNG folders — folder-derived lists were circular and could not catch a stale or missing golden (round-8 F8-QA-01). The PART_ guard now also verifies every `[TemplatePart]` annotation against the realized template (F8-QA-02).
+
+### Fixed
+
+- PopupBox toggle card bound the `CornerRadius` token `Crystal.Radius.PopupBox` to the double `UniformCornerRadius` DP, which silently failed to convert and fell back to the default radius while the hover/pressed layers used 24 (F8-DSGN-01); it now binds `Crystal.Radius.PopupBox.Value`. Added guard tests that every `UniformCornerRadius`/`FontSize` DynamicResource resolves to a double token.
+
 ## [1.6.1] — 2026-12-23
 
 ### Added

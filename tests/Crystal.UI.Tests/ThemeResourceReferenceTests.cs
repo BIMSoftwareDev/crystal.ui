@@ -1,4 +1,8 @@
 ﻿using System.IO;
+using System.Windows;
+using Crystal.UI.Tests.Visual;
+using Crystal.UI.Theming;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -88,4 +92,57 @@ public class ThemeResourceReferenceTests
         Assert.True(offenders.Count == 0,
             "Hardcoded colors found (use a Crystal.* token instead):" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
+    /// <summary>
+    /// Type guard (round-8 F8-DSGN-01): UniformCornerRadius is a double DP, so every
+    /// UniformCornerRadius DynamicResource must resolve to a double token — a CornerRadius
+    /// token silently fails to convert and the corner falls back to the DP default.
+    /// </summary>
+    [Fact]
+    public void UniformCornerRadius_bindings_resolve_to_double_tokens()
+    {
+        AssertBindingsResolveToDouble("UniformCornerRadius");
+    }
+
+    /// <summary>
+    /// FontSize bindings must likewise resolve to double tokens.
+    /// </summary>
+    [Fact]
+    public void FontSize_bindings_resolve_to_double_tokens()
+    {
+        AssertBindingsResolveToDouble("FontSize");
+    }
+
+    private static void AssertBindingsResolveToDouble(string attribute)
+    {
+        var failures = new List<string>();
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+                VisualTestHost.UseTheme(theme);
+                var rx = new Regex(attribute + "=\"\\{DynamicResource ([A-Za-z0-9_.]+)\\}\"");
+                foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+                {
+                    foreach (Match match in rx.Matches(File.ReadAllText(file)))
+                    {
+                        var key = match.Groups[1].Value;
+                        var value = Application.Current.TryFindResource(key);
+                        if (value is not double)
+                        {
+                            failures.Add($"{Path.GetFileName(file)}: {attribute} -> {key} resolves to {value?.GetType().Name ?? "nothing"}");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0, "Non-double tokens bound to " + attribute + ":\n" + string.Join("\n", failures));
+    }
+
 }

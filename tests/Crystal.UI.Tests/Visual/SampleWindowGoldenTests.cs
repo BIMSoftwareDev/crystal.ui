@@ -23,14 +23,10 @@ public class SampleWindowGoldenTests
         "ClashSearchWindow", "ClashResultsWindow", "ClashDetailWindow", "ClashRulesWindow"
     }.Select(name => new object[] { name });
 
-    /// <summary>The baseline file names of the sample windows, without the extension, derived from the
-    /// VisualBaselines/samples folder itself (round-7 F7-QA-06: no second hand-kept list to drift;
-    /// the theory above stays explicit because each case is a window type in <see cref="Create"/>).</summary>
-    public static string[] BaselineNames => Directory
-        .GetFiles(Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "samples"), "*.png")
-        .Select(f => Path.GetFileNameWithoutExtension(f)!)
-        .OrderBy(n => n, StringComparer.Ordinal)
-        .ToArray();
+    /// <summary>The baseline file names of the sample windows, without the extension. Derived from the
+    /// window list above (code), NOT from the folder: folder-derived lists are circular and cannot
+    /// catch a stale or missing golden (round-8 F8-QA-01).</summary>
+    public static string[] BaselineNames => Windows.Select(w => ((string)w[0]).ToLowerInvariant()).ToArray();
 
     private static CrystalWindow Create(string name) => name switch
     {

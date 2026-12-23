@@ -380,6 +380,102 @@ public class ControlSmokeTests
             "Missing template parts:\n" + string.Join("\n", failures));
     }
 
+    /// <summary>
+    /// TemplatePart guard (round-8 F8-QA-02): every control annotated with [TemplatePart] must
+    /// actually contain those named elements once its template is realized, so a renamed XAML
+    /// part (or a wrong [TemplatePart] attribute) fails here. Parts realized only while a popup
+    /// or dialog is actually open are excluded (same list as Template_parts_exist_on_their_controls).
+    /// </summary>
+    [Fact]
+    public void TemplatePart_attributes_match_realized_templates()
+    {
+        var failures = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                var assembly = typeof(CrystalWindow).Assembly;
+                var types = assembly.GetExportedTypes()
+                    .Where(t => typeof(FrameworkElement).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
+                    .Where(t => t.GetCustomAttributes<TemplatePartAttribute>().Any())
+                    .Where(t => t.GetConstructor(Type.EmptyTypes) is not null)
+                    .OrderBy(t => t.FullName, StringComparer.Ordinal)
+                    .ToList();
+
+                foreach (var type in types)
+                {
+                    try
+                    {
+                        var control = (FrameworkElement)Activator.CreateInstance(type)!;
+                        var host = control is Window ? null : new Border { Width = 320, Height = 200 };
+                        if (host is not null)
+                        {
+                            host.Child = control;
+                            host.Measure(new Size(320, 200));
+                            host.Arrange(new Rect(0, 0, 320, 200));
+                            control.ApplyTemplate();
+                        }
+                        else
+                        {
+                            control.ApplyTemplate();
+                        }
+
+                        if (TemplateOf(control) is null)
+                        {
+                            // Keyed-style controls get no template standalone: assign the keyed
+                            // style a consumer would set in XAML, then realize it.
+                            var keys = type.Name == "CrystalWindow"
+                                ? new[] { "Crystal.Window", "Crystal.CrystalWindow" }
+                                : new[] { "Crystal." + type.Name };
+                            foreach (var styleKey in keys)
+                            {
+                                control.SetResourceReference(FrameworkElement.StyleProperty, styleKey);
+                                control.ApplyTemplate();
+                                if (TemplateOf(control) is not null)
+                                    break;
+                            }
+
+                            if (host is not null)
+                            {
+                                host.Measure(new Size(320, 200));
+                                host.Arrange(new Rect(0, 0, 320, 200));
+                                control.ApplyTemplate();
+                            }
+                        }
+
+                        if (TemplateOf(control) is null)
+                        {
+                            failures.Add(type.Name + ": no template realized (no implicit or Crystal.<Type> style)");
+                            continue;
+                        }
+
+                        foreach (var attr in type.GetCustomAttributes<TemplatePartAttribute>())
+                        {
+                            if ((type.Name, attr.Name) is ("DialogHost", "PART_CardScaleTransform") or ("DialogHost", "PART_CardTranslateTransform") or ("DialogHost", "PART_PopupContentElement") or ("PopupBox", "PART_PopupContentControl"))
+                                continue;
+
+                            if (!HasNamedDescendant(control, attr.Name))
+                                failures.Add(type.Name + ": " + attr.Name + " (" + attr.Type.Name + ") not found");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failures.Add(type.Name + ": " + ex.GetType().Name + ": " + ex.Message);
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0, "TemplatePart mismatches:\n" + string.Join("\n", failures));
+    }
+
     [Fact]
     public void Virtualizing_grid_renders_a_thousand_rows()
     {

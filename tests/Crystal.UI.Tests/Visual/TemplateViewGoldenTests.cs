@@ -19,13 +19,10 @@ public class TemplateViewGoldenTests
 {
     private const double PaneWidth = 420;
 
-    /// <summary>The baseline file names of the template views, without the extension, derived from the
-    /// VisualBaselines/template folder itself (round-7 F7-QA-06: no second hand-kept list to drift).</summary>
-    public static readonly string[] Baselines = Directory
-        .GetFiles(Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "template"), "*.png")
-        .Select(f => Path.GetFileNameWithoutExtension(f)!)
-        .OrderBy(n => n, StringComparer.Ordinal)
-        .ToArray();
+    /// <summary>The baseline file names of the template views, without the extension. An explicit
+    /// list on purpose: the inventory guard compares it against the folder, so a stale or missing
+    /// golden fails (round-8 F8-QA-01 — folder-derived lists are circular).</summary>
+    public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
 
     [Fact]
     public void Clash_pane_matches_baseline()

@@ -359,6 +359,7 @@ namespace Crystal.UI.Theming
             this[CrystalThemeKeys.Radius.Window] = new CornerRadius(xl2);
             // PopupBox keeps its fixed 24dp corner (round-7 F7-DSGN-05, previously a template literal).
             this[CrystalThemeKeys.Radius.PopupBox] = new CornerRadius(24);
+            this[CrystalThemeKeys.Radius.PopupBoxValue] = 24.0;
             this[CrystalThemeKeys.Radius.WindowValue] = xl2;
 
             this[CrystalThemeKeys.Radius.Button] = new CornerRadius(lg);

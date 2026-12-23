@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Crystal.UI.Theming;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media.Effects;
@@ -22,18 +23,45 @@ namespace Crystal.UI.Controls
 
     internal static class ElevationInfo
     {
-        private static readonly IDictionary<Elevation, DropShadowEffect?> _shadowsDictionary;
+        private static readonly Dictionary<CrystalThemeVariant, IDictionary<Elevation, DropShadowEffect?>> _byVariant = new();
+        private static readonly object _sync = new();
 
-        static ElevationInfo()
+        /// <summary>Returns the shadow effect of the CURRENT theme variant for the given elevation (round-7
+        /// F7-ARCH-04: the schemes define per-theme shadows — Dark is light-edged, HighContrast has none —
+        /// so the effects are read from the active variant's scheme, cached per variant).</summary>
+        /// <param name="elevation">The elevation level whose shadow effect is returned.</param>
+        public static DropShadowEffect? GetDropShadow(Elevation elevation)
         {
-            const string shadowsUri = "pack://application:,,,/Crystal.UI;component/Themes/Schemes/Light.xaml";
+            if (elevation == Elevation.None)
+                return null;
 
+            var variant = ThemeManager.Theme;
+            lock (_sync)
+            {
+                if (!_byVariant.TryGetValue(variant, out var shadows))
+                {
+                    shadows = LoadShadows(variant);
+                    _byVariant[variant] = shadows;
+                }
+
+                return shadows[elevation];
+            }
+        }
+
+        private static IDictionary<Elevation, DropShadowEffect?> LoadShadows(CrystalThemeVariant variant)
+        {
+            var scheme = variant switch
+            {
+                CrystalThemeVariant.Dark => "Dark",
+                CrystalThemeVariant.HighContrast => "HighContrast",
+                _ => "Light",
+            };
             var resourceDictionary = new ResourceDictionary
             {
-                Source = new Uri(shadowsUri, UriKind.Absolute)
+                Source = new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/{scheme}.xaml", UriKind.Absolute)
             };
 
-            _shadowsDictionary = new Dictionary<Elevation, DropShadowEffect?>
+            return new Dictionary<Elevation, DropShadowEffect?>
             {
                 { Elevation.None, null },
                 { Elevation.Small, resourceDictionary["Crystal.Shadow.Sm"] as DropShadowEffect },
@@ -42,10 +70,6 @@ namespace Crystal.UI.Controls
                 { Elevation.Huge, resourceDictionary["Crystal.Shadow.Xl"] as DropShadowEffect },
             };
         }
-
-        /// <summary>Returns the shadow effect defined for the given elevation, or <c>null</c> for <c>None</c>.</summary>
-        /// <param name="elevation">The elevation level whose shadow effect is returned.</param>
-        public static DropShadowEffect? GetDropShadow(Elevation elevation) => _shadowsDictionary[elevation];
     }
 
     /// <summary>Attached properties that give an element the drop shadow of one of the elevation levels.</summary>

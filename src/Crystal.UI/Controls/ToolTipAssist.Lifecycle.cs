@@ -181,7 +181,7 @@ namespace Crystal.UI.Controls
 
             animatedRoot.RenderTransformOrigin = origin;
 
-            var animDuration = new Duration(duration);
+            var animDuration = new Duration(MotionDurations.GetReducedAware(toolTip, CrystalThemeKeys.Motion.Fast, duration));
 
             // Reset previous animations and pin the start state before launching
             animatedRoot.BeginAnimation(UIElement.OpacityProperty, null);
@@ -283,7 +283,7 @@ namespace Crystal.UI.Controls
             var (origin, endX, endY) = GetSlideVector(actualSide);
             animatedRoot.RenderTransformOrigin = origin;
 
-            var animDuration = new Duration(duration);
+            var animDuration = new Duration(MotionDurations.GetReducedAware(toolTip, CrystalThemeKeys.Motion.Fast, duration));
 
             var opacityAnim = new DoubleAnimation(animatedRoot.Opacity, 0.0, animDuration)
             {

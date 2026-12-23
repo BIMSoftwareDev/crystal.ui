@@ -224,8 +224,9 @@ namespace Crystal.UI.Controls
             }
             catch (Exception ex)
             {
+                // Logged, not rethrown: the caller signals dismiss in its finally, so a faulty
+                // user callback strands nothing (round-7 F7-ARCH-03).
                 Trace.TraceError($"Error during Snackbar action callback: {ex}");
-                throw;
             }
         }
 

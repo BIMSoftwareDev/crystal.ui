@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using Crystal.UI.Theming;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -101,7 +102,7 @@ namespace Crystal.UI.Controls
                 if (surface is not null)
                     surface.Visibility = Visibility.Visible;
 
-                var fullDuration = GetSafeTimeSpan(OpenDuration, _defaultOpenTimeSpan);
+                var fullDuration = MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, GetSafeTimeSpan(OpenDuration, _defaultOpenTimeSpan));
                 if (fullDuration <= TimeSpan.Zero)
                 {
                     _isDrawerAnimating[dockIndex] = false;
@@ -241,7 +242,7 @@ namespace Crystal.UI.Controls
             {
                 SetDrawerInteractionState(drawer, isOpen: false);
 
-                var fullDuration = GetSafeTimeSpan(CloseDuration, _defaultCloseTimeSpan);
+                var fullDuration = MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, GetSafeTimeSpan(CloseDuration, _defaultCloseTimeSpan));
                 var size = GetDrawerAxisSize(drawer, dock);
 
                 if (fullDuration <= TimeSpan.Zero || size <= 0d)

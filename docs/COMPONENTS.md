@@ -106,6 +106,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **Drop-down list (ComboBox and ComboBoxAssist)** — Built-in search with real-time filtering (IsSearchEnabled), a reset button, a pinned footer, a loading indicator and an option to place the label on the left.
 - **Semantic states (State)** — Consistent highlighting of the border, focus ring, helper text and error icon (ShowValidationIcon) for TextBox, PasswordBox and ComboBox.
 - **Resizable text box (ResizableTextBox)** — A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).
+- **Slider (Slider)** — Horizontal and vertical sliders with tick marks (Slider, TickPlacement, TickFrequency); the focus ring shows the keyboard state.
 
 ## List
 
@@ -113,6 +114,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **Item and indicator customization (ListViewItemAssist)** — Settings for the side indicator geometry, an individual indicator color for particular rows and custom selection brushes.
 - **Grid mode (GridView)** — Styled column headers (CrystalGridViewColumnHeader) with resize dividers and automatic horizontal scroll synchronization.
 - **A static list (ShowHover=False, ShowSelected=False)** — Disabling the visual hover and selection response through ListViewAssist for informational lists and logs.
+- **List box (ListBox)** — A virtualizing list box with the Crystal ListBox/ListBoxItem styles (selection and focus ring).
 
 ## Menu
 

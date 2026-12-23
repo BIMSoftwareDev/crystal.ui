@@ -1,4 +1,8 @@
 ﻿using System.IO;
+using Crystal.UI.Tests.Visual;
+using Crystal.UI.Theming;
+using System.Windows.Controls;
+using System.Windows;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -177,5 +181,90 @@ public class AccessibilityFocusTests
         Assert.True(offenders.Count == 0,
             "AutomationProperties.Name literal in a theme (use x:Static loc:CrystalStrings.* instead):" +
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
+    }
+
+    [Fact]
+    public void Tabbable_controls_have_a_focus_visual_or_own_ring()
+    {
+        var offenders = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
+                foreach (var type in assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal))
+                {
+                    if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
+                        continue;
+                    if (type.GetConstructor(Type.EmptyTypes) is null)
+                        continue;
+
+                    Control control;
+                    try
+                    {
+                        control = (Control)Activator.CreateInstance(type)!;
+                    }
+                    catch (Exception ex)
+                    {
+                        offenders.Add(type.FullName + " (cannot create: " + ex.GetType().Name + ")");
+                        continue;
+                    }
+
+                    if (!control.IsTabStop && !control.Focusable)
+                        continue;
+
+                    control.ApplyTemplate();
+                    if (!HasFocusVisual(control) && !HasOwnRing(control))
+                        offenders.Add(type.FullName);
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(offenders.Count == 0,
+            "Tabbable controls with no FocusVisualStyle and no own focus ring:" +
+            Environment.NewLine + string.Join(Environment.NewLine, offenders));
+    }
+
+    private static bool HasFocusVisual(Control control)
+    {
+        for (var style = control.Style; style is not null; style = style.BasedOn)
+        {
+            foreach (var setter in style.Setters)
+            {
+                if (setter is Setter s && s.Property == FrameworkElement.FocusVisualStyleProperty && s.Value is not null)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasOwnRing(Control control)
+    {
+        if (control.FindName("PART_FocusRing") is not null)
+            return true;
+
+        var template = control.Template;
+        if (template is null)
+            return false;
+
+        foreach (var trigger in template.Triggers)
+        {
+            if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
+                return true;
+            if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+                return true;
+        }
+
+        return false;
     }
 }

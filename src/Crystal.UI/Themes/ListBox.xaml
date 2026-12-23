@@ -7,6 +7,8 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
         <Setter Property="Padding" Value="{DynamicResource Crystal.Spacing.Sm}" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="Template">
             <Setter.Value>
@@ -58,6 +60,10 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
                             <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

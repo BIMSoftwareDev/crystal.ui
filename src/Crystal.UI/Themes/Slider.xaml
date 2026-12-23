@@ -31,31 +31,49 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Slider}">
-                    <Border x:Name="PART_Root" Background="Transparent" Padding="{TemplateBinding Padding}">
-                        <Grid>
-                            <Border x:Name="PART_TrackBackground"
-                                    Height="4"
-                                    VerticalAlignment="Center"
-                                    Background="{TemplateBinding Background}"
-                                    CornerRadius="{DynamicResource Crystal.Radius.Sm}" />
-                            <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}">
-                                <Track.Thumb>
-                                    <Thumb Style="{StaticResource Crystal.Slider.Thumb}" />
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
-                                </Track.IncreaseRepeatButton>
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
-                                </Track.DecreaseRepeatButton>
-                            </Track>
-                        </Grid>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="PART_Root" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border x:Name="PART_TrackBackground"
+                                        Height="4"
+                                        VerticalAlignment="Center"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="{DynamicResource Crystal.Radius.Sm}" />
+                                <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}">
+                                    <Track.Thumb>
+                                        <Thumb Style="{StaticResource Crystal.Slider.Thumb}" />
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
+                                    </Track.IncreaseRepeatButton>
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
+                                    </Track.DecreaseRepeatButton>
+                                </Track>
+                                <TickBar x:Name="PART_TickBar"
+                                         Placement="{TemplateBinding TickPlacement}"
+                                         Fill="{TemplateBinding Foreground}"
+                                         IsHitTestVisible="False"
+                                         Margin="0,6,0,0"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="PART_FocusRing"
+                                BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
+                                BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
+                                CornerRadius="{DynamicResource Crystal.Radius.Sm}"
+                                Visibility="Collapsed"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Orientation" Value="Vertical">
                             <Setter TargetName="PART_TrackBackground" Property="Width" Value="4" />
                             <Setter TargetName="PART_TrackBackground" Property="Height" Value="Auto" />
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />

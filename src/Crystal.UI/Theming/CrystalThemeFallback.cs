@@ -23,9 +23,14 @@ namespace Crystal.UI.Theming
             element.Resources.MergedDictionaries.Insert(0, _sharedFallbackTheme);
         }
 
-        private static bool HasCrystalTheme(ResourceDictionary? dictionary)
+        private static bool HasCrystalTheme(ResourceDictionary? dictionary) =>
+            HasCrystalTheme(dictionary, new HashSet<ResourceDictionary>());
+
+        private static bool HasCrystalTheme(ResourceDictionary? dictionary, HashSet<ResourceDictionary> visited)
         {
-            if (dictionary is null)
+            // A cyclic MergedDictionaries graph (a dictionary merging itself or an ancestor) must not
+            // recurse forever (round-7 F7-ARCH-07).
+            if (dictionary is null || !visited.Add(dictionary))
                 return false;
 
             if (dictionary is CrystalTheme)
@@ -34,7 +39,7 @@ namespace Crystal.UI.Theming
             var merged = dictionary.MergedDictionaries;
             for (var i = merged.Count - 1; i >= 0; i--)
             {
-                if (HasCrystalTheme(merged[i]))
+                if (HasCrystalTheme(merged[i], visited))
                     return true;
             }
 

@@ -103,6 +103,10 @@ public class PublicApiSnapshotTests
 
                 var accessors = AccessorText(get) + AccessorText(set);
                 var mods = (get ?? set)?.IsStatic == true ? " static" : "";
+                if ((get ?? set)?.IsAbstract == true)
+                    mods += " abstract";
+                else if ((get ?? set)?.IsVirtual == true)
+                    mods += " virtual";
                 if (prop.GetCustomAttribute<ObsoleteAttribute>() is not null)
                     mods += " [obsolete]";
                 var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : "protected ";
@@ -150,7 +154,9 @@ public class PublicApiSnapshotTests
                     continue;
 
                 var prefix = add.IsPublic ? "" : "protected ";
-                var mods = evt.GetCustomAttribute<ObsoleteAttribute>() is not null ? " [obsolete]" : "";
+                var mods = add.IsAbstract ? " abstract" : add.IsVirtual ? " virtual" : "";
+                if (evt.GetCustomAttribute<ObsoleteAttribute>() is not null)
+                    mods += " [obsolete]";
                 members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
             }
 
@@ -161,6 +167,11 @@ public class PublicApiSnapshotTests
 
                 var prefix = method.IsPublic ? "" : "protected ";
                 var mods = method.IsStatic ? " static" : "";
+                if (method.IsAbstract)
+                    mods += " abstract";
+                else if (method.IsVirtual)
+                    mods += " virtual";
+
                 if (method.GetCustomAttribute<ObsoleteAttribute>() is not null)
                     mods += " [obsolete]";
                 members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())})");

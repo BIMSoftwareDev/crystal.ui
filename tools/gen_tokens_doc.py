@@ -27,12 +27,13 @@ _SCHEME_FILE = {name: THEMES / "Schemes" / f"{name}.xaml" for name in ("Light", 
 _PALETTE_FILE = {name: THEMES / "Palette" / f"Palette.{name}.xaml" for name in ("Light", "Dark")}
 _METRICS = THEMES / "Tokens" / "Metrics.xaml"
 _SHADOWS = THEMES / "Schemes" / "Light.xaml"
+_SCHEME_FILES = {name: THEMES / "Schemes" / f"{name}.xaml" for name in ("Light", "Dark", "HighContrast")}
 
 _COMMENT = re.compile(r"<!--\s*(.*?)\s*-->")
 _PALETTE_COLOR = re.compile(r'<Color\s+x:Key="([^"]+)">([^<]+)</Color>')
 _BRUSH = re.compile(r'<SolidColorBrush\s+x:Key="([^"]+)"\s+Color="([^"]+)"([^/]*)/>')
 _OPACITY = re.compile(r'Opacity="([^"]+)"')
-_METRIC = re.compile(r'<(sys:\w+|Thickness|Duration|FontFamily|x:Static)\s+x:Key="([^"]+)"\s*(?:Member="([^"]+)")?\s*>?([^<]*)')
+_METRIC = re.compile(r'<(sys:\w+|Thickness|Duration|FontFamily|FontWeight|x:Static|CubicEase|SineEase|BackEase|BounceEase|CircleEase|ElasticEase|ExponentialEase|PowerEase|QuadraticEase|QuarticEase|QuinticEase)\s+x:Key="([^"]+)"((?:\s+[^>]*?)?)(?:/>|>([^<]*))')
 _SHADOW = re.compile(r'<DropShadowEffect\s+x:Key="([^"]+)"(.*?)/>', re.S)
 _ATTR = re.compile(r'#?\b(\w+)="([^"]+)"')
 
@@ -82,8 +83,15 @@ def parse_metrics(path: Path) -> list[tuple[str, str, str]]:
     rows: list[tuple[str, str, str]] = []
     text = path.read_text(encoding="utf-8-sig")
     for match in _METRIC.finditer(text):
-        tag, key, member, body = match.group(1), match.group(2), match.group(3), match.group(4)
-        value = member.strip() if member else body.strip()
+        tag, key, attrs, body = match.group(1), match.group(2), match.group(3) or "", match.group(4)
+        member = re.search(r'Member="([^"]+)"', attrs)
+        if member:
+            value = member.group(1).strip()
+        elif body and body.strip():
+            value = body.strip()
+        else:
+            mode = re.search(r'EasingMode="([^"]+)"', attrs)
+            value = mode.group(1) if mode else attrs.strip()
         value = value.split("pack://")[-1].split("#")[-1] if "pack://" in value else value
         rows.append((tag, key, value))
     return rows
@@ -95,6 +103,33 @@ def parse_shadows(path: Path) -> list[tuple[str, dict[str, str]]]:
     for match in _SHADOW.finditer(text):
         attrs = {name: value for name, value in _ATTR.findall(match.group(2))}
         rows.append((match.group(1), attrs))
+    return rows
+
+
+def _eval_radius(expr: str, env: dict[str, float]) -> float:
+    expr = expr.replace("Math.Min", "min").replace("Math.Max", "max")
+    return float(eval(expr, {"__builtins__": {"min": min, "max": max}}, dict(env)))
+
+
+def parse_radius_rows() -> list[tuple[str, str, float]]:
+    """(key, formula, value at base radius 6) parsed from CrystalTheme.ApplyRadiusScale — every generated key."""
+    theming = THEMES.parent / "Theming"
+    names = dict(re.findall(r'public const string (\w+) = "(Crystal\.Radius\.[^"]+)";',
+                            (theming / "CrystalThemeKeys.cs").read_text(encoding="utf-8-sig")))
+    theme = (theming / "CrystalTheme.cs").read_text(encoding="utf-8-sig")
+    env: dict[str, float] = {"r": 6.0}
+    for var, expr in re.findall(r'\b(?:var|double)\s+(sm|md|lg|xl|xl2|xl3|xl4)\s*=\s*([^;]+);', theme):
+        env[var] = _eval_radius(expr, env)
+    rows = []
+    for const_name, expr in re.findall(r'this\[CrystalThemeKeys\.Radius\.(\w+)\]\s*=\s*([^;]+);', theme):
+        key = names.get(const_name)
+        if key is None:
+            continue
+        formula = expr.strip()
+        match = re.fullmatch(r'new CornerRadius\((.*)\)', formula)
+        if match:
+            formula = match.group(1).strip()
+        rows.append((key, formula, _eval_radius(formula, env)))
     return rows
 
 
@@ -125,8 +160,8 @@ def build() -> str:
         "| --- | ---: | --- |",
         f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
         f"| Metrics (sizes, spacing, fonts, motion) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
-        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Schemes/Light.xaml` |",
-        f"| Radius scale `Crystal.Radius.*` | 25 generated keys | `CrystalTheme.ApplyRadiusScale` |",
+        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Schemes/*.xaml` |",
+        f"| Radius scale `Crystal.Radius.*` | {len(parse_radius_rows())} generated keys | `CrystalTheme.ApplyRadiusScale` |",
         f"| Palette Light / Dark | {len(palettes['Light'])} / {len(palettes['Dark'])} | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |",
         "",
         "## Semantic brushes (`Crystal.Brush.*`)",
@@ -172,49 +207,26 @@ def build() -> str:
         "| Key | Formula | Value at base radius 6 |",
         "| --- | --- | ---: |",
     ]
-    radius_rows = [
-        ("Crystal.Radius.Base", "r", 6),
-        ("Crystal.Radius.Sm", "r × 0.6", 3.6),
-        ("Crystal.Radius.Md", "r × 0.8", 4.8),
-        ("Crystal.Radius.Lg", "r", 6),
-        ("Crystal.Radius.Xl", "r × 1.4", 8.4),
-        ("Crystal.Radius.2Xl", "r × 1.8", 10.8),
-        ("Crystal.Radius.3Xl", "r × 2.2", 13.2),
-        ("Crystal.Radius.4Xl", "r × 2.6", 15.6),
-        ("Crystal.Radius.Control", "Lg", 6),
-        ("Crystal.Radius.Card", "Xl", 8.4),
-        ("Crystal.Radius.Window", "2Xl", 10.8),
-        ("Crystal.Radius.Button", "Lg", 6),
-        ("Crystal.Radius.Button.Xs", "min(Md, 10)", 4.8),
-        ("Crystal.Radius.Button.Sm", "min(Md, 12)", 4.8),
-        ("Crystal.Radius.Button.Ring", "Lg + 3", 9),
-        ("Crystal.Radius.Button.Ring.Compact", "min(Md, 12) + 3", 7.8),
-        ("Crystal.Radius.ToolTip", "Md", 4.8),
-        ("Crystal.Radius.ToolTip.Rich", "Xl", 8.4),
-        ("Crystal.Radius.Kbd", "Sm", 3.6),
-        ("Crystal.Radius.Tag.Sm", "min(Md, 8)", 4.8),
-        ("Crystal.Radius.Tag", "min(Lg, 10)", 6),
-        ("Crystal.Radius.Tag.Ring", "min(Lg, 10) + 3", 9),
-        ("Crystal.Radius.Popover", "Xl", 8.4),
-        ("Crystal.Radius.MenuItem", "Md", 4.8),
-        ("Crystal.Radius.Actionbar", "Xl", 8.4),
-    ]
+    radius_rows = parse_radius_rows()
     for key, formula, value in radius_rows:
         lines.append(f"| `{key}` | {formula} | {value:g} |")
     lines.append("")
 
+    shadow_schemes = {name: dict(parse_shadows(path)) for name, path in _SCHEME_FILES.items()}
     lines += [
-        "## Shadows (`Themes/Schemes/Light.xaml`)",
+        "## Shadows (`Themes/Schemes/*.xaml`, per scheme)",
         "",
-        "| Key | BlurRadius | ShadowDepth | Opacity |",
-        "| --- | ---: | ---: | ---: |",
+        "| Key | Light (Blur/Depth/Opacity) | Dark | High Contrast |",
+        "| --- | --- | --- | --- |",
     ]
-    for key, attrs in parse_shadows(_SHADOWS):
-        if "BlurRadius" not in attrs:
+    for key in shadow_schemes["Light"]:
+        if "BlurRadius" not in shadow_schemes["Light"][key]:
             continue
-        lines.append(
-            f"| `{key}` | {attrs.get('BlurRadius', '—')} | {attrs.get('ShadowDepth', '—')} | {attrs.get('Opacity', '—')} |"
-        )
+        cells = []
+        for name in ("Light", "Dark", "HighContrast"):
+            attrs = shadow_schemes[name].get(key, {})
+            cells.append(f"{attrs.get('BlurRadius', '—')}/{attrs.get('ShadowDepth', '—')}/{attrs.get('Opacity', '—')}")
+        lines.append(f"| `{key}` | {cells[0]} | {cells[1]} | {cells[2]} |")
     lines += [
         "",
         "## Elevation and shadows by meaning",

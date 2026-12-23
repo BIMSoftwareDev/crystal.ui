@@ -24,7 +24,14 @@ namespace Crystal.UI.Theming
                 if (value is null)
                     throw new ArgumentNullException(nameof(value));
 
+                var previousSource = _source;
                 _source = value;
+
+                if (previousSource is not null && previousSource != value && _sharedCache is not null &&
+                    _sharedCache.TryGetValue(previousSource, out var previous) && ReferenceEquals(previous, this))
+                {
+                    _sharedCache.Remove(previousSource);
+                }
 
                 // A DependencyObject belongs to the thread that created it, so the design-mode probe
                 // cannot be a shared static instance; this runs rarely (design time), so create one per call.
@@ -41,8 +48,9 @@ namespace Crystal.UI.Theming
                     base.Source = value;
                     _sharedCache[value] = this;
                 }
-                else
+                else if (!ReferenceEquals(cached, this))
                 {
+                    // Same instance re-setting the same URI: merging itself would be a cycle (F7-ARCH-01).
                     MergedDictionaries.Add(cached);
                 }
             }

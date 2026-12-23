@@ -16,9 +16,9 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 212 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 75 | `Themes/Tokens/Metrics.xaml` |
-| Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/Light.xaml` |
-| Radius scale `Crystal.Radius.*` | 25 generated keys | `CrystalTheme.ApplyRadiusScale` |
+| Metrics (sizes, spacing, fonts, motion) | 85 | `Themes/Tokens/Metrics.xaml` |
+| Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/*.xaml` |
+| Radius scale `Crystal.Radius.*` | 37 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
 ## Semantic brushes (`Crystal.Brush.*`)
@@ -395,6 +395,10 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.FontSize.Title` | 15 |
 | `Crystal.FontSize.Heading` | 20 |
 | `Crystal.FontWeight.Heading` | FontWeights.SemiBold |
+| `Crystal.FontWeight.Normal` | 400 |
+| `Crystal.FontWeight.Medium` | 500 |
+| `Crystal.FontWeight.SemiBold` | 600 |
+| `Crystal.FontWeight.Bold` | 700 |
 | `Crystal.Spacing.Xs` | 4 |
 | `Crystal.Spacing.Sm` | 8 |
 | `Crystal.Spacing.Md` | 12 |
@@ -461,6 +465,12 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Motion.Long` | 0:0:0.8 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
 | `Crystal.Motion.Shimmer` | 0:0:1.5 |
+| `Crystal.Easing.Standard` | EaseOut |
+| `Crystal.Easing.Decelerate` | EaseOut |
+| `Crystal.Easing.Accelerate` | EaseIn |
+| `Crystal.Easing.EaseInOut` | EaseInOut |
+| `Crystal.Easing.SmartHint` | EaseOut |
+| `Crystal.Easing.ComboBox.Chevron` | EaseOut |
 
 ## Radius scale (`Crystal.Radius.*`)
 
@@ -470,39 +480,51 @@ radius and the whole scale follows. Values below are at the default base radius.
 | Key | Formula | Value at base radius 6 |
 | --- | --- | ---: |
 | `Crystal.Radius.Base` | r | 6 |
-| `Crystal.Radius.Sm` | r × 0.6 | 3.6 |
-| `Crystal.Radius.Md` | r × 0.8 | 4.8 |
-| `Crystal.Radius.Lg` | r | 6 |
-| `Crystal.Radius.Xl` | r × 1.4 | 8.4 |
-| `Crystal.Radius.2Xl` | r × 1.8 | 10.8 |
-| `Crystal.Radius.3Xl` | r × 2.2 | 13.2 |
-| `Crystal.Radius.4Xl` | r × 2.6 | 15.6 |
-| `Crystal.Radius.Control` | Lg | 6 |
-| `Crystal.Radius.Card` | Xl | 8.4 |
-| `Crystal.Radius.Window` | 2Xl | 10.8 |
-| `Crystal.Radius.Button` | Lg | 6 |
-| `Crystal.Radius.Button.Xs` | min(Md, 10) | 4.8 |
-| `Crystal.Radius.Button.Sm` | min(Md, 12) | 4.8 |
-| `Crystal.Radius.Button.Ring` | Lg + 3 | 9 |
-| `Crystal.Radius.Button.Ring.Compact` | min(Md, 12) + 3 | 7.8 |
-| `Crystal.Radius.ToolTip` | Md | 4.8 |
-| `Crystal.Radius.ToolTip.Rich` | Xl | 8.4 |
-| `Crystal.Radius.Kbd` | Sm | 3.6 |
-| `Crystal.Radius.Tag.Sm` | min(Md, 8) | 4.8 |
-| `Crystal.Radius.Tag` | min(Lg, 10) | 6 |
-| `Crystal.Radius.Tag.Ring` | min(Lg, 10) + 3 | 9 |
-| `Crystal.Radius.Popover` | Xl | 8.4 |
-| `Crystal.Radius.MenuItem` | Md | 4.8 |
-| `Crystal.Radius.Actionbar` | Xl | 8.4 |
+| `Crystal.Radius.Sm` | sm | 3.6 |
+| `Crystal.Radius.Md` | md | 4.8 |
+| `Crystal.Radius.Lg` | lg | 6 |
+| `Crystal.Radius.Xl` | xl | 8.4 |
+| `Crystal.Radius.2Xl` | xl2 | 10.8 |
+| `Crystal.Radius.3Xl` | xl3 | 13.2 |
+| `Crystal.Radius.4Xl` | xl4 | 15.6 |
+| `Crystal.Radius.Sm.Value` | sm | 3.6 |
+| `Crystal.Radius.Md.Value` | md | 4.8 |
+| `Crystal.Radius.Lg.Value` | lg | 6 |
+| `Crystal.Radius.Xl.Value` | xl | 8.4 |
+| `Crystal.Radius.2Xl.Value` | xl2 | 10.8 |
+| `Crystal.Radius.3Xl.Value` | xl3 | 13.2 |
+| `Crystal.Radius.4Xl.Value` | xl4 | 15.6 |
+| `Crystal.Radius.Control` | lg | 6 |
+| `Crystal.Radius.Control.Value` | lg | 6 |
+| `Crystal.Radius.Card` | xl | 8.4 |
+| `Crystal.Radius.Card.Value` | xl | 8.4 |
+| `Crystal.Radius.Window` | xl2 | 10.8 |
+| `Crystal.Radius.Window.Value` | xl2 | 10.8 |
+| `Crystal.Radius.Button` | lg | 6 |
+| `Crystal.Radius.Button.Xs` | Math.Min(md, 10) | 4.8 |
+| `Crystal.Radius.Button.Sm` | Math.Min(md, 12) | 4.8 |
+| `Crystal.Radius.Button.Ring` | lg + 3 | 9 |
+| `Crystal.Radius.Button.Ring.Compact` | Math.Min(md, 12) + 3 | 7.8 |
+| `Crystal.Radius.ToolTip` | md | 4.8 |
+| `Crystal.Radius.ToolTip.Rich` | xl | 8.4 |
+| `Crystal.Radius.Kbd` | sm | 3.6 |
+| `Crystal.Radius.Tag.Sm` | Math.Min(md, 8) | 4.8 |
+| `Crystal.Radius.Tag` | Math.Min(lg, 10) | 6 |
+| `Crystal.Radius.Tag.Ring` | Math.Min(lg, 10) + 3 | 9 |
+| `Crystal.Radius.Popover` | xl | 8.4 |
+| `Crystal.Radius.Popover.Value` | xl | 8.4 |
+| `Crystal.Radius.MenuItem` | md | 4.8 |
+| `Crystal.Radius.Actionbar` | xl | 8.4 |
+| `Crystal.Radius.Actionbar.Value` | xl | 8.4 |
 
-## Shadows (`Themes/Schemes/Light.xaml`)
+## Shadows (`Themes/Schemes/*.xaml`, per scheme)
 
-| Key | BlurRadius | ShadowDepth | Opacity |
-| --- | ---: | ---: | ---: |
-| `Crystal.Shadow.Sm` | 4 | 1 | 0.05 |
-| `Crystal.Shadow.Md` | 10 | 3 | 0.07 |
-| `Crystal.Shadow.Lg` | 20 | 6 | 0.09 |
-| `Crystal.Shadow.Xl` | 32 | 10 | 0.14 |
+| Key | Light (Blur/Depth/Opacity) | Dark | High Contrast |
+| --- | --- | --- | --- |
+| `Crystal.Shadow.Sm` | 4/1/0.05 | 4/1/0.10 | 4/1/0 |
+| `Crystal.Shadow.Md` | 10/3/0.07 | 10/3/0.14 | 10/3/0 |
+| `Crystal.Shadow.Lg` | 20/6/0.09 | 20/6/0.20 | 20/6/0 |
+| `Crystal.Shadow.Xl` | 32/10/0.14 | 32/10/0.26 | 32/10/0 |
 
 ## Elevation and shadows by meaning
 

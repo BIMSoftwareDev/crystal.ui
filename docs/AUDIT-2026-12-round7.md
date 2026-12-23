@@ -308,3 +308,21 @@ dead code and converter consolidation (F7-ARCH-05/06/08/09/10), spacing/radius/t
 - Entry state, 2026-12-23: this report is the register at `89567a2` (v1.3.7). The auditors ran
   read-only; the only changes since are this report, the changelog entry and the version bump.
   Slices 7-A…7-D are not started.
+
+- Slice 7-A, 2026-12-23: closed. ElevationInfo resolves the current variant's shadows (F7-ARCH-04,
+  F7-DSGN-01, F7-PERF-12); SharedResourceDictionary self-merge guard + stale-entry cleanup
+  (F7-ARCH-01); ThemeManager subscriber isolation (F7-ARCH-02); Snackbar callback/loop/signal fixes
+  (F7-ARCH-03, F7-ARCH-13); dictionary cycle guard (F7-ARCH-07); DrawerHost/Snackbar/ToolTip/
+  ShadowAssist reduced motion via `MotionDurations.GetReducedAware` (F7-A11Y-04); SideNavigation
+  solid Primary selection with inherited foregrounds and ToggleButton items, NavigationRail
+  icon-only (F7-A11Y-01 parts (a)/(b) and (c) via the toggle pattern; the unused
+  `SelectionBackgroundOpacity`/`IconForeground` DPs stay for the 7-D product decision); Slider
+  TickBar + focus ring (F7-CMP-01, F7-A11Y-02; vertical ticks remain collapsed — TickBar is a
+  horizontal element), ListBox virtualization setters + ListBoxItem disabled (F7-CMP-02/07),
+  ToggleButton Padding binding (F7-CMP-03), vertical Expander disabled trigger (F7-CMP-05; its
+  FocusVisualStyle already arrives via the BasedOn style); snapshot `virtual`/`abstract`
+  (F7-QA-01); built-style focus guard (F7-QA-02, F7-A11Y-05); demo Slider/ListBox sections
+  (F7-QA-04, F7-CMP-08); TOKENS generator completeness incl. per-scheme shadows (F7-DSGN-02);
+  Card default-elevation render budget test (F7-PERF-01 measurement; the Medium default stays —
+  the cost is the cloned effect per card, now measured). Released as 1.4.0 (MINOR: the 6-B template
+  fixes are behavior changes; the forward features = MINOR rule is recorded for 7-D).

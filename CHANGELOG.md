@@ -4,6 +4,35 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-23
+
+### Added
+
+- Slice 7-A of the round-7 audit — this is a MINOR release (new template behavior in Slider/ListBox/
+  ToggleButton/Navigation counts as features, per the forward rule now stated in SEMVER.md):
+  `Slider` renders tick marks and a keyboard-focus ring; `ListBox` virtualizes by default and
+  `ListBoxItem` has a disabled state; the global `ToggleButton` template finally binds `Padding`;
+  `NavigationRail` renders icon-only items; the vertical Expander header has a disabled state;
+  elevation shadows follow the active scheme (Dark is light-edged, HighContrast has none) instead of
+  always using the Light scheme; the demo grew Slider and ListBox sections.
+- A built-style focus guard (every tabbable control has a FocusVisualStyle or its own focus ring),
+  `virtual`/`abstract` pinned in the public-API snapshot, and a 50-Card default-elevation render
+  budget test.
+
+### Fixed
+
+- `SharedResourceDictionary` no longer merges a dictionary into itself when its `Source` is re-set to
+  the same URI, and stale cache entries are dropped on URI change. A throwing theme-change
+  subscriber no longer blocks the remaining notifications. A throwing Snackbar action callback no
+  longer strands the message (logged instead of rethrown), the queue loop survives a faulty message,
+  and the available-signal is published/cleared under the queue lock. Recursive theme-dictionary
+  walks are cycle-guarded. DrawerHost, Snackbar, ToolTip and ShadowAssist code animations respect
+  reduced motion. SideNavigation selection is a solid Primary background with the label and icon
+  inheriting the selected foreground (item is now a ToggleButton, so the selection is exposed to
+  UI Automation). `TOKENS.md` now lists every metric (font weights and easings included), every
+  generated radius key, and the shadows of all three schemes.
+
+
 ## [1.3.8] — 2026-12-23
 
 ### Added

@@ -83,6 +83,12 @@ namespace Crystal.UI.Controls
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                // A faulty message or snackbar must not kill the fire-and-forget loop (F7-ARCH-03);
+                // the finally below resets the state and restarts for the remaining messages.
+                Debug.WriteLine($"Snackbar queue loop fault: {ex}");
+            }
             finally
             {
                 _isProcessing = false;
@@ -116,18 +122,30 @@ namespace Crystal.UI.Controls
                 }
 
                 var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                _snackbarAvailableSignal = tcs;
+                lock (_syncRoot)
+                {
+                    _snackbarAvailableSignal = tcs;
+                }
 
                 found = FindReadySnackbar();
                 if (found is not null)
                 {
-                    _snackbarAvailableSignal = null;
+                    lock (_syncRoot)
+                    {
+                        if (ReferenceEquals(_snackbarAvailableSignal, tcs))
+                            _snackbarAvailableSignal = null;
+                    }
+
                     return found;
                 }
 
                 var timeoutTask = Task.Delay(TimeSpan.FromSeconds(2));
                 await Task.WhenAny(tcs.Task, timeoutTask);
-                _snackbarAvailableSignal = null;
+                lock (_syncRoot)
+                {
+                    if (ReferenceEquals(_snackbarAvailableSignal, tcs))
+                        _snackbarAvailableSignal = null;
+                }
             }
 
             return null;

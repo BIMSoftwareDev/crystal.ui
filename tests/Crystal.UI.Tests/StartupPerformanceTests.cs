@@ -1,4 +1,7 @@
 ﻿using System.Diagnostics;
+using System.Windows.Media;
+using System.Windows.Controls;
+using System.Windows;
 using System.IO;
 using System.Runtime.InteropServices;
 using Crystal.UI.Controls;
@@ -188,5 +191,63 @@ public class StartupPerformanceTests
         WriteSummary("window", windowLine);
 
         Assert.True(perWindow < budget, $"Creating a CrystalWindow took {perWindow} ms per window (budget {budget} ms per window, theme build {themeElapsed} ms)");
+    }
+
+    [Fact]
+    public void Cards_with_default_elevation_fit_budget()
+    {
+        var elapsed = 0L;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var host = new WrapPanel
+                {
+                    Width = 800,
+                    Height = 600,
+                    Background = Brushes.White,
+                };
+                for (var i = 0; i < 50; i++)
+                {
+                    host.Children.Add(new Card
+                    {
+                        Content = new TextBlock { Text = "Card" },
+                        Width = 150,
+                        Height = 90,
+                        Margin = new Thickness(4),
+                    });
+                }
+
+                VisualTestHost.Render(host, 96);
+
+                var best = long.MaxValue;
+                for (var i = 0; i < 3; i++)
+                {
+                    host.InvalidateMeasure();
+                    host.InvalidateArrange();
+                    var sw = Stopwatch.StartNew();
+                    VisualTestHost.Render(host, 96);
+                    sw.Stop();
+                    best = Math.Min(best, sw.ElapsedMilliseconds);
+                }
+
+                elapsed = best;
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var line = $"50 Cards (default Medium elevation): rendered in {elapsed} ms (budget 2000 ms)";
+        _output.WriteLine(line);
+        WriteSummary("cards", line);
+
+        Assert.True(elapsed < 2000, $"Rendering 50 default-elevation Cards took {elapsed} ms (budget 2000 ms)");
     }
 }

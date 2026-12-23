@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Crystal.UI.Theming;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -45,7 +46,7 @@ namespace Crystal.UI.Controls
                 {
                     var slideEase = ActivateEasing ?? _defaultSlideEnterEase;
                     var fadeEase = OpacityEasing ?? _defaultOpacityEase;
-                    var duration = new Duration(ActivateDuration);
+                    var duration = new Duration(MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, ActivateDuration));
 
                     _toastHost.BeginAnimation(
                         OpacityProperty,
@@ -92,7 +93,7 @@ namespace Crystal.UI.Controls
 
                 var slideEase = DeactivateEasing ?? _defaultSlideExitEase;
                 var fadeEase = OpacityEasing ?? _defaultOpacityEase;
-                var duration = new Duration(DeactivateDuration);
+                var duration = new Duration(MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, DeactivateDuration));
                 var (offsetX, offsetY, useScale) = ComputeSlideVector(isExit: true);
 
                 var exitOpacityAnim = new DoubleAnimation(0.0, duration)
@@ -142,7 +143,7 @@ namespace Crystal.UI.Controls
             var slideEase = ActivateEasing ?? _defaultSlideEnterEase;
             var fadeEase = OpacityEasing ?? _defaultOpacityEase;
             var (offsetX, offsetY, useScale) = ComputeSlideVector(isExit: false);
-            var duration = new Duration(ActivateDuration);
+            var duration = new Duration(MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, ActivateDuration));
 
             _slideTransform.X = offsetX;
             _slideTransform.Y = offsetY;

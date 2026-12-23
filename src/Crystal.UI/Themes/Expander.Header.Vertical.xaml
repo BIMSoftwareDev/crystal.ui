@@ -203,6 +203,11 @@
                                     Property="Background"
                                     Value="{Binding Path=(controls:ExpanderAssist.HeaderPressedBackground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />
                         </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Cursor" Value="Arrow" />
+                            <Setter TargetName="PART_HeaderSurface" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

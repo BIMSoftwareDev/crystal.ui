@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using Crystal.UI.Theming;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
@@ -74,7 +75,7 @@ namespace Crystal.UI.Controls
             var doubleAnimation = new DoubleAnimation()
             {
                 To = toOpacity,
-                Duration = new Duration(time),
+                Duration = new Duration(dependencyObject is FrameworkElement fe ? MotionDurations.GetReducedAware(fe, CrystalThemeKeys.Motion.Fast, time) : time),
                 FillBehavior = FillBehavior.HoldEnd,
                 EasingFunction = new CubicEase(),
                 AccelerationRatio = 0.4,

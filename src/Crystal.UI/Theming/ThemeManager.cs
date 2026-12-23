@@ -89,7 +89,22 @@ namespace Crystal.UI.Theming
             }
 
             var args = new CrystalThemeChangedEventArgs(old, theme);
-            ThemeChanged?.Invoke(null, args);
+            if (ThemeChanged is not null)
+            {
+                foreach (EventHandler<CrystalThemeChangedEventArgs> handler in ThemeChanged.GetInvocationList())
+                {
+                    try
+                    {
+                        handler(null, args);
+                    }
+                    catch (Exception)
+                    {
+                        // One faulty subscriber must not block the remaining notifications (F7-ARCH-02);
+                        // the theme has already switched by the time handlers run.
+                    }
+                }
+            }
+
             NotifySubscriptions(args);
         }
 
@@ -147,7 +162,14 @@ namespace Crystal.UI.Theming
 
             foreach (var subscription in strong)
             {
-                subscription.Invoke(args);
+                try
+                {
+                    subscription.Invoke(args);
+                }
+                catch (Exception)
+                {
+                    // Isolated per subscriber, as for the event above (F7-ARCH-02).
+                }
             }
 
             WeakThemeSubscription[] weak;
@@ -159,7 +181,14 @@ namespace Crystal.UI.Theming
 
             foreach (var subscription in weak)
             {
-                subscription.Invoke(args);
+                try
+                {
+                    subscription.Invoke(args);
+                }
+                catch (Exception)
+                {
+                    // Isolated per subscriber, as for the event above (F7-ARCH-02).
+                }
             }
         }
 

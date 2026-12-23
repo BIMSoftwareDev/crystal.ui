@@ -409,5 +409,23 @@
                                                      Description="A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).">
             <controls:ResizableTextBox Text="Drag the bottom-right corner to resize me." Height="72" />
         </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="Slider (Slider)"
+                                   Description="Horizontal and vertical sliders with tick marks (Slider, TickPlacement, TickFrequency); the focus ring shows the keyboard state."
+                                   Margin="0,0,0,20">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource DemoFieldItemStyle}">
+                    <smtx:XamlDisplay UniqueKey="Input_Slider_Horizontal">
+                        <Slider Width="230" Minimum="0" Maximum="100" Value="40" TickPlacement="BottomRight" TickFrequency="10" />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoFieldItemStyle}">
+                    <smtx:XamlDisplay UniqueKey="Input_Slider_Vertical">
+                        <Slider Height="120" Orientation="Vertical" Minimum="0" Maximum="10" Value="6" />
+                    </smtx:XamlDisplay>
+                </StackPanel>
+            </WrapPanel>
+        </localcontrols:DemoSection>
 </StackPanel>
 </UserControl>

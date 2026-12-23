@@ -98,6 +98,8 @@ UI_PAIRS = [
 STATE_PAIRS = [
     ("Primary.Foreground", "Primary.Hover", "Primary"),
     ("Primary.Foreground", "Primary.Pressed", "Primary"),
+    ("Primary.Foreground", "Primary", "Background"),
+    ("Primary.Foreground", "Primary", "Card"),
     ("Destructive.Foreground", "Destructive.Hover", "Destructive"),
     ("Destructive.Foreground", "Destructive.Pressed", "Destructive"),
     ("Secondary.Foreground", "Secondary.Hover", "Secondary"),

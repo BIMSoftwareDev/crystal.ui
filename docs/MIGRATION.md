@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.8" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.4.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -87,6 +87,10 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   `.addin` assembly path, the library `RelayCommand`, the results window actually opens, the
   `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md`).
 
+- **1.4.0** (round 7, slice 7-A) — behavior of the 6-B controls completed: `Slider` ticks + focus
+  ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
+  icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
+
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).
 
@@ -111,4 +115,4 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.8" to your own CHANGELOG.
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.4.0" to your own CHANGELOG.

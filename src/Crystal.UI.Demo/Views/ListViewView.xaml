@@ -195,5 +195,18 @@
                 </ListView>
             </smtx:XamlDisplay>
         </localcontrols:DemoSection>
+
+        <localcontrols:DemoSection Title="List box (ListBox)"
+                                   Description="A virtualizing list box with the Crystal ListBox/ListBoxItem styles (selection and focus ring).">
+            <smtx:XamlDisplay UniqueKey="ListView_ListBox" HorizontalAlignment="Stretch">
+                <ListBox MaxHeight="180">
+                    <ListBoxItem Content="Walls and floors" />
+                    <ListBoxItem Content="Pipes and ducts" />
+                    <ListBoxItem Content="Structural framing" />
+                    <ListBoxItem Content="Cable trays" />
+                    <ListBoxItem Content="Fire protection" />
+                </ListBox>
+            </smtx:XamlDisplay>
+        </localcontrols:DemoSection>
     </StackPanel>
 </UserControl>

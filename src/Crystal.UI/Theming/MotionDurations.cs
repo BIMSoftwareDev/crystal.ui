@@ -24,5 +24,15 @@ namespace Crystal.UI.Theming
         /// </summary>
         internal static Duration GetDuration(FrameworkElement element, string key, TimeSpan fallback) =>
             new(Get(element, key, fallback));
+
+        /// <summary>
+        /// The given duration, or zero while the theme's motion tokens are zeroed (reduced motion):
+        /// a DP-backed duration keeps the user's value, but an instant switch wins while animations
+        /// are off (round-7 F7-A11Y-04).
+        /// </summary>
+        internal static TimeSpan GetReducedAware(FrameworkElement element, string key, TimeSpan value) =>
+            element.TryFindResource(key) is Duration duration && duration.HasTimeSpan && duration.TimeSpan == TimeSpan.Zero
+                ? TimeSpan.Zero
+                : value;
     }
 }

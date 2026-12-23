@@ -303,8 +303,13 @@ public class ControlSmokeTests
                         var host = control is Window ? null : new Border { Width = 320, Height = 200 };
                         if (host is not null)
                         {
+                            // Realize in a tree (implicit styles resolve there) without a Window:
+                            // VisualTestHost.Render closes its window and detaches the control again,
+                            // which would un-realize the template before the FindName checks below.
                             host.Child = control;
-                            VisualTestHost.Render(host, dpi: 96);
+                            host.Measure(new Size(320, 200));
+                            host.Arrange(new Rect(0, 0, 320, 200));
+                            control.ApplyTemplate();
                         }
                         else
                         {
@@ -327,7 +332,11 @@ public class ControlSmokeTests
                             }
 
                             if (host is not null)
-                                VisualTestHost.Render(host, dpi: 96);
+                            {
+                                host.Measure(new Size(320, 200));
+                                host.Arrange(new Rect(0, 0, 320, 200));
+                                control.ApplyTemplate();
+                            }
                         }
 
                         foreach (var part in parts)

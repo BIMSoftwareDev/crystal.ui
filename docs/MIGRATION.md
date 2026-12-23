@@ -14,7 +14,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 
 ```xml
 <!-- before -->
-<PackageReference Include="Crystal.UI" Version="1.7.0" />
+<PackageReference Include="Crystal.UI" Version="1.8.0" />
 <!-- after -->
 <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.4.0" />
 ```

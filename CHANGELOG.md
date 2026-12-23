@@ -4,7 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
-- Corrects the 1.4.0 entry: navigation items were not converted to `ToggleButton`s in 1.4.0 (the conversion was reverted before that release over an implicit-style clash); they remain `Button`s with a visual-only selected state, and the UIA toggle pattern stays deferred.
+## [1.8.0] — 2026-12-23
+
+### Changed
+
+- `ThemeManager.SetTheme` now isolates each registered theme application: one faulty theme no longer blocks the switch for the others (F8-ARCH-01).
+- `SharedResourceDictionary.Source` switching replaces the dictionary contents: previously merged shared dictionaries and duplicate merges are dropped (F8-ARCH-02).
+- `DialogHost.IsDialogOpen` is `[Obsolete]` in favor of `IsDialogOpenAsync` (F8-ARCH-03).
+- `SnackbarHelper` standalone shows dispose their own cancellation source when their await settles and trace failures instead of faulting unobserved tasks (F8-ARCH-04).
+- `SideNavigation.IconForeground` and `SideNavigation.SelectionBackgroundOpacity` are `[Obsolete]` — not consumed by the item template since 1.4.0; scheduled for removal in 2.0 (F8-CMP-04).
+- Converter convention documented: theme templates use `Converter.Instance` singletons; the three keyed registrations in `Themes/Converters.xaml` remain for the window-chrome templates and consumers (F8-ARCH-05).
+
+### Fixed
+
+- Slider `TickBar` margins now follow `TickPlacement` (Bottom/TopAndBottom); vertical sliders still show no ticks because `TickBar` is horizontal-only (F8-CMP-01, partial).
+- ListBox template `ScrollViewer` binds `CanContentScroll` and scrollbar visibility from the `ListBox`, and virtualization when grouping is enabled (F8-CMP-02).
+- Corrects the 1.4.0 entry: navigation items were not converted to `ToggleButton`s in 1.4.0 (the conversion was reverted before that release over an implicit-style clash); they remain `Button`s with a visual-only selected state, and the UIA toggle pattern stays deferred (F8-CMP-03 errata). NavigationRail items now carry an accessible name from `Label` (F8-A11Y-01, partial).
+- PopupBox main template toggle now honors `ToggleAutomationName` (it was bound only in the Floating variant) (F8-CMP-05/F8-A11Y-04).
+- DataGrid select-all corner button has a designed keyboard-focus indication (F8-A11Y-03).
 
 ## [1.7.0] — 2026-12-23
 

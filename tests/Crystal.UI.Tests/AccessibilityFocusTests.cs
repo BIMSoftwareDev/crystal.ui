@@ -422,22 +422,28 @@ public class AccessibilityFocusTests
         if (TreeContainsRingOrFocusTrigger(control))
             return true;
 
-        var template = control.Template ?? GetStyleTemplate(style);
-        if (template is null)
-            return false;
-
-        foreach (var trigger in template.Triggers)
+        // The effective template can come from the control itself or from the theme style;
+        // check both, including their un-realized content.
+        var templates = new[] { control.Template, GetStyleTemplate(style), GetStyleTemplate(control.Style) };
+        foreach (var template in templates)
         {
-            if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
-                return true;
-            if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+            if (template is null)
+                continue;
+
+            foreach (var trigger in template.Triggers)
+            {
+                if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
+                    return true;
+                if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+                    return true;
+            }
+
+            if (TreeContainsRingOrFocusTrigger(template.LoadContent()))
                 return true;
         }
 
-        // Un-realized template content: ring elements and element-level focus triggers live here.
-        return TreeContainsRingOrFocusTrigger(template.LoadContent());
+        return false;
     }
-
     private static bool TreeContainsRingOrFocusTrigger(DependencyObject? root)
     {
         if (root is null)

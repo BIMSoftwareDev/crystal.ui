@@ -94,9 +94,11 @@ jobs:
         shell: pwsh
         run: |
           # Every project in the tree (round-7 F7-QA-07): a hand-kept list silently stops
-          # covering a project the day one is added.
+          # covering a project the day one is added. The template content folder is excluded:
+          # its pinned BIMSoftwareDev.Crystal.UI version is unpublished by design (NU1101),
+          # and its graph is covered through the TemplateHost/tests projects instead.
           $projects = Get-ChildItem -Recurse -Filter '*.csproj' |
-            Where-Object { $_.FullName -notlike '*\obj\*' } |
+            Where-Object { $_.FullName -notlike '*\obj\*' -and $_.FullName -notlike '*\crystal-revit-plugin\*' } |
             ForEach-Object FullName
           $vulnerable = $false
           foreach ($project in $projects) {

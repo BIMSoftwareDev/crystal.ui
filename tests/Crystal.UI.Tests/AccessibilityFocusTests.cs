@@ -253,6 +253,50 @@ public class AccessibilityFocusTests
         Assert.True(missing.Length == 0, "Composite exemptions that no longer exist: " + string.Join(", ", missing));
     }
 
+    // Framework containers and display-only controls whose keyboard focus is rendered by their
+    // items or content (a cell, an item, a header toggle, a menu highlight), or that draw no focus
+    // ring in a stock WPF theme either. Exempting is a reviewed decision, pinned by the fact below.
+    private static readonly HashSet<string> _bclDelegatingExemptions = new(StringComparer.Ordinal)
+    {
+        "System.Windows.Controls.ContextMenu", "System.Windows.Controls.DataGrid",
+        "System.Windows.Controls.Expander", "System.Windows.Controls.ListView",
+        "System.Windows.Controls.Menu", "System.Windows.Controls.MenuItem",
+        "System.Windows.Controls.ProgressBar", "System.Windows.Controls.ScrollViewer",
+        "System.Windows.Controls.TabControl", "System.Windows.Controls.ToolTip",
+        "System.Windows.Controls.TreeView",
+        "System.Windows.Controls.Primitives.ResizeGrip", "System.Windows.Controls.Primitives.ScrollBar",
+    };
+
+    /// <summary>Pins the BCL delegating exemptions (round-8 F8-QA-03 follow-through): the set is
+    /// asserted verbatim and every name must still exist in PresentationFramework.</summary>
+    [Fact]
+    public void Bcl_delegating_focus_exemptions_are_pinned()
+    {
+        var expected = new[]
+        {
+            "System.Windows.Controls.ContextMenu",
+            "System.Windows.Controls.DataGrid",
+            "System.Windows.Controls.Expander",
+            "System.Windows.Controls.ListView",
+            "System.Windows.Controls.Menu",
+            "System.Windows.Controls.MenuItem",
+            "System.Windows.Controls.ProgressBar",
+            "System.Windows.Controls.ScrollViewer",
+            "System.Windows.Controls.TabControl",
+            "System.Windows.Controls.ToolTip",
+            "System.Windows.Controls.TreeView",
+            "System.Windows.Controls.Primitives.ResizeGrip",
+            "System.Windows.Controls.Primitives.ScrollBar"
+        };
+        Assert.Equal(
+            expected.OrderBy(n => n, StringComparer.Ordinal).ToArray(),
+            _bclDelegatingExemptions.OrderBy(n => n, StringComparer.Ordinal).ToArray());
+
+        var assembly = typeof(System.Windows.Controls.Button).Assembly;
+        var missing = _bclDelegatingExemptions.Where(n => assembly.GetType(n) is null).ToArray();
+        Assert.True(missing.Length == 0, "BCL delegating exemptions that no longer exist: " + string.Join(", ", missing));
+    }
+
     [Fact]
     public void Tabbable_controls_have_a_focus_visual_or_own_ring()
     {
@@ -306,6 +350,8 @@ public class AccessibilityFocusTests
                     if (type.GetConstructor(Type.EmptyTypes) is null)
                         continue;
                     if (theme[type] is null)
+                        continue;
+                    if (_bclDelegatingExemptions.Contains(type.FullName!))
                         continue;
 
                     Control bclControl;
@@ -372,6 +418,10 @@ public class AccessibilityFocusTests
         if (control.FindName("PART_FocusRing") is not null)
             return true;
 
+        // FindName does not search template names, so walk the realized template tree.
+        if (TreeContainsRingOrFocusTrigger(control))
+            return true;
+
         var template = control.Template ?? GetStyleTemplate(style);
         if (template is null)
             return false;
@@ -382,6 +432,46 @@ public class AccessibilityFocusTests
                 return true;
             if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
                 return true;
+        }
+
+        // Un-realized template content: ring elements and element-level focus triggers live here.
+        return TreeContainsRingOrFocusTrigger(template.LoadContent());
+    }
+
+    private static bool TreeContainsRingOrFocusTrigger(DependencyObject? root)
+    {
+        if (root is null)
+            return false;
+
+        var pending = new Stack<DependencyObject>();
+        pending.Push(root);
+        var visited = 0;
+        while (pending.Count > 0 && visited < 4096)
+        {
+            var current = pending.Pop();
+            visited++;
+            if (current is FrameworkElement element)
+            {
+                if (element.Name == "PART_FocusRing")
+                    return true;
+
+                for (var style = element.Style; style is not null; style = style.BasedOn)
+                {
+                    foreach (var trigger in style.Triggers)
+                    {
+                        if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
+                            return true;
+                        if (trigger is DataTrigger dt && (dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path?.Contains("IsKeyboardFocused") == true))
+                            return true;
+                        if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+                            return true;
+                    }
+                }
+            }
+
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(current);
+            for (var i = 0; i < count; i++)
+                pending.Push(System.Windows.Media.VisualTreeHelper.GetChild(current, i));
         }
 
         return false;

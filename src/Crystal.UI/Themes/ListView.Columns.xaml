@@ -24,7 +24,9 @@
         </Setter>
     </Style>
 
+    
     <Style x:Key="Crystal.GridViewColumnHeader" TargetType="{x:Type GridViewColumnHeader}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.FocusVisual}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />

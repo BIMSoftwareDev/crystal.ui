@@ -95,7 +95,22 @@
         </Setter>
     </Style>
 
+    <Style x:Key="Crystal.ComboBoxItem.FocusVisualStyle">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border Margin="-3" BorderThickness="3"
+                                CornerRadius="{DynamicResource Crystal.Radius.Button.Ring}"
+                                BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
     <Style x:Key="Crystal.ComboBoxItem" TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.ComboBoxItem.FocusVisualStyle}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Popover.Foreground}" />
         <Setter Property="BorderBrush" Value="Transparent" />

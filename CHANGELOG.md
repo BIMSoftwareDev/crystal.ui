@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.2] — 2026-12-23
+
+### Fixed
+
+- The clash sample screenshots, the docs composites and the preview CSS show the theme of 1.2.0/1.3.0
+  (round-5 `F5-DS-08`): the preview tokens follow the current schemes — `--border` `#E0E6EB`/`#2F3742`,
+  `--border-soft` `#EFF2F5`/`#151B23`, and a new `--input` `#818B98`/`#656C76` for fields, checkboxes,
+  switches and outline buttons — the stale `#D1D9E0` border is gone from every image, the four screenshots and
+  the three composites were re-rendered from the previews with headless Chromium, and the sample README names
+  the new colours.
+
 ## [1.3.1] — 2026-12-22
 
 ### Changed

@@ -280,6 +280,7 @@ content fixes (F5-UP-05 … F5-UP-11).
   issue templates and the bug-report form are reachable; local `main` fast-forwarded to `origin/main`) closed;
   F5-ARCH-02 / F5-CON-01 (the 1.3.0 bump, the pack-job check that `lib/` carries the three TFMs the template
   can emit, and the release) and F5-CON-10 (stale version pins) closed; F5-QA-05 (the wider public API
-  snapshot) is closed in 1.3.1; still open: F5-OPS-01 (needs the secret), F5-DS-08 (screenshots).
+  snapshot) closed in 1.3.1 and F5-DS-08 (the preview CSS, the four sample screenshots and the three
+  composites re-rendered) closed in 1.3.2; still open: F5-OPS-01 (needs the `NUGET_API_KEY` secret).
 - 5-B, 5-C and 5-D: not started.
 

@@ -28,7 +28,7 @@ The table data is `Models/DemoClashData.cs` (the same rows as in the screenshots
 The screenshots are rendered from the HTML previews in `preview/` — in a Linux sandbox WPF cannot
 be run. The previews mirror the Crystal.UI theme one-to-one: the tokens are taken from
 `Themes/Palette/Palette.Light.xaml` / `Palette.Dark.xaml` and `Themes/Schemes/*.xaml`
-in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, border `#D1D9E0`, primary `#0969DA`/`#1F6FEB`
+in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, border `#E0E6EB`/`#2F3742`, control and field border `#818B98`/`#656C76`, primary `#0969DA`/`#1F6FEB`
 etc.), the fonts are the same Inter / Comfortaa / Geist Mono that are embedded in the library itself.
 The XAML windows in this project are shipped code: on Windows they produce the same windows.
 

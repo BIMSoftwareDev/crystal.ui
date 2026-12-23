@@ -24,7 +24,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 
 > **Fork.** This is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > The fork's package is `BIMSoftwareDev.Crystal.UI` (NuGet), the repository is [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (round 2), and [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (round 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (round 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (round 6) and [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (round 7), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (round 2), and [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (round 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (round 5) and [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (round 7), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 

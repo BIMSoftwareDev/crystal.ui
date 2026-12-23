@@ -42,7 +42,7 @@
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 第二輪稽核：第一輪之後仍未解決的問題。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 第 4 輪分角色稽核：發現清單（P0–P3）、計畫及其在 1.2.0 中的收尾。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 第 5 輪分角色稽核：發現清單（P0–P3）與後續計畫。
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — 第六輪設計系統稽核：十三個角色的發現登錄（P0–P3）與 1.3.2 之後的計畫。
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第六輪設計系統稽核：十三個角色的發現登錄（P0–P3）與 1.3.2 之後的計畫。
 
 ## 關於專案
 

@@ -42,7 +42,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — la segunda ronda de auditoría: lo que seguía abierto tras la primera.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — la auditoría de la ronda 4 por roles: registro (P0–P3), plan y su cierre en 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — la auditoría de la ronda 5 por roles: registro (P0–P3) y plan de seguimiento.
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — la sexta ronda de auditoría del sistema de diseño: el registro (P0–P3) de trece roles y el plan tras 1.3.2.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — la sexta ronda de auditoría del sistema de diseño: el registro (P0–P3) de trece roles y el plan tras 1.3.2.
 
 ## Acerca del proyecto
 

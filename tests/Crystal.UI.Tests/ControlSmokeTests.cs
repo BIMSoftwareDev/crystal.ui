@@ -179,7 +179,16 @@ public class ControlSmokeTests
                     }
                     finally
                     {
-                        host.Child = null;
+                        try
+                        {
+                            host.Child = null;
+                        }
+                        catch (Exception ex)
+                        {
+                            // Detach itself can throw for a control whose theme style is invalid
+                            // in this scheme: name the type instead of letting it escape (F7-QA-05).
+                            failures.Add($"{type.Name} (detach): {ex.GetType().Name}: {ex.Message}");
+                        }
                     }
                 }
             }
@@ -280,7 +289,36 @@ public class ControlSmokeTests
                     {
                         var type = assembly.GetType("Crystal.UI.Controls." + typeName, throwOnError: true)!;
                         var control = (FrameworkElement)Activator.CreateInstance(type)!;
-                        control.ApplyTemplate();
+                        var host = control is Window ? null : new Border { Width = 320, Height = 200 };
+                        if (host is not null)
+                        {
+                            host.Child = control;
+                            VisualTestHost.Render(host, dpi: 96);
+                        }
+                        else
+                        {
+                            control.ApplyTemplate();
+                        }
+
+                        if (control.Template is null)
+                        {
+                            // Keyed-style controls get no template standalone: assign the keyed
+                            // style a consumer would set in XAML, then realize it.
+                            var keys = typeName == "CrystalWindow"
+                                ? new[] { "Crystal.Window", "Crystal.CrystalWindow" }
+                                : new[] { "Crystal." + typeName };
+                            foreach (var styleKey in keys)
+                            {
+                                control.SetResourceReference(FrameworkElement.StyleProperty, styleKey);
+                                control.ApplyTemplate();
+                                if (control.Template is not null)
+                                    break;
+                            }
+
+                            if (host is not null)
+                                VisualTestHost.Render(host, dpi: 96);
+                        }
+
                         foreach (var part in parts)
                         {
                             if (control.FindName(part) is null)

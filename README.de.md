@@ -42,7 +42,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — die zweite Audit-Runde: was nach der ersten noch offen war.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — das Rollen-Audit der Runde 4: Fundregister (P0–P3), Plan und Abschluss in 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — das Rollen-Audit der Runde 5: Fundregister (P0–P3) und der Folgeplan.
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — die sechste Audit-Runde zur Designsystem-Prüfung: das Register (P0–P3) aus dreizehn Rollen und der Plan nach 1.3.2.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — die sechste Audit-Runde zur Designsystem-Prüfung: das Register (P0–P3) aus dreizehn Rollen und der Plan nach 1.3.2.
 
 ## Über das Projekt
 

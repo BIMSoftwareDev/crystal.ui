@@ -42,7 +42,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — a segunda rodada de auditoria: o que ficou em aberto depois da primeira.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — a auditoria da rodada 4 por papéis: registro (P0–P3), plano e seu encerramento na 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — a auditoria da rodada 5 por papéis: registro (P0–P3) e plano de continuidade.
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — a sexta rodada de auditoria do design system: o registro (P0–P3) de treze papéis e o plano após 1.3.2.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — a sexta rodada de auditoria do design system: o registro (P0–P3) de treze papéis e o plano após 1.3.2.
 
 ## Sobre o projeto
 

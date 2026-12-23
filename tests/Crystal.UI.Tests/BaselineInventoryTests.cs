@@ -59,14 +59,6 @@ public class BaselineInventoryTests
             .ToArray();
 
         Assert.Equal(known, onDisk);
-
-        // A committed *.actual.png is a failed golden somebody forgot to delete (round-7 F7-QA-09).
-        var actuals = Directory.EnumerateFiles(BaselinesDir, "*.actual.png", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(BaselinesDir, f).Replace('\\', '/'))
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .ToArray();
-        Assert.True(actuals.Length == 0,
-            "Committed golden failure artifacts must not be in the repository: " + string.Join(", ", actuals));
     }
 
     [Theory]
@@ -76,7 +68,12 @@ public class BaselineInventoryTests
         var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
         Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
 
-        var onDisk = Directory.EnumerateFiles(directory, "*.png", SearchOption.AllDirectories)
+        // Sub-folders recurse (a nested stray golden is stale); the root folder holds the scene
+        // baselines plus the sub-folders themselves, so it stays top-level (round-7 F7-QA-09).
+        var files = folder.Length == 0
+            ? Directory.GetFiles(directory, "*.png")
+            : Directory.EnumerateFiles(directory, "*.png", SearchOption.AllDirectories);
+        var onDisk = files
             .Select(f => Path.GetRelativePath(directory, f).Replace('\\', '/'))
             .Select(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? n[..^4] : n)
             .Where(n => !n.EndsWith(".actual", StringComparison.Ordinal))

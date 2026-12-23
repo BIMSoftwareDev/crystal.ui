@@ -42,7 +42,7 @@
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 2차 감사: 1차 이후 남아 있던 항목.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 4차 역할별 감사: 발견 사항 등록부(P0–P3), 계획과 1.2.0에서의 종료.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 5차 역할별 감사: 발견 사항 등록부(P0–P3)와 후속 계획.
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — 6차 디자인 시스템 감사: 13개 역할의 지적 목록(P0–P3)과 1.3.2 이후 계획.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 6차 디자인 시스템 감사: 13개 역할의 지적 목록(P0–P3)과 1.3.2 이후 계획.
 
 ## 프로젝트 소개
 

@@ -42,7 +42,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — il secondo ciclo di audit: cosa era ancora aperto dopo il primo.
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit del giro 4 per ruoli: registro (P0–P3), piano e chiusura in 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — l'audit del giro 5 per ruoli: registro (P0–P3) e piano.
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — il sesto ciclo di audit del design system: il registro (P0–P3) di tredici ruoli e il piano dopo 1.3.2.
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — il sesto ciclo di audit del design system: il registro (P0–P3) di tredici ruoli e il piano dopo 1.3.2.
 
 ## Informazioni sul progetto
 

@@ -42,7 +42,7 @@
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 第 2 回監査: 1 回目で残った課題。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — ラウンド4の役割別監査：所見一覧（P0–P3）、計画、1.2.0 での完了。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — ラウンド5の役割別監査：所見一覧（P0–P3）とフォローアップ計画。
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — 第 6 回デザインシステム監査: 13 の役割による指摘一覧 (P0–P3) と 1.3.2 以降の計画。
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第 6 回デザインシステム監査: 13 の役割による指摘一覧 (P0–P3) と 1.3.2 以降の計画。
 
 ## プロジェクトについて
 

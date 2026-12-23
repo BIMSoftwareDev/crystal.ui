@@ -42,7 +42,7 @@
 - [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) — 第二轮审计：第一轮之后仍未解决的问题。
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 第 4 轮分角色审计：发现清单（P0–P3）、计划及其在 1.2.0 中的收尾。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 第 5 轮分角色审计：发现清单（P0–P3）与后续计划。
-- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — 第六轮设计系统审计：十三个角色的发现登记（P0–P3）与 1.3.2 之后的计划。
+- [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第六轮设计系统审计：十三个角色的发现登记（P0–P3）与 1.3.2 之后的计划。
 
 ## 项目简介
 

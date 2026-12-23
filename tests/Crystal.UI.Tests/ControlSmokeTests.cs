@@ -424,6 +424,8 @@ public class ControlSmokeTests
                     try
                     {
                         var control = (FrameworkElement)Activator.CreateInstance(type)!;
+                        if (control is CrystalDialogBase dialogProbe)
+                            dialogProbe.Message = "TemplatePart probe";
                         var host = control is Window ? null : new Border { Width = 320, Height = 200 };
                         if (host is not null)
                         {

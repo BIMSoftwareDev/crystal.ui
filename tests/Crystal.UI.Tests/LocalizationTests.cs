@@ -270,7 +270,7 @@ public class LocalizationTests
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
                 var button = (Button)XamlReader.Load(XmlReader.Create(new StringReader(
-                    "<Button xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" " +
+                    "<Button xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" " +
                     "xmlns:loc=\"clr-namespace:Crystal.UI.Localization;assembly=Crystal.UI\" " +
                     "AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowMinimize}\" />")));
                 Assert.Equal("Minimieren", AutomationProperties.GetName(button));

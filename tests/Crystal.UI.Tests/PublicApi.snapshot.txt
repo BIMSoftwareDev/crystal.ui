@@ -3779,7 +3779,7 @@ type Crystal.UI.Controls.ProgressControl :: class | base System.Windows.Controls
   field System.Windows.DependencyProperty MessageProperty = default null
   field System.Windows.DependencyProperty MessageTemplateProperty = default null
   field System.Windows.DependencyProperty PercentageProperty = default null
-  field System.Windows.DependencyProperty PercentageStringFormatProperty = default "{0:0}%"
+  field System.Windows.DependencyProperty PercentageStringFormatProperty = default null
   field System.Windows.DependencyProperty ProgressSizeProperty = default 2
   field System.Windows.DependencyProperty ShowCancelButtonProperty = default false
   field System.Windows.DependencyProperty ShowPercentageProperty = default false
@@ -5374,13 +5374,11 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String DialogAccept { get; }
   prop static System.String DialogCancel { get; }
   prop static System.String DialogClose { get; }
-  prop static System.String DialogConfirm { get; }
   prop static System.String DialogCopied { get; }
-  prop static System.String DialogCopyDetails { get; }
   prop static System.String DialogCopyText { get; }
-  prop static System.String DialogCopyTextToolTip { get; }
   prop static System.String DialogErrorTitle { get; }
   prop static System.String DialogReject { get; }
+  prop static System.String PasswordBoxHidePassword { get; }
   prop static System.String PasswordBoxShowPassword { get; }
   prop static System.String ProgressCancel { get; }
   prop static System.String SnackbarDismiss { get; }

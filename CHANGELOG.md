@@ -17,7 +17,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ### Fixed
 
-- Slider `TickBar` margins now follow `TickPlacement` (Bottom/TopAndBottom); vertical sliders still show no ticks because `TickBar` is horizontal-only (F8-CMP-01, partial).
+- Slider `TickBar` margins now follow `TickPlacement` (BottomRight); vertical sliders still show no ticks because `TickBar` is horizontal-only (F8-CMP-01, partial).
 - ListBox template `ScrollViewer` binds `CanContentScroll` and scrollbar visibility from the `ListBox`, and virtualization when grouping is enabled (F8-CMP-02).
 - Corrects the 1.4.0 entry: navigation items were not converted to `ToggleButton`s in 1.4.0 (the conversion was reverted before that release over an implicit-style clash); they remain `Button`s with a visual-only selected state, and the UIA toggle pattern stays deferred (F8-CMP-03 errata). NavigationRail items now carry an accessible name from `Label` (F8-A11Y-01, partial).
 - PopupBox main template toggle now honors `ToggleAutomationName` (it was bound only in the Floating variant) (F8-CMP-05/F8-A11Y-04).

@@ -76,9 +76,6 @@
                         <Trigger Property="TickPlacement" Value="BottomRight">
                             <Setter TargetName="PART_TickBar" Property="Margin" Value="0,0,0,6" />
                         </Trigger>
-                        <Trigger Property="TickPlacement" Value="TopAndBottom">
-                            <Setter TargetName="PART_TickBar" Property="Margin" Value="0,6,0,6" />
-                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
                         </Trigger>

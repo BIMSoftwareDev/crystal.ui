@@ -58,7 +58,7 @@ public class ThemeDictionaryStructureTests
             var dir = rel.Contains('/') ? rel.Substring(0, rel.LastIndexOf('/')) : "";
             foreach (Match m in _sourceRegex.Matches(text))
             {
-                var target = RepoPaths.ThemesFile(NormalizeMerge(dir, m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar)));
+                var target = RepoPaths.ThemesFile(NormalizeMerge(dir, m.Groups[1].Value).Replace('/', Path.DirectorySeparatorChar));
                 if (!File.Exists(target))
                     missing.Add($"{RepoPaths.RelativeTo(RepoPaths.ThemesDir, file)} -> {m.Groups[1].Value}");
             }
@@ -77,7 +77,7 @@ public class ThemeDictionaryStructureTests
             var rel = RepoPaths.RelativeTo(RepoPaths.ThemesDir, file).Replace('\\', '/');
             var dir = rel.Contains('/') ? rel.Substring(0, rel.LastIndexOf('/')) : "";
             foreach (Match m in _sourceRegex.Matches(File.ReadAllText(file)))
-                merged.Add(NormalizeMerge(dir, m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar))
+                merged.Add(NormalizeMerge(dir, m.Groups[1].Value)
                     .Replace('/', Path.DirectorySeparatorChar));
         }
 

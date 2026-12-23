@@ -147,15 +147,19 @@ public class ControlSmokeTests
 
                 var grid = new DataGrid
                 {
-                    Width = 640,
-                    Height = 320,
                     AutoGenerateColumns = true,
                     IsReadOnly = true,
                 };
                 grid.ItemsSource = Enumerable.Range(0, 1000).Select(i => new VirtualizationRow(i)).ToList();
-                grid.Measure(new Size(640, 320));
-                grid.Arrange(new Rect(0, 0, 640, 320));
-                grid.UpdateLayout();
+
+                var host = new Border
+                {
+                    Width = 640,
+                    Height = 320,
+                    Background = Brushes.White,
+                    Child = grid,
+                };
+                VisualTestHost.Render(host, 96);
 
                 Assert.Equal(1000, grid.Items.Count);
                 Assert.True(VirtualizingPanel.GetIsVirtualizing(grid), "the DataGrid template turned virtualization off");

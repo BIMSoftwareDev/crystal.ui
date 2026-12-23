@@ -271,6 +271,20 @@ public class ControlSmokeTests
         return false;
     }
 
+    /// <summary>[TemplatePart] attributes declared in this assembly only: GetCustomAttributes
+    /// with inherit:true would also surface BCL base-class parts (e.g. ScrollViewer's scroll bars
+    /// on TabStripScrollViewer) that Crystal's own templates never provide.</summary>
+    private static IEnumerable<TemplatePartAttribute> DeclaredTemplateParts(Type type)
+    {
+        for (var t = type; t is not null && t.Assembly == typeof(CrystalWindow).Assembly; t = t.BaseType)
+        {
+            foreach (var attr in t.GetCustomAttributes<TemplatePartAttribute>(inherit: false))
+            {
+                yield return attr;
+            }
+        }
+    }
+
     /// <summary>Reads the applied template through the concrete kind: Template lives on Control
     /// (and on Window), not on bare FrameworkElement.</summary>
     private static ControlTemplate? TemplateOf(FrameworkElement element)
@@ -400,7 +414,7 @@ public class ControlSmokeTests
                 var assembly = typeof(CrystalWindow).Assembly;
                 var types = assembly.GetExportedTypes()
                     .Where(t => typeof(FrameworkElement).IsAssignableFrom(t) && !t.IsAbstract && !t.IsGenericTypeDefinition)
-                    .Where(t => t.GetCustomAttributes<TemplatePartAttribute>().Any())
+                    .Where(t => DeclaredTemplateParts(t).Any())
                     .Where(t => t.GetConstructor(Type.EmptyTypes) is not null)
                     .OrderBy(t => t.FullName, StringComparer.Ordinal)
                     .ToList();
@@ -427,9 +441,13 @@ public class ControlSmokeTests
                         {
                             // Keyed-style controls get no template standalone: assign the keyed
                             // style a consumer would set in XAML, then realize it.
-                            var keys = type.Name == "CrystalWindow"
-                                ? new[] { "Crystal.Window", "Crystal.CrystalWindow" }
-                                : new[] { "Crystal." + type.Name };
+                            var keys = type.Name switch
+                            {
+                                "CrystalWindow" => new[] { "Crystal.Window", "Crystal.CrystalWindow" },
+                                "CrystalDialog" => new[] { "Crystal.Dialog" },
+                                "CrystalErrorDialog" => new[] { "Crystal.ErrorDialog" },
+                                _ => new[] { "Crystal." + type.Name },
+                            };
                             foreach (var styleKey in keys)
                             {
                                 control.SetResourceReference(FrameworkElement.StyleProperty, styleKey);
@@ -452,7 +470,7 @@ public class ControlSmokeTests
                             continue;
                         }
 
-                        foreach (var attr in type.GetCustomAttributes<TemplatePartAttribute>())
+                        foreach (var attr in DeclaredTemplateParts(type))
                         {
                             if ((type.Name, attr.Name) is ("DialogHost", "PART_CardScaleTransform") or ("DialogHost", "PART_CardTranslateTransform") or ("DialogHost", "PART_PopupContentElement") or ("PopupBox", "PART_PopupContentControl"))
                                 continue;

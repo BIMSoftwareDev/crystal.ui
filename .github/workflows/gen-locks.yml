@@ -1,0 +1,41 @@
+name: Regenerate package lock files (manual)
+
+# The committed packages.lock.json files are generated on windows-latest (the CI restore graph);
+# a lock generated on Linux does not match it (NU1004 under --locked-mode). Run this workflow,
+# download the package-locks artifact and commit the files over the existing ones.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locks:
+    name: Restore on Windows and upload the lock files
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore (writes packages.lock.json next to every project)
+        shell: pwsh
+        run: |
+          dotnet restore Crystal.UI.slnx
+          dotnet restore templates/Crystal.UI.Templates.csproj
+
+      - name: Upload the lock files
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-locks
+          path: |
+            **/packages.lock.json
+          if-no-files-found: error

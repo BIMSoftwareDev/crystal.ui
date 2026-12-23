@@ -4,6 +4,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.8] — 2026-12-23
+
+### Added
+
+- The round-7 audit report (`docs/AUDIT-2026-12-round7.md`): 13 role auditors at `89567a2`, 143 findings
+  (P1 13, P2 57, P3 73), average 6.38 (round 6: 6.31), and the slice plan 7-A…7-D.
+
 ## [1.3.7] — 2026-12-23
 
 ### Added

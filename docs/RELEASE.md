@@ -25,7 +25,7 @@ runs on every `v*` tag and refuses to continue unless:
 5. Tag the `main` commit and push the tag:
 
    ```bash
-   git tag -a v1.3.6 -m "Crystal.UI 1.3.6"
+   git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"
    git push origin v1.3.6
    ```
 

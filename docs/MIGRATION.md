@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.7" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.3.8" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -111,4 +111,4 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.7" to your own CHANGELOG.
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.3.8" to your own CHANGELOG.

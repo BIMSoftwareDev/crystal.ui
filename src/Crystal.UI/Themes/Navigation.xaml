@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="Crystal.SideNavigation" TargetType="{x:Type controls:SideNavigation}">
@@ -89,20 +89,20 @@
                         <VisualStateGroup x:Name="Direction">
                             <VisualState x:Name="None">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0:0:0" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                             <VisualState x:Name="Ascending">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                             <VisualState x:Name="Descending">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="180" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                         </VisualStateGroup>

@@ -314,8 +314,10 @@ dead code and converter consolidation (F7-ARCH-05/06/08/09/10), spacing/radius/t
   (F7-ARCH-01); ThemeManager subscriber isolation (F7-ARCH-02); Snackbar callback/loop/signal fixes
   (F7-ARCH-03, F7-ARCH-13); dictionary cycle guard (F7-ARCH-07); DrawerHost/Snackbar/ToolTip/
   ShadowAssist reduced motion via `MotionDurations.GetReducedAware` (F7-A11Y-04); SideNavigation
-  solid Primary selection with inherited foregrounds and ToggleButton items, NavigationRail
-  icon-only (F7-A11Y-01 parts (a)/(b) and (c) via the toggle pattern; the unused
+  solid Primary selection with inherited foregrounds (Button items retained: converting them to
+  ToggleButton BasedOn the implicit style broke the PinButton theme-style cache in CI, so the UIA
+  toggle pattern is deferred to 7-D), NavigationRail icon-only (F7-A11Y-01 parts (a)/(b); (c)
+  deferred; the unused
   `SelectionBackgroundOpacity`/`IconForeground` DPs stay for the 7-D product decision); Slider
   TickBar + focus ring (F7-CMP-01, F7-A11Y-02; vertical ticks remain collapsed — TickBar is a
   horizontal element), ListBox virtualization setters + ListBoxItem disabled (F7-CMP-02/07),

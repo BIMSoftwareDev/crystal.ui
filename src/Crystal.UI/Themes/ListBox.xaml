@@ -6,7 +6,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
-        <Setter Property="Padding" Value="{DynamicResource Crystal.Spacing.Sm}" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Button.Xs}" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />

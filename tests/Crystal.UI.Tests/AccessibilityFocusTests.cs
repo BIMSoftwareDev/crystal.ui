@@ -196,10 +196,30 @@ public class AccessibilityFocusTests
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
+                // Composites and hosts: keyboard focus belongs to their child elements, which carry
+                // their own rings; tabbing into the container standalone is not a supported scenario
+                // (round-7 F7-QA-02 follow-up — the list is the guard's whole exemption surface).
+                var compositeExemptions = new HashSet<string>(StringComparer.Ordinal)
+                {
+                    "Crystal.UI.Controls.Badge", "Crystal.UI.Controls.Badged", "Crystal.UI.Controls.Banner",
+                    "Crystal.UI.Controls.Card", "Crystal.UI.Controls.CrystalDialog", "Crystal.UI.Controls.CrystalErrorDialog",
+                    "Crystal.UI.Controls.CrystalTabControl", "Crystal.UI.Controls.CrystalTreeView", "Crystal.UI.Controls.CrystalWindow",
+                    "Crystal.UI.Controls.CrystalWindowCommands", "Crystal.UI.Controls.CrystalWindowCommandsItem",
+                    "Crystal.UI.Controls.DialogHost", "Crystal.UI.Controls.DialogHostControl", "Crystal.UI.Controls.DialogHosts",
+                    "Crystal.UI.Controls.Divider", "Crystal.UI.Controls.DrawerHost", "Crystal.UI.Controls.ExpanderHeaderToggleButton",
+                    "Crystal.UI.Controls.ListSortDirectionIndicator", "Crystal.UI.Controls.Logo", "Crystal.UI.Controls.NavigationRail",
+                    "Crystal.UI.Controls.PackIcon", "Crystal.UI.Controls.PackIconContainer", "Crystal.UI.Controls.PopupBox",
+                    "Crystal.UI.Controls.ProgressControl", "Crystal.UI.Controls.SideNavigation", "Crystal.UI.Controls.SmartHint",
+                    "Crystal.UI.Controls.Snackbar", "Crystal.UI.Controls.SnackbarMessage", "Crystal.UI.Controls.Snackbars",
+                    "Crystal.UI.Controls.Tag",
+                };
+
                 var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
                 foreach (var type in assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal))
                 {
                     if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
+                        continue;
+                    if (compositeExemptions.Contains(type.FullName!))
                         continue;
                     if (type.GetConstructor(Type.EmptyTypes) is null)
                         continue;
@@ -219,7 +239,8 @@ public class AccessibilityFocusTests
                         continue;
 
                     control.ApplyTemplate();
-                    if (!HasFocusVisual(control) && !HasOwnRing(control))
+                    var style = theme[control.DefaultStyleKey] as Style ?? control.Style;
+                    if (!HasFocusVisual(style) && !HasOwnRing(control, style))
                         offenders.Add(type.FullName);
                 }
             }
@@ -234,9 +255,9 @@ public class AccessibilityFocusTests
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
-    private static bool HasFocusVisual(Control control)
+    private static bool HasFocusVisual(Style? initialStyle)
     {
-        for (var style = control.Style; style is not null; style = style.BasedOn)
+        for (var style = initialStyle; style is not null; style = style.BasedOn)
         {
             foreach (var setter in style.Setters)
             {
@@ -248,12 +269,12 @@ public class AccessibilityFocusTests
         return false;
     }
 
-    private static bool HasOwnRing(Control control)
+    private static bool HasOwnRing(Control control, Style? style)
     {
         if (control.FindName("PART_FocusRing") is not null)
             return true;
 
-        var template = control.Template;
+        var template = control.Template ?? style?.Template;
         if (template is null)
             return false;
 

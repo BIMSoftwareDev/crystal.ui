@@ -29,7 +29,7 @@ type Crystal.UI.Controls.Actionbar :: class | base System.Windows.Controls.Items
   field System.Windows.RoutedEvent DismissedEvent
   field System.Windows.RoutedEvent OpenedEvent
   method System.Void Dismiss()
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop System.Boolean CloseOnEscape { get; set; }
   prop System.Boolean HasHeader { get; }
   prop System.Boolean HasSelectionText { get; }
@@ -46,11 +46,11 @@ type Crystal.UI.Controls.Actionbar :: class | base System.Windows.Controls.Items
   prop System.String SelectionStringFormat { get; set; }
   prop System.Windows.DataTemplate HeaderTemplate { get; set; }
   prop System.Windows.Input.ICommand CloseCommand { get; set; }
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.ActionbarAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.Actionbar owner)
-  protected method System.String GetClassNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.Arc :: class sealed | base System.Windows.FrameworkElement | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field System.Windows.DependencyProperty MaximumProperty = default 100
@@ -71,7 +71,7 @@ type Crystal.UI.Controls.Arc :: class sealed | base System.Windows.FrameworkElem
   prop System.Windows.Media.Brush Stroke { get; set; }
   prop System.Windows.Media.Brush TrackStroke { get; set; }
   prop System.Windows.Media.PenLineCap StrokeLineCap { get; set; }
-  protected method System.Void OnRender(System.Windows.Media.DrawingContext drawingContext)
+  protected method virtual System.Void OnRender(System.Windows.Media.DrawingContext drawingContext)
 type Crystal.UI.Controls.Badge :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event System.Windows.RoutedPropertyChangedEventHandler<System.Object> ValueChanged
@@ -95,7 +95,7 @@ type Crystal.UI.Controls.Badge :: class | base System.Windows.Controls.Control |
   field System.Windows.DependencyProperty ValueTemplateProperty = default null
   field System.Windows.DependencyProperty VariantProperty = default 0
   field System.Windows.RoutedEvent ValueChangedEvent
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.CrystalBadgeVariant Variant { get; set; }
   prop System.Boolean AnimateOnChange { get; set; }
   prop System.Boolean IsBadgeVisible { get; }
@@ -114,7 +114,7 @@ type Crystal.UI.Controls.Badge :: class | base System.Windows.Controls.Control |
   prop System.Windows.Media.Animation.Storyboard ValueChangedStoryboard { get; set; }
   prop System.Windows.Media.Brush CutoutBrush { get; set; }
   prop System.Windows.Thickness CutoutThickness { get; set; }
-  protected method System.Void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo)
+  protected method virtual System.Void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo)
 type Crystal.UI.Controls.BadgeAssist :: class static
   field System.Windows.DependencyProperty AnimateOnChangeProperty = default true
   field System.Windows.DependencyProperty BadgeBackgroundProperty = default null
@@ -174,7 +174,7 @@ type Crystal.UI.Controls.Badged :: class | base System.Windows.Controls.ContentC
   field System.Windows.DependencyProperty ShowCutoutProperty = default false
   field System.Windows.DependencyProperty ShowZeroProperty = default false
   field System.Windows.DependencyProperty VariantProperty = default 0
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.BadgePlacementMode BadgePlacementMode { get; set; }
   prop Crystal.UI.Controls.CrystalBadgeVariant Variant { get; set; }
   prop System.Boolean AnimateOnChange { get; set; }
@@ -188,7 +188,7 @@ type Crystal.UI.Controls.Badged :: class | base System.Windows.Controls.ContentC
   prop System.Windows.Media.Brush BadgeBackground { get; set; }
   prop System.Windows.Media.Brush BadgeForeground { get; set; }
   prop System.Windows.Point BadgeOffset { get; set; }
-  protected method System.Windows.Size ArrangeOverride(System.Windows.Size arrangeBounds)
+  protected method virtual System.Windows.Size ArrangeOverride(System.Windows.Size arrangeBounds)
 type Crystal.UI.Controls.Banner :: class | base System.Windows.Controls.HeaderedContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event Crystal.UI.Controls.BannerClosingEventHandler Closing
@@ -231,20 +231,20 @@ type Crystal.UI.Controls.Banner :: class | base System.Windows.Controls.Headered
   prop System.Windows.Input.ICommand CloseCommand { get; set; }
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Style CloseButtonStyle { get; set; }
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.BannerAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.Banner owner)
-  protected method System.String GetClassNameCore()
-  protected method System.String GetNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.String GetNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.BannerClosingEventArgs :: class sealed | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source)
   prop System.Boolean Cancel { get; set; }
 type Crystal.UI.Controls.BannerClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e)
 type Crystal.UI.Controls.BannerColor :: enum sealed
   field Crystal.UI.Controls.BannerColor Done = 5
   field Crystal.UI.Controls.BannerColor Error = 4
@@ -263,12 +263,12 @@ type Crystal.UI.Controls.BannerVariant :: enum sealed
   field Crystal.UI.Controls.BannerVariant Outline = 2
   field Crystal.UI.Controls.BannerVariant Subtle = 0
 type Crystal.UI.Controls.BaseNavigationItem :: class abstract | implements Crystal.UI.Controls.INavigationItem, System.ComponentModel.INotifyPropertyChanged
-  event System.ComponentModel.PropertyChangedEventHandler PropertyChanged
-  prop Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
-  prop System.Boolean IsSelectable { get; set; }
-  prop System.Boolean IsSelected { get; set; }
+  event virtual System.ComponentModel.PropertyChangedEventHandler PropertyChanged
+  prop virtual Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
+  prop virtual System.Boolean IsSelectable { get; set; }
+  prop virtual System.Boolean IsSelected { get; set; }
   protected ctor ()
-  protected method System.Void OnPropertyChanged(System.String propertyName)
+  protected method virtual System.Void OnPropertyChanged(System.String propertyName)
 type Crystal.UI.Controls.ButtonAssist :: class static
   field System.Windows.DependencyProperty CornerRadiusProperty = default 6,6,6,6
   field System.Windows.DependencyProperty HasLeadingIconProperty = default false
@@ -336,7 +336,7 @@ type Crystal.UI.Controls.Card :: class | base System.Windows.Controls.HeaderedCo
   field System.Windows.DependencyProperty IsFooterDividerVisibleProperty = default false
   field System.Windows.DependencyProperty IsHeaderDividerVisibleProperty = default false
   field System.Windows.DependencyProperty UniformCornerRadiusProperty = default 8.4
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop System.Boolean ClipContent { get; set; }
   prop System.Boolean HasFooter { get; }
   prop System.Boolean IsFooterDividerVisible { get; set; }
@@ -592,13 +592,13 @@ type Crystal.UI.Controls.ComboBoxState :: enum sealed
 type Crystal.UI.Controls.ContentToElementVerticalAlignmentConverter :: class sealed | implements System.Windows.Data.IValueConverter
   ctor ()
   field Crystal.UI.Controls.ContentToElementVerticalAlignmentConverter Instance
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.CornerRadiusOffsetConverter :: class sealed | implements System.Windows.Data.IValueConverter
   ctor ()
   field Crystal.UI.Controls.CornerRadiusOffsetConverter Instance
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed
   field Crystal.UI.Controls.CrystalBadgeVariant Destructive = 0
   field Crystal.UI.Controls.CrystalBadgeVariant Done = 6
@@ -646,7 +646,7 @@ type Crystal.UI.Controls.CrystalDialogBase :: class abstract | base System.Windo
   field System.Windows.DependencyProperty ShowIconProperty = default true
   field System.Windows.DependencyProperty ShowRejectButtonProperty = default false
   field System.Windows.DependencyProperty UniformCornerRadiusProperty = default 6
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.AcceptButtonType AcceptButtonType { get; set; }
   prop Crystal.UI.Controls.DialogLevelType DialogLevelType { get; set; }
   prop Crystal.UI.Controls.PackIconKind IconKind { get; set; }
@@ -670,16 +670,16 @@ type Crystal.UI.Controls.CrystalDialogBase :: class abstract | base System.Windo
   prop System.Windows.Media.Brush IconForeground { get; set; }
   protected ctor ()
   protected ctor (System.Action<Crystal.UI.Windows.Options.CrystalDialogOptions> configure)
-  protected method System.String BuildCopyableText()
   protected method System.Void ApplyOptions(Crystal.UI.Windows.Options.CrystalDialogOptions options)
   protected method System.Void CloseWithResult(Crystal.UI.Windows.CrystalDialogResult result, System.Nullable<System.Boolean> dialogResult)
-  protected method System.Void OnAccept()
-  protected method System.Void OnCancel()
-  protected method System.Void OnClosed(System.EventArgs e)
-  protected method System.Void OnContentRendered(System.EventArgs e)
-  protected method System.Void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
-  protected method System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
-  protected method System.Void OnReject()
+  protected method virtual System.String BuildCopyableText()
+  protected method virtual System.Void OnAccept()
+  protected method virtual System.Void OnCancel()
+  protected method virtual System.Void OnClosed(System.EventArgs e)
+  protected method virtual System.Void OnContentRendered(System.EventArgs e)
+  protected method virtual System.Void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+  protected method virtual System.Void OnReject()
 type Crystal.UI.Controls.CrystalDialogs :: class static
   method static System.Nullable<System.Boolean> Show(System.Action<Crystal.UI.Windows.Options.CrystalDialogOptions> configure, System.Windows.Window owner = null)
   method static System.Nullable<System.Boolean> Show(System.String message, System.String title = null, System.Nullable<Crystal.UI.Controls.DialogLevelType> level = default, System.String additionalMessage = null, System.Action<Crystal.UI.Windows.Options.CrystalDialogOptions> configure = null, System.Windows.Window owner = null)
@@ -717,16 +717,16 @@ type Crystal.UI.Controls.CrystalTabControl :: class | base System.Windows.Contro
   field System.Windows.DependencyProperty IsContentCachedProperty = default true
   field System.Windows.RoutedEvent TabItemClosedEvent
   field System.Windows.RoutedEvent TabItemClosingEvent
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop System.Boolean IsContentCached { get; set; }
-  protected method System.Void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-  protected method System.Void OnItemsSourceChanged(System.Collections.IEnumerable oldValue, System.Collections.IEnumerable newValue)
-  protected method System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
-  protected method System.Void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e)
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+  protected method virtual System.Void OnItemsSourceChanged(System.Collections.IEnumerable oldValue, System.Collections.IEnumerable newValue)
+  protected method virtual System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+  protected method virtual System.Void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e)
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.CrystalTabControlAutomationPeer :: class | base System.Windows.Automation.Peers.TabControlAutomationPeer | implements System.Windows.Automation.Provider.IItemContainerProvider, System.Windows.Automation.Provider.ISelectionProvider
   ctor (Crystal.UI.Controls.CrystalTabControl owner)
-  protected method System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object item)
+  protected method virtual System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object item)
 type Crystal.UI.Controls.CrystalTabSize :: enum sealed
   field Crystal.UI.Controls.CrystalTabSize Lg = 2
   field Crystal.UI.Controls.CrystalTabSize Md = 1
@@ -739,8 +739,8 @@ type Crystal.UI.Controls.CrystalTabStripPanel :: class | base System.Windows.Con
   prop System.Boolean IsFullWidth { get; set; }
   prop System.Double ItemSpacing { get; set; }
   prop System.Windows.Controls.Dock Placement { get; set; }
-  protected method System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
+  protected method virtual System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
 type Crystal.UI.Controls.CrystalTabVariant :: enum sealed
   field Crystal.UI.Controls.CrystalTabVariant Pills = 2
   field Crystal.UI.Controls.CrystalTabVariant Segmented = 1
@@ -760,7 +760,7 @@ type Crystal.UI.Controls.CrystalTreeView :: class | base System.Windows.Controls
   method System.Void CollapseAll()
   method System.Void ExpandAll()
   prop System.Object BindableSelectedItem { get; set; }
-  protected method System.Void OnSelectedItemChanged(System.Windows.RoutedPropertyChangedEventArgs<System.Object> e)
+  protected method virtual System.Void OnSelectedItemChanged(System.Windows.RoutedPropertyChangedEventArgs<System.Object> e)
 type Crystal.UI.Controls.CrystalWindow :: class | base System.Windows.Window | implements Crystal.UI.Controls.IModalHost, System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.IWindowService, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field System.Windows.DependencyProperty BannerActionContentProperty = default null
@@ -801,16 +801,16 @@ type Crystal.UI.Controls.CrystalWindow :: class | base System.Windows.Window | i
   field System.Windows.DependencyProperty UniformCornerRadiusProperty = default 6
   field System.Windows.DependencyProperty VersionProperty = default null
   field System.Windows.DependencyProperty VideoCommandProperty = default null
-  method System.IDisposable EnterModal()
   method System.Nullable<System.Boolean> ShowNestedWindow(System.Windows.Window nestedWindow)
   method System.Void CloseAllSnackbars()
   method System.Void CloseBanner()
   method System.Void DismissCurrentSnackbar()
-  method System.Void OnApplyTemplate()
   method System.Void ShowBanner(System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure)
   method System.Void ShowBanner(System.Object content, Crystal.UI.Controls.BannerColor color = 1, System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure = null)
   method System.Void ShowBanner(System.Object header, System.Object content, Crystal.UI.Controls.BannerColor color = 1, System.Action<Crystal.UI.Controls.CrystalWindowBannerOptions> configure = null)
   method System.Void ShowSnackbar(System.Object message, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  method virtual System.IDisposable EnterModal()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.BannerColor BannerColor { get; set; }
   prop Crystal.UI.Controls.BannerLayout BannerLayout { get; set; }
   prop Crystal.UI.Controls.BannerSize BannerSize { get; set; }
@@ -850,10 +850,10 @@ type Crystal.UI.Controls.CrystalWindow :: class | base System.Windows.Window | i
   prop System.Windows.Input.ICommand SettingsCommand { get; set; }
   prop System.Windows.Input.ICommand VideoCommand { get; set; }
   prop System.Windows.Media.FontFamily TitleFontFamily { get; set; }
-  protected method System.Void OnCloseCommand()
-  protected method System.Void OnClosed(System.EventArgs e)
-  protected method System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
-  protected prop System.Collections.IEnumerator LogicalChildren { protected get; }
+  protected method virtual System.Void OnCloseCommand()
+  protected method virtual System.Void OnClosed(System.EventArgs e)
+  protected method virtual System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+  protected prop virtual System.Collections.IEnumerator LogicalChildren { protected get; }
 type Crystal.UI.Controls.CrystalWindowBannerOptions :: class sealed
   ctor ()
   prop Crystal.UI.Controls.BannerColor Color { get; set; }
@@ -874,9 +874,9 @@ type Crystal.UI.Controls.CrystalWindowCommands :: class sealed | base System.Win
   ctor ()
   field System.Windows.DependencyProperty ParentWindowProperty = default null
   prop Crystal.UI.Controls.CrystalWindow ParentWindow { get; }
-  protected method System.Boolean IsItemItsOwnContainerOverride(System.Object item)
-  protected method System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
-  protected method System.Windows.DependencyObject GetContainerForItemOverride()
+  protected method virtual System.Boolean IsItemItsOwnContainerOverride(System.Object item)
+  protected method virtual System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
+  protected method virtual System.Windows.DependencyObject GetContainerForItemOverride()
 type Crystal.UI.Controls.CrystalWindowCommandsItem :: class | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
 type Crystal.UI.Controls.CrystalWindows :: class static
@@ -1014,11 +1014,11 @@ type Crystal.UI.Controls.DataGridDensity :: enum sealed
   field Crystal.UI.Controls.DataGridDensity Standard = 1
 type Crystal.UI.Controls.DataGridHeaderPanel :: class sealed | base System.Windows.Controls.Panel | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
-  protected method System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
+  protected method virtual System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
 type Crystal.UI.Controls.DataGridValueToVisibilityConverter :: class sealed | implements System.Windows.Data.IValueConverter
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.DataGridValueToVisibilityConverter Instance { get; }
 type Crystal.UI.Controls.DialogClosedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (Crystal.UI.Controls.DialogSession session, System.Windows.RoutedEvent routedEvent, System.Object source = null)
@@ -1026,9 +1026,9 @@ type Crystal.UI.Controls.DialogClosedEventArgs :: class | base System.Windows.Ro
   prop System.Object Parameter { get; }
 type Crystal.UI.Controls.DialogClosedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogClosedEventArgs eventArgs)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogClosedEventArgs eventArgs)
 type Crystal.UI.Controls.DialogClosingEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (Crystal.UI.Controls.DialogSession session, System.Windows.RoutedEvent routedEvent, System.Object source = null)
   method System.Void Cancel()
@@ -1037,9 +1037,9 @@ type Crystal.UI.Controls.DialogClosingEventArgs :: class | base System.Windows.R
   prop System.Object Parameter { get; }
 type Crystal.UI.Controls.DialogClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs)
 type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event Crystal.UI.Controls.DialogClosedEventHandler DialogClosed
@@ -1089,7 +1089,6 @@ type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.Cont
   field System.Windows.RoutedEvent DialogClosedEvent
   field System.Windows.RoutedEvent DialogClosingEvent
   field System.Windows.RoutedEvent DialogOpenedEvent
-  method System.Void OnApplyTemplate()
   method static Crystal.UI.Controls.DialogClosedEventHandler GetDialogClosedAttached(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.DialogClosingEventHandler GetDialogClosingAttached(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.DialogOpenedEventHandler GetDialogOpenedAttached(System.Windows.DependencyObject element)
@@ -1112,6 +1111,7 @@ type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.Cont
   method static System.Void SetDialogOpenedAttached(System.Windows.DependencyObject element, Crystal.UI.Controls.DialogOpenedEventHandler value)
   method static System.Void SetRestoreFocusElement(System.Windows.DependencyObject element, System.Windows.IInputElement value)
   method static System.Windows.IInputElement GetRestoreFocusElement(System.Windows.DependencyObject element)
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.DialogClosedEventHandler DialogClosedCallback { get; set; }
   prop Crystal.UI.Controls.DialogClosingEventHandler DialogClosingCallback { get; set; }
   prop Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource OpenDialogCommandDataContextSource { get; set; }
@@ -1141,11 +1141,11 @@ type Crystal.UI.Controls.DialogHost :: class | base System.Windows.Controls.Cont
   prop System.Windows.Thickness DialogBorderThickness { get; set; }
   prop System.Windows.Thickness DialogMargin { get; set; }
   prop System.Windows.Thickness DialogPadding { get; set; }
-  protected method System.Void OnDialogClosed(Crystal.UI.Controls.DialogClosedEventArgs eventArgs)
-  protected method System.Void OnDialogClosing(Crystal.UI.Controls.DialogClosingEventArgs eventArgs)
-  protected method System.Void OnDialogOpened(Crystal.UI.Controls.DialogOpenedEventArgs eventArgs)
-  protected method System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
-  protected method System.Void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnDialogClosed(Crystal.UI.Controls.DialogClosedEventArgs eventArgs)
+  protected method virtual System.Void OnDialogClosing(Crystal.UI.Controls.DialogClosingEventArgs eventArgs)
+  protected method virtual System.Void OnDialogOpened(Crystal.UI.Controls.DialogOpenedEventArgs eventArgs)
+  protected method virtual System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e)
 type Crystal.UI.Controls.DialogHostControl :: class | base Crystal.UI.Controls.DialogHostControlBase | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   ctor (System.Action<Crystal.UI.Controls.DialogHostControlOptions> configure)
@@ -1188,7 +1188,7 @@ type Crystal.UI.Controls.DialogHostControlBase :: class abstract | base System.W
   field System.Windows.DependencyProperty ShowRejectButtonProperty = default false
   field System.Windows.DependencyProperty TitleProperty = default null
   field System.Windows.DependencyProperty UniformCornerRadiusProperty = default 12
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.DialogLevelType DialogLevelType { get; set; }
   prop System.Boolean HasAdditionalMessage { get; }
   prop System.Boolean HasMessage { get; }
@@ -1218,10 +1218,10 @@ type Crystal.UI.Controls.DialogHostControlBase :: class abstract | base System.W
   protected ctor ()
   protected ctor (Crystal.UI.Controls.DialogHostControlOptions dialogOptions)
   protected method Crystal.UI.Controls.DialogHost GetDialogHost()
-  protected method System.Void AcceptButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
-  protected method System.Void CancelButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
   protected method System.Void CloseOwningDialog(System.Object result)
-  protected method System.Void RejectButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
+  protected method virtual System.Void AcceptButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
+  protected method virtual System.Void CancelButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
+  protected method virtual System.Void RejectButtonClick(System.Object sender, System.Windows.RoutedEventArgs args)
 type Crystal.UI.Controls.DialogHostControlOptions :: class sealed
   ctor ()
   prop Crystal.UI.Controls.DialogClosedEventHandler ClosedHandler { get; set; }
@@ -1256,11 +1256,11 @@ type Crystal.UI.Controls.DialogHosts :: class sealed | base System.Windows.Contr
   field System.Windows.DependencyProperty ParentWindowProperty = default null
   method Crystal.UI.Controls.DialogHost FindByIdentifier(System.Object identifier)
   prop Crystal.UI.Controls.CrystalWindow ParentWindow { get; }
-  protected method System.Boolean IsItemItsOwnContainerOverride(System.Object item)
-  protected method System.Void ClearContainerForItemOverride(System.Windows.DependencyObject element, System.Object item)
-  protected method System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
-  protected method System.Void PrepareContainerForItemOverride(System.Windows.DependencyObject element, System.Object item)
-  protected method System.Windows.DependencyObject GetContainerForItemOverride()
+  protected method virtual System.Boolean IsItemItsOwnContainerOverride(System.Object item)
+  protected method virtual System.Void ClearContainerForItemOverride(System.Windows.DependencyObject element, System.Object item)
+  protected method virtual System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
+  protected method virtual System.Void PrepareContainerForItemOverride(System.Windows.DependencyObject element, System.Object item)
+  protected method virtual System.Windows.DependencyObject GetContainerForItemOverride()
 type Crystal.UI.Controls.DialogLevelType :: enum sealed
   field Crystal.UI.Controls.DialogLevelType Error = 2
   field Crystal.UI.Controls.DialogLevelType Info = 1
@@ -1272,9 +1272,9 @@ type Crystal.UI.Controls.DialogOpenedEventArgs :: class | base System.Windows.Ro
   prop Crystal.UI.Controls.DialogSession Session { get; }
 type Crystal.UI.Controls.DialogOpenedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs)
 type Crystal.UI.Controls.DialogSession :: class
   method System.Void Close()
   method System.Void Close(System.Object parameter)
@@ -1329,13 +1329,13 @@ type Crystal.UI.Controls.Divider :: class | base System.Windows.Controls.Control
   prop System.Windows.Thickness HeaderBorderThickness { get; set; }
   prop System.Windows.Thickness HeaderPadding { get; set; }
   prop System.Windows.Thickness Inset { get; set; }
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.DividerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.Divider owner)
-  protected method System.Boolean IsContentElementCore()
-  protected method System.String GetClassNameCore()
-  protected method System.String GetNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.Boolean IsContentElementCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.String GetNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.DividerHeaderPlacement :: enum sealed
   field Crystal.UI.Controls.DividerHeaderPlacement Center = 0
   field Crystal.UI.Controls.DividerHeaderPlacement CenterBottom = 4
@@ -1356,8 +1356,8 @@ type Crystal.UI.Controls.DividerLine :: class sealed | base System.Windows.Frame
   prop System.Double LineThickness { get; set; }
   prop System.Windows.Controls.Orientation Orientation { get; set; }
   prop System.Windows.Media.Brush Stroke { get; set; }
-  protected method System.Void OnRender(System.Windows.Media.DrawingContext dc)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
+  protected method virtual System.Void OnRender(System.Windows.Media.DrawingContext dc)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
 type Crystal.UI.Controls.DividerLineStyle :: enum sealed
   field Crystal.UI.Controls.DividerLineStyle Dashed = 1
   field Crystal.UI.Controls.DividerLineStyle Dotted = 2
@@ -1376,8 +1376,8 @@ type Crystal.UI.Controls.DividerPanel :: class sealed | base System.Windows.Cont
   prop System.Double HeaderGap { get; set; }
   prop System.Windows.Controls.Orientation Orientation { get; set; }
   prop System.Windows.Thickness Inset { get; set; }
-  protected method System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
+  protected method virtual System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
 type Crystal.UI.Controls.DrawerClosedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.Controls.Dock dock, System.Windows.RoutedEvent routedEvent)
   prop System.Windows.Controls.Dock Dock { get; }
@@ -1489,9 +1489,9 @@ type Crystal.UI.Controls.DrawerHost :: class | base System.Windows.Controls.Cont
   method System.Boolean IsDrawerOpen(System.Windows.Controls.Dock dock)
   method System.Void CloseAllDrawers()
   method System.Void CloseDrawer(System.Windows.Controls.Dock dock)
-  method System.Void OnApplyTemplate()
   method System.Void OpenDrawer(System.Windows.Controls.Dock dock)
   method System.Void ToggleDrawer(System.Windows.Controls.Dock dock)
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.DrawerHostOpenMode ActualBottomDrawerOpenMode { get; }
   prop Crystal.UI.Controls.DrawerHostOpenMode ActualLeftDrawerOpenMode { get; }
   prop Crystal.UI.Controls.DrawerHostOpenMode ActualRightDrawerOpenMode { get; }
@@ -1551,10 +1551,10 @@ type Crystal.UI.Controls.DrawerHost :: class | base System.Windows.Controls.Cont
   prop System.Windows.Thickness LeftDrawerBorderThickness { get; set; }
   prop System.Windows.Thickness RightDrawerBorderThickness { get; set; }
   prop System.Windows.Thickness TopDrawerBorderThickness { get; set; }
-  protected method System.Void OnDrawerClosed(Crystal.UI.Controls.DrawerClosedEventArgs eventArgs)
-  protected method System.Void OnDrawerClosing(Crystal.UI.Controls.DrawerClosingEventArgs eventArgs)
-  protected method System.Void OnDrawerOpened(Crystal.UI.Controls.DrawerOpenedEventArgs eventArgs)
-  protected method System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnDrawerClosed(Crystal.UI.Controls.DrawerClosedEventArgs eventArgs)
+  protected method virtual System.Void OnDrawerClosing(Crystal.UI.Controls.DrawerClosingEventArgs eventArgs)
+  protected method virtual System.Void OnDrawerOpened(Crystal.UI.Controls.DrawerOpenedEventArgs eventArgs)
+  protected method virtual System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
 type Crystal.UI.Controls.DrawerHostOpenMode :: enum sealed
   field Crystal.UI.Controls.DrawerHostOpenMode Default = 0
   field Crystal.UI.Controls.DrawerHostOpenMode Modal = 0
@@ -1575,12 +1575,12 @@ type Crystal.UI.Controls.ElevationAssist :: class static
   method static System.Windows.Media.Effects.DropShadowEffect GetDropShadow(Crystal.UI.Controls.Elevation elevation)
 type Crystal.UI.Controls.ElevationMarginConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.ElevationRadiusConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Double Multiplier { get; set; }
 type Crystal.UI.Controls.ExpanderAssist :: class static
   field System.Windows.DependencyProperty AnimationDurationProperty = default 00:00:00.2000000
@@ -1735,8 +1735,8 @@ type Crystal.UI.Controls.ExpanderHeaderToggleButton :: class | base System.Windo
   field System.Windows.DependencyProperty TogglePlacementProperty = default 0
   prop Crystal.UI.Controls.ExpanderTogglePlacement TogglePlacement { get; set; }
   prop System.Windows.Controls.ExpandDirection ExpandDirection { get; set; }
-  protected method System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
-  protected method System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
 type Crystal.UI.Controls.ExpanderToggleKind :: enum sealed
   field Crystal.UI.Controls.ExpanderToggleKind Chevron = 0
   field Crystal.UI.Controls.ExpanderToggleKind None = 2
@@ -1750,8 +1750,8 @@ type Crystal.UI.Controls.FirstLevelNavigationItem :: class | base Crystal.UI.Con
 type Crystal.UI.Controls.FirstValidationErrorConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   field Crystal.UI.Controls.FirstValidationErrorConverter Instance
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.GroupBoxAssist :: class static
   field System.Windows.DependencyProperty CornerRadiusProperty = default 0,0,0,0
   field System.Windows.DependencyProperty DescriptionFontSizeProperty = default 12
@@ -1856,27 +1856,27 @@ type Crystal.UI.Controls.HintProxyFabric :: class static
   method static Crystal.UI.Controls.IHintProxy Get(System.Windows.Controls.Control control)
   method static System.Void RegisterBuilder(System.Func<System.Windows.Controls.Control, System.Boolean> canBuild, System.Func<System.Windows.Controls.Control, Crystal.UI.Controls.IHintProxy> build)
 type Crystal.UI.Controls.IHintProxy :: interface abstract
-  event System.EventHandler ContentChanged
-  event System.EventHandler FocusedChanged
-  event System.EventHandler IsVisibleChanged
-  event System.EventHandler Loaded
-  method System.Boolean IsEmpty()
-  method System.Boolean IsFocused()
-  prop System.Boolean IsLoaded { get; }
-  prop System.Boolean IsVisible { get; }
+  event abstract System.EventHandler ContentChanged
+  event abstract System.EventHandler FocusedChanged
+  event abstract System.EventHandler IsVisibleChanged
+  event abstract System.EventHandler Loaded
+  method abstract System.Boolean IsEmpty()
+  method abstract System.Boolean IsFocused()
+  prop abstract System.Boolean IsLoaded { get; }
+  prop abstract System.Boolean IsVisible { get; }
 type Crystal.UI.Controls.IModalHost :: interface abstract
-  method System.IDisposable EnterModal()
+  method abstract System.IDisposable EnterModal()
 type Crystal.UI.Controls.INavigationItem :: interface abstract | implements System.ComponentModel.INotifyPropertyChanged
-  prop Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
-  prop System.Boolean IsSelectable { get; set; }
-  prop System.Boolean IsSelected { get; set; }
+  prop abstract Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
+  prop abstract System.Boolean IsSelectable { get; set; }
+  prop abstract System.Boolean IsSelected { get; set; }
 type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract
-  method System.Void Clear()
-  method System.Void DismissCurrent()
-  method System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
-  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
-  prop System.Boolean DiscardDuplicates { get; set; }
-  prop System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
+  method abstract System.Void Clear()
+  method abstract System.Void DismissCurrent()
+  method abstract System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
+  method abstract System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  prop abstract System.Boolean DiscardDuplicates { get; set; }
+  prop abstract System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
 type Crystal.UI.Controls.LabelPlacement :: enum sealed
   field Crystal.UI.Controls.LabelPlacement Left = 1
   field Crystal.UI.Controls.LabelPlacement Top = 0
@@ -1888,7 +1888,7 @@ type Crystal.UI.Controls.ListSortDirectionIndicator :: class | base System.Windo
   field System.String NoneStateName = None
   field System.Windows.DependencyProperty IsNeutralProperty = default true
   field System.Windows.DependencyProperty ListSortDirectionProperty = default null
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop System.Boolean IsNeutral { get; }
   prop System.Nullable<System.ComponentModel.ListSortDirection> ListSortDirection { get; set; }
 type Crystal.UI.Controls.ListViewAssist :: class static
@@ -1965,7 +1965,7 @@ type Crystal.UI.Controls.Logo :: class | base System.Windows.Controls.Control | 
   prop System.Windows.Controls.StretchDirection StretchDirection { get; set; }
   prop System.Windows.DataTemplate IconTemplate { get; set; }
   prop System.Windows.Media.Stretch Stretch { get; set; }
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.MenuAssist :: class static
   field System.Windows.DependencyProperty DescriptionProperty = default null
   field System.Windows.DependencyProperty IconSizeProperty = default 14
@@ -1992,30 +1992,30 @@ type Crystal.UI.Controls.NavigationItem :: class | base Crystal.UI.Controls.Base
   prop System.Windows.DataTemplate IconTemplate { get; set; }
 type Crystal.UI.Controls.NavigationItemSelectedCallback :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem navigationItem, System.AsyncCallback callback, System.Object object)
-  method System.Object EndInvoke(System.IAsyncResult result)
-  method System.Object Invoke(Crystal.UI.Controls.INavigationItem navigationItem)
+  method virtual System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem navigationItem, System.AsyncCallback callback, System.Object object)
+  method virtual System.Object EndInvoke(System.IAsyncResult result)
+  method virtual System.Object Invoke(Crystal.UI.Controls.INavigationItem navigationItem)
 type Crystal.UI.Controls.NavigationItemSelectedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source, Crystal.UI.Controls.INavigationItem navigationItem)
   prop Crystal.UI.Controls.INavigationItem NavigationItem { get; }
 type Crystal.UI.Controls.NavigationItemSelectedEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.NavigationItemSelectedEventArgs args, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.NavigationItemSelectedEventArgs args)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.NavigationItemSelectedEventArgs args, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.NavigationItemSelectedEventArgs args)
 type Crystal.UI.Controls.NavigationRail :: class | base Crystal.UI.Controls.SideNavigation | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
-  protected method System.Void InitItems(System.Collections.IList values)
+  protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.NotSelectableNavigationItem :: class abstract | base Crystal.UI.Controls.BaseNavigationItem | implements Crystal.UI.Controls.INavigationItem, System.ComponentModel.INotifyPropertyChanged
-  prop Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
-  prop System.Boolean IsSelectable { get; set; }
-  prop System.Boolean IsSelected { get; set; }
+  prop virtual Crystal.UI.Controls.NavigationItemSelectedCallback NavigationItemSelectedCallback { get; set; }
+  prop virtual System.Boolean IsSelectable { get; set; }
+  prop virtual System.Boolean IsSelected { get; set; }
   protected ctor ()
 type Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter :: class sealed | implements System.Windows.Data.IValueConverter
   ctor ()
   field Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter Instance
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.OverscrollBehavior :: enum sealed
   field Crystal.UI.Controls.OverscrollBehavior Auto = 2
   field Crystal.UI.Controls.OverscrollBehavior Contain = 1
@@ -2034,9 +2034,9 @@ type Crystal.UI.Controls.PackIcon :: class | base System.Windows.Controls.Contro
   field System.Windows.DependencyProperty SpinDurationProperty = default 1
   field System.Windows.DependencyProperty SpinEasingFunctionProperty = default null
   field System.Windows.DependencyProperty SpinProperty = default false
-  method System.Void OnApplyTemplate()
   method static System.Double GetDefaultSize(System.Windows.DependencyObject element)
   method static System.Void SetDefaultSize(System.Windows.DependencyObject element, System.Double value)
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.PackIconFlipOrientation Flip { get; set; }
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Boolean Spin { get; set; }
@@ -2047,14 +2047,14 @@ type Crystal.UI.Controls.PackIcon :: class | base System.Windows.Controls.Contro
   prop System.String Data { get; }
   prop System.Windows.Media.Animation.IEasingFunction SpinEasingFunction { get; set; }
   prop System.Windows.Media.Geometry DataGeometry { get; }
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size constraint)
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size constraint)
 type Crystal.UI.Controls.PackIconAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.PackIcon owner)
-  protected method System.Boolean IsContentElementCore()
-  protected method System.String GetClassNameCore()
-  protected method System.String GetNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.Boolean IsContentElementCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.String GetNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field System.String IconPartName = PART_Icon
@@ -2072,7 +2072,7 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
   field System.Windows.DependencyProperty SpinDurationProperty = default 1
   field System.Windows.DependencyProperty SpinProperty = default false
   field System.Windows.DependencyProperty VariantProperty = default 0
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.PackIconContainerColor ColorScheme { get; set; }
   prop Crystal.UI.Controls.PackIconContainerShape Shape { get; set; }
   prop Crystal.UI.Controls.PackIconContainerSize Size { get; set; }
@@ -2086,14 +2086,14 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
   prop System.Double SpinDuration { get; set; }
   prop System.Windows.CornerRadius CornerRadius { get; set; }
   prop System.Windows.Thickness IconMargin { get; set; }
-  protected method System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.PackIconContainerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.PackIconContainer owner)
-  protected method System.Boolean IsContentElementCore()
-  protected method System.String GetClassNameCore()
-  protected method System.String GetNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.Boolean IsContentElementCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.String GetNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.PackIconContainerColor :: enum sealed
   field Crystal.UI.Controls.PackIconContainerColor Coral = 8
   field Crystal.UI.Controls.PackIconContainerColor Destructive = 4
@@ -2146,7 +2146,7 @@ type Crystal.UI.Controls.PackIconExtension :: class | base System.Windows.Markup
   ctor ()
   ctor (Crystal.UI.Controls.PackIconKind kind)
   ctor (Crystal.UI.Controls.PackIconKind kind, System.Double size)
-  method System.Object ProvideValue(System.IServiceProvider serviceProvider)
+  method virtual System.Object ProvideValue(System.IServiceProvider serviceProvider)
   prop Crystal.UI.Controls.PackIconFlipOrientation Flip { get; set; }
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Boolean Spin { get; set; }
@@ -2163,7 +2163,7 @@ type Crystal.UI.Controls.PackIconFlipOrientation :: enum sealed
 type Crystal.UI.Controls.PackIconImageExtension :: class | base System.Windows.Markup.MarkupExtension
   ctor ()
   ctor (Crystal.UI.Controls.PackIconKind kind)
-  method System.Object ProvideValue(System.IServiceProvider serviceProvider)
+  method virtual System.Object ProvideValue(System.IServiceProvider serviceProvider)
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Double PaddingRatio { get; set; }
   prop System.Windows.Media.Brush Brush { get; set; }
@@ -3767,7 +3767,7 @@ type Crystal.UI.Controls.PopupBox :: class | base System.Windows.Controls.Conten
   field System.Windows.RoutedEvent OpenedEvent
   field System.Windows.RoutedEvent ToggleCheckedContentClickEvent
   method System.Void Close()
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.Elevation PopupElevation { get; set; }
   prop Crystal.UI.Controls.PopupBoxPlacementMode PlacementMode { get; set; }
   prop Crystal.UI.Controls.PopupBoxPopupMode PopupMode { get; set; }
@@ -3794,23 +3794,23 @@ type Crystal.UI.Controls.PopupBox :: class | base System.Windows.Controls.Conten
   prop System.Windows.Media.Brush PopupForeground { get; set; }
   prop System.Windows.Style ToggleStyle { get; set; }
   prop System.Windows.Thickness PopupBorderThickness { get; set; }
-  protected method System.Void OnClosed()
-  protected method System.Void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e)
-  protected method System.Void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
-  protected method System.Void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
-  protected method System.Void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
-  protected method System.Void OnOpened()
-  protected method System.Void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
-  protected method System.Void OnToggleCheckedContentClick()
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected method virtual System.Void OnClosed()
+  protected method virtual System.Void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e)
+  protected method virtual System.Void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
+  protected method virtual System.Void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+  protected method virtual System.Void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnOpened()
+  protected method virtual System.Void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnToggleCheckedContentClick()
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.PopupBoxAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer | implements System.Windows.Automation.Provider.IExpandCollapseProvider
   ctor (Crystal.UI.Controls.PopupBox owner)
-  method System.Object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface)
-  method System.Void Collapse()
-  method System.Void Expand()
-  prop System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
-  protected method System.String GetClassNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  method virtual System.Object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface)
+  method virtual System.Void Collapse()
+  method virtual System.Void Expand()
+  prop virtual System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed
   field Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignCentres = 2
   field Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignLeftEdges = 0
@@ -3835,7 +3835,7 @@ type Crystal.UI.Controls.PopupEx :: class | base System.Windows.Controls.Primiti
   method System.Void RefreshPosition()
   prop System.Boolean AllowTopMost { get; set; }
   prop System.Boolean CloseOnMouseLeftButtonDown { get; set; }
-  protected method System.Void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
 type Crystal.UI.Controls.ProgressBarAssist :: class static
   field System.Windows.DependencyProperty CornerRadiusProperty = default 3,3,3,3
   field System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 3,3,3,3
@@ -3887,7 +3887,7 @@ type Crystal.UI.Controls.ProgressControl :: class | base System.Windows.Controls
   field System.Windows.DependencyProperty TitleProperty = default null
   field System.Windows.DependencyProperty TitleTemplateProperty = default null
   field System.Windows.DependencyProperty VariantProperty = default 0
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.CrystalProgressSize ProgressSize { get; set; }
   prop Crystal.UI.Controls.CrystalProgressVariant Variant { get; set; }
   prop System.Boolean IsIndeterminate { get; set; }
@@ -3907,16 +3907,16 @@ type Crystal.UI.Controls.ProgressControl :: class | base System.Windows.Controls
   prop System.Windows.DataTemplate MessageTemplate { get; set; }
   prop System.Windows.DataTemplate TitleTemplate { get; set; }
   prop System.Windows.Input.ICommand CancelCommand { get; set; }
-  protected method System.Void OnMaximumChanged(System.Double oldMaximum, System.Double newMaximum)
-  protected method System.Void OnMinimumChanged(System.Double oldMinimum, System.Double newMinimum)
-  protected method System.Void OnValueChanged(System.Double oldValue, System.Double newValue)
+  protected method virtual System.Void OnMaximumChanged(System.Double oldMaximum, System.Double newMaximum)
+  protected method virtual System.Void OnMinimumChanged(System.Double oldMinimum, System.Double newMinimum)
+  protected method virtual System.Void OnValueChanged(System.Double oldValue, System.Double newValue)
 type Crystal.UI.Controls.PropertyChangeNotifier :: class sealed | base System.Windows.DependencyObject
   ctor (System.Windows.DependencyObject propertySource, System.String path)
   ctor (System.Windows.DependencyObject propertySource, System.Windows.DependencyProperty property)
   ctor (System.Windows.DependencyObject propertySource, System.Windows.PropertyPath property)
   event System.EventHandler ValueChanged
   field System.Windows.DependencyProperty ValueProperty = default null
-  method System.Void Dispose()
+  method virtual System.Void Dispose()
   prop System.Boolean RaiseValueChanged { get; set; }
   prop System.Object Value { get; set; }
   prop System.Windows.DependencyObject PropertySource { get; }
@@ -3977,9 +3977,9 @@ type Crystal.UI.Controls.RadioButtonSize :: enum sealed
   field Crystal.UI.Controls.RadioButtonSize Sm = 0
 type Crystal.UI.Controls.RelayCommand :: class | implements System.Windows.Input.ICommand
   ctor (System.Action<System.Object> execute, System.Func<System.Object, System.Boolean> canExecute = null)
-  event System.EventHandler CanExecuteChanged
-  method System.Boolean CanExecute(System.Object parameter)
-  method System.Void Execute(System.Object parameter)
+  event virtual System.EventHandler CanExecuteChanged
+  method virtual System.Boolean CanExecute(System.Object parameter)
+  method virtual System.Void Execute(System.Object parameter)
 type Crystal.UI.Controls.ResizableTextBox :: class | base System.Windows.Controls.TextBox | implements System.ComponentModel.ISupportInitialize, System.Windows.Controls.ITextBoxViewHost, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field System.Windows.DependencyProperty ResizeDirectionProperty = default 0
@@ -4066,8 +4066,8 @@ type Crystal.UI.Controls.ScrollBarPlacement :: enum sealed
   field Crystal.UI.Controls.ScrollBarPlacement Docked = 1
   field Crystal.UI.Controls.ScrollBarPlacement Overlay = 0
 type Crystal.UI.Controls.ScrollBarThumbThicknessConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.ScrollBarThumbThicknessConverter Instance { get; }
 type Crystal.UI.Controls.ScrollViewerAssist :: class static
   field System.Windows.DependencyProperty BubbleVerticalScrollProperty = default false
@@ -4138,7 +4138,7 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   field System.Windows.DependencyProperty WillSelectNavigationItemCommandProperty = default null
   field System.Windows.RoutedEvent NavigationItemSelectedEvent
   field System.Windows.RoutedEvent WillSelectNavigationItemEvent
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.INavigationItem SelectedItem { get; set; }
   prop Crystal.UI.Controls.WillSelectNavigationItemCallbackAsync WillSelectNavigationItemCallbackAsync { get; set; }
   prop System.Collections.IList Items { get; set; }
@@ -4154,7 +4154,7 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   prop System.Windows.Media.Brush SelectionForeground { get; set; }
   prop System.Windows.Thickness SelectionMargin { get; set; }
   protected field System.Windows.Controls.ItemsControl NavigationItemsControl
-  protected method System.Void InitItems(System.Collections.IList values)
+  protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.SideNavigationCommands :: class
   field System.Windows.Input.RoutedCommand SelectNavigationItemCommand
 type Crystal.UI.Controls.SmartHint :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -4176,7 +4176,7 @@ type Crystal.UI.Controls.SmartHint :: class | base System.Windows.Controls.Contr
   field System.Windows.DependencyProperty TextAlignmentProperty = default 0
   field System.Windows.DependencyProperty TextTrimmingProperty = default 0
   field System.Windows.DependencyProperty TextWrappingProperty = default 1
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.IHintProxy HintProxy { get; set; }
   prop System.Boolean HasHint { get; }
   prop System.Boolean HideOnFocus { get; set; }
@@ -4190,10 +4190,10 @@ type Crystal.UI.Controls.SmartHint :: class | base System.Windows.Controls.Contr
   prop System.Windows.TextAlignment TextAlignment { get; set; }
   prop System.Windows.TextTrimming TextTrimming { get; set; }
   prop System.Windows.TextWrapping TextWrapping { get; set; }
-  protected method System.Void OnProxyContentChanged(System.Object sender, System.EventArgs e)
-  protected method System.Void OnProxyFocusedChanged(System.Object sender, System.EventArgs e)
-  protected method System.Void OnProxyIsVisibleChanged(System.Object sender, System.EventArgs e)
-  protected method System.Void OnProxyLoaded(System.Object sender, System.EventArgs e)
+  protected method virtual System.Void OnProxyContentChanged(System.Object sender, System.EventArgs e)
+  protected method virtual System.Void OnProxyFocusedChanged(System.Object sender, System.EventArgs e)
+  protected method virtual System.Void OnProxyIsVisibleChanged(System.Object sender, System.EventArgs e)
+  protected method virtual System.Void OnProxyLoaded(System.Object sender, System.EventArgs e)
 type Crystal.UI.Controls.Snackbar :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event Crystal.UI.Controls.SnackbarMessageEventHandler DeactivateStoryboardCompleted
@@ -4227,7 +4227,7 @@ type Crystal.UI.Controls.Snackbar :: class | base System.Windows.Controls.Contro
   field System.Windows.Input.RoutedUICommand CloseCommand
   field System.Windows.RoutedEvent DeactivateStoryboardCompletedEvent
   field System.Windows.RoutedEvent IsActiveChangedEvent
-  method System.Void OnApplyTemplate()
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.SnackbarActionButtonPlacementMode ActionButtonPlacement { get; set; }
   prop Crystal.UI.Controls.SnackbarAppearance Appearance { get; set; }
   prop Crystal.UI.Controls.SnackbarKind Kind { get; set; }
@@ -4301,9 +4301,9 @@ type Crystal.UI.Controls.SnackbarMessage :: class | base System.Windows.Controls
   field System.Windows.DependencyProperty TitleTemplateProperty = default null
   field System.Windows.RoutedEvent ActionClickEvent
   field System.Windows.RoutedEvent CloseClickEvent
-  method System.Void OnApplyTemplate()
   method static System.Double GetContentMaxHeight(System.Windows.DependencyObject element)
   method static System.Void SetContentMaxHeight(System.Windows.DependencyObject element, System.Double value)
+  method virtual System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.SnackbarActionButtonPlacementMode ActionButtonPlacement { get; set; }
   prop Crystal.UI.Controls.SnackbarActionButtonPlacementMode EffectiveActionPlacement { get; }
   prop Crystal.UI.Controls.SnackbarAppearance Appearance { get; set; }
@@ -4324,8 +4324,8 @@ type Crystal.UI.Controls.SnackbarMessage :: class | base System.Windows.Controls
   prop System.Windows.DataTemplate ActionContentTemplate { get; set; }
   prop System.Windows.DataTemplate TitleTemplate { get; set; }
   prop System.Windows.Input.ICommand ActionCommand { get; set; }
-  protected method System.Void OnActionClick()
-  protected method System.Void OnCloseClick()
+  protected method virtual System.Void OnActionClick()
+  protected method virtual System.Void OnCloseClick()
 type Crystal.UI.Controls.SnackbarMessageEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (Crystal.UI.Controls.SnackbarMessage message)
   ctor (System.Windows.RoutedEvent routedEvent, Crystal.UI.Controls.SnackbarMessage message)
@@ -4333,27 +4333,27 @@ type Crystal.UI.Controls.SnackbarMessageEventArgs :: class | base System.Windows
   prop Crystal.UI.Controls.SnackbarMessage Message { get; }
 type Crystal.UI.Controls.SnackbarMessageEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e)
 type Crystal.UI.Controls.SnackbarMessageQueue :: class | implements Crystal.UI.Controls.ISnackbarMessageQueue
   ctor ()
   ctor (System.TimeSpan messageDuration)
   ctor (System.TimeSpan messageDuration, System.Windows.Threading.Dispatcher dispatcher)
   method System.IDisposable PauseScope()
-  method System.Void Clear()
-  method System.Void DismissCurrent()
-  method System.Void Dispose()
-  method System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
-  method System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
-  prop System.Boolean DiscardDuplicates { get; set; }
-  prop System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
+  method virtual System.Void Clear()
+  method virtual System.Void DismissCurrent()
+  method virtual System.Void Dispose()
+  method virtual System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
+  method virtual System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
+  prop virtual System.Boolean DiscardDuplicates { get; set; }
+  prop virtual System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
 type Crystal.UI.Controls.SnackbarMessageQueueItem :: class sealed
   ctor (System.Object content, System.TimeSpan duration, Crystal.UI.Controls.SnackbarKind kind = default, System.Object title = null, System.Object actionContent = null, System.Action<System.Object> actionHandler = null, System.Object actionArgument = null, System.Boolean isPromoted = default, System.Boolean alwaysShow = default, System.Nullable<Crystal.UI.Controls.SnackbarAppearance> appearance = default, System.Nullable<Crystal.UI.Controls.SnackbarPlacement> placement = default, System.Nullable<Crystal.UI.Controls.SnackbarSlideDirection> slideDirection = default, System.Nullable<Crystal.UI.Controls.SnackbarActionButtonPlacementMode> actionPlacement = default, System.Nullable<System.Boolean> isClosable = default, System.Nullable<System.Boolean> showIcon = default, System.Nullable<Crystal.UI.Controls.PackIconKind> iconKind = default, System.Boolean fadeBackground = default)
-  method System.Boolean Equals(Crystal.UI.Controls.SnackbarMessageQueueItem other)
-  method System.Boolean Equals(System.Object obj)
   method System.Boolean IsDuplicate(Crystal.UI.Controls.SnackbarMessageQueueItem other)
-  method System.Int32 GetHashCode()
+  method virtual System.Boolean Equals(Crystal.UI.Controls.SnackbarMessageQueueItem other)
+  method virtual System.Boolean Equals(System.Object obj)
+  method virtual System.Int32 GetHashCode()
   prop Crystal.UI.Controls.SnackbarKind Kind { get; }
   prop System.Action<System.Object> ActionHandler { get; }
   prop System.Boolean AlwaysShow { get; }
@@ -4408,9 +4408,9 @@ type Crystal.UI.Controls.Snackbars :: class | base System.Windows.Controls.Items
   ctor ()
   field System.Windows.DependencyProperty ParentWindowProperty = default null
   prop Crystal.UI.Controls.CrystalWindow ParentWindow { get; }
-  protected method System.Boolean IsItemItsOwnContainerOverride(System.Object item)
-  protected method System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
-  protected method System.Windows.DependencyObject GetContainerForItemOverride()
+  protected method virtual System.Boolean IsItemItsOwnContainerOverride(System.Object item)
+  protected method virtual System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
+  protected method virtual System.Windows.DependencyObject GetContainerForItemOverride()
 type Crystal.UI.Controls.TabAssist :: class static
   field System.Windows.DependencyProperty AddTabCommandParameterProperty = default null
   field System.Windows.DependencyProperty AddTabCommandProperty = default null
@@ -4619,7 +4619,7 @@ type Crystal.UI.Controls.TabItemClosingEventArgs :: class sealed | base System.W
   prop System.Windows.Controls.TabItem TabItem { get; }
 type Crystal.UI.Controls.TabItemExAutomationPeer :: class | base System.Windows.Automation.Peers.TabItemAutomationPeer | implements System.Windows.Automation.Provider.ISelectionItemProvider, System.Windows.Automation.Provider.IVirtualizedItemProvider
   ctor (System.Object owner, System.Windows.Automation.Peers.TabControlAutomationPeer tabControlAutomationPeer)
-  protected method System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore()
+  protected method virtual System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore()
 type Crystal.UI.Controls.TabStripScrollViewer :: class | base System.Windows.Controls.ScrollViewer | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field System.Windows.DependencyProperty CanScrollBackwardProperty = default false
@@ -4636,9 +4636,9 @@ type Crystal.UI.Controls.TabStripScrollViewer :: class | base System.Windows.Con
   prop System.Boolean IsScrollable { get; set; }
   prop System.Double ScrollStep { get; set; }
   prop System.Windows.Controls.Orientation Orientation { get; set; }
-  protected method System.Void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
-  protected method System.Void OnScrollChanged(System.Windows.Controls.ScrollChangedEventArgs e)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size constraint)
+  protected method virtual System.Void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
+  protected method virtual System.Void OnScrollChanged(System.Windows.Controls.ScrollChangedEventArgs e)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size constraint)
 type Crystal.UI.Controls.Tag :: class | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Input.ICommandSource, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event Crystal.UI.Controls.TagClosingEventHandler Closing
@@ -4717,7 +4717,6 @@ type Crystal.UI.Controls.Tag :: class | base System.Windows.Controls.ContentCont
   prop System.Double UniformCornerRadius { get; set; }
   prop System.Object CloseButtonCommandParameter { get; set; }
   prop System.Object CloseButtonToolTip { get; set; }
-  prop System.Object CommandParameter { get; set; }
   prop System.Object LeftContent { get; set; }
   prop System.Object RightContent { get; set; }
   prop System.String LeftContentStringFormat { get; set; }
@@ -4728,36 +4727,37 @@ type Crystal.UI.Controls.Tag :: class | base System.Windows.Controls.ContentCont
   prop System.Windows.CornerRadius InnerCornerRadius { get; }
   prop System.Windows.DataTemplate LeftContentTemplate { get; set; }
   prop System.Windows.DataTemplate RightContentTemplate { get; set; }
-  prop System.Windows.IInputElement CommandTarget { get; set; }
   prop System.Windows.Input.ICommand CloseButtonCommand { get; set; }
-  prop System.Windows.Input.ICommand Command { get; set; }
   prop System.Windows.Media.Brush DotBrush { get; set; }
   prop System.Windows.Media.Brush HoverBackground { get; set; }
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Media.Brush PressedBackground { get; set; }
   prop System.Windows.Style CloseButtonStyle { get; set; }
-  protected method System.Void OnClick()
-  protected method System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
-  protected method System.Void OnLostMouseCapture(System.Windows.Input.MouseEventArgs e)
-  protected method System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
-  protected method System.Void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
-  protected method System.Void OnMouseMove(System.Windows.Input.MouseEventArgs e)
-  protected method System.Void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo)
-  protected method System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
-  protected prop System.Boolean IsEnabledCore { protected get; }
+  prop virtual System.Object CommandParameter { get; set; }
+  prop virtual System.Windows.IInputElement CommandTarget { get; set; }
+  prop virtual System.Windows.Input.ICommand Command { get; set; }
+  protected method virtual System.Void OnClick()
+  protected method virtual System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+  protected method virtual System.Void OnLostMouseCapture(System.Windows.Input.MouseEventArgs e)
+  protected method virtual System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
+  protected method virtual System.Void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+  protected method virtual System.Void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo)
+  protected method virtual System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
+  protected prop virtual System.Boolean IsEnabledCore { protected get; }
 type Crystal.UI.Controls.TagAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.Tag owner)
-  protected method System.String GetClassNameCore()
-  protected method System.String GetNameCore()
-  protected method System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
+  protected method virtual System.String GetClassNameCore()
+  protected method virtual System.String GetNameCore()
+  protected method virtual System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.TagClosingEventArgs :: class sealed | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source)
   prop System.Boolean Cancel { get; set; }
 type Crystal.UI.Controls.TagClosingEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e)
 type Crystal.UI.Controls.TagColor :: enum sealed
   field Crystal.UI.Controls.TagColor Coral = 8
   field Crystal.UI.Controls.TagColor Destructive = 4
@@ -4906,8 +4906,8 @@ type Crystal.UI.Controls.TextBoxAssist :: class static
 type Crystal.UI.Controls.TextBoxCharacterCounterConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   field Crystal.UI.Controls.TextBoxCharacterCounterConverter Instance
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Controls.TextBoxSize :: enum sealed
   field Crystal.UI.Controls.TextBoxSize Lg = 3
   field Crystal.UI.Controls.TextBoxSize Md = 2
@@ -4982,12 +4982,12 @@ type Crystal.UI.Controls.ToolTipAssist :: class static
   method static System.Windows.Media.Brush GetKbdForeground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Effects.Effect GetShadowEffect(System.Windows.DependencyObject element)
 type Crystal.UI.Controls.ToolTipMaxWidthResolverConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.ToolTipMaxWidthResolverConverter Instance { get; }
 type Crystal.UI.Controls.ToolTipObjectResolverConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.ToolTipObjectResolverConverter Instance { get; }
 type Crystal.UI.Controls.ToolTipPlacement :: enum sealed
   field Crystal.UI.Controls.ToolTipPlacement Auto = 0
@@ -5009,8 +5009,8 @@ type Crystal.UI.Controls.TreeItemsCollapseDecorator :: class sealed | base Syste
   field System.Windows.DependencyProperty IsExpandedProperty = default false
   prop System.Boolean IsAnimationEnabled { get; set; }
   prop System.Boolean IsExpanded { get; set; }
-  protected method System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size constraint)
+  protected method virtual System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size constraint)
 type Crystal.UI.Controls.TreeTrailingContentDisplay :: enum sealed
   field Crystal.UI.Controls.TreeTrailingContentDisplay Always = 0
   field Crystal.UI.Controls.TreeTrailingContentDisplay HoverOnly = 2
@@ -5106,8 +5106,8 @@ type Crystal.UI.Controls.TreeViewIndentPresenter :: class sealed | base System.W
   prop System.Double IndentGuideThickness { get; set; }
   prop System.Double IndentSize { get; set; }
   prop System.Windows.Media.Brush IndentGuideBrush { get; set; }
-  protected method System.Void OnRender(System.Windows.Media.DrawingContext dc)
-  protected method System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
+  protected method virtual System.Void OnRender(System.Windows.Media.DrawingContext dc)
+  protected method virtual System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
 type Crystal.UI.Controls.TreeViewItemAssist :: class static
   field System.Windows.DependencyProperty CheckCommandParameterProperty = default null
   field System.Windows.DependencyProperty CheckCommandProperty = default null
@@ -5240,9 +5240,9 @@ type Crystal.UI.Controls.ValidationAssist :: class static
   method static System.Windows.Media.Brush GetBackground(System.Windows.DependencyObject element)
 type Crystal.UI.Controls.WillSelectNavigationItemCallbackAsync :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect, System.AsyncCallback callback, System.Object object)
-  method System.Threading.Tasks.Task<System.Boolean> EndInvoke(System.IAsyncResult result)
-  method System.Threading.Tasks.Task<System.Boolean> Invoke(Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect)
+  method virtual System.IAsyncResult BeginInvoke(Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect, System.AsyncCallback callback, System.Object object)
+  method virtual System.Threading.Tasks.Task<System.Boolean> EndInvoke(System.IAsyncResult result)
+  method virtual System.Threading.Tasks.Task<System.Boolean> Invoke(Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect)
 type Crystal.UI.Controls.WillSelectNavigationItemEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.RoutedEvent routedEvent, System.Object source, Crystal.UI.Controls.INavigationItem currentNavigationItem, Crystal.UI.Controls.INavigationItem navigationToSelect)
   prop Crystal.UI.Controls.INavigationItem CurrentNavigationItem { get; }
@@ -5250,126 +5250,126 @@ type Crystal.UI.Controls.WillSelectNavigationItemEventArgs :: class | base Syste
   prop System.Boolean Cancel { get; set; }
 type Crystal.UI.Controls.WillSelectNavigationItemEventHandler :: delegate sealed | base System.MulticastDelegate
   ctor (System.Object object, System.IntPtr method)
-  method System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.WillSelectNavigationItemEventArgs args, System.AsyncCallback callback, System.Object object)
-  method System.Void EndInvoke(System.IAsyncResult result)
-  method System.Void Invoke(System.Object sender, Crystal.UI.Controls.WillSelectNavigationItemEventArgs args)
+  method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.WillSelectNavigationItemEventArgs args, System.AsyncCallback callback, System.Object object)
+  method virtual System.Void EndInvoke(System.IAsyncResult result)
+  method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.WillSelectNavigationItemEventArgs args)
 type Crystal.UI.Converters.BooleanAndConverter :: class | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.BooleanAndToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility FalseValue { get; set; }
   prop System.Windows.Visibility TrueValue { get; set; }
 type Crystal.UI.Converters.BooleanConverter`1 :: class | implements System.Windows.Data.IValueConverter
   ctor (T trueValue, T falseValue)
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop T FalseValue { get; set; }
   prop T TrueValue { get; set; }
 type Crystal.UI.Converters.BooleanOrConverter :: class | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.BooleanOrToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility FalseValue { get; set; }
   prop System.Windows.Visibility TrueValue { get; set; }
 type Crystal.UI.Converters.BooleanToVisibilityConverter :: class sealed | base Crystal.UI.Converters.BooleanConverter<System.Windows.Visibility> | implements System.Windows.Data.IValueConverter
   ctor ()
 type Crystal.UI.Converters.BrushOpacityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.BrushRoundConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Media.Brush HighValue { get; set; }
   prop System.Windows.Media.Brush LowValue { get; set; }
 type Crystal.UI.Converters.CoalesceValueConverter :: class | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.ComboBoxDropdownMenuWidthConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.CountToVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility FalseValue { get; set; }
   prop System.Windows.Visibility TrueValue { get; set; }
 type Crystal.UI.Converters.CursorConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Input.Cursor FallbackCursor { get; set; }
 type Crystal.UI.Converters.DrawerOffsetConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Converters.DrawerOffsetConverter Instance { get; }
 type Crystal.UI.Converters.EmptyEnumerableToBoolConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Boolean EmptyValue { get; set; }
 type Crystal.UI.Converters.EmptyEnumerableVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility EmptyVisibility { get; set; }
   prop System.Windows.Visibility NotEmptyVisibility { get; set; }
 type Crystal.UI.Converters.EqualityToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.ExpanderHeaderCornerRadiusConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
   field Crystal.UI.Converters.ExpanderHeaderCornerRadiusConverter Instance
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.GroupBoxHeaderCornerRadiusConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
   field Crystal.UI.Converters.GroupBoxHeaderCornerRadiusConverter Instance
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.HeightToUniformCornerRadiusConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.HintProxyFabricConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Converters.HintProxyFabricConverter Instance { get; }
 type Crystal.UI.Converters.HorizontalThicknessConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.InverseBooleanToVisibilityConverter :: class sealed | base Crystal.UI.Converters.BooleanConverter<System.Windows.Visibility> | implements System.Windows.Data.IValueConverter
   ctor ()
 type Crystal.UI.Converters.IsNotNullConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.IsTransparentBrushConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.MathConverter :: class sealed [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.MathOperation Operation { get; set; }
 type Crystal.UI.Converters.MathMultipleConverter :: class sealed [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.MathOperation Operation { get; set; }
 type Crystal.UI.Converters.MathOperation :: enum sealed
   field Crystal.UI.Converters.MathOperation Add = 0
@@ -5379,40 +5379,40 @@ type Crystal.UI.Converters.MathOperation :: enum sealed
   field Crystal.UI.Converters.MathOperation Subtract = 1
 type Crystal.UI.Converters.NotConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.NotNullBooleanConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.NotNullToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility NullValue { get; set; }
 type Crystal.UI.Converters.NotZeroConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.NotZeroToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.NullableToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility NotNullValue { get; set; }
   prop System.Windows.Visibility NullValue { get; set; }
 type Crystal.UI.Converters.ObjectCollectionToVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility EmptyValue { get; set; }
 type Crystal.UI.Converters.PointValueConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.PopupOffsetAxis :: enum sealed
   field Crystal.UI.Converters.PopupOffsetAxis Horizontal = 0
   field Crystal.UI.Converters.PopupOffsetAxis Vertical = 1
@@ -5420,58 +5420,58 @@ type Crystal.UI.Converters.PopupShadowOffsetConverter :: class sealed | implemen
   ctor ()
   field Crystal.UI.Converters.PopupShadowOffsetConverter Horizontal
   field Crystal.UI.Converters.PopupShadowOffsetConverter Vertical
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.PopupOffsetAxis Axis { get; set; }
 type Crystal.UI.Converters.RangeLengthConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.ShadowConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
   field Crystal.UI.Converters.ShadowConverter Instance
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method static System.Windows.Media.Effects.DropShadowEffect Convert(Crystal.UI.Controls.Elevation elevation)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.ShadowOpacityMaskConverter :: class | implements System.Windows.Data.IMultiValueConverter
   ctor ()
   field Crystal.UI.Converters.ShadowOpacityMaskConverter Instance
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.SnackbarActionButtonPlacementModeConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.SnackbarMessageTypeConverter :: class | base System.ComponentModel.TypeConverter
   ctor ()
-  method System.Boolean CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType)
-  method System.Object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, System.Object value)
+  method virtual System.Boolean CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType)
+  method virtual System.Object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, System.Object value)
 type Crystal.UI.Converters.TextFieldHelperTextVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
 type Crystal.UI.Converters.TextFieldHintVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
 type Crystal.UI.Converters.TextFieldPrefixTextVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.TextVisibilityConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.Visibility IsEmptyValue { get; set; }
   prop System.Windows.Visibility IsNotEmptyValue { get; set; }
 type Crystal.UI.Converters.ThicknessCloneConverter :: class [obsolete] | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.ThicknessEdges CloneEdges { get; set; }
   prop System.Double AdditionalOffsetBottom { get; set; }
   prop System.Double AdditionalOffsetLeft { get; set; }
@@ -5491,12 +5491,12 @@ type Crystal.UI.Converters.ThicknessEdges :: enum sealed
   field Crystal.UI.Converters.ThicknessEdges Top = 2
 type Crystal.UI.Converters.ToolBarOverflowButtonVisibilityConverter :: class [obsolete] | implements System.Windows.Data.IMultiValueConverter
   ctor ()
-  method System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
 type Crystal.UI.Converters.VerticalAlignmentConverter :: class | implements System.Windows.Data.IValueConverter
   ctor ()
-  method System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-  method System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
+  method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Windows.VerticalAlignment StretchReplacement { get; set; }
 type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String ActionbarCloseButtonToolTip { get; }
@@ -5892,14 +5892,14 @@ type Crystal.UI.Theming.DisplayPaletteBrushExtension :: class sealed | base Syst
   ctor ()
   ctor (Crystal.UI.Theming.CrystalDisplayPaletteColor color)
   ctor (Crystal.UI.Theming.CrystalDisplayPaletteColor color, System.Int32 shade)
-  method System.Object ProvideValue(System.IServiceProvider serviceProvider)
+  method virtual System.Object ProvideValue(System.IServiceProvider serviceProvider)
   prop Crystal.UI.Theming.CrystalDisplayPaletteColor Color { get; set; }
   prop System.Int32 Shade { get; set; }
 type Crystal.UI.Theming.PaletteBrushExtension :: class sealed | base System.Windows.Markup.MarkupExtension
   ctor ()
   ctor (Crystal.UI.Theming.CrystalPaletteColor color)
   ctor (Crystal.UI.Theming.CrystalPaletteColor color, System.Int32 shade)
-  method System.Object ProvideValue(System.IServiceProvider serviceProvider)
+  method virtual System.Object ProvideValue(System.IServiceProvider serviceProvider)
   prop Crystal.UI.Theming.CrystalPaletteColor Color { get; set; }
   prop System.Int32 Shade { get; set; }
 type Crystal.UI.Theming.SharedResourceDictionary :: class sealed | base System.Windows.ResourceDictionary | implements System.ComponentModel.ISupportInitialize, System.Windows.Markup.INameScope, System.Windows.Markup.IUriContext

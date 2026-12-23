@@ -30,35 +30,35 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
-                                                  CommandParameter="{Binding}"
-                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                  IsEnabled="{Binding IsSelectable}"
-                                                  HorizontalContentAlignment="Stretch"
-                                                  Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
-                                                  controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                    <Button Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
+                                            CommandParameter="{Binding}"
+                                            IsEnabled="{Binding IsSelectable}"
+                                            HorizontalContentAlignment="Stretch"
+                                            Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
+                                            controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource Crystal.Button.Ghost}">
                                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                                 <Setter Property="Padding" Value="0" />
                                                 <Setter Property="Foreground" Value="{Binding LabelForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}" />
                                                 <Style.Triggers>
-                                                    <Trigger Property="IsChecked" Value="True">
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="{Binding SelectionBackground, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}" />
                                                         <Setter Property="Foreground" Value="{Binding SelectionForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}" />
-                                                    </Trigger>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ToggleButton.Style>
+                                        </Button.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <ContentPresenter Content="{Binding Icon}"
                                                               ContentTemplate="{Binding IconTemplate}"
                                                               Margin="0,0,8,0" />
                                             <TextBlock Text="{Binding Label}"
                                                        FontSize="{Binding LabelFontSize, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
+                                                       FontWeight="{Binding LabelFontWeight, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
-                                    </ToggleButton>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -88,29 +88,28 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
+                                    <Button Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
                                                   CommandParameter="{Binding}"
-                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                   IsEnabled="{Binding IsSelectable}"
                                                   HorizontalContentAlignment="Center"
                                                   Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}"
                                                   controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource Crystal.Button.Ghost}">
                                                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                                                 <Setter Property="Padding" Value="0" />
                                                 <Setter Property="Foreground" Value="{Binding LabelForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}" />
                                                 <Style.Triggers>
-                                                    <Trigger Property="IsChecked" Value="True">
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="{Binding SelectionBackground, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}" />
                                                         <Setter Property="Foreground" Value="{Binding SelectionForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}" />
-                                                    </Trigger>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ToggleButton.Style>
+                                        </Button.Style>
                                         <ContentPresenter Content="{Binding Icon}"
                                                           ContentTemplate="{Binding IconTemplate}" />
-                                    </ToggleButton>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

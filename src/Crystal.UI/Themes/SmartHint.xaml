@@ -9,7 +9,6 @@
     </ResourceDictionary.MergedDictionaries>
 
 
-    <CubicEase x:Key="Crystal.Easing.SmartHint" EasingMode="EaseOut" po:Freeze="True" />
 
     <ControlTemplate x:Key="Crystal.SmartHint.Template" TargetType="{x:Type controls:SmartHint}">
         <Border x:Name="PART_Root"

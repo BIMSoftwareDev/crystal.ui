@@ -51,10 +51,10 @@
                           SelectedItem="{Binding SelectedItem, UpdateSourceTrigger=PropertyChanged}"
                           PreviewMouseLeftButtonUp="OnPreviewMouseLeftButtonUp"
                           DisplayMemberPath="Title"
-                          FontWeight="Medium"
+                          FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                           controls:ListViewAssist.ShowSelectionIndicator="True"
                           controls:ListViewAssist.ListViewItemPadding="8"
-                          controls:ListViewItemAssist.SelectedFontWeight="Medium" />
+                          controls:ListViewItemAssist.SelectedFontWeight="{DynamicResource Crystal.FontWeight.Medium}" />
             </DockPanel>
         </controls:DrawerHost.LeftDrawerContent>
 
@@ -70,7 +70,7 @@
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
                                FontSize="{DynamicResource Crystal.FontSize.Title}"
-                               FontWeight="Medium" />
+                               FontWeight="{DynamicResource Crystal.FontWeight.Medium}" />
 
                     <DockPanel>
                         <StackPanel Orientation="Horizontal">
@@ -139,7 +139,7 @@
                     <StackPanel MaxWidth="1120">
                         <TextBlock Text="{Binding SelectedItem.Title}"
                                    FontSize="21"
-                                   FontWeight="Bold" />
+                                   FontWeight="{DynamicResource Crystal.FontWeight.Bold}" />
 
                         <TextBlock Text="{Binding SelectedItem.Description}"
                                    TextWrapping="Wrap"

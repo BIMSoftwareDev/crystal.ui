@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Shows or hides the hint text of a text field depending on whether the field is empty.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class TextFieldHintVisibilityConverter : IValueConverter
     {
         /// <summary>Visibility used when the value is empty; <c>Visibility.Visible</c> by default.</summary>

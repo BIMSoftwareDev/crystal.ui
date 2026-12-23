@@ -315,8 +315,8 @@
                                         <TextBlock x:Name="PART_Title"
                                                    Text="{TemplateBinding Title}"
                                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
+                                                   FontSize="{DynamicResource Crystal.FontSize.Small}"
+                                                   FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                    Foreground="{DynamicResource Crystal.Brush.Card.Foreground}" />
 
                                         <TextBlock x:Name="PART_Description"

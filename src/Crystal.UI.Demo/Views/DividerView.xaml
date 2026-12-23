@@ -181,7 +181,7 @@
                         <controls:Divider Style="{StaticResource Crystal.Divider.Vertical}"
                                           Margin="12,4" />
                         <TextBlock Text="Divider"
-                                   FontWeight="SemiBold"
+                                   FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </smtx:XamlDisplay>

@@ -7,7 +7,7 @@ Sources (the theme files are the single source of truth):
   - Themes/Palette/Palette.Light.xaml, Palette.Dark.xaml — the Crystal.Palette.* scales
     (used to show the resulting brush color in each theme);
   - Themes/Tokens/Metrics.xaml — sizes, spacing, typography, motion;
-  - Themes/Tokens/Shadows.xaml — shadows Crystal.Shadow.*.
+  - Themes/Schemes/Light.xaml — shadows Crystal.Shadow.* (per theme; the Light values are listed).
 
 Run:
     python tools/gen_tokens_doc.py           # regenerate docs/TOKENS.md
@@ -26,7 +26,7 @@ OUT = ROOT / "docs" / "TOKENS.md"
 _SCHEME_FILE = {name: THEMES / "Schemes" / f"{name}.xaml" for name in ("Light", "Dark")}
 _PALETTE_FILE = {name: THEMES / "Palette" / f"Palette.{name}.xaml" for name in ("Light", "Dark")}
 _METRICS = THEMES / "Tokens" / "Metrics.xaml"
-_SHADOWS = THEMES / "Tokens" / "Shadows.xaml"
+_SHADOWS = THEMES / "Schemes" / "Light.xaml"
 
 _COMMENT = re.compile(r"<!--\s*(.*?)\s*-->")
 _PALETTE_COLOR = re.compile(r'<Color\s+x:Key="([^"]+)">([^<]+)</Color>')
@@ -125,7 +125,8 @@ def build() -> str:
         "| --- | ---: | --- |",
         f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
         f"| Metrics (sizes, spacing, fonts, motion) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
-        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Tokens/Shadows.xaml` |",
+        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Schemes/Light.xaml` |",
+        f"| Radius scale `Crystal.Radius.*` | 25 generated keys | `CrystalTheme.ApplyRadiusScale` |",
         f"| Palette Light / Dark | {len(palettes['Light'])} / {len(palettes['Dark'])} | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |",
         "",
         "## Semantic brushes (`Crystal.Brush.*`)",
@@ -163,7 +164,47 @@ def build() -> str:
     lines.append("")
 
     lines += [
-        "## Shadows (`Themes/Tokens/Shadows.xaml`)",
+        "## Radius scale (`Crystal.Radius.*`)",
+        "",
+        "Generated in code by `CrystalTheme.ApplyRadiusScale` from `BaseRadius` (default 6): change the base",
+        "radius and the whole scale follows. Values below are at the default base radius.",
+        "",
+        "| Key | Formula | Value at base radius 6 |",
+        "| --- | --- | ---: |",
+    ]
+    radius_rows = [
+        ("Crystal.Radius.Base", "r", 6),
+        ("Crystal.Radius.Sm", "r × 0.6", 3.6),
+        ("Crystal.Radius.Md", "r × 0.8", 4.8),
+        ("Crystal.Radius.Lg", "r", 6),
+        ("Crystal.Radius.Xl", "r × 1.4", 8.4),
+        ("Crystal.Radius.2Xl", "r × 1.8", 10.8),
+        ("Crystal.Radius.3Xl", "r × 2.2", 13.2),
+        ("Crystal.Radius.4Xl", "r × 2.6", 15.6),
+        ("Crystal.Radius.Control", "Lg", 6),
+        ("Crystal.Radius.Card", "Xl", 8.4),
+        ("Crystal.Radius.Window", "2Xl", 10.8),
+        ("Crystal.Radius.Button", "Lg", 6),
+        ("Crystal.Radius.Button.Xs", "min(Md, 10)", 4.8),
+        ("Crystal.Radius.Button.Sm", "min(Md, 12)", 4.8),
+        ("Crystal.Radius.Button.Ring", "Lg + 3", 9),
+        ("Crystal.Radius.Button.Ring.Compact", "min(Md, 12) + 3", 7.8),
+        ("Crystal.Radius.ToolTip", "Md", 4.8),
+        ("Crystal.Radius.ToolTip.Rich", "Xl", 8.4),
+        ("Crystal.Radius.Kbd", "Sm", 3.6),
+        ("Crystal.Radius.Tag.Sm", "min(Md, 8)", 4.8),
+        ("Crystal.Radius.Tag", "min(Lg, 10)", 6),
+        ("Crystal.Radius.Tag.Ring", "min(Lg, 10) + 3", 9),
+        ("Crystal.Radius.Popover", "Xl", 8.4),
+        ("Crystal.Radius.MenuItem", "Md", 4.8),
+        ("Crystal.Radius.Actionbar", "Xl", 8.4),
+    ]
+    for key, formula, value in radius_rows:
+        lines.append(f"| `{key}` | {formula} | {value:g} |")
+    lines.append("")
+
+    lines += [
+        "## Shadows (`Themes/Schemes/Light.xaml`)",
         "",
         "| Key | BlurRadius | ShadowDepth | Opacity |",
         "| --- | ---: | ---: | ---: |",

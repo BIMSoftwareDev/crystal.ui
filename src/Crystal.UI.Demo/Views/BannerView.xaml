@@ -214,7 +214,7 @@
                     <TextBlock Text="{Binding StatusMessage}"
                                VerticalAlignment="Center"
                                Margin="0,0,12,0"
-                               FontSize="12"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <Button Content="Restore all"
                             Command="{Binding ResetBannersCommand}"

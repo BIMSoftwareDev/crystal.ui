@@ -352,4 +352,21 @@ defects (F6-CON-01, F6-CON-02, F6-CON-03, F6-CON-04, F6-CON-06, F6-CON-07), the 
   `ButtonAssist.IconForeground`/`TextMargin` (F6-CMP-04), the ring thickness token and the hover/disabled
   cursor (F6-CMP-06, F6-CMP-07), the warning banner icon (F6-DSGN-01), the High Contrast logo palette
   (F6-DSGN-02), the tooltip key (F6-DSGN-03), the High Contrast instantiation and colour tests (F6-QA-05,
-  F6-QA-11) and the dialog smoke test (F6-QA-06). Released as 1.3.4.
+  F6-QA-11) and the dialog smoke test (F6-QA-06).  Released as 1.3.4.
+- Slice 6-B, 2026-12-23: closed with two noted exceptions. Closed: the XAML namespace mapping
+  (F6-ARCH-01, with a parse smoke test), the four dead `CrystalThemeKeys` constants plus a resolve-everything
+  guard (F6-ARCH-02; `Motion.Instant`/`Long` already landed in 6-A), runtime motion-duration lookups
+  (F6-ARCH-04; the remaining literals are dependency-property defaults and fallbacks, now aligned to token
+  values), High Contrast palette-brush generation (F6-ARCH-05), the documented global theme proxy
+  (F6-ARCH-06), the internal `ClearText` and the snapshot filters (F6-ARCH-07, with the unused converters
+  obsoleted and two file-name typos fixed), the single converter dictionary (F6-ARCH-08 = F6-CMP-08), the
+  design-time probe per call (F6-ARCH-09), the stale XML docs (F6-ARCH-10), templates for `SideNavigation`,
+  `NavigationRail`, `ListSortDirectionIndicator` and `Snackbars` (F6-ARCH-03), the radius scale in
+  `TOKENS.md` (F6-DSGN-04), the wired delay/height metrics and the aligned tool-tip default (F6-DSGN-05),
+  spacing/corner-radius token conversion where values match (F6-DSGN-06, F6-DSGN-07), the designer-note
+  removal (F6-DSGN-08), shared easing tokens (F6-DSGN-09), typography tokens in the demo (F6-DSGN-10),
+  per-theme elevation shadows (F6-DSGN-12), `Slider`/`ListBox`/`ToggleButton` styles with the README
+  promise narrowed for `DatePicker`/`Calendar`/`RichTextBox` (F6-CMP-05), the duplicate text-box trigger
+  (F6-CMP-09), demo sections for the navigation controls and `ResizableTextBox` (F6-DOCS-10) and the
+  obsolete messages (F6-PM-10). Exceptions: F6-DSGN-11 (hue tag keys) is accepted as an intentional
+  feature, and F6-CMP-10 (the duplicated switch templates) is left as is. Released as 1.3.5.

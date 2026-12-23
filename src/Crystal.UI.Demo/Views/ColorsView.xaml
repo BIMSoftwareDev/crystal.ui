@@ -35,8 +35,8 @@
                 <TextBlock Grid.Column="0"
                            Text="{Binding Name}"
                            VerticalAlignment="Center"
-                           FontWeight="SemiBold"
-                           FontSize="13"
+                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
+                           FontSize="{DynamicResource Crystal.FontSize.Body}"
                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                 <ItemsControl Grid.Column="1"
@@ -68,11 +68,11 @@
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Shade}"
                                                            FontSize="11"
-                                                           FontWeight="SemiBold"
+                                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                            Foreground="{Binding LabelBrush}" />
                                                 <TextBlock Text="{Binding Hex}"
                                                            Margin="0,4,0,0"
-                                                           FontSize="9.5"
+                                                           FontSize="{DynamicResource Crystal.FontSize.Micro}"
                                                            Opacity="0.82"
                                                            Foreground="{Binding LabelBrush}" />
                                             </StackPanel>
@@ -100,7 +100,7 @@
                                 BorderBrush="{theming:PaletteBrush Blue, Shade=3}"
                                 BorderThickness="1">
                             <TextBlock Text="PaletteBrush Blue (0 / 6)"
-                                       FontWeight="SemiBold"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                        Foreground="{theming:PaletteBrush Blue, Shade=6}" />
                         </Border>
                     </smtx:XamlDisplay>
@@ -112,7 +112,7 @@
                                 CornerRadius="8"
                                 Background="{theming:PaletteBrush Purple, Shade=5}">
                             <TextBlock Text="PaletteBrush Purple, Shade=5"
-                                       FontWeight="SemiBold"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                        Foreground="{DynamicResource Crystal.Brush.Palette.White}" />
                         </Border>
                     </smtx:XamlDisplay>
@@ -126,7 +126,7 @@
                                 BorderBrush="{theming:DisplayPaletteBrush Teal, Shade=4}"
                                 BorderThickness="1">
                             <TextBlock Text="DisplayPaletteBrush Teal"
-                                       FontWeight="SemiBold"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                        Foreground="{theming:DisplayPaletteBrush Teal, Shade=7}" />
                         </Border>
                     </smtx:XamlDisplay>
@@ -138,7 +138,7 @@
                                 CornerRadius="8"
                                 Background="{theming:DisplayPaletteBrush Coral, Shade=5}">
                             <TextBlock Text="DisplayPaletteBrush Coral, Shade=5"
-                                       FontWeight="SemiBold"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                        Foreground="{DynamicResource Crystal.Brush.Palette.White}" />
                         </Border>
                     </smtx:XamlDisplay>
@@ -151,13 +151,13 @@
                                    Margin="0,0,0,20">
             <StackPanel>
                 <TextBlock Text="Surfaces"
-                           FontWeight="SemiBold"
+                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                            Margin="0,0,0,10" />
                 <WrapPanel Margin="0,0,0,12">
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Background}">
                         <StackPanel>
-                            <TextBlock Text="Background" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <TextBlock Text="Background" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Background" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -165,7 +165,7 @@
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Background.Inset}">
                         <StackPanel>
-                            <TextBlock Text="Background.Inset" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <TextBlock Text="Background.Inset" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Background.Inset" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -173,7 +173,7 @@
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Card}">
                         <StackPanel>
-                            <TextBlock Text="Card" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Card.Foreground}" />
+                            <TextBlock Text="Card" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Card.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Card" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -181,7 +181,7 @@
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Header}">
                         <StackPanel>
-                            <TextBlock Text="Header" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
+                            <TextBlock Text="Header" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Header" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -190,21 +190,21 @@
                             Background="{DynamicResource Crystal.Brush.Actionbar}"
                             BorderBrush="{DynamicResource Crystal.Brush.Actionbar.Border}">
                         <StackPanel>
-                            <TextBlock Text="Actionbar" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Actionbar.Foreground}" />
+                            <TextBlock Text="Actionbar" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Actionbar.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Actionbar" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Actionbar.MutedForeground}" />
                         </StackPanel>
                     </Border>
                 </WrapPanel>
 
                 <TextBlock Text="Accents and Statuses"
-                           FontWeight="SemiBold"
+                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                            Margin="0,4,0,10" />
                 <WrapPanel Margin="0,0,0,12">
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Primary}"
                             BorderThickness="0">
                         <StackPanel>
-                            <TextBlock Text="Primary" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
+                            <TextBlock Text="Primary" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Primary" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Primary.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -212,7 +212,7 @@
                     <Border Style="{StaticResource SemanticTokenCardStyle}"
                             Background="{DynamicResource Crystal.Brush.Secondary}">
                         <StackPanel>
-                            <TextBlock Text="Secondary" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
+                            <TextBlock Text="Secondary" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Secondary" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -221,7 +221,7 @@
                             Background="{DynamicResource Crystal.Brush.Accent}"
                             BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}">
                         <StackPanel>
-                            <TextBlock Text="Accent" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
+                            <TextBlock Text="Accent" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Accent" FontSize="11" Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -230,7 +230,7 @@
                             Background="{DynamicResource Crystal.Brush.Success}"
                             BorderThickness="0">
                         <StackPanel>
-                            <TextBlock Text="Success" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
+                            <TextBlock Text="Success" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Success" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Success.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -239,7 +239,7 @@
                             Background="{DynamicResource Crystal.Brush.Warning}"
                             BorderThickness="0">
                         <StackPanel>
-                            <TextBlock Text="Warning" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
+                            <TextBlock Text="Warning" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Warning" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Warning.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -248,7 +248,7 @@
                             Background="{DynamicResource Crystal.Brush.Destructive}"
                             BorderThickness="0">
                         <StackPanel>
-                            <TextBlock Text="Destructive" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
+                            <TextBlock Text="Destructive" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Destructive" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Destructive.Foreground}" />
                         </StackPanel>
                     </Border>
@@ -257,31 +257,31 @@
                             Background="{DynamicResource Crystal.Brush.Done}"
                             BorderThickness="0">
                         <StackPanel>
-                            <TextBlock Text="Done" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
+                            <TextBlock Text="Done" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
                             <TextBlock Text="Crystal.Brush.Done" FontSize="11" Opacity="0.85" Foreground="{DynamicResource Crystal.Brush.Done.Foreground}" />
                         </StackPanel>
                     </Border>
                 </WrapPanel>
 
                 <TextBlock Text="Charts and diagrams (Chart.1 .. Chart.5)"
-                           FontWeight="SemiBold"
+                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                            Margin="0,4,0,10" />
                 <smtx:XamlDisplay UniqueKey="Colors_Charts" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
                         <Border Width="110" Height="38" CornerRadius="6" Margin="0,0,8,0" Background="{DynamicResource Crystal.Brush.Chart.1}">
-                            <TextBlock Text="Chart.1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Chart.1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="White" />
                         </Border>
                         <Border Width="110" Height="38" CornerRadius="6" Margin="0,0,8,0" Background="{DynamicResource Crystal.Brush.Chart.2}">
-                            <TextBlock Text="Chart.2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Chart.2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="White" />
                         </Border>
                         <Border Width="110" Height="38" CornerRadius="6" Margin="0,0,8,0" Background="{DynamicResource Crystal.Brush.Chart.3}">
-                            <TextBlock Text="Chart.3" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Chart.3" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="White" />
                         </Border>
                         <Border Width="110" Height="38" CornerRadius="6" Margin="0,0,8,0" Background="{DynamicResource Crystal.Brush.Chart.4}">
-                            <TextBlock Text="Chart.4" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Chart.4" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="White" />
                         </Border>
                         <Border Width="110" Height="38" CornerRadius="6" Background="{DynamicResource Crystal.Brush.Chart.5}">
-                            <TextBlock Text="Chart.5" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Chart.5" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" Foreground="White" />
                         </Border>
                     </StackPanel>
                 </smtx:XamlDisplay>
@@ -293,7 +293,7 @@
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <TextBlock Text="{Binding CopiedToken, StringFormat='Copied: {0}'}"
-                           FontSize="12"
+                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                            Foreground="{DynamicResource Crystal.Brush.Primary}" />
             </localcontrols:DemoSection.HeaderContent>
 

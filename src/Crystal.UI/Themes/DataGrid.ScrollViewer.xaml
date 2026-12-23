@@ -91,7 +91,7 @@
                                 <Border Background="{DynamicResource Crystal.Brush.Card}"
                                         Opacity="0.72" />
 
-                                <StackPanel Margin="24"
+                                <StackPanel Margin="{DynamicResource Crystal.Spacing.Xl}"
                                             Orientation="Horizontal"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center">

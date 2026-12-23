@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that reports whether the bound enumerable is empty: the result is <c>EmptyValue</c> for an empty or non-enumerable value and its negation otherwise.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class EmptyEnumerableToBoolConverter : IValueConverter
     {
         /// <summary>

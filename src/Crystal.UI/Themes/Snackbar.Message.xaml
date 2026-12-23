@@ -9,11 +9,11 @@
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Snackbar.Parts.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
 
     <Style x:Key="Crystal.SnackbarMessage" TargetType="{x:Type controls:SnackbarMessage}">
         <Setter Property="Focusable" Value="False" />
@@ -94,12 +94,12 @@
                                                   ContentTemplate="{TemplateBinding TitleTemplate}"
                                                   ContentStringFormat="{TemplateBinding TitleStringFormat}"
                                                   RecognizesAccessKey="False"
-                                                  TextElement.FontWeight="SemiBold"
+                                                  TextElement.FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Body}">
                                     <ContentPresenter.Resources>
                                         <DataTemplate DataType="{x:Type system:String}">
                                             <TextBlock Text="{Binding}"
-                                                       FontWeight="SemiBold"
+                                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                        TextWrapping="Wrap" />
                                         </DataTemplate>
                                     </ContentPresenter.Resources>

@@ -8,6 +8,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Decides whether the overflow button of a tool bar is visible, from the overflow mode and from whether items actually overflow.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class ToolBarOverflowButtonVisibilityConverter : IMultiValueConverter
     {
         /// <summary>

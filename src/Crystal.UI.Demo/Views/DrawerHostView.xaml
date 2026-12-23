@@ -21,11 +21,11 @@
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="240" Margin="20">
                                 <TextBlock Text="Navigation (Left)"
-                                           FontSize="15"
-                                           FontWeight="SemiBold" />
+                                           FontSize="{DynamicResource Crystal.FontSize.Title}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,6,0,16"
                                            Text="A modal panel on the left with keyboard focus isolation."
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <Button Content="Close"
@@ -39,11 +39,11 @@
                         <controls:DrawerHost.RightDrawerContent>
                             <StackPanel Width="260" Margin="20">
                                 <TextBlock Text="Object properties (Right)"
-                                           FontSize="15"
-                                           FontWeight="SemiBold" />
+                                           FontSize="{DynamicResource Crystal.FontSize.Title}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,6,0,16"
                                            Text="A parameter inspector or quick filters on the right."
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <Button Content="Close"
@@ -64,10 +64,10 @@
                                         CommandParameter="{x:Static Dock.Top}" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Top notification panel (Top)"
-                                               FontWeight="SemiBold" />
+                                               FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                     <TextBlock Margin="0,2,0,0"
                                                Text="Suits global announcements or a command bar."
-                                               FontSize="12"
+                                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </DockPanel>
@@ -83,10 +83,10 @@
                                         CommandParameter="{x:Static Dock.Bottom}" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Bottom log panel (Bottom)"
-                                               FontWeight="SemiBold" />
+                                               FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                     <TextBlock Margin="0,2,0,0"
                                                Text="Used to output logs, a terminal or batch actions."
-                                               FontSize="12"
+                                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </StackPanel>
                             </DockPanel>
@@ -98,7 +98,7 @@
                                 <TextBlock Text="Choose the side the panel opens from"
                                            HorizontalAlignment="Center"
                                            Margin="0,0,0,14"
-                                           FontSize="13"
+                                           FontSize="{DynamicResource Crystal.FontSize.Body}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
 
                                 <WrapPanel HorizontalAlignment="Center">
@@ -153,21 +153,21 @@
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="210" Margin="16">
                                 <TextBlock Text="Project explorer"
-                                           FontWeight="SemiBold"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            Margin="0,0,0,12" />
                                 <Border Padding="10,7"
                                         CornerRadius="6"
                                         Background="{DynamicResource Crystal.Brush.Secondary}">
-                                    <TextBlock Text="Active section" FontSize="12" />
+                                    <TextBlock Text="Active section" FontSize="{DynamicResource Crystal.FontSize.Caption}" />
                                 </Border>
                                 <Border Padding="10,7" Margin="0,4,0,0">
                                     <TextBlock Text="Components"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </Border>
                                 <Border Padding="10,7" Margin="0,4,0,0">
                                     <TextBlock Text="Theme resources"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                 </Border>
                             </StackPanel>
@@ -203,10 +203,10 @@
                         <controls:DrawerHost.LeftDrawerContent>
                             <StackPanel Width="190" Margin="16">
                                 <TextBlock Text="Menu (Standard)"
-                                           FontWeight="SemiBold" />
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,6,0,14"
                                            Text="Stays in place until collapsed manually."
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <Button Content="Collapse the menu"
@@ -220,11 +220,11 @@
                         <controls:DrawerHost.RightDrawerContent>
                             <StackPanel Width="280" Margin="20">
                                 <TextBlock Text="Edit the record"
-                                           FontSize="15"
-                                           FontWeight="SemiBold" />
+                                           FontSize="{DynamicResource Crystal.FontSize.Title}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,6,0,18"
                                            Text="Clicking the dimmed background and the Esc key are disabled so that unsaved data is not lost."
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal">

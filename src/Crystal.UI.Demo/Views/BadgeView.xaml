@@ -194,7 +194,7 @@
                                 <TextBlock Text="AC"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
-                                           FontWeight="SemiBold"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                             </Border>
                         </controls:Badged>

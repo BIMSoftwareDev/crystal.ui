@@ -49,9 +49,7 @@
                                                              From="0"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_PopupContentElement"
@@ -59,9 +57,7 @@
                                                              From="0"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"
@@ -69,9 +65,7 @@
                                                              From="0.96"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"
@@ -79,9 +73,7 @@
                                                              From="0.96"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardTranslateTransform"
@@ -89,9 +81,7 @@
                                                              From="6"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -107,18 +97,14 @@
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseIn" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Accelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_PopupContentElement"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <CubicEase EasingMode="EaseIn" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Accelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
 
                                             <DoubleAnimation Storyboard.TargetName="PART_CardScaleTransform"

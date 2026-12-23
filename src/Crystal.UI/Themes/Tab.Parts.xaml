@@ -5,11 +5,11 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
     <StreamGeometry x:Key="Crystal.Geometry.Tabs.Close" po:Freeze="True">M 2,2 L 8,8 M 8,2 L 2,8</StreamGeometry>
     <StreamGeometry x:Key="Crystal.Geometry.Tabs.Plus" po:Freeze="True">M 6,1.5 L 6,10.5 M 1.5,6 L 10.5,6</StreamGeometry>
@@ -88,9 +88,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -102,9 +100,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -166,9 +162,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -180,9 +174,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -243,9 +235,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -257,9 +247,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>

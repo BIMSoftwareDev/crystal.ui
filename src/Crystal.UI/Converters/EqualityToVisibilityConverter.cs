@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Value converter that shows an element when the bound value equals the converter parameter.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class EqualityToVisibilityConverter : IValueConverter
     {
         /// <summary>

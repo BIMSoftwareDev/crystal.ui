@@ -6,6 +6,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converts the width of a combo box into the width of its drop-down, adding room for the popup chrome.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class ComboBoxDropdownMenuWidthConverter : IValueConverter
     {
         /// <summary>

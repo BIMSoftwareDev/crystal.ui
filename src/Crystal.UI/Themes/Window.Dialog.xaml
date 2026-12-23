@@ -5,14 +5,13 @@
                     xmlns:loc="clr-namespace:Crystal.UI.Localization">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ResizeGrip.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBox.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
-    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
 
     <Style x:Key="Crystal.Dialog" TargetType="{x:Type controls:CrystalDialogBase}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
@@ -71,7 +70,7 @@
                                                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                                        BorderThickness="1"
                                                        Visibility="{TemplateBinding ShowIcon, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                       UniformCornerRadius="6"
+                                                       UniformCornerRadius="{DynamicResource Crystal.Radius.Control}"
                                                        controls:ElevationAssist.Elevation="Small">
                                             <controls:PackIcon x:Name="PART_Icon"
                                                                Kind="{TemplateBinding IconKind}"
@@ -100,7 +99,7 @@
                                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                                        FontSize="{DynamicResource Crystal.FontSize.Title}"
                                                        Foreground="{DynamicResource Crystal.Brush.Foreground}"
-                                                       FontWeight="SemiBold"
+                                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                                        Margin="0,1,8,0"
                                                        VerticalAlignment="Center"
                                                        Visibility="{TemplateBinding Title, Converter={StaticResource TextVisibilityConverter}}" />
@@ -151,7 +150,7 @@
                                             Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                             BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
                                             BorderThickness="1"
-                                            CornerRadius="6"
+                                            CornerRadius="{DynamicResource Crystal.Radius.Control}"
                                             Visibility="Collapsed">
                                         <TextBox x:Name="AdditionalMessage"
                                                  BorderThickness="0"
@@ -175,7 +174,7 @@
                                         <Button x:Name="PART_CopyTextButton"
                                             AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogCopyText}"
                                                 Content="{x:Static loc:CrystalStrings.DialogCopyText}"
-                                                FontWeight="Normal"
+                                                FontWeight="{DynamicResource Crystal.FontWeight.Normal}"
                                                 HorizontalAlignment="Left"
                                                 VerticalAlignment="Center"
                                                 Visibility="{TemplateBinding ShowCopyTextButton, Converter={StaticResource BooleanToVisibilityConverter}}"

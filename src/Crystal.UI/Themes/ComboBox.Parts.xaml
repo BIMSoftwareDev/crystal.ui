@@ -4,12 +4,13 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
+    </ResourceDictionary.MergedDictionaries>
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <controls:ElevationMarginConverter x:Key="Crystal.ComboBox.ElevationMarginConverter" />
 
     <StreamGeometry x:Key="Crystal.Geometry.ComboBox.SpinnerArc" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 1.5,8</StreamGeometry>
-    <CubicEase x:Key="Crystal.Easing.ComboBox.Chevron" EasingMode="EaseOut" po:Freeze="True" />
 
     <Style x:Key="Crystal.ComboBox.ClearButton" TargetType="{x:Type ButtonBase}">
         <Setter Property="Background" Value="Transparent" />

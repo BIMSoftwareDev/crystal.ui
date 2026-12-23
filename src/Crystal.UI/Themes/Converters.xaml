@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters">
+
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
+    <converters:CoalesceValueConverter x:Key="CoalesceValueConverter" />
+</ResourceDictionary>

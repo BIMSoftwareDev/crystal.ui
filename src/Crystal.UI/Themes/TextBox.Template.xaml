@@ -387,13 +387,6 @@
                 <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Destructive}" />
             </Trigger>
 
-            <MultiTrigger>
-                <MultiTrigger.Conditions>
-                    <Condition Property="IsKeyboardFocused" Value="True" />
-                    <Condition Property="controls:TextBoxAssist.ShowFocusRing" Value="True" />
-                </MultiTrigger.Conditions>
-                <Setter TargetName="SurfaceBorder" Property="BorderBrush" Value="Transparent" />
-            </MultiTrigger>
 
             <MultiTrigger>
                 <MultiTrigger.Conditions>

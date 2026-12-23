@@ -5,6 +5,7 @@
                     xmlns:loc="clr-namespace:Crystal.UI.Localization">
 
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Banner.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
@@ -18,11 +19,9 @@
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Window.Dialog.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
     <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
     <converters:InvertBooleanConverter x:Key="InvertBooleanConverter" />
-    <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />
 
     <Style TargetType="{x:Type controls:CrystalWindowCommands}">
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Secondary.Foreground}" />

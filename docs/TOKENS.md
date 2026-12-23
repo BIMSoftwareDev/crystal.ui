@@ -15,9 +15,10 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 211 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 68 | `Themes/Tokens/Metrics.xaml` |
-| Shadows `Crystal.Shadow.*` | 4 | `Themes/Tokens/Shadows.xaml` |
+| Brushes `Crystal.Brush.*` | 212 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 75 | `Themes/Tokens/Metrics.xaml` |
+| Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/Light.xaml` |
+| Radius scale `Crystal.Radius.*` | 25 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
 ## Semantic brushes (`Crystal.Brush.*`)
@@ -28,6 +29,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 
 | Brush | Light | Dark |
 | --- | --- | --- |
+| `Skeleton` | #E6EAEF | #3D444D |
 | `Background` | #FFFFFF | #0D1117 |
 | `Background.Inset` | #F6F8FA | #010409 |
 | `Foreground` | #1F2328 | #F0F6FC |
@@ -212,7 +214,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Actionbar.Destructive.Hover` | #FA4549 ×0.20 | #F85149 ×0.20 |
 | `Actionbar.Destructive.Pressed` | #FA4549 ×0.30 | #F85149 ×0.30 |
 
-### ActionList / Menu. ⚠ In index.css both hover and selected = neutral-7, check with the designer
+### ActionList / Menu
 
 | Brush | Light | Dark |
 | --- | --- | --- |
@@ -385,6 +387,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | Key | Value |
 | --- | --- |
 | `Crystal.FontFamily.Sans` | Inter |
+| `Crystal.FontFamily.Brand` | Inter |
 | `Crystal.FontFamily.Heading` | Comfortaa |
 | `Crystal.FontFamily.Mono` | Geist Mono |
 | `Crystal.FontSize.Caption` | 12 |
@@ -435,7 +438,12 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Padding.Tag` | 6,2,6,2 |
 | `Crystal.Padding.Tag.Lg` | 8,3,8,3 |
 | `Crystal.Badge.DotSize` | 8 |
+| `Crystal.Badge.MinHeight` | 16 |
 | `Crystal.FontSize.Badge` | 11 |
+| `Crystal.FontSize.Micro` | 9.5 |
+| `Crystal.FontSize.Small` | 14 |
+| `Crystal.FontSize.Large` | 16 |
+| `Crystal.FontSize.Display` | 30 |
 | `Crystal.Padding.Badge` | 6,0,6,0 |
 | `Crystal.Badge.CutoutThickness` | 2 |
 | `Crystal.Padding.Popover.Menu` | 4 |
@@ -452,8 +460,42 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Motion.Slow` | 0:0:0.25 |
 | `Crystal.Motion.Long` | 0:0:0.8 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
+| `Crystal.Motion.Shimmer` | 0:0:1.5 |
 
-## Shadows (`Themes/Tokens/Shadows.xaml`)
+## Radius scale (`Crystal.Radius.*`)
+
+Generated in code by `CrystalTheme.ApplyRadiusScale` from `BaseRadius` (default 6): change the base
+radius and the whole scale follows. Values below are at the default base radius.
+
+| Key | Formula | Value at base radius 6 |
+| --- | --- | ---: |
+| `Crystal.Radius.Base` | r | 6 |
+| `Crystal.Radius.Sm` | r × 0.6 | 3.6 |
+| `Crystal.Radius.Md` | r × 0.8 | 4.8 |
+| `Crystal.Radius.Lg` | r | 6 |
+| `Crystal.Radius.Xl` | r × 1.4 | 8.4 |
+| `Crystal.Radius.2Xl` | r × 1.8 | 10.8 |
+| `Crystal.Radius.3Xl` | r × 2.2 | 13.2 |
+| `Crystal.Radius.4Xl` | r × 2.6 | 15.6 |
+| `Crystal.Radius.Control` | Lg | 6 |
+| `Crystal.Radius.Card` | Xl | 8.4 |
+| `Crystal.Radius.Window` | 2Xl | 10.8 |
+| `Crystal.Radius.Button` | Lg | 6 |
+| `Crystal.Radius.Button.Xs` | min(Md, 10) | 4.8 |
+| `Crystal.Radius.Button.Sm` | min(Md, 12) | 4.8 |
+| `Crystal.Radius.Button.Ring` | Lg + 3 | 9 |
+| `Crystal.Radius.Button.Ring.Compact` | min(Md, 12) + 3 | 7.8 |
+| `Crystal.Radius.ToolTip` | Md | 4.8 |
+| `Crystal.Radius.ToolTip.Rich` | Xl | 8.4 |
+| `Crystal.Radius.Kbd` | Sm | 3.6 |
+| `Crystal.Radius.Tag.Sm` | min(Md, 8) | 4.8 |
+| `Crystal.Radius.Tag` | min(Lg, 10) | 6 |
+| `Crystal.Radius.Tag.Ring` | min(Lg, 10) + 3 | 9 |
+| `Crystal.Radius.Popover` | Xl | 8.4 |
+| `Crystal.Radius.MenuItem` | Md | 4.8 |
+| `Crystal.Radius.Actionbar` | Xl | 8.4 |
+
+## Shadows (`Themes/Schemes/Light.xaml`)
 
 | Key | BlurRadius | ShadowDepth | Opacity |
 | --- | ---: | ---: | ---: |

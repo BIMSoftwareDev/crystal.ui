@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Combines two numbers into a <c>Point</c> and splits a <c>Point</c> back into its coordinates.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class PointValueConverter : IMultiValueConverter
     {
         /// <summary>

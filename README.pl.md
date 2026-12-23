@@ -86,7 +86,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 ### 2. Podłączenie w `App.xaml`
 
-Dodaj słownik główny `CrystalTheme` — automatycznie wczytuje metryki, cienie, skalę promienia i wybrany motyw (`Light` lub `Dark`), a przy `IncludeControls="True"` stosuje style bazowe do wszystkich standardowych kontrolek WPF:
+Dodaj słownik główny `CrystalTheme` — automatycznie wczytuje metryki, cienie, skalę promienia i wybrany motyw (`Light` lub `Dark`), a przy `IncludeControls="True"` stosuje style bazowe do objętych kontrolek WPF (`DatePicker`, `Calendar` i `RichTextBox` zachowują domyślne style systemu Windows):
 
 ```xml
 <Application x:Class="MyApp.App"

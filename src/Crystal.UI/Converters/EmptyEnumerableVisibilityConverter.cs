@@ -8,6 +8,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Value converter that maps an empty enumerable to one visibility and a non-empty one to another.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class EmptyEnumerableVisibilityConverter : IValueConverter
     {
         /// <summary>Visibility returned when the bound enumerable contains no items. Default is <c>Visibility.Collapsed</c>.</summary>

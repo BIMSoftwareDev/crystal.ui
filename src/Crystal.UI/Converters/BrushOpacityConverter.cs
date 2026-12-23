@@ -5,6 +5,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Converters
 {
     /// <summary>Creates a copy of a solid colour brush with the opacity given by the converter parameter.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BrushOpacityConverter : IValueConverter
     {
         /// <summary>

@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converts several boolean values to a visibility: visible when at least one value is true.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BooleanOrToVisibilityConverter : IMultiValueConverter
     {
         private readonly BooleanOrConverter _booleanOrConverter = new();

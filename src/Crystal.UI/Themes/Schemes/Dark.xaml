@@ -9,6 +9,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Surfaces -->
+    <SolidColorBrush x:Key="Crystal.Brush.Skeleton" Color="{StaticResource Crystal.Palette.Neutral.7}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background"              Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background.Inset"        Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Foreground"              Color="{StaticResource Crystal.Palette.Neutral.12}" po:Freeze="True" />
@@ -277,4 +278,38 @@
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled"                  Color="{StaticResource Crystal.Palette.Coral.5}"    po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Border"           Color="{StaticResource Crystal.Palette.Coral.4}"    po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground"       Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
+
+    <!-- Elevation shadows (per theme) -->
+    <DropShadowEffect x:Key="Crystal.Shadow.Sm"
+                      BlurRadius="4"
+                      Direction="270"
+                      Opacity="0.10"
+                      RenderingBias="Performance"
+                      ShadowDepth="1"
+                      Color="#FFFFFF"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Md"
+                      BlurRadius="10"
+                      Direction="270"
+                      Opacity="0.14"
+                      RenderingBias="Performance"
+                      ShadowDepth="3"
+                      Color="#FFFFFF"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Lg"
+                      BlurRadius="20"
+                      Direction="270"
+                      Opacity="0.20"
+                      RenderingBias="Performance"
+                      ShadowDepth="6"
+                      Color="#FFFFFF"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Xl"
+                      BlurRadius="32"
+                      Direction="270"
+                      Opacity="0.26"
+                      RenderingBias="Performance"
+                      ShadowDepth="10"
+                      Color="#FFFFFF"
+                      po:Freeze="True" />
 </ResourceDictionary>

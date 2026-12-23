@@ -97,7 +97,7 @@
                                   controls:ListViewAssist.ShowSelectionIndicator="True"
                                   controls:ListViewItemAssist.SelectionIndicatorHeight="16"
                                   controls:ListViewItemAssist.SelectionIndicatorWidth="4"
-                                  controls:ListViewItemAssist.SelectedFontWeight="SemiBold">
+                                  controls:ListViewItemAssist.SelectedFontWeight="{DynamicResource Crystal.FontWeight.SemiBold}">
                             <ListViewItem Content="Production — main cluster"
                                           IsSelected="True"
                                           controls:ListViewItemAssist.SelectionIndicatorBrush="{DynamicResource Crystal.Brush.Success}" />
@@ -127,7 +127,7 @@
                                   controls:ListViewItemAssist.CornerRadius="8"
                                   controls:ListViewItemAssist.SelectedBackground="{DynamicResource Crystal.Brush.Done.Subtle}"
                                   controls:ListViewItemAssist.SelectedForeground="{DynamicResource Crystal.Brush.Tag.Done.Foreground}"
-                                  controls:ListViewItemAssist.SelectedFontWeight="SemiBold">
+                                  controls:ListViewItemAssist.SelectedFontWeight="{DynamicResource Crystal.FontWeight.SemiBold}">
                             <ListViewItem Content="Architecture committee" />
                             <ListViewItem Content="Design system release v2.4" />
                             <ListViewItem Content="API security review" />

@@ -39,7 +39,7 @@
                             <ContentPresenter x:Name="PART_Title"
                                               Content="{TemplateBinding Title}"
                                               ContentTemplate="{TemplateBinding TitleTemplate}"
-                                              TextElement.FontWeight="Medium"
+                                              TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                               TextElement.Foreground="{TemplateBinding Foreground}" />
 
                             <ContentPresenter x:Name="PART_Message"
@@ -70,7 +70,7 @@
                                               VerticalAlignment="Center"
                                               Content="{TemplateBinding DisplayPercentage}"
                                               TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
-                                              TextElement.FontWeight="Medium"
+                                              TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                               TextElement.Foreground="{Binding Foreground, ElementName=PART_ProgressBar}" />
 
                             <ContentPresenter x:Name="PART_Counter"

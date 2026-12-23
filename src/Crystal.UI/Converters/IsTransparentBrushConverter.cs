@@ -5,6 +5,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Converters
 {
     /// <summary>Reports whether a brush is missing or fully transparent.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public sealed class IsTransparentBrushConverter : IValueConverter
     {
         /// <summary>Returns true when the value is null or the transparent brush, and false otherwise.</summary>

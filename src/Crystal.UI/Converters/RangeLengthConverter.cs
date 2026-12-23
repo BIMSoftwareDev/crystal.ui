@@ -4,6 +4,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converts a value within a range and the length of the container to the length of the filled part of the range.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class RangeLengthConverter : IMultiValueConverter
     {
         /// <summary>Returns the part of the container length that corresponds to the position of the value within the minimum and maximum values, limited to the container length; the values are the minimum, the maximum, the value and the container length.</summary>

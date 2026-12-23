@@ -1,0 +1,28 @@
+﻿using System;
+using System.Windows;
+
+namespace Crystal.UI.Theming
+{
+    /// <summary>
+    /// Reads animation durations from the active theme so a user theme can retune the motion of
+    /// code-driven animations, with the built-in timings as fallbacks when no theme resource exists.
+    /// </summary>
+    internal static class MotionDurations
+    {
+        /// <summary>
+        /// Gets the duration stored under <paramref name="key" /> in the element's resources, or
+        /// <paramref name="fallback" /> when the theme does not define it.
+        /// </summary>
+        internal static TimeSpan Get(FrameworkElement element, string key, TimeSpan fallback) =>
+            element.TryFindResource(key) is Duration duration && duration.HasTimeSpan
+                ? duration.TimeSpan
+                : fallback;
+
+        /// <summary>
+        /// Gets the duration stored under <paramref name="key" /> in the element's resources, or
+        /// <paramref name="fallback" /> when the theme does not define it.
+        /// </summary>
+        internal static Duration GetDuration(FrameworkElement element, string key, TimeSpan fallback) =>
+            new(Get(element, key, fallback));
+    }
+}

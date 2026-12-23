@@ -121,7 +121,7 @@
                                 <TextBlock x:Name="PART_CounterText"
                                            Text="{TemplateBinding controls:TabItemAssist.Counter}"
                                            FontSize="{DynamicResource Crystal.FontSize.Badge}"
-                                           FontWeight="Medium"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                            Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
@@ -292,9 +292,7 @@
                                              Storyboard.TargetProperty="Opacity"
                                              To="1"
                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>
@@ -306,9 +304,7 @@
                                              Storyboard.TargetProperty="Opacity"
                                              To="0"
                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>

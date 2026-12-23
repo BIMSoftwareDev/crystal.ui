@@ -6,6 +6,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Applies an arithmetic operation to the bound value and the converter parameter.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public sealed class MathConverter : IValueConverter
     {
         /// <summary>

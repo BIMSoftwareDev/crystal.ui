@@ -65,7 +65,7 @@
                             <TextBlock Text="Surface style (Appearance):"
                                        VerticalAlignment="Center"
                                        Margin="0,0,12,0"
-                                       FontSize="13"
+                                       FontSize="{DynamicResource Crystal.FontSize.Body}"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             <ComboBox Width="160"
                                       SelectedValue="{Binding SelectedAppearance}"
@@ -116,7 +116,7 @@
 
                         <TextBlock Margin="0,6,0,0"
                                    Text="{Binding LastActionStatus}"
-                                   FontSize="12"
+                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     </StackPanel>
                 </localcontrols:DemoSection>

@@ -150,17 +150,13 @@
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="0"
                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.45"
                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>
@@ -172,17 +168,13 @@
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="1"
                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.72"
                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>
@@ -258,17 +250,13 @@
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="0"
                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.45"
                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>
@@ -280,17 +268,13 @@
                                              Storyboard.TargetProperty="(controls:ScrollBarAssist.ExpandProgress)"
                                              To="1"
                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="PART_Thumb"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0.72"
                                              Duration="{StaticResource Crystal.Motion.Fast}">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
+                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                         </Storyboard>
                     </BeginStoryboard>

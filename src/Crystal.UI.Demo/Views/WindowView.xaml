@@ -6,6 +6,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Crystal.UI.Demo.ViewModels"
              xmlns:localcontrols="clr-namespace:Crystal.UI.Demo.Views.Controls"
+                    xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
              xmlns:smtx="clr-namespace:ShowMeTheXAML;assembly=ShowMeTheXAML"
              prism:ViewModelLocator.AutoWireViewModel="True"
              d:DataContext="{d:DesignInstance Type=vm:WindowViewModel}"
@@ -171,5 +172,23 @@
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
-    </StackPanel>
+            <localcontrols:DemoSection Title="Navigation (SideNavigation / NavigationRail)">
+            <StackPanel Orientation="Horizontal">
+                <controls:SideNavigation Width="190" Height="160" Margin="0,0,12,0">
+                    <controls:SideNavigation.Items>
+                        <controls:FirstLevelNavigationItem Label="Overview" IsSelected="True" />
+                        <controls:FirstLevelNavigationItem Label="Clashes" />
+                        <controls:FirstLevelNavigationItem Label="Exports" />
+                    </controls:SideNavigation.Items>
+                </controls:SideNavigation>
+                <controls:NavigationRail Height="160">
+                    <controls:NavigationRail.Items>
+                        <controls:FirstLevelNavigationItem Label="Overview" IsSelected="True" />
+                        <controls:FirstLevelNavigationItem Label="Clashes" />
+                        <controls:FirstLevelNavigationItem Label="Exports" />
+                    </controls:NavigationRail.Items>
+                </controls:NavigationRail>
+            </StackPanel>
+        </localcontrols:DemoSection>
+</StackPanel>
 </UserControl>

@@ -131,7 +131,7 @@
                                        VerticalAlignment="Center"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Kbd}"
-                                       FontWeight="Medium"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                        Foreground="{Binding (controls:ToolTipAssist.KbdForeground), RelativeSource={RelativeSource TemplatedParent}}"
                                        TextWrapping="NoWrap">
                                 <TextBlock.Text>

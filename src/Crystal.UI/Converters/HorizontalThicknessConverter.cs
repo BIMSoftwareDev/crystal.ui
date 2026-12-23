@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Keeps only the left and right values of a <c>Thickness</c>, dropping the vertical ones.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class HorizontalThicknessConverter : IValueConverter
     {
         /// <summary>Returns a <c>Thickness</c> with the left and right values of the source thickness and zero top and bottom.</summary>

@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Crystal.UI.Localization;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Controls
 {
@@ -242,7 +243,7 @@ namespace Crystal.UI.Controls
 
                 _isClosingAnimationRunning = true;
 
-                var closeDuration = new Duration(_closeDuration);
+                var closeDuration = MotionDurations.GetDuration(this, CrystalThemeKeys.Motion.Fast, _closeDuration);
                 var opacityCloseAnim = new DoubleAnimation(0d, closeDuration) { EasingFunction = _easeIn };
                 var slideCloseAnim = new DoubleAnimation(hiddenOffsetY, closeDuration) { EasingFunction = _easeIn };
 
@@ -336,7 +337,7 @@ namespace Crystal.UI.Controls
             if (_rootElement is null || _slideTransform is null)
                 return;
 
-            var openDuration = new Duration(_openDuration);
+            var openDuration = MotionDurations.GetDuration(this, CrystalThemeKeys.Motion.Normal, _openDuration);
             var opacityOpenAnim = new DoubleAnimation(1d, openDuration) { EasingFunction = _easeOut };
             var slideOpenAnim = new DoubleAnimation(0d, openDuration) { EasingFunction = _easeOut };
 

@@ -1,8 +1,10 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <FontFamily x:Key="Crystal.FontFamily.Sans">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Inter</FontFamily>
+    <FontFamily x:Key="Crystal.FontFamily.Brand">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Inter</FontFamily>
     <FontFamily x:Key="Crystal.FontFamily.Heading">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Comfortaa</FontFamily>
     <FontFamily x:Key="Crystal.FontFamily.Mono">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Geist Mono</FontFamily>
 
@@ -11,6 +13,10 @@
     <sys:Double x:Key="Crystal.FontSize.Title">15</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Heading">20</sys:Double>
     <x:Static x:Key="Crystal.FontWeight.Heading" Member="FontWeights.SemiBold" />
+    <FontWeight x:Key="Crystal.FontWeight.Normal">400</FontWeight>
+    <FontWeight x:Key="Crystal.FontWeight.Medium">500</FontWeight>
+    <FontWeight x:Key="Crystal.FontWeight.SemiBold">600</FontWeight>
+    <FontWeight x:Key="Crystal.FontWeight.Bold">700</FontWeight>
 
     <!-- Spacing scale -->
     <sys:Double x:Key="Crystal.Spacing.Xs">4</sys:Double>
@@ -73,7 +79,12 @@
     <Thickness x:Key="Crystal.Padding.Tag">6,2,6,2</Thickness>
     <Thickness x:Key="Crystal.Padding.Tag.Lg">8,3,8,3</Thickness>
     <sys:Double x:Key="Crystal.Badge.DotSize">8</sys:Double>
+    <sys:Double x:Key="Crystal.Badge.MinHeight">16</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Badge">11</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Micro">9.5</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Small">14</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Large">16</sys:Double>
+    <sys:Double x:Key="Crystal.FontSize.Display">30</sys:Double>
     <Thickness x:Key="Crystal.Padding.Badge">6,0,6,0</Thickness>
     <Thickness x:Key="Crystal.Badge.CutoutThickness">2</Thickness>
 
@@ -95,4 +106,11 @@
     <Duration x:Key="Crystal.Motion.Slow">0:0:0.25</Duration>
     <Duration x:Key="Crystal.Motion.Long">0:0:0.8</Duration>
     <Duration x:Key="Crystal.Motion.ProgressIndeterminate">0:0:2</Duration>
+    <Duration x:Key="Crystal.Motion.Shimmer">0:0:1.5</Duration>
+    <CubicEase x:Key="Crystal.Easing.Standard" EasingMode="EaseOut" po:Freeze="True" />
+    <SineEase x:Key="Crystal.Easing.Decelerate" EasingMode="EaseOut" po:Freeze="True" />
+    <CubicEase x:Key="Crystal.Easing.Accelerate" EasingMode="EaseIn" po:Freeze="True" />
+    <CubicEase x:Key="Crystal.Easing.EaseInOut" EasingMode="EaseInOut" po:Freeze="True" />
+    <CubicEase x:Key="Crystal.Easing.SmartHint" EasingMode="EaseOut" po:Freeze="True" />
+    <CubicEase x:Key="Crystal.Easing.ComboBox.Chevron" EasingMode="EaseOut" po:Freeze="True" />
 </ResourceDictionary>

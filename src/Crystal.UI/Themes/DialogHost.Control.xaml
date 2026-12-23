@@ -111,7 +111,7 @@
                                     Grid.Row="1"
                                     Margin="0,14,0,0"
                                     Visibility="Collapsed"
-                                    CornerRadius="6"
+                                    CornerRadius="{DynamicResource Crystal.Radius.Control}"
                                     Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                     BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
                                     BorderThickness="{DynamicResource Crystal.BorderThickness}">
@@ -134,7 +134,7 @@
 
                                     <Button x:Name="PART_CopyTextButton"
                                             Grid.Column="1"
-                                            Margin="4"
+                                            Margin="{DynamicResource Crystal.Spacing.Xs}"
                                             VerticalAlignment="Top"
                                             Visibility="Collapsed"
                                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"

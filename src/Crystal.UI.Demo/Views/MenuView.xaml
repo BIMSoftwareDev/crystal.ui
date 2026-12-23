@@ -241,11 +241,11 @@
 
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock Text="Right click (RMB)"
-                                           FontWeight="SemiBold"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="A context menu with Kbd"
                                            Margin="0,4,0,0"
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
@@ -274,11 +274,11 @@
 
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock Text="Right click (RMB)"
-                                           FontWeight="SemiBold"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            HorizontalAlignment="Center" />
                                 <TextBlock Text="MaxDropDownHeight = 180"
                                            Margin="0,4,0,0"
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            HorizontalAlignment="Center" />
                             </StackPanel>

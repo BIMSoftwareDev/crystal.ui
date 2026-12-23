@@ -125,7 +125,7 @@
                                                Visibility="Collapsed"
                                                Margin="8,0,6,0"
                                                VerticalAlignment="Center"
-                                               FontWeight="Medium"
+                                               FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                                FontSize="{DynamicResource Crystal.FontSize.Button.Sm}"
                                                Foreground="{DynamicResource Crystal.Brush.Actionbar.Foreground}"
                                                Text="{Binding FormattedSelectionText, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />

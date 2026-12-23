@@ -3,12 +3,11 @@
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     xmlns:converters="clr-namespace:Crystal.UI.Converters">
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
-    <converters:CoalesceValueConverter x:Key="CoalesceValueConverter" />
 
     <Style x:Key="Crystal.FocusVisual">
         <Setter Property="Control.Template">

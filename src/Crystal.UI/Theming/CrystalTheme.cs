@@ -18,7 +18,7 @@ namespace Crystal.UI.Theming
         private const string _paletteBrushPrefix = "Crystal.Brush.Palette.";
 
         private static readonly Uri _metricsUri = Pack("Themes/Tokens/Metrics.xaml");
-        private static readonly Uri _shadowsUri = Pack("Themes/Tokens/Shadows.xaml");
+        private static readonly Uri _lightPaletteUri = Pack("Themes/Palette/Palette.Light.xaml");
         private static readonly Uri _defaultsUri = Pack("Themes/Crystal.Defaults.xaml");
         private static readonly Uri _lightUri = Pack("Themes/Schemes/Light.xaml");
         private static readonly Uri _darkUri = Pack("Themes/Schemes/Dark.xaml");
@@ -45,6 +45,8 @@ namespace Crystal.UI.Theming
         /// <param name="theme">The theme variant the dictionary is built for.</param>
         /// <param name="baseRadius">The base corner radius the theme uses, a finite number greater than or equal to zero.</param>
         /// <param name="includeControls">Whether the keys of the control library are included in the dictionary.</param>
+        /// <remarks>Creating a theme selects it globally through <see cref="ThemeManager.SetTheme" /> for the
+        /// given variant; construct themes through <see cref="ThemeManager" /> when that is not wanted.</remarks>
         public CrystalTheme(
             CrystalThemeVariant theme,
             double baseRadius = DefaultBaseRadius,
@@ -60,7 +62,9 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Active theme (Light by default)
+        /// Active theme (Light by default). This property is a process-wide setting: getting it returns
+        /// <see cref="ThemeManager.Theme" /> and setting it calls <see cref="ThemeManager.SetTheme" />, so
+        /// assigning it (including through the constructor) re-themes every window that shares the theme.
         /// </summary>
         public CrystalThemeVariant Theme
         {
@@ -89,7 +93,7 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
-        /// Automatically merge Themes/Controls.xaml (true by default).
+        /// Automatically merge Themes/Crystal.Defaults.xaml (true by default).
         /// Lets you include the whole library with one tag in App.xaml.
         /// </summary>
         public bool IncludeControls
@@ -129,7 +133,6 @@ namespace Crystal.UI.Theming
             MergedDictionaries.Clear();
 
             MergedDictionaries.Add(new ResourceDictionary { Source = _metricsUri });
-            MergedDictionaries.Add(new ResourceDictionary { Source = _shadowsUri });
 
             // 2. Radius scale
             ApplyRadiusScale(_baseRadius);
@@ -219,11 +222,50 @@ namespace Crystal.UI.Theming
 
             CollectPaletteColors(themeDictionary, generated);
 
+            // The High Contrast scheme defines no palette colours, so PaletteBrush lookups would miss:
+            // synthesize them from the Light palette names mapped onto system colours.
+            if (generated.Count == 0)
+                CollectHighContrastPaletteBrushes(generated);
+
             foreach (var (key, brush) in generated)
             {
                 if (!themeDictionary.Contains(key))
                     themeDictionary[key] = brush;
             }
+        }
+
+
+        private static void CollectHighContrastPaletteBrushes(List<(string Key, SolidColorBrush Brush)> target)
+        {
+            var lightPalette = new ResourceDictionary { Source = _lightPaletteUri };
+
+            foreach (DictionaryEntry entry in lightPalette)
+            {
+                if (entry.Key is not string key ||
+                    !key.StartsWith(_paletteColorPrefix, StringComparison.Ordinal) ||
+                    entry.Value is not Color)
+                {
+                    continue;
+                }
+
+                var suffix = key.Substring(_paletteColorPrefix.Length);
+                var color = HighContrastPaletteColor(suffix);
+                var brush = new SolidColorBrush(color);
+                brush.Freeze();
+                target.Add((_paletteBrushPrefix + suffix, brush));
+            }
+        }
+
+        private static Color HighContrastPaletteColor(string suffix)
+        {
+            const string neutralPrefix = "Neutral.";
+            if (suffix.StartsWith(neutralPrefix, StringComparison.Ordinal) &&
+                int.TryParse(suffix.Substring(neutralPrefix.Length), out var shade))
+            {
+                return shade >= 6 ? SystemColors.WindowTextColor : SystemColors.GrayTextColor;
+            }
+
+            return SystemColors.HighlightColor;
         }
 
         private static void CollectPaletteColors(

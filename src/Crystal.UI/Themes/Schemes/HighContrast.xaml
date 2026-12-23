@@ -9,6 +9,7 @@
          HotTrack for links and accent text, GrayText for muted text, WindowFrame for borders).
          Select it with ThemeManager.SetTheme(CrystalThemeVariant.HighContrast). -->
 
+    <SolidColorBrush x:Key="Crystal.Brush.Skeleton" Color="{x:Static SystemColors.ControlColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background" Color="{x:Static SystemColors.WindowColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background.Inset" Color="{x:Static SystemColors.WindowColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Foreground" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
@@ -234,4 +235,38 @@
     <SolidColorBrush x:Key="Crystal.Brush.Palette.Neutral.8" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Palette.Neutral.10" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Palette.Neutral.11" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
+
+    <!-- Elevation shadows (per theme) -->
+    <DropShadowEffect x:Key="Crystal.Shadow.Sm"
+                      BlurRadius="4"
+                      Direction="270"
+                      Opacity="0"
+                      RenderingBias="Performance"
+                      ShadowDepth="1"
+                      Color="{x:Static SystemColors.WindowTextColor}"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Md"
+                      BlurRadius="10"
+                      Direction="270"
+                      Opacity="0"
+                      RenderingBias="Performance"
+                      ShadowDepth="3"
+                      Color="{x:Static SystemColors.WindowTextColor}"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Lg"
+                      BlurRadius="20"
+                      Direction="270"
+                      Opacity="0"
+                      RenderingBias="Performance"
+                      ShadowDepth="6"
+                      Color="{x:Static SystemColors.WindowTextColor}"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Xl"
+                      BlurRadius="32"
+                      Direction="270"
+                      Opacity="0"
+                      RenderingBias="Performance"
+                      ShadowDepth="10"
+                      Color="{x:Static SystemColors.WindowTextColor}"
+                      po:Freeze="True" />
 </ResourceDictionary>

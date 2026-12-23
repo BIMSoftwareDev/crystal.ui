@@ -6,6 +6,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converts a drawer offset and a dock side to the margin that moves the drawer out of view.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public sealed class DrawerOffsetConverter : IValueConverter
     {
         /// <summary>Gets the shared instance of the converter, for use in XAML.</summary>

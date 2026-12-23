@@ -120,12 +120,12 @@
                     <controls:DialogHost.DialogContent>
                         <StackPanel Width="340">
                             <TextBlock Text="Quick tag creation"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
+                                       FontSize="{DynamicResource Crystal.FontSize.Large}"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                        Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                             <TextBlock Margin="0,6,0,14"
                                        Text="Enter the name of a new tag to filter the components in the gallery."
-                                       FontSize="13"
+                                       FontSize="{DynamicResource Crystal.FontSize.Body}"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
 
@@ -227,8 +227,8 @@
                                    Padding="0">
             <localcontrols:DemoSection.HeaderContent>
                 <TextBlock Text="{Binding LastResultText}"
-                           FontSize="12"
-                           FontWeight="Medium"
+                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                           FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                            Foreground="{DynamicResource Crystal.Brush.Primary}"
                            VerticalAlignment="Center" />
             </localcontrols:DemoSection.HeaderContent>

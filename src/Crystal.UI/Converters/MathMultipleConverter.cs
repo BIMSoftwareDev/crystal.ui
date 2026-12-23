@@ -4,6 +4,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Applies an arithmetic operation to the first two of the given values.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public sealed class MathMultipleConverter : IMultiValueConverter
     {
         /// <summary>Gets or sets the arithmetic operation applied to the values; addition by default.</summary>

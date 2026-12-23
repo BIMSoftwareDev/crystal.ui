@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Shows an element when its numeric value is not zero and collapses it otherwise.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NotZeroToVisibilityConverter : IValueConverter
     {
         /// <summary>

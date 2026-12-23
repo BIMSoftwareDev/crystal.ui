@@ -127,7 +127,7 @@
                                                     Visibility="Collapsed"
                                                     Margin="{Binding Path=(controls:GroupBoxAssist.DescriptionMargin), RelativeSource={RelativeSource TemplatedParent}}"
                                                     TextElement.FontSize="{Binding Path=(controls:GroupBoxAssist.DescriptionFontSize), RelativeSource={RelativeSource TemplatedParent}}"
-                                                    TextElement.FontWeight="Normal"
+                                                    TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Normal}"
                                                     TextElement.Foreground="{Binding Path=(controls:GroupBoxAssist.DescriptionForeground), RelativeSource={RelativeSource TemplatedParent}}">
                                                 <ContentPresenter x:Name="PART_DescriptionPresenter"
                                                                   Content="{Binding Path=(controls:GroupBoxAssist.Description), RelativeSource={RelativeSource TemplatedParent}}"

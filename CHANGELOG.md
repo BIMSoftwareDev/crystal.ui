@@ -4,6 +4,41 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.3.5] — 2026-12-23
+
+### Fixed
+
+- Slice 6-B of the round-6 audit (`F6-ARCH-01` … `F6-ARCH-10`, `F6-DSGN-04` … `F6-DSGN-12`, `F6-CMP-05`,
+  `F6-CMP-08`, `F6-CMP-09`, `F6-CMP-10` noted, `F6-DOCS-10`, `F6-PM-10`): the `http://schemas.crystalui.dev/xaml`
+  namespace now maps `Crystal.UI.Controls`, `Crystal.UI.Converters` and `Crystal.UI.Localization`, so the
+  quick-start `<crystal:CrystalWindow>` compiles (with a parse smoke test); the four dead `CrystalThemeKeys`
+  constants resolve now (`Crystal.Brush.Skeleton` in every scheme, `Crystal.FontFamily.Brand`,
+  `Crystal.Badge.MinHeight`, `Crystal.Motion.Shimmer`) and a guard test resolves every constant;
+  code-driven animations read their durations from the theme (`MotionDurations`, with the built-in timings
+  as fallbacks) at the actionbar and tree-collapse sites; High Contrast synthesizes the
+  `Crystal.Brush.Palette.*` brushes from the Light palette names, so `PaletteBrush` rendering there no longer
+  misses its keys; `CrystalTheme.Theme` documents its process-wide effect; the converter resources live in
+  one dictionary (`Themes/Converters.xaml`) instead of nine copies, and the duplicate focus trigger in the
+  text box template is gone; `ClearText` is internal and the API snapshot excludes the `Internal` namespace
+  and the XAML-generated helper type; the light scheme no longer carries a designer note into `TOKENS.md`;
+  the radius scale is documented in `docs/TOKENS.md` (generated section); the tool-tip delay metrics are
+  wired (`ToolTipService` setters, the menu popup max height) and `ToolTipAssist` defaults to the token
+  value; single-value margins/paddings and exact-match corner radii use the spacing/radius tokens; easing
+  functions are shared tokens (`Crystal.Easing.*`, the two one-off keys moved into `Metrics.xaml`);
+  typography has the missing size/weight tokens and the demo uses them; elevation shadows are per theme
+  (Light unchanged, Dark light-edged, High Contrast none); `SideNavigation`, `NavigationRail`,
+  `ListSortDirectionIndicator` and `Snackbars` finally have templates, `Slider`, `ListBox`/`ListBoxItem`
+  and a global `ToggleButton` style exist, and the READMEs no longer promise styles for `DatePicker`,
+  `Calendar` and `RichTextBox`, which keep the default Windows styles; the demo gained navigation and
+  resizable-text-box sections. `F6-DSGN-11` (hue tag keys) is accepted as an intentional feature and
+  `F6-CMP-10` (the two switch templates) is left duplicated — both noted in the audit.
+
+### Deprecated
+
+- The converters the theme never used are marked `[Obsolete]` (removal in 2.0), as are the three
+  `GroupBoxAssist` members whose messages did not name a removal version.
+
+
 ## [1.3.4] — 2026-12-23
 
 ### Fixed

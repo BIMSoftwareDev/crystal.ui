@@ -48,25 +48,19 @@
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -77,25 +71,19 @@
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
                                                              Duration="{StaticResource Crystal.Motion.Normal}">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
+                                                <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Decelerate}</DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualTransition>
@@ -231,7 +219,7 @@
                                             Visibility="Collapsed"
                                             Margin="{Binding Path=(controls:ExpanderAssist.DescriptionMargin), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                             TextElement.FontSize="{Binding Path=(controls:ExpanderAssist.DescriptionFontSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
-                                            TextElement.FontWeight="Normal"
+                                            TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Normal}"
                                             TextElement.Foreground="{Binding Path=(controls:ExpanderAssist.DescriptionForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}">
                                         <ContentPresenter Content="{Binding Path=(controls:ExpanderAssist.Description), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                                           ContentTemplate="{Binding Path=(controls:ExpanderAssist.DescriptionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"

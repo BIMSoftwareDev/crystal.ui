@@ -339,7 +339,7 @@
                                           PopupAnimation="Fade"
                                           AllowsTransparency="True">
                             <ContentControl x:Name="PART_PopupContentControl"
-                                            Margin="12"
+                                            Margin="{DynamicResource Crystal.Spacing.Md}"
                                             Content="{TemplateBinding PopupContent}"
                                             ContentTemplate="{TemplateBinding PopupContentTemplate}"
                                             Focusable="False" />

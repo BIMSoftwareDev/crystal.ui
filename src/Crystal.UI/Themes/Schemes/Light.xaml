@@ -9,6 +9,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Surfaces -->
+    <SolidColorBrush x:Key="Crystal.Brush.Skeleton" Color="{StaticResource Crystal.Palette.Neutral.3}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background"              Color="{StaticResource Crystal.Palette.Neutral.0}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Background.Inset"        Color="{StaticResource Crystal.Palette.Neutral.1}"  po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Foreground"              Color="{StaticResource Crystal.Palette.Neutral.13}" po:Freeze="True" />
@@ -151,7 +152,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Hover"      Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.20" />
     <SolidColorBrush x:Key="Crystal.Brush.Actionbar.Destructive.Pressed"    Color="{StaticResource Crystal.Palette.Red.4}"      po:Freeze="True" Opacity="0.30" />
 
-    <!-- ActionList / Menu. ⚠ In index.css both hover and selected = neutral-7, check with the designer -->
+    <!-- ActionList / Menu -->
     <SolidColorBrush x:Key="Crystal.Brush.Hover"                   Color="{StaticResource Crystal.Palette.Neutral.7}"  po:Freeze="True" Opacity="0.1" />
     <SolidColorBrush x:Key="Crystal.Brush.Selected"                Color="{StaticResource Crystal.Palette.Neutral.8}"  po:Freeze="True" Opacity="0.15" />
     <SolidColorBrush x:Key="Crystal.Brush.State.Foreground"       Color="{StaticResource Crystal.Palette.Neutral.13}"  po:Freeze="True" />
@@ -277,4 +278,38 @@
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled"                  Color="{StaticResource Crystal.Palette.Coral.5}"    po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Border"           Color="{StaticResource Crystal.Palette.Coral.6}"    po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground"       Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" />
+
+    <!-- Elevation shadows (per theme) -->
+    <DropShadowEffect x:Key="Crystal.Shadow.Sm"
+                      BlurRadius="4"
+                      Direction="270"
+                      Opacity="0.05"
+                      RenderingBias="Performance"
+                      ShadowDepth="1"
+                      Color="#000000"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Md"
+                      BlurRadius="10"
+                      Direction="270"
+                      Opacity="0.07"
+                      RenderingBias="Performance"
+                      ShadowDepth="3"
+                      Color="#000000"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Lg"
+                      BlurRadius="20"
+                      Direction="270"
+                      Opacity="0.09"
+                      RenderingBias="Performance"
+                      ShadowDepth="6"
+                      Color="#000000"
+                      po:Freeze="True" />
+    <DropShadowEffect x:Key="Crystal.Shadow.Xl"
+                      BlurRadius="32"
+                      Direction="270"
+                      Opacity="0.14"
+                      RenderingBias="Performance"
+                      ShadowDepth="10"
+                      Color="#000000"
+                      po:Freeze="True" />
 </ResourceDictionary>

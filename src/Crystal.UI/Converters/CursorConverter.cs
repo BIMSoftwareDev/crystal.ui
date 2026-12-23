@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Returns the incoming value when it is a <c>Cursor</c>, otherwise a fallback cursor.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public sealed class CursorConverter : IValueConverter
     {
         /// <summary>

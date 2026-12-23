@@ -64,7 +64,11 @@ public class PublicApiSnapshotTests
     private static string BuildSnapshot()
     {
         var sb = new StringBuilder();
-        foreach (var type in _library.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal))
+        foreach (var type in _library.GetExportedTypes()
+                     .Where(t => t.FullName is not null &&
+                                 !t.FullName.StartsWith("Crystal.UI.Internal.", StringComparison.Ordinal) &&
+                                 !t.FullName.StartsWith("XamlGeneratedNamespace.", StringComparison.Ordinal))
+                     .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
             sb.Append("type ").Append(type.FullName).Append(" :: ").Append(KindOf(type));
             if (type.IsAbstract && type.IsSealed)

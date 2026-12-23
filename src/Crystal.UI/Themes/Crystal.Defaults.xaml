@@ -12,6 +12,8 @@
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/GridSplitter.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/GroupBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ListView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ListBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Navigation.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Menu.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/PasswordBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ProgressBar.xaml" />
@@ -19,10 +21,12 @@
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ResizeGrip.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ScrollBar.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ScrollViewer.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Slider.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/SmartHint.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tab.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBlock.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ToggleButton.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/ToolTip.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/TreeView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Window.xaml" />

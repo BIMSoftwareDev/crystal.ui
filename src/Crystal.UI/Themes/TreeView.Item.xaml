@@ -152,7 +152,7 @@
                                     <TextBlock x:Name="PART_CounterText"
                                                Text="{TemplateBinding controls:TreeViewItemAssist.Counter}"
                                                FontSize="{DynamicResource Crystal.FontSize.Badge}"
-                                               FontWeight="Medium"
+                                               FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                                Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center" />

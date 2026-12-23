@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Shows the prefix text of a text field only when the field has a prefix and its hint floats.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class TextFieldPrefixTextVisibilityConverter : IMultiValueConverter
     {
         /// <summary>

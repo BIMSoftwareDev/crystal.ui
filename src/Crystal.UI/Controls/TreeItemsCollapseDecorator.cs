@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Controls
 {
@@ -157,11 +158,11 @@ namespace Crystal.UI.Controls
                 var start = Visibility == Visibility.Visible ? Progress : 0.0;
                 Visibility = Visibility.Visible;
 
-                var progressAnim = new DoubleAnimation(start, 1.0, TimeSpan.FromMilliseconds(160))
+                var progressAnim = new DoubleAnimation(start, 1.0, MotionDurations.Get(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromMilliseconds(160)))
                 {
                     EasingFunction = _easeOut
                 };
-                var opacityAnim = new DoubleAnimation(start, 1.0, TimeSpan.FromMilliseconds(140));
+                var opacityAnim = new DoubleAnimation(start, 1.0, MotionDurations.Get(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromMilliseconds(140)));
 
                 progressAnim.Completed += (_, _) =>
                 {
@@ -178,11 +179,11 @@ namespace Crystal.UI.Controls
             {
                 var start = Visibility == Visibility.Visible ? Progress : 1.0;
 
-                var progressAnim = new DoubleAnimation(start, 0.0, TimeSpan.FromMilliseconds(140))
+                var progressAnim = new DoubleAnimation(start, 0.0, MotionDurations.Get(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromMilliseconds(140)))
                 {
                     EasingFunction = _easeOut
                 };
-                var opacityAnim = new DoubleAnimation(Opacity, 0.0, TimeSpan.FromMilliseconds(110));
+                var opacityAnim = new DoubleAnimation(Opacity, 0.0, MotionDurations.Get(this, CrystalThemeKeys.Motion.Fast, TimeSpan.FromMilliseconds(110)));
 
                 progressAnim.Completed += (_, _) =>
                 {

@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// Value converter that turns a value into a boolean telling whether it is present:
     /// a non-blank string or any other non-null object.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NotNullBooleanConverter : IValueConverter
     {
         /// <summary>Returns <c>true</c> for a non-whitespace string or any other non-null value, <c>false</c> otherwise.</summary>

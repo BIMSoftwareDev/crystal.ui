@@ -405,5 +405,8 @@
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
-    </StackPanel>
+            <localcontrols:DemoSection Title="Resizable text box (ResizableTextBox)">
+            <controls:ResizableTextBox Text="Drag the bottom-right corner to resize me." Height="72" />
+        </localcontrols:DemoSection>
+</StackPanel>
 </UserControl>

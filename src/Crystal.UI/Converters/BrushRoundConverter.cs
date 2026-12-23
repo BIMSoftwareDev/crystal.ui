@@ -5,6 +5,7 @@ using System.Windows.Media;
 namespace Crystal.UI.Converters
 {
     /// <summary>Picks a light or a dark brush according to the perceived brightness of the source colour.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BrushRoundConverter : IValueConverter
     {
         /// <summary>Brush returned for light source colours; white by default.</summary>

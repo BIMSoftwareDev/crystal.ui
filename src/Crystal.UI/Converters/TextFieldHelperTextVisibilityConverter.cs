@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converts the helper text of a text field to a visibility: visible when the text is not empty.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class TextFieldHelperTextVisibilityConverter : IValueConverter
     {
         /// <summary>Gets or sets the visibility shown when the value is null or an empty string; collapsed by default.</summary>

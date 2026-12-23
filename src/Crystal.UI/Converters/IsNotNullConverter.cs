@@ -6,6 +6,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converts a value to <c>true</c> when it is not null.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class IsNotNullConverter : IValueConverter
     {
         /// <summary>

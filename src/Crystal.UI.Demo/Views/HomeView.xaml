@@ -162,7 +162,7 @@
                             <TextBlock Text="Crystal UI XAML ToolKit  ·  NET Framework 4.8 &amp; NET 8"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
-                                       FontWeight="Medium"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                        Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
                         </StackPanel>
                     </controls:Tag>
@@ -171,8 +171,8 @@
                                HorizontalAlignment="Center"
                                Text="Welcome to Crystal UI"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                               FontSize="30"
-                               FontWeight="Bold"
+                               FontSize="{DynamicResource Crystal.FontSize.Display}"
+                               FontWeight="{DynamicResource Crystal.FontWeight.Bold}"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}"
                                TextAlignment="Center" />
 
@@ -181,7 +181,7 @@
                                HorizontalAlignment="Center"
                                Text="A modern design system and set of XAML components for WPF, combining the functional expressiveness of Material Design with the clean engineering aesthetics of shadcn/ui."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                               FontSize="14"
+                               FontSize="{DynamicResource Crystal.FontSize.Small}"
                                LineHeight="22"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                TextAlignment="Center"
@@ -219,7 +219,7 @@
                                 <TextBlock x:Name="NuGetButtonText"
                                            Text="dotnet add package Crystal.UI"
                                            FontFamily="{StaticResource XamlDisplay.Font.Mono}"
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -304,8 +304,8 @@
                                Text="A hybrid of Material Design, shadcn/ui and GitHub Primer"
                                TextWrapping="Wrap"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource Crystal.FontSize.Small}"
+                               FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
@@ -344,8 +344,8 @@
                     <TextBlock Margin="0,14,0,0"
                                Text="Semantic tokens and radii"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource Crystal.FontSize.Small}"
+                               FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
@@ -384,8 +384,8 @@
                     <TextBlock Margin="0,14,0,0"
                                Text="Performance without compromises"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource Crystal.FontSize.Small}"
+                               FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
@@ -450,8 +450,8 @@
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="Markup inspector &lt;/&gt;"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
+                                           FontSize="{DynamicResource Crystal.FontSize.Body}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
                                            Text="Click the &lt;/&gt; button next to any example to open a pop-up window with the formatted XAML code."
@@ -484,8 +484,8 @@
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="Live switching between Light / Dark"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
+                                           FontSize="{DynamicResource Crystal.FontSize.Body}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
                                            Text="The toggle in the top right corner of the window switches the theme on the fly without recreating the visual tree of the pages."
@@ -518,8 +518,8 @@
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="Built-in CrystalWindow services"
                                            FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
+                                           FontSize="{DynamicResource Crystal.FontSize.Body}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}"
                                            Foreground="{DynamicResource Crystal.Brush.Foreground}" />
                                 <TextBlock Margin="0,3,0,0"
                                            Text="The Window, Banner, Snackbar and DialogHost sections demonstrate the system overlays right in the current window."
@@ -566,7 +566,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="github.com/andreev777/Crystal.UI"
                                    FontFamily="{StaticResource XamlDisplay.Font.Mono}"
-                                   FontSize="12"
+                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>

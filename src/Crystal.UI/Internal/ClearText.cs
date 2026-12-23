@@ -9,7 +9,7 @@ namespace Crystal.UI.Internal
     /// Attached behavior that binds a clear routed command to a text input so the input can be emptied
     /// from a command, a key binding or a button.
     /// </summary>
-    public static class ClearText
+    internal static class ClearText
     {
         /// <summary>The routed command that clears the value of the element it is executed on.</summary>
         public static readonly RoutedCommand ClearCommand = new();

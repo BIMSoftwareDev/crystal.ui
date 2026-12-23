@@ -170,7 +170,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Identifies the obsolete attached property that mirrors <c>IsHeaderDividerVisible</c>.
         /// </summary>
-        [Obsolete("Use IsHeaderDividerVisible for consistency with Card.")]
+        [Obsolete("Use IsHeaderDividerVisible for consistency with Card. Removal in 2.0.")]
         public static readonly DependencyProperty ShowUnderlineProperty =
             DependencyProperty.RegisterAttached(
                 "ShowUnderline",
@@ -182,7 +182,7 @@ namespace Crystal.UI.Controls
         /// Gets the obsolete underline flag, which mirrors the divider visibility of the header.
         /// </summary>
         /// <param name="element">The element whose attached property value is read.</param>
-        [Obsolete("Use GetIsHeaderDividerVisible.")]
+        [Obsolete("Use GetIsHeaderDividerVisible. Removal in 2.0.")]
         public static bool GetShowUnderline(DependencyObject element)
             => (bool)element.GetValue(ShowUnderlineProperty);
 
@@ -191,7 +191,7 @@ namespace Crystal.UI.Controls
         /// </summary>
         /// <param name="element">The element whose attached property value is set.</param>
         /// <param name="value">The value to set.</param>
-        [Obsolete("Use SetIsHeaderDividerVisible.")]
+        [Obsolete("Use SetIsHeaderDividerVisible. Removal in 2.0.")]
         public static void SetShowUnderline(DependencyObject element, bool value)
             => element.SetValue(ShowUnderlineProperty, value);
 

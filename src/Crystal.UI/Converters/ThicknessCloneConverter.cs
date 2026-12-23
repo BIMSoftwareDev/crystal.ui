@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that copies selected edges of a thickness into a new one, replacing the other edges with a fixed value or offsetting them.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class ThicknessCloneConverter : IValueConverter
     {
         /// <summary>

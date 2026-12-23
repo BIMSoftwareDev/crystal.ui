@@ -4,6 +4,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that tells whether a bound value is a non-zero number.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NotZeroConverter : IValueConverter
     {
         /// <summary>Returns <c>true</c> for a numeric value other than zero, <c>false</c> for zero, and <c>null</c> when the value is not numeric.</summary>

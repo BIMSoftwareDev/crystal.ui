@@ -4,8 +4,10 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
                     mc:Ignorable="po">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
+    </ResourceDictionary.MergedDictionaries>
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
     <StreamGeometry x:Key="Crystal.Geometry.TextBox.ResizeLines" po:Freeze="True">M 7.5,0.5 L 0.5,7.5 M 7.5,4.5 L 4.5,7.5</StreamGeometry>
     <ScaleTransform x:Key="Crystal.Transform.TextBox.FlipX" ScaleX="-1" ScaleY="1" po:Freeze="True" />

@@ -4,6 +4,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that turns a height into a uniform corner radius, giving a control pill-shaped ends.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class HeightToUniformCornerRadiusConverter : IValueConverter
     {
         /// <summary>Returns half of the bound height, so both ends of a control become fully rounded.</summary>

@@ -6,11 +6,11 @@
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
                     mc:Ignorable="po">
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Tokens/Metrics.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 
-    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
     <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Close" po:Freeze="True">M 3.5,3.5 L 12.5,12.5 M 12.5,3.5 L 3.5,12.5</StreamGeometry>
     <StreamGeometry x:Key="Crystal.Geometry.Snackbar.Info" po:Freeze="True">M 8,1.5 A 6.5,6.5 0 1 1 7.999,1.5 Z M 8,7.2 L 8,11.2 M 8,4.8 L 8.01,4.8</StreamGeometry>
@@ -100,9 +100,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -114,9 +112,7 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -212,17 +208,13 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Fast}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -234,16 +226,12 @@
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_BaseGlyph"
                                                          Storyboard.TargetProperty="Opacity"
                                                          Duration="{StaticResource Crystal.Motion.Normal}">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut" />
-                                            </DoubleAnimation.EasingFunction>
+                                            <DoubleAnimation.EasingFunction>{StaticResource Crystal.Easing.Standard}</DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>

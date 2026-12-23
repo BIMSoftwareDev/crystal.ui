@@ -31,7 +31,7 @@ namespace Crystal.UI.Controls
         /// <param name="showDuration">The time in milliseconds a tooltip stays visible.</param>
         /// <param name="showOnDisabled">Whether a tooltip is shown for a disabled element.</param>
         public static void ApplyDefaultServiceTimings(
-            int initialShowDelay = 250,
+            int initialShowDelay = 150,
             int betweenShowDelay = 100,
             int showDuration = 12000,
             bool showOnDisabled = true)

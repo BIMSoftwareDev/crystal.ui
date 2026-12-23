@@ -276,10 +276,9 @@
         }
 
         /// <summary>
-        /// Direct SolidColorBrush keys for every palette shade (adapt to Light/Dark).
-        /// Key format: Crystal.Brush.Palette.{Scale}.{Shade}
+        /// Theme keys of the raw palette brushes (white, black and the numbered ramps):
+        /// <c>Crystal.Brush.Palette.{Scale}.{Shade}</c>, adapted to the active theme.
         /// </summary>
-        /// <summary>Theme keys of the raw palette brushes (white, black and the numbered ramps).</summary>
         public static class PaletteBrushes
         {
             /// <summary>Theme key of the <c>Crystal.Brush.Palette.White</c> white palette brush.</summary>

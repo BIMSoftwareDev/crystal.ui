@@ -11,8 +11,6 @@ namespace Crystal.UI.Theming
         [ThreadStatic]
         private static Dictionary<Uri, ResourceDictionary>? _sharedCache;
 
-        private static readonly DependencyObject _designModeProbe = new();
-
         private Uri? _source;
 
         /// <summary>
@@ -28,7 +26,9 @@ namespace Crystal.UI.Theming
 
                 _source = value;
 
-                if (DesignerProperties.GetIsInDesignMode(_designModeProbe))
+                // A DependencyObject belongs to the thread that created it, so the design-mode probe
+                // cannot be a shared static instance; this runs rarely (design time), so create one per call.
+                if (DesignerProperties.GetIsInDesignMode(new DependencyObject()))
                 {
                     base.Source = value;
                     return;

@@ -7,6 +7,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that shows its target while the bound value is not <c>null</c>.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NotNullToVisibilityConverter : IValueConverter
     {
         /// <summary>

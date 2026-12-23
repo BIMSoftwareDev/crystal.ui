@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that shows an element only when every bound boolean value is <c>true</c>.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class BooleanAndToVisibilityConverter : IMultiValueConverter
     {
         private readonly BooleanAndConverter _booleanAndConverter = new();

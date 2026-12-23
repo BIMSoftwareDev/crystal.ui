@@ -51,7 +51,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Heading" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="20 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="20 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="{DynamicResource Crystal.FontSize.Caption}" />
                         <TextBlock Grid.Column="2"
                                    Text="Heading — heading font family (Comfortaa)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Heading}"
@@ -66,12 +66,12 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Title" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="15 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="15 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="{DynamicResource Crystal.FontSize.Caption}" />
                         <TextBlock Grid.Column="2"
                                    Text="Title — card and modal window headings (Inter)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                    FontSize="{DynamicResource Crystal.FontSize.Title}"
-                                   FontWeight="SemiBold" />
+                                   FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </Grid>
 
                     <Grid Margin="0,0,0,14">
@@ -81,7 +81,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Body" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="13 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="13 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="{DynamicResource Crystal.FontSize.Caption}" />
                         <TextBlock Grid.Column="2"
                                    Text="Body — main text of controls and tables (Inter)"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
@@ -95,7 +95,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Crystal.FontSize.Caption" VerticalAlignment="Center" Style="{StaticResource TokenKeyTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="12 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="12 px" VerticalAlignment="Center" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="{DynamicResource Crystal.FontSize.Caption}" />
                         <TextBlock Grid.Column="2"
                                    Text="Caption — secondary labels, hints and metadata"
                                    FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
@@ -141,7 +141,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Sm}" />
-                        <TextBlock Margin="0,8,0,0" Text="Sm (0.6x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Sm (0.6x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
@@ -150,7 +150,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Md}" />
-                        <TextBlock Margin="0,8,0,0" Text="Md (0.8x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Md (0.8x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
@@ -159,7 +159,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Lg}" />
-                        <TextBlock Margin="0,8,0,0" Text="Lg (1.0x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Lg (1.0x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
@@ -168,7 +168,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Xl}" />
-                        <TextBlock Margin="0,8,0,0" Text="Xl (1.4x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Xl (1.4x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
@@ -177,7 +177,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Xl2}" />
-                        <TextBlock Margin="0,8,0,0" Text="Xl2 (1.8x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Xl2 (1.8x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
@@ -186,7 +186,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Xl3}" />
-                        <TextBlock Margin="0,8,0,0" Text="Xl3 (2.2x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Xl3 (2.2x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
                     <StackPanel>
@@ -195,7 +195,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
                                 CornerRadius="{DynamicResource Crystal.Radius.Xl4}" />
-                        <TextBlock Margin="0,8,0,0" Text="Xl4 (2.6x)" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,8,0,0" Text="Xl4 (2.6x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
                 </WrapPanel>
             </smtx:XamlDisplay>
@@ -214,37 +214,37 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Xs" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="4 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="4 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Xs}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
 
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Sm" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="8 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="8 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Sm}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
 
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Md" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="12 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="12 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Md}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
 
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Lg" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="16 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="16 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Lg}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
 
                     <DockPanel Margin="0,0,0,10">
                         <TextBlock Width="140" Text="Crystal.Spacing.Xl" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="24 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="24 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Xl}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
 
                     <DockPanel>
                         <TextBlock Width="140" Text="Crystal.Spacing.Xxl" Style="{StaticResource TokenKeyTextStyle}" VerticalAlignment="Center" />
-                        <TextBlock Width="44" Text="32 px" FontSize="12" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
+                        <TextBlock Width="44" Text="32 px" FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" VerticalAlignment="Center" />
                         <Border Width="{DynamicResource Crystal.Spacing.Xxl}" Height="14" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Crystal.Brush.Primary}" />
                     </DockPanel>
                 </StackPanel>
@@ -272,7 +272,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.ButtonSm}">
-                            <TextBlock Text="Sm · 28px" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="Sm · 28px" FontSize="{DynamicResource Crystal.FontSize.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
 
@@ -283,7 +283,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.Control}">
-                            <TextBlock Text="Md · 32px" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="Md · 32px" FontSize="{DynamicResource Crystal.FontSize.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
 
@@ -294,7 +294,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource Crystal.Radius.Control}">
-                            <TextBlock Text="Lg · 36px" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="Lg · 36px" FontSize="{DynamicResource Crystal.FontSize.Body}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
                 </WrapPanel>

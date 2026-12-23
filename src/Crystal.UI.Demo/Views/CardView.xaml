@@ -36,8 +36,8 @@
                         <controls:Card Width="300">
                             <StackPanel>
                                 <TextBlock Text="Quick note"
-                                           FontSize="15"
-                                           FontWeight="SemiBold" />
+                                           FontSize="{DynamicResource Crystal.FontSize.Title}"
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,6,0,0"
                                            Text="A minimalistic card without a dedicated header and footer for compact widgets."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -111,7 +111,7 @@
                             </controls:Card.Header>
 
                             <StackPanel>
-                                <TextBlock Text="Repository: Crystal.UI" FontWeight="Medium" />
+                                <TextBlock Text="Repository: Crystal.UI" FontWeight="{DynamicResource Crystal.FontWeight.Medium}" />
                                 <TextBlock Margin="0,4,0,0"
                                            Text="A library of modern WPF components with light and dark theme support."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -122,7 +122,7 @@
                                 <DockPanel>
                                     <TextBlock Text="Modified 2 hours ago"
                                                VerticalAlignment="Center"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     <Button DockPanel.Dock="Right"
                                             Content="Open"
@@ -145,10 +145,10 @@
                                             Style="{StaticResource Crystal.Button.Outline}" />
 
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="A compact badge" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock Text="A compact badge" FontSize="{DynamicResource Crystal.FontSize.Small}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                         <TextBlock Text="Header section only"
-                                                   FontSize="12"
-                                                   FontWeight="Normal"
+                                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                                   FontWeight="{DynamicResource Crystal.FontWeight.Normal}"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
@@ -176,8 +176,8 @@
                                     <StackPanel HorizontalAlignment="Center"
                                                 VerticalAlignment="Center">
                                         <TextBlock Text="MEDIA HEADER"
-                                                   FontSize="12"
-                                                   FontWeight="Bold"
+                                                   FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                                                   FontWeight="{DynamicResource Crystal.FontWeight.Bold}"
                                                    Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                                     </StackPanel>
                                 </Border>
@@ -185,7 +185,7 @@
 
                             <StackPanel>
                                 <TextBlock Text="Geometric clipping"
-                                           FontWeight="SemiBold" />
+                                           FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                                 <TextBlock Margin="0,4,0,0"
                                            Text="A header without padding is neatly rounded to the inner corners of the card."
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -194,7 +194,7 @@
 
                             <controls:Card.Footer>
                                 <TextBlock Text="ClipContent = True"
-                                           FontSize="12"
+                                           FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </controls:Card.Footer>
                         </controls:Card>
@@ -304,7 +304,7 @@
                     <controls:Card.Header>
                         <DockPanel>
                             <TextBlock Text="A customizable card"
-                                       FontWeight="Medium"
+                                       FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                                        VerticalAlignment="Center" />
                         </DockPanel>
                     </controls:Card.Header>

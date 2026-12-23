@@ -8,6 +8,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that decides where the action button of a snackbar goes: beside the message or on its own line below it.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class SnackbarActionButtonPlacementModeConverter : IMultiValueConverter
     {
         /// <summary>

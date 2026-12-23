@@ -5,6 +5,7 @@ using System.Windows.Data;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that maps a <c>null</c> value to one visibility and any other value to another.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NullableToVisibilityConverter : IValueConverter
     {
         /// <summary>Visibility returned when the bound value is <c>null</c>; defaults to <c>Collapsed</c>.</summary>

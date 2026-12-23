@@ -6,6 +6,7 @@ using Crystal.UI.Controls;
 namespace Crystal.UI.Converters
 {
     /// <summary>Converter that resolves the hint proxy fabric of a control, used to bind the placeholder of a field.</summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class HintProxyFabricConverter : IValueConverter
     {
         private static readonly Lazy<HintProxyFabricConverter> _instance = new();

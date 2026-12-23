@@ -9,6 +9,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Value converter that makes an element visible only when the bound collection has at least one item.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class ObjectCollectionToVisibilityConverter : IValueConverter
     {
         /// <summary>Visibility returned when the bound collection is empty or is not a collection. Default is <c>Visibility.Collapsed</c>.</summary>

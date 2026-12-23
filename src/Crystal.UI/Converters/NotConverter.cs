@@ -6,6 +6,7 @@ namespace Crystal.UI.Converters
     /// <summary>
     /// Converter that negates a boolean value.
     /// </summary>
+    [System.Obsolete("Not used by the Crystal.UI theme; scheduled for removal in 2.0.")]
     public class NotConverter : IValueConverter
     {
         /// <summary>

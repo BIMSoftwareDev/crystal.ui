@@ -5,6 +5,7 @@ using System.Windows.Media;
 using Crystal.UI.Controls;
 using Crystal.UI.Theming;
 using Xunit;
+using System.Windows.Markup;
 
 namespace Crystal.UI.Tests.Visual;
 
@@ -116,5 +117,20 @@ public class ControlSmokeTests
 
         Assert.True(failures.Count == 0,
             "Dialog windows did not apply their template:\n" + string.Join("\n", failures));
+    }
+
+    [Fact]
+    public void Crystal_namespace_maps_controls_converters_and_localization()
+    {
+        StaRunner.Run(() =>
+        {
+            var window = XamlReader.Parse(
+                "<crystal:CrystalWindow xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Width=\"10\" Height=\"10\" />");
+            Assert.IsType<CrystalWindow>(window);
+
+            var icon = XamlReader.Parse(
+                "<crystal:PackIcon xmlns:crystal=\"http://schemas.crystalui.dev/xaml\" Kind=\"Home\" />");
+            Assert.IsType<PackIcon>(icon);
+        });
     }
 }

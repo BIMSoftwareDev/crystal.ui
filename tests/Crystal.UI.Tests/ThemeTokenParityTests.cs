@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using Crystal.UI.Theming;
@@ -179,6 +180,48 @@ public class ThemeTokenParityTests
                 : CrystalThemeVariant.Light;
             Assert.Equal(expected, ThemeManager.GetSystemTheme());
         });
+    }
+
+
+
+    [Fact]
+    public void High_contrast_theme_generates_palette_brushes()
+    {
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.HighContrast, includeControls: false);
+
+            var green = Assert.IsType<SolidColorBrush>(theme["Crystal.Brush.Palette.Green.5"]);
+            Assert.Equal(SystemColors.HighlightColor, green.Color);
+
+            var neutral = Assert.IsType<SolidColorBrush>(theme["Crystal.Brush.Palette.Neutral.9"]);
+            Assert.Equal(SystemColors.WindowTextColor, neutral.Color);
+        });
+    }
+
+    [Fact]
+    public void Every_crystal_theme_key_constant_resolves_in_the_light_theme()
+    {
+        var missing = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            foreach (var type in typeof(CrystalThemeKeys).GetNestedTypes(BindingFlags.Public))
+            {
+                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+                {
+                    if (!field.IsLiteral || field.GetRawConstantValue() is not string key)
+                        continue;
+
+                    if (!theme.Contains(key))
+                        missing.Add($"{type.Name}.{field.Name} = {key}");
+                }
+            }
+        });
+
+        Assert.True(missing.Count == 0,
+            "CrystalThemeKeys constants that do not resolve in the Light theme:\n" + string.Join("\n", missing));
     }
 
     [Fact]

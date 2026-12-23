@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 
 namespace Crystal.UI.Theming
 {
@@ -54,7 +55,15 @@ namespace Crystal.UI.Theming
                 for (var i = _targets.Count - 1; i >= 0; i--)
                 {
                     if (_targets[i].TryGetTarget(out var target))
-                        target.RefreshMotionDurations();
+                        try
+                        {
+                            target.RefreshMotionDurations();
+                        }
+                        catch (Exception ex)
+                        {
+                            // One faulty registered theme must not block the others (F8-ARCH-01).
+                            Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                        }
                     else
                         _targets.RemoveAt(i);
                 }
@@ -80,7 +89,15 @@ namespace Crystal.UI.Theming
             {
                 if (_targets[i].TryGetTarget(out var target))
                 {
-                    target.ApplyTheme(theme);
+                    try
+                    {
+                        target.ApplyTheme(theme);
+                    }
+                    catch (Exception ex)
+                    {
+                        // One faulty registered theme must not block the switch for the others (F8-ARCH-01).
+                        Trace.TraceError($"Crystal.UI: applying the {theme} theme to a registered theme failed: {ex}");
+                    }
                 }
                 else
                 {

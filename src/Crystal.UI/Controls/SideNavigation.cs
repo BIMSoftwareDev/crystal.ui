@@ -31,6 +31,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Brush of the navigation item icons; when <c>null</c> the theme foreground is used.
         /// </summary>
+        [Obsolete("Not consumed by the item template since 1.4.0 (icons inherit the item Foreground, including the selected state). Scheduled for removal in 2.0.")]
         public Brush IconForeground
         {
             get => (Brush)GetValue(IconForegroundProperty);
@@ -126,6 +127,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Opacity of <c>SelectionBackground</c> on the selected item. 0.08 by default.
         /// </summary>
+        [Obsolete("Not consumed by the item template (the selected background is the opaque SelectionBackground brush). Scheduled for removal in 2.0.")]
         public double SelectionBackgroundOpacity
         {
             get => (double)GetValue(SelectionBackgroundOpacityProperty);

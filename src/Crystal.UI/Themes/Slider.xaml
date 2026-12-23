@@ -50,6 +50,7 @@
                                         <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
                                     </Track.DecreaseRepeatButton>
                                 </Track>
+                                <!-- TickBar is horizontal-only; vertical sliders show no ticks (F8-CMP-01 partial). -->
                                 <TickBar x:Name="PART_TickBar"
                                          Placement="{TemplateBinding TickPlacement}"
                                          Fill="{TemplateBinding Foreground}"
@@ -71,6 +72,12 @@
                             <Setter TargetName="PART_TrackBackground" Property="Height" Value="Auto" />
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
                             <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="TickPlacement" Value="Bottom">
+                            <Setter TargetName="PART_TickBar" Property="Margin" Value="0,0,0,6" />
+                        </Trigger>
+                        <Trigger Property="TickPlacement" Value="TopAndBottom">
+                            <Setter TargetName="PART_TickBar" Property="Margin" Value="0,6,0,6" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />

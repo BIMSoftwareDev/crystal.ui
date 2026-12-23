@@ -4,6 +4,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+- Corrects the 1.4.0 entry: navigation items were not converted to `ToggleButton`s in 1.4.0 (the conversion was reverted before that release over an implicit-style clash); they remain `Button`s with a visual-only selected state, and the UIA toggle pattern stays deferred.
+
 ## [1.7.0] — 2026-12-23
 
 ### Added

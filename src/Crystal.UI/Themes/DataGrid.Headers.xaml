@@ -86,6 +86,10 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                            <Setter TargetName="PART_Border" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.FocusRing}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

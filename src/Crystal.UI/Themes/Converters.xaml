@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="clr-namespace:Crystal.UI.Converters">
+    <!-- Converter convention (F8-ARCH-05): theme templates use the Converter.Instance singletons
+         via {x:Static ...}; the three keys below serve the window-chrome templates and consumers.
+         Do not add new keyed converters here — expose an Instance singleton on the converter instead.
+         Converters nested in Controls/*Assist.Validation.cs are legacy public-API locations. -->
 
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <converters:TextVisibilityConverter x:Key="TextVisibilityConverter" />

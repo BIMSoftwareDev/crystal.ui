@@ -82,6 +82,7 @@
     <ControlTemplate x:Key="Crystal.PopupBox.Template" TargetType="{x:Type controls:PopupBox}">
         <Grid x:Name="RootGrid">
             <ToggleButton x:Name="PART_Toggle"
+                          AutomationProperties.Name="{TemplateBinding ToggleAutomationName}"
                           Content="{TemplateBinding ToggleContent}"
                           ContentTemplate="{TemplateBinding ToggleContentTemplate}"
                           IsChecked="{Binding IsPopupOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"

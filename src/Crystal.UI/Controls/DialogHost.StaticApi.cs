@@ -234,6 +234,7 @@ namespace Crystal.UI.Controls
         /// Whether a dialog is currently open in the host with the given identifier.
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
+        [Obsolete("Use IsDialogOpenAsync instead. Removal in 2.0.")]
         public static bool IsDialogOpen(object? dialogIdentifier)
             => GetDialogSessionSync(dialogIdentifier)?.IsEnded == false;
 

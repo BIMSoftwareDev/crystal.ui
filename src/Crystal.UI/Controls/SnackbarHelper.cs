@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 
 namespace Crystal.UI.Controls
 {
@@ -62,8 +63,9 @@ namespace Crystal.UI.Controls
         {
             if (snackbar.GetValue(ActiveShowCancellationProperty) is CancellationTokenSource previousCts)
             {
+                // Cancel only: the superseded invocation disposes its own CTS when its await
+                // settles (disposing here races that await, F8-ARCH-04).
                 previousCts.Cancel();
-                previousCts.Dispose();
             }
 
             var cts = new CancellationTokenSource();
@@ -97,13 +99,21 @@ namespace Crystal.UI.Controls
             {
                 // Superseded by a new ShowSnackbar call — keep the new message active.
             }
+            catch (Exception ex)
+            {
+                // Fire-and-forget path: faults must reach diagnostics, and the.Active flag
+                // must not stick on (same pattern as SnackbarMessageQueue itself, F8-ARCH-04).
+                Trace.TraceError($"Crystal.UI: standalone snackbar failed: {ex}");
+                snackbar.SetCurrentValue(Snackbar.IsActiveProperty, false);
+            }
             finally
             {
                 if (ReferenceEquals(snackbar.GetValue(ActiveShowCancellationProperty), cts))
                 {
                     snackbar.ClearValue(ActiveShowCancellationProperty);
-                    cts.Dispose();
                 }
+
+                cts.Dispose();
             }
         }
     }

@@ -13,6 +13,8 @@ namespace Crystal.UI.Theming
 
         private Uri? _source;
 
+        private ResourceDictionary? _mergedCached;
+
         /// <summary>
         /// Gets or sets the URI of the dictionary. A dictionary already loaded for the same URI on this thread is merged into <c>MergedDictionaries</c> instead of being loaded again; in design mode the dictionary is loaded directly.
         /// </summary>
@@ -28,10 +30,27 @@ namespace Crystal.UI.Theming
                 _source = value;
 
                 if (previousSource is not null && previousSource != value && _sharedCache is not null &&
-                    _sharedCache.TryGetValue(previousSource, out var previous) && ReferenceEquals(previous, this))
+                    _sharedCache.TryGetValue(previousSource, out var previous) &&
+                    ReferenceEquals(previous, this))
                 {
                     _sharedCache.Remove(previousSource);
                 }
+
+                // Re-setting the same URI on the owning instance is a no-op: its entries are
+                // already loaded via base.Source (F8-ARCH-02).
+                if (previousSource == value && base.Source is not null && _mergedCached is null)
+                    return;
+
+                // Switching sources replaces this dictionary's contents: drop the previously
+                // merged shared dictionary and our own loaded entries (F8-ARCH-02).
+                if (_mergedCached is not null)
+                {
+                    MergedDictionaries.Remove(_mergedCached);
+                    _mergedCached = null;
+                }
+
+                if (base.Source is not null)
+                    base.Source = null;
 
                 // A DependencyObject belongs to the thread that created it, so the design-mode probe
                 // cannot be a shared static instance; this runs rarely (design time), so create one per call.
@@ -50,8 +69,17 @@ namespace Crystal.UI.Theming
                 }
                 else if (!ReferenceEquals(cached, this))
                 {
-                    // Same instance re-setting the same URI: merging itself would be a cycle (F7-ARCH-01).
-                    MergedDictionaries.Add(cached);
+                    // Another instance owns the cached dictionary: merge it once instead of
+                    // loading the URI again — and never merge ourselves (that would be a cycle).
+                    if (!MergedDictionaries.Contains(cached))
+                        MergedDictionaries.Add(cached);
+
+                    _mergedCached = cached;
+                }
+                else
+                {
+                    // Our own URI again after a switch away: reload our entries from the source.
+                    base.Source = value;
                 }
             }
         }

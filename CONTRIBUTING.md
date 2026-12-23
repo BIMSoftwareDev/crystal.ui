@@ -80,3 +80,7 @@ only in `README.ru.md` (the English-only guard allowlists that file).
 ## License
 
 By submitting a PR you agree that your contribution is licensed under MIT (see `LICENSE.txt`).
+
+## Converters
+
+Theme templates consume converters through their `Converter.Instance` singleton (`{x:Static converters:FooConverter.Instance}`); that is the house convention. `Themes/Converters.xaml` keeps three keyed registrations (`BooleanToVisibilityConverter`, `TextVisibilityConverter`, `CoalesceValueConverter`) for the window-chrome templates and for consumers. Do not add new keyed converters — add an `Instance` singleton instead. A few converters live nested in `Controls/*Assist.Validation.cs` for historical public-API reasons; do not add new ones there.

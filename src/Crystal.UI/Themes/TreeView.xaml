@@ -22,7 +22,7 @@
                           Background="Transparent"
                           Focusable="False"
                           Padding="{TemplateBinding Padding}"
-                          CanContentScroll="False"
+                          CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
                           HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                           VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
@@ -32,9 +32,6 @@
         </Border>
 
         <ControlTemplate.Triggers>
-            <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="True">
-                <Setter TargetName="ScrollViewer" Property="CanContentScroll" Value="True" />
-            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
             </Trigger>
@@ -55,6 +52,9 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="True" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource Crystal.TreeViewItem}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="UseLayoutRounding" Value="True" />

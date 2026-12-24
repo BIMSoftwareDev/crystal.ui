@@ -546,7 +546,12 @@ jobs:
           # (dependencies deduplicated by purl, F11-OPS-05) and a dependencies graph links the
           # metadata component to everything it contains.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          if (-not $env:NUGET_PACKAGES) { throw 'NUGET_PACKAGES is not set - cannot resolve dependency licence files' }
+          $nugetPackages = $env:NUGET_PACKAGES
+          if (-not $nugetPackages) {
+            $localsLine = (& dotnet nuget locals global-packages --list | Where-Object { $_ -match '^global-packages:' } | Select-Object -First 1)
+            if ($localsLine) { $nugetPackages = ($localsLine -replace '^global-packages:\s*', '').Trim() }
+            else { $nugetPackages = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.nuget\packages' }
+          }
           $components = @()
           foreach ($file in Get-ChildItem artifacts -File | Sort-Object Name) {
             $components += @{
@@ -593,7 +598,7 @@ jobs:
                       $components += $entry
                       continue
                     }
-                    $depNuspec = Join-Path $env:NUGET_PACKAGES ($depId.ToLowerInvariant() + '\' + $depVersion.ToLowerInvariant() + '\' + $depId.ToLowerInvariant() + '.nuspec')
+                    $depNuspec = Join-Path $nugetPackages ($depId.ToLowerInvariant() + '\' + $depVersion.ToLowerInvariant() + '\' + $depId.ToLowerInvariant() + '.nuspec')
                     if (-not (Test-Path $depNuspec)) {
                       throw "SBOM: nuspec not found for exact-version dependency $depId $depVersion at $depNuspec - was restore run?"
                     }

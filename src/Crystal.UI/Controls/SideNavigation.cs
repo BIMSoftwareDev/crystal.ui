@@ -429,9 +429,12 @@ namespace Crystal.UI.Controls
                 RaiseEvent(eventArgs);
             }
 
-            if (NavigationItemSelectedCommand.CanExecute(navigationItem))
+            // The command DP defaults to null: dereferencing it crashed every
+            // programmatic selection in consumers that never set the command
+            // (found by the round-11 realized funnel tests).
+            if (NavigationItemSelectedCommand is { } selectedCommand && selectedCommand.CanExecute(navigationItem))
             {
-                NavigationItemSelectedCommand.Execute(navigationItem);
+                selectedCommand.Execute(navigationItem);
             }
         }
 
@@ -541,7 +544,7 @@ namespace Crystal.UI.Controls
                 WillSelectNavigationItemCommand.Execute(eventArgs);
             }
 
-            if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || !(await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
+            if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || (await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
             {
                 SelectedItem = navigationItemToSelect;
             }

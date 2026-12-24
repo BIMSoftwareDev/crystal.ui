@@ -24,10 +24,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify the tag (strict shape, annotated, on main)
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag '$TAG' is not vX.Y.Z"
+            exit 1
+          fi
+          refs=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          if ! grep -qF "refs/tags/${TAG}^{}" <<<"$refs"; then
+            echo "::error::tag $TAG is lightweight (no peeled ref) — create it with: git tag -a $TAG -m 'Crystal.UI <version>'"
+            exit 1
+          fi
+          peeled=$(grep -F "refs/tags/${TAG}^{}" <<<"$refs" | cut -f1)
+          head_sha=$(git rev-parse HEAD)
+          if [ "$peeled" != "$head_sha" ]; then
+            echo "::error::peeled tag SHA $peeled != checked-out HEAD $head_sha"
+            exit 1
+          fi
+          git fetch origin main --quiet
+          if ! git merge-base --is-ancestor "$peeled" origin/main; then
+            echo "::error::the tag $TAG is not on main — only a release cut from main is published"
+            exit 1
+          fi
+
+      - name: Version files check (tagged tree)
+        run: python3 tools/bump_version.py --check
 
       - name: Download the release assets
         env:
@@ -35,7 +65,8 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern '*.nupkg' --pattern '*.snupkg' --dir artifacts
+            --pattern '*.nupkg' --pattern '*.snupkg' \
+            --pattern 'Crystal.UI-*-sbom.cdx.json' --dir artifacts
           ls -l artifacts
 
       - name: Verify the assets against the release record
@@ -44,50 +75,42 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          case "$TAG" in
-            v[0-9]*.[0-9]*.[0-9]*) ;;
-            *) echo "::error::tag '$TAG' is not vX.Y.Z"; exit 1 ;;
-          esac
           version="${TAG#v}"
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.name, .digest] | @tsv' > release-assets.tsv
-          while IFS=$'\t' read -r name digest; do
-            case "$name" in
-              *.nupkg|*.snupkg) ;;
-              *) continue ;;
-            esac
-            expected="${digest#sha256:}"
-            actual="$(sha256sum "artifacts/$name" | cut -d' ' -f1)"
-            if [ "$actual" != "$expected" ]; then
-              echo "::error::SHA-256 mismatch for $name (release record $expected, downloaded $actual)"
-              exit 1
-            fi
-            case "$name" in
-              "BIMSoftwareDev.Crystal.UI.$version.nupkg"|"BIMSoftwareDev.Crystal.UI.$version.snupkg"|"BIMSoftwareDev.Crystal.UI.Templates.$version.nupkg") ;;
-              *) echo "::error::unexpected asset $name for tag $TAG"; exit 1 ;;
-            esac
-          done < release-assets.tsv
-          python3 - <<'PYEOF'
-          import glob, zipfile
-          for path in sorted(glob.glob('artifacts/*.nupkg')):
-              if 'Templates' in path:
+          python3 - "$version" <<'PYEOF'
+          import hashlib, json, pathlib, sys, zipfile
+          version = sys.argv[1]
+          expected = {
+              f"BIMSoftwareDev.Crystal.UI.{version}.nupkg",
+              f"BIMSoftwareDev.Crystal.UI.{version}.snupkg",
+              f"BIMSoftwareDev.Crystal.UI.Templates.{version}.nupkg",
+              f"Crystal.UI-{version}-sbom.cdx.json",
+          }
+          digests = {}
+          for line in open('release-assets.tsv'):
+              name, _, digest = line.rstrip('\n').partition('\t')
+              digests[name] = digest.removeprefix('sha256:')
+          assert set(digests) == expected, f"asset set mismatch: extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
+          for name in sorted(expected):
+              p = pathlib.Path('artifacts') / name
+              assert p.is_file(), f"missing downloaded asset {name}"
+              actual = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert actual == digests[name], f"SHA-256 mismatch for {name} (release record {digests[name]}, downloaded {actual})"
+          # The SBOM file hashes must match the downloaded packages byte for byte.
+          sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
+          files = {c['name']: c['hashes'][0]['content'] for c in sbom.get('components', []) if c.get('type') == 'file'}
+          for name, digest in digests.items():
+              if name.endswith('.cdx.json'):
+                  continue
+              assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
+          for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
+              if 'Templates' in path.name:
                   continue
               with zipfile.ZipFile(path) as z:
                   libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
-              expected = ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0']
-              assert libs == expected, (path, libs)
-          print('package lib/ check ok')
+              assert libs == ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0'], (path, libs)
+          print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
           PYEOF
-
-      - name: The tag must be on main
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          git fetch origin main --quiet
-          sha=$(git rev-parse --verify "$TAG^{commit}")
-          if ! git merge-base --is-ancestor "$sha" origin/main; then
-            echo "::error::the tag $TAG is not on main — only a release cut from main is published"
-            exit 1
-          fi
 
       - name: Verify attestations and the SBOM
         env:
@@ -96,7 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           # Build provenance: every package about to be pushed was attested by the pack job (F7-OPS-02).
-          for pkg in artifacts/*.nupkg; do
+          for pkg in artifacts/*.nupkg artifacts/*.snupkg; do
             gh attestation verify "$pkg" --repo "$GITHUB_REPOSITORY"
           done
           # The SBOM ships with the release alongside the packages; it must be present

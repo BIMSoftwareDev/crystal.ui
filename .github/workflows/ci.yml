@@ -28,13 +28,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
             8.0.x
@@ -79,7 +79,7 @@ jobs:
         run: dotnet restore Crystal.UI.slnx --locked-mode
 
       - name: Upload package lock files (regeneration source)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: package-locks
           path: |
@@ -213,7 +213,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: test-results
           retention-days: 14
@@ -334,13 +334,13 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
             8.0.x
@@ -361,6 +361,10 @@ jobs:
           $version = $Matches[1]
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      - name: Version files check
+        shell: pwsh
+        run: python tools/bump_version.py --check
+
       - name: Check tag, csproj version, CHANGELOG and main
         shell: pwsh
         env:
@@ -373,7 +377,7 @@ jobs:
             throw "src/Crystal.UI/Crystal.UI.csproj <Version> is not $version - bump it before tagging v$version"
           }
           $changelog = Get-Content CHANGELOG.md -Raw
-          if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($version))\]") {
+          if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($version))\] — \d{4}-\d{2}-\d{2}") {
             throw "CHANGELOG.md has no '## [$version]' section - move [Unreleased] to [$version] before tagging"
           }
           # The release commit must be on main: fast-forward main to it before tagging.
@@ -393,6 +397,11 @@ jobs:
           }
           if ($peeled.Count -eq 0) {
             throw "the tag $tag is lightweight - create it with: git tag -a $tag -m 'Crystal.UI $version'"
+          }
+          $peeledSha = ($peeled[0] -split '\s+')[0]
+          $headSha = git rev-parse HEAD
+          if ($peeledSha -ne $headSha) {
+            throw "peeled tag SHA $peeledSha != HEAD $headSha - the tag must point at the checked-out release commit"
           }
 
       - name: Pack
@@ -524,7 +533,7 @@ jobs:
           Write-Host "SBOM written to $path"
 
       - name: Attest build provenance (NuGet packages)
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: artifacts/*
 
@@ -570,4 +579,8 @@ jobs:
           if ($env:PUBLISH -ne 'success' -and $env:ALLOW_UNPUBLISHED -ne 'true') {
             throw 'The GitHub Release exists but nuget.org was not updated. Set the NUGET_API_KEY secret and run the Publish workflow for this tag, or set the repository variable ALLOW_UNPUBLISHED_RELEASE=true to accept a release that lives on GitHub alone.'
           }
-          Write-Host "Release complete: GitHub Release created, nuget.org updated ($($env:PUBLISH))."
+          if ($env:PUBLISH -eq 'success') {
+            Write-Host "Release complete: GitHub Release created, nuget.org push accepted."
+          } else {
+            Write-Host "Release complete (forgiven): GitHub Release created, but the nuget.org push did not succeed and ALLOW_UNPUBLISHED_RELEASE=true let this job pass — the package is NOT live on nuget.org yet."
+          }

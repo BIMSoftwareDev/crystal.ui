@@ -23,6 +23,7 @@
 > **Форк.** Это форк репозитория [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4) и [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (раунд 5), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
+> Аудиты раундов 6 и 7 — в [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) и [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md).
 
 ## Документация
 

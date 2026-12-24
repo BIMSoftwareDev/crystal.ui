@@ -133,6 +133,11 @@ def check() -> int:
             )
             ok = False
 
+        # A dated current-version section means the release is being cut: its human summary must exist.
+        if dated and not (pathlib.Path("docs") / "releases" / f"{distinct[0]}.md").exists():
+            print(f"docs/releases/{distinct[0]}.md is missing \u2014 a release needs its human summary (see docs/RELEASE.md)")
+            ok = False
+
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")
     return 0 if ok else 1
@@ -176,7 +181,7 @@ def bump(new_version: str) -> int:
     CHANGELOG.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
     print(f"version set to {new_version}; CHANGELOG section '## [{new_version}] — {today}' opened")
-    print("next: the notes moved under the new heading — fill gaps if any, commit, tag v" + new_version)
+    print(f"next: the notes moved under the new heading \u2014 create docs/releases/{new_version}.md with the human summary, commit, tag v{new_version}")
     return 0
 
 

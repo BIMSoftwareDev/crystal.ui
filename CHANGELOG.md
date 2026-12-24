@@ -4,6 +4,25 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.9.1] — 2026-12-24
+
+### Added
+
+- Release gate in `tools/bump_version.py --check`: a dated current-version CHANGELOG section now requires `docs/releases/<version>.md` (the human release summary) to exist (F8-PM-06).
+- The templates package now packs `LICENSE.txt` and `NOTICE.md` beside `LICENSE-THIRD-PARTY.txt` and credits the upstream author (`Authors: andreev777; BIMSoftwareDev`, with `PackageProjectUrl`) (F8-UP-02).
+
+### Changed
+
+- All GitHub Actions are pinned to Node 24-native majors by SHA: checkout v7, setup-dotnet v6, upload-artifact v7, attest-build-provenance v4 (now also attesting `.snupkg`) and codeql-action v4 (F8-OPS-02).
+- Pack-job tag checks reach parity with the docs: `bump_version.py --check` runs inside pack, the CHANGELOG heading must be dated, and the peeled annotated-tag ref must equal `HEAD` (F8-OPS-08).
+- Support-window wording aligned with the per-fix-batch cadence: only the newest 1.x is supported (no calendar promise, no LTS); `SECURITY.md` states the same window (F8-PM-03).
+
+### Fixed
+
+- Manual Publish workflow can actually succeed: it downloads the SBOM it verifies, asserts the exact release asset set (three packages + SBOM) with SHA-256 digests and SBOM file hashes, verifies attestations for `.snupkg` too, and checks the tag strictly (shape, annotated peeled ref, on main) on the tagged tree before pushing (F8-OPS-01/06).
+- The confirm-the-release gate wording is truthful: it inspects the NuGet push outcome only (never queries nuget.org); the log line distinguishes an accepted push from a forgiven failure, and `docs/RELEASE.md` says so (F8-OPS-04).
+- Third-party attributions corrected from the fonts' own name tables (Comfortaa/Geist Mono holders, Inter URL), the duplicated Inter line removed from the OFL appendix, and Feather-derived Lucide icons now carry their MIT notice; the duplicate stale PR template is merged into the canonical one and removed; README fork blockquotes mention audit rounds 6 and 7 in all languages; the CONTRIBUTING translation count is clarified (F8-UP-01/03/04/06/10).
+
 ## [1.9.0] — 2026-12-24
 
 ### Added

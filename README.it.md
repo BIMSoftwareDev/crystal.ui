@@ -23,6 +23,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 > **Fork.** Questo è un fork di [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Il pacchetto del fork è `BIMSoftwareDev.Crystal.UI` (NuGet), il repository è [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (giro 5), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Gli audit dei round 6 e 7 sono in [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) e [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md).
 
 ## Documentazione
 

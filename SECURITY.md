@@ -9,6 +9,8 @@ Security fixes are made on the latest released version of the library (`main`, w
 | 1.x (latest release) | yes |
 | older releases | no |
 
+Only the latest 1.x release is supported for security fixes (see `.github/SUPPORT.md`); older releases are not patched — upgrade to the newest 1.x.
+
 ## Reporting a vulnerability
 
 Please do **not** open a public issue for a security problem.

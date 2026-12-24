@@ -63,7 +63,7 @@ To accept an intentional visual change:
 
 ## README translations
 
-The READMEs are translated into 11 languages next to `README.md`. A translation repeats the English
+The READMEs are translated into 11 languages next to `README.md` (12 READMEs in total with the English root, plus the generated `README-nuget-eng.md`). A translation repeats the English
 headings, the fenced code blocks and the file link targets verbatim, so a change to `README.md`
 (commands, links, code samples) is copied into every `README.*.md` in the same PR — `ReadmeLocalizationTests`
 fails otherwise. Prose is translated freely; native Russian text in the language switcher is allowed

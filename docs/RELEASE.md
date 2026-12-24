@@ -3,7 +3,7 @@
 The version is the single source of truth in the csprojs; the tag must match it. The CI job `pack`
 runs on every `v*` tag and refuses to continue unless:
 
-- the tag is **annotated** (a lightweight tag fails the job);
+- the tag is **annotated** (a lightweight tag fails the job) and its peeled ref equals the checked-out `HEAD`;
 - the tagged commit is on `main`;
 - the tag version equals `<Version>` in `src/Crystal.UI/Crystal.UI.csproj`,
   `templates/Crystal.UI.Templates.csproj` and the template's pinned `PackageReference`;
@@ -39,8 +39,10 @@ runs on every `v*` tag and refuses to continue unless:
 The same job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
 repository secret `NUGET_API_KEY` is set**; without the secret the step logs an `::error::`
 annotation and is allowed to fail (`continue-on-error`) — nothing is published. The job then
-fails in "Confirm the release is complete" unless the package is live on
-nuget.org **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set — the fork's current
+fails in "Confirm the release is complete" unless the NuGet push step
+succeeded **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set. The gate inspects the push outcome only — it never queries nuget.org, so a green confirm
+means the push was accepted (or forgiven), not verified liveness; check nuget.org manually
+after publishing. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 

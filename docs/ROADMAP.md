@@ -10,7 +10,7 @@ slice live here instead of only inside the audit rounds in this folder.
   Release (see [RELEASE.md](RELEASE.md)).
 - **Package signing** — waits for a signing certificate; until then, releases carry build-provenance
   attestations and a CycloneDX SBOM.
-- **Support window** — stated in `.github/SUPPORT.md` (newest 1.x, at least 90 days); an LTS
+- **Support window** — stated in `.github/SUPPORT.md` (newest 1.x only; no LTS branch); releases ship per fix batch.
   stance is revisited only if a corporate consumer pins a version long-term.
 - **A second maintainer** — bus factor 1 today (see [UPSTREAM.md](UPSTREAM.md)).
 

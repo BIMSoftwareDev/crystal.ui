@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.10.3] — 2026-12-24
+
+### Changed
+
+- Release and publish hardening (F9-OPS-01–05, F9-PM-01/02/04/08): the manual Publish floor is documented in `publish.yml` and `docs/RELEASE.md` (releases >= v1.3.7 carry the exact asset set its verifier asserts; older releases fail by design); `RELEASE.md` records the `NUGET_API_KEY` decision point (unset `ALLOW_UNPUBLISHED_RELEASE` the same day the secret lands, publish the newest release, verify liveness manually — the confirm gate never queries nuget.org) and the proven-vs-unproven state of the Publish exercise (verification proven on v1.6.0 assets in run 51480686002; first real push still unproven). Publish now asserts tagged-tree parity (library csproj `<Version>` == tag, dated CHANGELOG heading) mirroring the pack job; its verifier fails with named messages on duplicate asset names and malformed digests and selects SBOM hashes by `alg == 'SHA-256'`; the `ls-remote` tag checks in ci.yml (pack job) and publish.yml run authenticated (`persist-credentials: true`, token removed in the post step). The bump gate is ROOT-relative (passes from any working directory) and requires a non-empty human summary; the pack job throws when `docs/releases/<version>.md` is missing instead of silently falling back, and the confirm step warns on forgiven releases. Any future release artifact must be added to publish.yml's expected set in the same change (commented in ci.yml's release step).
+- Release SBOM third-party components (F9-UP-11): the CycloneDX SBOM now lists the embedded Lucide icons (ISC), the Feather-derived subset (MIT), the embedded Inter/Comfortaa/Geist Mono fonts (OFL-1.1 with their copyright lines), the Templates package, and dependency licences resolved from restored nuspecs when available — previously it was a file inventory plus the library package only.
+- Dependabot, cache and CodeQL coverage (F9-OPS-08/10/11/12): Dependabot gains nuget entries for `/templates` and `/tests/Crystal.UI.TemplateHost` (`Directory.Build.props` noted as package-free); both setup-dotnet cache keys include `Directory.Build.props`; CodeQL gains `Analyze Python` (over `tools/`, build-mode none) and `Analyze Actions` jobs next to the manual C# analysis (all three green on their first run). The gen-locks workflow was exercised end-to-end (run 51513918384): regenerated locks are content-identical to the committed ones (CRLF line endings only). Dependabot alerts verified live via API (0 open alerts; security updates enabled).
+- The `upstream-v1.0.0` baseline tag is now annotated at the same commit (`db199fa`, peeled ref verified) instead of lightweight, and `docs/UPSTREAM.md` teaches the annotated recreate-and-force-push form for future syncs (F9-UP-09).
+- `docs/SEMVER.md` codifies the F9-PM-03 labeling lesson: judge a release by what consumers observe, not diff size or file type — theme-XAML/test diffs that change rendered visuals are behavior changes (1.8.1's focus visuals should have been a MINOR under the forward rule).
+
 ## [1.10.2] — 2026-12-24
 
 ### Changed

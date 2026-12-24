@@ -149,13 +149,13 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                         Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                             
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0"
-                                                         Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                         Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                             
                                         </DoubleAnimation>
                                     </Storyboard>
@@ -167,13 +167,13 @@
                                         <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                             
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="1"
-                                                         Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                                         Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                             
                                         </DoubleAnimation>
                                     </Storyboard>

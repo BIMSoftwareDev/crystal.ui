@@ -119,6 +119,8 @@
 
                                             <Button Grid.Row="0"
                                                     Grid.Column="1"
+                                                    Focusable="False"
+                                                    IsTabStop="False"
                                                     AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowClose}"
                                                     Command="{x:Static SystemCommands.CloseWindowCommand}"
                                                     Visibility="{TemplateBinding ShowCloseButton, Converter={StaticResource BooleanToVisibilityConverter}}"

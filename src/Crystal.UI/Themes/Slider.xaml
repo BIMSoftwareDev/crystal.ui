@@ -32,20 +32,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Slider}">
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <TickBar x:Name="PART_TickBar"
-                                 Grid.Row="2"
-                                 Height="6"
-                                 Placement="{TemplateBinding TickPlacement}"
-                                 TickFrequency="{TemplateBinding TickFrequency}"
-                                 Fill="{TemplateBinding Foreground}"
-                                 IsHitTestVisible="False"
-                                 VerticalAlignment="Center" />
-                        <Border x:Name="PART_Root" Grid.Row="1" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="PART_Root" Background="Transparent" Padding="{TemplateBinding Padding}">
                             <Grid>
                                 <Border x:Name="PART_TrackBackground"
                                         Height="4"
@@ -63,11 +50,16 @@
                                         <RepeatButton Style="{StaticResource Crystal.Slider.RepeatButton}" />
                                     </Track.DecreaseRepeatButton>
                                 </Track>
+                                <!-- TickBar is horizontal-only; vertical sliders show no ticks (F8-CMP-01 partial). -->
+                                <TickBar x:Name="PART_TickBar"
+                                         Placement="{TemplateBinding TickPlacement}"
+                                         Fill="{TemplateBinding Foreground}"
+                                         IsHitTestVisible="False"
+                                         Margin="0,6,0,0"
+                                         VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <Border x:Name="PART_FocusRing"
-                                Grid.Row="0"
-                                Grid.RowSpan="3"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing}"
                                 BorderThickness="{DynamicResource Crystal.FocusRing.Thickness}"
                                 CornerRadius="{DynamicResource Crystal.Radius.Sm}"
@@ -81,15 +73,8 @@
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
                             <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="Orientation" Value="Horizontal" />
-                                <Condition Property="TickPlacement" Value="TopLeft" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="PART_TickBar" Property="Grid.Row" Value="0" />
-                        </MultiTrigger>
-                        <Trigger Property="TickPlacement" Value="None">
-                            <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
+                        <Trigger Property="TickPlacement" Value="BottomRight">
+                            <Setter TargetName="PART_TickBar" Property="Margin" Value="0,0,0,6" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />

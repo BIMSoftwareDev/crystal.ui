@@ -80,7 +80,7 @@
                             </MultiTrigger.Conditions>
                             <MultiTrigger.EnterActions>
                                 <BeginStoryboard x:Name="LinearIndeterminateStoryboard">
-                                    <Storyboard RepeatBehavior="Forever" Duration="{DynamicResource Crystal.Motion.ProgressIndeterminate}">
+                                    <Storyboard RepeatBehavior="Forever" Duration="{StaticResource Crystal.Motion.ProgressIndeterminate}">
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_IndeterminateScale1"
                                                                        Storyboard.TargetProperty="ScaleX">
                                             <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0.15" />

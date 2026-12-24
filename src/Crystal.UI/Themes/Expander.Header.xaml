@@ -47,19 +47,19 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="180"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                         </Storyboard>
@@ -70,19 +70,19 @@
                                             <DoubleAnimation Storyboard.TargetName="PART_ChevronRotate"
                                                              Storyboard.TargetProperty="Angle"
                                                              To="0"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_PlusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="1"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                             <DoubleAnimation Storyboard.TargetName="PART_MinusIcon"
                                                              Storyboard.TargetProperty="Opacity"
                                                              To="0"
-                                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                                 
                                             </DoubleAnimation>
                                         </Storyboard>

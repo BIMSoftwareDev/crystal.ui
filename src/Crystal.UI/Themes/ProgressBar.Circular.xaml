@@ -44,7 +44,7 @@
                                                          Storyboard.TargetProperty="Angle"
                                                          From="0"
                                                          To="360"
-                                                         Duration="{DynamicResource Crystal.Motion.ProgressIndeterminate}"
+                                                         Duration="{StaticResource Crystal.Motion.ProgressIndeterminate}"
                                                          RepeatBehavior="Forever" />
 
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_Arc"

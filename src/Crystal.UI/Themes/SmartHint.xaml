@@ -26,7 +26,7 @@
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="0"
-                                                 Duration="{DynamicResource Crystal.Motion.Instant}" />
+                                                 Duration="{StaticResource Crystal.Motion.Instant}" />
                             </Storyboard>
                         </VisualTransition>
                         <VisualTransition From="*" To="HintVisible">
@@ -35,7 +35,7 @@
                                                  Storyboard.TargetName="PART_HintPresenter"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="1"
-                                                 Duration="{DynamicResource Crystal.Motion.Fast}" />
+                                                 Duration="{StaticResource Crystal.Motion.Fast}" />
                             </Storyboard>
                         </VisualTransition>
                     </VisualStateGroup.Transitions>

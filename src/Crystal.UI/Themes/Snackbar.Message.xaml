@@ -177,7 +177,7 @@
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          From="0"
                                                          To="360"
-                                                         Duration="{DynamicResource Crystal.Motion.Long}" />
+                                                         Duration="{StaticResource Crystal.Motion.Long}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>

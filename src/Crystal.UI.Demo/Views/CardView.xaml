@@ -70,7 +70,7 @@
                     <smtx:XamlDisplay UniqueKey="Card_FullStructure">
                         <controls:Card Width="300"
                                        Header="Package update">
-                            <TextBlock Text="A new version of Crystal.UI 1.14.1 with geometric clipping support is available."
+                            <TextBlock Text="A new version of Crystal.UI 1.15.0 with geometric clipping support is available."
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                        TextWrapping="Wrap" />
                             <controls:Card.Footer>

@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-12-24
+
+### Fixed
+
+- Template (P0): the clash pane's finite-tolerance check was inverted — every finite tolerance was rejected and NaN/Infinity were admitted (shipped in the 1.13.0/1.14.0 templates). Validation and capture now share one pure `ToleranceValidation` helper (finite, non-negative, invariant), pinned by a new plain-net8.0 logic test suite that runs on any OS plus executed ViewModel facts on windows-latest.
+- `SideNavigation`: the toggle re-assert after a veto/cancel/re-click wrote a local `IsChecked` value, freezing the toggle against later binding pushes — it now clears the local value and lets the one-way binding re-push. Selection is also serialized: toggles arriving during an async WillSelect callback are latched (latest request wins) instead of racing to completion out of order.
+- `SideNavigation`: `WillSelectNavigationItemCallbackAsync` polarity now matches its documented contract (returning `false` cancels the selection; the code did the opposite). Flip existing callbacks that returned `true` to veto.
+- `SideNavigation`: setting `SelectedItem` crashed with a NullReferenceException when `NavigationItemSelectedCommand` was not set (the command DP defaults to null and was dereferenced unguarded) — found by the new realized funnel tests.
+- Template handler: the `Dispatcher` is now captured at startup on the Revit UI thread (`PluginApplication.InitializeSearchHandler`, called from `OnStartup`; the constructor throws when there is none) instead of a static field initializer on an unverified thread, and no code path treats a null dispatcher as "already on the UI thread" any more.
+- Template taxonomy: the Status/Snackbar split (short status fragment vs full snackbar sentence) is now applied on the handler-failure and phase-2-cancel paths too, and simulated results are labeled in the results window title and in the exported CSV header row.
+
+### Changed
+
+- `NavigationRail`: automation-name synthesis now also covers `FrameworkElement` icons (their automation name, else type name) and image icons, not only pack-icon kinds and strings.
+- Test gate: the pinned per-name lists now fail closed when a list file is missing, compare ordinally, and assert distinctness; regenerated from the green run's trx actuals (415/358/358).
+- `docs/REVIT-PLUGIN.md` section 5: the handler and ScanAsync snippets are resynced to the shipped semantics (startup dispatcher capture, split abort sentences, validation + busy gates).
+
 ## [1.14.1] — 2026-12-24
 
 ### Documentation

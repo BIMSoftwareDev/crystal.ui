@@ -135,6 +135,16 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    - the `ComboBox` reads the search box and the "no results" state, the clear buttons read "Clear";
    - a `DataGrid` with the empty state reads the EmptyText; a `Snackbar` reads its message and its Dismiss
      button;
+   - navigation: activating a `SideNavigation` / `NavigationRail` item reads as selected (the
+     toggle state and the selection agree); when the host cancels a selection
+     (`WillSelectNavigationItemCallbackAsync` returns `false`) the toggle re-reads as unselected;
+   - the window pin button reads its state by name ("Keep the window on top" / "Stop keeping
+     the window on top"), and after a runtime culture switch both names re-read in the new
+     culture;
+   - the `PopupBox` toggle reads its visible text when it has one, and its localized name after
+     the popup reopens in a new culture;
+   - the `Snackbar` message, the `ComboBox` "no results" state and the `DataGrid` empty text
+     are announced through live regions as they appear (not only read on navigation).
    - no element is read twice and no decorative icon is read at all.
 2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
    `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,

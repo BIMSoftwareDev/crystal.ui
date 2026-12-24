@@ -185,7 +185,7 @@
                             <controls:Tag Content="Soft · under 10 mm" Variant="Subtle" Color="Warning" Margin="10,0,0,0" />
                         </StackPanel>
                         <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
-                                   Text="Pairs closer than this distance are marked as “needs review”."
+                                   Text="Pairs closer than this distance are marked as “Needs review”."
                                    FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
 

@@ -46,6 +46,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Audyt rundy 8: rejestr (P0–P3) według trzynastu ról oraz plan dalszych prac (slice 8-A do 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Audyt rundy 9: średnia 6,69, 164 ustaleń (P0 0 · P1 8 · P2 54 · P3 102) oraz plan dalszych prac (slice 9-A do 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Audyt rundy 10: średnia 6,85, 133 ustalenia (P0 0 · P1 10 · P2 54 · P3 69) oraz plan dalszych prac (slices 10-A do 10-D).
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — Audyt rundy 11: średnia 6,54, 157 ustaleń (P0 1 · P1 11 · P2 55 · P3 90) i plan dalszych prac (slicey 11-A do 11-D).
 
 ## O projekcie
 

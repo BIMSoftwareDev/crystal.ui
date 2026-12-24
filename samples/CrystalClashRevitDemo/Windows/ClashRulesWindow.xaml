@@ -68,7 +68,7 @@
                     <StackPanel>
                         <controls:Card Header="Active rules · 5 rules, 1 disabled" Margin="0,0,0,16">
                             <StackPanel Margin="16,8">
-                                <TextBlock Text="Hard = bodies intersect · Soft = clearance under tolerance. Severity (Critical / Needs review) is shown in the results." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" TextWrapping="Wrap" />
+                                <TextBlock Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" TextWrapping="Wrap" />
                                 <DockPanel Margin="0,6">
                                     <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
                                     <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />

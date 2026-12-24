@@ -46,6 +46,7 @@
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 8라운드 감사: 13개 역할별 등록부(P0–P3)와 후속 계획(슬라이스 8-A~8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 9라운드 감사: 평균 6.69, 발견 164건(P0 0 · P1 8 · P2 54 · P3 102)와 후속 계획(슬라이스 9-A~9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 10차 감사: 평균 6.85, 발견 사항 133건(P0 0 · P1 10 · P2 54 · P3 69)과 후속 계획(slices 10-A~10-D)
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — 11라운드 감사: 평균 6.54, 발견 157건(P0 1 · P1 11 · P2 55 · P3 90)과 후속 계획(슬라이스 11-A~11-D).
 
 ## 프로젝트 소개
 

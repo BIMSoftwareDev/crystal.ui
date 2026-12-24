@@ -34,6 +34,12 @@
             </StackPanel>
         </DockPanel>
 
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="16,8,16,0"
+                   Text="Critical = bodies intersect; Needs review = soft clash (clearance under tolerance)."
+                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                   FontSize="{DynamicResource Crystal.FontSize.Caption}" />
+
         <Grid>
         <DataGrid x:Name="ResultsGrid"
                   AutoGenerateColumns="False"

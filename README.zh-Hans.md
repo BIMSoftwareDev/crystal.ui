@@ -46,6 +46,7 @@
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 第 8 轮审计：按十三个角色划分的登记表（P0–P3）与后续计划（切片 8-A 至 8-D）。
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 第 9 轮审计：平均分 6.69，共 164 项发现（P0 0 · P1 8 · P2 54 · P3 102），后续计划为切片 9-A 至 9-D。
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 轮审计：平均 6.85，133 个问题（P0 0 · P1 10 · P2 54 · P3 69）及后续计划（slices 10-A 至 10-D）。
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — 第11轮审计：平均6.54，157项发现（P0 1 · P1 11 · P2 55 · P3 90）及后续计划（切片11-A至11-D）。
 
 ## 项目简介
 

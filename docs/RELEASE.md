@@ -1,7 +1,6 @@
 # Releasing
 
-The version is the single source of truth in the csprojs; the tag must match it. The CI job `pack`
-runs on every `v*` tag and refuses to continue unless:
+The version is the single source of truth in the csprojs; the tag must match it. The tag jobs `pack-build`, `pack-release` and `pack-publish` run on every `v*` tag and refuse to continue unless:
 
 - the tag is **annotated** (a lightweight tag fails the job) and its peeled ref equals the checked-out `HEAD`;
 - the tagged commit is on `main`;
@@ -15,26 +14,31 @@ runs on every `v*` tag and refuses to continue unless:
 1. Write the user-facing notes under `## [Unreleased]` in `CHANGELOG.md` (one `### Added` /
    `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
    in the GitHub release body, which is this section verbatim).
-2. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line at the top of
-   "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
-   project pinned to the previous version must know). `bump_version.py --check` fails a release
-   whose version has no bullet.
-3. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
+2. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
    visuals, defaults, state, announced text — is a MINOR even for XAML/test-only diffs; PATCH is
    for changes no consumer can observe. Removals go through `[Obsolete]` first.
-4. PERF re-record decision: if the slice touched perf-relevant library code, re-record
-   `docs/PERF.md` from the new CI run (update the run citation and the table); otherwise say
-   why not in the release commit message. `--check` verifies a citation exists, not freshness.
-5. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
+3. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
    (the notes move under the new heading; `[Unreleased]` starts empty).
-6. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
+4. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line as the FIRST bullet under
+   "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
+   project pinned to the previous version must know). Re-run `python3 tools/bump_version.py --check`
+   now and require it green — it fails a dated release whose version (or any earlier released
+   version) has no bullet.
+5. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
    it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
    release whose summary file is missing, so there is no fallback body.
-7. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
+6. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
    all three target frameworks, tests with the per-TFM totals, pinned test-name lists and coverage
    floors, template smoke).
+7. PERF re-record decision (after the green run): if the slice touched perf-relevant library
+   code, re-record `docs/PERF.md` from this run — take the numbers from the run's Startup
+   performance summary output (`gh run view <id>` job log) and the `test-results` artifact,
+   update the table together with the run/commit citation and the budget constants in
+   `StartupPerformanceTests`, commit (docs/tests only — no `src/Crystal.UI` change, or the
+   currency guard in `--check` fails again), push and wait for green again. If the slice touched
+   no perf-relevant code, say why not in the release commit message.
 8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
    then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
    CHANGELOG section agree.
@@ -45,19 +49,18 @@ runs on every `v*` tag and refuses to continue unless:
    git push origin vX.Y.Z
    ```
 
-10. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
+10. Watch the tag run. The `pack-build` job builds, checks that the library nupkg `lib/` folder is exactly
     `net48`, `net8.0-windows7.0`, `net10.0-windows7.0` (the tag-parity step there verifies the library
     `<Version>` against the tag and the dated CHANGELOG section; all-pins parity — templates package,
-    template pin, demo strings — comes from `bump_version.py --check` earlier in the same job), then
-    **attests build provenance** over the artifacts (an attestation failure blocks the release), then
-    creates the **GitHub Release** (body = the human summary from `docs/releases/<version>.md` followed
+    template pin, demo strings — comes from `bump_version.py --check` earlier in the same job), then `pack-release`
+    **attests build provenance** over the artifacts (an attestation failure blocks the release) and creates the **GitHub Release** (body = the human summary from `docs/releases/<version>.md` followed
     by the `## [<version>]` CHANGELOG section and a "**Full Changelog**" compare link from the previous
     tag) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
     (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
 
 ## NuGet
 
-The same job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
+The `pack-publish` job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
 repository secret `NUGET_API_KEY` is set**; without the secret the step logs an `::error::`
 annotation and is allowed to fail (`continue-on-error`) — nothing is published. The job then
 fails in "Confirm the release is complete" unless the NuGet push step
@@ -97,10 +100,12 @@ tag as above. `docs/SEMVER.md` describes the compatibility promises.
 - `python3 tools/gen_nuget_readme.py` when `README.md` changes (CI runs it with `--check`).
 - `python3 tools/gen_tokens_doc.py` when a theme brush or metric changes (CI: `--check`).
 - `python3 tools/gen_components_doc.py` when demo sections change (CI: `--check`).
+- `docs/MIGRATION.md` — the per-version bullet (checklist step 4; `--check` requires one for every released version).
+- `docs/PERF.md` — when the slice re-records the performance numbers (checklist step 7).
 - `docs/AUDIT-*.md` and the READMEs need no per-release edits beyond the above.
 
 ## Human-written release summaries
 
 Before tagging, write `docs/releases/<version>.md` with a short human summary of the release
-(checklist step 3). The pack job prepends it to the release body; the file is required —
+(checklist step 5). The pack job prepends it to the release body; the file is required —
 `bump_version.py --check` fails a dated release without it, so there is no fallback body.

@@ -46,6 +46,7 @@
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 第 8 輪審計：依十三個角色劃分的登記表（P0–P3）與後續計劃（切片 8-A 至 8-D）。
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 第 9 輪審計：平均分 6.69，共 164 項發現（P0 0 · P1 8 · P2 54 · P3 102），後續計劃為切片 9-A 至 9-D。
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 輪稽核：平均 6.85，133 個問題（P0 0 · P1 10 · P2 54 · P3 69）及後續計劃（slices 10-A 至 10-D）。
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — 第11輪稽核：平均6.54，157項發現（P0 1 · P1 11 · P2 55 · P3 90）及後續計畫（切片11-A至11-D）。
 
 ## 關於專案
 

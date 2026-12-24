@@ -46,6 +46,7 @@
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — ラウンド8監査：13役割による台帳（P0–P3）とフォローアップ計画（スライス8-A〜8-D）。
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — ラウンド9監査：平均6.69、164件の指摘（P0 0 · P1 8 · P2 54 · P3 102）とフォローアップ計画（スライス9-A〜9-D）。
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 回監査：平均 6.85、133 件の指摘（P0 0 · P1 10 · P2 54 · P3 69）とフォローアップ計画（slices 10-A～10-D）
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — ラウンド11監査: 平均6.54、157件の指摘(P0 1 · P1 11 · P2 55 · P3 90)とフォローアップ計画(slice 11-A〜11-D)。
 
 ## プロジェクトについて
 

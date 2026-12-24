@@ -46,6 +46,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — L’audit del round 8: il registro (P0–P3) per tredici ruoli e il piano di follow-up (slice 8-A–8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit del round 9: media 6,69, 164 rilievi (P0 0 · P1 8 · P2 54 · P3 102) e il piano di follow-up (slice 9-A–9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — L'audit del giro 10: media 6,85, 133 rilievi (P0 0 · P1 10 · P2 54 · P3 69) e il piano di follow-up (slices 10-A-10-D).
+- [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — L'audit del round 11: media 6,54, 157 rilievi (P0 1 · P1 11 · P2 55 · P3 90) e il piano di follow-up (slice 11-A–11-D).
 
 ## Informazioni sul progetto
 

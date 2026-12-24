@@ -5674,38 +5674,53 @@ type Crystal.UI.Theming.CrystalThemeKeys+Brushes :: class static
   field const System.String WarningEmphasis = Crystal.Brush.Warning.Emphasis
   field const System.String WarningForeground = Crystal.Brush.Warning.Foreground
   field const System.String WarningSubtle = Crystal.Brush.Warning.Subtle
+type Crystal.UI.Theming.CrystalThemeKeys+Easings :: class static
+  field const System.String Accelerate = Crystal.Easing.Accelerate
+  field const System.String ComboBoxChevron = Crystal.Easing.ComboBox.Chevron
+  field const System.String Decelerate = Crystal.Easing.Decelerate
+  field const System.String EaseInOut = Crystal.Easing.EaseInOut
+  field const System.String Quadratic = Crystal.Easing.Quadratic
+  field const System.String SmartHint = Crystal.Easing.SmartHint
+  field const System.String Standard = Crystal.Easing.Standard
 type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field const System.String FamilyBrand = Crystal.FontFamily.Brand
   field const System.String FamilyHeading = Crystal.FontFamily.Heading
   field const System.String FamilyMono = Crystal.FontFamily.Mono
   field const System.String FamilySans = Crystal.FontFamily.Sans
-  field const System.String FontSizeDisplay = Crystal.FontSize.Display
-  field const System.String FontSizeLarge = Crystal.FontSize.Large
-  field const System.String FontSizeMicro = Crystal.FontSize.Micro
-  field const System.String FontSizeSmall = Crystal.FontSize.Small
-  field const System.String FontWeightBold = Crystal.FontWeight.Bold
-  field const System.String FontWeightMedium = Crystal.FontWeight.Medium
-  field const System.String FontWeightNormal = Crystal.FontWeight.Normal
-  field const System.String FontWeightSemiBold = Crystal.FontWeight.SemiBold
   field const System.String SizeBadge = Crystal.FontSize.Badge
   field const System.String SizeBody = Crystal.FontSize.Body
   field const System.String SizeButton = Crystal.FontSize.Button
   field const System.String SizeButtonSm = Crystal.FontSize.Button.Sm
   field const System.String SizeButtonXs = Crystal.FontSize.Button.Xs
   field const System.String SizeCaption = Crystal.FontSize.Caption
+  field const System.String SizeDisplay = Crystal.FontSize.Display
   field const System.String SizeHeading = Crystal.FontSize.Heading
   field const System.String SizeKbd = Crystal.FontSize.Kbd
+  field const System.String SizeLarge = Crystal.FontSize.Large
+  field const System.String SizeMicro = Crystal.FontSize.Micro
+  field const System.String SizeSmall = Crystal.FontSize.Small
   field const System.String SizeTitle = Crystal.FontSize.Title
   field const System.String SizeXs = Crystal.FontSize.Xs
+  field const System.String WeightBold = Crystal.FontWeight.Bold
   field const System.String WeightHeading = Crystal.FontWeight.Heading
+  field const System.String WeightMedium = Crystal.FontWeight.Medium
+  field const System.String WeightNormal = Crystal.FontWeight.Normal
+  field const System.String WeightSemiBold = Crystal.FontWeight.SemiBold
+  field const [obsolete: Use SizeDisplay instead. Removal in 2.0.] System.String FontSizeDisplay = Crystal.FontSize.Display
+  field const [obsolete: Use SizeLarge instead. Removal in 2.0.] System.String FontSizeLarge = Crystal.FontSize.Large
+  field const [obsolete: Use SizeMicro instead. Removal in 2.0.] System.String FontSizeMicro = Crystal.FontSize.Micro
+  field const [obsolete: Use SizeSmall instead. Removal in 2.0.] System.String FontSizeSmall = Crystal.FontSize.Small
+  field const [obsolete: Use WeightBold instead. Removal in 2.0.] System.String FontWeightBold = Crystal.FontWeight.Bold
+  field const [obsolete: Use WeightMedium instead. Removal in 2.0.] System.String FontWeightMedium = Crystal.FontWeight.Medium
+  field const [obsolete: Use WeightNormal instead. Removal in 2.0.] System.String FontWeightNormal = Crystal.FontWeight.Normal
+  field const [obsolete: Use WeightSemiBold instead. Removal in 2.0.] System.String FontWeightSemiBold = Crystal.FontWeight.SemiBold
+type Crystal.UI.Theming.CrystalThemeKeys+Margins :: class static
+  field const System.String Lg = Crystal.Margin.Lg
+  field const System.String Md = Crystal.Margin.Md
+  field const System.String Sm = Crystal.Margin.Sm
+  field const System.String Xl = Crystal.Margin.Xl
+  field const System.String Xs = Crystal.Margin.Xs
 type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
-  field const System.String EasingAccelerate = Crystal.Easing.Accelerate
-  field const System.String EasingComboBoxChevron = Crystal.Easing.ComboBox.Chevron
-  field const System.String EasingDecelerate = Crystal.Easing.Decelerate
-  field const System.String EasingEaseInOut = Crystal.Easing.EaseInOut
-  field const System.String EasingQuadratic = Crystal.Easing.Quadratic
-  field const System.String EasingSmartHint = Crystal.Easing.SmartHint
-  field const System.String EasingStandard = Crystal.Easing.Standard
   field const System.String Fast = Crystal.Motion.Fast
   field const System.String Instant = Crystal.Motion.Instant
   field const System.String Long = Crystal.Motion.Long
@@ -5713,6 +5728,13 @@ type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
   field const System.String ProgressIndeterminate = Crystal.Motion.ProgressIndeterminate
   field const System.String Shimmer = Crystal.Motion.Shimmer
   field const System.String Slow = Crystal.Motion.Slow
+  field const [obsolete: Use Easings.Accelerate instead. Removal in 2.0.] System.String EasingAccelerate = Crystal.Easing.Accelerate
+  field const [obsolete: Use Easings.ComboBoxChevron instead. Removal in 2.0.] System.String EasingComboBoxChevron = Crystal.Easing.ComboBox.Chevron
+  field const [obsolete: Use Easings.Decelerate instead. Removal in 2.0.] System.String EasingDecelerate = Crystal.Easing.Decelerate
+  field const [obsolete: Use Easings.EaseInOut instead. Removal in 2.0.] System.String EasingEaseInOut = Crystal.Easing.EaseInOut
+  field const [obsolete: Use Easings.Quadratic instead. Removal in 2.0.] System.String EasingQuadratic = Crystal.Easing.Quadratic
+  field const [obsolete: Use Easings.SmartHint instead. Removal in 2.0.] System.String EasingSmartHint = Crystal.Easing.SmartHint
+  field const [obsolete: Use Easings.Standard instead. Removal in 2.0.] System.String EasingStandard = Crystal.Easing.Standard
 type Crystal.UI.Theming.CrystalThemeKeys+Opacity :: class static
   field const System.String Disabled = Crystal.Opacity.Disabled
 type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static
@@ -5724,22 +5746,24 @@ type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static
   field const System.String CardHeader = Crystal.Padding.Card.Header
   field const System.String Control = Crystal.Padding.Control
   field const System.String Kbd = Crystal.Padding.Kbd
-  field const System.String MarginLg = Crystal.Margin.Lg
-  field const System.String MarginMd = Crystal.Margin.Md
-  field const System.String MarginSm = Crystal.Margin.Sm
-  field const System.String MarginXl = Crystal.Margin.Xl
-  field const System.String MarginXs = Crystal.Margin.Xs
   field const System.String Menu = Crystal.Padding.Menu
   field const System.String MenuItem = Crystal.Padding.MenuItem
   field const System.String MenuItemTopLevel = Crystal.Padding.MenuItem.TopLevel
   field const System.String MenuLabel = Crystal.Padding.Menu.Label
   field const System.String MenuSeparatorMargin = Crystal.Margin.Menu.Separator
-  field const System.String PaddingToolTip = Crystal.Padding.ToolTip
-  field const System.String PaddingToolTipExtended = Crystal.Padding.ToolTip.Extended
   field const System.String PopoverMenu = Crystal.Padding.Popover.Menu
   field const System.String Tag = Crystal.Padding.Tag
   field const System.String TagLg = Crystal.Padding.Tag.Lg
   field const System.String TagSm = Crystal.Padding.Tag.Sm
+  field const System.String ToolTip = Crystal.Padding.ToolTip
+  field const System.String ToolTipExtended = Crystal.Padding.ToolTip.Extended
+  field const [obsolete: Use Margins.Lg instead. Removal in 2.0.] System.String MarginLg = Crystal.Margin.Lg
+  field const [obsolete: Use Margins.Md instead. Removal in 2.0.] System.String MarginMd = Crystal.Margin.Md
+  field const [obsolete: Use Margins.Sm instead. Removal in 2.0.] System.String MarginSm = Crystal.Margin.Sm
+  field const [obsolete: Use Margins.Xl instead. Removal in 2.0.] System.String MarginXl = Crystal.Margin.Xl
+  field const [obsolete: Use Margins.Xs instead. Removal in 2.0.] System.String MarginXs = Crystal.Margin.Xs
+  field const [obsolete: Use ToolTip instead. Removal in 2.0.] System.String PaddingToolTip = Crystal.Padding.ToolTip
+  field const [obsolete: Use ToolTipExtended instead. Removal in 2.0.] System.String PaddingToolTipExtended = Crystal.Padding.ToolTip.Extended
 type Crystal.UI.Theming.CrystalThemeKeys+Palette :: class static
   field const System.String Black = Crystal.Palette.Black
   field const System.String White = Crystal.Palette.White
@@ -5900,20 +5924,20 @@ type Crystal.UI.Theming.CrystalThemeKeys+Sizes :: class static
   field const System.String IconSize = Crystal.Icon.Size
   field const System.String IconSizeSm = Crystal.Icon.Size.Sm
   field const System.String IconSizeXs = Crystal.Icon.Size.Xs
-  field const System.String IconStrokeThicknessBold = Crystal.Icon.StrokeThickness.Bold
-  field const System.String IconStrokeThicknessHeavy = Crystal.Icon.StrokeThickness.Heavy
-  field const System.String IconStrokeThicknessLight = Crystal.Icon.StrokeThickness.Light
-  field const System.String IconStrokeThicknessMedium = Crystal.Icon.StrokeThickness.Medium
-  field const System.String IconStrokeThicknessStrong = Crystal.Icon.StrokeThickness.Strong
-  field const System.String IconStrokeThicknessThin = Crystal.Icon.StrokeThickness.Thin
   field const System.String MenuPopupMaxHeight = Crystal.Menu.Popup.MaxHeight
   field const System.String MenuPopupMinWidth = Crystal.Menu.Popup.MinWidth
   field const System.String TagHeightSm = Crystal.Tag.Height.Sm
   field const System.String ToolTipMaxWidth = Crystal.ToolTip.MaxWidth
   field const System.String ToolTipMaxWidthRich = Crystal.ToolTip.MaxWidth.Rich
-  field const System.String WindowHeaderHeight = Crystal.Window.HeaderHeight
-  field const System.String WindowHeaderPadding = Crystal.Window.HeaderPadding
-  field const System.String WindowLogoSize = Crystal.Window.LogoSize
+  field const [obsolete: Use Strokes.IconStrokeThicknessBold instead. Removal in 2.0.] System.String IconStrokeThicknessBold = Crystal.Icon.StrokeThickness.Bold
+  field const [obsolete: Use Strokes.IconStrokeThicknessHeavy instead. Removal in 2.0.] System.String IconStrokeThicknessHeavy = Crystal.Icon.StrokeThickness.Heavy
+  field const [obsolete: Use Strokes.IconStrokeThicknessLight instead. Removal in 2.0.] System.String IconStrokeThicknessLight = Crystal.Icon.StrokeThickness.Light
+  field const [obsolete: Use Strokes.IconStrokeThicknessMedium instead. Removal in 2.0.] System.String IconStrokeThicknessMedium = Crystal.Icon.StrokeThickness.Medium
+  field const [obsolete: Use Strokes.IconStrokeThicknessStrong instead. Removal in 2.0.] System.String IconStrokeThicknessStrong = Crystal.Icon.StrokeThickness.Strong
+  field const [obsolete: Use Strokes.IconStrokeThicknessThin instead. Removal in 2.0.] System.String IconStrokeThicknessThin = Crystal.Icon.StrokeThickness.Thin
+  field const [obsolete: Use Windows.HeaderHeight instead. Removal in 2.0.] System.String WindowHeaderHeight = Crystal.Window.HeaderHeight
+  field const [obsolete: Use Windows.HeaderPadding instead. Removal in 2.0.] System.String WindowHeaderPadding = Crystal.Window.HeaderPadding
+  field const [obsolete: Use Windows.LogoSize instead. Removal in 2.0.] System.String WindowLogoSize = Crystal.Window.LogoSize
 type Crystal.UI.Theming.CrystalThemeKeys+Spacing :: class static
   field const System.String Lg = Crystal.Spacing.Lg
   field const System.String Md = Crystal.Spacing.Md
@@ -5926,10 +5950,20 @@ type Crystal.UI.Theming.CrystalThemeKeys+Strokes :: class static
   field const System.String BorderThickness = Crystal.BorderThickness
   field const System.String FocusRingThickness = Crystal.FocusRing.Thickness
   field const System.String IconStrokeThickness = Crystal.Icon.StrokeThickness
+  field const System.String IconStrokeThicknessBold = Crystal.Icon.StrokeThickness.Bold
+  field const System.String IconStrokeThicknessHeavy = Crystal.Icon.StrokeThickness.Heavy
+  field const System.String IconStrokeThicknessLight = Crystal.Icon.StrokeThickness.Light
+  field const System.String IconStrokeThicknessMedium = Crystal.Icon.StrokeThickness.Medium
+  field const System.String IconStrokeThicknessStrong = Crystal.Icon.StrokeThickness.Strong
+  field const System.String IconStrokeThicknessThin = Crystal.Icon.StrokeThickness.Thin
 type Crystal.UI.Theming.CrystalThemeKeys+ToolTipTimings :: class static
   field const System.String BetweenShowDelay = Crystal.ToolTip.BetweenShowDelay
   field const System.String InitialShowDelay = Crystal.ToolTip.InitialShowDelay
   field const System.String ShowDuration = Crystal.ToolTip.ShowDuration
+type Crystal.UI.Theming.CrystalThemeKeys+Windows :: class static
+  field const System.String HeaderHeight = Crystal.Window.HeaderHeight
+  field const System.String HeaderPadding = Crystal.Window.HeaderPadding
+  field const System.String LogoSize = Crystal.Window.LogoSize
 type Crystal.UI.Theming.CrystalThemeVariant :: enum : int sealed
   field const Crystal.UI.Theming.CrystalThemeVariant Dark = 1
   field const Crystal.UI.Theming.CrystalThemeVariant HighContrast = 2

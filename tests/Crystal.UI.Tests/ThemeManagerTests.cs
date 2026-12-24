@@ -257,13 +257,15 @@ public class ThemeManagerTests
         // field instead: the load is deferred to the first lookup (inside ApplyTheme),
         // which is what makes the apply fail in SetTheme/Register, not here.
         var broken = new ResourceDictionary();
-        var sourceField = typeof(ResourceDictionary)
-            .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
-            .FirstOrDefault(field => field.FieldType == typeof(Uri));
+        var fields = typeof(ResourceDictionary).GetFields(BindingFlags.Instance | BindingFlags.NonPublic);
+        var sourceField = fields.FirstOrDefault(field =>
+                field.FieldType == typeof(Uri) &&
+                field.Name.Contains("source", StringComparison.OrdinalIgnoreCase))
+            ?? fields.FirstOrDefault(field => field.FieldType == typeof(Uri));
         Assert.NotNull(sourceField);
-        sourceField!.SetValue(
-            broken,
-            new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute));
+        var missingUri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);
+        sourceField!.SetValue(broken, missingUri);
+        Assert.Equal(missingUri, broken.Source);
         ThemeCacheOf(theme)[variant] = broken;
     }
 

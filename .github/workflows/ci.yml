@@ -325,22 +325,6 @@ jobs:
             }
           }
 
-  pack:
-    name: Pack and release
-    needs: build-test
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Template smoke (shipped nuget.config, unmodified)
         shell: pwsh
         run: |
@@ -358,6 +342,22 @@ jobs:
           dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
           $dll = Get-ChildItem (Join-Path $dir 'bin\Release\*\Crystal.UI.dll') | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
+  pack:
+    name: Pack and release
+    needs: build-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:

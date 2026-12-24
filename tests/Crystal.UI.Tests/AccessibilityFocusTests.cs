@@ -915,7 +915,7 @@ public class AccessibilityFocusTests
                     return true;
                 }
 
-                if (s.Property.Name == "BorderBrush"
+                if ((s.Property.Name == "BorderBrush" || s.Property.Name == "Background")
                     && s.Value is not null
                     && !string.Equals(s.Value.ToString(), "Transparent", StringComparison.OrdinalIgnoreCase))
                 {

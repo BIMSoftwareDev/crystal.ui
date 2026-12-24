@@ -26,7 +26,7 @@
                                 <DoubleAnimation Storyboard.TargetName="PART_ContentSiteScale"
                                                  Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
                                                  To="1"
-                                                 Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                 Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                     
                                 </DoubleAnimation>
 
@@ -45,7 +45,7 @@
                                 <DoubleAnimation Storyboard.TargetName="PART_ContentLayout"
                                                  Storyboard.TargetProperty="Opacity"
                                                  To="0"
-                                                 Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                 Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                     
                                 </DoubleAnimation>
 
@@ -53,13 +53,13 @@
                                                  Storyboard.TargetProperty="(ScaleTransform.ScaleY)"
                                                  BeginTime="0:0:0.15"
                                                  To="0"
-                                                 Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
+                                                 Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Decelerate}">
                                     
                                 </DoubleAnimation>
 
                                 <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_ContentSite"
                                                                Storyboard.TargetProperty="Visibility"
-                                                               Duration="{StaticResource Crystal.Motion.Slow}">
+                                                               Duration="{DynamicResource Crystal.Motion.Slow}">
                                     <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
                                     <DiscreteObjectKeyFrame KeyTime="0:0:0.3" Value="{x:Static Visibility.Collapsed}" />
                                 </ObjectAnimationUsingKeyFrames>

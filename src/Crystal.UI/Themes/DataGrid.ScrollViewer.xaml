@@ -196,7 +196,7 @@
                                                          Storyboard.TargetProperty="Angle"
                                                          From="0"
                                                          To="360"
-                                                         Duration="{StaticResource Crystal.Motion.Long}" />
+                                                         Duration="{DynamicResource Crystal.Motion.Long}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>

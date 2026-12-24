@@ -53,7 +53,7 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Fast}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                    <VisualTransition GeneratedDuration="{DynamicResource Crystal.Motion.Fast}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Standard}">
                                     </VisualTransition>
                                 </VisualStateGroup.Transitions>
 

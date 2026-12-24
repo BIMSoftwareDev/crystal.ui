@@ -1,4 +1,4 @@
-type Crystal.UI.Controls.AcceptButtonType :: enum sealed
+type Crystal.UI.Controls.AcceptButtonType :: enum : int sealed
   field const Crystal.UI.Controls.AcceptButtonType Default = 0
   field const Crystal.UI.Controls.AcceptButtonType Destructive = 1
 type Crystal.UI.Controls.Actionbar :: class | base System.Windows.Controls.ItemsControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -149,7 +149,7 @@ type Crystal.UI.Controls.BadgeAssist :: class static
   method static System.Windows.Media.Brush GetBadgeBackground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetBadgeForeground(System.Windows.DependencyObject element)
   method static System.Windows.Point GetOffset(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.BadgePlacementMode :: enum sealed
+type Crystal.UI.Controls.BadgePlacementMode :: enum : int sealed
   field const Crystal.UI.Controls.BadgePlacementMode Bottom = 5
   field const Crystal.UI.Controls.BadgePlacementMode BottomLeft = 6
   field const Crystal.UI.Controls.BadgePlacementMode BottomRight = 4
@@ -245,20 +245,20 @@ type Crystal.UI.Controls.BannerClosingEventHandler :: delegate sealed | base Sys
   method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e, System.AsyncCallback callback, System.Object object)
   method virtual System.Void EndInvoke(System.IAsyncResult result)
   method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.BannerClosingEventArgs e)
-type Crystal.UI.Controls.BannerColor :: enum sealed
+type Crystal.UI.Controls.BannerColor :: enum : int sealed
   field const Crystal.UI.Controls.BannerColor Done = 5
   field const Crystal.UI.Controls.BannerColor Error = 4
   field const Crystal.UI.Controls.BannerColor Info = 1
   field const Crystal.UI.Controls.BannerColor None = 0
   field const Crystal.UI.Controls.BannerColor Success = 2
   field const Crystal.UI.Controls.BannerColor Warning = 3
-type Crystal.UI.Controls.BannerLayout :: enum sealed
+type Crystal.UI.Controls.BannerLayout :: enum : int sealed
   field const Crystal.UI.Controls.BannerLayout Inline = 0
   field const Crystal.UI.Controls.BannerLayout Stacked = 1
-type Crystal.UI.Controls.BannerSize :: enum sealed
+type Crystal.UI.Controls.BannerSize :: enum : int sealed
   field const Crystal.UI.Controls.BannerSize Default = 0
   field const Crystal.UI.Controls.BannerSize Large = 1
-type Crystal.UI.Controls.BannerVariant :: enum sealed
+type Crystal.UI.Controls.BannerVariant :: enum : int sealed
   field const Crystal.UI.Controls.BannerVariant Filled = 1
   field const Crystal.UI.Controls.BannerVariant Outline = 2
   field const Crystal.UI.Controls.BannerVariant Subtle = 0
@@ -408,10 +408,10 @@ type Crystal.UI.Controls.CheckBoxAssist :: class static
   prop static System.Windows.Data.IMultiValueConverter ThumbOffsetConverter { get; }
   prop static System.Windows.Data.IValueConverter FocusRingRadiusConverter { get; }
   prop static System.Windows.Data.IValueConverter HalfRadiusConverter { get; }
-type Crystal.UI.Controls.CheckBoxContentPlacement :: enum sealed
+type Crystal.UI.Controls.CheckBoxContentPlacement :: enum : int sealed
   field const Crystal.UI.Controls.CheckBoxContentPlacement Left = 1
   field const Crystal.UI.Controls.CheckBoxContentPlacement Right = 0
-type Crystal.UI.Controls.CheckBoxSize :: enum sealed
+type Crystal.UI.Controls.CheckBoxSize :: enum : int sealed
   field const Crystal.UI.Controls.CheckBoxSize Lg = 2
   field const Crystal.UI.Controls.CheckBoxSize Md = 1
   field const Crystal.UI.Controls.CheckBoxSize Sm = 0
@@ -579,12 +579,12 @@ type Crystal.UI.Controls.ComboBoxAssist :: class static
   method static System.Windows.Media.Brush GetLabelForeground(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetHelperTextMargin(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetLabelMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ComboBoxSize :: enum sealed
+type Crystal.UI.Controls.ComboBoxSize :: enum : int sealed
   field const Crystal.UI.Controls.ComboBoxSize Lg = 3
   field const Crystal.UI.Controls.ComboBoxSize Md = 2
   field const Crystal.UI.Controls.ComboBoxSize Sm = 1
   field const Crystal.UI.Controls.ComboBoxSize Xs = 0
-type Crystal.UI.Controls.ComboBoxState :: enum sealed
+type Crystal.UI.Controls.ComboBoxState :: enum : int sealed
   field const Crystal.UI.Controls.ComboBoxState Error = 1
   field const Crystal.UI.Controls.ComboBoxState None = 0
   field const Crystal.UI.Controls.ComboBoxState Success = 3
@@ -599,7 +599,7 @@ type Crystal.UI.Controls.CornerRadiusOffsetConverter :: class sealed | implement
   field static readonly Crystal.UI.Controls.CornerRadiusOffsetConverter Instance
   method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed
+type Crystal.UI.Controls.CrystalBadgeVariant :: enum : int sealed
   field const Crystal.UI.Controls.CrystalBadgeVariant Destructive = 0
   field const Crystal.UI.Controls.CrystalBadgeVariant Done = 6
   field const Crystal.UI.Controls.CrystalBadgeVariant Neutral = 3
@@ -608,7 +608,7 @@ type Crystal.UI.Controls.CrystalBadgeVariant :: enum sealed
   field const Crystal.UI.Controls.CrystalBadgeVariant Secondary = 2
   field const Crystal.UI.Controls.CrystalBadgeVariant Success = 4
   field const Crystal.UI.Controls.CrystalBadgeVariant Warning = 5
-type Crystal.UI.Controls.CrystalButtonSize :: enum sealed
+type Crystal.UI.Controls.CrystalButtonSize :: enum : int sealed
   field const Crystal.UI.Controls.CrystalButtonSize Default = 0
   field const Crystal.UI.Controls.CrystalButtonSize Icon = 4
   field const Crystal.UI.Controls.CrystalButtonSize IconLg = 7
@@ -696,12 +696,12 @@ type Crystal.UI.Controls.CrystalErrorDialog :: class | base Crystal.UI.Controls.
   ctor (System.String title, System.Exception exception)
   ctor (System.String title, System.String message)
   ctor (System.String title, System.String message, System.String additionalMessage)
-type Crystal.UI.Controls.CrystalProgressSize :: enum sealed
+type Crystal.UI.Controls.CrystalProgressSize :: enum : int sealed
   field const Crystal.UI.Controls.CrystalProgressSize Lg = 3
   field const Crystal.UI.Controls.CrystalProgressSize Md = 2
   field const Crystal.UI.Controls.CrystalProgressSize Sm = 1
   field const Crystal.UI.Controls.CrystalProgressSize Xs = 0
-type Crystal.UI.Controls.CrystalProgressVariant :: enum sealed
+type Crystal.UI.Controls.CrystalProgressVariant :: enum : int sealed
   field const Crystal.UI.Controls.CrystalProgressVariant Default = 0
   field const Crystal.UI.Controls.CrystalProgressVariant Destructive = 4
   field const Crystal.UI.Controls.CrystalProgressVariant Done = 5
@@ -727,7 +727,7 @@ type Crystal.UI.Controls.CrystalTabControl :: class | base System.Windows.Contro
 type Crystal.UI.Controls.CrystalTabControlAutomationPeer :: class | base System.Windows.Automation.Peers.TabControlAutomationPeer | implements System.Windows.Automation.Provider.IItemContainerProvider, System.Windows.Automation.Provider.ISelectionProvider
   ctor (Crystal.UI.Controls.CrystalTabControl owner)
   protected method override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object item)
-type Crystal.UI.Controls.CrystalTabSize :: enum sealed
+type Crystal.UI.Controls.CrystalTabSize :: enum : int sealed
   field const Crystal.UI.Controls.CrystalTabSize Lg = 2
   field const Crystal.UI.Controls.CrystalTabSize Md = 1
   field const Crystal.UI.Controls.CrystalTabSize Sm = 0
@@ -741,15 +741,15 @@ type Crystal.UI.Controls.CrystalTabStripPanel :: class | base System.Windows.Con
   prop System.Windows.Controls.Dock Placement { get; set; }
   protected method override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize)
   protected method override System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
-type Crystal.UI.Controls.CrystalTabVariant :: enum sealed
+type Crystal.UI.Controls.CrystalTabVariant :: enum : int sealed
   field const Crystal.UI.Controls.CrystalTabVariant Pills = 2
   field const Crystal.UI.Controls.CrystalTabVariant Segmented = 1
   field const Crystal.UI.Controls.CrystalTabVariant Underlined = 0
-type Crystal.UI.Controls.CrystalTreeSize :: enum sealed
+type Crystal.UI.Controls.CrystalTreeSize :: enum : int sealed
   field const Crystal.UI.Controls.CrystalTreeSize Lg = 2
   field const Crystal.UI.Controls.CrystalTreeSize Md = 1
   field const Crystal.UI.Controls.CrystalTreeSize Sm = 0
-type Crystal.UI.Controls.CrystalTreeVariant :: enum sealed
+type Crystal.UI.Controls.CrystalTreeVariant :: enum : int sealed
   field const Crystal.UI.Controls.CrystalTreeVariant Accent = 1
   field const Crystal.UI.Controls.CrystalTreeVariant Subtle = 0
 type Crystal.UI.Controls.CrystalTreeView :: class | base System.Windows.Controls.TreeView | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -1008,7 +1008,7 @@ type Crystal.UI.Controls.DataGridAssist :: class static
   method static System.Windows.Thickness GetColumnHeaderPadding(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetFooterPadding(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetLabelMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.DataGridDensity :: enum sealed
+type Crystal.UI.Controls.DataGridDensity :: enum : int sealed
   field const Crystal.UI.Controls.DataGridDensity Comfortable = 2
   field const Crystal.UI.Controls.DataGridDensity Compact = 0
   field const Crystal.UI.Controls.DataGridDensity Standard = 1
@@ -1251,7 +1251,7 @@ type Crystal.UI.Controls.DialogHostControlOptions :: class sealed
   prop System.Windows.Media.Brush IconBackground { get; set; }
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Media.Geometry IconGeometry { get; set; }
-type Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource :: enum sealed
+type Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource :: enum : int sealed
   field const Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource DialogHostInstance = 1
   field const Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource None = 2
   field const Crystal.UI.Controls.DialogHostOpenDialogCommandDataContextSource SenderElement = 0
@@ -1265,7 +1265,7 @@ type Crystal.UI.Controls.DialogHosts :: class sealed | base System.Windows.Contr
   protected method override System.Void OnVisualParentChanged(System.Windows.DependencyObject oldParent)
   protected method override System.Void PrepareContainerForItemOverride(System.Windows.DependencyObject element, System.Object item)
   protected method override System.Windows.DependencyObject GetContainerForItemOverride()
-type Crystal.UI.Controls.DialogLevelType :: enum sealed
+type Crystal.UI.Controls.DialogLevelType :: enum : int sealed
   field const Crystal.UI.Controls.DialogLevelType Error = 2
   field const Crystal.UI.Controls.DialogLevelType Info = 1
   field const Crystal.UI.Controls.DialogLevelType None = 0
@@ -1340,7 +1340,7 @@ type Crystal.UI.Controls.DividerAutomationPeer :: class sealed | base System.Win
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
-type Crystal.UI.Controls.DividerHeaderPlacement :: enum sealed
+type Crystal.UI.Controls.DividerHeaderPlacement :: enum : int sealed
   field const Crystal.UI.Controls.DividerHeaderPlacement Center = 0
   field const Crystal.UI.Controls.DividerHeaderPlacement CenterBottom = 4
   field const Crystal.UI.Controls.DividerHeaderPlacement CenterTop = 7
@@ -1362,7 +1362,7 @@ type Crystal.UI.Controls.DividerLine :: class sealed | base System.Windows.Frame
   prop System.Windows.Media.Brush Stroke { get; set; }
   protected method override System.Void OnRender(System.Windows.Media.DrawingContext dc)
   protected method override System.Windows.Size MeasureOverride(System.Windows.Size availableSize)
-type Crystal.UI.Controls.DividerLineStyle :: enum sealed
+type Crystal.UI.Controls.DividerLineStyle :: enum : int sealed
   field const Crystal.UI.Controls.DividerLineStyle Dashed = 1
   field const Crystal.UI.Controls.DividerLineStyle Dotted = 2
   field const Crystal.UI.Controls.DividerLineStyle Solid = 0
@@ -1559,14 +1559,14 @@ type Crystal.UI.Controls.DrawerHost :: class | base System.Windows.Controls.Cont
   protected method virtual System.Void OnDrawerClosed(Crystal.UI.Controls.DrawerClosedEventArgs eventArgs)
   protected method virtual System.Void OnDrawerClosing(Crystal.UI.Controls.DrawerClosingEventArgs eventArgs)
   protected method virtual System.Void OnDrawerOpened(Crystal.UI.Controls.DrawerOpenedEventArgs eventArgs)
-type Crystal.UI.Controls.DrawerHostOpenMode :: enum sealed
+type Crystal.UI.Controls.DrawerHostOpenMode :: enum : int sealed
   field const Crystal.UI.Controls.DrawerHostOpenMode Default = 0
   field const Crystal.UI.Controls.DrawerHostOpenMode Modal = 0
   field const Crystal.UI.Controls.DrawerHostOpenMode Standard = 1
 type Crystal.UI.Controls.DrawerOpenedEventArgs :: class | base System.Windows.RoutedEventArgs
   ctor (System.Windows.Controls.Dock dock, System.Windows.RoutedEvent routedEvent)
   prop System.Windows.Controls.Dock Dock { get; }
-type Crystal.UI.Controls.Elevation :: enum sealed
+type Crystal.UI.Controls.Elevation :: enum : int sealed
   field const Crystal.UI.Controls.Elevation Huge = 4
   field const Crystal.UI.Controls.Elevation Large = 3
   field const Crystal.UI.Controls.Elevation Medium = 2
@@ -1741,11 +1741,11 @@ type Crystal.UI.Controls.ExpanderHeaderToggleButton :: class | base System.Windo
   prop System.Windows.Controls.ExpandDirection ExpandDirection { get; set; }
   protected method override System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
   protected method override System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
-type Crystal.UI.Controls.ExpanderToggleKind :: enum sealed
+type Crystal.UI.Controls.ExpanderToggleKind :: enum : int sealed
   field const Crystal.UI.Controls.ExpanderToggleKind Chevron = 0
   field const Crystal.UI.Controls.ExpanderToggleKind None = 2
   field const Crystal.UI.Controls.ExpanderToggleKind PlusMinus = 1
-type Crystal.UI.Controls.ExpanderTogglePlacement :: enum sealed
+type Crystal.UI.Controls.ExpanderTogglePlacement :: enum : int sealed
   field const Crystal.UI.Controls.ExpanderTogglePlacement Inline = 2
   field const Crystal.UI.Controls.ExpanderTogglePlacement Left = 1
   field const Crystal.UI.Controls.ExpanderTogglePlacement Right = 0
@@ -1881,7 +1881,7 @@ type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract
   method abstract System.Void Enqueue(System.Object content, Crystal.UI.Controls.SnackbarKind kind = default, System.Action<Crystal.UI.Controls.SnackbarOptions> configure = null)
   prop abstract System.Boolean DiscardDuplicates { get; set; }
   prop abstract System.Collections.Generic.IReadOnlyList<Crystal.UI.Controls.SnackbarMessageQueueItem> QueuedMessages { get; }
-type Crystal.UI.Controls.LabelPlacement :: enum sealed
+type Crystal.UI.Controls.LabelPlacement :: enum : int sealed
   field const Crystal.UI.Controls.LabelPlacement Left = 1
   field const Crystal.UI.Controls.LabelPlacement Top = 0
 type Crystal.UI.Controls.ListSortDirectionIndicator :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
@@ -2020,7 +2020,7 @@ type Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter :: class seal
   field static readonly Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibilityConverter Instance
   method virtual System.Object Convert(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.OverscrollBehavior :: enum sealed
+type Crystal.UI.Controls.OverscrollBehavior :: enum : int sealed
   field const Crystal.UI.Controls.OverscrollBehavior Auto = 2
   field const Crystal.UI.Controls.OverscrollBehavior Contain = 1
   field const Crystal.UI.Controls.OverscrollBehavior None = 0
@@ -2098,7 +2098,7 @@ type Crystal.UI.Controls.PackIconContainerAutomationPeer :: class sealed | base 
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
-type Crystal.UI.Controls.PackIconContainerColor :: enum sealed
+type Crystal.UI.Controls.PackIconContainerColor :: enum : int sealed
   field const Crystal.UI.Controls.PackIconContainerColor Coral = 8
   field const Crystal.UI.Controls.PackIconContainerColor Destructive = 4
   field const Crystal.UI.Controls.PackIconContainerColor Done = 5
@@ -2108,11 +2108,11 @@ type Crystal.UI.Controls.PackIconContainerColor :: enum sealed
   field const Crystal.UI.Controls.PackIconContainerColor Primary = 1
   field const Crystal.UI.Controls.PackIconContainerColor Success = 2
   field const Crystal.UI.Controls.PackIconContainerColor Warning = 3
-type Crystal.UI.Controls.PackIconContainerShape :: enum sealed
+type Crystal.UI.Controls.PackIconContainerShape :: enum : int sealed
   field const Crystal.UI.Controls.PackIconContainerShape Circle = 1
   field const Crystal.UI.Controls.PackIconContainerShape Rounded = 0
   field const Crystal.UI.Controls.PackIconContainerShape Square = 2
-type Crystal.UI.Controls.PackIconContainerSize :: enum sealed
+type Crystal.UI.Controls.PackIconContainerSize :: enum : int sealed
   field const Crystal.UI.Controls.PackIconContainerSize Lg = 3
   field const Crystal.UI.Controls.PackIconContainerSize Md = 2
   field const Crystal.UI.Controls.PackIconContainerSize Sm = 1
@@ -2134,7 +2134,7 @@ type Crystal.UI.Controls.PackIconContainerSurface :: class sealed | base System.
   prop System.Windows.Media.Brush ExplicitBorderBrush { get; set; }
   prop System.Windows.Media.Brush ExplicitForeground { get; set; }
   prop System.Windows.Media.Brush ResolvedForeground { get; }
-type Crystal.UI.Controls.PackIconContainerVariant :: enum sealed
+type Crystal.UI.Controls.PackIconContainerVariant :: enum : int sealed
   field const Crystal.UI.Controls.PackIconContainerVariant Filled = 3
   field const Crystal.UI.Controls.PackIconContainerVariant Ghost = 4
   field const Crystal.UI.Controls.PackIconContainerVariant Outline = 0
@@ -2159,7 +2159,7 @@ type Crystal.UI.Controls.PackIconExtension :: class | base System.Windows.Markup
   prop System.Nullable<System.Double> SpinDuration { get; set; }
   prop System.Nullable<System.Windows.Thickness> Margin { get; set; }
   prop System.Windows.Media.Brush Foreground { get; set; }
-type Crystal.UI.Controls.PackIconFlipOrientation :: enum sealed
+type Crystal.UI.Controls.PackIconFlipOrientation :: enum : int sealed
   field const Crystal.UI.Controls.PackIconFlipOrientation Both = 3
   field const Crystal.UI.Controls.PackIconFlipOrientation Horizontal = 1
   field const Crystal.UI.Controls.PackIconFlipOrientation None = 0
@@ -2171,7 +2171,7 @@ type Crystal.UI.Controls.PackIconImageExtension :: class | base System.Windows.M
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Double PaddingRatio { get; set; }
   prop System.Windows.Media.Brush Brush { get; set; }
-type Crystal.UI.Controls.PackIconKind :: enum sealed
+type Crystal.UI.Controls.PackIconKind :: enum : int sealed
   field const Crystal.UI.Controls.PackIconKind AArrowDown = 1
   field const Crystal.UI.Controls.PackIconKind AArrowUp = 2
   field const Crystal.UI.Controls.PackIconKind ALargeSmall = 7
@@ -3817,7 +3817,7 @@ type Crystal.UI.Controls.PopupBoxAutomationPeer :: class | base System.Windows.A
   prop virtual System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
   protected method override System.String GetClassNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
-type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed
+type Crystal.UI.Controls.PopupBoxPlacementMode :: enum : int sealed
   field const Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignCentres = 2
   field const Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignLeftEdges = 0
   field const Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignRightEdges = 1
@@ -3830,7 +3830,7 @@ type Crystal.UI.Controls.PopupBoxPlacementMode :: enum sealed
   field const Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignCentres = 5
   field const Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignLeftEdges = 3
   field const Crystal.UI.Controls.PopupBoxPlacementMode TopAndAlignRightEdges = 4
-type Crystal.UI.Controls.PopupBoxPopupMode :: enum sealed
+type Crystal.UI.Controls.PopupBoxPopupMode :: enum : int sealed
   field const Crystal.UI.Controls.PopupBoxPopupMode Click = 0
   field const Crystal.UI.Controls.PopupBoxPopupMode MouseOver = 1
   field const Crystal.UI.Controls.PopupBoxPopupMode MouseOverEager = 2
@@ -3974,10 +3974,10 @@ type Crystal.UI.Controls.RadioButtonAssist :: class static
   method static System.Windows.Media.Brush GetHelperTextForeground(System.Windows.DependencyObject element)
   prop static System.Windows.Data.IValueConverter FocusRingRadiusConverter { get; }
   prop static System.Windows.Data.IValueConverter HalfRadiusConverter { get; }
-type Crystal.UI.Controls.RadioButtonContentPlacement :: enum sealed
+type Crystal.UI.Controls.RadioButtonContentPlacement :: enum : int sealed
   field const Crystal.UI.Controls.RadioButtonContentPlacement Left = 1
   field const Crystal.UI.Controls.RadioButtonContentPlacement Right = 0
-type Crystal.UI.Controls.RadioButtonSize :: enum sealed
+type Crystal.UI.Controls.RadioButtonSize :: enum : int sealed
   field const Crystal.UI.Controls.RadioButtonSize Lg = 2
   field const Crystal.UI.Controls.RadioButtonSize Md = 1
   field const Crystal.UI.Controls.RadioButtonSize Sm = 0
@@ -3990,7 +3990,7 @@ type Crystal.UI.Controls.ResizableTextBox :: class | base System.Windows.Control
   ctor ()
   field static readonly System.Windows.DependencyProperty ResizeDirectionProperty = default 0
   prop Crystal.UI.Controls.ResizeDirection ResizeDirection { get; set; }
-type Crystal.UI.Controls.ResizeDirection :: enum sealed
+type Crystal.UI.Controls.ResizeDirection :: enum : int sealed
   field const Crystal.UI.Controls.ResizeDirection Both = 3
   field const Crystal.UI.Controls.ResizeDirection Horizontal = 1
   field const Crystal.UI.Controls.ResizeDirection None = 0
@@ -4027,25 +4027,25 @@ type Crystal.UI.Controls.ResizeGripAssist :: class static
   method static System.Windows.FrameworkElement GetTarget(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetActiveForeground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetHoverForeground(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ResizeGripCorner :: enum sealed
+type Crystal.UI.Controls.ResizeGripCorner :: enum : int sealed
   field const Crystal.UI.Controls.ResizeGripCorner BottomLeft = 1
   field const Crystal.UI.Controls.ResizeGripCorner BottomRight = 0
   field const Crystal.UI.Controls.ResizeGripCorner TopLeft = 3
   field const Crystal.UI.Controls.ResizeGripCorner TopRight = 2
-type Crystal.UI.Controls.ResizeGripDirection :: enum sealed
+type Crystal.UI.Controls.ResizeGripDirection :: enum : int sealed
   field const Crystal.UI.Controls.ResizeGripDirection Both = 0
   field const Crystal.UI.Controls.ResizeGripDirection Horizontal = 1
   field const Crystal.UI.Controls.ResizeGripDirection Vertical = 2
-type Crystal.UI.Controls.ResizeGripMode :: enum sealed
+type Crystal.UI.Controls.ResizeGripMode :: enum : int sealed
   field const Crystal.UI.Controls.ResizeGripMode Auto = 0
   field const Crystal.UI.Controls.ResizeGripMode Element = 2
   field const Crystal.UI.Controls.ResizeGripMode VisualOnly = 3
   field const Crystal.UI.Controls.ResizeGripMode Window = 1
-type Crystal.UI.Controls.ResizeGripSize :: enum sealed
+type Crystal.UI.Controls.ResizeGripSize :: enum : int sealed
   field const Crystal.UI.Controls.ResizeGripSize Lg = 2
   field const Crystal.UI.Controls.ResizeGripSize Md = 1
   field const Crystal.UI.Controls.ResizeGripSize Sm = 0
-type Crystal.UI.Controls.ResizeGripVariant :: enum sealed
+type Crystal.UI.Controls.ResizeGripVariant :: enum : int sealed
   field const Crystal.UI.Controls.ResizeGripVariant Corner = 2
   field const Crystal.UI.Controls.ResizeGripVariant Dots = 0
   field const Crystal.UI.Controls.ResizeGripVariant Lines = 1
@@ -4068,7 +4068,7 @@ type Crystal.UI.Controls.ScrollBarAssist :: class static
   method static System.Void SetThumbMinLength(System.Windows.DependencyObject element, System.Double value)
   method static System.Void SetThumbThickness(System.Windows.DependencyObject element, System.Double value)
   method static System.Windows.CornerRadius GetThumbCornerRadius(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ScrollBarPlacement :: enum sealed
+type Crystal.UI.Controls.ScrollBarPlacement :: enum : int sealed
   field const Crystal.UI.Controls.ScrollBarPlacement Docked = 1
   field const Crystal.UI.Controls.ScrollBarPlacement Overlay = 0
 type Crystal.UI.Controls.ScrollBarThumbThicknessConverter :: class sealed | implements System.Windows.Data.IMultiValueConverter
@@ -4259,18 +4259,18 @@ type Crystal.UI.Controls.Snackbar :: class | base System.Windows.Controls.Contro
   prop System.Windows.Media.Animation.IEasingFunction OpacityEasing { get; set; }
   prop System.Windows.Style ActionButtonStyle { get; set; }
   prop System.Windows.Style CloseButtonStyle { get; set; }
-type Crystal.UI.Controls.SnackbarActionButtonPlacementMode :: enum sealed
+type Crystal.UI.Controls.SnackbarActionButtonPlacementMode :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarActionButtonPlacementMode Auto = 0
   field const Crystal.UI.Controls.SnackbarActionButtonPlacementMode Inline = 1
   field const Crystal.UI.Controls.SnackbarActionButtonPlacementMode SeparateLine = 2
-type Crystal.UI.Controls.SnackbarAppearance :: enum sealed
+type Crystal.UI.Controls.SnackbarAppearance :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarAppearance Filled = 3
   field const Crystal.UI.Controls.SnackbarAppearance Inverted = 1
   field const Crystal.UI.Controls.SnackbarAppearance Subtle = 2
   field const Crystal.UI.Controls.SnackbarAppearance Surface = 0
 type Crystal.UI.Controls.SnackbarHelper :: class static
   method static System.Void ShowSnackbar(System.Windows.Window window, System.String snackbarName, System.Object message = null, Crystal.UI.Controls.SnackbarKind kind = default, System.Double milliseconds = 3500)
-type Crystal.UI.Controls.SnackbarKind :: enum sealed
+type Crystal.UI.Controls.SnackbarKind :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarKind Default = 0
   field const Crystal.UI.Controls.SnackbarKind Error = 4
   field const Crystal.UI.Controls.SnackbarKind Info = 1
@@ -4398,7 +4398,7 @@ type Crystal.UI.Controls.SnackbarOptions :: class sealed
   prop System.Object ActionArgument { get; set; }
   prop System.Object ActionContent { get; set; }
   prop System.Object Title { get; set; }
-type Crystal.UI.Controls.SnackbarPlacement :: enum sealed
+type Crystal.UI.Controls.SnackbarPlacement :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarPlacement BottomCenter = 0
   field const Crystal.UI.Controls.SnackbarPlacement BottomLeft = 2
   field const Crystal.UI.Controls.SnackbarPlacement BottomRight = 1
@@ -4406,7 +4406,7 @@ type Crystal.UI.Controls.SnackbarPlacement :: enum sealed
   field const Crystal.UI.Controls.SnackbarPlacement TopCenter = 3
   field const Crystal.UI.Controls.SnackbarPlacement TopLeft = 5
   field const Crystal.UI.Controls.SnackbarPlacement TopRight = 4
-type Crystal.UI.Controls.SnackbarSlideDirection :: enum sealed
+type Crystal.UI.Controls.SnackbarSlideDirection :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarSlideDirection Auto = 0
   field const Crystal.UI.Controls.SnackbarSlideDirection Horizontal = 2
   field const Crystal.UI.Controls.SnackbarSlideDirection Vertical = 1
@@ -4517,7 +4517,7 @@ type Crystal.UI.Controls.TabAssist :: class static
   method static System.Windows.Media.Brush GetSelectionIndicatorBrush(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetStripBorderBrush(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetSelectionIndicatorMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.TabCloseButtonDisplay :: enum sealed
+type Crystal.UI.Controls.TabCloseButtonDisplay :: enum : int sealed
   field const Crystal.UI.Controls.TabCloseButtonDisplay Always = 0
   field const Crystal.UI.Controls.TabCloseButtonDisplay HoverOrSelected = 1
   field const Crystal.UI.Controls.TabCloseButtonDisplay SelectedOnly = 2
@@ -4764,7 +4764,7 @@ type Crystal.UI.Controls.TagClosingEventHandler :: delegate sealed | base System
   method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e, System.AsyncCallback callback, System.Object object)
   method virtual System.Void EndInvoke(System.IAsyncResult result)
   method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.TagClosingEventArgs e)
-type Crystal.UI.Controls.TagColor :: enum sealed
+type Crystal.UI.Controls.TagColor :: enum : int sealed
   field const Crystal.UI.Controls.TagColor Coral = 8
   field const Crystal.UI.Controls.TagColor Destructive = 4
   field const Crystal.UI.Controls.TagColor Done = 5
@@ -4774,11 +4774,11 @@ type Crystal.UI.Controls.TagColor :: enum sealed
   field const Crystal.UI.Controls.TagColor Primary = 1
   field const Crystal.UI.Controls.TagColor Success = 2
   field const Crystal.UI.Controls.TagColor Warning = 3
-type Crystal.UI.Controls.TagSize :: enum sealed
+type Crystal.UI.Controls.TagSize :: enum : int sealed
   field const Crystal.UI.Controls.TagSize Lg = 2
   field const Crystal.UI.Controls.TagSize Md = 1
   field const Crystal.UI.Controls.TagSize Sm = 0
-type Crystal.UI.Controls.TagVariant :: enum sealed
+type Crystal.UI.Controls.TagVariant :: enum : int sealed
   field const Crystal.UI.Controls.TagVariant Filled = 3
   field const Crystal.UI.Controls.TagVariant Outline = 0
   field const Crystal.UI.Controls.TagVariant Soft = 2
@@ -4914,17 +4914,17 @@ type Crystal.UI.Controls.TextBoxCharacterCounterConverter :: class sealed | impl
   field static readonly Crystal.UI.Controls.TextBoxCharacterCounterConverter Instance
   method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Controls.TextBoxSize :: enum sealed
+type Crystal.UI.Controls.TextBoxSize :: enum : int sealed
   field const Crystal.UI.Controls.TextBoxSize Lg = 3
   field const Crystal.UI.Controls.TextBoxSize Md = 2
   field const Crystal.UI.Controls.TextBoxSize Sm = 1
   field const Crystal.UI.Controls.TextBoxSize Xs = 0
-type Crystal.UI.Controls.TextBoxState :: enum sealed
+type Crystal.UI.Controls.TextBoxState :: enum : int sealed
   field const Crystal.UI.Controls.TextBoxState Error = 1
   field const Crystal.UI.Controls.TextBoxState None = 0
   field const Crystal.UI.Controls.TextBoxState Success = 3
   field const Crystal.UI.Controls.TextBoxState Warning = 2
-type Crystal.UI.Controls.ToolTipAlignment :: enum sealed
+type Crystal.UI.Controls.ToolTipAlignment :: enum : int sealed
   field const Crystal.UI.Controls.ToolTipAlignment Auto = 0
   field const Crystal.UI.Controls.ToolTipAlignment Center = 1
   field const Crystal.UI.Controls.ToolTipAlignment End = 3
@@ -4995,13 +4995,13 @@ type Crystal.UI.Controls.ToolTipObjectResolverConverter :: class sealed | implem
   method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop static Crystal.UI.Controls.ToolTipObjectResolverConverter Instance { get; }
-type Crystal.UI.Controls.ToolTipPlacement :: enum sealed
+type Crystal.UI.Controls.ToolTipPlacement :: enum : int sealed
   field const Crystal.UI.Controls.ToolTipPlacement Auto = 0
   field const Crystal.UI.Controls.ToolTipPlacement Bottom = 2
   field const Crystal.UI.Controls.ToolTipPlacement Left = 3
   field const Crystal.UI.Controls.ToolTipPlacement Right = 4
   field const Crystal.UI.Controls.ToolTipPlacement Top = 1
-type Crystal.UI.Controls.ToolTipVariant :: enum sealed
+type Crystal.UI.Controls.ToolTipVariant :: enum : int sealed
   field const Crystal.UI.Controls.ToolTipVariant Auto = 0
   field const Crystal.UI.Controls.ToolTipVariant Compact = 1
   field const Crystal.UI.Controls.ToolTipVariant Rich = 2
@@ -5017,7 +5017,7 @@ type Crystal.UI.Controls.TreeItemsCollapseDecorator :: class sealed | base Syste
   prop System.Boolean IsExpanded { get; set; }
   protected method override System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize)
   protected method override System.Windows.Size MeasureOverride(System.Windows.Size constraint)
-type Crystal.UI.Controls.TreeTrailingContentDisplay :: enum sealed
+type Crystal.UI.Controls.TreeTrailingContentDisplay :: enum : int sealed
   field const Crystal.UI.Controls.TreeTrailingContentDisplay Always = 0
   field const Crystal.UI.Controls.TreeTrailingContentDisplay HoverOnly = 2
   field const Crystal.UI.Controls.TreeTrailingContentDisplay HoverOrSelected = 1
@@ -5377,7 +5377,7 @@ type Crystal.UI.Converters.MathMultipleConverter :: class sealed [obsolete: Not 
   method virtual System.Object Convert(System.Object[] value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Converters.MathOperation Operation { get; set; }
-type Crystal.UI.Converters.MathOperation :: enum sealed
+type Crystal.UI.Converters.MathOperation :: enum : int sealed
   field const Crystal.UI.Converters.MathOperation Add = 0
   field const Crystal.UI.Converters.MathOperation Divide = 3
   field const Crystal.UI.Converters.MathOperation Multiply = 2
@@ -5419,7 +5419,7 @@ type Crystal.UI.Converters.PointValueConverter :: class [obsolete: Not used by t
   ctor ()
   method virtual System.Object Convert(System.Object[] values, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
-type Crystal.UI.Converters.PopupOffsetAxis :: enum sealed
+type Crystal.UI.Converters.PopupOffsetAxis :: enum : int sealed
   field const Crystal.UI.Converters.PopupOffsetAxis Horizontal = 0
   field const Crystal.UI.Converters.PopupOffsetAxis Vertical = 1
 type Crystal.UI.Converters.PopupShadowOffsetConverter :: class sealed | implements System.Windows.Data.IValueConverter
@@ -5488,7 +5488,7 @@ type Crystal.UI.Converters.ThicknessCloneConverter :: class [obsolete: Not used 
   prop System.Double FixedRight { get; set; }
   prop System.Double FixedTop { get; set; }
   prop System.Double NonClonedEdgeValue { get; set; }
-type Crystal.UI.Converters.ThicknessEdges :: enum sealed
+type Crystal.UI.Converters.ThicknessEdges :: enum : int sealed
   field const Crystal.UI.Converters.ThicknessEdges All = 15
   field const Crystal.UI.Converters.ThicknessEdges Bottom = 8
   field const Crystal.UI.Converters.ThicknessEdges Left = 1
@@ -5540,7 +5540,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static [obsolete: Use DialogAccept instead. Removal in 2.0.] System.String DialogConfirm { get; }
   prop static [obsolete: Use DialogCopyText instead. Removal in 2.0.] System.String DialogCopyDetails { get; }
   prop static [obsolete: Use DialogCopyText instead. Removal in 2.0.] System.String DialogCopyTextToolTip { get; }
-type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum sealed
+type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum : int sealed
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Blue = 12
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Brown = 2
@@ -5560,7 +5560,7 @@ type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum sealed
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Red = 17
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Teal = 10
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Yellow = 5
-type Crystal.UI.Theming.CrystalPaletteColor :: enum sealed
+type Crystal.UI.Theming.CrystalPaletteColor :: enum : int sealed
   field const Crystal.UI.Theming.CrystalPaletteColor Blue = 1
   field const Crystal.UI.Theming.CrystalPaletteColor Coral = 8
   field const Crystal.UI.Theming.CrystalPaletteColor Green = 2
@@ -5679,6 +5679,14 @@ type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field const System.String FamilyHeading = Crystal.FontFamily.Heading
   field const System.String FamilyMono = Crystal.FontFamily.Mono
   field const System.String FamilySans = Crystal.FontFamily.Sans
+  field const System.String FontSizeDisplay = Crystal.FontSize.Display
+  field const System.String FontSizeLarge = Crystal.FontSize.Large
+  field const System.String FontSizeMicro = Crystal.FontSize.Micro
+  field const System.String FontSizeSmall = Crystal.FontSize.Small
+  field const System.String FontWeightBold = Crystal.FontWeight.Bold
+  field const System.String FontWeightMedium = Crystal.FontWeight.Medium
+  field const System.String FontWeightNormal = Crystal.FontWeight.Normal
+  field const System.String FontWeightSemiBold = Crystal.FontWeight.SemiBold
   field const System.String SizeBadge = Crystal.FontSize.Badge
   field const System.String SizeBody = Crystal.FontSize.Body
   field const System.String SizeButton = Crystal.FontSize.Button
@@ -5691,6 +5699,13 @@ type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field const System.String SizeXs = Crystal.FontSize.Xs
   field const System.String WeightHeading = Crystal.FontWeight.Heading
 type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
+  field const System.String EasingAccelerate = Crystal.Easing.Accelerate
+  field const System.String EasingComboBoxChevron = Crystal.Easing.ComboBox.Chevron
+  field const System.String EasingDecelerate = Crystal.Easing.Decelerate
+  field const System.String EasingEaseInOut = Crystal.Easing.EaseInOut
+  field const System.String EasingQuadratic = Crystal.Easing.Quadratic
+  field const System.String EasingSmartHint = Crystal.Easing.SmartHint
+  field const System.String EasingStandard = Crystal.Easing.Standard
   field const System.String Fast = Crystal.Motion.Fast
   field const System.String Instant = Crystal.Motion.Instant
   field const System.String Long = Crystal.Motion.Long
@@ -5709,11 +5724,18 @@ type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static
   field const System.String CardHeader = Crystal.Padding.Card.Header
   field const System.String Control = Crystal.Padding.Control
   field const System.String Kbd = Crystal.Padding.Kbd
+  field const System.String MarginLg = Crystal.Margin.Lg
+  field const System.String MarginMd = Crystal.Margin.Md
+  field const System.String MarginSm = Crystal.Margin.Sm
+  field const System.String MarginXl = Crystal.Margin.Xl
+  field const System.String MarginXs = Crystal.Margin.Xs
   field const System.String Menu = Crystal.Padding.Menu
   field const System.String MenuItem = Crystal.Padding.MenuItem
   field const System.String MenuItemTopLevel = Crystal.Padding.MenuItem.TopLevel
   field const System.String MenuLabel = Crystal.Padding.Menu.Label
   field const System.String MenuSeparatorMargin = Crystal.Margin.Menu.Separator
+  field const System.String PaddingToolTip = Crystal.Padding.ToolTip
+  field const System.String PaddingToolTipExtended = Crystal.Padding.ToolTip.Extended
   field const System.String PopoverMenu = Crystal.Padding.Popover.Menu
   field const System.String Tag = Crystal.Padding.Tag
   field const System.String TagLg = Crystal.Padding.Tag.Lg
@@ -5878,11 +5900,20 @@ type Crystal.UI.Theming.CrystalThemeKeys+Sizes :: class static
   field const System.String IconSize = Crystal.Icon.Size
   field const System.String IconSizeSm = Crystal.Icon.Size.Sm
   field const System.String IconSizeXs = Crystal.Icon.Size.Xs
+  field const System.String IconStrokeThicknessBold = Crystal.Icon.StrokeThickness.Bold
+  field const System.String IconStrokeThicknessHeavy = Crystal.Icon.StrokeThickness.Heavy
+  field const System.String IconStrokeThicknessLight = Crystal.Icon.StrokeThickness.Light
+  field const System.String IconStrokeThicknessMedium = Crystal.Icon.StrokeThickness.Medium
+  field const System.String IconStrokeThicknessStrong = Crystal.Icon.StrokeThickness.Strong
+  field const System.String IconStrokeThicknessThin = Crystal.Icon.StrokeThickness.Thin
   field const System.String MenuPopupMaxHeight = Crystal.Menu.Popup.MaxHeight
   field const System.String MenuPopupMinWidth = Crystal.Menu.Popup.MinWidth
   field const System.String TagHeightSm = Crystal.Tag.Height.Sm
   field const System.String ToolTipMaxWidth = Crystal.ToolTip.MaxWidth
   field const System.String ToolTipMaxWidthRich = Crystal.ToolTip.MaxWidth.Rich
+  field const System.String WindowHeaderHeight = Crystal.Window.HeaderHeight
+  field const System.String WindowHeaderPadding = Crystal.Window.HeaderPadding
+  field const System.String WindowLogoSize = Crystal.Window.LogoSize
 type Crystal.UI.Theming.CrystalThemeKeys+Spacing :: class static
   field const System.String Lg = Crystal.Spacing.Lg
   field const System.String Md = Crystal.Spacing.Md
@@ -5899,7 +5930,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+ToolTipTimings :: class static
   field const System.String BetweenShowDelay = Crystal.ToolTip.BetweenShowDelay
   field const System.String InitialShowDelay = Crystal.ToolTip.InitialShowDelay
   field const System.String ShowDuration = Crystal.ToolTip.ShowDuration
-type Crystal.UI.Theming.CrystalThemeVariant :: enum sealed
+type Crystal.UI.Theming.CrystalThemeVariant :: enum : int sealed
   field const Crystal.UI.Theming.CrystalThemeVariant Dark = 1
   field const Crystal.UI.Theming.CrystalThemeVariant HighContrast = 2
   field const Crystal.UI.Theming.CrystalThemeVariant Light = 0
@@ -5928,7 +5959,7 @@ type Crystal.UI.Theming.ThemeManager :: class static
   method static System.Void SetTheme(Crystal.UI.Theming.CrystalThemeVariant theme)
   method static System.Void Toggle()
   prop static Crystal.UI.Theming.CrystalThemeVariant Theme { get; }
-type Crystal.UI.Windows.CrystalDialogResult :: enum sealed
+type Crystal.UI.Windows.CrystalDialogResult :: enum : int sealed
   field const Crystal.UI.Windows.CrystalDialogResult Accepted = 1
   field const Crystal.UI.Windows.CrystalDialogResult Canceled = 0
   field const Crystal.UI.Windows.CrystalDialogResult Rejected = 2

@@ -137,7 +137,7 @@ public class LocalizationTests
 
             CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
             Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
-            Assert.Equal("\u041F\u043E\u0438\u0441\u043A...", CrystalStrings.ComboBoxSearchHint);
+            Assert.Equal("\u041F\u043E\u0438\u0441\u043A…", CrystalStrings.ComboBoxSearchHint);
         });
     }
 

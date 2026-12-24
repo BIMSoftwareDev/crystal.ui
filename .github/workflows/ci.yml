@@ -713,11 +713,11 @@ jobs:
           # Any new artifact type must also be added to publish.yml's expected set and download patterns (F9-OPS-04).
           $tag = $env:GITHUB_REF_NAME
           $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
-          gh release view $tag --json tagName *> $null
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $files
+            gh release upload $tag --repo $env:GITHUB_REPOSITORY $files
           } else {
-            gh release create $tag --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
           }
           if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation/upload failed for $tag" }
 

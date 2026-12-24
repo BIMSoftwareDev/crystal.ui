@@ -294,3 +294,30 @@ bullet of 11-D and F11-PM-01/F11-UP-01).
   two defects (`75f1aad`: NUGET_PACKAGES fallback via `dotnet nuget locals`; `ed2953d`: explicit
   `--repo` for gh in the checkout-less pack-release job); the v1.17.0 tag was moved twice before
   its first successful release run. Totals now 435/378/378.
+
+- **Slice 11-D (tokens and docs residuals) shipped as 1.18.0** (tag run 51597589810; release commit
+  `3c0aecd`): F11-DSGN-01 added directional margin tokens (`Crystal.Margin.Left/Top/Right/Bottom.*`
+  at the scale steps in use, with `CrystalThemeKeys.Margins` nested constants) and migrated on-scale
+  Margin literals plus exact-match Padding patterns across 22 theme files to the tokens via
+  `DynamicResource` (StaticResource failed standalone dictionary loads and the reachability guard;
+  off-scale 2/6dp, negative and asymmetric literals remain literal by design). F11-DSGN-08 wired the
+  dead Margin.Sm/Lg, Padding.Control, Icon.StrokeThickness.Thin, ToolTip delay (100 ms / 12 s, was
+  the WPF defaults) and Shadow.Color tokens at their natural sites (Shadow.Color is defined before
+  the scheme DropShadowEffects — a same-dictionary StaticResource cannot forward-reference) and
+  removed six tokens with no rendering proof (FontFamily.Brand, Motion.Shimmer, Easing.EaseInOut,
+  Easing.ComboBox.Chevron, Menu.Popup.MaxHeight, Badge.MinHeight) with their constants;
+  `gen_tokens_doc.py` now counts all `Crystal.Shadow.*` keys. F11-DSGN-02 pins all 222 HighContrast
+  SystemColors mappings and names the 82 exempt brushes individually (was 17 roles + category
+  predicates). F11-PERF-01 re-recorded PERF.md from run 51594948036 at `03d70ee` (icons
+  188.8/186.7/158.5 ms, theme 97.3/117.3/88.5 ms, coverage 56.3/51.0/51.0; budgets unchanged).
+  F11-DOCS-03 appended the omitted clauses to the MIGRATION 1.11.0–1.14.0 bullets (F11-DOCS-04 was
+  already closed in 11-C); F11-DOCS-06 reordered the RELEASE checklist to execute in written order
+  (bump, then MIGRATION/PERF decisions, summary is step 5); F11-DOCS-07 added round-11 rows to all
+  12 READMEs with the nuget README regenerated. F11-I18N-02 completed the pt-PT pin (all 10
+  pt/pt-BR-differing strings). F11-UXW-03 stated the Critical/Needs-review mapping in the sample
+  rules legend and the template pane/results subtitles, capitalized the search caption, and
+  refreshed the previews plus the published rules-editor composite (Warning gone; clash-pane and
+  clash-results goldens refreshed for the subtitles). F11-A11Y-07 listed the funnel, live-region,
+  pin-name and PopupBox checks in A11Y-FOCUS (the manual Windows pass remains external). Totals
+  now 439/382/382 (+4 TypeInitializer cases for the Margins nested classes; snapshot refreshed
+  from CI actuals). Round 11 slices 11-A…11-D are all shipped.

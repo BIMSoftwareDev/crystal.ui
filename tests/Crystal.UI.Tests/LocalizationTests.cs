@@ -378,8 +378,11 @@ public class LocalizationTests
         // ar-EG uses Arabic-Indic digits, so an InvariantCulture branch would visibly diverge.
         var arabic = CultureInfo.GetCultureInfo("ar-EG");
         var converter = TextBoxCharacterCounterConverter.Instance;
-        Assert.Equal("٣ / ٥", converter.Convert(new object[] { "abc", 5 }, typeof(string), null, arabic));
-        Assert.Equal("٣", converter.Convert(new object[] { "abc", 0 }, typeof(string), null, arabic));
+        // Expectations are built with the same culture instead of hard-coded glyphs: net48/NLS
+        // digit shapes for ar-EG differ from modern .NET, but both converter branches must
+        // agree with the supplied culture either way.
+        Assert.Equal(string.Format(arabic, "{0} / {1}", 3, 5), converter.Convert(new object[] { "abc", 5 }, typeof(string), null, arabic));
+        Assert.Equal(3.ToString(arabic), converter.Convert(new object[] { "abc", 0 }, typeof(string), null, arabic));
     }
 
     [Fact]

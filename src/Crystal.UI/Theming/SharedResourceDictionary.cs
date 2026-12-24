@@ -8,6 +8,7 @@ namespace Crystal.UI.Theming
     /// </summary>
     public sealed class SharedResourceDictionary : ResourceDictionary
     {
+        // Per-thread by design: WPF resource dictionaries are thread-affine, so no lock is needed.
         [ThreadStatic]
         private static Dictionary<Uri, ResourceDictionary>? _sharedCache;
 
@@ -29,20 +30,13 @@ namespace Crystal.UI.Theming
                 var previousSource = _source;
                 _source = value;
 
-                if (previousSource is not null && previousSource != value && _sharedCache is not null &&
-                    _sharedCache.TryGetValue(previousSource, out var previous) &&
-                    ReferenceEquals(previous, this))
-                {
-                    _sharedCache.Remove(previousSource);
-                }
-
-                // Re-setting the same URI on the owning instance is a no-op: its entries are
-                // already loaded via base.Source (F8-ARCH-02).
-                if (previousSource == value && base.Source is not null && _mergedCached is null)
+                // Re-setting the same URI while its snapshot is merged is a no-op.
+                if (previousSource == value && _mergedCached is not null)
                     return;
 
-                // Switching sources replaces this dictionary's contents: drop the previously
-                // merged shared dictionary and our own loaded entries (F8-ARCH-02).
+                // Switching sources replaces what this dictionary contributes: drop the
+                // previously merged snapshot. Snapshots are immutable and shared, so other
+                // instances merging the same URI keep their view (F9-ARCH-02).
                 if (_mergedCached is not null)
                 {
                     MergedDictionaries.Remove(_mergedCached);
@@ -64,26 +58,54 @@ namespace Crystal.UI.Theming
 
                 if (!_sharedCache.TryGetValue(value, out var cached))
                 {
-                    base.Source = value;
-                    _sharedCache[value] = this;
+                    // Load into a separate snapshot dictionary and cache it only after a
+                    // successful load: a reentrant request during the load loads its own
+                    // complete snapshot (theme file graphs are acyclic), and a failed load
+                    // caches nothing. The cache never holds a requesting instance, so
+                    // switching one instance's source cannot mutate what co-sharers see
+                    // (F9-ARCH-02).
+                    cached = new ResourceDictionary();
+                    cached.Source = value;
+                    _sharedCache[value] = cached;
                 }
-                else if (!ReferenceEquals(cached, this))
-                {
-                    // Another instance owns the cached dictionary: merge it once instead of
-                    // loading the URI again — and never merge ourselves (that would be a cycle).
-                    if (!MergedDictionaries.Contains(cached))
-                        MergedDictionaries.Add(cached);
 
-                    _mergedCached = cached;
-                }
-                else
+                if (!MergedDictionaries.Contains(cached))
                 {
-                    // Our own URI again after a switch away: reload our entries from the source.
-                    base.Source = value;
+                    // Transitive cycle guard: never merge a dictionary whose merged
+                    // descendants already contain this instance (A->B->A would loop
+                    // resource lookups; the direct check only stops A->A).
+                    if (ContainsTransitively(cached, this))
+                        return;
+
+                    MergedDictionaries.Add(cached);
                 }
+
+                _mergedCached = cached;
             }
         }
 
+        private static bool ContainsTransitively(ResourceDictionary root, ResourceDictionary target)
+        {
+            var visited = new HashSet<ResourceDictionary>();
+            var pending = new Stack<ResourceDictionary>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var current = pending.Pop();
+                if (!visited.Add(current))
+                    continue;
+
+                foreach (var merged in current.MergedDictionaries)
+                {
+                    if (ReferenceEquals(merged, target))
+                        return true;
+
+                    pending.Push(merged);
+                }
+            }
+
+            return false;
+        }
         /// <summary>Drops every dictionary cached on the current thread. The startup measurement clears the
         /// cache so a theme build is timed the way the first theme in a process is built.</summary>
         internal static void ClearCache() => _sharedCache?.Clear();

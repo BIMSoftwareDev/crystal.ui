@@ -4,6 +4,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-24
+
 ### Added
 
 - Template: the clash pane hosts a `DialogHost` (`Identifier="ClashSearch"`) and `docs/REVIT-PLUGIN.md` documents the async dialog recipe — dialogs are shown from pane code, never from inside an ExternalEvent handler (F8-CON-06).

@@ -339,19 +339,13 @@ public class PublicApiSnapshotTests
     private static string ElementText(Type type, ParameterInfo parameter) =>
         IsDynamic(parameter) ? "dynamic" : TupleText(type, parameter) ?? TypeName(type);
 
-    private static bool IsDynamic(ParameterInfo parameter)
-    {
-        if (parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute"))
-            return true;
-
-        // By-ref and array parameters carry the modifier on the element type instead
-        // (round-11 F11-QA-06 follow-up from the net8 CI leg: ref dynamic rendered
-        // System.Object even though field/init required modifiers surfaced).
-        var type = parameter.ParameterType;
-        if (type.IsByRef || type.IsArray)
-            type = type.GetElementType()!;
-        return type.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
-    }
+    // By-ref/array element modifiers are not reachable portably (Type.GetRequiredCustomModifiers
+    // does not exist on net48), so detection uses the parameter modifiers: complete on .NET
+    // Framework, degrading to System.Object where a runtime hides by-ref element modifiers
+    // (round-11 F11-QA-06 follow-up from the net8 CI leg). The fixture probes calibrate the
+    // expected words per runtime, so the degradation stays pinned rather than silent.
+    private static bool IsDynamic(ParameterInfo parameter) =>
+        parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
 
     /// <summary>Tuple rendering with element names when the parameter carries them
     /// (<c>TupleElementNamesAttribute</c>); null renders the plain ValueTuple type.</summary>

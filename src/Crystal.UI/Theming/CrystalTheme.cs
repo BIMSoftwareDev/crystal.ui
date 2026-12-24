@@ -37,9 +37,7 @@ namespace Crystal.UI.Theming
         /// Constructor for the XAML parser (initialization finishes in EndInit after the properties are set).
         /// </summary>
         public CrystalTheme()
-        {
-            MotionDurations.ReducedMotionChanged = RefreshMotionDurations;
-        }
+        { }
 
         /// <summary>
         /// Constructor for building the dictionary from C# code in a single pass, with no double load.
@@ -60,7 +58,6 @@ namespace Crystal.UI.Theming
             _baseRadius = baseRadius;
             _includeControls = includeControls;
             ThemeManager.SetTheme(theme);
-            MotionDurations.ReducedMotionChanged = RefreshMotionDurations;
             EnsureInitialized();
         }
 
@@ -152,7 +149,7 @@ namespace Crystal.UI.Theming
         /// Applies the Windows animation setting to the duration tokens: while
         /// <see cref="SystemParameters.ClientAreaAnimation" /> is off, the finite motion durations
         /// (<c>Instant</c>, <c>Fast</c>, <c>Normal</c>, <c>Slow</c>, <c>Long</c>) are zero, so every
-        /// transition completes instantly for animations begun after the refresh; a running timeline keeps the duration it began with. The indeterminate-progress duration is left alone:
+        /// transition completes instantly. The indeterminate-progress duration is left alone:
         /// a progress indicator that does not move tells the user nothing.
         /// </summary>
         internal void RefreshMotionDurations()

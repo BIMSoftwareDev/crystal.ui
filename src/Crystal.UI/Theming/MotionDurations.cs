@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Windows;
 
 namespace Crystal.UI.Theming
@@ -10,21 +9,6 @@ namespace Crystal.UI.Theming
     /// </summary>
     internal static class MotionDurations
     {
-        static MotionDurations()
-        {
-            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
-        }
-
-        /// <summary>Raised when the OS animation setting changes; the active theme refreshes its
-        /// motion tokens (the last registered theme wins).</summary>
-        internal static Action? ReducedMotionChanged { get; set; }
-
-        private static void OnSystemParametersChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation))
-                ReducedMotionChanged?.Invoke();
-        }
-
         /// <summary>
         /// Gets the duration stored under <paramref name="key" /> in the element's resources, or
         /// <paramref name="fallback" /> when the theme does not define it.

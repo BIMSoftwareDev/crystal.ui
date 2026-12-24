@@ -1,5 +1,5 @@
 ﻿using System;
-using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 
 namespace Crystal.UI.Theming
@@ -7,22 +7,36 @@ namespace Crystal.UI.Theming
     /// <summary>
     /// Reads animation durations from the active theme so a user theme can retune the motion of
     /// code-driven animations, with the built-in timings as fallbacks when no theme resource exists.
+    /// Reduced-motion ownership (F10-ARCH-01): <see cref="ThemeManager"/> is the single subscriber
+    /// to <see cref="SystemParameters.StaticPropertyChanged" />; this class only broadcasts the
+    /// completed refresh so running animations can stop.
     /// </summary>
     internal static class MotionDurations
     {
-        static MotionDurations()
-        {
-            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
-        }
+        /// <summary>
+        /// Raised after a reduced-motion refresh completes (ThemeManager calls
+        /// <see cref="NotifyReducedMotionRefreshed" />). Multicast by design: handlers subscribe
+        /// and unsubscribe themselves; no owner overwrites another's handler.
+        /// </summary>
+        internal static event Action? ReducedMotionRefreshed;
 
-        /// <summary>Raised when the OS animation setting changes; the active theme refreshes its
-        /// motion tokens (the last registered theme wins).</summary>
-        internal static Action? ReducedMotionChanged { get; set; }
-
-        private static void OnSystemParametersChanged(object? sender, PropertyChangedEventArgs e)
+        /// <summary>Publishes a completed reduced-motion refresh to running animations.</summary>
+        internal static void NotifyReducedMotionRefreshed()
         {
-            if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation))
-                ReducedMotionChanged?.Invoke();
+            if (ReducedMotionRefreshed is null)
+                return;
+
+            foreach (Action handler in ReducedMotionRefreshed.GetInvocationList())
+            {
+                try
+                {
+                    handler();
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: reduced-motion refresh handler failed: {ex}");
+                }
+            }
         }
 
         /// <summary>

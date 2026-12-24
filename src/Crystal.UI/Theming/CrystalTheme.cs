@@ -38,7 +38,6 @@ namespace Crystal.UI.Theming
         /// </summary>
         public CrystalTheme()
         {
-            MotionDurations.ReducedMotionChanged = RefreshMotionDurations;
         }
 
         /// <summary>
@@ -60,7 +59,6 @@ namespace Crystal.UI.Theming
             _baseRadius = baseRadius;
             _includeControls = includeControls;
             ThemeManager.SetTheme(theme);
-            MotionDurations.ReducedMotionChanged = RefreshMotionDurations;
             EnsureInitialized();
         }
 
@@ -214,6 +212,7 @@ namespace Crystal.UI.Theming
             }
 
             _currentTheme = next;
+            ElevationInfo.Preload(theme, this);
         }
 
         /// <summary>

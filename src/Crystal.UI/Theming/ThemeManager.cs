@@ -36,6 +36,7 @@ namespace Crystal.UI.Theming
     public static class ThemeManager
     {
         private static readonly List<WeakReference<CrystalTheme>> _targets = [];
+        private static readonly object _targetsLock = new();
         private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
         private static readonly List<StrongThemeSubscription> _strongSubscriptions = [];
 
@@ -47,26 +48,27 @@ namespace Crystal.UI.Theming
 
         static ThemeManager()
         {
+            // The single OS-settings subscription in the library (F10-ARCH-01): MotionDurations
+            // no longer subscribes itself, and no per-instance slot can steal the refresh.
             SystemParameters.StaticPropertyChanged += (_, e) =>
             {
                 if (e.PropertyName != nameof(SystemParameters.ClientAreaAnimation))
                     return;
 
-                for (var i = _targets.Count - 1; i >= 0; i--)
+                foreach (var target in SnapshotTargets())
                 {
-                    if (_targets[i].TryGetTarget(out var target))
-                        try
-                        {
-                            target.RefreshMotionDurations();
-                        }
-                        catch (Exception ex)
-                        {
-                            // One faulty registered theme must not block the others (F8-ARCH-01).
-                            Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
-                        }
-                    else
-                        _targets.RemoveAt(i);
+                    try
+                    {
+                        target.RefreshMotionDurations();
+                    }
+                    catch (Exception ex)
+                    {
+                        // One faulty registered theme must not block the others (F8-ARCH-01).
+                        Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                    }
                 }
+
+                MotionDurations.NotifyReducedMotionRefreshed();
             };
         }
 
@@ -83,27 +85,35 @@ namespace Crystal.UI.Theming
                 return;
 
             var old = Theme;
-            Theme = theme;
-
-            for (var i = _targets.Count - 1; i >= 0; i--)
+            var targets = SnapshotTargets();
+            var failures = 0;
+            for (var i = targets.Count - 1; i >= 0; i--)
             {
-                if (_targets[i].TryGetTarget(out var target))
+                try
                 {
-                    try
-                    {
-                        target.ApplyTheme(theme);
-                    }
-                    catch (Exception ex)
-                    {
-                        // One faulty registered theme must not block the switch for the others (F8-ARCH-01).
-                        Trace.TraceError($"Crystal.UI: applying the {theme} theme to a registered theme failed: {ex}");
-                    }
+                    targets[i].ApplyTheme(theme);
                 }
-                else
+                catch (Exception ex)
                 {
-                    _targets.RemoveAt(i);
+                    failures++;
+                    // One faulty registered theme must not block the switch for the others (F8-ARCH-01).
+                    Trace.TraceError($"Crystal.UI: applying the {theme} theme to a registered theme failed: {ex}");
                 }
             }
+
+            if (failures == targets.Count && targets.Count > 0)
+            {
+                // Nothing applied: keep reporting the old variant instead of announcing a switch
+                // that never happened (F10-ARCH-01). Flipping after the apply loop is safe for
+                // shadow resolution because ElevationInfo keys its cache by source instance.
+                Trace.TraceError($"Crystal.UI: switching to {theme} failed for every registered theme; ThemeManager.Theme remains {old}.");
+                return;
+            }
+
+            Theme = theme;
+
+            if (failures > 0)
+                Trace.TraceError($"Crystal.UI: {failures} registered theme(s) failed to apply {theme}; they remain on {old} until re-applied.");
 
             var args = new CrystalThemeChangedEventArgs(old, theme);
             if (ThemeChanged is not null)
@@ -221,25 +231,50 @@ namespace Crystal.UI.Theming
         public static void Toggle()
             => SetTheme(Theme == CrystalThemeVariant.Light ? CrystalThemeVariant.Dark : CrystalThemeVariant.Light);
 
+        /// <summary>
+        /// Live registered themes in registration order; dead weak references are pruned under
+        /// the lock so callers iterate a stable snapshot outside it (F10-ARCH-08).
+        /// </summary>
+        private static List<CrystalTheme> SnapshotTargets()
+        {
+            lock (_targetsLock)
+            {
+                var live = new List<CrystalTheme>(_targets.Count);
+                for (var i = _targets.Count - 1; i >= 0; i--)
+                {
+                    if (_targets[i].TryGetTarget(out var target))
+                        live.Add(target);
+                    else
+                        _targets.RemoveAt(i);
+                }
+
+                live.Reverse();
+                return live;
+            }
+        }
+
         internal static void Register(CrystalTheme theme)
         {
             VerifyAccess();
 
-            var alreadyRegistered = false;
-            for (var i = _targets.Count - 1; i >= 0; i--)
+            lock (_targetsLock)
             {
-                if (!_targets[i].TryGetTarget(out var existing))
+                var alreadyRegistered = false;
+                for (var i = _targets.Count - 1; i >= 0; i--)
                 {
-                    _targets.RemoveAt(i);
+                    if (!_targets[i].TryGetTarget(out var existing))
+                    {
+                        _targets.RemoveAt(i);
+                    }
+                    else if (ReferenceEquals(existing, theme))
+                    {
+                        alreadyRegistered = true;
+                    }
                 }
-                else if (ReferenceEquals(existing, theme))
-                {
-                    alreadyRegistered = true;
-                }
-            }
 
-            if (!alreadyRegistered)
-                _targets.Add(new WeakReference<CrystalTheme>(theme));
+                if (!alreadyRegistered)
+                    _targets.Add(new WeakReference<CrystalTheme>(theme));
+            }
 
             theme.ApplyTheme(Theme);
         }
@@ -250,15 +285,8 @@ namespace Crystal.UI.Theming
         /// </summary>
         internal static CrystalTheme? FindCurrentInstance()
         {
-            for (var i = _targets.Count - 1; i >= 0; i--)
-            {
-                if (!_targets[i].TryGetTarget(out var target))
-                    _targets.RemoveAt(i);
-                else
-                    return target;
-            }
-
-            return null;
+            var targets = SnapshotTargets();
+            return targets.Count > 0 ? targets[targets.Count - 1] : null;
         }
 
         private static void VerifyAccess() => Application.Current?.Dispatcher.VerifyAccess();

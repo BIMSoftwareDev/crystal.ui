@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media.Effects;
 using Crystal.UI.Controls;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Converters
 {

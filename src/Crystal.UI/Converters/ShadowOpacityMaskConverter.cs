@@ -19,6 +19,31 @@ namespace Crystal.UI.Converters
         // cards of the same size and elevation reuse one instance; the cache is keyed by exact
         // doubles (no rounding), so a stale-size mask can never be served.
         private static readonly Dictionary<(double Width, double Height, double BlurRadius), DrawingBrush> MaskCache = new();
+        private static readonly Queue<(double Width, double Height, double BlurRadius)> _maskOrder = new();
+
+        private const int MaxCachedMasks = 128;
+
+        /// <summary>Current mask-cache size (tests; F10-PERF-01).</summary>
+        internal static int CachedMaskCount
+        {
+            get
+            {
+                lock (MaskCache)
+                {
+                    return MaskCache.Count;
+                }
+            }
+        }
+
+        /// <summary>Empties the mask cache (tests; mirrors PackIconDataFactory.ClearGeometryCache).</summary>
+        internal static void ClearMaskCache()
+        {
+            lock (MaskCache)
+            {
+                MaskCache.Clear();
+                _maskOrder.Clear();
+            }
+        }
 
         /// <summary>
         /// Takes the element width, height and elevation from the values array and returns a white drawing
@@ -75,6 +100,13 @@ namespace Crystal.UI.Converters
             rv.Freeze();
             lock (MaskCache)
             {
+                if (!MaskCache.ContainsKey(cacheKey))
+                {
+                    _maskOrder.Enqueue(cacheKey);
+                    while (MaskCache.Count >= MaxCachedMasks && _maskOrder.Count > 0)
+                        MaskCache.Remove(_maskOrder.Dequeue());
+                }
+
                 MaskCache[cacheKey] = rv;
             }
 

@@ -40,6 +40,7 @@ namespace Crystal.UI.Controls
                 Loaded += OnSpinLifecycleEvent;
                 Unloaded += OnSpinLifecycleEvent;
                 IsVisibleChanged += OnSpinVisibleChanged;
+                MotionDurations.ReducedMotionRefreshed += OnReducedMotionRefreshed;
                 _spinEventsAttached = true;
             }
             else if (!enableSpin && _spinEventsAttached)
@@ -47,6 +48,7 @@ namespace Crystal.UI.Controls
                 Loaded -= OnSpinLifecycleEvent;
                 Unloaded -= OnSpinLifecycleEvent;
                 IsVisibleChanged -= OnSpinVisibleChanged;
+                MotionDurations.ReducedMotionRefreshed -= OnReducedMotionRefreshed;
                 _spinEventsAttached = false;
             }
         }
@@ -112,6 +114,14 @@ namespace Crystal.UI.Controls
 
             _pathElement.RenderTransformOrigin = new Point(0.5, 0.5);
             _pathElement.RenderTransform = group;
+        }
+
+        private void OnReducedMotionRefreshed()
+        {
+            // Stop a running spin the OS just asked to freeze (F10-A11Y-07); the gate in
+            // UpdateSpinAnimation keeps it from restarting while reduced motion is on.
+            if (MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromSeconds(SpinDuration)) == TimeSpan.Zero)
+                StopSpinAnimation();
         }
 
         private void UpdateSpinAnimation(bool restartIfRunning)

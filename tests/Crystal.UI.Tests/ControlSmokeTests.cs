@@ -1,4 +1,7 @@
 using System.Reflection;
+using Crystal.UI.Converters;
+using System.Windows.Media.Effects;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -553,5 +556,23 @@ public class ControlSmokeTests
     private sealed class VirtualizationRow(int id)
     {
         public int Id { get; } = id;
+    }
+    [Fact]
+    public void Shadow_mask_cache_is_bounded()
+    {
+        // The mask cache evicts oldest-first past 128 entries instead of growing by one entry
+        // per distinct resize size for the session (F10-PERF-01); repeat sizes hit the cache.
+        StaRunner.Run(() =>
+        {
+            ShadowOpacityMaskConverter.ClearMaskCache();
+            var blur = new DropShadowEffect { BlurRadius = 8 };
+            for (var i = 0; i < 200; i++)
+                _ = ShadowOpacityMaskConverter.Instance.Convert(new object[] { 100.0 + i, 50.0, Elevation.Medium }, typeof(Brush), blur, CultureInfo.InvariantCulture);
+
+            Assert.True(ShadowOpacityMaskConverter.CachedMaskCount <= 128);
+            var count = ShadowOpacityMaskConverter.CachedMaskCount;
+            _ = ShadowOpacityMaskConverter.Instance.Convert(new object[] { 299.0, 50.0, Elevation.Medium }, typeof(Brush), blur, CultureInfo.InvariantCulture);
+            Assert.Equal(count, ShadowOpacityMaskConverter.CachedMaskCount);
+        });
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Crystal.UI.Theming;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -225,8 +226,10 @@ namespace Crystal.UI.Controls
             for (var index = 0; index < controls.Count; index++)
             {
                 var uiElement = controls[index];
-                var deferredStart = index * 20;
-                var deferredEnd = deferredStart + 200.0;
+                // Reduced motion: placement key times collapse to instant (F10-A11Y-07).
+                var reduced = MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromMilliseconds(200)) == TimeSpan.Zero;
+                var deferredStart = reduced ? 0 : index * 20;
+                var deferredEnd = reduced ? 0 : deferredStart + 200.0;
 
                 var deferredStartKeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(deferredStart));
                 var deferredEndKeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(deferredEnd));

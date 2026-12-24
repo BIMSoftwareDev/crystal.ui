@@ -21,66 +21,7 @@ namespace Crystal.UI.Controls
         Huge
     }
 
-    internal static class ElevationInfo
-    {
-        private static readonly Dictionary<CrystalThemeVariant, IDictionary<Elevation, DropShadowEffect?>> _byVariant = new();
-        private static readonly object _sync = new();
-
-        /// <summary>Returns the shadow effect of the CURRENT theme variant for the given elevation (round-7
-        /// F7-ARCH-04: the schemes define per-theme shadows — Dark is light-edged, HighContrast has none —
-        /// so the effects are read from the active variant's scheme, cached per variant).</summary>
-        /// <param name="elevation">The elevation level whose shadow effect is returned.</param>
-        public static DropShadowEffect? GetDropShadow(Elevation elevation)
-        {
-            if (elevation == Elevation.None)
-                return null;
-
-            var variant = ThemeManager.Theme;
-            lock (_sync)
-            {
-                if (!_byVariant.TryGetValue(variant, out var shadows))
-                {
-                    shadows = LoadShadows(variant);
-                    _byVariant[variant] = shadows;
-                }
-
-                return shadows[elevation];
-            }
-        }
-
-        private static IDictionary<Elevation, DropShadowEffect?> LoadShadows(CrystalThemeVariant variant)
-        {
-            // Prefer the active theme instance's already-parsed scheme dictionary over parsing
-            // the scheme file again on a first-frame path (round-8 F8-PERF-05).
-            var active = ThemeManager.FindCurrentInstance();
-            if (active is not null && variant == ThemeManager.Theme)
-                return ShadowsFrom(active);
-
-            var scheme = variant switch
-            {
-                CrystalThemeVariant.Dark => "Dark",
-                CrystalThemeVariant.HighContrast => "HighContrast",
-                _ => "Light",
-            };
-            var resourceDictionary = new ResourceDictionary
-            {
-                Source = new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/{scheme}.xaml", UriKind.Absolute)
-            };
-
-            return ShadowsFrom(resourceDictionary);
-        }
-
-        private static IDictionary<Elevation, DropShadowEffect?> ShadowsFrom(ResourceDictionary dictionary) =>
-            new Dictionary<Elevation, DropShadowEffect?>
-            {
-                { Elevation.Small, dictionary["Crystal.Shadow.Sm"] as DropShadowEffect },
-                { Elevation.Medium, dictionary["Crystal.Shadow.Md"] as DropShadowEffect },
-                { Elevation.Large, dictionary["Crystal.Shadow.Lg"] as DropShadowEffect },
-                { Elevation.Huge, dictionary["Crystal.Shadow.Xl"] as DropShadowEffect },
-            };
-    }
-
-    /// <summary>Attached properties that give an element the drop shadow of one of the elevation levels.</summary>
+        /// <summary>Attached properties that give an element the drop shadow of one of the elevation levels.</summary>
     public static class ElevationAssist
     {
         #region Elevation

@@ -705,8 +705,28 @@ public class PublicApiSnapshotTests
         var nested = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Nested));
         var nestedParam = nested.GetParameters()[0];
         var nestedText = TupleText(nestedParam.ParameterType, nestedParam);
+        var dumpNames = nestedParam.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames;
+        var flatCount = dumpNames?.Count(n => n is { Length: > 0 }) ?? -1;
+        var walkTypes = new List<Type>();
+        var walkCurrent = nestedParam.ParameterType;
+        var walkShape = new List<int>();
+        while (true)
+        {
+            var walkArgs = walkCurrent.GetGenericArguments();
+            walkShape.Add(walkArgs.Length);
+            if (walkArgs.Length == 8)
+            {
+                walkTypes.AddRange(walkArgs.Take(7));
+                walkCurrent = walkArgs[7];
+                continue;
+            }
+
+            walkTypes.AddRange(walkArgs);
+            break;
+        }
+
         Assert.True(nestedText is not null,
-            "nested tuple TransformNames: " + string.Join("|", nestedParam.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames ?? Array.Empty<string>()));
+            "nested tuple full=" + string.Join("|", dumpNames ?? Array.Empty<string>()) + " flat=" + flatCount + " types=" + walkTypes.Count + " shape=" + string.Join("/", walkShape));
         Assert.Contains("System.Int64 H", nestedText);
         Assert.Contains("System.Int64 I", nestedText);
     }

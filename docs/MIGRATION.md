@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.15.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.16.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -67,6 +67,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.16.0** — Theme lifecycle and navigation hardening. Consumer-actionable items: (1) `ThemeManager.SetTheme` failure semantics changed — if any registered theme fails to apply the new variant, the switch is aborted and rolled back, `Theme` stays unchanged and `ThemeChanged` is not raised (previously it flipped and announced with the failed theme left behind). (2) A `PopupBox` whose toggle shows text no longer gets the generic "More actions" automation name; the name now comes from the visible text (Label-in-Name) — update anything that addressed the toggle by the generic name. (3) `CrystalThemeKeys`: 31 constants moved to correctly named homes (`Fonts.Size*`/`Weight*`, new `Margins`/`Windows`/`Easings`, `Strokes.IconStrokeThickness*`, `Paddings.ToolTip*`); the old members remain as `[Obsolete]` aliases (removal in 2.0) — switch to the new names to silence warnings. (4) HighContrast modal scrim is now black at 0.5 like Light/Dark instead of `WindowTextColor`. Everything else is internal: scheme-keyed shadow caching, SRD cycle/bounds fixes, converter dedup, funnel gating and `IsSelected` reconciliation in `SideNavigation`.
 - **1.15.0** — Navigation and template hardening. Two consumer-actionable changes: (1) `WillSelectNavigationItemCallbackAsync` now follows its documentation — return `false` to cancel the selection (the implementation previously did the opposite; flip callbacks that returned `true` to veto). (2) Regenerate Revit plugins from the template: the shipped tolerance validation rejected every finite value, so searches could not start. Everything else is internal: the navigation toggle re-assert no longer freezes `IsChecked`, rapid toggles during an async veto are serialized, programmatic selection no longer crashes when `NavigationItemSelectedCommand` is unset, and rail items with element/image icons get synthesized automation names.
 - **1.14.1** — Documentation only: the round-11 audit report (`docs/AUDIT-2026-12-round11.md`). No code changes.
 - **1.14.0** — Guards and docs alignment: the Light tab indicator meets 3:1 (`Coral.4`) behind a 223/223 contrast parser; severity wording is unified (`Critical` / `Needs review`, pane tag colors by severity, "Soft · under X mm" rule tags); `AbortSearch` separates the short Status fragment from the full Snackbar sentence; the pin toggle name follows its state; `CrystalThemeKeys` is completed (31 additive constants). No breaking changes.

@@ -4,6 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-12-24
+
+### Fixed
+
+- `ThemeManager.SetTheme`: a partial apply failure no longer flips the global variant and announces success. The switch is aborted, already-applied themes are rolled back to the old variant (best effort), `Theme` stays unchanged and `ThemeChanged` is not raised. `Register` now applies before registering (a throwing apply leaves no half-initialized theme registered), and the `CrystalTheme` code constructor initializes before selecting globally.
+- `ElevationInfo` (internal): shadows are cached by the scheme dictionary instance, not the whole `CrystalTheme` root, so a long-lived host no longer retains up to three full theme graphs; the active-instance shortcut is verified against the instance's actually-applied scheme and resolved outside the cache lock from a volatile hint (no per-conversion target snapshot). Shadow resolution moved behind an ordinal facade so Theming no longer references Controls; `ElevationMarginConverter`/`ElevationRadiusConverter` relocated to `Converters/` (same namespace, themes unchanged) and made null-safe.
+- `SharedResourceDictionary`: the cycle check now runs before a snapshot is cached (a rolled-back cyclic graph cannot poison later requests), the per-thread cache is bounded (64 entries, wholesale eviction), a null `Source` clears the contribution like `ResourceDictionary.Source` instead of throwing, and the shallow, flattened copy semantics are documented.
+- The diverged `HalfToCornerRadiusConverter` copies in CheckBox/RadioButton assists are one shared internal converter now (converter-parameter offset; the CheckBox behavior is reproduced exactly at the default offset).
+- HighContrast `Crystal.Brush.Overlay` is now the literal black scrim at 0.5 opacity, same as Light/Dark, instead of `WindowTextColor` (white under dark HC themes brightened the dimmed content). `contrast_audit.py` asserts the literal matches Light's and that text over the composited scrim keeps 4.5:1 under both HC polarities (21:1 dark, 5.32:1 light).
+- `SideNavigation`: the Checked/Unchecked funnel now only accepts this host's own item toggles (toggles inside item content and nested navigations are no longer hijacked), direct `IsSelected` writes are reconciled into `SelectedItem` (selecting adopts, deselecting the current item clears), non-selectable items are rejected on every entry point before the WillSelect event, a toggle without an item DataContext is not selection input, and legacy templates binding the select command to the toggle itself are not invoked twice.
+- `PopupBox` toggle automation name: visible text content now outranks the localized default (WCAG Label-in-Name), a name supplied by the toggle style/template is respected, and the localized default is re-read when the popup opens so a runtime culture switch is picked up.
+- `CrystalWindow` pin toggle: name and tooltip are re-read from `CrystalStrings` on template apply and on every toggle, so a runtime culture switch is picked up at the next toggle instead of freezing the template-load language.
+
+### Changed
+
+- `CrystalThemeKeys`: the 31 constants added in 1.14.0 are re-homed to match their token prefixes and sibling patterns — `Fonts.Size*`/`Weight*`, new `Margins`, `Windows` and `Easings` homes, `Strokes.IconStrokeThickness*` variants, `Paddings.ToolTip*` — with obsolete aliases (removal in 2.0) left at the old locations and documentation unified to the sibling form.
+- Test gate totals are now 430/373/373 (new realized/executed facts for the lifecycle, funnel, PopupBox and pin behaviors, plus parity cases for the new key classes); per-name lists regenerated from the green run's trx actuals.
+
 ## [1.15.0] — 2026-12-24
 
 ### Fixed

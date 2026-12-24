@@ -1018,7 +1018,7 @@ public class AccessibilityFocusTests
 
                 var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
                 Type? Resolve(string fullName) =>
-                    Type.GetType(fullName + ", PresentationFramework", throwOnError: false) ?? assembly.GetType(fullName);
+                    typeof(System.Windows.Controls.Button).Assembly.GetType(fullName) ?? assembly.GetType(fullName);
 
                 Style? ThemeStyleOf(Type type) => theme[type] as Style ?? theme[type.Name] as Style;
 

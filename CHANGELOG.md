@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-24
+
+### Changed
+
+- Theme/motion lifecycle has a single owner (F10-ARCH-01, F10-A11Y-07): `ThemeManager` is now the only `SystemParameters.StaticPropertyChanged` subscriber in the library. The replaceable `MotionDurations.ReducedMotionChanged` slot (last constructed theme won) is gone — `MotionDurations` exposes a multicast `ReducedMotionRefreshed` notification raised by `ThemeManager` after the per-theme refresh, and `CrystalTheme` no longer registers itself on construction. Running `PackIcon` spins now stop when reduced motion turns on, and `PopupBox` placement key times collapse to instant under reduced motion.
+- `ThemeManager.SetTheme` applies before flipping `ThemeManager.Theme` (F10-ARCH-01): if every registered theme fails to apply, the old variant keeps being reported (with a trace summary) instead of announcing a switch that never happened; partial failures are counted and traced. The `_targets` registry is lock-guarded and iterated via snapshots (F10-ARCH-08).
+- `SharedResourceDictionary.Source` is transactional (F10-ARCH-02): load failures and detected cycles restore the previous source and merged contribution, and a cycle now throws `InvalidOperationException` naming the URI instead of silently leaving a half-switched state. Instances merge private copies of cached snapshots (cached snapshots never escape, so consumers cannot mutate shared state through `MergedDictionaries`), and cycle checks memoize the descendant closure (F10-PERF-06).
+- `ElevationInfo` moved from `Controls` to `Theming` and caches shadows by (variant, source dictionary instance) with per-variant scheme snapshots; `CrystalTheme.ApplyTheme` preloads shadows so the first elevated render pays no cold scheme parse (F10-ARCH-03/07).
+- The shadow opacity-mask cache is bounded at 128 entries with oldest-first eviction and test hooks (F10-PERF-01); Navigation VisualState durations are back to `StaticResource` (freeze-safe; reduced-motion refresh reaches later-created templates as documented) (F10-ARCH-05); the duplicated check-box/radio-button `AddCornerRadiusConverter` copies are deduplicated into `Converters` (F10-ARCH-07).
+
 ## [1.10.4] — 2026-12-24
 
 ### Added

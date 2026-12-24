@@ -26,9 +26,17 @@ public class NavigationFunnelTests
 
     private static void PumpUntil(Func<bool> condition, string because)
     {
+        // A real frame pump, not same-thread Invoke (which runs inline and never
+        // drains the queue): each pass processes continuations and binding updates
+        // (DataBind priority) until the condition holds or the budget runs out.
+        var frame = new DispatcherFrame();
         for (var i = 0; i < 250 && !condition(); i++)
         {
-            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
         }
 
         Assert.True(condition(), because);

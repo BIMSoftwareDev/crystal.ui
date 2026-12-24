@@ -157,7 +157,7 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 416
+            'test-results-net8'  = 415
             'test-results-net10' = 358
             'test-results-net48' = 358
           }

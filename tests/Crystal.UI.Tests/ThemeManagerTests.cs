@@ -266,6 +266,14 @@ public class ThemeManagerTests
         var missingUri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);
         sourceField!.SetValue(broken, missingUri);
         Assert.Equal(missingUri, broken.Source);
+
+        // The field-only Source does not load by itself: the dictionary still looks
+        // initialized, so mark it uninitialized to make the first lookup load (and fail).
+        var initializedField = fields.FirstOrDefault(field =>
+                field.FieldType == typeof(bool) &&
+                field.Name.IndexOf("initial", StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.NotNull(initializedField);
+        initializedField!.SetValue(broken, false);
         ThemeCacheOf(theme)[variant] = broken;
     }
 

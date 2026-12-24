@@ -5,13 +5,6 @@
         <ResourceDictionary Source="pack://application:,,,/Crystal.UI;component/Themes/Button.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- Ghost toggle for navigation items: a ToggleButton surface following the PinButton
-         precedent in Window.xaml, so selection exposes the UIA toggle pattern. IsChecked reflects
-         IsSelected one-way; the routed select command stays the single selection path. -->
-    <Style x:Key="Crystal.ToggleButton.Ghost"
-           TargetType="{x:Type ToggleButton}"
-           BasedOn="{StaticResource Crystal.Button.Ghost}" />
-
     <Style x:Key="Crystal.SideNavigation" TargetType="{x:Type controls:SideNavigation}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
@@ -36,18 +29,16 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
+                                    <Button Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
                                             CommandParameter="{Binding}"
                                             IsEnabled="{Binding IsSelectable}"
-                                            AutomationProperties.Name="{Binding Label}"
                                             HorizontalContentAlignment="Stretch"
                                             Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
                                             controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource Crystal.ToggleButton.Ghost}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource Crystal.Button.Ghost}">
                                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                                 <Setter Property="Padding" Value="0" />
-                                                <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
                                                 <Setter Property="Foreground" Value="{Binding LabelForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -56,7 +47,7 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ToggleButton.Style>
+                                        </Button.Style>
                                         <StackPanel Orientation="Horizontal">
                                             <ContentPresenter Content="{Binding Icon}"
                                                               ContentTemplate="{Binding IconTemplate}"
@@ -66,7 +57,7 @@
                                                        FontWeight="{Binding LabelFontWeight, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
-                                    </ToggleButton>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -96,18 +87,17 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
+                                    <Button Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
                                                   CommandParameter="{Binding}"
                                                   AutomationProperties.Name="{Binding Label}"
                                                   IsEnabled="{Binding IsSelectable}"
                                                   HorizontalContentAlignment="Center"
                                                   Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}"
                                                   controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource Crystal.ToggleButton.Ghost}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource Crystal.Button.Ghost}">
                                                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                                                 <Setter Property="Padding" Value="0" />
-                                                <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
                                                 <Setter Property="Foreground" Value="{Binding LabelForeground, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -116,10 +106,10 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ToggleButton.Style>
+                                        </Button.Style>
                                         <ContentPresenter Content="{Binding Icon}"
                                                           ContentTemplate="{Binding IconTemplate}" />
-                                    </ToggleButton>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -147,20 +137,20 @@
                         <VisualStateGroup x:Name="Direction">
                             <VisualState x:Name="None">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="{DynamicResource Crystal.Motion.Instant}" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{DynamicResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                             <VisualState x:Name="Ascending">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{DynamicResource Crystal.Motion.Instant}" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{DynamicResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="0" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                             <VisualState x:Name="Descending">
                                 <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{DynamicResource Crystal.Motion.Instant}" />
-                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="180" Duration="{DynamicResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Arrow" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Crystal.Motion.Instant}" />
+                                    <DoubleAnimation Storyboard.TargetName="PART_Rotate" Storyboard.TargetProperty="Angle" To="180" Duration="{StaticResource Crystal.Motion.Instant}" />
                                 </Storyboard>
                             </VisualState>
                         </VisualStateGroup>

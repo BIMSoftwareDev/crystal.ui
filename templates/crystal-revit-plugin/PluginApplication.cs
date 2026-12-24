@@ -61,19 +61,27 @@ public sealed class PluginApplication : IExternalApplication
     {
         // Template failures write to Trace; the Revit journal shows Trace output only when a
         // listener is registered, so mirror it into a per-user log file the error sentences name.
+        // The folder is this plugin's own assembly name (per generated project), so several
+        // template-based plugins in one Revit session never fight over one shared file.
         try
         {
+            var pluginName = typeof(PluginApplication).Assembly.GetName().Name ?? "Crystal.UI";
             var directory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Crystal.UI");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), pluginName);
             Directory.CreateDirectory(directory);
-            var writer = new StreamWriter(Path.Combine(directory, "clash-search.log"), append: true) { AutoFlush = true };
+            var logPath = Path.Combine(directory, "clash-search.log");
+            var writer = new StreamWriter(logPath, append: true) { AutoFlush = true };
             _traceListener = new TextWriterTraceListener(writer) { Name = "Crystal.UI.ClashSearchLog" };
             Trace.Listeners.Add(_traceListener);
             Trace.AutoFlush = true;
+
+            // Only now may the failure sentences promise log details (and name the file).
+            ClashPaneViewModel.SearchLogPath = logPath;
         }
         catch (Exception)
         {
-            // Logging must never break plugin startup.
+            // Logging must never break plugin startup. SearchLogPath stays null, so the
+            // failure sentences do not promise details that were never written.
         }
     }
 

@@ -29,9 +29,16 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     private bool _phase2Running;
 
     /// <summary>Failure sentence shared by the handler (phase 1) and phase 2. The cause is
-    /// deliberately not guessed here — the exception goes to Trace (see PluginApplication's
-    /// log listener), and the sentence points at that log.</summary>
-    internal const string ScanFailedStatus = "Clash search failed — no results were updated. Check the selected sets and try the search again. Details were written to the clash search log.";
+    /// deliberately not guessed here: the exception goes to Trace (see PluginApplication's
+    /// log listener), and the sentence names that log only when logging actually started
+    /// (<see cref="SearchLogPath"/>), instead of promising details that were never written.</summary>
+    internal static string ScanFailedStatus => SearchLogPath is { } logPath
+        ? $"Clash search failed \u2014 no results were updated. Check the selected sets and try the search again. Details were written to the clash search log ({logPath})."
+        : "Clash search failed \u2014 no results were updated. Check the selected sets and try the search again.";
+
+    /// <summary>Path of the Trace log file when registration succeeded; set by
+    /// PluginApplication at startup, null when the log could not be opened.</summary>
+    internal static string? SearchLogPath { get; set; }
 
     public ClashPaneViewModel()
     {
@@ -121,10 +128,17 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return false;
         }
 
-        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) || tolerance < 0)
+        if (string.Equals(SetA.Trim(), SetB.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            Status = "Select two different element sets";
+            MessageQueue.Enqueue("Element sets A and B must be different \u2014 a set cannot be clashed against itself.", SnackbarKind.Error);
+            return false;
+        }
+
+        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) || tolerance < 0 || !double.IsFinite(tolerance))
         {
             Status = "Invalid tolerance";
-            MessageQueue.Enqueue($"Tolerance must be a non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
+            MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
             return false;
         }
 
@@ -153,8 +167,18 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// <summary>Snapshots the pane settings for the async phase (the template's collect step;
     /// a real plugin collects model data in the handler instead).</summary>
     internal ClashScanInput CaptureInput()
-        // Invariant parse (ScanAsync validated already; the fallback is defensive only).
-        => new(SetA, SetB, double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) ? tolerance : 10);
+    {
+        // Invariant parse (ScanAsync validated already). No silent fallback: an invalid
+        // tolerance reaching the collect step is a programming error \u2014 fail fast here;
+        // the handler's catch traces it and aborts the search.
+        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance)
+            || tolerance < 0 || !double.IsFinite(tolerance))
+        {
+            throw new InvalidOperationException($"Invalid tolerance \"{Tolerance}\" reached the collect step; run TryValidateInput first.");
+        }
+
+        return new(SetA, SetB, tolerance);
+    }
 
     /// <summary>Releases the busy state set at raise time when the handler faults before the
     /// async phase starts, so the pane does not stick in the busy state.</summary>
@@ -209,8 +233,17 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// A delegate (not the handler type) keeps this file compilable in the TemplateHost.</summary>
     internal static Action<ClashPaneViewModel>? PendingRemover { get; set; }
 
-    /// <summary>Drops this ViewModel's queued handler entries via <see cref="PendingRemover"/>.</summary>
-    internal void RemoveFromHandlerQueue() => PendingRemover?.Invoke(this);
+    /// <summary>Drops this ViewModel's queued handler entries via <see cref="PendingRemover"/>
+    /// and releases the busy state when the search was still queued (the entry is gone, so the
+    /// handler will never run it and nobody else would clear busy).</summary>
+    internal void RemoveFromHandlerQueue()
+    {
+        PendingRemover?.Invoke(this);
+        if (IsBusy && !_phase2Running)
+        {
+            AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+        }
+    }
 
     /// <summary>Phase 2 of the two-phase recipe: the handler collected the snapshot in the
     /// API context; this method must not touch the Revit API. Handles its own errors.</summary>
@@ -219,14 +252,19 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     {
         if (_phase2Running)
         {
+            // A duplicate raise slipped past the busy guard: the running phase 2 owns the
+            // outcome, but this entry must not strand the pane busy \u2014 release it and say so.
+            System.Diagnostics.Trace.TraceWarning("Clash search re-entered while phase 2 is already running; aborting the duplicate entry.");
+            AbortSearch("A clash search is already running", SnackbarKind.Warning);
             return;
         }
 
         _phase2Running = true;
         _cancelRequested = false;
-        var dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+        Dispatcher? dispatcher = null;
         try
         {
+            dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -239,7 +277,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // and close it when it finishes.
             MessageQueue.Enqueue("Searching the model\u2026", SnackbarKind.Loading);
 
-            var progress = new Progress<double>(value =>
+            // Progress<T> would capture whatever SynchronizationContext is ambient here
+            // (possibly none on the Revit host thread): report through the dispatcher
+            // captured at entry instead, so Progress/Status bindings stay on the UI thread.
+            IProgress<double> progress = new DispatcherProgress(dispatcher, value =>
             {
                 Progress = value;
                 Status = $"Searching\u2026 {value:0}%";
@@ -289,7 +330,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 }
 
                 Progress = 100;
-                var completeStatus = $"Clash search complete: {found!.Count} clashes";
+                var completeStatus = $"Clash search complete: {found!.Count} clashes (simulated results \u2014 replace ClashScanService with a real collect)";
                 Status = completeStatus;
 
                 // Show the modeless results window owned by the Revit main window (so it stays above
@@ -340,8 +381,46 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         }
         finally
         {
-            _phase2Running = false;
-            IsBusy = false;
+            // IsBusy=false touches CommandManager and the results window: finish on the
+            // dispatcher captured at entry when this continuation is off the UI thread.
+            void Finish()
+            {
+                _phase2Running = false;
+                IsBusy = false;
+            }
+
+            try
+            {
+                if (dispatcher is not null && !dispatcher.CheckAccess())
+                {
+                    _ = dispatcher.InvokeAsync(Finish);
+                }
+                else
+                {
+                    Finish();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+            }
+        }
+    }
+
+    /// <summary>Reports progress through a captured Dispatcher instead of the ambient
+    /// SynchronizationContext (which the Revit host thread may not have).</summary>
+    private sealed class DispatcherProgress(Dispatcher? dispatcher, Action<double> report) : IProgress<double>
+    {
+        public void Report(double value)
+        {
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+            {
+                _ = dispatcher.InvokeAsync(() => report(value));
+            }
+            else
+            {
+                report(value);
+            }
         }
     }
 

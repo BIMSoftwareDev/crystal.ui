@@ -42,7 +42,8 @@ public partial class ClashResultsWindow : CrystalWindow
         ResultsGrid.ItemsSource = _results;
     }
 
-    private void OnExportClick(object sender, RoutedEventArgs e)
+#pragma warning disable VSTHRD100 // A WPF click handler has to be async void to await the export; the save below is wrapped in try/catch.
+    private async void OnExportClick(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
@@ -61,15 +62,21 @@ public partial class ClashResultsWindow : CrystalWindow
                 lines.Add(string.Join(",", EscapeCsv(result.Id), EscapeCsv(result.Severity), EscapeCsv(result.ElementA), EscapeCsv(result.ElementB)));
 
             // UTF-8 with BOM: Excel reads it correctly (plain UTF-8 garbles non-ASCII names).
-            File.WriteAllText(dialog.FileName, string.Join(Environment.NewLine, lines) + Environment.NewLine, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            // Awaited so a large report never freezes the Revit UI thread.
+            await File.WriteAllTextAsync(dialog.FileName, string.Join(Environment.NewLine, lines) + Environment.NewLine, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
             ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
-            ShowSnackbar("Could not save the report. Close the file in Excel and try again. Details were written to the clash search log.", SnackbarKind.Error);
+            var detail = ClashPaneViewModel.SearchLogPath is { } logPath
+                ? $" Details were written to the clash search log ({logPath})."
+                : string.Empty;
+            ShowSnackbar($"Could not save the report. Close the file in Excel and try again.{detail}", SnackbarKind.Error);
         }
     }
+
+#pragma warning restore VSTHRD100
 
     /// <summary>Enables or disables the Export/Rescan actions while a search runs, so a
     /// busy rescan click cannot queue a second concurrent search.</summary>
@@ -81,6 +88,14 @@ public partial class ClashResultsWindow : CrystalWindow
 
     private static string EscapeCsv(string value)
     {
+        // Formula-injection guard: a value opening with =, +, - or @ (element names are
+        // model-controlled) would execute as a formula when the CSV opens in a spreadsheet;
+        // a leading apostrophe forces text interpretation.
+        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+        {
+            value = "'" + value;
+        }
+
         var quote = '"';
         return quote + value.Replace(quote.ToString(), new string(quote, 2)) + quote;
     }

@@ -1,4 +1,5 @@
 using System.Windows;
+using System;
 using System.Windows.Controls;
 
 namespace CrystalRevitPlugin;
@@ -24,9 +25,33 @@ public partial class ClashPaneView : UserControl
     {
         // Pane teardown: cancel any queued/running search, drop its queued entries and
         // close the results window, so a closed pane never leaves a search running
-        // against a stale ViewModel.
-        _viewModel.CancelSearch();
-        _viewModel.CloseResultsWindow();
-        _viewModel.RemoveFromHandlerQueue();
+        // against a stale ViewModel. Each step is guarded: a fault in one must not
+        // skip the remaining cleanup (the queue removal releases a queued busy state).
+        try
+        {
+            _viewModel.CancelSearch();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+        }
+
+        try
+        {
+            _viewModel.CloseResultsWindow();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+        }
+
+        try
+        {
+            _viewModel.RemoveFromHandlerQueue();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+        }
     }
 }

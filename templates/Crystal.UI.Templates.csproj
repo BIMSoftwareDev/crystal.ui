@@ -16,6 +16,7 @@
     <PackageTags>dotnet-new;templates;crystal-ui;wpf;revit</PackageTags>
     <PackageType>Template</PackageType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/BIMSoftwareDev/crystal.ui</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <TargetFramework>net8.0</TargetFramework>
@@ -39,6 +40,7 @@
     <None Include="..\LICENSE-THIRD-PARTY.txt" Pack="true" PackagePath="LICENSE-THIRD-PARTY.txt" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="LICENSE.txt" />
     <None Include="..\NOTICE.md" Pack="true" PackagePath="NOTICE.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 
 </Project>

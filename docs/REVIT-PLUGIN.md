@@ -58,6 +58,34 @@ The generated `nuget.config` deliberately has no `<clear />`, so a corporate fee
 `%APPDATA%\\NuGet\\NuGet.Config` (or by IT policy) stays available to generated plugins; the template only
 adds nuget.org and the local feed on top.
 
+### Locked-down (offline) environments
+
+On a locked-down network the shipped `nuget.config` can fail restore against an unreachable
+nuget.org source (NU1301). Workable offline variant: keep the user-level corporate feed (no
+`<clear />`), remove the nuget.org `<add>` from the generated project's `nuget.config`, and
+point a folder feed at copies of the same packages (`BIMSoftwareDev.Crystal.UI` and the
+`Nice3point.Revit.Api.*` packages for your variant):
+
+```xml
+<configuration>
+  <packageSources>
+    <!-- the corporate feed from user config stays reachable: no <clear /> -->
+    <add key="LocalFeed" value="LocalFeed" />
+  </packageSources>
+</configuration>
+```
+
+Copy the `.nupkg` files into `LocalFeed/` (from a connected machine or your internal feed),
+restore once, commit the generated `packages.lock.json`, and restore with `--locked-mode`
+afterwards.
+
+**Template stub:** the generated `ClashScanService` returns five simulated pairs (prefixed
+with your set names), ignores the tolerance and never reads the Revit model; the pane labels
+completed results as simulated. Replace it with a real collect in the handler's phase 1 plus
+pure computation in phase 2 before demoing results to anyone. Failures are traced to
+`%LOCALAPPDATA%\<PluginAssemblyName>\clash-search.log` when logging started; the failure
+message names the file.
+
 ## 2. A theme without a WPF Application
 
 In an ordinary WPF application the theme goes into `App.xaml` (`Application.Resources`), and WPF turns on
@@ -220,9 +248,10 @@ MessageQueue.Enqueue($"Clash search complete: {found.Count} clashes", SnackbarKi
 
 `SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
 (`DismissCurrent()`), and the `catch` block uses `SnackbarKind.Error` / `Warning`.
-Keep the pure computation (no Revit API calls) in `Task.Run` + `IProgress<double>` for the
-`ProgressBar` (update the value on the UI thread), and cancellation via a `CancellationTokenSource`
-and a "Cancel" button. Revit API work itself belongs in an `ExternalEvent` handler — next subsection.
+Keep the pure computation (no Revit API calls) inside the service you await: offload it with
+`Task.Run` there (the awaited service owns the thread switch and reports through
+`IProgress<double>` marshaled back to the UI thread), while the ViewModel awaits the service
+directly. Cancellation flows through a `CancellationTokenSource` and a "Cancel" button. Revit API work itself belongs in an `ExternalEvent` handler — next subsection.
 
 ```xml
 <controls:Snackbar MessageQueue="{Binding MessageQueue}"
@@ -307,18 +336,27 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
             // the continuation runs off the Revit UI thread. Observed so a faulted task
             // cannot strand the pane busy (phase 2 also handles its own errors).
             var task = viewModel.ExecuteSearchAsync(input);
-            _ = task.ContinueWith(
-                finished =>
-                {
-                    if (finished.IsFaulted)
-                    {
-                        viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
-                    }
-                },
-                TaskScheduler.FromCurrentSynchronizationContext());
+            _ = ObserveSearchAsync(viewModel, task);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Trace.TraceError(ex.ToString());
+            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+        }
+    }
+
+    // The shipped handler captures the startup thread's Dispatcher in its constructor and
+    // marshals the abort through it; never TaskScheduler.FromCurrentSynchronizationContext(),
+    // which throws when the host thread has no ambient SynchronizationContext.
+    private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)
+    {
+        try
+        {
+            await task.ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
             viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
         }
     }
@@ -334,12 +372,25 @@ tests, design time):
 ```csharp
 if (ExternalSearchRaiser is { } raiser)
 {
+    _cancelRequested = false;
     IsBusy = true; // before the raise: no second click can queue a concurrent search
-    if (!raiser(this))
+    bool accepted;
+    try
+    {
+        accepted = raiser(this);
+    }
+    catch (Exception)
+    {
+        accepted = false;
+    }
+
+    if (!accepted)
     {
         IsBusy = false; // denied: say so, never run outside the API context
+        Status = "Revit is busy right now";
         MessageQueue.Enqueue("Revit is busy right now — try the search again in a moment.", SnackbarKind.Warning);
     }
+
     return;
 }
 await ExecuteSearchAsync(CaptureInput()); // outside Revit only (tests, design time)

@@ -32,6 +32,17 @@ in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, bor
 etc.), the fonts are the same Inter / Comfortaa / Geist Mono that are embedded in the library itself.
 The XAML windows in this project are shipped code: on Windows they produce the same windows.
 
+## Hosting note (standalone sample vs Revit)
+
+This sample is a standalone WPF application (`App : Application`, `StartupUri`, the theme
+merged into `Application.Resources`, windows opened modally) so the windows can be run and
+screenshotted outside Revit. Inside Revit none of that hosting exists
+(`Application.Current == null`): the generated plugin template merges the theme per-view
+(`UiTheme.Shared`), hosts the search in a modeless DockablePane and owns dialogs by the
+Revit main-window handle. Treat the sample XAML as the visual source of truth, not as
+hostable-in-Revit code; see `docs/REVIT-PLUGIN.md` in the library repository for the Revit
+recipe.
+
 ## Running on Windows
 
 Requires the .NET 10 SDK (the version `global.json` pins) and Windows. The project references `src/Crystal.UI` of this repository:

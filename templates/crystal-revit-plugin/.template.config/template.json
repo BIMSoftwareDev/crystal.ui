@@ -37,7 +37,7 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of Revit 2025 / 2026 (net8.0-windows, 2025.4.60)."
+      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of Revit 2025 / 2026 (net8.0-windows, 2025.4.60). Takes precedence over --net10; --revit2027 takes precedence over this flag."
     },
     "revit2027": {
       "type": "parameter",
@@ -49,7 +49,7 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows (experimental; for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases)."
+      "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows (experimental; for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases). Precedence when flags combine: --revit2027 first, then --revit2024, then --net10."
     }
   },
   "sources": [
@@ -83,7 +83,7 @@
           ]
         },
         {
-          "condition": "(!revit2024)",
+          "condition": "(!revit2024 || revit2027)",
           "exclude": [
             "NetFrameworkShims.cs"
           ]

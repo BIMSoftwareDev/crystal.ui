@@ -1,4 +1,9 @@
 using Autodesk.Revit.UI;
+using System.Windows.Threading;
+using System.Threading.Tasks;
+using System.Threading;
+using System.Diagnostics;
+using System;
 using Crystal.UI.Controls;
 
 namespace CrystalRevitPlugin;
@@ -16,7 +21,23 @@ namespace CrystalRevitPlugin;
 /// </summary>
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private readonly List<ClashPaneViewModel> _pending = [];
+    private sealed class PendingRaise(ClashPaneViewModel viewModel)
+    {
+        internal ClashPaneViewModel ViewModel { get; } = viewModel;
+    }
+
+    private readonly List<PendingRaise> _pending = [];
+
+    private readonly Dispatcher? _dispatcher;
+
+    internal ClashSearchHandler()
+    {
+        // Captured on the thread that creates the handler (the Revit UI thread at startup):
+        // fault handling marshals back through it instead of trusting an ambient
+        // SynchronizationContext, which TaskScheduler.FromCurrentSynchronizationContext()
+        // cannot even be queried for when it is missing (it throws).
+        _dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+    }
     private ExternalEvent? _event;
 
     /// <summary>The event instance, created once and kept alive for the session.</summary>
@@ -30,18 +51,40 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     /// denied entry is removed again before returning false.</summary>
     internal bool TryRaiseFor(ClashPaneViewModel viewModel)
     {
+        var raise = new PendingRaise(viewModel);
         lock (_pending)
         {
-            _pending.Add(viewModel);
+            _pending.Add(raise);
         }
 
-        var accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        bool accepted;
+        try
+        {
+            accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
+            RemoveRaise(raise);
+            return false;
+        }
+
         if (!accepted)
         {
-            RemovePending(viewModel);
+            RemoveRaise(raise);
         }
 
         return accepted;
+    }
+
+    /// <summary>Drops exactly this raise's queue entry (a denied or faulted raise must not
+    /// delete an earlier accepted entry for the same ViewModel).</summary>
+    private void RemoveRaise(PendingRaise raise)
+    {
+        lock (_pending)
+        {
+            _pending.Remove(raise);
+        }
     }
 
     /// <summary>Drops every queued entry for the ViewModel (pane teardown).</summary>
@@ -49,7 +92,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     {
         lock (_pending)
         {
-            _pending.RemoveAll(candidate => ReferenceEquals(candidate, viewModel));
+            _pending.RemoveAll(candidate => ReferenceEquals(candidate.ViewModel, viewModel));
         }
     }
 
@@ -62,12 +105,50 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         }
     }
 
+#pragma warning disable VSTHRD100 // An observation wrapper has to be async void; the whole body is wrapped in try/catch.
+    private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)
+    {
+        try
+        {
+            await task.ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Phase 2 handles its own errors; an escaped fault is still logged here
+            // (phase 1 is where a real collect throws) and releases the busy state.
+            Trace.TraceError(ex.ToString());
+            AbortOnUiThread(viewModel);
+        }
+    }
+
+#pragma warning restore VSTHRD100
+
+    private void AbortOnUiThread(ClashPaneViewModel viewModel)
+    {
+        void Abort() => viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+        try
+        {
+            if (_dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+            {
+                _ = dispatcher.InvokeAsync(Abort);
+            }
+            else
+            {
+                Abort();
+            }
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
+        }
+    }
+
     public void Execute(UIApplication application)
     {
         ClashPaneViewModel? viewModel;
         lock (_pending)
         {
-            viewModel = _pending.Count > 0 ? _pending[0] : null;
+            viewModel = _pending.Count > 0 ? _pending[0].ViewModel : null;
             if (viewModel is not null)
             {
                 _pending.RemoveAt(0);
@@ -100,18 +181,11 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
             // the continuation runs off the Revit UI thread. Observed so a faulted task
             // cannot strand the pane busy (phase 2 also handles its own errors).
             var task = viewModel.ExecuteSearchAsync(input);
-            _ = task.ContinueWith(
-                finished =>
-                {
-                    if (finished.IsFaulted)
-                    {
-                        viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
-                    }
-                },
-                TaskScheduler.FromCurrentSynchronizationContext());
+            _ = ObserveSearchAsync(viewModel, task);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Trace.TraceError(ex.ToString());
             viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
         }
     }

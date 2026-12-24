@@ -12,6 +12,8 @@ public sealed record ClashScanInput(string SetA, string SetB, double Tolerance);
 /// ExternalEvent handler (docs/REVIT-PLUGIN.md, "Calling the Revit API from a
 /// modeless window") — never in Task.Run. Only pure computation between API calls
 /// may go to a background thread; report progress through <see cref="IProgress{T}"/>.
+/// The stub ignores <c>Tolerance</c> and returns simulated pairs; the pane labels
+/// completed results as simulated until this service is replaced.
 /// </summary>
 public sealed class ClashScanService
 {

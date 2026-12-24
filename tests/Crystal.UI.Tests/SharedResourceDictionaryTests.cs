@@ -71,6 +71,7 @@ public class SharedResourceDictionaryTests
         StaRunner.Run(() =>
         {
             var cache = Cache();
+            cache.Clear();
             for (var i = 0; i < 70; i++)
             {
                 cache[new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/__dummy{i}.xaml", UriKind.Absolute)] =

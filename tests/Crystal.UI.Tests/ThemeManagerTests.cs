@@ -253,10 +253,18 @@ public class ThemeManagerTests
 
     private static void PoisonScheme(CrystalTheme theme, CrystalThemeVariant variant)
     {
-        ThemeCacheOf(theme)[variant] = new ResourceDictionary
-        {
-            Source = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute)
-        };
+        // Setting Source loads immediately, so plant the missing URI in the backing
+        // field instead: the load is deferred to the first lookup (inside ApplyTheme),
+        // which is what makes the apply fail in SetTheme/Register, not here.
+        var broken = new ResourceDictionary();
+        var sourceField = typeof(ResourceDictionary)
+            .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+            .FirstOrDefault(field => field.FieldType == typeof(Uri));
+        Assert.NotNull(sourceField);
+        sourceField!.SetValue(
+            broken,
+            new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute));
+        ThemeCacheOf(theme)[variant] = broken;
     }
 
     /// <summary>Round-11 F11-ARCH-01: a partial apply failure aborts the switch — no flip,

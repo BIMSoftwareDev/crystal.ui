@@ -1009,7 +1009,10 @@ public class AccessibilityFocusTests
 
                 var toggle = FindNamedToggle(popupBox);
                 Assert.NotNull(toggle);
-                Assert.Null(System.Windows.Automation.AutomationProperties.GetName(toggle));
+                // No generic name is applied: the peer falls back to the visible
+                // content (GetName reports null or empty depending on the peer).
+                Assert.True(string.IsNullOrWhiteSpace(
+                    System.Windows.Automation.AutomationProperties.GetName(toggle)));
             }
             finally
             {

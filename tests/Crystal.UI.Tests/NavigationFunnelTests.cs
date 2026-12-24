@@ -6,6 +6,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Crystal.UI.Controls;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -45,6 +47,12 @@ public class NavigationFunnelTests
 
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
+        // Deterministic theme first: implicit style lookup needs a CrystalTheme in
+        // Application.Resources (VisualTestHost.UseTheme, like the golden tests) —
+        // the shared StaRunner Application is mutated by parallel test classes, so
+        // relying on whatever a previous test left there flakes realization.
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
         // Realize the way the smoke tests do: measure/arrange a fixed-size host and
         // apply the template. A shown Window races realization against the asserts
         // (Loaded/layout are dispatcher-mediated on the shared STA thread).

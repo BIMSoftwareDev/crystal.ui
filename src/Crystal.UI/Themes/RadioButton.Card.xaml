@@ -145,7 +145,7 @@
 
                                     <TextBlock x:Name="PART_HelperText"
                                                Grid.Row="1"
-                                               Margin="0,4,0,0"
+                                               Margin="{StaticResource Crystal.Margin.Top.Xs}"
                                                Visibility="Collapsed"
                                                TextWrapping="Wrap"
                                                Text="{Binding Path=(controls:RadioButtonAssist.HelperText), RelativeSource={RelativeSource TemplatedParent}}"

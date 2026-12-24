@@ -4,7 +4,6 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <FontFamily x:Key="Crystal.FontFamily.Sans">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Inter</FontFamily>
-    <FontFamily x:Key="Crystal.FontFamily.Brand">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Inter</FontFamily>
     <FontFamily x:Key="Crystal.FontFamily.Heading">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Comfortaa</FontFamily>
     <FontFamily x:Key="Crystal.FontFamily.Mono">pack://application:,,,/Crystal.UI;component/Themes/Resources/#Geist Mono</FontFamily>
 
@@ -38,6 +37,22 @@
     <Thickness x:Key="Crystal.Margin.Md">12</Thickness>
     <Thickness x:Key="Crystal.Margin.Lg">16</Thickness>
     <Thickness x:Key="Crystal.Margin.Xl">24</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Xs">4,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Sm">8,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Md">12,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Lg">16,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Xl">24,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Xs">0,4,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Sm">0,8,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Md">0,12,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Lg">0,16,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Xs">0,0,4,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Sm">0,0,8,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Md">0,0,12,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Lg">0,0,16,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Xs">0,0,0,4</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Sm">0,0,0,8</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Lg">0,0,0,16</Thickness>
 
     <Thickness x:Key="Crystal.Padding.Control">12,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Padding.Card">16</Thickness>
@@ -101,7 +116,6 @@
     <Thickness x:Key="Crystal.Padding.Tag">6,2,6,2</Thickness>
     <Thickness x:Key="Crystal.Padding.Tag.Lg">8,3,8,3</Thickness>
     <sys:Double x:Key="Crystal.Badge.DotSize">8</sys:Double>
-    <sys:Double x:Key="Crystal.Badge.MinHeight">16</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Badge">11</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Micro">9.5</sys:Double>
     <sys:Double x:Key="Crystal.FontSize.Xs">11</sys:Double>
@@ -120,7 +134,6 @@
     <Thickness x:Key="Crystal.Margin.Menu.Separator">-4,4,-4,4</Thickness>
 
     <sys:Double x:Key="Crystal.Menu.Popup.MinWidth">168</sys:Double>
-    <sys:Double x:Key="Crystal.Menu.Popup.MaxHeight">380</sys:Double>
 
     <!-- Motion -->
     <Duration x:Key="Crystal.Motion.Instant">0:0:0.08</Duration>
@@ -129,12 +142,9 @@
     <Duration x:Key="Crystal.Motion.Slow">0:0:0.25</Duration>
     <Duration x:Key="Crystal.Motion.Long">0:0:0.8</Duration>
     <Duration x:Key="Crystal.Motion.ProgressIndeterminate">0:0:2</Duration>
-    <Duration x:Key="Crystal.Motion.Shimmer">0:0:1.5</Duration>
     <CubicEase x:Key="Crystal.Easing.Standard" EasingMode="EaseOut" po:Freeze="True" />
     <SineEase x:Key="Crystal.Easing.Decelerate" EasingMode="EaseOut" po:Freeze="True" />
     <CubicEase x:Key="Crystal.Easing.Accelerate" EasingMode="EaseIn" po:Freeze="True" />
-    <CubicEase x:Key="Crystal.Easing.EaseInOut" EasingMode="EaseInOut" po:Freeze="True" />
     <CubicEase x:Key="Crystal.Easing.SmartHint" EasingMode="EaseOut" po:Freeze="True" />
-    <CubicEase x:Key="Crystal.Easing.ComboBox.Chevron" EasingMode="EaseOut" po:Freeze="True" />
     <QuadraticEase x:Key="Crystal.Easing.Quadratic" EasingMode="EaseOut" po:Freeze="True" />
 </ResourceDictionary>

@@ -20,7 +20,7 @@
         <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Lg}" />
-        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Padding" Value="{StaticResource Crystal.Padding.Button}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
@@ -62,16 +62,16 @@
         <Style.Triggers>
             <Trigger Property="controls:TabItemAssist.Variant" Value="Segmented">
                 <Setter Property="MinHeight" Value="28" />
-                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Padding" Value="{StaticResource Crystal.Padding.Control}" />
             </Trigger>
             <Trigger Property="controls:TabItemAssist.Variant" Value="Pills">
                 <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Md}" />
-                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="Padding" Value="{StaticResource Crystal.Padding.Button}" />
             </Trigger>
 
             <Trigger Property="controls:TabItemAssist.Size" Value="Sm">
                 <Setter Property="MinHeight" Value="30" />
-                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Padding" Value="{StaticResource Crystal.Padding.Button.Xs}" />
                 <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
                 <Setter Property="controls:TabItemAssist.IconSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
             </Trigger>

@@ -286,7 +286,7 @@
                       Opacity="0.05"
                       RenderingBias="Performance"
                       ShadowDepth="1"
-                      Color="#000000"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Md"
                       BlurRadius="10"
@@ -294,7 +294,7 @@
                       Opacity="0.07"
                       RenderingBias="Performance"
                       ShadowDepth="3"
-                      Color="#000000"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Lg"
                       BlurRadius="20"
@@ -302,7 +302,7 @@
                       Opacity="0.09"
                       RenderingBias="Performance"
                       ShadowDepth="6"
-                      Color="#000000"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Xl"
                       BlurRadius="32"
@@ -310,7 +310,7 @@
                       Opacity="0.14"
                       RenderingBias="Performance"
                       ShadowDepth="10"
-                      Color="#000000"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <Color x:Key="Crystal.Shadow.Color">#000000</Color>
     <!-- Palette brushes are defined statically per scheme (round-7 F7-DSGN-03);

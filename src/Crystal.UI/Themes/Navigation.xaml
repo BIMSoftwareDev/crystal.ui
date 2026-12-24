@@ -59,7 +59,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <ContentPresenter Content="{Binding Icon}"
                                                               ContentTemplate="{Binding IconTemplate}"
-                                                              Margin="0,0,8,0" />
+                                                              Margin="{StaticResource Crystal.Margin.Right.Sm}" />
                                             <TextBlock Text="{Binding Label}"
                                                        FontSize="{Binding LabelFontSize, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
                                                        FontWeight="{Binding LabelFontWeight, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"

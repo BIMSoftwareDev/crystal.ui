@@ -48,7 +48,7 @@
                                         Grid.Column="0"
                                         Width="36"
                                         Height="36"
-                                        Margin="0,0,12,0"
+                                        Margin="{StaticResource Crystal.Margin.Right.Md}"
                                         VerticalAlignment="Top"
                                         CornerRadius="8"
                                         Background="{TemplateBinding IconBackground}">
@@ -163,14 +163,14 @@
                                         HorizontalAlignment="Right">
                                 <Button x:Name="PART_CancelButton"
                                         MinWidth="80"
-                                        Margin="0,0,8,0"
+                                        Margin="{StaticResource Crystal.Margin.Right.Sm}"
                                         IsCancel="True"
                                         Content="{TemplateBinding CancelButtonLabel}"
                                         Style="{TemplateBinding SecondaryButtonStyle}" />
 
                                 <Button x:Name="PART_RejectButton"
                                         MinWidth="80"
-                                        Margin="0,0,8,0"
+                                        Margin="{StaticResource Crystal.Margin.Right.Sm}"
                                         Content="{TemplateBinding RejectButtonLabel}"
                                         Style="{TemplateBinding SecondaryButtonStyle}" />
 

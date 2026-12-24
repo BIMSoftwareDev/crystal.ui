@@ -168,17 +168,17 @@
                 <Setter TargetName="PART_StripBorder" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="PART_TabTrack" Property="Background" Value="{DynamicResource Crystal.Brush.Muted}" />
                 <Setter TargetName="PART_TabTrack" Property="Padding" Value="3" />
-                <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="0,0,8,0" />
-                <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="8,0,0,0" />
-                <Setter TargetName="PART_AddTabButton" Property="Margin" Value="4,0,0,0" />
+                <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="{StaticResource Crystal.Margin.Right.Sm}" />
+                <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Sm}" />
+                <Setter TargetName="PART_AddTabButton" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Xs}" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,2,0" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="2,0,0,0" />
             </Trigger>
             <Trigger Property="controls:TabAssist.Variant" Value="Pills">
                 <Setter TargetName="PART_StripBorder" Property="Visibility" Value="Collapsed" />
-                <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="0,0,8,0" />
-                <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="8,0,0,0" />
-                <Setter TargetName="PART_AddTabButton" Property="Margin" Value="4,0,0,0" />
+                <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="{StaticResource Crystal.Margin.Right.Sm}" />
+                <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Sm}" />
+                <Setter TargetName="PART_AddTabButton" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Xs}" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,2,0" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="2,0,0,0" />
             </Trigger>

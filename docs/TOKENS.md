@@ -16,8 +16,8 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 98 | `Themes/Tokens/Metrics.xaml` |
-| Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/*.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 108 | `Themes/Tokens/Metrics.xaml` |
+| Shadows `Crystal.Shadow.*` | 5 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
 
@@ -403,7 +403,6 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | Key | Value |
 | --- | --- |
 | `Crystal.FontFamily.Sans` | Inter |
-| `Crystal.FontFamily.Brand` | Inter |
 | `Crystal.FontFamily.Heading` | Comfortaa |
 | `Crystal.FontFamily.Mono` | Geist Mono |
 | `Crystal.FontSize.Caption` | 12 |
@@ -426,6 +425,22 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Margin.Md` | 12 |
 | `Crystal.Margin.Lg` | 16 |
 | `Crystal.Margin.Xl` | 24 |
+| `Crystal.Margin.Left.Xs` | 4,0,0,0 |
+| `Crystal.Margin.Left.Sm` | 8,0,0,0 |
+| `Crystal.Margin.Left.Md` | 12,0,0,0 |
+| `Crystal.Margin.Left.Lg` | 16,0,0,0 |
+| `Crystal.Margin.Left.Xl` | 24,0,0,0 |
+| `Crystal.Margin.Top.Xs` | 0,4,0,0 |
+| `Crystal.Margin.Top.Sm` | 0,8,0,0 |
+| `Crystal.Margin.Top.Md` | 0,12,0,0 |
+| `Crystal.Margin.Top.Lg` | 0,16,0,0 |
+| `Crystal.Margin.Right.Xs` | 0,0,4,0 |
+| `Crystal.Margin.Right.Sm` | 0,0,8,0 |
+| `Crystal.Margin.Right.Md` | 0,0,12,0 |
+| `Crystal.Margin.Right.Lg` | 0,0,16,0 |
+| `Crystal.Margin.Bottom.Xs` | 0,0,0,4 |
+| `Crystal.Margin.Bottom.Sm` | 0,0,0,8 |
+| `Crystal.Margin.Bottom.Lg` | 0,0,0,16 |
 | `Crystal.Padding.Control` | 12,0,12,0 |
 | `Crystal.Padding.Card` | 16 |
 | `Crystal.Padding.Card.Header` | 16,16,16,0 |
@@ -469,7 +484,6 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Padding.Tag` | 6,2,6,2 |
 | `Crystal.Padding.Tag.Lg` | 8,3,8,3 |
 | `Crystal.Badge.DotSize` | 8 |
-| `Crystal.Badge.MinHeight` | 16 |
 | `Crystal.FontSize.Badge` | 11 |
 | `Crystal.FontSize.Micro` | 9.5 |
 | `Crystal.FontSize.Xs` | 11 |
@@ -485,20 +499,16 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Padding.Menu.Label` | 8,6,8,4 |
 | `Crystal.Margin.Menu.Separator` | -4,4,-4,4 |
 | `Crystal.Menu.Popup.MinWidth` | 168 |
-| `Crystal.Menu.Popup.MaxHeight` | 380 |
 | `Crystal.Motion.Instant` | 0:0:0.08 |
 | `Crystal.Motion.Fast` | 0:0:0.1 |
 | `Crystal.Motion.Normal` | 0:0:0.2 |
 | `Crystal.Motion.Slow` | 0:0:0.25 |
 | `Crystal.Motion.Long` | 0:0:0.8 |
 | `Crystal.Motion.ProgressIndeterminate` | 0:0:2 |
-| `Crystal.Motion.Shimmer` | 0:0:1.5 |
 | `Crystal.Easing.Standard` | EaseOut |
 | `Crystal.Easing.Decelerate` | EaseOut |
 | `Crystal.Easing.Accelerate` | EaseIn |
-| `Crystal.Easing.EaseInOut` | EaseInOut |
 | `Crystal.Easing.SmartHint` | EaseOut |
-| `Crystal.Easing.ComboBox.Chevron` | EaseOut |
 | `Crystal.Easing.Quadratic` | EaseOut |
 
 ## Radius scale (`Crystal.Radius.*`)

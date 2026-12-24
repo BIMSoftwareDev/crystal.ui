@@ -667,8 +667,6 @@
             public const string FamilyHeading = "Crystal.FontFamily.Heading";
             /// <summary>Theme key of the <c>Crystal.FontFamily.Mono</c> typography metric.</summary>
             public const string FamilyMono = "Crystal.FontFamily.Mono";
-            /// <summary>Theme key of the <c>Crystal.FontFamily.Brand</c> typography metric.</summary>
-            public const string FamilyBrand = "Crystal.FontFamily.Brand";
             /// <summary>Theme key of the <c>Crystal.FontSize.Caption</c> typography metric.</summary>
             public const string SizeCaption = "Crystal.FontSize.Caption";
             /// <summary>Theme key of the <c>Crystal.FontSize.Body</c> typography metric.</summary>
@@ -763,6 +761,54 @@
             public const string Lg = "Crystal.Margin.Lg";
             /// <summary>Theme key of the <c>Crystal.Margin.Xl</c> margin metric.</summary>
             public const string Xl = "Crystal.Margin.Xl";
+            /// <summary>Theme keys of the left margin metrics.</summary>
+            public static class Left
+            {
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Xs</c> margin metric.</summary>
+                public const string Xs = "Crystal.Margin.Left.Xs";
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Sm</c> margin metric.</summary>
+                public const string Sm = "Crystal.Margin.Left.Sm";
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Md</c> margin metric.</summary>
+                public const string Md = "Crystal.Margin.Left.Md";
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Lg</c> margin metric.</summary>
+                public const string Lg = "Crystal.Margin.Left.Lg";
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Xl</c> margin metric.</summary>
+                public const string Xl = "Crystal.Margin.Left.Xl";
+            }
+            /// <summary>Theme keys of the top margin metrics.</summary>
+            public static class Top
+            {
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Xs</c> margin metric.</summary>
+                public const string Xs = "Crystal.Margin.Top.Xs";
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Sm</c> margin metric.</summary>
+                public const string Sm = "Crystal.Margin.Top.Sm";
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Md</c> margin metric.</summary>
+                public const string Md = "Crystal.Margin.Top.Md";
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Lg</c> margin metric.</summary>
+                public const string Lg = "Crystal.Margin.Top.Lg";
+            }
+            /// <summary>Theme keys of the right margin metrics.</summary>
+            public static class Right
+            {
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Xs</c> margin metric.</summary>
+                public const string Xs = "Crystal.Margin.Right.Xs";
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Sm</c> margin metric.</summary>
+                public const string Sm = "Crystal.Margin.Right.Sm";
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Md</c> margin metric.</summary>
+                public const string Md = "Crystal.Margin.Right.Md";
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Lg</c> margin metric.</summary>
+                public const string Lg = "Crystal.Margin.Right.Lg";
+            }
+            /// <summary>Theme keys of the bottom margin metrics.</summary>
+            public static class Bottom
+            {
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Xs</c> margin metric.</summary>
+                public const string Xs = "Crystal.Margin.Bottom.Xs";
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Sm</c> margin metric.</summary>
+                public const string Sm = "Crystal.Margin.Bottom.Sm";
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Lg</c> margin metric.</summary>
+                public const string Lg = "Crystal.Margin.Bottom.Lg";
+            }
         }
 
         /// <summary>Theme keys of the padding metrics.</summary>
@@ -856,15 +902,11 @@
             /// <summary>Theme key of the <c>Crystal.Tag.Height.Sm</c> size metric.</summary>
             public const string TagHeightSm = "Crystal.Tag.Height.Sm";
 
-            /// <summary>Theme key of the <c>Crystal.Badge.MinHeight</c> size metric.</summary>
-            public const string BadgeMinHeight = "Crystal.Badge.MinHeight";
             /// <summary>Theme key of the <c>Crystal.Badge.DotSize</c> size metric.</summary>
             public const string BadgeDotSize = "Crystal.Badge.DotSize";
 
             /// <summary>Theme key of the <c>Crystal.Menu.Popup.MinWidth</c> size metric.</summary>
             public const string MenuPopupMinWidth = "Crystal.Menu.Popup.MinWidth";
-            /// <summary>Theme key of the <c>Crystal.Menu.Popup.MaxHeight</c> size metric.</summary>
-            public const string MenuPopupMaxHeight = "Crystal.Menu.Popup.MaxHeight";
             /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessBold"/>; removal in 2.0.</summary>
             [System.Obsolete("Use Strokes.IconStrokeThicknessBold instead. Removal in 2.0.")]
             public const string IconStrokeThicknessBold = "Crystal.Icon.StrokeThickness.Bold";
@@ -965,22 +1007,14 @@
             public const string Normal = "Crystal.Motion.Normal";
             /// <summary>Theme key of the <c>Crystal.Motion.ProgressIndeterminate</c> motion metric.</summary>
             public const string ProgressIndeterminate = "Crystal.Motion.ProgressIndeterminate";
-            /// <summary>Theme key of the <c>Crystal.Motion.Shimmer</c> motion metric.</summary>
-            public const string Shimmer = "Crystal.Motion.Shimmer";
             /// <summary>Theme key of the <c>Crystal.Motion.Slow</c> motion metric.</summary>
             public const string Slow = "Crystal.Motion.Slow";
             /// <summary>Obsolete alias of <see cref="Easings.Accelerate"/>; removal in 2.0.</summary>
             [System.Obsolete("Use Easings.Accelerate instead. Removal in 2.0.")]
             public const string EasingAccelerate = "Crystal.Easing.Accelerate";
-            /// <summary>Obsolete alias of <see cref="Easings.ComboBoxChevron"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.ComboBoxChevron instead. Removal in 2.0.")]
-            public const string EasingComboBoxChevron = "Crystal.Easing.ComboBox.Chevron";
             /// <summary>Obsolete alias of <see cref="Easings.Decelerate"/>; removal in 2.0.</summary>
             [System.Obsolete("Use Easings.Decelerate instead. Removal in 2.0.")]
             public const string EasingDecelerate = "Crystal.Easing.Decelerate";
-            /// <summary>Obsolete alias of <see cref="Easings.EaseInOut"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.EaseInOut instead. Removal in 2.0.")]
-            public const string EasingEaseInOut = "Crystal.Easing.EaseInOut";
             /// <summary>Obsolete alias of <see cref="Easings.Quadratic"/>; removal in 2.0.</summary>
             [System.Obsolete("Use Easings.Quadratic instead. Removal in 2.0.")]
             public const string EasingQuadratic = "Crystal.Easing.Quadratic";
@@ -997,12 +1031,8 @@
         {
             /// <summary>Theme key of the <c>Crystal.Easing.Accelerate</c> easing metric.</summary>
             public const string Accelerate = "Crystal.Easing.Accelerate";
-            /// <summary>Theme key of the <c>Crystal.Easing.ComboBox.Chevron</c> easing metric.</summary>
-            public const string ComboBoxChevron = "Crystal.Easing.ComboBox.Chevron";
             /// <summary>Theme key of the <c>Crystal.Easing.Decelerate</c> easing metric.</summary>
             public const string Decelerate = "Crystal.Easing.Decelerate";
-            /// <summary>Theme key of the <c>Crystal.Easing.EaseInOut</c> easing metric.</summary>
-            public const string EaseInOut = "Crystal.Easing.EaseInOut";
             /// <summary>Theme key of the <c>Crystal.Easing.Quadratic</c> easing metric.</summary>
             public const string Quadratic = "Crystal.Easing.Quadratic";
             /// <summary>Theme key of the <c>Crystal.Easing.SmartHint</c> easing metric.</summary>

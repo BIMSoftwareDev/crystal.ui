@@ -76,7 +76,7 @@
                                                    Grid.Column="0"
                                                    Width="{TemplateBinding IconSize}"
                                                    Height="{TemplateBinding IconSize}"
-                                                   Margin="0,0,8,0"
+                                                   Margin="{StaticResource Crystal.Margin.Right.Sm}"
                                                    VerticalAlignment="Center"
                                                    Kind="{TemplateBinding IconKind}"
                                                    Foreground="{TemplateBinding IconForeground}" />
@@ -84,7 +84,7 @@
                                 <ContentPresenter x:Name="PART_Header"
                                                   Grid.Row="0"
                                                   Grid.Column="1"
-                                                  Margin="0,0,12,0"
+                                                  Margin="{StaticResource Crystal.Margin.Right.Md}"
                                                   VerticalAlignment="Center"
                                                   Content="{TemplateBinding Header}"
                                                   ContentTemplate="{TemplateBinding HeaderTemplate}"
@@ -118,14 +118,14 @@
 
                             <ContentPresenter x:Name="PART_Action"
                                               Grid.Column="1"
-                                              Margin="12,0,0,0"
+                                              Margin="{StaticResource Crystal.Margin.Left.Md}"
                                               VerticalAlignment="Center"
                                               Content="{TemplateBinding ActionContent}"
                                               ContentTemplate="{TemplateBinding ActionContentTemplate}" />
 
                             <Button x:Name="PART_CloseButton"
                                     Grid.Column="2"
-                                    Margin="8,0,0,0"
+                                    Margin="{StaticResource Crystal.Margin.Left.Sm}"
                                     VerticalAlignment="Center"
                                     Foreground="{TemplateBinding Foreground}"
                                     AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogClose}"
@@ -135,7 +135,7 @@
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="Size" Value="Large">
-                            <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,12,0" />
+                            <Setter TargetName="PART_Icon" Property="Margin" Value="{StaticResource Crystal.Margin.Right.Md}" />
                             <Setter TargetName="PART_Header" Property="Margin" Value="0,0,20,0" />
                         </Trigger>
 
@@ -143,7 +143,7 @@
                             <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Top" />
                             <Setter TargetName="PART_Icon" Property="Margin" Value="0,2,12,0" />
                             <Setter TargetName="PART_Header" Property="Grid.ColumnSpan" Value="2" />
-                            <Setter TargetName="PART_Header" Property="Margin" Value="0,0,0,4" />
+                            <Setter TargetName="PART_Header" Property="Margin" Value="{StaticResource Crystal.Margin.Bottom.Xs}" />
                             <Setter TargetName="PART_Content" Property="Grid.Row" Value="1" />
                             <Setter TargetName="PART_Content" Property="Grid.Column" Value="1" />
                             <Setter TargetName="PART_Content" Property="Grid.ColumnSpan" Value="2" />

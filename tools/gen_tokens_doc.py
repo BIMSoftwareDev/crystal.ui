@@ -160,7 +160,7 @@ def build() -> str:
         "| --- | ---: | --- |",
         f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
         f"| Metrics (sizes, spacing, fonts, motion) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
-        f"| Shadows `Crystal.Shadow.*` | {len(parse_shadows(_SHADOWS))} | `Themes/Schemes/*.xaml` |",
+        f"| Shadows `Crystal.Shadow.*` | {len(re.findall(r'x:Key="Crystal\.Shadow\.[^"]+"', _SHADOWS.read_text(encoding="utf-8-sig")))} | `Themes/Schemes/*.xaml` |",
         f"| Radius scale `Crystal.Radius.*` | {len(parse_radius_rows())} generated keys | `CrystalTheme.ApplyRadiusScale` |",
         f"| Palette Light / Dark | {len(palettes['Light'])} / {len(palettes['Dark'])} | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |",
         "",

@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.19.1] — 2026-12-24
+
+### Changed
+
+- CI runs the three per-TFM test legs in parallel (per-leg artifacts, a gates job over the merged trx files, and an aggregator keeping the `Build and test (Windows)` required check); test infrastructure only.
+- Coverage floors raised to 55.5 / 50.0 / 50.5 % (net8/net10/net48), and the template ViewModel tests now also run on the net10 leg.
+
+### Added
+
+- Round-12 full audit report (`docs/AUDIT-2026-12-round12.md`): P0 0 · P1 17 · P2 64 · P3 74, average 6.54 -> 6.77; slices 12-A..12-D proposed.
+
 ## [1.19.0] — 2026-12-24
 
 ### Added

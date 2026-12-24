@@ -385,14 +385,19 @@ public class AccessibilityFocusTests
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
-    private static bool HasFocusVisual(Style? initialStyle)
+    private static bool HasFocusVisual(Style? style)
     {
-        for (var style = initialStyle; style is not null; style = style.BasedOn)
+        // Effective value: within one style the last setter wins, and a derived style
+        // overrides its base — scan derived-to-base, setters back-to-front, and let the
+        // first FocusVisualStyle setter found decide (a later {x:Null} negates an earlier
+        // visual in the same style; F9-DSGN-01).
+        for (var current = style; current is not null; current = current.BasedOn)
         {
-            foreach (var setter in style.Setters)
+            var setters = current.Setters;
+            for (var j = setters.Count - 1; j >= 0; j--)
             {
-                if (setter is Setter s && s.Property == FrameworkElement.FocusVisualStyleProperty && s.Value is not null)
-                    return true;
+                if (setters[j] is Setter setter && setter.Property == FrameworkElement.FocusVisualStyleProperty)
+                    return setter.Value is not null;
             }
         }
 

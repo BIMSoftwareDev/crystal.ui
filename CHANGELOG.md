@@ -4,6 +4,26 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-24
+
+### Added
+
+- Navigation selection now exposes the UIA toggle pattern: SideNavigation/NavigationRail items are ToggleButtons (new `Crystal.ToggleButton.Ghost` style) whose checked state reflects `IsSelected` one-way (the routed select command stays the single selection path), and SideNavigation items gained the Label-based automation name the rail already had (F9-A11Y-01/F9-CMP-02).
+
+### Changed
+
+- Window caption buttons (minimize/maximize/restore/close, the dialog close button and header command items) are keyboard-tabbable like the pin toggle instead of being explicitly unreachable (F9-A11Y-02/F9-CMP-05).
+- Slider ticks: the tick bar gets a reserved row (above for TopLeft, below for BottomRight) with explicit height and TickFrequency binding, so ticks actually render; vertical sliders still show no ticks (documented in the demo and COMPONENTS) (F9-CMP-01).
+- TreeView virtualization pinned like ListBox (`IsVirtualizing`/`IsVirtualizingWhenGrouping`/`CanContentScroll` style setters + template binding; the redundant template trigger is removed) (F9-CMP-04).
+- Motion durations in theme XAML now bind dynamically to `Crystal.Motion.*` tokens, the OS animation setting refreshes them mid-session, and ProgressBar smooth animation plus PackIcon spin honor reduced motion; already-running timelines keep their begun duration (documented) (F9-ARCH-15).
+
+### Fixed
+
+- ComboBoxItem focus visual: removed the later `{x:Null}` setter that shadowed the 1.8.1 FocusVisualStyle, and the focus guard now evaluates the effective setter (last-wins within a style, derived before base) (F9-DSGN-01/F9-A11Y-03).
+- `DialogHost.Show` no longer blocks on a synchronous host lookup: the full overload awaits `GetInstanceAsync` (the sync lookup remains only in the obsolete members) (F9-ARCH-03/F9-CMP-15).
+- `SharedResourceDictionary` caches immutable per-URI snapshots instead of the owning instance, so switching one instance's source cannot mutate co-sharers' views; registration before load plus a transitive merged-descendant check close the indirect-cycle hole (F9-ARCH-02).
+- Disabled opacity at the five literal sites (GridSplitter, PackIcon) now uses `Crystal.Opacity.Disabled` (F9-CMP-06).
+
 ## [1.9.2] — 2026-12-24
 
 ### Added

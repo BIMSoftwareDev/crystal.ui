@@ -119,7 +119,7 @@ namespace Crystal.UI.Controls
         /// <param name="closingEventHandler">The handler invoked when the dialog is about to close and can cancel it; may be <c>null</c>.</param>
         /// <param name="closedEventHandler">The handler invoked when the dialog has closed; may be <c>null</c>.</param>
         /// <param name="cancellationToken">A token that cancels waiting for the dialog result.</param>
-        public static Task<object?> Show(
+        public static async Task<object?> Show(
             object content,
             object? dialogIdentifier,
             DialogOpenedEventHandler? openedEventHandler,
@@ -129,13 +129,13 @@ namespace Crystal.UI.Controls
         {
             if (content is null) throw new ArgumentNullException(nameof(content));
 
-            var host = GetInstance(dialogIdentifier);
+            var host = await GetInstanceAsync(dialogIdentifier);
             if (host.CheckAccess())
             {
-                return host.ShowInternalAsync(content, openedEventHandler, closingEventHandler, closedEventHandler, cancellationToken);
+                return await host.ShowInternalAsync(content, openedEventHandler, closingEventHandler, closedEventHandler, cancellationToken);
             }
 
-            return host.Dispatcher
+            return await host.Dispatcher
                 .InvokeAsync(() => host.ShowInternalAsync(content, openedEventHandler, closingEventHandler, closedEventHandler, cancellationToken))
                 .Task
                 .Unwrap();

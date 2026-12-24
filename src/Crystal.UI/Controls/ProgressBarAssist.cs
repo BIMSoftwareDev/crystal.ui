@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Controls
 {
@@ -323,7 +324,8 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            var duration = GetSmoothAnimationDuration(progressBar);
+            var configuredDuration = GetSmoothAnimationDuration(progressBar);
+            var duration = new Duration(MotionDurations.GetReducedAware(progressBar, CrystalThemeKeys.Motion.Normal, configuredDuration.HasTimeSpan ? configuredDuration.TimeSpan : TimeSpan.Zero));
             if (!duration.HasTimeSpan || duration.TimeSpan <= TimeSpan.Zero)
                 return;
 

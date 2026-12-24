@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Crystal.UI.Theming;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -125,6 +126,12 @@ namespace Crystal.UI.Controls
 
             if (_isSpinning && !restartIfRunning)
                 return;
+
+            if (MotionDurations.GetReducedAware(this, CrystalThemeKeys.Motion.Normal, TimeSpan.FromSeconds(SpinDuration)) == TimeSpan.Zero)
+            {
+                StopSpinAnimation();
+                return;
+            }
 
             EnsureTransformGroup();
             if (_spinTransform is null)

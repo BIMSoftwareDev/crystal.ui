@@ -411,7 +411,7 @@
         </localcontrols:DemoSection>
 
         <localcontrols:DemoSection Title="Slider (Slider)"
-                                   Description="Horizontal and vertical sliders with tick marks (Slider, TickPlacement, TickFrequency); the focus ring shows the keyboard state."
+                                   Description="Horizontal sliders with tick marks (Slider, TickPlacement, TickFrequency); vertical sliders show no ticks. The focus ring shows the keyboard state."
                                    Margin="0,0,0,20">
             <WrapPanel>
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">

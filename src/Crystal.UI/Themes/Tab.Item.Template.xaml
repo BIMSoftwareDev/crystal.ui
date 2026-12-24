@@ -291,7 +291,7 @@
                             <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                              Storyboard.TargetProperty="Opacity"
                                              To="1"
-                                             Duration="{StaticResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                             Duration="{DynamicResource Crystal.Motion.Fast}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                 
                             </DoubleAnimation>
                         </Storyboard>
@@ -303,7 +303,7 @@
                             <DoubleAnimation Storyboard.TargetName="PART_HoverLayer"
                                              Storyboard.TargetProperty="Opacity"
                                              To="0"
-                                             Duration="{StaticResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
+                                             Duration="{DynamicResource Crystal.Motion.Normal}" EasingFunction="{StaticResource Crystal.Easing.Standard}">
                                 
                             </DoubleAnimation>
                         </Storyboard>

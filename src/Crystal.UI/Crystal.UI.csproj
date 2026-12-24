@@ -20,7 +20,7 @@
 	  <RepositoryUrl>https://github.com/BIMSoftwareDev/crystal.ui</RepositoryUrl>
 	  <RepositoryType>git</RepositoryType>
 	  <PackageIcon>crystal-256.png</PackageIcon>
-	  <Version>1.9.2</Version>
+	  <Version>1.10.0</Version>
 	  <PackageReadmeFile>README-nuget-eng.md</PackageReadmeFile>
 	  <PackageTags>wpf;xaml;c#;design;revit</PackageTags>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>

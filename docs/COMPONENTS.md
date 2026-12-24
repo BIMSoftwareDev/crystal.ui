@@ -106,7 +106,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **Drop-down list (ComboBox and ComboBoxAssist)** — Built-in search with real-time filtering (IsSearchEnabled), a reset button, a pinned footer, a loading indicator and an option to place the label on the left.
 - **Semantic states (State)** — Consistent highlighting of the border, focus ring, helper text and error icon (ShowValidationIcon) for TextBox, PasswordBox and ComboBox.
 - **Resizable text box (ResizableTextBox)** — A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).
-- **Slider (Slider)** — Horizontal and vertical sliders with tick marks (Slider, TickPlacement, TickFrequency); the focus ring shows the keyboard state.
+- **Slider (Slider)** — Horizontal sliders with tick marks (Slider, TickPlacement, TickFrequency); vertical sliders show no ticks. The focus ring shows the keyboard state.
 
 ## List
 

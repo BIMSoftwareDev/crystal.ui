@@ -42,12 +42,24 @@ public class NavigationFunnelTests
         Assert.True(condition(), because);
     }
 
-    private static (Window Window, SideNavigation Navigation) Host(SideNavigation navigation)
+    private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
-        var window = new Window { Width = 900, Height = 600, Content = navigation };
-        window.Show();
-        Pump();
-        return (window, navigation);
+        // Realize the way the smoke tests do: measure/arrange a fixed-size host and
+        // apply the template. A shown Window races realization against the asserts
+        // (Loaded/layout are dispatcher-mediated on the shared STA thread).
+        var host = new Border { Width = 900, Height = 600, Child = navigation };
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        navigation.ApplyTemplate();
+
+        // Items were assigned before the template part existed, so InitItems saw no
+        // items control and returned; assign a fresh list now that the part is present
+        // (what LoadedHandler does for a shown control).
+        navigation.Items = navigation.Items.Cast<object>().ToArray();
+
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        return (host, navigation);
     }
 
     private static ToggleButton? TryFindToggle(DependencyObject root, INavigationItem item)
@@ -94,10 +106,10 @@ public class NavigationFunnelTests
             var navigation = new SideNavigation { Items = new[] { first, second } };
             navigation.WillSelectNavigationItemCallbackAsync = (_, next) => Task.FromResult(next != second);
 
-            var (window, _) = Host(navigation);
+            var (host, _) = Host(navigation);
             try
             {
-                var secondToggle = FindToggle((DependencyObject)window.Content, second);
+                var secondToggle = FindToggle(host, second);
                 Assert.True(first.IsSelected);
 
                 // The click flips the toggle before the veto outcome is known; the funnel
@@ -119,7 +131,7 @@ public class NavigationFunnelTests
             }
             finally
             {
-                window.Close();
+                // Measure/arrange host: nothing was shown, nothing to close.
             }
         });
     }
@@ -142,11 +154,11 @@ public class NavigationFunnelTests
                 return calls == 1 ? gate.Task : Task.FromResult(true);
             };
 
-            var (window, _) = Host(navigation);
+            var (host, _) = Host(navigation);
             try
             {
-                var secondToggle = FindToggle((DependencyObject)window.Content, second);
-                var thirdToggle = FindToggle((DependencyObject)window.Content, third);
+                var secondToggle = FindToggle(host, second);
+                var thirdToggle = FindToggle(host, third);
 
                 secondToggle.IsChecked = true; // click A: in flight at the gate
                 thirdToggle.IsChecked = true;  // click B: latched while A is pending
@@ -172,7 +184,7 @@ public class NavigationFunnelTests
             }
             finally
             {
-                window.Close();
+                // Measure/arrange host: nothing was shown, nothing to close.
             }
         });
     }
@@ -185,7 +197,7 @@ public class NavigationFunnelTests
             var item = new FirstLevelNavigationItem { Icon = new Border() };
             var rail = new NavigationRail { Items = new[] { item } };
 
-            var (window, _) = Host(rail);
+            var (host, _) = Host(rail);
             try
             {
                 PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
@@ -193,7 +205,7 @@ public class NavigationFunnelTests
             }
             finally
             {
-                window.Close();
+                // Measure/arrange host: nothing was shown, nothing to close.
             }
         });
     }
@@ -206,7 +218,7 @@ public class NavigationFunnelTests
             var item = new FirstLevelNavigationItem { Icon = new BitmapImage() };
             var rail = new NavigationRail { Items = new[] { item } };
 
-            var (window, _) = Host(rail);
+            var (host, _) = Host(rail);
             try
             {
                 PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
@@ -214,7 +226,7 @@ public class NavigationFunnelTests
             }
             finally
             {
-                window.Close();
+                // Measure/arrange host: nothing was shown, nothing to close.
             }
         });
     }

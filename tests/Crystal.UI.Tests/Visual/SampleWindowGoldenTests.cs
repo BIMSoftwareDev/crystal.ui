@@ -37,6 +37,24 @@ public class SampleWindowGoldenTests
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "Unknown sample window.")
     };
 
+    [Fact]
+    public void Every_sample_window_has_a_golden()
+    {
+        // Derived from the sample assembly (mirrors Every_demo_view_has_a_scene): a new
+        // sample window without a golden entry fails here instead of shipping untested (F9-QA-01).
+        var derived = typeof(ClashSearchWindow).Assembly.GetTypes()
+            .Where(t => t.Namespace == "CrystalClashRevitDemo.Windows" && !t.IsAbstract
+                        && typeof(Window).IsAssignableFrom(t)
+                        && t.GetConstructor(Type.EmptyTypes) is not null)
+            .Select(t => t.Name)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(
+            Windows.Select(w => (string)w[0]).OrderBy(n => n, StringComparer.Ordinal).ToArray(),
+            derived);
+    }
+
     [Theory]
     [MemberData(nameof(Windows))]
     public void Sample_window_matches_baseline(string name)

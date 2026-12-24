@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Xml.Linq;
 using Crystal.UI.Tests.Visual;
 using Crystal.UI.Theming;
 using System.Windows.Controls;
@@ -28,48 +29,393 @@ public class AccessibilityFocusTests
     [Fact]
     public void No_tabbable_style_hides_the_focus_visual_without_own_focus_ring()
     {
-        var offenders = new List<string>();
-
-        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        // Structural guard (F9-QA-03): the themes are parsed as XML instead of substring-matched.
+        // Each style's BasedOn chain is resolved, tabbability follows the effective setters with
+        // WPF type defaults as the fallback, and a template ring excuses a style only when a
+        // trigger drives the named PART_FocusRing element from IsKeyboardFocused /
+        // IsKeyboardFocusWithin. TemplateRingExceptions name styles whose ring is driven in a
+        // template shape this guard does not model; every entry must match an evaluated style.
+        var xamlNs = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        var documents = new List<(string Path, XDocument Document)>();
+        var byKey = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories)
+                     .OrderBy(p => p, StringComparer.Ordinal))
         {
-            var text = File.ReadAllText(file);
-            // The ring excuse is per style block (round-8 F8-QA-03): a ring anywhere else in the
-            // file does not cover this style. Styles whose TEMPLATE owns the ring (the ring lives
-            // in the template, outside the style block) are named in TemplateRingExceptions below.
-        // Styles whose template (not the style block) owns the focus ring: file:key, with the
-        // reason each is excused here instead of in its block (round-8 F8-QA-03).
-        var TemplateRingExceptions = new HashSet<string>(StringComparer.Ordinal)
+            var document = XDocument.Load(file);
+            documents.Add((file, document));
+            foreach (var element in document.Descendants())
+            {
+                var key = XamlKey(element);
+                if (key is not null && !byKey.ContainsKey(key))
+                {
+                    byKey[key] = element;
+                }
+            }
+        }
+
+        string? XamlKey(XElement element) => (string?)element.Attribute(xamlNs + "Key");
+
+        string? TargetLocalName(XElement style)
+        {
+            var raw = (string?)style.Attribute("TargetType");
+            if (raw is null)
+            {
+                return null;
+            }
+
+            var value = raw.Trim();
+            if (value.StartsWith("{x:Type ", StringComparison.Ordinal))
+            {
+                value = value.Substring("{x:Type ".Length).TrimEnd('}').Trim();
+            }
+
+            var colon = value.LastIndexOf(':');
+            if (colon >= 0)
+            {
+                value = value.Substring(colon + 1);
+            }
+
+            return value.Length == 0 ? null : value;
+        }
+
+        (bool Found, string? Value) EffectiveSetter(List<XElement> chain, string property)
+        {
+            foreach (var style in chain)
+            {
+                var setters = style.Elements()
+                    .Where(e => e.Name.LocalName == "Setter" && (string?)e.Attribute("Property") == property)
+                    .ToList();
+                if (setters.Count > 0)
+                {
+                    return (true, (string?)setters[setters.Count - 1].Attribute("Value"));
+                }
+            }
+
+            return (false, null);
+        }
+
+        bool? EffectiveBool(List<XElement> chain, string property)
+        {
+            var (found, value) = EffectiveSetter(chain, property);
+            return found && value is not null && bool.TryParse(value, out var parsed) ? parsed : null;
+        }
+
+        bool HidesFocusVisual(List<XElement> chain)
+        {
+            var (found, value) = EffectiveSetter(chain, "FocusVisualStyle");
+            return found && value == "{x:Null}";
+        }
+
+        var typeCache = new Dictionary<string, Type?>(StringComparer.Ordinal);
+
+        Type? ResolveType(string name)
+        {
+            if (typeCache.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            Type? found = null;
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type[] types;
+                try
+                {
+                    types = assembly.GetTypes();
+                }
+                catch (System.Reflection.ReflectionTypeLoadException ex)
+                {
+                    types = ex.Types.Where(t => t is not null).ToArray()!;
+                }
+
+                foreach (var type in types)
+                {
+                    if (type.Name == name && type.Namespace is not null
+                        && (type.Namespace.StartsWith("System.Windows", StringComparison.Ordinal)
+                            || type.Namespace.StartsWith("Crystal.UI", StringComparison.Ordinal)))
+                    {
+                        found = type;
+                        break;
+                    }
+                }
+
+                if (found is not null)
+                {
+                    break;
+                }
+            }
+
+            typeCache[name] = found;
+            return found;
+        }
+
+        bool TabbableByDefault(string? target)
+        {
+            if (target is null)
+            {
+                return true;
+            }
+
+            var type = ResolveType(target);
+            if (type is null)
+            {
+                return true;
+            }
+
+            if (!typeof(Control).IsAssignableFrom(type))
+            {
+                return false;
+            }
+
+            return type.FullName is not ("System.Windows.Controls.ScrollBar"
+                or "System.Windows.Controls.ScrollViewer"
+                or "System.Windows.Controls.Primitives.Thumb"
+                or "System.Windows.Controls.ItemsControl");
+        }
+
+        bool IsTabbable(List<XElement> chain, string? target)
+        {
+            if (EffectiveBool(chain, "Focusable") == false)
+            {
+                return false;
+            }
+
+            var tabStop = EffectiveBool(chain, "IsTabStop");
+            if (tabStop == true)
+            {
+                return true;
+            }
+
+            if (tabStop == false)
+            {
+                return false;
+            }
+
+            return TabbableByDefault(target);
+        }
+
+        List<XElement> ChainFor(XElement style, Dictionary<string, XElement> implicitByTarget)
+        {
+            var result = new List<XElement>();
+            var seen = new HashSet<XElement>();
+            var current = style;
+            while (current is not null && seen.Add(current))
+            {
+                result.Add(current);
+                XElement? next = null;
+                var basedOn = (string?)current.Attribute("BasedOn");
+                if (basedOn is not null)
+                {
+                    var token = basedOn.Trim().Trim('{', '}').Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    var key = token.Length > 0 ? token[token.Length - 1] : null;
+                    if (key is not null && byKey.TryGetValue(key, out var found))
+                    {
+                        next = found;
+                    }
+                }
+                else if (ReferenceEquals(current, style))
+                {
+                    var target = TargetLocalName(style);
+                    if (target is not null && implicitByTarget.TryGetValue(target, out var implicitStyle)
+                        && !ReferenceEquals(implicitStyle, style))
+                    {
+                        next = implicitStyle;
+                    }
+                }
+
+                current = next;
+            }
+
+            return result;
+        }
+
+        XElement? FindTemplate(XElement style)
+        {
+            var propertyElement = style.Elements()
+                .FirstOrDefault(e => e.Name.LocalName.EndsWith(".Template", StringComparison.Ordinal));
+            if (propertyElement is not null)
+            {
+                var direct = propertyElement.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
+                if (direct is not null)
+                {
+                    return direct;
+                }
+            }
+
+            foreach (var setter in style.Elements().Where(e => e.Name.LocalName == "Setter" && (string?)e.Attribute("Property") == "Template"))
+            {
+                var valueAttr = (string?)setter.Attribute("Value");
+                if (valueAttr is not null)
+                {
+                    var token = valueAttr.Trim().Trim('{', '}').Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                    var key = token.Length > 0 ? token[token.Length - 1] : null;
+                    if (key is not null && byKey.TryGetValue(key, out var resolved) && resolved.Name.LocalName == "ControlTemplate")
+                    {
+                        return resolved;
+                    }
+
+                    continue;
+                }
+
+                var nested = setter.Descendants().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
+                if (nested is not null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
+        bool ConditionMentionsFocus(XElement trigger)
+        {
+            if (trigger.Name.LocalName == "Trigger"
+                && ((string?)trigger.Attribute("Property") ?? "").Contains("IsKeyboardFocused"))
+            {
+                return true;
+            }
+
+            if (trigger.Name.LocalName == "MultiTrigger"
+                && trigger.Descendants().Any(e => e.Name.LocalName == "Condition"
+                    && ((string?)e.Attribute("Property") ?? "").Contains("IsKeyboardFocused")))
+            {
+                return true;
+            }
+
+            if (trigger.Name.LocalName == "DataTrigger")
+            {
+                if (((string?)trigger.Attribute("Binding") ?? "").Contains("IsKeyboardFocused"))
+                {
+                    return true;
+                }
+
+                if (trigger.Descendants().Any(e => e.Name.LocalName == "Binding"
+                    && ((string?)e.Attribute("Path") ?? "").Contains("IsKeyboardFocused")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool RingSetter(XElement trigger, string? targetName)
+        {
+            foreach (var setter in trigger.Elements().Where(e => e.Name.LocalName == "Setter"))
+            {
+                var prop = (string?)setter.Attribute("Property");
+                if ((prop == "Visibility" || prop == "Opacity")
+                    && ((string?)setter.Attribute("TargetName") ?? targetName) == targetName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool HasOwnRing(List<XElement> chain)
+        {
+            foreach (var style in chain)
+            {
+                var template = FindTemplate(style);
+                if (template is null)
+                {
+                    continue;
+                }
+
+                var ring = template.Descendants()
+                    .FirstOrDefault(e => (string?)e.Attribute(xamlNs + "Name") == "PART_FocusRing");
+                if (ring is null)
+                {
+                    continue;
+                }
+
+                var container = template.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate.Triggers");
+                if (container is not null)
+                {
+                    foreach (var trigger in container.Elements())
+                    {
+                        if (ConditionMentionsFocus(trigger) && RingSetter(trigger, "PART_FocusRing"))
+                        {
+                            return true;
+                            }
+                    }
+                }
+
+                foreach (var ringStyle in ring.Descendants().Where(e => e.Name.LocalName == "Style"))
+                {
+                    var triggers = ringStyle.Elements().FirstOrDefault(e => e.Name.LocalName == "Style.Triggers");
+                    if (triggers is null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var trigger in triggers.Elements())
+                    {
+                        if (ConditionMentionsFocus(trigger) && RingSetter(trigger, null))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        var offenders = new List<string>();
+        var evaluated = new HashSet<string>(StringComparer.Ordinal);
+        var templateRingExceptions = new HashSet<string>(StringComparer.Ordinal)
         {
             "GridSplitter.xaml:Crystal.GridSplitter", // ring lives in the GridSplitter template (PART_FocusRing), outside the style block
         };
 
-            foreach (Match m in _styleBlock.Matches(text))
+        foreach (var entry in documents)
+        {
+            var implicitByTarget = new Dictionary<string, XElement>(StringComparer.Ordinal);
+            foreach (var style in entry.Document.Descendants().Where(e => e.Name.LocalName == "Style"))
             {
-                var block = m.Value;
-                if (!Has(block, "FocusVisualStyle=\"{x:Null}\"")
-                    && !Has(block, "Property=\"FocusVisualStyle\" Value=\"{x:Null}\""))
-                    continue;
+                if (XamlKey(style) is null)
+                {
+                    var target = TargetLocalName(style);
+                    if (target is not null && !implicitByTarget.ContainsKey(target))
+                    {
+                        implicitByTarget[target] = style;
+                    }
+                }
+            }
 
-                var tabbable = Has(block, "Property=\"IsTabStop\" Value=\"True\"")
-                    || Has(block, "Property=\"Focusable\" Value=\"True\"");
-                if (!tabbable)
+            foreach (var style in entry.Document.Descendants().Where(e => e.Name.LocalName == "Style"))
+            {
+                var chain = ChainFor(style, implicitByTarget);
+                if (!HidesFocusVisual(chain) || !IsTabbable(chain, TargetLocalName(style)))
+                {
                     continue;
+                }
 
-                var key = _key.Match(block).Groups[1].Value;
-                var ownRing = Has(block, "PART_FocusRing")
-                    || Has(block, "IsKeyboardFocused")
-                    || Has(block, "IsKeyboardFocusWithin")
-                    || TemplateRingExceptions.Contains($"{Path.GetFileName(file)}:{(key.Length > 0 ? key : "(implicit)")}");
-                if (ownRing)
+                var id = $"{Path.GetFileName(entry.Path)}:{XamlKey(style) ?? "(implicit)"}";
+                evaluated.Add(id);
+                if (templateRingExceptions.Contains(id))
+                {
                     continue;
+                }
 
-                offenders.Add($"{Path.GetFileName(file)}: {(key.Length > 0 ? key : "(implicit)")}");
+                if (!HasOwnRing(chain))
+                {
+                    offenders.Add(id);
+                }
             }
         }
 
+        var stale = templateRingExceptions.Except(evaluated).ToArray();
+        Assert.True(stale.Length == 0,
+            "Template ring exceptions that matched no evaluated style (stale entries):"
+            + Environment.NewLine + string.Join(Environment.NewLine, stale));
+
         Assert.True(offenders.Count == 0,
-            "Tabbable styles hide the focus visual with no own focus ring:" +
-            Environment.NewLine + string.Join(Environment.NewLine, offenders));
+            "Tabbable styles hide the focus visual with no own focus ring:"
+            + Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
     // Icon-only buttons without text content: a screen reader takes the name only from

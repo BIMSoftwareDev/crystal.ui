@@ -9,6 +9,12 @@ composited on its base surface), and of the High Contrast
 scheme SystemColors mapping, and exits with code 1 if any pair is below its
 threshold.
 
+Pairs are also derived from the scheme keys themselves (round-9 F9-DSGN-02): every
+X.Foreground brush is audited on its X surface, and the audit fails when a scheme brush
+appears in no audited pair and is not in a classified exemption category (hairline
+borders, chart series, palette ramps, status dots, translucent state overlays) - see
+_is_exempt().
+
 Run locally:  python tools/contrast_audit.py
 """
 from __future__ import annotations
@@ -24,7 +30,9 @@ AA_TEXT = 4.5
 AA_UI = 3.0
 
 # (foreground, background, minimum contrast) — names without the Crystal.Brush. prefix.
-# The list mirrors the real pairs from the theme markup: text on a surface, buttons, badges, banners.
+# Hand-kept pairs the derivation cannot name (text whose surface is not the X of an
+# X.Foreground brush): text on a surface, buttons, badges, banners. derived_text_pairs()
+# complements this list from the scheme keys.
 TEXT_PAIRS = [
     ("Foreground", "Background"),
     ("Foreground", "Card"),
@@ -70,6 +78,22 @@ TEXT_PAIRS = [
     ("Tag.Warning.Filled.Foreground", "Tag.Warning.Filled"),
     ("Tag.Destructive.Filled.Foreground", "Tag.Destructive.Filled"),
     ("Tag.Done.Filled.Foreground", "Tag.Done.Filled"),
+    ("Tag.Coral.Foreground", "Tag.Coral.Subtle"),
+    ("Tag.Orange.Foreground", "Tag.Orange.Subtle"),
+    ("Tag.Pink.Foreground", "Tag.Pink.Subtle"),
+    ("Banner.Foreground", "Banner.Done.Subtle"),
+    ("Banner.Foreground", "Banner.Error.Subtle"),
+    ("Banner.Foreground", "Banner.Info.Subtle"),
+    ("Banner.Foreground", "Banner.Success.Subtle"),
+    ("Foreground", "Destructive.Subtle"),
+    ("Foreground", "Done.Subtle"),
+    ("Foreground", "Success.Subtle"),
+    ("Foreground", "Warning.Subtle"),
+    ("Foreground", "Header"),
+    ("Banner.Foreground", "Banner.Outline"),
+    ("Banner.Description", "Banner"),
+    ("Warning.Foreground", "Warning.Emphasis"),
+    ("Actionbar.Destructive.Foreground", "Actionbar"),
 ]
 
 # (foreground, background) — non-text contrast, WCAG 1.4.11 (3:1): the boundary of a control that
@@ -91,6 +115,21 @@ UI_PAIRS = [
     ("FocusRing.Destructive", "Background"),
     ("FocusRing.Destructive", "Card"),
     ("Banner.Warning.Icon", "Banner.Warning.Subtle"),
+    ("FocusRing", "Popover"),
+    ("FocusRing", "Sidebar"),
+    ("FocusRing", "Background.Inset"),
+    ("FocusRing", "Muted"),
+    ("Ring", "Popover"),
+    ("Ring", "Sidebar"),
+    ("Sidebar.Ring", "Sidebar"),
+    ("Sidebar.Ring", "Background"),
+    ("ScrollBar.Thumb", "Background"),
+    ("Banner.Done.Icon", "Banner.Done.Subtle"),
+    ("Banner.Error.Icon", "Banner.Error.Subtle"),
+    ("Banner.Info.Icon", "Banner.Info.Subtle"),
+    ("Banner.Success.Icon", "Banner.Success.Subtle"),
+    ("Banner.Icon", "Banner"),
+    ("Banner.Inverted.Icon", "Banner.Filled"),
 ]
 
 # (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is
@@ -213,6 +252,49 @@ def derived_state_pairs(scheme: dict[str, tuple[str, float]]) -> list[tuple[str,
     return pairs
 
 
+def derived_text_pairs(scheme: dict[str, tuple[str, float]]) -> list[tuple[str, str]]:
+    """Text pairs derived from the scheme's own keys (round-9 F9-DSGN-02): for every brush
+    X.Foreground whose X surface exists, that foreground is audited on X - no hand-kept list
+    to drift from the theme. (X.Subtle/X.Filled surfaces are NOT derived: a variant foreground
+    is not always the text colour rendered on them, so those pairs stay hand-kept above.)"""
+    keys = {k.removeprefix("Crystal.Brush.") for k in scheme}
+    pairs = []
+    for key in sorted(keys):
+        if key.endswith(".Foreground"):
+            base = key[: -len(".Foreground")]
+            if base in keys:
+                pairs.append((key, base))
+    return pairs
+
+
+def _is_exempt(key: str) -> bool:
+    """Brushes that legitimately appear in no audited pair, by category (round-9 F9-DSGN-02).
+    Functional control boundaries (Input, Border.Control) and focus rings are audited at 3:1;
+    what remains here is decorative or redundant by design."""
+    return (
+        key.startswith("Palette.")  # palette ramp source colours, not rendered surfaces
+        or key.startswith("Chart.")  # chart series colours, redundantly labelled
+        or key == "Border" or key.startswith("Border.") or key.endswith(".Border")  # hairline dividers
+        or key == "Tab.Indicator"  # supplementary marker; the selected surface also signals the tab
+        or key == "ScrollBar.Separator"  # decorative separator beside the audited thumb
+        or key == "Skeleton"  # loading placeholder surface, non-essential graphic
+        or key == "Tag.Dot" or key.endswith(".Dot")  # status dot always paired with tag text
+        or key in ("Tag.Hover", "Tag.Pressed")  # generic overlays over audited tag surfaces
+        or key.startswith("Banner.Close.")  # close-button state overlays over audited banner surfaces
+        or key in ("Actionbar.Destructive.Hover", "Actionbar.Destructive.Pressed")  # actionbar destructive states over the audited Actionbar surface
+        or (key.endswith(".Inverted.Icon") and key != "Banner.Inverted.Icon")  # glyph duplicates banner title text
+    )
+
+
+def audit_coverage(name: str, scheme: dict[str, tuple[str, float]], used: set[str]) -> list[str]:
+    """Every scheme brush must appear in an audited pair or be classified exempt (F9-DSGN-02):
+    a new brush that ships in no pair fails here instead of silently escaping the audit."""
+    keys = {k.removeprefix("Crystal.Brush.") for k in scheme}
+    uncovered = sorted(k for k in keys - used if not _is_exempt(k))
+    print(f"== {name} coverage: {len(keys) - len(uncovered)} of {len(keys)} brushes in an audited pair or exempt")
+    return [f"[{name}] brush in no audited pair and not exempt: {k}" for k in uncovered]
+
+
 def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float]],
                  pairs: list[tuple[str, str, str]], threshold: float) -> list[str]:
     """Text on a state layer: the translucent overlay is composited over the base surface."""
@@ -303,10 +385,14 @@ def main() -> int:
     for name, palette_file, scheme_file in pairs:
         palette = parse_palette(THEMES / palette_file)
         scheme = parse_scheme(THEMES / scheme_file)
-        problems.extend(audit(f"{name} text", palette, scheme, TEXT_PAIRS, AA_TEXT))
+        text_pairs = TEXT_PAIRS + [pair for pair in derived_text_pairs(scheme) if pair not in TEXT_PAIRS]
+        problems.extend(audit(f"{name} text", palette, scheme, text_pairs, AA_TEXT))
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
         pairs = STATE_PAIRS + [pair for pair in derived_state_pairs(scheme) if pair not in STATE_PAIRS]
         problems.extend(audit_states(name, palette, scheme, pairs, AA_TEXT))
+        if name == "Light":
+            used = {key for pair in text_pairs for key in pair} | {key for pair in UI_PAIRS for key in pair} | {key for pair in pairs for key in pair}
+            problems.extend(audit_coverage(name, scheme, used))
 
     problems.extend(audit_high_contrast())
 
@@ -318,7 +404,7 @@ def main() -> int:
 
     print("\nContrast: every audited text pair passes AA (4.5:1), every audited non-text pair passes 3:1, "
           "every audited state pair passes AA (4.5:1) and the High Contrast scheme maps every audited "
-          "role to its system colour.")
+          "role to its system colour, and every scheme brush is in an audited pair or a classified exemption.")
     return 0
 
 

@@ -25,6 +25,52 @@ public class TemplateViewGoldenTests
     public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
 
     [Fact]
+    public void Every_template_view_has_a_golden()
+    {
+        // Derived from the template host assembly (the views TemplateHost compiles):
+        // a new template view without a golden fails here instead of shipping untested (F9-QA-01).
+        System.Type[] types;
+        try
+        {
+            types = typeof(ClashPaneView).Assembly.GetTypes();
+        }
+        catch (System.Reflection.ReflectionTypeLoadException ex)
+        {
+            types = ex.Types.Where(t => t is not null).ToArray()!;
+        }
+
+        var derived = types
+            .Where(t => t.Namespace == "CrystalRevitPlugin" && !t.IsAbstract
+                        && t.GetConstructor(Type.EmptyTypes) is not null
+                        && (typeof(UserControl).IsAssignableFrom(t) || typeof(Window).IsAssignableFrom(t)))
+            .Select(ToBaselineName)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(Baselines.OrderBy(n => n, StringComparer.Ordinal).ToArray(), derived);
+    }
+
+    private static string ToBaselineName(System.Type type)
+    {
+        var name = type.Name.EndsWith("View", StringComparison.Ordinal) ? type.Name[..^4] : type.Name;
+        var builder = new System.Text.StringBuilder();
+        for (var i = 0; i < name.Length; i++)
+        {
+            var c = name[i];
+            if (char.IsUpper(c) && i > 0
+                && (char.IsLower(name[i - 1]) || char.IsDigit(name[i - 1])
+                    || (i + 1 < name.Length && char.IsLower(name[i + 1]))))
+            {
+                builder.Append('-');
+            }
+
+            builder.Append(char.ToLowerInvariant(c));
+        }
+
+        return builder.ToString();
+    }
+
+    [Fact]
     public void Clash_pane_matches_baseline()
     {
         byte[]? png = null;

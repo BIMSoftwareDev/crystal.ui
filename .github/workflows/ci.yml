@@ -150,7 +150,7 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           $expected = @{
-            'test-results-net8'  = 393
+            'test-results-net8'  = 395
             'test-results-net10' = 344
             'test-results-net48' = 344
           }
@@ -174,8 +174,9 @@ jobs:
           }
           # Per-TFM line coverage floors: net8 also renders the demo, the sample and the template (the goldens),
           # net10 and net48 run the behaviour tests alone. Each TFM has its own floor and a TFM without a
-          # coverage file fails the gate (the cobertura file appears under two paths per run, the max counts).
-          $floors = @{ 'net8.0-windows' = 0.53; 'net10.0-windows' = 0.47; 'net48' = 0.47 }
+          # coverage file fails the gate (the cobertura file appears under two paths per run: duplicates must
+          # agree within 0.001 and the minimum counts, so a stale duplicate cannot mask a drop - F9-QA-04).
+          $floors = @{ 'net8.0-windows' = 0.55; 'net10.0-windows' = 0.49; 'net48' = 0.49 }
           $rates = @{}
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
@@ -197,7 +198,8 @@ jobs:
             }
             if ($tfm -notin @('net8.0-windows', 'net10.0-windows', 'net48')) { $summary += "coverage TFM unattributed: $($file.FullName)"; $failed = $true }
             $summary += ("line coverage {0} ({1}): {2:P1} ({3}/{4} lines)" -f $tfm, $file.Directory.Name, $rate, $cov.coverage.'lines-covered', $cov.coverage.'lines-valid')
-            if (-not $rates.ContainsKey($tfm) -or $rate -gt $rates[$tfm]) { $rates[$tfm] = $rate }
+            if ($rates.ContainsKey($tfm) -and [Math]::Abs($rate - $rates[$tfm]) -gt 0.001) { $summary += "coverage duplicates disagree for $tfm : $($rates[$tfm]) vs $rate ($($file.FullName))"; $failed = $true }
+            if (-not $rates.ContainsKey($tfm) -or $rate -lt $rates[$tfm]) { $rates[$tfm] = $rate }
           }
           foreach ($tfm in $floors.Keys) {
             if (-not $rates.ContainsKey($tfm)) {
@@ -339,6 +341,23 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Template smoke (shipped nuget.config, unmodified)
+        shell: pwsh
+        run: |
+          $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
+          $dir = Join-Path $env:RUNNER_TEMP 'ClashCheckShip'
+          dotnet new crystal-revit-plugin -n ClashCheckShip -o $dir --force
+          # The shipped config resolves the relative LocalFeed source: populate it from the
+          # packed library instead of rewriting the config (F9-QA-02) - this proves the
+          # shipped file restores as generated, with no clear override.
+          New-Item -ItemType Directory -Force -Path (Join-Path $dir 'LocalFeed') | Out-Null
+          Copy-Item (Join-Path $feed 'BIMSoftwareDev.Crystal.UI.*.nupkg') (Join-Path $dir 'LocalFeed')
+          $shippedHash = (Get-FileHash 'templates/crystal-revit-plugin/nuget.config').Hash
+          $generatedHash = (Get-FileHash (Join-Path $dir 'nuget.config')).Hash
+          if ($shippedHash -ne $generatedHash) { throw 'generated nuget.config differs from the shipped template file' }
+          dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
+          $dll = Get-ChildItem (Join-Path $dir 'bin\Release\*\Crystal.UI.dll') | Select-Object -First 1
+          if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:

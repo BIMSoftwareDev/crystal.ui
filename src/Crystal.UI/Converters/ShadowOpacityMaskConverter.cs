@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -12,6 +13,12 @@ namespace Crystal.UI.Converters
     {
         /// <summary>Shared instance of the converter.</summary>
         public static readonly ShadowOpacityMaskConverter Instance = new();
+
+        // Frozen mask brushes by (width, height, blur radius): a card resize used to rebuild the
+        // drawing brush per element per size (round-9 F9-PERF-03). A frozen brush is shareable, so
+        // cards of the same size and elevation reuse one instance; the cache is keyed by exact
+        // doubles (no rounding), so a stale-size mask can never be served.
+        private static readonly Dictionary<(double Width, double Height, double BlurRadius), DrawingBrush> MaskCache = new();
 
         /// <summary>
         /// Takes the element width, height and elevation from the values array and returns a white drawing
@@ -39,6 +46,15 @@ namespace Crystal.UI.Converters
 
             var blurRadius = dropShadow.BlurRadius;
 
+            var cacheKey = (width, height, blurRadius);
+            lock (MaskCache)
+            {
+                if (MaskCache.TryGetValue(cacheKey, out var cached))
+                {
+                    return cached;
+                }
+            }
+
             var rect = new Rect(
                 -blurRadius,
                 -blurRadius,
@@ -57,6 +73,11 @@ namespace Crystal.UI.Converters
             };
 
             rv.Freeze();
+            lock (MaskCache)
+            {
+                MaskCache[cacheKey] = rv;
+            }
+
             return rv;
         }
 

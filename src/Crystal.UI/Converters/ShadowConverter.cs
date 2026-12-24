@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media.Effects;
 using Crystal.UI.Controls;
@@ -15,8 +16,13 @@ namespace Crystal.UI.Converters
         /// </summary>
         public static readonly ShadowConverter Instance = new();
 
+        // One frozen clone per elevation (round-9 F9-PERF-03): the converter formerly cloned the
+        // shared elevation effect on every conversion. A frozen effect is shareable across
+        // elements, and consumers only assign it to Effect - they never mutate it.
+        private static readonly Dictionary<Elevation, DropShadowEffect> CloneCache = new();
+
         /// <summary>
-        /// Returns a copy of the drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
+        /// Returns the shared frozen drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
         /// </summary>
         /// <param name="value">The value produced by the binding source.</param>
         /// <param name="targetType">The type of the binding target property.</param>
@@ -26,7 +32,7 @@ namespace Crystal.UI.Converters
         {
             return value switch
             {
-                Elevation elevation => Clone(Convert(elevation)),
+                Elevation elevation => GetCachedClone(elevation),
                 _ => null
             };
         }
@@ -48,6 +54,26 @@ namespace Crystal.UI.Converters
         /// </summary>
         /// <param name="elevation">The elevation level whose shared drop shadow is returned.</param>
         public static DropShadowEffect? Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
+
+        private static DropShadowEffect? GetCachedClone(Elevation elevation)
+        {
+            lock (CloneCache)
+            {
+                if (CloneCache.TryGetValue(elevation, out var cached))
+                {
+                    return cached;
+                }
+
+                var clone = Clone(Convert(elevation));
+                if (clone is not null)
+                {
+                    clone.Freeze();
+                    CloneCache[elevation] = clone;
+                }
+
+                return clone;
+            }
+        }
 
         private static DropShadowEffect? Clone(DropShadowEffect? dropShadowEffect)
         {

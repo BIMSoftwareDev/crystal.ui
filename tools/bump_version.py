@@ -14,7 +14,7 @@ The version lives in:
     docs/MIGRATION.md                                          the install example pin
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
-the template's pin. `--check` also fails when `## [Unreleased]` still has notes while the current
+the template's pin. `--check` also fails when docs/PERF.md cites no recording run, and when `## [Unreleased]` still has notes while the current
 version's CHANGELOG section is already dated — those notes belong to a version that was not bumped.
 """
 from __future__ import annotations
@@ -137,6 +137,13 @@ def check() -> int:
         if dated and not (pathlib.Path("docs") / "releases" / f"{distinct[0]}.md").exists():
             print(f"docs/releases/{distinct[0]}.md is missing \u2014 a release needs its human summary (see docs/RELEASE.md)")
             ok = False
+
+    # PERF.md must cite the CI run its table was recorded from (round-9 F9-PERF-01): a numbers
+    # table with no provenance fails the check instead of silently going stale.
+    perf = (pathlib.Path("docs") / "PERF.md").read_text(encoding="utf-8-sig")
+    if not re.search(r"run `\d{6,}`", perf[:4000]):
+        print("docs/PERF.md does not cite the CI run its performance table was recorded from")
+        ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

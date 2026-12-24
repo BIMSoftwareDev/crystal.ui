@@ -304,12 +304,15 @@ public class AccessibilityFocusTests
             return false;
         }
 
+        IEnumerable<XElement> SettersOf(XElement trigger) =>
+            trigger.Descendants().Where(e => e.Name.LocalName == "Setter");
+
         bool RingSetter(XElement trigger, string? targetName)
         {
-            foreach (var setter in trigger.Elements().Where(e => e.Name.LocalName == "Setter"))
+            foreach (var setter in SettersOf(trigger))
             {
                 var prop = (string?)setter.Attribute("Property");
-                if ((prop == "Visibility" || prop == "Opacity")
+                if ((prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush")
                     && ((string?)setter.Attribute("TargetName") ?? targetName) == targetName)
                 {
                     return true;
@@ -329,38 +332,58 @@ public class AccessibilityFocusTests
                     continue;
                 }
 
-                var ring = template.Descendants()
-                    .FirstOrDefault(e => (string?)e.Attribute(xamlNs + "Name") == "PART_FocusRing");
-                if (ring is null)
-                {
-                    continue;
-                }
+                var namedElements = new HashSet<string>(
+                    template.Descendants()
+                        .Select(e => (string?)e.Attribute(xamlNs + "Name"))
+                        .OfType<string>(),
+                    StringComparer.Ordinal);
 
                 var container = template.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate.Triggers");
                 if (container is not null)
                 {
                     foreach (var trigger in container.Elements())
                     {
-                        if (ConditionMentionsFocus(trigger) && RingSetter(trigger, "PART_FocusRing"))
+                        if (!ConditionMentionsFocus(trigger))
+                        {
+                            continue;
+                        }
+
+                        if (RingSetter(trigger, "PART_FocusRing"))
                         {
                             return true;
+                        }
+
+                        // A focus trigger that restyles a named template element (the DataGrid
+                        // cell border, for example) is the element drawing its own focus state.
+                        foreach (var setter in SettersOf(trigger))
+                        {
+                            var target = (string?)setter.Attribute("TargetName");
+                            var prop = (string?)setter.Attribute("Property");
+                            if (target is not null && namedElements.Contains(target)
+                                && (prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush"))
+                            {
+                                return true;
                             }
+                        }
                     }
                 }
 
-                foreach (var ringStyle in ring.Descendants().Where(e => e.Name.LocalName == "Style"))
+                foreach (var element in template.Descendants().Where(e => (string?)e.Attribute(xamlNs + "Name") is not null))
                 {
-                    var triggers = ringStyle.Elements().FirstOrDefault(e => e.Name.LocalName == "Style.Triggers");
-                    if (triggers is null)
+                    foreach (var elementStyle in element.Descendants().Where(e => e.Name.LocalName == "Style"))
                     {
-                        continue;
-                    }
-
-                    foreach (var trigger in triggers.Elements())
-                    {
-                        if (ConditionMentionsFocus(trigger) && RingSetter(trigger, null))
+                        var triggers = elementStyle.Elements().FirstOrDefault(e => e.Name.LocalName == "Style.Triggers");
+                        if (triggers is null)
                         {
-                            return true;
+                            continue;
+                        }
+
+                        foreach (var trigger in triggers.Elements())
+                        {
+                            if (ConditionMentionsFocus(trigger) && RingSetter(trigger, null))
+                            {
+                                return true;
+                            }
                         }
                     }
                 }
@@ -374,6 +397,25 @@ public class AccessibilityFocusTests
         var templateRingExceptions = new HashSet<string>(StringComparer.Ordinal)
         {
             "GridSplitter.xaml:Crystal.GridSplitter", // ring lives in the GridSplitter template (PART_FocusRing), outside the style block
+            "GridSplitter.xaml:Crystal.GridSplitter.Handle", // ring lives in the Handle template
+            "GridSplitter.xaml:Crystal.GridSplitter.Line", // ring lives in the Line template
+            "GridSplitter.xaml:(implicit)", // drag thumb inside the GridSplitter template; the splitter owns PART_FocusRing
+            "DataGrid.Cells.xaml:Crystal.DataGrid.TextBox", // cell editor: the host cell draws the focus border
+            "DataGrid.Cells.xaml:Crystal.DataGrid.TextBox.Multiline", // BasedOn Crystal.DataGrid.TextBox above
+            "ComboBox.Parts.xaml:Crystal.ComboBox.InnerTextBox", // inner editor: the ComboBox chrome draws the focus ring
+            "PasswordBox.Parts.xaml:Crystal.PasswordBox.InnerRevealTextBox", // inner editor: the PasswordBox chrome draws the focus ring
+        };
+
+        // Delegating containers and internal hosts: focus is drawn by a child/item (the selected
+        // cell, the highlighted menu item) or by the host's own chrome, never by the container
+        // itself (mirrors the built-style guard's delegating set).
+        var delegatingTargetTypes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "System.Windows.Controls.DataGrid",
+            "System.Windows.Controls.Menu",
+            "System.Windows.Controls.MenuItem",
+            "Crystal.UI.Controls.DialogHost",
+            "Crystal.UI.Controls.DrawerHost",
         };
 
         foreach (var entry in documents)
@@ -395,6 +437,13 @@ public class AccessibilityFocusTests
             {
                 var chain = ChainFor(style, implicitByTarget);
                 if (!HidesFocusVisual(chain) || !IsTabbable(chain, TargetLocalName(style)))
+                {
+                    continue;
+                }
+
+                var targetName = TargetLocalName(style);
+                var targetType = targetName is null ? null : ResolveType(targetName);
+                if (targetType is not null && delegatingTargetTypes.Contains(targetType.FullName ?? ""))
                 {
                     continue;
                 }

@@ -28,15 +28,19 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     private readonly List<PendingRaise> _pending = [];
 
-    private readonly Dispatcher? _dispatcher;
+    private readonly Dispatcher _dispatcher;
 
     internal ClashSearchHandler()
     {
-        // Captured on the thread that creates the handler (the Revit UI thread at startup):
+        // Captured on the thread that creates the handler \u2014 PluginApplication.OnStartup
+        // (the Revit UI thread) creates it via InitializeSearchHandler before any use:
         // fault handling marshals back through it instead of trusting an ambient
         // SynchronizationContext, which TaskScheduler.FromCurrentSynchronizationContext()
-        // cannot even be queried for when it is missing (it throws).
-        _dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+        // cannot even be queried for when it is missing (it throws). A dispatcher-less
+        // thread is a programming error, never "already on the UI thread".
+        _dispatcher = Dispatcher.FromThread(Thread.CurrentThread)
+            ?? throw new InvalidOperationException(
+                "ClashSearchHandler must be created on the Revit UI thread (Dispatcher.FromThread returned null); create it from PluginApplication.OnStartup.");
     }
     private ExternalEvent? _event;
 
@@ -125,12 +129,14 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     private void AbortOnUiThread(ClashPaneViewModel viewModel)
     {
-        void Abort() => viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+        // _dispatcher is non-null by construction (the constructor throws otherwise), so
+        // there is no "assume UI thread" fallback: off-thread aborts always marshal.
+        void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
         try
         {
-            if (_dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+            if (!_dispatcher.CheckAccess())
             {
-                _ = dispatcher.InvokeAsync(Abort);
+                _ = _dispatcher.InvokeAsync(Abort);
             }
             else
             {
@@ -186,7 +192,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+            viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
         }
     }
 }

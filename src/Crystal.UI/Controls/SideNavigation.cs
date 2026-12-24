@@ -322,6 +322,10 @@ namespace Crystal.UI.Controls
         private bool _isApplyingSelection;
 
         private bool _isReassertingToggle;
+        private bool _isSelectingNavigationItem;
+        private bool _hasPendingNavigationRequest;
+        private INavigationItem? _pendingNavigationItem;
+        private ToggleButton? _pendingToggleButton;
 
         /// <summary>
         /// Initializes a new instance of the <c>SideNavigation</c> class and binds the selection command.
@@ -453,33 +457,77 @@ namespace Crystal.UI.Controls
             }
 
             INavigationItem? navigationItem = toggleButton.DataContext as INavigationItem;
+
+            // Selection is serialized: a toggle arriving while an async WillSelect callback is
+            // in flight is latched (latest request wins) and processed right after, so the
+            // earliest click cannot finish last and overwrite a newer selection (round-11 CMP-02).
+            if (_isSelectingNavigationItem)
+            {
+                _pendingNavigationItem = navigationItem;
+                _pendingToggleButton = toggleButton;
+                _hasPendingNavigationRequest = true;
+                return;
+            }
+
+            _isSelectingNavigationItem = true;
             try
             {
-                await SelectNavigationItemAsync(navigationItem);
-            }
-            catch (Exception ex)
-            {
-                // async void: an exception in the routed handler would otherwise crash the whole process.
-                System.Diagnostics.Trace.TraceError(ex.ToString());
-            }
-            finally
-            {
-                // The toggle flipped before the selection outcome was known: on cancel, veto or
-                // re-clicking the already-selected item, IsChecked must follow IsSelected again
-                // (the one-way binding only pushes on IsSelected changes). The guard keeps this
-                // re-assert from re-entering the selection logic through its own events.
-                if (navigationItem != null)
+                var currentItem = navigationItem;
+                var currentToggle = toggleButton;
+                while (true)
                 {
-                    _isReassertingToggle = true;
                     try
                     {
-                        toggleButton.IsChecked = navigationItem.IsSelected;
+                        await SelectNavigationItemAsync(currentItem);
+                    }
+                    catch (Exception ex)
+                    {
+                        // async void: an exception in the routed handler would otherwise crash the whole process.
+                        System.Diagnostics.Trace.TraceError(ex.ToString());
                     }
                     finally
                     {
-                        _isReassertingToggle = false;
+                        ReassertToggle(currentToggle, currentItem);
                     }
+
+                    if (!_hasPendingNavigationRequest)
+                    {
+                        break;
+                    }
+
+                    currentItem = _pendingNavigationItem;
+                    currentToggle = _pendingToggleButton;
+                    _pendingNavigationItem = null;
+                    _pendingToggleButton = null;
+                    _hasPendingNavigationRequest = false;
                 }
+            }
+            finally
+            {
+                _isSelectingNavigationItem = false;
+            }
+        }
+
+        /// <summary>Re-pushes the toggle state from the selection outcome. The toggle flipped
+        /// before the outcome was known (cancel, veto, re-click of the selected item), and the
+        /// one-way binding only pushes on <c>IsSelected</c> changes \u2014 so clear the local value
+        /// the user's click wrote and let the binding re-push. Writing a local value instead
+        /// would freeze <c>IsChecked</c> there and ignore every later binding push (round-11 CMP-01).</summary>
+        private void ReassertToggle(ToggleButton? toggleButton, INavigationItem? navigationItem)
+        {
+            if (toggleButton == null || navigationItem == null)
+            {
+                return;
+            }
+
+            _isReassertingToggle = true;
+            try
+            {
+                toggleButton.ClearValue(ToggleButton.IsCheckedProperty);
+            }
+            finally
+            {
+                _isReassertingToggle = false;
             }
         }
 

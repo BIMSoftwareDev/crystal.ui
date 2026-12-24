@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Threading;
 using System.Windows.Threading;
 using System.Windows.Interop;
@@ -122,7 +121,9 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         await ExecuteSearchAsync(CaptureInput());
     }
 
-    private bool TryValidateInput()
+    /// <summary>Validates the pane inputs before a raise; internal so the template
+    /// behaviour tests can execute it (the pure rules live in <see cref="ToleranceValidation"/>).</summary>
+    internal bool TryValidateInput()
     {
         if (string.IsNullOrWhiteSpace(SetA) || string.IsNullOrWhiteSpace(SetB))
         {
@@ -138,7 +139,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return false;
         }
 
-        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) || tolerance < 0 || !double.IsNaN(tolerance) && !double.IsInfinity(tolerance))
+        if (!ToleranceValidation.TryParseTolerance(Tolerance, out var tolerance))
         {
             Status = "Invalid tolerance";
             MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
@@ -147,7 +148,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         // Show the parsed value back in invariant form, so the pane never silently
         // searches with a different tolerance than the one displayed.
-        Tolerance = tolerance.ToString("0.###", CultureInfo.InvariantCulture);
+        Tolerance = ToleranceValidation.FormatTolerance(tolerance);
         return true;
     }
 
@@ -174,8 +175,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         // Invariant parse (ScanAsync validated already). No silent fallback: an invalid
         // tolerance reaching the collect step is a programming error \u2014 fail fast here;
         // the handler's catch traces it and aborts the search.
-        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance)
-            || tolerance < 0 || !double.IsNaN(tolerance) && !double.IsInfinity(tolerance))
+        if (!ToleranceValidation.TryParseTolerance(Tolerance, out var tolerance))
         {
             throw new InvalidOperationException($"Invalid tolerance \"{Tolerance}\" reached the collect step; run TryValidateInput first.");
         }
@@ -268,6 +268,15 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         try
         {
             dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+            if (dispatcher is null)
+            {
+                // Entry points are UI threads by contract (pane button, ExternalEvent handler);
+                // a dispatcher-less thread must never be treated as "already on the UI thread" —
+                // abort through the guarded path instead of applying results off-thread.
+                System.Diagnostics.Trace.TraceError("Clash search aborted: ExecuteSearchAsync was entered without a UI-thread dispatcher.");
+                AbortSearch("Clash search failed — no results were updated.", SnackbarKind.Error, ScanFailedStatus);
+                return;
+            }
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -314,7 +323,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 {
                     Status = "Clash search cancelled";
                     MessageQueue.DismissCurrent();
-                    MessageQueue.Enqueue("Clash search cancelled", SnackbarKind.Warning);
+                    MessageQueue.Enqueue(CancelledSnackbarText, SnackbarKind.Warning);
                     return;
                 }
 
@@ -333,7 +342,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 }
 
                 Progress = 100;
-                var completeStatus = $"Clash search complete: {found!.Count} {(found.Count == 1 ? "clash" : "clashes")} (simulated results — replace ClashScanService with a real collect)";
+                var completeStatus = $"Clash search complete: {found!.Count} {(found.Count == 1 ? "clash" : "clashes")}";
                 Status = completeStatus;
 
                 // Show the modeless results window owned by the Revit main window (so it stays above
@@ -355,7 +364,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                     _resultsWindow.Show();
 
                 MessageQueue.DismissCurrent();
-                MessageQueue.Enqueue(completeStatus, SnackbarKind.Success);
+                MessageQueue.Enqueue(completeStatus + " (simulated results \u2014 replace ClashScanService with a real collect)", SnackbarKind.Success);
             }
 
             if (dispatcher is not null && !dispatcher.CheckAccess())

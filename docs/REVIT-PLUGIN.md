@@ -271,7 +271,22 @@ and executed by Revit on the UI thread inside an API context. The template ships
 ```csharp
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private readonly List<ClashPaneViewModel> _pending = [];
+    private sealed class PendingRaise(ClashPaneViewModel viewModel)
+    {
+        internal ClashPaneViewModel ViewModel { get; } = viewModel;
+    }
+
+    private readonly List<PendingRaise> _pending = [];
+    private readonly Dispatcher _dispatcher;
+
+    internal ClashSearchHandler()
+    {
+        // Captured on the creating thread \u2014 PluginApplication.OnStartup (the Revit UI
+        // thread) calls InitializeSearchHandler() before any use. A dispatcher-less
+        // thread is a programming error, never "already on the UI thread".
+        _dispatcher = Dispatcher.FromThread(Thread.CurrentThread)
+            ?? throw new InvalidOperationException("ClashSearchHandler must be created on the Revit UI thread.");
+    }
     private ExternalEvent? _event;
 
     public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
@@ -282,15 +297,27 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     // denied second raise cannot overwrite the queued first caller's slot.
     internal bool TryRaiseFor(ClashPaneViewModel viewModel)
     {
+        var raise = new PendingRaise(viewModel);
         lock (_pending)
         {
-            _pending.Add(viewModel);
+            _pending.Add(raise);
         }
 
-        var accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        bool accepted;
+        try
+        {
+            accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
+            RemoveRaise(raise);
+            return false;
+        }
+
         if (!accepted)
         {
-            RemovePending(viewModel);
+            RemoveRaise(raise);
         }
 
         return accepted;
@@ -317,13 +344,13 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         {
             if (viewModel.ConsumeCancelRequested())
             {
-                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning, ClashPaneViewModel.CancelledSnackbarText);
                 return;
             }
 
             if (application.ActiveUIDocument?.Document is null)
             {
-                viewModel.AbortSearch("Open a model first, then run the clash search again.");
+                viewModel.AbortSearch("Open a model first", SnackbarKind.Error, "Open a model first, then run the clash search again.");
                 return;
             }
 
@@ -341,12 +368,12 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+            viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
         }
     }
 
-    // The shipped handler captures the startup thread's Dispatcher in its constructor and
-    // marshals the abort through it; never TaskScheduler.FromCurrentSynchronizationContext(),
+    // The shipped handler captures the startup thread's Dispatcher at construction and
+    // marshals the abort through it (AbortOnUiThread); never TaskScheduler.FromCurrentSynchronizationContext(),
     // which throws when the host thread has no ambient SynchronizationContext.
     private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)
     {
@@ -357,19 +384,51 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+            AbortOnUiThread(viewModel);
+        }
+    }
+
+    private void AbortOnUiThread(ClashPaneViewModel viewModel)
+    {
+        void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
+        try
+        {
+            if (!_dispatcher.CheckAccess())
+            {
+                _ = _dispatcher.InvokeAsync(Abort);
+            }
+            else
+            {
+                Abort();
+            }
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
         }
     }
 }
 ```
 
-Created once in `PluginApplication.OnStartup` (`SearchHandler.Event`, kept alive for the session).
+Created once in `PluginApplication.OnStartup`: `InitializeSearchHandler()` runs there first (the Revit UI thread \u2014 the handler captures its `Dispatcher`), then `SearchHandler.Event` is forced so the event stays alive for the session.
 From the pane, the button only registers itself and raises. The ViewModel marks itself busy **before**
 raising, so a second click cannot queue a concurrent search, and clears busy when Revit denies the
 raise; the direct run happens only when there is no Revit at all (`ExternalSearchRaiser is null` —
 tests, design time):
 
 ```csharp
+if (IsBusy)
+{
+    Status = "A clash search is already running";
+    MessageQueue.Enqueue("A clash search is already running \u2014 wait for it to finish or cancel it first.", SnackbarKind.Warning);
+    return;
+}
+
+if (!TryValidateInput())
+{
+    return;
+}
+
 if (ExternalSearchRaiser is { } raiser)
 {
     _cancelRequested = false;

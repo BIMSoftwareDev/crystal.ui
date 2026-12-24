@@ -57,7 +57,10 @@ public partial class ClashResultsWindow : CrystalWindow
 
         try
         {
-            var lines = new List<string> { "Id,Severity,ElementA,ElementB" };
+            // The simulated-results disclosure travels with the export: the CSV itself
+            // says its rows came from the template stub, so nobody mistakes them for a
+            // real collect (round-11 F11-UXW-02).
+            var lines = new List<string> { "# Simulated results \u2014 replace ClashScanService with a real collect", "Id,Severity,ElementA,ElementB" };
             foreach (var result in _results)
                 lines.Add(string.Join(",", EscapeCsv(result.Id), EscapeCsv(result.Severity), EscapeCsv(result.ElementA), EscapeCsv(result.ElementB)));
 

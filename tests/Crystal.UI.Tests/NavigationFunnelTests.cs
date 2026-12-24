@@ -1,0 +1,196 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Crystal.UI.Controls;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Realized-selection facts for the SideNavigation toggle funnel (round-11 F11-CMP-01/02)
+/// and rail icon-name synthesis (F11-A11Y-01). The toggles are the realized template
+/// parts: a click is a real <c>IsChecked</c> set on them and the async WillSelect
+/// callback is pumped on the STA dispatcher the way a user click would unfold — the
+/// 10-B funnel shipped with neither behavior executed by a test.
+/// </summary>
+public class NavigationFunnelTests
+{
+    private static void Pump()
+    {
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Render, () => { });
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
+    }
+
+    private static void PumpUntil(Func<bool> condition, string because)
+    {
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
+        }
+
+        Assert.True(condition(), because);
+    }
+
+    private static (Window Window, SideNavigation Navigation) Host(SideNavigation navigation)
+    {
+        var window = new Window { Width = 900, Height = 600, Content = navigation };
+        window.Show();
+        Pump();
+        return (window, navigation);
+    }
+
+    private static ToggleButton FindToggle(DependencyObject root, INavigationItem item)
+    {
+        ToggleButton? found = null;
+        Walk(root, node =>
+        {
+            if (node is ToggleButton toggle && ReferenceEquals(toggle.DataContext, item))
+            {
+                found = toggle;
+            }
+        });
+        Assert.NotNull(found);
+        return found!;
+    }
+
+    private static void Walk(DependencyObject node, Action<DependencyObject> visit)
+    {
+        visit(node);
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            Walk(VisualTreeHelper.GetChild(node, i), visit);
+        }
+    }
+
+    [Fact]
+    public void Vetoed_toggle_reassert_clears_the_local_value_so_later_binding_pushes_land()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+            navigation.WillSelectNavigationItemCallbackAsync = (_, next) => Task.FromResult(next != second);
+
+            var (window, _) = Host(navigation);
+            try
+            {
+                var secondToggle = FindToggle((DependencyObject)window.Content, second);
+                Assert.True(first.IsSelected);
+
+                // The click flips the toggle before the veto outcome is known; the funnel
+                // must hand the visual state back to the one-way binding, not freeze a
+                // local value over it (F11-CMP-01).
+                secondToggle.IsChecked = true;
+                PumpUntil(
+                    () => secondToggle.ReadLocalValue(ToggleButton.IsCheckedProperty) == DependencyProperty.UnsetValue,
+                    "the re-assert clears the local value written by the click");
+                Assert.False(secondToggle.IsChecked);
+                Assert.True(first.IsSelected);
+                Assert.Same(first, navigation.SelectedItem);
+
+                // ...so a later, allowed move still pushes through the binding.
+                navigation.WillSelectNavigationItemCallbackAsync = null;
+                navigation.SelectedItem = second;
+                PumpUntil(() => secondToggle.IsChecked == true, "the binding push lands after the veto");
+                Assert.True(second.IsSelected);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Rapid_toggles_during_an_async_veto_are_latched_and_the_latest_wins()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var third = new FirstLevelNavigationItem { Label = "Third" };
+            var navigation = new SideNavigation { Items = new[] { first, second, third } };
+
+            var gate = new TaskCompletionSource<bool>();
+            var calls = 0;
+            navigation.WillSelectNavigationItemCallbackAsync = (_, _) =>
+            {
+                calls++;
+                return calls == 1 ? gate.Task : Task.FromResult(true);
+            };
+
+            var (window, _) = Host(navigation);
+            try
+            {
+                var secondToggle = FindToggle((DependencyObject)window.Content, second);
+                var thirdToggle = FindToggle((DependencyObject)window.Content, third);
+
+                secondToggle.IsChecked = true; // click A: in flight at the gate
+                thirdToggle.IsChecked = true;  // click B: latched while A is pending
+                gate.SetResult(true);
+
+                // Without serialization A would finish last and overwrite B's selection.
+                PumpUntil(
+                    () => ReferenceEquals(navigation.SelectedItem, third),
+                    "the latched latest request is applied last");
+                Pump();
+                Assert.True(third.IsSelected);
+                Assert.False(second.IsSelected);
+                Assert.True(thirdToggle.IsChecked);
+                Assert.False(secondToggle.IsChecked);
+                Assert.Equal(
+                    DependencyProperty.UnsetValue,
+                    secondToggle.ReadLocalValue(ToggleButton.IsCheckedProperty));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_item_with_a_framework_element_icon_gets_a_synthesized_name()
+    {
+        StaRunner.Run(() =>
+        {
+            var item = new FirstLevelNavigationItem { Icon = new Border() };
+            var rail = new NavigationRail { Items = new[] { item } };
+
+            var (window, _) = Host(rail);
+            try
+            {
+                Assert.Equal("Border", item.Label);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_item_with_an_image_icon_gets_a_synthesized_name()
+    {
+        StaRunner.Run(() =>
+        {
+            var item = new FirstLevelNavigationItem { Icon = new BitmapImage() };
+            var rail = new NavigationRail { Items = new[] { item } };
+
+            var (window, _) = Host(rail);
+            try
+            {
+                Assert.Equal("Image", item.Label);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+}

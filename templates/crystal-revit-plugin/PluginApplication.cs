@@ -13,8 +13,19 @@ public sealed class PluginApplication : IExternalApplication
 {
     public const string ClashPaneTitle = "Clash search";
 
-    /// <summary>The clash-search <see cref="ExternalEvent"/> handler, created once and kept alive.</summary>
-    internal static readonly ClashSearchHandler SearchHandler = new();
+    private static ClashSearchHandler? _searchHandler;
+
+    /// <summary>The clash-search <see cref="ExternalEvent"/> handler, created once on the Revit
+    /// UI thread by <see cref="InitializeSearchHandler"/> (called from startup, before any use)
+    /// and kept alive for the session. Reading it before initialization is a programming error:
+    /// the handler captures the creating thread's <c>Dispatcher</c>, so a lazily created handler
+    /// on a background thread would marshal aborts to the wrong (or no) dispatcher.</summary>
+    internal static ClashSearchHandler SearchHandler => _searchHandler
+        ?? throw new InvalidOperationException("SearchHandler is not initialized; call InitializeSearchHandler from OnStartup (Revit UI thread) first.");
+
+    /// <summary>Creates the handler on the calling thread, which must be the Revit UI thread
+    /// (startup). Idempotent: later calls keep the first handler.</summary>
+    internal static void InitializeSearchHandler() => _searchHandler ??= new ClashSearchHandler();
 
     private static TraceListener? _traceListener;
 
@@ -25,6 +36,7 @@ public sealed class PluginApplication : IExternalApplication
         CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;
         UiTheme.MainWindowHandle = application.MainWindowHandle;
         RegisterTraceListener();
+        InitializeSearchHandler();
         _ = SearchHandler.Event;
         ClashPaneViewModel.ExternalSearchRaiser = viewModel => SearchHandler.TryRaiseFor(viewModel);
         ClashPaneViewModel.PendingRemover = viewModel => SearchHandler.RemovePending(viewModel);
@@ -44,7 +56,7 @@ public sealed class PluginApplication : IExternalApplication
     public Result OnShutdown(UIControlledApplication application)
     {
         RevitThemeSync.Detach(application);
-        SearchHandler.ClearPending();
+        _searchHandler?.ClearPending();
         ClashPaneViewModel.ExternalSearchRaiser = null;
         ClashPaneViewModel.PendingRemover = null;
         if (_traceListener is not null)

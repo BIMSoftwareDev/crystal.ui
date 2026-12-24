@@ -22,9 +22,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Crystal.UI.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashPaneView.xaml.cs" Link="ClashPaneView.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashPaneViewModel.cs" Link="ClashPaneViewModel.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashScanService.cs" Link="ClashScanService.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ToleranceValidation.cs" Link="ToleranceValidation.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />

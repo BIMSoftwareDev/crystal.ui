@@ -90,6 +90,10 @@ jobs:
 
       - name: Build
         run: dotnet build Crystal.UI.slnx -c Release --no-restore
+      - name: Logic tests (plain net8.0, any OS)
+        env:
+          DOTNET_ROLL_FORWARD: LatestMajor
+        run: dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release
 
       - name: Vulnerability scan (NuGet)
         shell: pwsh
@@ -153,9 +157,9 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 405
-            'test-results-net10' = 354
-            'test-results-net48' = 354
+            'test-results-net8'  = 416
+            'test-results-net10' = 358
+            'test-results-net48' = 358
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -168,10 +172,24 @@ jobs:
             }
             $seen[$file.BaseName] = [int]$c.total
             $namesFile = ".github/test-names/$($file.BaseName).txt"
-            if (Test-Path $namesFile) {
-              $actualNames = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName } | Sort-Object)
+            if (-not (Test-Path $namesFile)) {
+              # Fail closed: a missing pin list must never skip the name check (round-11 F11-QA-01).
+              $summary += ("{0}: pinned test-name list {1} is missing" -f $file.BaseName, $namesFile)
+              $failed = $true
+            }
+            else {
+              # Ordinal sort on both sides + distinctness: culture-sensitive Sort-Object and
+              # case-insensitive Compare-Object let renamed/re-cased cases slip through.
+              $actualNames = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
+              [Array]::Sort($actualNames, [StringComparer]::Ordinal)
+              $distinctNames = @([Linq.Enumerable]::Distinct([string[]]$actualNames, [StringComparer]::Ordinal))
+              if ($distinctNames.Count -ne $actualNames.Count) {
+                $summary += ("{0}: duplicate test names in trx ({1} names, {2} distinct)" -f $file.BaseName, $actualNames.Count, $distinctNames.Count)
+                $failed = $true
+              }
               $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
-              $diff = @(Compare-Object $expectedNames $actualNames | Select-Object -First 5)
+              [Array]::Sort($expectedNames, [StringComparer]::Ordinal)
+              $diff = @(Compare-Object $expectedNames $actualNames -CaseSensitive | Select-Object -First 5)
               if ($diff.Count -gt 0) {
                 $summary += ("{0}: test names differ from the pinned list ({1} expected, {2} actual)" -f $file.BaseName, $expectedNames.Count, $actualNames.Count)
                 $summary += ($diff | ForEach-Object { "  {0} {1}" -f $_.SideIndicator, $_.InputObject })

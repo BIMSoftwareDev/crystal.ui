@@ -19,6 +19,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj" />
     <Project Path="tests/Crystal.UI.TemplateHost/Crystal.UI.TemplateHost.csproj" />
+    <Project Path="tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="LICENSE.txt" />

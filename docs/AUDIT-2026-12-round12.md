@@ -411,3 +411,16 @@ owner (F12-OPS P3s).
   testing pass; no library API or visual change. Slices 12-A…12-D above are proposed; no
   round-12 code changes yet. External blockers carried (NUGET_API_KEY, manual Windows
   accessibility pass, immutable-releases UI toggle).
+
+- **Slice 12-A shipped as 1.20.0** (release commit `534ea25`, tag run 51674233496; exactly 4 release
+  assets): template concurrency — duplicate phase-2 entries ignored instead of aborting the running
+  search (F12-CON-01), click-time input snapshot carried by each raise entry with atomic
+  AddAndRaise + per-raise rollback (F12-CON-02/05), Apply re-checks cancel/teardown (F12-CON-03),
+  fault/finish marshal through the captured dispatcher and are observed (F12-CON-04/07), dead-first
+  Teardown detaches/drops/cancels/disposes (F12-CON-08), handler reset at plugin stop and bounded
+  trace log (F12-CON-09/10), instance ViewModel delegates via the SearchWiring hook (F12-ARCH-04),
+  simulated wording + ID header + export reentrancy + tolerance round-trip normalization
+  (F12-UXW-02/03 template parts, F12-CON-13/14). Executed VM concurrency facts and a TemplateHost
+  completeness guard landed with it; gate totals 443/392/382, LogicTests 39. Residuals carried to
+  later slices: F12-CON-15 (WindowPlacement sync IO) and F12-CON-16 (guide snippet) are P3 doc/IO
+  items tracked in 12-C/12-D scopes below.

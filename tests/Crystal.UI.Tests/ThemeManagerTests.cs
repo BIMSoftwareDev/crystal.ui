@@ -253,15 +253,12 @@ public class ThemeManagerTests
 
     private static void PoisonScheme(CrystalTheme theme, CrystalThemeVariant variant)
     {
-        // BeginInit defers the Source load: the missing pack URI is only resolved on
-        // the first lookup (inside ApplyTheme's shadow preload), which is what makes
-        // the apply fail in SetTheme/Register, not here. EndInit is deliberately never
-        // called on the poisoned dictionary.
-        var broken = new ResourceDictionary();
-        var init = (System.ComponentModel.ISupportInitialize)broken;
-        init.BeginInit();
-        broken.Source = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);
-        ThemeCacheOf(theme)[variant] = broken;
+        // A null cached scheme makes ApplyTheme dereference null in the shadow preload
+        // (ElevationInfo.Preload -> ShadowsFrom), so the apply fails deterministically
+        // on every TFM without depending on WPF dictionary internals. The theme must
+        // already have another variant applied (_currentTheme non-null) or ApplyTheme
+        // would early-return on ReferenceEquals(null, null).
+        ThemeCacheOf(theme)[variant] = null!;
     }
 
     /// <summary>Round-11 F11-ARCH-01: a partial apply failure aborts the switch — no flip,
@@ -315,6 +312,7 @@ public class ThemeManagerTests
         {
             var initial = ThemeManager.Theme;
             var theme = new CrystalTheme();
+            theme.ApplyTheme(initial == CrystalThemeVariant.Dark ? CrystalThemeVariant.Light : CrystalThemeVariant.Dark);
             PoisonScheme(theme, initial);
             try
             {

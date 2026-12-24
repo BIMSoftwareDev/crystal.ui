@@ -50,7 +50,7 @@ public class NavigationFunnelTests
         return (window, navigation);
     }
 
-    private static ToggleButton FindToggle(DependencyObject root, INavigationItem item)
+    private static ToggleButton? TryFindToggle(DependencyObject root, INavigationItem item)
     {
         ToggleButton? found = null;
         Walk(root, node =>
@@ -60,8 +60,18 @@ public class NavigationFunnelTests
                 found = toggle;
             }
         });
-        Assert.NotNull(found);
-        return found!;
+        return found;
+    }
+
+    private static ToggleButton FindToggle(DependencyObject root, INavigationItem item)
+    {
+        // Realization is dispatcher-mediated: a just-shown window may not have its
+        // template items yet (the same-thread Pump in Host does not drain the queue),
+        // so wait with a real frame pump instead of asserting on a half-built tree.
+        PumpUntil(
+            () => TryFindToggle(root, item) != null,
+            "the navigation item toggle is realized");
+        return TryFindToggle(root, item)!;
     }
 
     private static void Walk(DependencyObject node, Action<DependencyObject> visit)
@@ -178,6 +188,7 @@ public class NavigationFunnelTests
             var (window, _) = Host(rail);
             try
             {
+                PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
                 Assert.Equal("Border", item.Label);
             }
             finally
@@ -198,6 +209,7 @@ public class NavigationFunnelTests
             var (window, _) = Host(rail);
             try
             {
+                PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
                 Assert.Equal("Image", item.Label);
             }
             finally

@@ -245,3 +245,22 @@ bullet of 11-D and F11-PM-01/F11-UP-01).
   ordinally with a distinctness assert, lists regenerated (415/358/358). F11-A11Y-01: rail
   synthesis covers FrameworkElement and image icons. Test totals now 415/358/358 (plus the 18
   plain-net8.0 logic facts outside the gate).
+
+- **Slice 11-B (lifecycle and retention) shipped as 1.16.0** (tag run 51579670503; release commit
+  `6707544`): F11-ARCH-01 SetTheme aborts and rolls back on any apply failure (no flip, no
+  announce), Register applies before registering, code constructor initializes before selecting.
+  F11-ARCH-02/F11-PERF-02/03 ElevationInfo caches by scheme dictionary (not the theme root),
+  resolves outside the lock from ThemeManager's volatile hint; F11-ARCH-04 shadow resolution
+  behind an ordinal facade (Theming no longer references Controls), elevation converters
+  relocated to Converters/ null-safe; F11-ARCH-05 HalfToCornerRadius pair collapsed into one
+  shared converter. F11-ARCH-03 SRD cycle-checks before caching, bounds the per-thread cache
+  (64, wholesale eviction), accepts null Source, documents shallow flattened copies.
+  F11-ARCH-06 the 31 ThemeKeys constants re-homed (Fonts.Size*/Weight*, new Margins/Windows/
+  Easings, Strokes variants, Paddings.ToolTip*) with obsolete aliases. F11-DSGN-03 HC overlay
+  is a literal black scrim asserted composited at 21:1 (dark HC) / 5.32:1 (light HC).
+  F11-I18N-01/F11-CMP-07/F11-A11Y-03 PopupBox and pin names re-read the culture on open/toggle;
+  F11-CMP-06 visible PopupBox text outranks the localized default (Label-in-Name).
+  F11-CMP-03 funnel gated to the host's own item toggles; F11-CMP-04 direct IsSelected writes
+  reconciled into SelectedItem; F11-CMP-05 non-selectable items rejected everywhere before
+  WillSelect, funnel null = no-op, legacy command-bound toggles not double-invoked.
+  Totals now 430/373/373.

@@ -257,7 +257,15 @@ public class ThemeManagerTests
         // field instead: the load is deferred to the first lookup (inside ApplyTheme),
         // which is what makes the apply fail in SetTheme/Register, not here.
         var broken = new ResourceDictionary();
-        var fields = typeof(ResourceDictionary).GetFields(BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // Private fields may live on a base class (ResourceDictionaryBase), which
+        // GetFields on the derived type does not return — walk the hierarchy.
+        var fields = new List<FieldInfo>();
+        for (var type = typeof(ResourceDictionary); type is not null; type = type.BaseType)
+        {
+            fields.AddRange(type.GetFields(
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
+        }
         var sourceField = fields.FirstOrDefault(field =>
                 field.FieldType == typeof(Uri) &&
                 field.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) >= 0)

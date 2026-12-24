@@ -53,6 +53,14 @@ public class NavigationFunnelTests
         host.Arrange(new Rect(0, 0, 900, 600));
         navigation.ApplyTemplate();
 
+        if (navigation.Template is null)
+        {
+            // Same fallback as the smoke tests: a detached host does not always resolve
+            // the implicit style, and without a template InitItems never finds its part.
+            navigation.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + navigation.GetType().Name);
+            navigation.ApplyTemplate();
+        }
+
         // Items were assigned before the template part existed, so InitItems saw no
         // items control and returned; assign a fresh list now that the part is present
         // (what LoadedHandler does for a shown control).
@@ -60,6 +68,7 @@ public class NavigationFunnelTests
 
         host.Measure(new Size(900, 600));
         host.Arrange(new Rect(0, 0, 900, 600));
+        host.UpdateLayout();
         return (host, navigation);
     }
 

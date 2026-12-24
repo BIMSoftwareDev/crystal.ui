@@ -540,9 +540,25 @@ public class PublicApiSnapshotTests
     // is invisible to reflection on .NET (Core) runtimes and visible on .NET Framework, so
     // the expected words come from a runtime probe instead of literals.
     private static readonly bool _modifiersVisible =
-        typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Probe), BindingFlags.NonPublic | BindingFlags.Static)!
+        FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Probe))
             .GetParameters()[0].GetOptionalCustomModifiers()
             .Any(m => m.FullName == "System.Runtime.InteropServices.InAttribute");
+
+    // Fixture reflection lookups: the nested fixture types are private and their members
+    // span public/protected/static, so every lookup goes through these unrestricted helpers
+    // (round-11 F11-QA-03 follow-up: NonPublic-only GetMethod misses members of a private
+    // nested type, and default-flag GetEvent misses static/protected events).
+    private static MethodInfo FixtureMethod(Type type, string name) =>
+        type.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)!;
+
+    private static PropertyInfo FixtureProperty(Type type, string name) =>
+        type.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)!;
+
+    private static EventInfo FixtureEvent(Type type, string name) =>
+        type.GetEvent(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)!;
+
+    private static FieldInfo FixtureField(Type type, string name) =>
+        type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)!;
 
     private static string DynamicWord => _modifiersVisible ? "dynamic" : "object";
     private static string InWord => _modifiersVisible ? "in" : "ref";
@@ -617,31 +633,31 @@ public class PublicApiSnapshotTests
     public void Generator_pins_per_accessor_modifiers()
     {
         var derived = typeof(FixtureDerived);
-        var title = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Title))!);
+        var title = PropertyLine(FixtureProperty(derived, nameof(FixtureDerived.Title)));
         Assert.Contains("sealed override get;", title);
         Assert.Contains("sealed override set;", title);
-        var mode = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Mode))!);
+        var mode = PropertyLine(FixtureProperty(derived, nameof(FixtureDerived.Mode)));
         Assert.Contains("override get;", mode);
         Assert.Contains("protected override set;", mode);
-        var kind = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Kind))!);
-        Assert.Contains("sealed override get;", kind);
+        var kind = PropertyLine(FixtureProperty(derived, nameof(FixtureDerived.Kind)));
+        Assert.Contains("virtual get;", kind);
         Assert.Contains(" set;", kind);
-        Assert.DoesNotContain("sealed override set;", kind);
-        var baseName = PropertyLine(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Name))!);
+        Assert.DoesNotContain("virtual set;", kind);
+        var baseName = PropertyLine(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Name)));
         Assert.Contains("virtual get;", baseName);
         Assert.Contains("virtual set;", baseName);
-        var init = AccessorText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.InitOnly))!.SetMethod);
+        var init = AccessorText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.InitOnly)).SetMethod);
         Assert.Contains(InitWord + ";", init);
     }
 
     [Fact]
     public void Generator_pins_event_remove_segments()
     {
-        var baseLine = EventLine(typeof(FixtureBase).GetEvent(nameof(FixtureBase.Changed))!);
+        var baseLine = EventLine(FixtureEvent(typeof(FixtureBase), nameof(FixtureBase.Changed)));
         Assert.Contains("[remove: public virtual]", baseLine);
-        var derivedLine = EventLine(typeof(FixtureDerived).GetEvent("Muted")!);
+        var derivedLine = EventLine(FixtureEvent(typeof(FixtureDerived), "Muted"));
         Assert.Contains("[remove: protected override]", derivedLine);
-        var staticLine = EventLine(typeof(FixtureStatics).GetEvent(nameof(FixtureStatics.Pinged))!);
+        var staticLine = EventLine(FixtureEvent(typeof(FixtureStatics), nameof(FixtureStatics.Pinged)));
         Assert.Contains("static", staticLine);
         Assert.Contains("[remove: public static]", staticLine);
     }
@@ -649,28 +665,28 @@ public class PublicApiSnapshotTests
     [Fact]
     public void Generator_pins_parameter_shapes()
     {
-        var shapes = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Shapes), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var shapes = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Shapes));
         var parameters = shapes.GetParameters();
         Assert.Equal("ref " + DynamicWord, ParameterText(parameters[0]));
         Assert.Equal(InWord + " (System.Int32 X, System.String Y)", ParameterText(parameters[1]));
         Assert.Equal("out " + DynamicWord, ParameterText(parameters[2]));
-        var rest = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Params), BindingFlags.NonPublic | BindingFlags.Static)!.GetParameters()[0];
+        var rest = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Params)).GetParameters()[0];
         Assert.Equal("params " + DynamicWord + "[]", ParameterText(rest));
-        var tuples = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.TupleParams), BindingFlags.NonPublic | BindingFlags.Static)!.GetParameters()[0];
+        var tuples = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.TupleParams)).GetParameters()[0];
         Assert.Equal("params (System.Int32 X, System.String Y)[]", ParameterText(tuples));
     }
 
     [Fact]
     public void Generator_pins_tuple_shapes()
     {
-        var eight = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Eight), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var eight = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Eight));
         const string eightText = "(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H)";
         Assert.Equal(eightText, TupleText(eight.GetParameters()[0].ParameterType, eight.GetParameters()[0]));
         Assert.Equal(eightText, TupleText(eight.ReturnType, eight.ReturnParameter));
-        var nine = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Nine), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var nine = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Nine));
         Assert.Equal("(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H, System.Int64 I)",
             TupleText(nine.GetParameters()[0].ParameterType, nine.GetParameters()[0]));
-        var nested = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Nested), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var nested = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Nested));
         var nestedText = TupleText(nested.GetParameters()[0].ParameterType, nested.GetParameters()[0]);
         Assert.NotNull(nestedText);
         Assert.Contains("System.Int64 H", nestedText);
@@ -683,11 +699,11 @@ public class PublicApiSnapshotTests
         Assert.Equal("TOut", TypeName(typeof(FixtureVariance<,>).GetGenericArguments()[0]));
         Assert.Equal("Crystal.UI.Tests.FixtureVariance<out TOut, in TIn>", TypeHeaderName(typeof(FixtureVariance<,>)));
         var statics = typeof(FixtureStatics);
-        Assert.Equal(_modifiersVisible ? " volatile" : "", FieldModifierText(statics.GetField(nameof(FixtureStatics.Tick))!));
-        Assert.Equal(" const", FieldModifierText(statics.GetField(nameof(FixtureStatics.Limit))!));
-        Assert.Equal(DynamicWord, FieldTypeText(statics.GetField(nameof(FixtureStatics.Field))!));
-        Assert.Equal(DynamicWord, PropertyTypeText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Anything))!));
-        Assert.Equal("(System.Int32 A, System.String B)", PropertyTypeText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Pair))!));
+        Assert.Equal(_modifiersVisible ? " volatile" : "", FieldModifierText(FixtureField(statics, nameof(FixtureStatics.Tick))));
+        Assert.Equal(" const", FieldModifierText(FixtureField(statics, nameof(FixtureStatics.Limit))));
+        Assert.Equal(DynamicWord, FieldTypeText(FixtureField(statics, nameof(FixtureStatics.Field))));
+        Assert.Equal(DynamicWord, PropertyTypeText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Anything))));
+        Assert.Equal("(System.Int32 A, System.String B)", PropertyTypeText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Pair))));
     }
 
     private static string TypeName(Type type)

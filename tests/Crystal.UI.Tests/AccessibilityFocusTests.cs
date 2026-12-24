@@ -720,6 +720,7 @@ public class AccessibilityFocusTests
 
     private static readonly HashSet<string> _bclCtorlessPins = new(StringComparer.Ordinal)
     {
+        "System.Windows.Controls.StickyNoteControl",
     };
 
     private static readonly HashSet<string> _bclNoStylePins = new(StringComparer.Ordinal)

@@ -357,10 +357,10 @@ public class LocalizationTests
             try
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-                var progress = new ProgressControl { Maximum = 100, Value = 50, ShowPercentage = true, PercentageStringFormat = "0\"%\"" };
+                var progress = new ProgressControl { Maximum = 100, Value = 50, ShowPercentage = true, PercentageStringFormat = "{0:0\"%\"}" };
                 Assert.Equal("50%", progress.DisplayPercentage);
 
-                progress.PercentageStringFormat = "0.#\"%\"";
+                progress.PercentageStringFormat = "{0:0.#\"%\"}";
                 progress.Value = 42.5;
                 Assert.Equal("42.5%", progress.DisplayPercentage);
             }

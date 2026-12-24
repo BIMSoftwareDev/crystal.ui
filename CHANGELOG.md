@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-24
+
+### Added
+
+- Template flag `--net8`: generates the Revit 2025 / 2026 variant (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60) explicitly.
+
+### Changed
+
+- The Revit plugin template now defaults to the .NET 10 variant: `dotnet new crystal-revit-plugin` without flags generates a `net10.0-windows` project (still on the Revit 2025 API packages 2025.4.60), matching the current Revit hosts — Revit 2027 and the 2025.5 / 2026.5 point releases run on .NET 10, and a plugin binary targets its host's runtime. `--net10` is kept working as the explicit spelling of the default; `--revit2027` (2027 API) and `--revit2024` (net48) are unchanged. Flag precedence is now `--revit2027` > `--revit2024` > `--net8` > `--net10`. Already-generated projects are unaffected; regenerate (or retarget manually) to move an existing plugin between runtimes. The REVIT-PLUGIN guide, the template README and the CI variant comment were synced to the new default.
+
 ## [1.18.0] — 2026-12-24
 
 ### Added

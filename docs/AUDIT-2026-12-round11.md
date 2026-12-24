@@ -321,3 +321,20 @@ bullet of 11-D and F11-PM-01/F11-UP-01).
   pin-name and PopupBox checks in A11Y-FOCUS (the manual Windows pass remains external). Totals
   now 439/382/382 (+4 TypeInitializer cases for the Margins nested classes; snapshot refreshed
   from CI actuals). Round 11 slices 11-A…11-D are all shipped.
+
+- **Post-round-11 changes shipped as 1.19.0** (tag run 51665960388; release commit `1ec5e64`):
+  owner-requested template default flip plus the testing-process improvement it rode with.
+  (1) Testing: the template CSV export (`ClashCsvExport`: always-quoted fields, doubled embedded
+  quotes, formula-prefix guard, simulated-header line) and the ExternalEvent raise queue
+  (`RaiseQueue`: FIFO, per-raise rollback, by-owner teardown removal, thread-safe) are extracted
+  into pure helpers with no WPF/Revit types and covered by the plain-net8.0 `Crystal.UI.LogicTests`
+  suite (18 → 35 cases, runs on Linux in ~60 ms and as the first CI step — LogicTests now run
+  before the full build for fail-fast feedback; behavior-identical). (2) Template default:
+  `dotnet new crystal-revit-plugin` without flags now generates `net10.0-windows` (Revit 2025 API
+  2025.4.60) for the .NET 10 hosts (Revit 2027, 2025.5, 2026.5) instead of `net8.0-windows`; a new
+  `--net8` flag generates the Revit 2025/2026 variant explicitly; `--net10` still works as the
+  explicit spelling of the default; precedence is now `--revit2027` > `--revit2024` > `--net8` >
+  `--net10`. Verified by local instantiation of every variant and precedence combination plus the
+  CI template smoke (which caught one defect: a flag spelling inside the default-TFM XML comment —
+  an XML comment cannot contain `--` — fixed in `6bcef27`). Guide, template README and the CI
+  variant comment synced; already-generated projects are unaffected.

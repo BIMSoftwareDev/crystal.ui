@@ -152,7 +152,7 @@ namespace Crystal.UI.Theming
         /// Applies the Windows animation setting to the duration tokens: while
         /// <see cref="SystemParameters.ClientAreaAnimation" /> is off, the finite motion durations
         /// (<c>Instant</c>, <c>Fast</c>, <c>Normal</c>, <c>Slow</c>, <c>Long</c>) are zero, so every
-        /// transition completes instantly for animations begun after the refresh; a running timeline keeps the duration it began with. The indeterminate-progress duration is left alone:
+        /// transition completes instantly for animations begun after the refresh (template storyboards resolve durations at template load, so the refresh reaches controls created afterwards; DialogHost durations bind dynamically). A running timeline keeps the duration it began with. The indeterminate-progress duration is left alone:
         /// a progress indicator that does not move tells the user nothing.
         /// </summary>
         internal void RefreshMotionDurations()

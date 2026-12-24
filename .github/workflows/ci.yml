@@ -340,7 +340,7 @@ jobs:
           $generatedHash = (Get-FileHash (Join-Path $dir 'nuget.config')).Hash
           if ($shippedHash -ne $generatedHash) { throw 'generated nuget.config differs from the shipped template file' }
           dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
-          $dll = Get-ChildItem (Join-Path $dir 'bin\Release\*\Crystal.UI.dll') | Select-Object -First 1
+          $dll = Get-ChildItem (Join-Path $dir 'bin\Release') -Recurse -Filter 'Crystal.UI.dll' | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
   pack:
     name: Pack and release

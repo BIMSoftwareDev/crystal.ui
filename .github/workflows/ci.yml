@@ -209,7 +209,7 @@ jobs:
           # net10 and net48 run the behaviour tests alone. Each TFM has its own floor and a TFM without a
           # coverage file fails the gate (the cobertura file appears under two paths per run: duplicates must
           # agree within 0.001 and the minimum counts, so a stale duplicate cannot mask a drop - F9-QA-04).
-          $floors = @{ 'net8.0-windows' = 0.55; 'net10.0-windows' = 0.49; 'net48' = 0.49 }
+          $floors = @{ 'net8.0-windows' = 0.555; 'net10.0-windows' = 0.505; 'net48' = 0.505 }
           $rates = @{}
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }
@@ -236,11 +236,11 @@ jobs:
           }
           foreach ($tfm in $floors.Keys) {
             if (-not $rates.ContainsKey($tfm)) {
-              $summary += ("no coverage for {0} (floor {1:P0})" -f $tfm, $floors[$tfm])
+              $summary += ("no coverage for {0} (floor {1:P1})" -f $tfm, $floors[$tfm])
               $failed = $true
               continue
             }
-            $summary += ("{0} line coverage {1:P1}, floor {2:P0}" -f $tfm, $rates[$tfm], $floors[$tfm])
+            $summary += ("{0} line coverage {1:P1}, floor {2:P1}" -f $tfm, $rates[$tfm], $floors[$tfm])
             if ($rates[$tfm] -lt $floors[$tfm]) { $failed = $true }
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }

@@ -1,4 +1,4 @@
-#if NET8_0_WINDOWS
+#if CRYSTAL_GOLDENS // the net8-only compilation unit: TemplateHost is referenced on net8.0-windows alone
 using CrystalRevitPlugin;
 using Xunit;
 

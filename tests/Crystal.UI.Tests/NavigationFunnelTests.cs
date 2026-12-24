@@ -135,8 +135,13 @@ public class NavigationFunnelTests
                 gate.SetResult(true);
 
                 // Without serialization A would finish last and overwrite B's selection.
+                // Binding pushes are dispatcher-mediated and can lag the SelectedItem
+                // change by a queue cycle: wait for the whole final visual state, not
+                // just the selection, or the toggle asserts race the binding engine.
                 PumpUntil(
-                    () => ReferenceEquals(navigation.SelectedItem, third),
+                    () => ReferenceEquals(navigation.SelectedItem, third)
+                        && third.IsSelected && !second.IsSelected
+                        && thirdToggle.IsChecked == true && secondToggle.IsChecked == false,
                     "the latched latest request is applied last");
                 Pump();
                 Assert.True(third.IsSelected);

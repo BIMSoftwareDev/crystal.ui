@@ -104,9 +104,12 @@ public class NavigationFunnelTests
             var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
             var second = new FirstLevelNavigationItem { Label = "Second" };
             var navigation = new SideNavigation { Items = new[] { first, second } };
-            navigation.WillSelectNavigationItemCallbackAsync = (_, next) => Task.FromResult(next != second);
 
             var (host, _) = Host(navigation);
+
+            // Assigned after realization: container generation pushes the first
+            // toggle's Checked through the funnel on its own.
+            navigation.WillSelectNavigationItemCallbackAsync = (_, next) => Task.FromResult(next != second);
             try
             {
                 var secondToggle = FindToggle(host, second);
@@ -146,6 +149,11 @@ public class NavigationFunnelTests
             var third = new FirstLevelNavigationItem { Label = "Third" };
             var navigation = new SideNavigation { Items = new[] { first, second, third } };
 
+            var (host, _) = Host(navigation);
+
+            // Assigned after realization (see the veto fact): generating the item
+            // containers pushes the first toggle's Checked through the funnel, which
+            // would otherwise consume the gate before click A below.
             var gate = new TaskCompletionSource<bool>();
             var calls = 0;
             navigation.WillSelectNavigationItemCallbackAsync = (_, _) =>
@@ -153,8 +161,6 @@ public class NavigationFunnelTests
                 calls++;
                 return calls == 1 ? gate.Task : Task.FromResult(true);
             };
-
-            var (host, _) = Host(navigation);
             try
             {
                 var secondToggle = FindToggle(host, second);

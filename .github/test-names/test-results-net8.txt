@@ -48,33 +48,33 @@ Crystal.UI.Tests.LocalizationTests.Every_satellite_declares_the_same_keys_as_the
 Crystal.UI.Tests.LocalizationTests.Neutral_resource_is_english
 Crystal.UI.Tests.LocalizationTests.Progress_custom_format_receives_the_0_to_100_scale
 Crystal.UI.Tests.LocalizationTests.Progress_percentage_uses_the_culture_percent_pattern
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "cs-CZ", accept: "Přijmout", searchHint: "Hledat...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "da-DK", accept: "Accepter", searchHint: "Søg...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "de-DE", accept: "Akzeptieren", searchHint: "Suchen...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-AU", accept: "Accept", searchHint: "Search...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-GB", accept: "Accept", searchHint: "Search...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "es-ES", accept: "Aceptar", searchHint: "Buscar...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fi-FI", accept: "Hyväksy", searchHint: "Hae...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fr-FR", accept: "Accepter", searchHint: "Rechercher...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "hu-HU", accept: "Elfogad", searchHint: "Keresés...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "it-IT", accept: "Accetta", searchHint: "Cerca...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ja-JP", accept: "承認", searchHint: "検索...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ko-KR", accept: "수락", searchHint: "검색...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nb-NO", accept: "Godta", searchHint: "Søk...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nl-NL", accept: "Accepteren", searchHint: "Zoeken...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nn-NO", accept: "Accept", searchHint: "Search...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pl-PL", accept: "Akceptuj", searchHint: "Szukaj...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-AO", accept: "Aceitar", searchHint: "Pesquisar...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-BR", accept: "Aceitar", searchHint: "Pesquisar...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-PT", accept: "Aceitar", searchHint: "Pesquisar...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "sv-SE", accept: "Godkänn", searchHint: "Sök...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "tr-TR", accept: "Kabul et", searchHint: "Ara...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-CN", accept: "接受", searchHint: "搜索...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-HK", accept: "接受", searchHint: "搜尋...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hans", accept: "接受", searchHint: "搜索...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hant", accept: "接受", searchHint: "搜尋...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-SG", accept: "接受", searchHint: "搜索...")
-Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-TW", accept: "接受", searchHint: "搜尋...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "cs-CZ", accept: "Přijmout", searchHint: "Hledat…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "da-DK", accept: "Accepter", searchHint: "Søg…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "de-DE", accept: "Akzeptieren", searchHint: "Suchen…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-AU", accept: "Accept", searchHint: "Search…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-GB", accept: "Accept", searchHint: "Search…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "es-ES", accept: "Aceptar", searchHint: "Buscar…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fi-FI", accept: "Hyväksy", searchHint: "Hae…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fr-FR", accept: "Accepter", searchHint: "Rechercher…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "hu-HU", accept: "Elfogad", searchHint: "Keresés…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "it-IT", accept: "Accetta", searchHint: "Cerca…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ja-JP", accept: "承認", searchHint: "検索…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ko-KR", accept: "수락", searchHint: "검색…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nb-NO", accept: "Godta", searchHint: "Søk…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nl-NL", accept: "Accepteren", searchHint: "Zoeken…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nn-NO", accept: "Accept", searchHint: "Search…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pl-PL", accept: "Akceptuj", searchHint: "Szukaj…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-AO", accept: "Aceitar", searchHint: "Pesquisar…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-BR", accept: "Aceitar", searchHint: "Pesquisar…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-PT", accept: "Aceitar", searchHint: "Pesquisar…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "sv-SE", accept: "Godkänn", searchHint: "Sök…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "tr-TR", accept: "Kabul et", searchHint: "Ara…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-CN", accept: "接受", searchHint: "搜索…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-HK", accept: "接受", searchHint: "搜尋…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hans", accept: "接受", searchHint: "搜索…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hant", accept: "接受", searchHint: "搜尋…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-SG", accept: "接受", searchHint: "搜索…")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-TW", accept: "接受", searchHint: "搜尋…")
 Crystal.UI.Tests.LocalizationTests.Satellite_placeholders_match_the_neutral_resource
 Crystal.UI.Tests.LocalizationTests.Satellites_do_not_copy_the_neutral_english_text
 Crystal.UI.Tests.LocalizationTests.Spot_fix_translations_stay_pinned
@@ -83,6 +83,10 @@ Crystal.UI.Tests.LocalizationTests.Switching_DefaultThreadCurrentUICulture_switc
 Crystal.UI.Tests.LocalizationTests.Template_strings_follow_a_culture_switch
 Crystal.UI.Tests.LocalizationTests.Window_caption_names_come_from_the_localized_strings
 Crystal.UI.Tests.LocalizedDefaultsTests.Localized_defaults_follow_a_culture_change_made_after_the_types_are_initialized
+Crystal.UI.Tests.NavigationFunnelTests.Rail_item_with_a_framework_element_icon_gets_a_synthesized_name
+Crystal.UI.Tests.NavigationFunnelTests.Rail_item_with_an_image_icon_gets_a_synthesized_name
+Crystal.UI.Tests.NavigationFunnelTests.Rapid_toggles_during_an_async_veto_are_latched_and_the_latest_wins
+Crystal.UI.Tests.NavigationFunnelTests.Vetoed_toggle_reassert_clears_the_local_value_so_later_binding_pushes_land
 Crystal.UI.Tests.PublicApiSnapshotTests.Public_api_matches_committed_snapshot
 Crystal.UI.Tests.ReadmeLocalizationTests.Every_readme_links_to_every_other_readme
 Crystal.UI.Tests.ReadmeLocalizationTests.Every_translation_has_the_code_blocks_of_the_english_readme
@@ -114,6 +118,12 @@ Crystal.UI.Tests.StartupPerformanceTests.Showing_a_crystal_window_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Theme_creation_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Theme_switch_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Window_creation_fits_budget
+Crystal.UI.Tests.TemplatePaneViewModelTests.CaptureInput_throws_for_an_unvalidated_invalid_tolerance
+Crystal.UI.Tests.TemplatePaneViewModelTests.Invalid_tolerance_fails_validation(tolerance: "-1")
+Crystal.UI.Tests.TemplatePaneViewModelTests.Invalid_tolerance_fails_validation(tolerance: "Infinity")
+Crystal.UI.Tests.TemplatePaneViewModelTests.Invalid_tolerance_fails_validation(tolerance: "NaN")
+Crystal.UI.Tests.TemplatePaneViewModelTests.Invalid_tolerance_fails_validation(tolerance: "not-a-number")
+Crystal.UI.Tests.TemplatePaneViewModelTests.Valid_tolerance_passes_validation_and_is_shown_back_normalized
 Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_merged_dictionary_source_resolves_to_a_theme_file
 Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary
 Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_theme_dictionary_part_is_merged_somewhere

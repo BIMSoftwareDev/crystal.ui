@@ -336,8 +336,8 @@ namespace Crystal.UI.Controls
             // The item toggles are the selection input: Checked/Unchecked bubble here from the
             // item templates and funnel through the same selection logic as the command, so
             // keyboard and UIA Toggle activation select exactly like a mouse click.
-            AddHandler(ToggleButton.CheckedEvent, OnNavigationItemToggleAsync);
-            AddHandler(ToggleButton.UncheckedEvent, OnNavigationItemToggleAsync);
+            AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(OnNavigationItemToggleAsync));
+            AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(OnNavigationItemToggleAsync));
         }
 
         /// <summary>

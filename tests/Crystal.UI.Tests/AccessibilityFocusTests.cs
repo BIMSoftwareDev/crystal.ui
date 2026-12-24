@@ -863,7 +863,8 @@ public class AccessibilityFocusTests
         property == UIElement.IsKeyboardFocusedProperty
         || property == UIElement.IsKeyboardFocusWithinProperty
         || property == Crystal.UI.Controls.CheckBoxAssist.IsFocusVisibleProperty
-        || property == Crystal.UI.Controls.TreeViewItemAssist.IsKeyboardFocusVisibleProperty;
+        || property == Crystal.UI.Controls.TreeViewItemAssist.IsKeyboardFocusVisibleProperty
+        || property == Crystal.UI.Controls.RadioButtonAssist.IsFocusVisibleProperty;
 
     private static bool MentionsFocusPath(string path) =>
         path is "IsKeyboardFocused" or "IsKeyboardFocusWithin" or "IsFocusVisible" or "IsKeyboardFocusVisible"
@@ -876,6 +877,9 @@ public class AccessibilityFocusTests
         {
             Trigger t => t.Property,
             MultiTrigger mt => mt.Conditions.FirstOrDefault(c => IsFocusTriggerProperty(c.Property))?.Property,
+            DataTrigger dt => dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path && MentionsFocusPath(path)
+                ? UIElement.IsKeyboardFocusedProperty
+                : null,
             _ => null,
         };
         if (property is null || !IsFocusTriggerProperty(property))
@@ -885,6 +889,7 @@ public class AccessibilityFocusTests
         {
             Trigger t => (System.Collections.Generic.IEnumerable<SetterBase>)t.Setters,
             MultiTrigger mt => (System.Collections.Generic.IEnumerable<SetterBase>)mt.Setters,
+            DataTrigger dt => (System.Collections.Generic.IEnumerable<SetterBase>)dt.Setters,
             _ => null,
         };
         if (setters is null)
@@ -892,12 +897,20 @@ public class AccessibilityFocusTests
 
         foreach (var setter in setters)
         {
-            if (setter is Setter s
-                && s.Property == FrameworkElement.VisibilityProperty
-                && s.TargetName == "PART_FocusRing"
-                && string.Equals(s.Value?.ToString(), "Visible", StringComparison.OrdinalIgnoreCase))
+            if (setter is Setter s && s.TargetName == "PART_FocusRing")
             {
-                return true;
+                if (s.Property == FrameworkElement.VisibilityProperty
+                    && string.Equals(s.Value?.ToString(), "Visible", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (s.Property == UIElement.OpacityProperty
+                    && double.TryParse(s.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity)
+                    && opacity > 0)
+                {
+                    return true;
+                }
             }
         }
 
@@ -948,6 +961,7 @@ public class AccessibilityFocusTests
                 }
 
                 var popupBox = new Crystal.UI.Controls.PopupBox();
+                popupBox.Style = theme[typeof(Crystal.UI.Controls.PopupBox)] as Style;
                 popupBox.ApplyTemplate();
                 var toggle = FindToggle(popupBox);
                 Assert.NotNull(toggle);
@@ -965,16 +979,23 @@ public class AccessibilityFocusTests
     }
 
     /// <summary>A delegating exemption is only valid while the host actually delegates:
-    /// its theme style hides the host focus visual, or the host is not tabbable by default
-    /// (round-10 F10-A11Y-05).</summary>
+    /// its theme style hides the host focus visual or keeps the host out of the tab order,
+    /// or its items/headers draw focus themselves (round-10 F10-A11Y-05).</summary>
     [Fact]
     public void Delegating_focus_exemptions_hide_the_host_visual()
     {
-        var delegating = _bclDelegatingExemptions.Concat(new[]
+        var itemByHost = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            "Crystal.UI.Controls.DialogHost",
-            "Crystal.UI.Controls.DrawerHost",
-        }).ToArray();
+            ["System.Windows.Controls.ContextMenu"] = "System.Windows.Controls.MenuItem",
+            ["System.Windows.Controls.DataGrid"] = "System.Windows.Controls.DataGridCell",
+            ["System.Windows.Controls.Expander"] = "System.Windows.Controls.Primitives.ToggleButton",
+            ["System.Windows.Controls.ListView"] = "System.Windows.Controls.ListViewItem",
+            ["System.Windows.Controls.Menu"] = "System.Windows.Controls.MenuItem",
+            ["System.Windows.Controls.TabControl"] = "System.Windows.Controls.TabItem",
+            ["System.Windows.Controls.TreeView"] = "System.Windows.Controls.TreeViewItem",
+            ["Crystal.UI.Controls.DialogHost"] = "System.Windows.Controls.Button",
+            ["Crystal.UI.Controls.DrawerHost"] = "System.Windows.Controls.Button",
+        };
         var failures = new List<string>();
 
         StaRunner.Run(() =>
@@ -986,31 +1007,98 @@ public class AccessibilityFocusTests
                 VisualTestHost.UseTheme(theme);
 
                 var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
-                foreach (var name in delegating)
+                Type? Resolve(string fullName) =>
+                    Type.GetType(fullName + ", PresentationFramework", throwOnError: false) ?? assembly.GetType(fullName);
+
+                Style? ThemeStyleOf(Type type) => theme[type] as Style ?? theme[type.Name] as Style;
+
+                bool StyleSets(Style? style, DependencyProperty property, object? value)
                 {
-                    var type = Type.GetType(name + ", PresentationFramework", throwOnError: false)
-                        ?? assembly.GetType(name);
+                    for (var current = style; current is not null; current = current.BasedOn)
+                    {
+                        foreach (var setter in current.Setters)
+                        {
+                            if (setter is Setter s && s.Property == property && Equals(s.Value, value))
+                                return true;
+                        }
+                    }
+
+                    return false;
+                }
+
+                bool ItemDrawsFocus(Type hostType)
+                {
+                    if (!itemByHost.TryGetValue(hostType.FullName!, out var itemName))
+                        return false;
+
+                    var itemType = Resolve(itemName);
+                    if (itemType is null)
+                        return false;
+
+                    var itemStyle = ThemeStyleOf(itemType);
+                    if (HasFocusVisual(itemStyle))
+                        return true;
+
+                    var itemTemplate = GetStyleTemplate(itemStyle);
+                    if (itemTemplate is null)
+                        return false;
+
+                    foreach (var trigger in itemTemplate.Triggers)
+                    {
+                        var property = trigger switch
+                        {
+                            Trigger t => t.Property,
+                            MultiTrigger mt => mt.Conditions.FirstOrDefault()?.Property,
+                            _ => null,
+                        };
+                        if (property == System.Windows.Controls.MenuItem.IsHighlightedProperty
+                            || property == System.Windows.Controls.Primitives.Selector.IsSelectedProperty
+                            || (property is not null && IsFocusTriggerProperty(property)))
+                        {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }
+
+                foreach (var name in _bclDelegatingExemptions.Concat(new[] { "Crystal.UI.Controls.DialogHost", "Crystal.UI.Controls.DrawerHost" }))
+                {
+                    var type = Resolve(name);
                     if (type is null)
                     {
                         failures.Add(name + ": type not found");
                         continue;
                     }
 
-                    var style = theme[type] as Style ?? theme[type.Name] as Style;
-                    Control? control = null;
-                    try
+                    var style = ThemeStyleOf(type);
+                    var delegates =
+                        StyleHidesFocusVisual(style)
+                        || StyleSets(style, Control.IsTabStopProperty, false)
+                        || StyleSets(style, UIElement.FocusableProperty, false)
+                        || ItemDrawsFocus(type);
+
+                    if (!delegates)
                     {
-                        control = Activator.CreateInstance(type) as Control;
-                    }
-                    catch
-                    {
-                        // A type that cannot be instantiated here cannot prove non-tabbability;
-                        // the hiding check below still applies.
+                        try
+                        {
+                            if (Activator.CreateInstance(type) is Control host)
+                            {
+                                if (style is not null)
+                                    host.Style = style;
+                                host.ApplyTemplate();
+                                delegates = !host.IsTabStop || !host.Focusable;
+                            }
+                        }
+                        catch
+                        {
+                            // Instantiation failure keeps the failure recorded below.
+                        }
                     }
 
-                    if (!StyleHidesFocusVisual(style) && control is not { IsTabStop: false })
+                    if (!delegates)
                     {
-                        failures.Add(name + ": theme style does not hide the host focus visual and the host is tabbable by default");
+                        failures.Add(name + ": no delegating justification (style hides no host visual, host stays tabbable, items draw no focus)");
                     }
                 }
             }

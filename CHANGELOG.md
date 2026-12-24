@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.14.1] — 2026-12-24
+
+### Documentation
+
+- Round-11 audit report (`docs/AUDIT-2026-12-round11.md`): 157 findings (P0 1 · P1 11 · P2 55 · P3 90), average 6.54 (from 6.85). Report only; the P0 (inverted finite-tolerance check in the generated template, shipped since 1.13.0) heads slice 11-A.
+
 ## [1.14.0] — 2026-12-24
 
 ### Changed

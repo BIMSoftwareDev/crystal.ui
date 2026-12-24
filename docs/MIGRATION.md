@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.14.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.14.1" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -67,6 +67,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.14.1** — Documentation only: the round-11 audit report (`docs/AUDIT-2026-12-round11.md`). No code changes.
 - **1.14.0** — Guards and docs alignment: the Light tab indicator meets 3:1 (`Coral.4`) behind a 223/223 contrast parser; severity wording is unified (`Critical` / `Needs review`, pane tag colors by severity, "Soft · under X mm" rule tags); `AbortSearch` separates the short Status fragment from the full Snackbar sentence; the pin toggle name follows its state; `CrystalThemeKeys` is completed (31 additive constants). No breaking changes.
 - **1.13.0** — Template hardening: generated plugins marshal handler faults through a captured Dispatcher, queue raises per-entry, release queued busy on pane teardown, reject non-finite and same-set tolerance input, log per plugin assembly (`%LOCALAPPDATA%\\<AssemblyName>\\clash-search.log`), harden CSV export and label stub results as simulated. Library API and visuals unchanged.
 - **1.12.0** — Navigation toggles are the selection input (`IsChecked` re-asserts from `IsSelected` on cancel/veto/re-click, so screen readers no longer hear a diverged toggle state); rail items synthesize names from their icon when `Label` is empty; `ComboBoxItem` selection has a fill; window header command containers are no longer tab stops; Slider ticks honor `Padding`; `TreeView` virtualization matches `ListView`; the PopupBox toggle defaults to a localized name; nameless `PackIcon`s leave the automation tree.

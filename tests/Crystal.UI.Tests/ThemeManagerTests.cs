@@ -253,47 +253,14 @@ public class ThemeManagerTests
 
     private static void PoisonScheme(CrystalTheme theme, CrystalThemeVariant variant)
     {
-        // Setting Source loads immediately, so plant the missing URI in the backing
-        // field instead: the load is deferred to the first lookup (inside ApplyTheme),
-        // which is what makes the apply fail in SetTheme/Register, not here.
+        // BeginInit defers the Source load: the missing pack URI is only resolved on
+        // the first lookup (inside ApplyTheme's shadow preload), which is what makes
+        // the apply fail in SetTheme/Register, not here. EndInit is deliberately never
+        // called on the poisoned dictionary.
         var broken = new ResourceDictionary();
-
-        // Private fields may live on a base class (ResourceDictionaryBase), which
-        // GetFields on the derived type does not return — walk the hierarchy.
-        var fields = new List<FieldInfo>();
-        for (var type = typeof(ResourceDictionary); type is not null; type = type.BaseType)
-        {
-            fields.AddRange(type.GetFields(
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
-        }
-        var sourceField = fields.FirstOrDefault(field =>
-                field.FieldType == typeof(Uri) &&
-                field.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) >= 0)
-            ?? fields.FirstOrDefault(field => field.FieldType == typeof(Uri));
-        Assert.NotNull(sourceField);
-        var missingUri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);
-        sourceField!.SetValue(broken, missingUri);
-        Assert.Equal(missingUri, broken.Source);
-
-        // The field-only Source does not load by itself: the dictionary still looks
-        // initialized, so mark every init/state field uninitialized to make the first
-        // lookup load (and fail). Field shapes differ across TFMs, hence the broad match.
-        var initFields = fields.Where(field =>
-                (field.FieldType == typeof(bool) &&
-                 field.Name.IndexOf("init", StringComparison.OrdinalIgnoreCase) >= 0) ||
-                (field.FieldType.IsEnum &&
-                 (field.Name.IndexOf("initial", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                  field.Name.IndexOf("state", StringComparison.OrdinalIgnoreCase) >= 0)))
-            .ToList();
-        Assert.True(
-            initFields.Count > 0,
-            "ResourceDictionary fields: " + string.Join(", ", fields.Select(field => field.Name + ":" + field.FieldType.Name)));
-        foreach (var initField in initFields)
-        {
-            initField.SetValue(
-                broken,
-                initField.FieldType == typeof(bool) ? false : Enum.ToObject(initField.FieldType, 0));
-        }
+        var init = (System.ComponentModel.ISupportInitialize)broken;
+        init.BeginInit();
+        broken.Source = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);
         ThemeCacheOf(theme)[variant] = broken;
     }
 

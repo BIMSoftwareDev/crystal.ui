@@ -3,6 +3,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Shell;
 using System.Windows.Threading;
+using System.Windows.Automation;
+using System.Windows.Controls.Primitives;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -13,16 +16,19 @@ namespace Crystal.UI.Controls
     [TemplatePart(Name = _partSnackbar, Type = typeof(Snackbar))]
     [TemplatePart(Name = _partBanner, Type = typeof(Banner))]
     [TemplatePart(Name = _partDialogHost, Type = typeof(DialogHost))]
+    [TemplatePart(Name = _partPinButton, Type = typeof(ToggleButton))]
     public partial class CrystalWindow : Window, IModalHost
     {
         private const string _partSnackbar = "PART_Snackbar";
         private const string _partBanner = "PART_Banner";
         private const string _partDialogHost = "PART_DialogHost";
+        private const string _partPinButton = "PinButton";
         private const double _defaultResizeBorder = 8d;
 
         private readonly SnackbarMessageQueue _snackbarQueue = new();
         private Snackbar? _snackbar;
         private Banner? _banner;
+        private ToggleButton? _pinButton;
         private Action? _bannerClosedCallback;
         private int _modalDepth;
         private volatile bool _isClosed;
@@ -70,9 +76,47 @@ namespace Crystal.UI.Controls
 
             _snackbar = AttachSnackbar(_snackbar);
             _banner = AttachBanner(_banner);
+            AttachPinButton();
 
             SyncWindowChrome();
         }
+
+        private void AttachPinButton()
+        {
+            if (_pinButton is not null)
+            {
+                _pinButton.Checked -= OnPinToggleChecked;
+                _pinButton.Unchecked -= OnPinToggleUnchecked;
+                _pinButton = null;
+            }
+
+            _pinButton = GetTemplateChild(_partPinButton) as ToggleButton;
+            if (_pinButton is not null)
+            {
+                _pinButton.Checked += OnPinToggleChecked;
+                _pinButton.Unchecked += OnPinToggleUnchecked;
+                ApplyPinAutomationName();
+            }
+        }
+
+        // The XAML trigger sets the name from x:Static values resolved at template load;
+        // re-reading CrystalStrings here (template apply + every toggle) picks up a
+        // runtime culture switch at the next toggle (round-11 F11-I18N-01).
+        private void ApplyPinAutomationName()
+        {
+            if (_pinButton is null)
+            {
+                return;
+            }
+
+            var text = (_pinButton.IsChecked ?? Topmost) ? CrystalStrings.WindowUnpinToolTip : CrystalStrings.WindowPinToolTip;
+            AutomationProperties.SetName(_pinButton, text);
+            _pinButton.ToolTip = text;
+        }
+
+        private void OnPinToggleChecked(object sender, RoutedEventArgs e) => ApplyPinAutomationName();
+
+        private void OnPinToggleUnchecked(object sender, RoutedEventArgs e) => ApplyPinAutomationName();
 
         /// <summary>Re-applies the window chrome when the <c>ResizeMode</c> changes.</summary>
         /// <param name="e">The event data of the property change.</param>
@@ -95,6 +139,13 @@ namespace Crystal.UI.Controls
             {
                 _banner.Closed -= OnPartBannerClosed;
                 _banner = null;
+            }
+
+            if (_pinButton is not null)
+            {
+                _pinButton.Checked -= OnPinToggleChecked;
+                _pinButton.Unchecked -= OnPinToggleUnchecked;
+                _pinButton = null;
             }
 
             if (_snackbar is not null)

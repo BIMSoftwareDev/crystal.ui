@@ -130,6 +130,7 @@ namespace Crystal.UI.Controls
         private PopupEx? _popup;
         private ContentControl? _popupContentControl;
         private ToggleButton? _toggleButton;
+        private bool _toggleNameAppliedByCode;
         private Point _popupPointFromLastRequest;
         private Point _lastRelativePosition;
         private bool _isLayoutUpdatedSubscribed;
@@ -162,17 +163,49 @@ namespace Crystal.UI.Controls
         public CustomPopupPlacementCallback PopupPlacementMethod => GetPopupPlacement;
 
         /// <summary>
-        /// Applies the toggle automation name: the explicit <see cref="ToggleAutomationName"/>
-        /// when set, otherwise the localized default, so an icon-only toggle is never unnamed.
+        /// Applies the toggle automation name. Precedence (round-11 CMP-06/F11-A11Y-03):
+        /// an explicit <see cref="ToggleAutomationName"/> wins; visible text content outranks
+        /// the localized default (WCAG Label-in-Name: voice-control users must be able to target
+        /// the button by what they see); a name supplied by the toggle style/template is
+        /// respected; only a toggle that would otherwise be unnamed gets the localized default.
+        /// Re-read on popup open so a runtime culture switch is picked up (F11-I18N-01).
         /// </summary>
         private void ApplyToggleAutomationName()
         {
-            if (_toggleButton != null)
+            if (_toggleButton is null)
             {
-                AutomationProperties.SetName(_toggleButton,
-                    !string.IsNullOrWhiteSpace(ToggleAutomationName) ? ToggleAutomationName : CrystalStrings.PopupBoxMoreActions);
+                return;
             }
+
+            if (!string.IsNullOrWhiteSpace(ToggleAutomationName))
+            {
+                AutomationProperties.SetName(_toggleButton, ToggleAutomationName);
+                _toggleNameAppliedByCode = true;
+                return;
+            }
+
+            if (_toggleButton.Content is string text && !string.IsNullOrWhiteSpace(text))
+            {
+                if (_toggleNameAppliedByCode)
+                {
+                    AutomationProperties.SetName(_toggleButton, null);
+                    _toggleNameAppliedByCode = false;
+                }
+
+                return;
+            }
+
+            if (!_toggleNameAppliedByCode &&
+                !string.IsNullOrWhiteSpace(AutomationProperties.GetName(_toggleButton)))
+            {
+                return;
+            }
+
+            AutomationProperties.SetName(_toggleButton, CrystalStrings.PopupBoxMoreActions);
+            _toggleNameAppliedByCode = true;
         }
+
+        private void PopupOnOpened(object? sender, EventArgs e) => ApplyToggleAutomationName();
 
         private static void OnToggleAutomationNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => (d as PopupBox)?.ApplyToggleAutomationName();
@@ -186,13 +219,17 @@ namespace Crystal.UI.Controls
                 _toggleButton.PreviewMouseLeftButtonUp -= ToggleButtonOnPreviewMouseLeftButtonUp;
 
             if (_popup is not null)
+            {
                 _popup.PreviewKeyDown -= PopupOnPreviewKeyDown;
+                _popup.Opened -= PopupOnOpened;
+            }
 
             base.OnApplyTemplate();
 
             _popup = GetTemplateChild(PopupPartName) as PopupEx;
             _popupContentControl = GetTemplateChild(PopupContentControlPartName) as ContentControl;
             _toggleButton = GetTemplateChild(TogglePartName) as ToggleButton;
+            _toggleNameAppliedByCode = false;
             ApplyToggleAutomationName();
 
             if (_popup is not null)
@@ -200,6 +237,7 @@ namespace Crystal.UI.Controls
                 _popup.CommandBindings.Clear();
                 _popup.CommandBindings.Add(new CommandBinding(ClosePopupCommand, OnClosePopupCommandExecuted));
                 _popup.PreviewKeyDown += PopupOnPreviewKeyDown;
+                _popup.Opened += PopupOnOpened;
             }
 
             if (_toggleButton is not null)

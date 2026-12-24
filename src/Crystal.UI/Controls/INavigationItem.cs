@@ -12,7 +12,9 @@ namespace Crystal.UI.Controls
         /// </summary>
         bool IsSelectable { get; set; }
         /// <summary>
-        /// Whether the item is currently selected.
+        /// Whether the item is currently selected. Setting this directly is reconciled by the
+        /// owning navigation host into its selection (round-11 CMP-04): selecting an item adopts
+        /// it as the host's selection, deselecting the selected item clears the selection.
         /// </summary>
         bool IsSelected { get; set; }
         /// <summary>

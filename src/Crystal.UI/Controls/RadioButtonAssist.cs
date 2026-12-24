@@ -65,7 +65,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Converter that turns the size of the indicator into a uniform corner radius of half that size.</summary>
-        public static IValueConverter HalfRadiusConverter { get; } = new HalfToCornerRadiusConverter();
+        public static IValueConverter HalfRadiusConverter { get; } = HalfToCornerRadiusConverter.Instance;
         /// <summary>Converter that grows a corner radius by the converter parameter, used to lay out the focus ring around the indicator.</summary>
         public static IValueConverter FocusRingRadiusConverter { get; } = new AddCornerRadiusConverter();
 

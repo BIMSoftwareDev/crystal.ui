@@ -26,6 +26,9 @@ namespace Crystal.UI.Theming
 
         private readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _themeCache = new();
         private ResourceDictionary? _currentTheme;
+
+        /// <summary>The scheme dictionary currently applied to this theme, if any (the elevation resolver's active-instance source).</summary>
+        internal ResourceDictionary? CurrentScheme => _currentTheme;
         private ResourceDictionary? _controlsDictionary;
 
         private double _baseRadius = DefaultBaseRadius;
@@ -46,8 +49,10 @@ namespace Crystal.UI.Theming
         /// <param name="theme">The theme variant the dictionary is built for.</param>
         /// <param name="baseRadius">The base corner radius the theme uses, a finite number greater than or equal to zero.</param>
         /// <param name="includeControls">Whether the keys of the control library are included in the dictionary.</param>
-        /// <remarks>Creating a theme selects it globally through <see cref="ThemeManager.SetTheme" /> for the
-        /// given variant; construct themes through <see cref="ThemeManager" /> when that is not wanted.</remarks>
+        /// <remarks>Creating a theme initializes it first, then selects it globally through
+        /// <see cref="ThemeManager.SetTheme" /> for the given variant (round-11 F11-ARCH-01; a failed
+        /// switch leaves it on the previously active variant); construct themes through
+        /// <see cref="ThemeManager" /> when that is not wanted.</remarks>
         public CrystalTheme(
             CrystalThemeVariant theme,
             double baseRadius = DefaultBaseRadius,
@@ -58,8 +63,8 @@ namespace Crystal.UI.Theming
 
             _baseRadius = baseRadius;
             _includeControls = includeControls;
-            ThemeManager.SetTheme(theme);
             EnsureInitialized();
+            ThemeManager.SetTheme(theme);
         }
 
         /// <summary>
@@ -212,7 +217,7 @@ namespace Crystal.UI.Theming
             }
 
             _currentTheme = next;
-            ElevationInfo.Preload(theme, this);
+            ElevationInfo.Preload(theme, next);
         }
 
         /// <summary>

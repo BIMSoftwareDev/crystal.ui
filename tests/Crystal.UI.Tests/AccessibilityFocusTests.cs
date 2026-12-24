@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Reflection;
 using System.Xml.Linq;
 using Crystal.UI.Tests.Visual;
 using Crystal.UI.Theming;
@@ -986,6 +987,94 @@ public class AccessibilityFocusTests
                 ThemeManager.SetTheme(initial);
             }
         });
+    }
+
+
+    /// <summary>Round-11 CMP-06: visible toggle text outranks the localized default name
+    /// (WCAG Label-in-Name) — a text-bearing PopupBox toggle is not renamed to "More actions".</summary>
+    [Fact]
+    public void PopupBox_toggle_visible_text_wins_over_the_localized_default()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var popupBox = new Crystal.UI.Controls.PopupBox { ToggleContent = "Actions" };
+                popupBox.Style = theme[typeof(Crystal.UI.Controls.PopupBox)] as Style;
+                popupBox.ApplyTemplate();
+
+                var toggle = FindNamedToggle(popupBox);
+                Assert.NotNull(toggle);
+                Assert.Null(System.Windows.Automation.AutomationProperties.GetName(toggle));
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    /// <summary>Round-11 F11-I18N-01: the toggle name is re-read from CrystalStrings when the
+    /// popup opens (the opened handler calls the same apply method invoked here), so a runtime
+    /// culture switch is picked up instead of freezing the apply-time language.</summary>
+    [Fact]
+    public void PopupBox_toggle_name_is_reread_on_open_after_a_culture_switch()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var initialCulture = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var popupBox = new Crystal.UI.Controls.PopupBox();
+                popupBox.Style = theme[typeof(Crystal.UI.Controls.PopupBox)] as Style;
+                popupBox.ApplyTemplate();
+
+                var toggle = FindNamedToggle(popupBox);
+                Assert.NotNull(toggle);
+                var englishName = System.Windows.Automation.AutomationProperties.GetName(toggle);
+                Assert.Equal(Crystal.UI.Localization.CrystalStrings.PopupBoxMoreActions, englishName);
+
+                System.Globalization.CultureInfo.CurrentUICulture =
+                    System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+                var apply = typeof(Crystal.UI.Controls.PopupBox).GetMethod(
+                    "ApplyToggleAutomationName", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(apply);
+                apply!.Invoke(popupBox, null);
+
+                var germanName = System.Windows.Automation.AutomationProperties.GetName(toggle);
+                Assert.Equal(Crystal.UI.Localization.CrystalStrings.PopupBoxMoreActions, germanName);
+                Assert.NotEqual(englishName, germanName);
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = initialCulture;
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    private static System.Windows.Controls.Primitives.ToggleButton? FindNamedToggle(DependencyObject root)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is FrameworkElement element && element.Name == "PART_Toggle")
+                return element as System.Windows.Controls.Primitives.ToggleButton;
+            var found = FindNamedToggle(child);
+            if (found is not null)
+                return found;
+        }
+
+        return null;
     }
 
     /// <summary>A delegating exemption is only valid while the host actually delegates:

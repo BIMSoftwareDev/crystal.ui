@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
 using Crystal.UI.Controls;
 using Crystal.UI.Localization;
@@ -79,4 +81,41 @@ public class CrystalWindowHeaderTests
             }
         });
     }
+
+    /// <summary>Round-11 F11-I18N-01: after a runtime culture switch the pin toggle's name and
+    /// tooltip are re-read from CrystalStrings at the next toggle (the XAML x:Static trigger
+    /// values were resolved at template load).</summary>
+    [Fact]
+    public void PinButton_name_and_tooltip_reread_the_culture_on_toggle()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var initialCulture = CultureInfo.CurrentUICulture;
+            var window = new CrystalWindow();
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                window.ApplyTemplate();
+
+                var toggle = window.Template?.FindName("PinButton", window) as ToggleButton;
+                Assert.NotNull(toggle);
+                Assert.Equal(CrystalStrings.WindowPinToolTip, AutomationProperties.GetName(toggle));
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+                toggle!.IsChecked = true;
+
+                Assert.True(window.Topmost);
+                Assert.Equal(CrystalStrings.WindowUnpinToolTip, AutomationProperties.GetName(toggle));
+                Assert.Equal(CrystalStrings.WindowUnpinToolTip, toggle.ToolTip);
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = initialCulture;
+                window.Close();
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
 }

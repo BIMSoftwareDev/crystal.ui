@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using Crystal.UI.Controls;
+using Crystal.UI.Theming;
 
 namespace Crystal.UI.Converters
 {
@@ -126,7 +127,7 @@ namespace Crystal.UI.Converters
         {
             return value switch
             {
-                Elevation elevation => ElevationAssist.GetDropShadow(elevation),
+                Elevation elevation => ElevationInfo.GetDropShadow((int)elevation),
                 _ => null
             };
         }

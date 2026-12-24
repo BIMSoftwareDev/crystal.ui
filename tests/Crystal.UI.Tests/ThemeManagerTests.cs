@@ -1,4 +1,7 @@
-﻿using Crystal.UI.Theming;
+﻿using System.Reflection;
+using System.Windows;
+using Crystal.UI.Controls;
+using Crystal.UI.Theming;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -240,4 +243,124 @@ public class ThemeManagerTests
         GC.WaitForPendingFinalizers();
         GC.Collect();
     }
+
+    private static Dictionary<CrystalThemeVariant, ResourceDictionary> ThemeCacheOf(CrystalTheme theme)
+    {
+        var field = typeof(CrystalTheme).GetField("_themeCache", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return (Dictionary<CrystalThemeVariant, ResourceDictionary>)field!.GetValue(theme)!;
+    }
+
+    private static void PoisonScheme(CrystalTheme theme, CrystalThemeVariant variant)
+    {
+        ThemeCacheOf(theme)[variant] = new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute)
+        };
+    }
+
+    /// <summary>Round-11 F11-ARCH-01: a partial apply failure aborts the switch — no flip,
+    /// no ThemeChanged, applied themes rolled back; removing the fault lets the retry succeed.</summary>
+    [Fact]
+    public void SetTheme_partial_failure_rolls_back_without_flipping_or_announcing()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var target = initial == CrystalThemeVariant.Dark ? CrystalThemeVariant.Light : CrystalThemeVariant.Dark;
+            var good = new CrystalTheme(initial, includeControls: false);
+            var faulty = new CrystalTheme(initial, includeControls: false);
+            PoisonScheme(faulty, target);
+
+            CrystalThemeChangedEventArgs? raised = null;
+            void Handler(object? sender, CrystalThemeChangedEventArgs e) => raised = e;
+            ThemeManager.ThemeChanged += Handler;
+            try
+            {
+                ThemeManager.SetTheme(target);
+
+                Assert.Equal(initial, ThemeManager.Theme);
+                Assert.Null(raised);
+                Assert.Same(ThemeCacheOf(good)[initial], good.CurrentScheme);
+
+                ThemeCacheOf(faulty).Remove(target);
+                ThemeManager.SetTheme(target);
+
+                Assert.Equal(target, ThemeManager.Theme);
+                Assert.NotNull(raised);
+                Assert.Equal(initial, raised!.OldTheme);
+                Assert.Equal(target, raised.NewTheme);
+            }
+            finally
+            {
+                ThemeManager.ThemeChanged -= Handler;
+                ThemeCacheOf(faulty).Remove(target);
+                ThemeCacheOf(faulty).Remove(initial);
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    /// <summary>Round-11 F11-ARCH-01: a theme whose first apply throws is not registered
+    /// (registration happens after application), and registering it works once fixed.</summary>
+    [Fact]
+    public void Register_with_a_throwing_apply_does_not_register_the_theme()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var theme = new CrystalTheme();
+            PoisonScheme(theme, initial);
+            try
+            {
+                Assert.ThrowsAny<Exception>(() => ThemeManager.Register(theme));
+                Assert.NotSame(theme, ThemeManager.FindCurrentInstance());
+
+                ThemeCacheOf(theme).Remove(initial);
+                ThemeManager.Register(theme);
+                Assert.Same(theme, ThemeManager.ElevationTheme);
+            }
+            finally
+            {
+                ThemeCacheOf(theme).Remove(initial);
+            }
+        });
+    }
+
+    private static WeakReference<CrystalTheme> CreateWeakTheme(CrystalThemeVariant variant)
+    {
+        var theme = new CrystalTheme(variant, includeControls: false);
+        return new WeakReference<CrystalTheme>(theme);
+    }
+
+    /// <summary>Round-11 F11-PERF-02: ElevationInfo caches the scheme dictionary, not the
+    /// theme root — once superseded, the first theme is collectable while shadows still resolve.</summary>
+    [Fact]
+    public void ElevationCache_does_not_retain_the_theme_root()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                var weak = CreateWeakTheme(CrystalThemeVariant.Light);
+
+                // A second registration replaces the elevation hint (and preloads its scheme).
+                _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+
+                Assert.False(weak.TryGetTarget(out _), "the superseded theme root should be collectable");
+                Assert.NotNull(ElevationAssist.GetDropShadow(Elevation.Small));
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
 }

@@ -255,4 +255,90 @@ public class NavigationFunnelTests
             }
         });
     }
+
+    [Fact]
+    public void Direct_IsSelected_writes_are_reconciled_into_SelectedItem()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                Assert.Same(first, navigation.SelectedItem);
+
+                second.IsSelected = true;
+                PumpUntil(
+                    () => ReferenceEquals(navigation.SelectedItem, second) && !first.IsSelected,
+                    "selecting an item directly adopts it and unselects the previous one");
+
+                second.IsSelected = false;
+                PumpUntil(
+                    () => navigation.SelectedItem is null,
+                    "deselecting the selected item directly clears the selection");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void A_toggle_inside_item_content_is_not_selection_input()
+    {
+        StaRunner.Run(() =>
+        {
+            var inner = new ToggleButton { Content = "inner" };
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second", Icon = inner };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                Assert.Same(first, navigation.SelectedItem);
+
+                inner.IsChecked = true;
+                Pump();
+
+                Assert.Same(first, navigation.SelectedItem);
+                Assert.True(first.IsSelected);
+                Assert.False(second.IsSelected);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void The_select_command_rejects_non_selectable_items()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var header = new FirstLevelNavigationItem { Label = "Header", IsSelectable = false };
+            var navigation = new SideNavigation { Items = new INavigationItem[] { first, header } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                var willSelectCount = 0;
+                navigation.WillSelectNavigationItem += (_, _) => willSelectCount++;
+
+                SideNavigationCommands.SelectNavigationItemCommand.Execute(header, navigation);
+                Pump();
+
+                Assert.Same(first, navigation.SelectedItem);
+                Assert.Equal(0, willSelectCount);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
 }

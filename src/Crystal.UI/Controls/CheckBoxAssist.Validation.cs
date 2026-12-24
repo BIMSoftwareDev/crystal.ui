@@ -91,37 +91,6 @@ namespace Crystal.UI.Controls
         #endregion Validation & Error State
         #region Internal Converters
 
-
-
-        private sealed class HalfToCornerRadiusConverter : IValueConverter
-        {
-            /// <summary>
-            /// Returns a uniform corner radius of half the size given by the value, or an empty radius when the value
-            /// is not a positive finite number.
-            /// </summary>
-            /// <param name="value">The value produced by the binding source.</param>
-            /// <param name="targetType">The type of the binding target property.</param>
-            /// <param name="parameter">The converter parameter to use.</param>
-            /// <param name="culture">The culture to use in the conversion.</param>
-            public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            {
-                if (value is double size && !double.IsNaN(size) && !double.IsInfinity(size) && size > 0.0)
-                {
-                    return new CornerRadius(size * 0.5);
-                }
-
-                return default(CornerRadius);
-            }
-
-            /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
-            /// <param name="value">The value that the binding target produces.</param>
-            /// <param name="targetType">The type of the binding target property.</param>
-            /// <param name="parameter">The converter parameter to use.</param>
-            /// <param name="culture">The culture to use in the conversion.</param>
-            public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-                => Binding.DoNothing;
-        }
-
         private sealed class SwitchThumbOffsetMultiConverter : IMultiValueConverter
         {
             /// <summary>

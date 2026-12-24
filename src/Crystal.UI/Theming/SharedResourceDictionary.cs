@@ -9,12 +9,19 @@ namespace Crystal.UI.Theming
     /// Resource dictionary that loads each source URI once per thread and merges a private copy of
     /// the shared snapshot into every instance that asks for the same URI. The cached snapshot
     /// itself never escapes (F10-ARCH-02), so no consumer can mutate another instance's view by
-    /// editing an entry through <c>MergedDictionaries</c>.
+    /// editing an entry through <c>MergedDictionaries</c>. Copies are shallow and flattened
+    /// (round-11 F11-ARCH-03): values are shared by reference and the merged graph's structure
+    /// and dictionary identity are not preserved in the copy, so consumers must not mutate
+    /// shared values (the theme brushes are frozen).
     /// </summary>
     public sealed class SharedResourceDictionary : ResourceDictionary
     {
+        // Bounded retention (round-11 F11-ARCH-03): past MaxCachedSnapshots the per-thread
+        // cache is cleared wholesale; snapshots reload lazily on the next request.
+        private const int MaxCachedSnapshots = 64;
+
         // Per-thread by design: WPF resource dictionaries are thread-affine, so no lock is needed.
-        // Snapshots are retained for the thread's lifetime by design (one per theme URI).
+        // Snapshots are retained per thread (one per theme URI), bounded as above.
         [ThreadStatic]
         private static Dictionary<Uri, ResourceDictionary>? _sharedCache;
 
@@ -37,7 +44,21 @@ namespace Crystal.UI.Theming
             set
             {
                 if (value is null)
-                    throw new ArgumentNullException(nameof(value));
+                {
+                    // Match ResourceDictionary.Source: null clears the contribution
+                    // instead of throwing (round-11 F11-ARCH-03).
+                    if (_mergedCached is not null)
+                    {
+                        MergedDictionaries.Remove(_mergedCached);
+                        _mergedCached = null;
+                    }
+
+                    if (base.Source is not null)
+                        base.Source = null;
+
+                    _source = null;
+                    return;
+                }
 
                 // Re-setting the same URI while its snapshot copy is merged is a no-op.
                 if (_source == value && _mergedCached is not null)
@@ -72,20 +93,31 @@ namespace Crystal.UI.Theming
 
                     if (!_sharedCache.TryGetValue(value, out var cached))
                     {
-                        // Load into a separate snapshot dictionary and cache it only after a
-                        // successful load: a reentrant request during the load loads its own
-                        // complete snapshot (theme file graphs are acyclic), and a failed load
+                        // Load into a separate snapshot and cycle-check it BEFORE caching
+                        // (round-11 F11-ARCH-03): a rolled-back cyclic graph must not stay
+                        // cached, or the next request would merge the poisoned snapshot.
+                        // A reentrant request during the load loads its own complete
+                        // snapshot (theme file graphs are acyclic), and a failed load
                         // caches nothing. The cache never holds a requesting instance.
                         cached = new ResourceDictionary();
                         cached.Source = value;
+
+                        // Transitive cycle guard: never merge a snapshot whose merged descendants
+                        // already contain this instance (A->B->A would loop resource lookups).
+                        if (ContainsTransitively(cached, this))
+                            throw new InvalidOperationException(
+                                $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
+
+                        if (_sharedCache.Count >= MaxCachedSnapshots)
+                            _sharedCache.Clear();
+
                         _sharedCache[value] = cached;
                     }
-
-                    // Transitive cycle guard: never merge a snapshot whose merged descendants
-                    // already contain this instance (A->B->A would loop resource lookups).
-                    if (ContainsTransitively(cached, this))
+                    else if (ContainsTransitively(cached, this))
+                    {
                         throw new InvalidOperationException(
                             $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
+                    }
 
                     // Merge an instance-local copy of the snapshot: the cached snapshot itself
                     // never escapes, so editing an entry through this instance's

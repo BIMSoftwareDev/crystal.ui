@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.ComponentModel;
 using System.Windows.Controls.Primitives;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
@@ -327,6 +328,9 @@ namespace Crystal.UI.Controls
         private INavigationItem? _pendingNavigationItem;
         private ToggleButton? _pendingToggleButton;
 
+        // Items whose IsSelected the host currently reconciles (round-11 CMP-04).
+        private readonly List<INavigationItem> _trackedItems = [];
+
         /// <summary>
         /// Initializes a new instance of the <c>SideNavigation</c> class and binds the selection command.
         /// </summary>
@@ -371,6 +375,8 @@ namespace Crystal.UI.Controls
             {
                 items.CollectionChanged -= ItemsCollectionChanged;
             }
+
+            UntrackItems();
         }
 
         private static void ItemsChangedHandler(DependencyObject obj, DependencyPropertyChangedEventArgs args)
@@ -459,7 +465,29 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // Only this host's own item toggles are selection input (round-11 CMP-03):
+            // functional toggles inside item content and nested navigations keep their
+            // own behavior instead of being hijacked by the bubbling funnel.
+            if (!IsItemToggleOfThisHost(toggleButton))
+            {
+                return;
+            }
+
             INavigationItem? navigationItem = toggleButton.DataContext as INavigationItem;
+            if (navigationItem is null)
+            {
+                // A toggle without an item DataContext is not selection input; only the
+                // explicit SelectNavigationItem command may clear the selection (CMP-05).
+                return;
+            }
+
+            // Legacy templates that bind the select command to the toggle itself route
+            // the click through the command; funnelling it here too would run the
+            // WillSelect logic twice (round-11 CMP-05).
+            if (ReferenceEquals(toggleButton.Command, SideNavigationCommands.SelectNavigationItemCommand))
+            {
+                return;
+            }
 
             // Selection is serialized: a toggle arriving while an async WillSelect callback is
             // in flight is latched (latest request wins) and processed right after, so the
@@ -534,8 +562,98 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Whether the toggle is this host's item toggle: its container sits in this
+        /// host's items control with no other toggle or navigation host in between (round-11 CMP-03).</summary>
+        private bool IsItemToggleOfThisHost(ToggleButton toggle)
+        {
+            var sawItemsControl = false;
+            for (DependencyObject? current = VisualTreeHelper.GetParent(toggle);
+                 current is not null;
+                 current = VisualTreeHelper.GetParent(current))
+            {
+                if (current is ToggleButton)
+                {
+                    return false;
+                }
+
+                if (ReferenceEquals(current, NavigationItemsControl))
+                {
+                    sawItemsControl = true;
+                }
+                else if (current is SideNavigation other)
+                {
+                    return sawItemsControl && ReferenceEquals(other, this);
+                }
+            }
+
+            return false;
+        }
+
+        private void TrackItems(IList<INavigationItem> items)
+        {
+            UntrackItems();
+            foreach (var item in items)
+            {
+                if (item is INotifyPropertyChanged notifying)
+                {
+                    notifying.PropertyChanged += OnNavigationItemPropertyChanged;
+                }
+            }
+
+            _trackedItems.AddRange(items);
+        }
+
+        private void UntrackItems()
+        {
+            foreach (var item in _trackedItems)
+            {
+                if (item is INotifyPropertyChanged notifying)
+                {
+                    notifying.PropertyChanged -= OnNavigationItemPropertyChanged;
+                }
+            }
+
+            _trackedItems.Clear();
+        }
+
+        // Direct IsSelected writes are reconciled into SelectedItem (round-11 CMP-04):
+        // selecting an item adopts it (and unselects the rest via the selection handler),
+        // deselecting the current item clears the selection. Writes made by
+        // SelectedItemChangedHandler itself (under _isApplyingSelection) are the
+        // application of a selection, not consumer input, and are ignored here.
+        private void OnNavigationItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (_isApplyingSelection ||
+                e.PropertyName != nameof(INavigationItem.IsSelected) ||
+                sender is not INavigationItem item)
+            {
+                return;
+            }
+
+            if (item.IsSelected)
+            {
+                if (!ReferenceEquals(SelectedItem, item))
+                {
+                    SelectedItem = item;
+                }
+            }
+            else if (ReferenceEquals(SelectedItem, item))
+            {
+                SelectedItem = null;
+            }
+        }
+
         private async Task SelectNavigationItemAsync(INavigationItem? navigationItemToSelect)
         {
+            // Non-selectable items (section headers) can never become the selection,
+            // from any entry point (round-11 CMP-05). Checked before the WillSelect
+            // event so veto prompts do not fire for a selection that cannot happen.
+            if (navigationItemToSelect is { } item && !item.IsSelectable)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: ignoring the selection of the non-selectable navigation item '{item.GetType().Name}'.");
+                return;
+            }
+
             WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
             RaiseEvent(eventArgs);
 
@@ -575,6 +693,7 @@ namespace Crystal.UI.Controls
             }
 
             NavigationItemsControl.ItemsSource = navigationItems;
+            TrackItems(navigationItems);
 
             var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelected);
 

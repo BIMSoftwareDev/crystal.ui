@@ -15,7 +15,8 @@ namespace Crystal.UI.Controls
         private bool _isSelected;
 
         /// <summary>
-        /// Whether the item is currently selected.
+        /// Whether the item is currently selected. Setting this directly is reconciled by the
+        /// owning navigation host into its selection (round-11 CMP-04).
         /// </summary>
         public virtual bool IsSelected
         {

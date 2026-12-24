@@ -87,7 +87,7 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Converter that halves a size, turning it into the corner radius of a circle.
         /// </summary>
-        public static IValueConverter HalfRadiusConverter { get; } = new HalfToCornerRadiusConverter();
+        public static IValueConverter HalfRadiusConverter { get; } = HalfToCornerRadiusConverter.Instance;
         /// <summary>
         /// Multi-value converter that computes the horizontal offset of the switch thumb from its progress and the track width.
         /// </summary>

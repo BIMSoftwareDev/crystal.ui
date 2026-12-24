@@ -380,8 +380,29 @@ def audit_high_contrast() -> list[str]:
                 f"[HighContrast] {key}: expected SystemColors.{expected}, found {actual}")
 
     defined = set(re.findall(r'x:Key="(Crystal\.Brush\.[^"]+)"', text))
-    for key in sorted(defined - set(scheme)):
+    for key in sorted(defined - set(scheme) - {"Crystal.Brush.Overlay"}):
         problems.append(f"[HighContrast] {key}: defined but not mapped to a SystemColors entry")
+
+    # Overlay scrim (round-11 F11-DSGN-03): a literal black at the Light/Dark opacity, so
+    # it darkens under BOTH HC polarities (WindowTextColor is white under dark HC and
+    # would brighten the dimmed content). Assert the literal matches Light's and that
+    # foreground text over the composited scrim keeps 4.5:1 on both polarities.
+    overlay_re = r'x:Key="Crystal\.Brush\.Overlay"\s+Color="(#[0-9A-Fa-f]{6})"[^>]*Opacity="([\d.]+)"'
+    overlay_match = re.search(overlay_re, text)
+    light_match = re.search(overlay_re, (THEMES / "Schemes/Light.xaml").read_text(encoding="utf-8-sig"))
+    if overlay_match is None or light_match is None or overlay_match.groups() != light_match.groups():
+        found = overlay_match.groups() if overlay_match else "(not a literal)"
+        problems.append(f"[HighContrast] Crystal.Brush.Overlay: expected the Light literal scrim {light_match.groups() if light_match else '(missing)'}, found {found}")
+        rows.append(("FAIL", "Crystal.Brush.Overlay", str(found)))
+    else:
+        overlay_color, overlay_opacity = overlay_match.group(1), float(overlay_match.group(2))
+        for polarity, window_color, window_text in (("light HC", "#FFFFFF", "#000000"), ("dark HC", "#000000", "#FFFFFF")):
+            composited = blend(overlay_color, overlay_opacity, window_color)
+            ratio = contrast(window_text, composited)
+            status = "ok" if ratio >= 4.5 else "FAIL"
+            rows.append((status, f"Crystal.Brush.Overlay composite ({polarity})", f"{ratio:.2f}:1"))
+            if ratio < 4.5:
+                problems.append(f"[HighContrast] Crystal.Brush.Overlay composite ({polarity}): {ratio:.2f}:1 over {composited} is below 4.5:1")
 
     print(f"== HighContrast structure: {len(rows)} audited roles, {len(scheme)} SystemColors mappings of {len(defined)} defined brushes")
     for status, key, actual in sorted(rows):

@@ -40,6 +40,15 @@ namespace Crystal.UI.Theming
         private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
         private static readonly List<StrongThemeSubscription> _strongSubscriptions = [];
 
+        // The most recently registered/applied theme instance, as a cheap hint for
+        // ElevationInfo's active-instance shortcut (round-11 F11-PERF-03): reading it is
+        // a volatile field read instead of a target-snapshot allocation per shadow
+        // conversion. Replaced on every Register and successful SetTheme.
+        private static volatile CrystalTheme? _elevationTheme;
+
+        /// <summary>The most recently registered theme instance (the elevation resolver's active-instance hint).</summary>
+        internal static CrystalTheme? ElevationTheme => _elevationTheme;
+
         /// <summary>Theme variant every registered element is currently using; <c>Light</c> until changed.</summary>
         public static CrystalThemeVariant Theme { get; private set; } = CrystalThemeVariant.Light;
 
@@ -75,6 +84,9 @@ namespace Crystal.UI.Theming
         /// <summary>
         /// Switches the application theme to the given variant, updates every registered theme and raises
         /// <c>ThemeChanged</c>. Does nothing when the variant is already active. Call from the UI thread only.
+        /// If applying the variant fails for any registered theme, the switch is aborted
+        /// (round-11 F11-ARCH-01): already-applied themes are rolled back to the old variant
+        /// (best effort), <see cref="Theme"/> stays unchanged and <c>ThemeChanged</c> is not raised.
         /// </summary>
         /// <param name="theme">The theme variant to switch to.</param>
         public static void SetTheme(CrystalThemeVariant theme)
@@ -86,34 +98,51 @@ namespace Crystal.UI.Theming
 
             var old = Theme;
             var targets = SnapshotTargets();
+            var applied = new List<CrystalTheme>();
             var failures = 0;
             for (var i = targets.Count - 1; i >= 0; i--)
             {
                 try
                 {
                     targets[i].ApplyTheme(theme);
+                    applied.Add(targets[i]);
                 }
                 catch (Exception ex)
                 {
                     failures++;
-                    // One faulty registered theme must not block the switch for the others (F8-ARCH-01).
+                    // One faulty registered theme must not block the remaining applies;
+                    // the failure is handled by the abort below (F8-ARCH-01, F11-ARCH-01).
                     Trace.TraceError($"Crystal.UI: applying the {theme} theme to a registered theme failed: {ex}");
                 }
             }
 
-            if (failures == targets.Count && targets.Count > 0)
+            if (failures > 0)
             {
-                // Nothing applied: keep reporting the old variant instead of announcing a switch
-                // that never happened (F10-ARCH-01). Flipping after the apply loop is safe for
-                // shadow resolution because ElevationInfo keys its cache by source instance.
-                Trace.TraceError($"Crystal.UI: switching to {theme} failed for every registered theme; ThemeManager.Theme remains {old}.");
+                // Partial failure is inconsistency, not a switch (round-11 F11-ARCH-01):
+                // roll the applied targets back to the old variant (best effort), keep
+                // reporting the old variant and raise nothing. Rollback failures are
+                // traced per theme; the next successful SetTheme/Register re-applies.
+                var rollbackFailures = 0;
+                foreach (var appliedTheme in applied)
+                {
+                    try
+                    {
+                        appliedTheme.ApplyTheme(old);
+                    }
+                    catch (Exception ex)
+                    {
+                        rollbackFailures++;
+                        Trace.TraceError($"Crystal.UI: rolling back a registered theme to {old} failed: {ex}");
+                    }
+                }
+
+                Trace.TraceError($"Crystal.UI: switching to {theme} was aborted because {failures} registered theme(s) failed to apply it; ThemeManager.Theme remains {old} ({rollbackFailures} rollback failure(s)).");
                 return;
             }
 
             Theme = theme;
-
-            if (failures > 0)
-                Trace.TraceError($"Crystal.UI: {failures} registered theme(s) failed to apply {theme}; they remain on {old} until re-applied.");
+            if (applied.Count > 0)
+                _elevationTheme = applied[applied.Count - 1];
 
             var args = new CrystalThemeChangedEventArgs(old, theme);
             if (ThemeChanged is not null)
@@ -257,6 +286,10 @@ namespace Crystal.UI.Theming
         {
             VerifyAccess();
 
+            // Apply before registering (round-11 F11-ARCH-01): a throwing apply must not
+            // leave a half-initialized theme in the target list.
+            theme.ApplyTheme(Theme);
+
             lock (_targetsLock)
             {
                 var alreadyRegistered = false;
@@ -276,7 +309,7 @@ namespace Crystal.UI.Theming
                     _targets.Add(new WeakReference<CrystalTheme>(theme));
             }
 
-            theme.ApplyTheme(Theme);
+            _elevationTheme = theme;
         }
 
         /// <summary>

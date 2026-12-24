@@ -54,7 +54,7 @@ namespace Crystal.UI.Converters
         /// Returns the shared drop shadow effect registered for the given elevation.
         /// </summary>
         /// <param name="elevation">The elevation level whose shared drop shadow is returned.</param>
-        public static DropShadowEffect? Convert(Elevation elevation) => ElevationAssist.GetDropShadow(elevation);
+        public static DropShadowEffect? Convert(Elevation elevation) => ElevationInfo.GetDropShadow((int)elevation);
 
         private static DropShadowEffect? GetCachedClone(Elevation elevation)
         {

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.11.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.12.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to

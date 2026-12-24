@@ -4,6 +4,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-24
+
 ### Changed
 
 - Navigation selection is driven by the item toggles (F10-CMP-01, F10-A11Y-02): `SideNavigation` funnels `Checked`/`Unchecked` from the item `ToggleButton`s through the same selection logic as `SelectNavigationItemCommand`, so keyboard and UIA Toggle activation select exactly like a mouse click. On cancel, veto (`WillSelectNavigationItemCallbackAsync` returning true) or re-clicking the already-selected item, `IsChecked` is re-asserted from `IsSelected` instead of diverging from it; the item templates no longer bind the command.
@@ -20,7 +22,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Localized default name for the icon-only `PopupBox` toggle (F10-A11Y-06): `CrystalStrings.PopupBoxMoreActions` ("More actions") applies when `ToggleAutomationName` is null or empty, on template apply and on property change.
 - Two `CrystalStrings` properties with keys in all 21 resource files: `ComboBoxSearchTextBox` (`ComboBox.SearchTextBox`) and `PopupBoxMoreActions` (`PopupBox.MoreActions`).
-
 
 ## [1.11.0] — 2026-12-24
 

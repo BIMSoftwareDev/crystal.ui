@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.10.4] — 2026-12-24
+
+### Added
+
+- `docs/AUDIT-2026-12-round10.md` — the round-10 full audit by thirteen roles (133 findings: P0 0 · P1 10 · P2 54 · P3 69; average 6.69 → 6.85) with synthesis-verified regressions from slices 9-A–9-C (navigation ToggleButton divergence, template handler fault paths, contrast coverage denominator 221 of 223) and proposed slices 10-A…10-D. Report-only release — no code changes.
+
 ## [1.10.3] — 2026-12-24
 
 ### Changed

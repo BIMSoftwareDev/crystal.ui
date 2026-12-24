@@ -58,7 +58,7 @@ namespace Crystal.UI.Demo.ViewModels
 
             var content = kind switch
             {
-                SnackbarKind.Info => "An update of the Crystal.UI library to version 1.10.3 is available.",
+                SnackbarKind.Info => "An update of the Crystal.UI library to version 1.10.4 is available.",
                 SnackbarKind.Success => "The project changes were saved.",
                 SnackbarKind.Warning => "The session token expires in 5 minutes.",
                 SnackbarKind.Error => "Could not connect to the remote build server.",

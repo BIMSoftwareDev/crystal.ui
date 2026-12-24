@@ -1,7 +1,8 @@
 ﻿# Localization
 
-Crystal.UI ships twenty-one languages. All user-visible strings of the library are exposed as properties of
-`Crystal.UI.Localization.CrystalStrings`; XAML binds to them with
+Crystal.UI ships twenty-one languages. The library's localized strings are exposed as properties of
+`Crystal.UI.Localization.CrystalStrings` (the exceptions are listed under
+"What is localized, what is not" below); XAML binds to them with
 `{x:Static localization:CrystalStrings.Name}` and C# reads the same properties.
 
 | Language | Culture | Resource |
@@ -167,7 +168,7 @@ neutral English). Regional spellings without their own satellite resolve to the 
 - READMEs: 12 of the 21 UI languages have a localized README (en, ru, de, fr, it, es, ja, ko, pl,
   pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
   English README.
-- Not localized: the demo application and the sample windows (English, by design), developer-facing text
+- Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English, by design — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
 - The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
 - Not localized: the five `RoutedUICommand` texts (`Clear`, `Close` and similar command labels) and

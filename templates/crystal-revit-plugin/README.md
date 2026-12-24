@@ -67,6 +67,10 @@ they are not copied to the output.
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
    The default (2025) build also loads in Revit 2026 when placed in `Addins\2026\`
    (the 2025 API is forward-compatible for this template).
+
+   The template's own pane and window text is English-only by design: localize it via
+   `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`
+   (see `docs/LOCALIZATION.md` in the library repository).
 3. Launch Revit: on the Add-Ins tab open the “Crystal.UI” panel → “Clash search”; the pane opens on the right.
 
 ## More

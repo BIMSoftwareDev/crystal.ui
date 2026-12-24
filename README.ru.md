@@ -43,6 +43,8 @@
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — аудит раунда 4 по ролям: реестр (P0–P3), план и его закрытие в 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — аудит раунда 5 по ролям: реестр (P0–P3) и план дальнейших работ.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — шестой раунд аудита дизайн-системы: реестр находок (P0–P3) от тринадцати ролей и план после 1.3.2.
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Аудит раунда 8: реестр (P0–P3) по тринадцати ролям и план продолжения (срезы 8-A–8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Аудит раунда 9: средняя оценка 6,69, 164 находки (P0 0 · P1 8 · P2 54 · P3 102) и план продолжения (срезы 9-A–9-D).
 
 ## О проекте
 
@@ -134,7 +136,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -205,7 +207,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 Проект **`Crystal.UI.Demo`** служит живой документацией и песочницей дизайн-системы:
 - просмотр каждого варианта стилизации, цветовой схемы и состояния каждого контрола;
 - кнопка-инспектор **`</>`** рядом с любым примером (на базе `ShowMeTheXAML` и `AvalonEdit`) для просмотра и копирования готовой XAML-разметки;
-- мгновенная проверка компонентов в темах **Light / Dark** и при разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- мгновенная проверка компонентов в темах **Light / Dark / High Contrast** и при разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
 <img src="docs/1.png" alt="Экран 1" />
 <img src="docs/2.png" alt="Экран 2" />
@@ -276,7 +278,7 @@ HTML-превью — в `docs/preview/composites`.
 
 ### Сборка репозитория из исходников
 - **IDE:** Visual Studio 2022 (**17.13+** или **17.10+** с включённой поддержкой `.slnx`) или JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` и `.NET 10 SDK` (для CLI-сборки файла `.slnx` напрямую нужен **.NET SDK 10.0.100+** — его закрепляет `global.json`)
+- **SDK:** **.NET SDK 10.0.100+** (обязательно — `global.json` фиксирует 10.0.100), `.NET 8 SDK` (тесты net8.0-windows), `.NET Framework 4.8 Developer Pack` (цель net48)
 
 Клонирование и запуск демо-приложения из командной строки:
 

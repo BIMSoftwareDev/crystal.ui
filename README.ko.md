@@ -43,6 +43,8 @@
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 4차 역할별 감사: 발견 사항 등록부(P0–P3), 계획과 1.2.0에서의 종료.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 5차 역할별 감사: 발견 사항 등록부(P0–P3)와 후속 계획.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 6차 디자인 시스템 감사: 13개 역할의 지적 목록(P0–P3)과 1.3.2 이후 계획.
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 8라운드 감사: 13개 역할별 등록부(P0–P3)와 후속 계획(슬라이스 8-A~8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 9라운드 감사: 평균 6.69, 발견 164건(P0 0 · P1 8 · P2 54 · P3 102)와 후속 계획(슬라이스 9-A~9-D).
 
 ## 프로젝트 소개
 
@@ -134,7 +136,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -205,7 +207,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 **`Crystal.UI.Demo`** 프로젝트는 디자인 시스템의 살아 있는 문서이자 샌드박스입니다:
 - 모든 컨트롤의 스타일 변형, 색 구성표, 상태를 확인;
 - 각 예제 옆의 인스펙터 버튼 **`</>`**(`ShowMeTheXAML`과 `AvalonEdit` 기반)로 바로 사용할 수 있는 XAML 마크업을 보고 복사;
-- **Light / Dark** 테마와 다양한 **BaseRadius** 프리셋(`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`)에서 컴포넌트를 즉시 확인.
+- **Light / Dark / High Contrast** 테마와 다양한 **BaseRadius** 프리셋(`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`)에서 컴포넌트를 즉시 확인.
 
 <img src="docs/1.png" alt="화면 1" />
 <img src="docs/2.png" alt="화면 2" />
@@ -276,7 +278,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ### 소스에서 리포지토리 빌드
 - **IDE:** Visual Studio 2022(**17.13+**, 또는 `.slnx` 지원을 켠 **17.10+**) 또는 JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK`와 `.NET 10 SDK`(`.slnx` 파일을 CLI로 직접 빌드하려면 **.NET SDK 10.0.100+** 필요 — `global.json`에서 고정)
+- **SDK:** **.NET SDK 10.0.100+** (필수 — `global.json`이 10.0.100을 고정), `.NET 8 SDK` (net8.0-windows 테스트), `.NET Framework 4.8 Developer Pack` (net48 대상)
 
 명령줄에서 복제하고 데모 애플리케이션을 실행:
 

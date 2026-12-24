@@ -68,8 +68,7 @@ where `OverridesDefaultStyle` is not allowed, and the control fails during initi
 
 The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
 per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
-control styles (a few tens of milliseconds on the UI thread — measured ~29 ms on net8 and ~22 ms on
-net48 in CI, see [PERF.md](PERF.md)), so the DockablePane and every window should merge the same instance:
+control styles (a few tens of milliseconds on the UI thread — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
 
 ```csharp
 internal static class UiTheme
@@ -79,6 +78,8 @@ internal static class UiTheme
     // new CrystalTheme(variant) also calls ThemeManager.SetTheme(variant); RevitThemeSync keeps
     // ThemeManager in line with the Revit UI theme, so the first use picks up Light, Dark or High Contrast.
     public static CrystalTheme Shared => _shared ??= new CrystalTheme(ThemeManager.Theme);
+
+    internal static IntPtr MainWindowHandle { get; set; }
 }
 ```
 
@@ -130,16 +131,29 @@ internal static class RevitThemeSync
     {
         ApplyFromRevit();
         application.ThemeChanged += OnThemeChanged;
+        System.Windows.SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
     }
 
     public static void Detach(UIControlledApplication application)
-        => application.ThemeChanged -= OnThemeChanged;
+    {
+        application.ThemeChanged -= OnThemeChanged;
+        System.Windows.SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
+    }
 
     private static void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
     {
-        // CanvasTheme only changes the background of the drawing area — the UI follows UITheme.
+        // CanvasTheme changes only the drawing-area background — panes and windows are not affected.
         if (e.ThemeChangedType == ThemeType.UITheme)
             ApplyFromRevit();
+    }
+
+    private static void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not null
+            && e.PropertyName.IndexOf("HighContrast", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            ApplyFromRevit();
+        }
     }
 
     private static void ApplyFromRevit()
@@ -228,41 +242,84 @@ and executed by Revit on the UI thread inside an API context. The template ships
 ```csharp
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
+    private readonly List<ClashPaneViewModel> _pending = [];
     private ExternalEvent? _event;
-
-    public ClashPaneViewModel? ViewModel { get; set; }
 
     public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
 
     public string GetName() => "Crystal.UI clash search";
 
+    // Captures the target ViewModel for this raise (a queue consumed by Execute), so a
+    // denied second raise cannot overwrite the queued first caller's slot.
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel)
+    {
+        lock (_pending)
+        {
+            _pending.Add(viewModel);
+        }
+
+        var accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        if (!accepted)
+        {
+            RemovePending(viewModel);
+        }
+
+        return accepted;
+    }
+
+    // + RemovePending(viewModel) / ClearPending() for pane teardown — see the template.
+
     public void Execute(UIApplication application)
     {
-        var viewModel = ViewModel;
+        ClashPaneViewModel? viewModel;
+        lock (_pending)
+        {
+            viewModel = _pending.Count > 0 ? _pending[0] : null;
+            if (viewModel is not null)
+            {
+                _pending.RemoveAt(0);
+            }
+        }
+
         if (viewModel is null)
             return;
 
-        var document = application.ActiveUIDocument?.Document;
-        if (document is null)
-        {
-            _ = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
-            return;
-        }
-
         try
         {
+            if (viewModel.ConsumeCancelRequested())
+            {
+                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+                return;
+            }
+
+            if (application.ActiveUIDocument?.Document is null)
+            {
+                viewModel.AbortSearch("Open a model first, then run the clash search again.");
+                return;
+            }
+
             // Phase 1 — API context, synchronous: collect the snapshot the async
             // phase works from. Reads need no transaction; if a future collect
             // step writes, open and commit the transaction HERE, in this phase.
             var input = viewModel.CaptureInput();
 
             // Phase 2 — async compute on the snapshot. No Revit API calls past this line:
-            // the continuation runs off the Revit UI thread.
-            _ = viewModel.ExecuteSearchAsync(input);
+            // the continuation runs off the Revit UI thread. Observed so a faulted task
+            // cannot strand the pane busy (phase 2 also handles its own errors).
+            var task = viewModel.ExecuteSearchAsync(input);
+            _ = task.ContinueWith(
+                finished =>
+                {
+                    if (finished.IsFaulted)
+                    {
+                        viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+                    }
+                },
+                TaskScheduler.FromCurrentSynchronizationContext());
         }
         catch (Exception)
         {
-            viewModel.AbortSearch("Clash search failed — no results were updated. Check the selected sets and try again.");
+            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
         }
     }
 }

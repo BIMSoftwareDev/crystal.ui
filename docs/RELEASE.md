@@ -15,24 +15,30 @@ runs on every `v*` tag and refuses to continue unless:
 1. Write the user-facing notes under `## [Unreleased]` in `CHANGELOG.md` (one `### Added` /
    `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
    in the GitHub release body, which is this section verbatim).
-2. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs and the
-   template's pinned `PackageReference`, and dates the `[Unreleased]` section with today's date (the notes move under the new heading; `[Unreleased]` starts empty).
-3. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
+2. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
+   template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
+   pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
+   (the notes move under the new heading; `[Unreleased]` starts empty).
+3. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
+   it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
+   release whose summary file is missing, so there is no fallback body.
+4. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
    all three target frameworks, tests with the per-TFM totals and coverage floors, template smoke).
-4. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
+5. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
    then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
    CHANGELOG section agree.
-5. Tag the `main` commit and push the tag:
+6. Tag the `main` commit and push the tag:
 
    ```bash
    git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"
    git push origin vX.Y.Z
    ```
 
-6. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
+7. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
    `net48`, `net8.0-windows7.0`, `net10.0-windows7.0`, then creates the **GitHub Release** (body =
-   the `## [<version>]` CHANGELOG section) with the library `.nupkg` + `.snupkg` and the templates
-   `.nupkg`. The release is created **before** any NuGet push, so a failed push never loses it.
+   the human summary from `docs/releases/<version>.md` followed by the `## [<version>]`
+   CHANGELOG section) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
+   (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
 
 ## NuGet
 
@@ -63,6 +69,6 @@ tag as above. `docs/SEMVER.md` describes the compatibility promises.
 
 ## Human-written release summaries
 
-Before tagging, write `docs/releases/<version>.md` with a short human summary of the release. The
-pack job prepends it to the release body when the file exists (replacing the generated one-liner)
-and falls back to the generated text when it does not (F7-PM-08).
+Before tagging, write `docs/releases/<version>.md` with a short human summary of the release
+(checklist step 3). The pack job prepends it to the release body; the file is required —
+`bump_version.py --check` fails a dated release without it, so there is no fallback body.

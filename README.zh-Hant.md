@@ -43,6 +43,8 @@
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — 第 4 輪分角色稽核：發現清單（P0–P3）、計畫及其在 1.2.0 中的收尾。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — 第 5 輪分角色稽核：發現清單（P0–P3）與後續計畫。
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第六輪設計系統稽核：十三個角色的發現登錄（P0–P3）與 1.3.2 之後的計畫。
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 第 8 輪審計：依十三個角色劃分的登記表（P0–P3）與後續計劃（切片 8-A 至 8-D）。
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 第 9 輪審計：平均分 6.69，共 164 項發現（P0 0 · P1 8 · P2 54 · P3 102），後續計劃為切片 9-A 至 9-D。
 
 ## 關於專案
 
@@ -133,7 +135,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -204,7 +206,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 **`Crystal.UI.Demo`** 專案是設計系統的活文件與沙盒：
 - 檢視每個控制項的所有樣式變體、配色與狀態；
 - 任何範例旁的檢查器按鈕 **`</>`**（基於 `ShowMeTheXAML` 與 `AvalonEdit`），用來檢視與複製現成的 XAML 標記；
-- 在 **Light / Dark** 主題與不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件。
+- 在 **Light / Dark / High Contrast** 主題與不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件。
 
 <img src="docs/1.png" alt="畫面 1" />
 <img src="docs/2.png" alt="畫面 2" />
@@ -275,7 +277,7 @@ HTML 預覽位於 `docs/preview/composites`。
 
 ### 從原始碼建置儲存庫
 - **IDE：** Visual Studio 2022（**17.13+**，或啟用 `.slnx` 支援的 **17.10+**）或 JetBrains Rider **2024.2+**
-- **SDK：** `.NET Framework 4.8 Developer Pack`、`.NET 8 SDK` 與 `.NET 10 SDK`（若要直接用 CLI 建置 `.slnx` 檔案，需要 **.NET SDK 10.0.100+** — 由 `global.json` 固定）
+- **SDK：****.NET SDK 10.0.100+**（必需——`global.json` 固定為 10.0.100）、`.NET 8 SDK`（net8.0-windows 測試）、`.NET Framework 4.8 Developer Pack`（net48 目標）
 
 從命令列複製並啟動示範應用程式：
 

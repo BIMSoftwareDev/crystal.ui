@@ -8,7 +8,8 @@ The Crystal.UI fork follows [Semantic Versioning](https://semver.org/) and
 - All `public` / `protected` types and members of the `Crystal.UI` assembly (the exception is the
   `Crystal.UI.Internal` namespace).
 - Theme resource keys: `Crystal.Brush.*`, `Crystal.FontSize.*`, `Crystal.Radius.*`, `Crystal.Spacing.*`,
-  `Crystal.Motion.*`, styles `Crystal.Button.*`, `Crystal.Card.*`, `Crystal.DataGrid.*`, etc.
+  `Crystal.Motion.*`, `Crystal.Margin.*`, `Crystal.Easing.*`, `Crystal.Icon.StrokeThickness.*`,
+  styles `Crystal.Button.*`, `Crystal.Card.*`, `Crystal.DataGrid.*`, etc.
 - Attached properties `*Assist` and their names.
 
 The public API snapshot is `tests/Crystal.UI.Tests/PublicApi.snapshot.txt`; the
@@ -26,6 +27,11 @@ no signature moves.
 | **PATCH** | Bug, contrast and documentation fixes; internal changes that do not alter the API |
 
 While the major version is `1.x`, breaking changes are not allowed — use `[Obsolete]` instead.
+
+The support window is stated in [.github/SUPPORT.md](../.github/SUPPORT.md) (mirrored in `SECURITY.md`
+and `docs/ROADMAP.md`): only the newest `1.x` release is supported, with no calendar window and no
+LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
+how long a release is maintained.
 
 New behavior that changes what existing code observes — while keeping every public signature, key
 and default — is a feature, not a fix: it ships as MINOR (the round-7 control revamps shipped as

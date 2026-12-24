@@ -27,6 +27,10 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [AUDIT-2026-12-round5.md](AUDIT-2026-12-round5.md) | The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target. |
 | [AUDIT-2026-12-round6.md](AUDIT-2026-12-round6.md) | The round-6 design-system audit: the register (P0–P3) by thirteen roles and the follow-up plan after 1.3.2. |
 
+| [AUDIT-2026-12-round7.md](AUDIT-2026-12-round7.md) | The round-7 audit of the design system: the register (P0–P3) by thirteen roles and the follow-up plan (slices 7-A to 7-D). |
+| [AUDIT-2026-12-round8.md](AUDIT-2026-12-round8.md) | The round-8 audit: the register (P0–P3) by thirteen roles and the follow-up plan (slices 8-A to 8-D). |
+| [AUDIT-2026-12-round9.md](AUDIT-2026-12-round9.md) | The round-9 audit: average 6.69, 164 findings (P0 0 · P1 8 · P2 54 · P3 102) and the follow-up plan (slices 9-A to 9-D). |
+
 ## Other things in this folder
 
 - `1.png` … `6.png` — the demo application screenshots the READMEs show (English UI, light theme);

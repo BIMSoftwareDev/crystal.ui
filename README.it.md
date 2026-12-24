@@ -43,6 +43,8 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — l'audit del giro 4 per ruoli: registro (P0–P3), piano e chiusura in 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — l'audit del giro 5 per ruoli: registro (P0–P3) e piano.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — il sesto ciclo di audit del design system: il registro (P0–P3) di tredici ruoli e il piano dopo 1.3.2.
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — L’audit del round 8: il registro (P0–P3) per tredici ruoli e il piano di follow-up (slice 8-A–8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit del round 9: media 6,69, 164 rilievi (P0 0 · P1 8 · P2 54 · P3 102) e il piano di follow-up (slice 9-A–9-D).
 
 ## Informazioni sul progetto
 
@@ -135,7 +137,7 @@ Cambiare lo schema di colori a runtime:
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -206,7 +208,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 Il progetto **`Crystal.UI.Demo`** funge da documentazione vivente e da sandbox del design system:
 - visione di ogni variante di stile, schema di colori e stato di ogni controllo;
 - un pulsante ispettore **`</>`** accanto a ogni esempio (basato su `ShowMeTheXAML` e `AvalonEdit`) per vedere e copiare il markup XAML pronto all'uso;
-- verifica istantanea dei componenti nei temi **Light / Dark** e con diversi preset di **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- verifica istantanea dei componenti nei temi **Light / Dark / High Contrast** e con diversi preset di **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
 <img src="docs/1.png" alt="Schermata 1" />
 <img src="docs/2.png" alt="Schermata 2" />
@@ -277,7 +279,7 @@ Le anteprime HTML sono in `docs/preview/composites`.
 
 ### Compilare il repository dai sorgenti
 - **IDE:** Visual Studio 2022 (**17.13+** o **17.10+** con il supporto `.slnx` abilitato) o JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` e `.NET 10 SDK` (per una build da CLI del file `.slnx` direttamente serve **.NET SDK 10.0.100+** — lo fissa `global.json`)
+- **SDK:** **.NET SDK 10.0.100+** (richiesto — `global.json` fissa 10.0.100), `.NET 8 SDK` (test net8.0-windows), `.NET Framework 4.8 Developer Pack` (target net48)
 
 Clonare e avviare l'applicazione demo dalla riga di comando:
 

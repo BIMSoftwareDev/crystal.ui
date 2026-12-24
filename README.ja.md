@@ -43,6 +43,8 @@
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — ラウンド4の役割別監査：所見一覧（P0–P3）、計画、1.2.0 での完了。
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — ラウンド5の役割別監査：所見一覧（P0–P3）とフォローアップ計画。
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第 6 回デザインシステム監査: 13 の役割による指摘一覧 (P0–P3) と 1.3.2 以降の計画。
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — ラウンド8監査：13役割による台帳（P0–P3）とフォローアップ計画（スライス8-A〜8-D）。
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — ラウンド9監査：平均6.69、164件の指摘（P0 0 · P1 8 · P2 54 · P3 102）とフォローアップ計画（スライス9-A〜9-D）。
 
 ## プロジェクトについて
 
@@ -134,7 +136,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -205,7 +207,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 **`Crystal.UI.Demo`** プロジェクトは、デザインシステムの生きたドキュメント兼サンドボックスです:
 - すべてのコントロールのスタイルバリアント、配色スキーム、状態を確認できる；
 - 各サンプルの横にあるインスペクターボタン **`</>`**（`ShowMeTheXAML` と `AvalonEdit` ベース）で、すぐに使える XAML マークアップを表示・コピーできる；
-- **Light / Dark** テーマや異なる **BaseRadius** プリセット（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）でコンポーネントを即座に確認できる。
+- **Light / Dark / High Contrast** テーマや異なる **BaseRadius** プリセット（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）でコンポーネントを即座に確認できる。
 
 <img src="docs/1.png" alt="画面 1" />
 <img src="docs/2.png" alt="画面 2" />
@@ -276,7 +278,7 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 ### ソースからリポジトリをビルドする
 - **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`、`.NET 8 SDK` と `.NET 10 SDK`（`.slnx` ファイルを CLI で直接ビルドするには **.NET SDK 10.0.100+** が必要 — `global.json` で固定）
+- **SDK：****.NET SDK 10.0.100+**（必須 — `global.json` が 10.0.100 を固定）、`.NET 8 SDK`（net8.0-windows テスト）、`.NET Framework 4.8 Developer Pack`（net48 ターゲット）
 
 コマンドラインからクローンしてデモアプリケーションを起動する:
 

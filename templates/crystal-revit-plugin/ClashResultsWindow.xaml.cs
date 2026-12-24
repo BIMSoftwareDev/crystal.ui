@@ -18,8 +18,8 @@ public partial class ClashResultsWindow : CrystalWindow
 
     public ClashResultsWindow()
     {
-        // One shared CrystalTheme for the whole Revit session (building a theme costs hundreds of
-        // milliseconds): merged before InitializeComponent so the XAML StaticResource lookups find it.
+        // One shared CrystalTheme for the whole Revit session (building a theme costs tens of
+        // milliseconds — see docs/PERF.md): merged before InitializeComponent so the XAML StaticResource lookups find it.
         Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
 

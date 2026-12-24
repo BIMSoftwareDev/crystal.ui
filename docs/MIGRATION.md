@@ -55,6 +55,9 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
   ```csharp
   CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+  CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture;
+  CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture;
+  CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
   ```
 
 - `ru-*` cultures keep Russian: the satellite `Strings.ru.resx` is still matched by the culture fallback.
@@ -62,30 +65,19 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 - `CrystalWindow.ShowPinButton` is on by default — a pin toggle in the window header bound to
   `Window.Topmost`; set `ShowPinButton="False"` to hide it.
 
-### Upgrading from 1.2.0 to 1.3.x
+### What each release changed (newest first)
 
-- **1.3.0** adds the `net10.0-windows` target (Revit 2027 / .NET 10 hosts). The package now carries
-  `net48`, `net8.0-windows` and `net10.0-windows`; consumers keep picking by their project target.
-- **1.3.1** — the public-API snapshot also pins dependency-property defaults, `sealed`, base types
-  and interfaces. No code changes; the snapshot is a guard, not a feature.
-- **1.3.4 (accessibility)** — the third scheme `HighContrast` follows the Windows setting; focus rings
-  are visible on the CheckBox family and switches; `SnackbarMessage.Title` is rendered; the toast and
-  banner live regions announce to screen readers. If you copied control templates, re-copy them.
-- **1.3.5** — styled `Slider`, `ListBox`/`ListBoxItem` and a global `ToggleButton` join the implicit
-  styles (`DatePicker`, `Calendar` and `RichTextBox` keep the default Windows styles). Converters are
-  centralized in `Themes/Converters.xaml`.
-- **1.3.6** — one dialog accept label everywhere (`Accept`); the copy-text button tooltip and
-  automation name are both "Copy text"; the password reveal button announces "Hide password" while
-  the password is shown; `ProgressControl` renders the default percentage with the culture percent
-  pattern (`P0`, so tr-TR shows `%50`). The redundant `CrystalStrings` properties `DialogConfirm`,
-  `DialogCopyTextToolTip` and `DialogCopyDetails` (and their resx keys) are removed — use
-  `DialogAccept` and `DialogCopyText`.
+- **1.10.1** — Golden inventories are cross-checked against code (F9-QA-01): the new `Every_sample_window_has_a_golden` and `Every_template_view_has_a_golden` facts derive the sample window types and the template host view types and assert equality with the golden lists, so a new sample window or template view without a golden fails in CI instead of shipping untested (net8 test total 393 → 395). No public API change.
 
-- **1.3.7** — the round-6 close-out: license texts inside the nupkg, a CycloneDX SBOM in every release,
-  stricter release/tag checks, protected API surface in the snapshot, a tighter golden tolerance and
-  coverage floors, min-of-three performance budgets without a floor, and template fixes (relative
-  `.addin` assembly path, the library `RelayCommand`, the results window actually opens, the
-  `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md`).
+- **1.10.0** — Navigation selection now exposes the UIA toggle pattern: SideNavigation/NavigationRail items are ToggleButtons (new `Crystal.ToggleButton.Ghost` style) whose checked state reflects `IsSelected` one-way (the routed select command stays the single selection path), and SideNavigation items gained the Label-based automation name the rail already had (F9-A11Y-01/F9-CMP-02).
+
+- **1.9.2** — `docs/AUDIT-2026-12-round9.md` — the round-9 full audit by thirteen role auditors at `3e7540c`: average 6.69 (round 8: 6.62), 164 findings (P0 0 · P1 8 · P2 54 · P3 102), with slices 9-A…9-D proposed; round 8 is closed except the carried external items. No public API change.
+
+- **1.9.1** — Release gate in `tools/bump_version.py --check`: a dated current-version CHANGELOG section now requires `docs/releases/<version>.md` (the human release summary) to exist (F8-PM-06).
+
+- **1.9.0** — Template: the clash pane hosts a `DialogHost` (`Identifier="ClashSearch"`) and `docs/REVIT-PLUGIN.md` documents the async dialog recipe — dialogs are shown from pane code, never from inside an ExternalEvent handler (F8-CON-06).
+
+- **1.8.1** — Golden baseline inventories derive from code again (the sample window list, an explicit template list) instead of the PNG folders — folder-derived lists were circular and could not catch a stale or missing golden (round-8 F8-QA-01).
 
 - **1.8.0** (round 8, slice 8-A) — theme switching isolates faulty registered themes,
   `SharedResourceDictionary` source switches replace contents instead of accumulating,
@@ -93,26 +85,66 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
   are `[Obsolete]`, ListBox scrollbar bindings, PopupBox main-template automation name, DataGrid
   corner focus ring, NavigationRail accessible names. The 1.4.0 entry's ToggleButton claim is
   corrected in CHANGELOG; the UIA toggle pattern stays deferred.
+
 - **1.7.0** (round 8 calibration) — PopupBox toggle corner binds the new
   `Crystal.Radius.PopupBox.Value` double token (the `CornerRadius` token silently failed to
   convert); guard tests for double-token bindings and `[TemplatePart]` contracts. No other
   consumer-visible change.
+
+- **1.6.1** — Audit round 8 report (`docs/AUDIT-2026-12-round8.md`): thirteen role auditors, 141 findings (P0 0 · P1 10 · P2 52 · P3 79), average score 6.62 (round 7: 6.38). No public API changes.
+
 - **1.6.0** (round 7, slice 7-D) — DialogHost's blocking sync methods (`Close`, `GetDialogSession`) are
   `[Obsolete]` in favor of `CloseAsync` / `GetDialogSessionAsync` / `IsDialogOpenAsync`;
   `CrystalStrings.DialogConfirm` / `DialogCopyTextToolTip` / `DialogCopyDetails` are back as
   `[Obsolete]` aliases; new theme keys `Crystal.Radius.PopupBox` and `Crystal.FontSize.Xs`.
+
 - **1.5.0** (round 7, slice 7-C) — `PopupBox.ToggleAutomationName` for naming an icon-only popup
   toggle and a localized, keyboard-focusable DataGrid select-all corner; sample/demo text and
   translation corrections. No public API removed or changed in shape. (The unused
   `SelectionBackgroundOpacity`/`IconForeground` navigation DPs and the UIA toggle pattern for
   navigation items are decided in 7-D.)
+
 - **1.4.1** (round 7, slice 7-B) — template fixes, no library API change: the results window
   recreates after close and is owned by the Revit main window, searches run through a real
   `ExternalEvent` handler with an explicit transaction, CSV export actually writes the file, and
   the net48 template avoids Square's .NET 5+ APIs at runtime.
+
 - **1.4.0** (round 7, slice 7-A) — behavior of the 6-B controls completed: `Slider` ticks + focus
   ring, `ListBox` virtualization by default, `ToggleButton` Padding honored, `NavigationRail`
   icon-only, elevation shadows follow the active scheme. No public API removed or changed in shape.
+
+- **1.3.8** — The round-7 audit report (`docs/AUDIT-2026-12-round7.md`): 13 role auditors at `89567a2`, 143 findings
+
+- **1.3.7** — the round-6 close-out: license texts inside the nupkg, a CycloneDX SBOM in every release,
+  stricter release/tag checks, protected API surface in the snapshot, a tighter golden tolerance and
+  coverage floors, min-of-three performance budgets without a floor, and template fixes (relative
+  `.addin` assembly path, the library `RelayCommand`, the results window actually opens, the
+  `ExternalEvent` recipe in `docs/REVIT-PLUGIN.md`).
+
+- **1.3.6** — one dialog accept label everywhere (`Accept`); the copy-text button tooltip and
+  automation name are both "Copy text"; the password reveal button announces "Hide password" while
+  the password is shown; `ProgressControl` renders the default percentage with the culture percent
+  pattern (`P0`, so tr-TR shows `%50`). The redundant `CrystalStrings` properties `DialogConfirm`,
+  `DialogCopyTextToolTip` and `DialogCopyDetails` (and their resx keys) are removed — use
+  `DialogAccept` and `DialogCopyText`.
+
+- **1.3.5** — styled `Slider`, `ListBox`/`ListBoxItem` and a global `ToggleButton` join the implicit
+  styles (`DatePicker`, `Calendar` and `RichTextBox` keep the default Windows styles). Converters are
+  centralized in `Themes/Converters.xaml`.
+
+- **1.3.4 (accessibility)** — the third scheme `HighContrast` follows the Windows setting; focus rings
+  are visible on the CheckBox family and switches; `SnackbarMessage.Title` is rendered; the toast and
+  banner live regions announce to screen readers. If you copied control templates, re-copy them.
+
+- **1.3.3** — `docs/AUDIT-2026-12-round6.md` — the round-6 audit of the design system and the library by thirteen roles
+
+- **1.3.2** — The clash sample screenshots, the docs composites and the preview CSS show the theme of 1.2.0/1.3.0
+
+- **1.3.1** — the public-API snapshot also pins dependency-property defaults, `sealed`, base types
+  and interfaces. No code changes; the snapshot is a guard, not a feature.
+
+- **1.3.0** adds the `net10.0-windows` target (Revit 2027 / .NET 10 hosts). The package now carries
+  `net48`, `net8.0-windows` and `net10.0-windows`; consumers keep picking by their project target.
 
 There are no breaking API changes in 1.x; the public API is guarded by the snapshot
 `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` and the policy in [SEMVER.md](SEMVER.md).
@@ -129,7 +161,7 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 3. Move your own templates to the semantic brushes `Crystal.Brush.*` and the metrics
    `Crystal.Radius.*` / `Crystal.Spacing.*` through `{DynamicResource ...}`:
    the full list is in [TOKENS.md](TOKENS.md), the demo section list is in [COMPONENTS.md](COMPONENTS.md).
-4. Check the brand contrast: `python tools/contrast_audit.py` (WCAG AA 4.5:1).
+4. Check your brand pairs against WCAG AA (4.5:1 text / 3:1 UI; the library audit in `tools/contrast_audit.py` validates the shipped palettes only — see [A11Y-FOCUS.md](A11Y-FOCUS.md)).
 
 ## 3. What to do before an update inside the company
 
@@ -137,5 +169,5 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
 - [ ] Run `dotnet build` (net48, net8.0-windows and net10.0-windows) and `dotnet test` on your own projects.
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
-      (`Destructive.Text`, `Overlay`) and run `tools/contrast_audit.py`.
-- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI 1.4.0" to your own CHANGELOG.
+      (`Destructive.Text`, `Overlay`) and check the pairs against WCAG AA (the shipped-palette audit is `tools/contrast_audit.py`).
+- [ ] Add a line "Crystal.UI 1.0.0 → BIMSoftwareDev.Crystal.UI <current-version>" to your own CHANGELOG.

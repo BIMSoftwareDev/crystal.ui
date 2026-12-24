@@ -31,7 +31,9 @@ semantic keys in your own dictionary merged **after** the theme.
 `App.xaml` — the brand dictionary is placed **after** the theme, so it wins during resource lookup:
 
 ```xml
-<Application xmlns:crystal="http://schemas.crystalui.dev/xaml">
+<Application xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:crystal="http://schemas.crystalui.dev/xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

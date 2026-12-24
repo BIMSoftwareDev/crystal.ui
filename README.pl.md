@@ -43,6 +43,8 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — audyt rundy 4 według ról: rejestr (P0–P3), plan i jego zamknięcie w 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — audyt rundy 5 według ról: rejestr (P0–P3) i plan dalszych prac.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — szósta runda audytu systemu projektowego: rejestr (P0–P3) z trzynastu ról i plan po 1.3.2.
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Audyt rundy 8: rejestr (P0–P3) według trzynastu ról oraz plan dalszych prac (slice 8-A do 8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Audyt rundy 9: średnia 6,69, 164 ustaleń (P0 0 · P1 8 · P2 54 · P3 102) oraz plan dalszych prac (slice 9-A do 9-D).
 
 ## O projekcie
 
@@ -135,7 +137,7 @@ Przełączanie schematu kolorów w czasie działania:
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -206,7 +208,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 Projekt **`Crystal.UI.Demo`** służy jako żywa dokumentacja i piaskownica systemu projektowego:
 - oglądanie każdego wariantu stylu, schematu kolorów i stanu każdej kontrolki;
 - przycisk inspektora **`</>`** obok każdego przykładu (oparty na `ShowMeTheXAML` i `AvalonEdit`) do oglądania i kopiowania gotowego znacznika XAML;
-- natychmiastowa weryfikacja komponentów w motywach **Light / Dark** i przy różnych presetach **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- natychmiastowa weryfikacja komponentów w motywach **Light / Dark / High Contrast** i przy różnych presetach **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
 <img src="docs/1.png" alt="Ekran 1" />
 <img src="docs/2.png" alt="Ekran 2" />
@@ -277,7 +279,7 @@ Podglądy HTML są w `docs/preview/composites`.
 
 ### Budowa repozytorium ze źródeł
 - **IDE:** Visual Studio 2022 (**17.13+** lub **17.10+** z włączoną obsługą `.slnx`) lub JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` i `.NET 10 SDK` (do budowy pliku `.slnx` bezpośrednio z CLI potrzebne jest **.NET SDK 10.0.100+** — wskazuje je `global.json`)
+- **SDK:** **.NET SDK 10.0.100+** (wymagane — `global.json` przypina 10.0.100), `.NET 8 SDK` (testy net8.0-windows), `.NET Framework 4.8 Developer Pack` (cel net48)
 
 Klonowanie i uruchomienie aplikacji demonstracyjnej z wiersza poleceń:
 

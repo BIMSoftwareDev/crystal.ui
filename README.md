@@ -50,6 +50,8 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) — The round-6 design-system audit: the register (P0–P3) by thirteen roles and the follow-up plan after 1.3.2.
 - [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — The round-7 audit of the design system: the register (P0–P3) by thirteen roles and the follow-up plan (slices 7-A to 7-D).
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — The round-8 audit: the register (P0–P3) by thirteen roles and the follow-up plan (slices 8-A to 8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — The round-9 audit: average 6.69, 164 findings (P0 0 · P1 8 · P2 54 · P3 102) and the follow-up plan (slices 9-A to 9-D).
 
 ## About the project
 
@@ -156,7 +158,7 @@ Switching the color scheme at runtime:
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -227,7 +229,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 The **`Crystal.UI.Demo`** project serves as living documentation and a sandbox for the design system:
 - viewing every styling variant, color scheme and state of each control;
 - an inspector button **`</>`** next to any example (based on `ShowMeTheXAML` and `AvalonEdit`) for viewing and copying the ready XAML markup;
-- instant checking of components in the **Light / Dark** themes and at different **BaseRadius** presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- instant checking of components in the **Light / Dark / High Contrast** themes and at different **BaseRadius** presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
 <img src="docs/1.png" alt="Screen 1" />
 <img src="docs/2.png" alt="Screen 2" />

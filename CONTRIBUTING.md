@@ -57,7 +57,7 @@ To accept an intentional visual change:
    `*.actual.png` files).
 2. Copy every `.actual.png` over its baseline (`git mv`/copy, drop the `.actual` suffix) and delete the
    leftover `.actual.png` files (they are ignored by git: `tests/Crystal.UI.Tests/VisualBaselines/**/*.actual.png`).
-3. Describe the change in `CHANGELOG.md` and, for a theme change, note both Light and Dark.
+3. Describe the change in `CHANGELOG.md` and, for a theme change, note all three schemes (Light, Dark, High Contrast).
 4. The image height may drift by up to 2 pixels (the same layout measured one line-height off) without
    failing the test; anything above that is a real layout change and must be accepted as above.
 
@@ -72,7 +72,7 @@ only in `README.ru.md` (the English-only guard allowlists that file).
 ## Commits and PRs
 
 - A commit subject in the imperative (English). A conventional prefix (`fix(DialogHost): …`) is welcome but not enforced — the history contains both styles (round-6 F6-UP-10).
-- A PR: a "what/why" description, before/after screenshots for visual changes (Light and Dark),
+- A PR: a "what/why" description, before/after screenshots for visual changes (Light, Dark and High Contrast),
   a "Closes #…" note; a change to `README.md` — the same change in the 11 translations (see
   "README translations"); a visual change — the refreshed baselines committed.
 - A behavior change — a line in `CHANGELOG.md` (the `[Unreleased]` section).

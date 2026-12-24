@@ -43,6 +43,8 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) — a auditoria da rodada 4 por papéis: registro (P0–P3), plano e seu encerramento na 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) — a auditoria da rodada 5 por papéis: registro (P0–P3) e plano de continuidade.
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — a sexta rodada de auditoria do design system: o registro (P0–P3) de treze papéis e o plano após 1.3.2.
+- [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Auditoria da rodada 8: o registro (P0–P3) por treze papéis e o plano de acompanhamento (fatias 8-A a 8-D).
+- [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Auditoria da rodada 9: média 6,69, 164 achados (P0 0 · P1 8 · P2 54 · P3 102) e o plano de acompanhamento (fatias 9-A a 9-D).
 
 ## Sobre o projeto
 
@@ -135,7 +137,7 @@ Trocar o esquema de cores em tempo de execução:
 ```csharp
 using Crystal.UI.Theming;
 
-// Instant theme switch (Light / Dark)
+// Instant theme switch (Light / Dark / High Contrast)
 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
 ```
 
@@ -206,7 +208,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 O projeto **`Crystal.UI.Demo`** serve como documentação viva e sandbox do design system:
 - visualização de cada variante de estilo, esquema de cores e estado de cada controle;
 - um botão inspetor **`</>`** ao lado de qualquer exemplo (baseado em `ShowMeTheXAML` e `AvalonEdit`) para ver e copiar a marcação XAML pronta;
-- verificação instantânea dos componentes nos temas **Light / Dark** e com diferentes predefinições de **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- verificação instantânea dos componentes nos temas **Light / Dark / High Contrast** e com diferentes predefinições de **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
 <img src="docs/1.png" alt="Tela 1" />
 <img src="docs/2.png" alt="Tela 2" />
@@ -277,7 +279,7 @@ As prévias HTML estão em `docs/preview/composites`.
 
 ### Compilando o repositório a partir do código-fonte
 - **IDE:** Visual Studio 2022 (**17.13+** ou **17.10+** com o suporte a `.slnx` habilitado) ou JetBrains Rider **2024.2+**
-- **SDK:** `.NET Framework 4.8 Developer Pack`, `.NET 8 SDK` e `.NET 10 SDK` (para compilar o arquivo `.slnx` diretamente pela CLI é necessário o **.NET SDK 10.0.100+** — o `global.json` fixa isso)
+- **SDK:** **.NET SDK 10.0.100+** (obrigatório — `global.json` fixa 10.0.100), `.NET 8 SDK` (testes net8.0-windows), `.NET Framework 4.8 Developer Pack` (destino net48)
 
 Clonar e executar a aplicação de demonstração pela linha de comando:
 

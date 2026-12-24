@@ -58,21 +58,15 @@ namespace Crystal.UI.Theming
 
                 if (!_sharedCache.TryGetValue(value, out var cached))
                 {
-                    // Load into a separate snapshot dictionary, registered before the load so a
-                    // reentrant request for the same URI merges the snapshot instead of recursing;
-                    // the cache never holds a requesting instance, so switching one instance's
-                    // source cannot mutate what co-sharers see (F9-ARCH-02).
+                    // Load into a separate snapshot dictionary and cache it only after a
+                    // successful load: a reentrant request during the load loads its own
+                    // complete snapshot (theme file graphs are acyclic), and a failed load
+                    // caches nothing. The cache never holds a requesting instance, so
+                    // switching one instance's source cannot mutate what co-sharers see
+                    // (F9-ARCH-02).
                     cached = new ResourceDictionary();
+                    cached.Source = value;
                     _sharedCache[value] = cached;
-                    try
-                    {
-                        cached.Source = value;
-                    }
-                    catch
-                    {
-                        _sharedCache.Remove(value);
-                        throw;
-                    }
                 }
 
                 if (!MergedDictionaries.Contains(cached))

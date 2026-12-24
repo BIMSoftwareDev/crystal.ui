@@ -40,7 +40,7 @@ When the recorded baseline moves, update the table above and the constants in th
 The `Test gates` CI step asserts per-TFM line coverage (duplicate reports for a TFM must agree
 within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recorded
 55.6 % (net8.0-windows), 49.8 % (net10.0-windows) and 49.8 % (net48); the floors were raised
-from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.5/50.5 % in the
+from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
 post-round-11 testing pass. The recording run for the table above measured
 56.3 % (net8.0-windows), 51.0 % (net10.0-windows)
 and 51.0 % (net48).

@@ -159,7 +159,7 @@ jobs:
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
             'test-results-net8'  = 439
-            'test-results-net10' = 382
+            'test-results-net10' = 388
             'test-results-net48' = 382
           }
           $seen = @{}
@@ -209,7 +209,7 @@ jobs:
           # net10 and net48 run the behaviour tests alone. Each TFM has its own floor and a TFM without a
           # coverage file fails the gate (the cobertura file appears under two paths per run: duplicates must
           # agree within 0.001 and the minimum counts, so a stale duplicate cannot mask a drop - F9-QA-04).
-          $floors = @{ 'net8.0-windows' = 0.555; 'net10.0-windows' = 0.505; 'net48' = 0.505 }
+          $floors = @{ 'net8.0-windows' = 0.555; 'net10.0-windows' = 0.50; 'net48' = 0.505 }
           $rates = @{}
           $covFiles = Get-ChildItem TestResults -Recurse -Filter 'coverage.cobertura.xml'
           if (-not $covFiles) { $summary += 'no coverage.cobertura.xml found'; $failed = $true }

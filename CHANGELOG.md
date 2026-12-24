@@ -4,6 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-12-24
+
+### Added
+
+- Directional margin tokens `Crystal.Margin.Left.*`, `.Top.*`, `.Right.*` and `.Bottom.*` at the spacing-scale steps the templates use (Left Xs–Xl; Top and Right Xs–Lg; Bottom Xs/Sm/Lg), with matching `CrystalThemeKeys.Margins.Left/Top/Right/Bottom` constants. On-scale `Margin` literals (uniform and one-sided at 4/8/12/16/24) and exact-match `Padding` patterns in the library themes now reference the spacing tokens via `DynamicResource` instead of literals, so a spacing retune edits the token file once. Off-scale optical literals (2/6dp steps, negative adjustments, asymmetric combinations) intentionally remain literal.
+
+### Changed
+
+- Previously dead tokens are wired at their natural sites: `Crystal.Margin.Sm`/`Lg` (uniform margin setters, demo), `Crystal.Padding.Control` (TabItem padding), `Crystal.Icon.StrokeThickness.Thin` (Slider thumb stroke), `Crystal.ToolTip.BetweenShowDelay`/`ShowDuration` (the ToolTip style now sets the delays from the tokens — 100 ms / 12 s instead of the WPF defaults 500 ms / 5 s), and `Crystal.Shadow.Color` (the Light/Dark scheme `DropShadowEffect`s reference it; the HighContrast effects keep their `WindowTextColor` at opacity 0). `tools/gen_tokens_doc.py` now counts all `Crystal.Shadow.*` keys including the color, and `TOKENS.md` is regenerated.
+- Contrast audit (`tools/contrast_audit.py`): every HighContrast brush is pinned to its expected `SystemColors` entry (222 mappings asserted, previously 17 roles), so a remap, a missing brush or a new unpinned mapping fails CI; brush exemptions are a named per-brush list (82 entries with per-category justifications) instead of category predicates, so a new brush cannot escape the audit by matching a category.
+- `docs/PERF.md` re-recorded from run 51594948036 (commit `03d70eefe237f07a0ca6b6ca40ce26c241c561c1`): icons 188.8/186.7/158.5 ms, theme 97.3/117.3/88.5 ms, Cards created+rendered 174.6/180.1/152.8 ms, resized 92.1/94.9/93.7 ms, switch at most 41.0 ms per direction, Show at most 91.7 ms; coverage 56.3/51.0/51.0 %. Budgets unchanged; every recorded value is within its budget.
+- Docs and samples: the MIGRATION walkthrough bullets for 1.11.0–1.14.0 gained their omitted consumer-actionable clauses (combined-flag precedence, search-box name and live regions, reduced-motion popup placement, SearchHint ellipsis, scrim mapping); the RELEASE checklist now executes in written order (bump before the MIGRATION/PERF steps, human summary is step 5, PERF re-record after the green run with the exact fetch); all 12 READMEs gained the round-11 audit row (the docs index already carried round-10/11); `docs/A11Y-FOCUS.md` lists the navigation funnel, live-region announcements, pin-name state/culture and PopupBox name precedence checks. The clash severity legend now states the mapping (Critical = bodies intersect, Needs review = soft clearance-under-tolerance) in the sample rules window, the template pane and results window, and the search caption uses the capitalized tag form; the static previews and the published rules-editor composite show "Needs review" instead of "Warning".
+- Test gate totals are now 439/382/382 (+4 `TypeInitializerTests` cases for the new `CrystalThemeKeys.Margins` nested classes); per-name lists regenerated from the green-legs trx actuals. The pt-PT localization pin is completed with `DataGrid.EmptyText` and both window pin tooltips (all 10 pt/pt-BR-differing strings now pinned).
+
+### Removed
+
+- Six dead theme tokens and their `CrystalThemeKeys` constants, which had no rendering proof anywhere in the repository: `Crystal.FontFamily.Brand` (a duplicate of `Crystal.FontFamily.Sans`), `Crystal.Motion.Shimmer`, `Crystal.Easing.EaseInOut`, `Crystal.Easing.ComboBox.Chevron`, `Crystal.Menu.Popup.MaxHeight` (the `MenuAssist.MaxDropDownHeight` default of 380 remains the contract) and `Crystal.Badge.MinHeight`. A consumer XAML reference to one now fails fast with a missing-resource error instead of silently doing nothing. XAML resource keys cannot carry `[Obsolete]`, so these were removed directly in this MINOR (the same approach as the 1.6.0 dead-type removal).
+
 ## [1.17.0] — 2026-12-24
 
 ### Fixed

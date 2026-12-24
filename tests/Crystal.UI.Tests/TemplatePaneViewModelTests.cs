@@ -1,4 +1,4 @@
-#if CRYSTAL_GOLDENS // the net8-only compilation unit: TemplateHost is referenced on net8.0-windows alone
+#if CRYSTAL_VMTESTS // TemplateHost is referenced on the net8 and net10 legs; the goldens stay net8-only
 using CrystalRevitPlugin;
 using Xunit;
 

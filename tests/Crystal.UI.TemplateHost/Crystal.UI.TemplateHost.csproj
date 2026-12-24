@@ -4,9 +4,9 @@
        WITHOUT the Revit API: the two views and their code-behind, the view model, the scan stub, the shared
        theme holder and the window placement. The Revit-only files (PluginApplication, ClashPaneProvider,
        PaneIds, RevitThemeSync, ShowClashPaneCommand, NetFrameworkShims) are left out, so the project
-       references the library sources only and the template golden tests can render the views. -->
+       references the library sources only and the template golden tests can render the views (net8) and the template ViewModel tests execute on the net8 and net10 legs. -->
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

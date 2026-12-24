@@ -37,19 +37,25 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of Revit 2025 / 2026 (net8.0-windows, 2025.4.60). Takes precedence over --net10; --revit2027 takes precedence over this flag."
+      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of the .NET 10 default. Takes precedence over --net8 and --net10; --revit2027 takes precedence over it."
     },
     "revit2027": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Target Revit 2027 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0): the Revit API on .NET 10. Takes precedence over --revit2024 and --net10."
+      "description": "Target Revit 2027 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0): the Revit API on .NET 10. Takes precedence over --revit2024, --net8 and --net10."
     },
     "net10": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "description": "Keep the Revit 2025 / 2026 API packages but switch the project to net10.0-windows (experimental; for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases). Precedence when flags combine: --revit2027 first, then --revit2024, then --net10."
+      "description": "Target net10.0-windows with the Revit 2025 / 2026 API packages (2025.4.60) — this is the default, for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases and Revit 2027. Kept so scripts can state the target explicitly. Precedence: --revit2027 > --revit2024 > --net8 > --net10."
+    },
+    "net8": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Target Revit 2025 / 2026 (net8.0-windows, Nice3point.Revit.Api.* 2025.4.60) instead of the .NET 10 default. Takes precedence over --net10; --revit2024 and --revit2027 take precedence over it."
     }
   },
   "sources": [

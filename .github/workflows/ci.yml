@@ -477,7 +477,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          # The template variants emit net48 (--revit2024), net8.0-windows (default) and net10.0-windows
+          # The template variants emit net10.0-windows (default, --net10, --revit2027), net8.0-windows (--net8) and net48 (--revit2024)
           # (--revit2027 / --net10): the library package must carry all three or a variant would silently
           # fall back to an older asset (round-5 F5-CON-01).
           $expected = @('net10.0-windows7.0', 'net48', 'net8.0-windows7.0')

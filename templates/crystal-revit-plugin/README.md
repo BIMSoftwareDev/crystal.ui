@@ -1,6 +1,6 @@
 ﻿# CrystalRevitPlugin — a Revit plugin template on Crystal.UI
 
-`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (Revit 2025 / 2026, .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8; `--revit2027` for Revit 2027 / .NET 10; `--net10` switches the same API packages to net10.0-windows (experimental; for .NET 10 Revit hosts)):
+`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (default: .NET 10 hosts — Revit 2027 and the 2025.5 / 2026.5 point releases — on `net10.0-windows` with the Revit 2025 API packages; `--revit2027` for Revit 2027 with the 2027 API; `--net8` for Revit 2025 / 2026 on .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8):
 
 - `PluginApplication` — `IExternalApplication`: registers the DockablePane and the ribbon button;
 - `ClashPaneProvider` + `ClashPaneView` — a DockablePane with Crystal.UI content
@@ -23,13 +23,16 @@ dotnet new install .\templates\crystal-revit-plugin
 # dotnet new install BIMSoftwareDev.Crystal.UI.Templates
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
-# Revit 2024 instead of the default Revit 2025 / 2026:
+# Revit 2024 instead of the .NET 10 default:
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
 
 # Revit 2027 (the Revit API on .NET 10: net10.0-windows, Nice3point.Revit.Api.* 2027.4.0):
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2027
 
-# net10.0-windows with the same API packages (experimental; .NET 10 Revit hosts):
+# Revit 2025 / 2026 on .NET 8 instead of the .NET 10 default:
+dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net8
+
+# net10.0-windows with the same API packages (the default target, stated explicitly):
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 ```
 
@@ -81,7 +84,8 @@ corporate user-level feed - the shipped config deliberately has no `<clear />`),
    (`System.Buffers.dll`, `System.ValueTuple.dll`, `System.Text.Encodings.Web.dll`, `Microsoft.Bcl.AsyncInterfaces.dll`, `System.Memory.dll`,
    `System.Runtime.CompilerServices.Unsafe.dll`, `System.Threading.Tasks.Extensions.dll`).
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
-   The default (2025) build also loads in Revit 2026 when placed in `Addins\2026\`
+   The default (.NET 10) build targets Revit 2027 and the 2025.5 / 2026.5 hosts; the `--net8`
+   build additionally loads in Revit 2025 / 2026 when placed in `Addins\2025\` / `Addins\2026\`
    (the 2025 API is forward-compatible for this template).
 
    The template's own pane and window text is English-only by design: localize it via

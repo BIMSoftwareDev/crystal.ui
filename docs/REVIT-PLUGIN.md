@@ -14,7 +14,7 @@ positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` templa
 dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
-# Revit 2024 instead of the default Revit 2025 / 2026:
+# Revit 2024 instead of the .NET 10 default:
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
 
 # Revit 2027 — the Revit API on .NET 10 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0):
@@ -38,15 +38,17 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 (a long-running operation), `ClashResultsWindow` (a CrystalWindow with a grid window), `WindowPlacement`
 (window position), the `.addin` manifest.
 
-The default project targets Revit 2025 / 2026 (`net8.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60
-packages). `--revit2024` generates the Revit 2024 variant instead (`net48`, `Nice3point.Revit.Api.*`
-2024.3.60); `--revit2027` generates the Revit 2027 variant (`net10.0-windows`, `Nice3point.Revit.Api.*`
-2027.4.0 — the Revit API is .NET 10 there); `--net10` keeps the 2025/2026 API packages (`2025.4.60`,
-which are `net8.0-windows`; a `net10.0-windows` project can reference them) and switches only the project to
-`net10.0-windows` — a plugin for a Revit 2025.5 / 2026.5 host that runs on .NET 10. That variant is
-experimental: there is no `2025.5` / `2026.5` API package on nuget.org yet, so the API surface it compiles
-against is the `2025.4.60` one. A plugin targets the runtime of its host: a `net8.0-windows` plugin binary
-does not run inside a .NET 10 Revit, so for a .NET 10 host build the plugin for `net10.0-windows`.
+The default project targets .NET 10 Revit hosts (`net10.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60
+packages) — Revit 2027 and the 2025.5 / 2026.5 point releases run on .NET 10, so the default plugin binary
+loads there. `--revit2027` generates the Revit 2027 variant instead (`net10.0-windows`,
+`Nice3point.Revit.Api.*` 2027.4.0 — the Revit API is .NET 10 there); `--net8` keeps the same
+2025.4.60 API packages and targets `net8.0-windows` — a plugin for a Revit 2025 / 2026 host that
+runs on .NET 8 (`--net10` states the default target explicitly); `--revit2024` generates the
+Revit 2024 variant (`net48`, `Nice3point.Revit.Api.*` 2024.3.60). Flag precedence:
+`--revit2027` > `--revit2024` > `--net8` > `--net10`. There is no `2025.5` / `2026.5` API
+package on nuget.org yet, so the default and `--net10` variants compile against the `2025.4.60`
+API surface. A plugin targets the runtime of its host: a `net8.0-windows` plugin binary does not
+run inside a .NET 10 Revit, and vice versa — pick the variant that matches the host.
 
 The library itself ships `net48`, `net8.0-windows` and `net10.0-windows` assets; NuGet picks the one that
 matches the plugin's target framework, so the same `BIMSoftwareDev.Crystal.UI` package serves all of them.

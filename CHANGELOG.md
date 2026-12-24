@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.9.2] — 2026-12-24
+
+### Added
+
+- `docs/AUDIT-2026-12-round9.md` — the round-9 full audit by thirteen role auditors at `3e7540c`: average 6.69 (round 8: 6.62), 164 findings (P0 0 · P1 8 · P2 54 · P3 102), with slices 9-A…9-D proposed; round 8 is closed except the carried external items.
+
 ## [1.9.1] — 2026-12-24
 
 ### Added

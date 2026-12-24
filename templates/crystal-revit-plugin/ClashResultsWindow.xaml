@@ -1,4 +1,4 @@
-<controls:CrystalWindow x:Class="CrystalRevitPlugin.ClashResultsWindow"
+﻿<controls:CrystalWindow x:Class="CrystalRevitPlugin.ClashResultsWindow"
                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
@@ -46,7 +46,7 @@
                   CanUserAddRows="False"
                   IsReadOnly="True"
                   controls:DataGridAssist.Label="Clashes"
-                  controls:DataGridAssist.Description="Detected intersections and soft clashes">
+                  controls:DataGridAssist.Description="Simulated intersections and soft clashes (template stub)">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"
                                     ElementStyle="{StaticResource Crystal.DataGrid.TextBlock.Muted}" />

@@ -264,3 +264,33 @@ bullet of 11-D and F11-PM-01/F11-UP-01).
   reconciled into SelectedItem; F11-CMP-05 non-selectable items rejected everywhere before
   WillSelect, funnel null = no-op, legacy command-bound toggles not double-invoked.
   Totals now 430/373/373.
+
+- **Slice 11-C (guards, perf recording, ops) shipped as 1.17.0** (tag run 51590258266; release
+  commit `ed2953d`): F11-QA-03..08 snapshot generator renders property/event/method modifiers per
+  accessor from one shared helper (a setter-only change can no longer hide behind the getter),
+  always renders event remove segments with static markers, records variance once on top-level
+  type headers, and handles dynamic/tuple shapes for by-ref, params, property and field types;
+  tuple flattening follows `TransformNames` including Roslyn's `ValueTuple` rest wrapper (a lone
+  rest element, and a nested tuple in the rest slot, arrive wrapped in `ValueTuple`1`). Five new
+  fixture facts pin sealed override/init/volatile/dynamic/remove/variance/8-9-element and nested
+  tuple shapes with per-runtime calibrated modifier probes (reflection visibility of custom
+  modifiers differs between net48 and .NET Core); the snapshot was refreshed from CI actuals, the
+  public API is unchanged. F11-QA-09 removed the any-focus-trigger short-circuit from the built
+  focus guard: template, descendant and item triggers must show setter evidence evaluated over all
+  MultiTrigger conditions. F11-QA-10 pins the BCL skip sets by name (StickyNoteControl ctor-less;
+  34 no-style types), so a control leaving guard coverage fails CI. F11-PERF-01 re-recorded
+  `docs/PERF.md` from run 51579098801 (commit `6707544`) and `bump_version.py --check` now fails
+  when a `src/Crystal.UI` source changed since the recording commit. F11-PM-03 made the MIGRATION
+  gate verify a bullet for every released version from the walkthrough floor (1.3.0), backfilling
+  1.10.4, 1.3.4 and the 1.10.1 `ShadowConverter` note. F11-PM-02 replaced the expired forgiven-gate
+  deadline with a rolling review rule in RELEASE.md (re-decide every MINOR; 1.17.0 is the one
+  forgiven MINOR past the 1.16.0 review; 1.18.0 publishes or the train pauses). F11-OPS-02 split the
+  tag pack job into credential-less `pack-build`, write-only `pack-release` (release + attestations)
+  and secret-isolated `pack-publish`; F11-OPS-05/F11-UP-02/03 rewrote the SBOM (lowercase purls,
+  bom-refs, dependencies graph, purl deduplication, throw-on-missing exact nuspec, embedded
+  components with purl/version/SHA-256/supplier/copyright, pinned Nice3point/System.Text.Json
+  template dependencies). F11-OPS-01 tightened ruleset 30351694 via API (strict up-to-date, CodeQL
+  Python/Actions contexts, pull_request rule). First exercise of the new pack split found and fixed
+  two defects (`75f1aad`: NUGET_PACKAGES fallback via `dotnet nuget locals`; `ed2953d`: explicit
+  `--repo` for gh in the checkout-less pack-release job); the v1.17.0 tag was moved twice before
+  its first successful release run. Totals now 435/378/378.

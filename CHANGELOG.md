@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.10.1] — 2026-12-24
+
+### Changed
+
+- Golden inventories are cross-checked against code (F9-QA-01): the new `Every_sample_window_has_a_golden` and `Every_template_view_has_a_golden` facts derive the sample window types and the template host view types and assert equality with the golden lists, so a new sample window or template view without a golden fails in CI instead of shipping untested (net8 test total 393 → 395).
+- Template smoke now also builds a generated project with the shipped `nuget.config` byte-identical (F9-QA-02): the relative `LocalFeed` source the template ships is populated from the packed library instead of rewriting the generated config, proving the no-`<clear/>`, corporate-feed-preserving config restores exactly as generated.
+- The focus text guard is structural now (F9-QA-03): themes are parsed as XML, each style's BasedOn chain is resolved, tabbability follows the effective (last-wins) setters with WPF type defaults as the fallback, `MultiTrigger` `.Setters` are read, a keyboard-focus trigger that restyles any named template element counts as the element drawing its own focus state (including the `IsFocusVisible`/`IsKeyboardFocusVisible` assist translations), delegating containers and internal hosts mirror the built-style guard, and every template-ring exception must match an evaluated style.
+- Contrast audit coverage (F9-DSGN-02): `X.Foreground` text pairs are derived from the scheme keys (14 new pairs), focus-ring and sidebar-ring UI pairs cover every surface they render on, text on the subtle/banner/header surfaces is hand-paired, and the audit now fails when a scheme brush appears in no audited pair and is not in a classified exemption category (hairline borders, chart series, palette ramps, status dots, translucent state overlays). Recording run result: 221/221 brushes covered.
+- Elevation shadows are cheaper to produce (F9-PERF-03): `ShadowOpacityMaskConverter` caches frozen mask brushes by (width, height, blur radius) and `ShadowConverter` caches one frozen effect clone per distinct effect values (keyed by every copied property, so a theme switch never serves the previous theme's shadow). No visual change.
+- Performance measurements are honest again (F9-PERF-01–05): `docs/PERF.md` is re-recorded from run 51497999203 with a Headroom column; Card construction and the resize size-sets are inside the timed regions; the theme switch is measured per direction with a render pump over a larger tree (cards, a list box, a data grid); geometry is a cache-cleared sampled re-parse (index warm), min of 3. Budgets retuned to the recorded margins (icons 400 ms, Cards 600/300 ms, switch 150 ms each way, geometry 25 ms, Show 500 ms). `bump_version.py --check` now also requires PERF.md to cite the run its table was recorded from.
+- Coverage gate (F9-QA-04): per-TFM line-coverage floors raised to 55/49/49 % (the 1.10.0 tag run recorded 55.6/49.8/49.8 %); duplicate cobertura reports for a TFM must agree within 0.001 and the minimum counts, so a stale duplicate report can no longer mask a coverage drop. `docs/PERF.md` records the floors and the recorded values.
+
 ## [1.10.0] — 2026-12-24
 
 ### Added

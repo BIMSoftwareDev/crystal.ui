@@ -84,9 +84,19 @@
                         <controls:Tag Grid.Column="0"
                                       Content="{Binding Severity}"
                                       Variant="Subtle"
-                                      Color="Destructive"
                                       Margin="0,0,8,0"
-                                      VerticalAlignment="Center" />
+                                      VerticalAlignment="Center">
+                            <controls:Tag.Style>
+                                <Style TargetType="{x:Type controls:Tag}">
+                                    <Setter Property="Color" Value="Destructive" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Severity}" Value="Needs review">
+                                            <Setter Property="Color" Value="Warning" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </controls:Tag.Style>
+                        </controls:Tag>
                         <TextBlock Grid.Column="1"
                                    VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis"

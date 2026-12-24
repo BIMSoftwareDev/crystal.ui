@@ -65,7 +65,7 @@
     <value>Auswahl aufheben (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Suchen...</value>
+    <value>Suchen…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>Keine Ergebnisse</value>

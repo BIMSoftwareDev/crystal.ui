@@ -22,7 +22,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 > **Fork.** Dies ist ein Fork von [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Das Paket des Forks ist `BIMSoftwareDev.Crystal.UI` (NuGet), das Repository ist [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Die Änderungen des Forks stehen in [CHANGELOG.md](CHANGELOG.md), die Audits in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (Runde 1) und [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (Runde 2), und [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (Runde 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (Runde 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (Runde 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (Runde 7), die Teilnahmeregeln in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Die Änderungen des Forks stehen in [CHANGELOG.md](CHANGELOG.md), die Audits in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (Runde 1) und [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (Runde 2), und [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (Runde 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (Runde 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (Runde 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (Runde 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (Runde 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (Runde 9) und [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (Runde 10), die Teilnahmeregeln in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dokumentation
 
@@ -45,6 +45,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — die sechste Audit-Runde zur Designsystem-Prüfung: das Register (P0–P3) aus dreizehn Rollen und der Plan nach 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Die Audit-Runde 8: das Register (P0–P3) nach dreizehn Rollen und der Folgeplan (Slices 8-A bis 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Die Audit-Runde 9: Durchschnitt 6,69, 164 Befunde (P0 0 · P1 8 · P2 54 · P3 102) und der Folgeplan (Slices 9-A bis 9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Das Audit der Runde 10: Durchschnitt 6,85, 133 Befunde (P0 0 · P1 10 · P2 54 · P3 69) und der Folgeplan (slices 10-A bis 10-D).
 
 ## Über das Projekt
 

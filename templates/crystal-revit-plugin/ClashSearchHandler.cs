@@ -162,13 +162,13 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         {
             if (viewModel.ConsumeCancelRequested())
             {
-                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning, ClashPaneViewModel.CancelledSnackbarText);
                 return;
             }
 
             if (application.ActiveUIDocument?.Document is null)
             {
-                viewModel.AbortSearch("Open a model first, then run the clash search again.");
+                viewModel.AbortSearch("Open a model first", SnackbarKind.Error, "Open a model first, then run the clash search again.");
                 return;
             }
 

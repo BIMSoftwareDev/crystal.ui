@@ -12,6 +12,7 @@ The version lives in:
     samples/CrystalClashRevitDemo/README.md                    the copied PackageReference snippet
     samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj every BIMSoftwareDev.Crystal.UI pin (incl. the commented one)
     docs/MIGRATION.md                                          the install example pin
+    src/Crystal.UI.Demo announcement strings                 the pinned version copy in SnackbarViewModel, CardView, DialogHostView, DialogHostViewModel
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
 the template's pin. `--check` also fails when docs/PERF.md cites no recording run, and when `## [Unreleased]` still has notes while the current
@@ -127,6 +128,12 @@ def check() -> int:
     upstream_pin = read(MIGRATION, MIGRATION_UPSTREAM_PIN_RE)
     if upstream_pin != "1.0.0":
         print(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
+        ok = False
+
+    # The MIGRATION walkthrough must carry an entry for the current version: the per-release
+    # list decayed two releases behind twice (round-10 F10-DOCS-01/F10-PM-04).
+    if distinct and f"**{distinct[0]}**" not in MIGRATION.read_text(encoding="utf-8-sig"):
+        print(f"docs/MIGRATION.md has no walkthrough entry for the current version {distinct[0]} (see docs/RELEASE.md)")
         ok = False
 
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")

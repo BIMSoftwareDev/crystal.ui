@@ -65,7 +65,7 @@
     <value>Ryd markering (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Søg...</value>
+    <value>Søg…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>Ingen resultater</value>

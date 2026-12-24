@@ -65,7 +65,7 @@
     <value>Kijelölés törlése (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Keresés...</value>
+    <value>Keresés…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>Nincs találat</value>

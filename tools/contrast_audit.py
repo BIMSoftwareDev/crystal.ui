@@ -130,6 +130,10 @@ UI_PAIRS = [
     ("Banner.Success.Icon", "Banner.Success.Subtle"),
     ("Banner.Icon", "Banner"),
     ("Banner.Inverted.Icon", "Banner.Filled"),
+    ("Tab.Indicator", "Background"),
+    ("Tab.Indicator", "Card"),
+    ("Tab.Indicator", "Muted"),
+    ("Tab.Indicator", "Secondary"),
 ]
 
 # (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is
@@ -158,7 +162,7 @@ STATE_PAIRS = [
 
 _PALETTE_RE = re.compile(r'<Color x:Key="([^"]+)">([^<]+)</Color>')
 _SCHEME_RE = re.compile(
-    r'x:Key="([^"]+)"\s+Color="\{StaticResource ([^}]+)\}"'
+    r'x:Key="([^"]+)"\s+Color="(?:\{StaticResource ([^}]+)\}|(#[0-9A-Fa-f]{6})|(Transparent))"'
 )
 _OPACITY_RE = re.compile(r'Opacity="([^"]+)"')
 
@@ -177,7 +181,8 @@ def parse_scheme(path: Path) -> dict[str, tuple[str, float]]:
         if not m:
             continue
         opacity = _OPACITY_RE.search(line)
-        scheme[m.group(1)] = (m.group(2).strip(), float(opacity.group(1)) if opacity else 1.0)
+        ref = m.group(2).strip() if m.group(2) else (m.group(3) or "Transparent")
+        scheme[m.group(1)] = (ref, float(opacity.group(1)) if opacity else 1.0)
     return scheme
 
 
@@ -205,6 +210,13 @@ def blend(foreground: str, alpha: float, background: str) -> str:
     return "#" + "".join(f"{c:02X}" for c in mixed)
 
 
+def _resolve(palette: dict[str, str], ref: str) -> str | None:
+    """Scheme colour reference to hex: palette key, literal #RRGGBB, or None (Transparent)."""
+    if ref.startswith("#"):
+        return ref
+    return palette.get(ref)
+
+
 def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float]],
           pairs: list[tuple[str, str]], threshold: float) -> list[str]:
     problems: list[str] = []
@@ -216,7 +228,7 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float
             continue
         ref_fg, _ = scheme[key_fg]
         ref_bg, _ = scheme[key_bg]
-        color_fg, color_bg = palette.get(ref_fg), palette.get(ref_bg)
+        color_fg, color_bg = _resolve(palette, ref_fg), _resolve(palette, ref_bg)
         if not color_fg or not color_bg:
             problems.append(f"[{name}] color not found in the palette: {fg} / {bg}")
             continue
@@ -275,7 +287,8 @@ def _is_exempt(key: str) -> bool:
         key.startswith("Palette.")  # palette ramp source colours, not rendered surfaces
         or key.startswith("Chart.")  # chart series colours, redundantly labelled
         or key == "Border" or key.startswith("Border.") or key.endswith(".Border")  # hairline dividers
-        or key == "Tab.Indicator"  # supplementary marker; the selected surface also signals the tab
+        or key == "Overlay"  # translucent scrim composited over audited surfaces (state pairs cover the composites)
+        or key == "ScrollBar.Track"  # transparent: shows the surface beneath, nothing to contrast against
         or key == "ScrollBar.Separator"  # decorative separator beside the audited thumb
         or key == "Skeleton"  # loading placeholder surface, non-essential graphic
         or key == "Tag.Dot" or key.endswith(".Dot")  # status dot always paired with tag text
@@ -308,9 +321,9 @@ def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str
         if missing:
             problems.append(f"[{name}] missing key: {', '.join(missing)}")
             continue
-        color_fg = palette.get(scheme[key_fg][0])
-        overlay_color = palette.get(scheme[key_overlay][0])
-        color_base = palette.get(scheme[key_base][0])
+        color_fg = _resolve(palette, scheme[key_fg][0])
+        overlay_color = _resolve(palette, scheme[key_overlay][0])
+        color_base = _resolve(palette, scheme[key_base][0])
         if not color_fg or not overlay_color or not color_base:
             problems.append(f"[{name}] color not found in the palette: {fg} / {overlay} / {base}")
             continue
@@ -366,7 +379,11 @@ def audit_high_contrast() -> list[str]:
             problems.append(
                 f"[HighContrast] {key}: expected SystemColors.{expected}, found {actual}")
 
-    print(f"== HighContrast structure: {len(rows)} roles")
+    defined = set(re.findall(r'x:Key="(Crystal\.Brush\.[^"]+)"', text))
+    for key in sorted(defined - set(scheme)):
+        problems.append(f"[HighContrast] {key}: defined but not mapped to a SystemColors entry")
+
+    print(f"== HighContrast structure: {len(rows)} audited roles, {len(scheme)} SystemColors mappings of {len(defined)} defined brushes")
     for status, key, actual in sorted(rows):
         print(f"  {status:4} {key:48} -> {actual}")
     return problems
@@ -385,6 +402,9 @@ def main() -> int:
     for name, palette_file, scheme_file in pairs:
         palette = parse_palette(THEMES / palette_file)
         scheme = parse_scheme(THEMES / scheme_file)
+        defined = set(re.findall(r'x:Key="(Crystal\.Brush\.[^"]+)"', (THEMES / scheme_file).read_text(encoding="utf-8-sig")))
+        for key in sorted(defined - set(scheme)):
+            problems.append(f"[{name}] brush defined in {scheme_file} but not parsed (parser regression): {key}")
         text_pairs = TEXT_PAIRS + [pair for pair in derived_text_pairs(scheme) if pair not in TEXT_PAIRS]
         problems.extend(audit(f"{name} text", palette, scheme, text_pairs, AA_TEXT))
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))

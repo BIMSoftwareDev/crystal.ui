@@ -150,6 +150,8 @@ jobs:
           $failed = $false
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
+          # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
+          # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
             'test-results-net8'  = 405
             'test-results-net10' = 354
@@ -165,6 +167,17 @@ jobs:
               $failed = $true
             }
             $seen[$file.BaseName] = [int]$c.total
+            $namesFile = ".github/test-names/$($file.BaseName).txt"
+            if (Test-Path $namesFile) {
+              $actualNames = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName } | Sort-Object)
+              $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
+              $diff = @(Compare-Object $expectedNames $actualNames | Select-Object -First 5)
+              if ($diff.Count -gt 0) {
+                $summary += ("{0}: test names differ from the pinned list ({1} expected, {2} actual)" -f $file.BaseName, $expectedNames.Count, $actualNames.Count)
+                $summary += ($diff | ForEach-Object { "  {0} {1}" -f $_.SideIndicator, $_.InputObject })
+                $failed = $true
+              }
+            }
             if ($expected.ContainsKey($file.BaseName) -and [int]$c.total -ne $expected[$file.BaseName]) {
               $summary += ("{0}: total {1} is not the expected {2}" -f $file.BaseName, $c.total, $expected[$file.BaseName])
               $failed = $true
@@ -534,7 +547,8 @@ jobs:
               foreach ($group in @($meta.dependencies.group)) {
                 foreach ($dep in @($group.dependency)) {
                   if ($dep) {
-                    $entry = @{ type = 'library'; name = [string]$dep.id; version = [string]$dep.version }
+                    $purl = "pkg:nuget/$(([string]$dep.id).ToLowerInvariant())@$([string]$dep.version)"
+                    $entry = @{ type = 'library'; 'bom-ref' = $purl; name = [string]$dep.id; version = [string]$dep.version; purl = $purl }
                     # Licence from the restored package's nuspec when available (F9-UP-11); a ranged
                     # dependency version has no cache folder and simply keeps no licence entry.
                     $depNuspec = Join-Path $env:NUGET_PACKAGES (([string]$dep.id).ToLowerInvariant() + '\' + ([string]$dep.version).ToLowerInvariant() + '\' + ([string]$dep.id).ToLowerInvariant() + '.nuspec')
@@ -546,7 +560,7 @@ jobs:
                           if ($lic.expression) { $entry.licenses = @(@{ license = @{ id = [string]$lic.expression } }) }
                           elseif ($lic.url) { $entry.licenses = @(@{ license = @{ name = [string]$lic.url } }) }
                         }
-                      } catch { }
+                      } catch { Write-Warning "SBOM licence lookup failed for $($dep.id); the entry ships without a licence." }
                     }
                     $components += $entry
                   }
@@ -556,11 +570,11 @@ jobs:
           } finally { $zip.Dispose() }
           # Third-party components embedded in the packages (F9-UP-11; see LICENSE-THIRD-PARTY.txt).
           $components += @(
-            @{ type = 'library'; name = 'Lucide icons (embedded vector path data)'; licenses = @(@{ license = @{ id = 'ISC' } }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; name = 'Feather Icons subset (source of derived Lucide icons)'; licenses = @(@{ license = @{ id = 'MIT' } }); description = 'Copyright 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; name = 'Inter font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)' },
-            @{ type = 'library'; name = 'Comfortaa font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
-            @{ type = 'library'; name = 'Geist Mono font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; licenses = @(@{ license = @{ id = 'ISC' } }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/feather-icons'; name = 'Feather Icons subset (source of derived Lucide icons)'; licenses = @(@{ license = @{ id = 'MIT' } }); description = 'Copyright 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
           )
           $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
           if ($templatesPkg) {

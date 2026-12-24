@@ -100,9 +100,9 @@ public class LocalizationTests
     [InlineData("da-DK", "Accepter", "Søg...")]
     [InlineData("nb-NO", "Godta", "Søk...")]
     [InlineData("fi-FI", "Hyväksy", "Hae...")]
-    [InlineData("nn-NO", "Accept", "Search...")]
-    [InlineData("en-GB", "Accept", "Search...")]
-    [InlineData("en-AU", "Accept", "Search...")]
+    [InlineData("nn-NO", "Accept", "Search…")]
+    [InlineData("en-GB", "Accept", "Search…")]
+    [InlineData("en-AU", "Accept", "Search…")]
     public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
     {
         WriteCulture(() =>
@@ -133,7 +133,7 @@ public class LocalizationTests
         {
             CultureInfo.CurrentUICulture = new CultureInfo("en-US");
             Assert.Equal("Accept", CrystalStrings.DialogAccept);
-            Assert.Equal("Search...", CrystalStrings.ComboBoxSearchHint);
+            Assert.Equal("Search…", CrystalStrings.ComboBoxSearchHint);
 
             CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
             Assert.Equal("\u041F\u0440\u0438\u043D\u044F\u0442\u044C", CrystalStrings.DialogAccept);
@@ -311,6 +311,8 @@ public class LocalizationTests
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-PT");
                 Assert.Equal("Fechar separador", CrystalStrings.TabCloseTab);
                 Assert.Equal("Deslocar separadores para a frente", CrystalStrings.TabScrollForward);
+                Assert.Equal("Deslocar separadores para trás", CrystalStrings.TabScrollBackward);
+                Assert.Equal("Novo separador", CrystalStrings.TabNewTab);
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
                 Assert.Equal("Şifreyi göster", CrystalStrings.PasswordBoxShowPassword);
@@ -409,7 +411,7 @@ public class LocalizationTests
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
-            foreach (Match match in Regex.Matches(text, @"AutomationProperties\.Name=""([^""]+)"""))
+            foreach (Match match in Regex.Matches(text, "(?:AutomationProperties\\.Name|Property=\"AutomationProperties\\.Name\"\\s+Value)=\"([^\"]+)\""))
             {
                 var value = match.Groups[1].Value;
                 var localized = value.StartsWith("{x:Static loc:CrystalStrings.", StringComparison.Ordinal)

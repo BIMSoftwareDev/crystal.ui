@@ -65,7 +65,7 @@
     <value>清除选择 (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>搜索...</value>
+    <value>搜索…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>无结果</value>

@@ -1,0 +1,405 @@
+Crystal.UI.Tests.AccessibilityFocusTests.Bcl_delegating_focus_exemptions_are_pinned
+Crystal.UI.Tests.AccessibilityFocusTests.Composite_focus_exemptions_are_pinned
+Crystal.UI.Tests.AccessibilityFocusTests.Delegating_focus_exemptions_hide_the_host_visual
+Crystal.UI.Tests.AccessibilityFocusTests.Icon_only_buttons_have_automation_name
+Crystal.UI.Tests.AccessibilityFocusTests.Nameless_pack_icon_leaves_the_automation_tree
+Crystal.UI.Tests.AccessibilityFocusTests.No_tabbable_style_hides_the_focus_visual_without_own_focus_ring
+Crystal.UI.Tests.AccessibilityFocusTests.PopupBox_toggle_has_automation_name_by_default
+Crystal.UI.Tests.AccessibilityFocusTests.Sample_readme_names_the_real_controls
+Crystal.UI.Tests.AccessibilityFocusTests.Screen_reader_names_come_from_CrystalStrings_not_literals
+Crystal.UI.Tests.AccessibilityFocusTests.Tabbable_controls_have_a_focus_visual_or_own_ring
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "", expected: ["showcase-light-100", "showcase-dark-100", "showcase-light-150", "showcase-dark-150", "inputs-light-100", ···])
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "samples", expected: ["clashsearchwindow", "clashresultswindow", "clashdetailwindow", "clashruleswindow"])
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "template", expected: ["clash-pane", "clash-results-window"])
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views", expected: ["actionbar", "badge", "banner", "button", "card", ···])
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views-dark", expected: ["home", "button", "card", "input", "treeview", ···])
+Crystal.UI.Tests.BaselineInventoryTests.No_golden_folder_is_left_out
+Crystal.UI.Tests.ComboBoxAssistSearchTests.AutoFilter_off_leaves_the_list_unfiltered
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Clearing_search_text_restores_all_items
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Custom_filter_overrides_the_default_text_match
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Search_filters_by_DisplayMemberPath_when_items_are_objects
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Search_text_filters_string_items_case_insensitively
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Search_text_with_no_match_hides_every_item
+Crystal.UI.Tests.ComboBoxAssistSearchTests.Turning_search_off_clears_the_filter
+Crystal.UI.Tests.ControlBehaviourTests.DataGridAssist_attached_properties_round_trip
+Crystal.UI.Tests.ControlBehaviourTests.DialogHost_defaults_and_IsOpen_toggle
+Crystal.UI.Tests.ControlBehaviourTests.DrawerHost_tracks_which_drawers_are_open
+Crystal.UI.Tests.ControlBehaviourTests.SideNavigation_starts_with_no_selection
+Crystal.UI.Tests.ControlBehaviourTests.TreeViewAssist_checkbox_attached_properties_round_trip
+Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: False, expected: Collapsed)
+Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: True, expected: Visible)
+Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: null, expected: Collapsed)
+Crystal.UI.Tests.CrystalThemeTests.BaseRadius_rejects_negative_and_non_finite_values
+Crystal.UI.Tests.CrystalThemeTests.BaseRadius_scales_radius_tokens
+Crystal.UI.Tests.CrystalThemeTests.Changing_BaseRadius_updates_radius_tokens_in_place
+Crystal.UI.Tests.CrystalWindowHeaderTests.PinButton_in_the_template_toggles_Topmost_and_swaps_its_icon_and_tooltip
+Crystal.UI.Tests.CrystalWindowHeaderTests.ShowPinButton_is_on_by_default_and_can_be_hidden
+Crystal.UI.Tests.EnglishOnlyTests.No_cyrillic_text_outside_the_localization_files
+Crystal.UI.Tests.IconDataTests.Every_PackIconKind_except_None_has_path_data
+Crystal.UI.Tests.IconDataTests.Every_icon_path_parses_into_geometry
+Crystal.UI.Tests.IconDataTests.Icons_json_coordinates_have_at_most_one_decimal_digit
+Crystal.UI.Tests.IconDataTests.Icons_json_covers_all_PackIconKind_values
+Crystal.UI.Tests.LocalizationTests.Assembly_declares_english_as_the_neutral_resources_language
+Crystal.UI.Tests.LocalizationTests.Brazilian_portuguese_overrides_generic_portuguese
+Crystal.UI.Tests.LocalizationTests.Character_counter_uses_the_supplied_culture
+Crystal.UI.Tests.LocalizationTests.CrystalStrings_reads_current_ui_culture
+Crystal.UI.Tests.LocalizationTests.Every_CrystalStrings_property_returns_a_value
+Crystal.UI.Tests.LocalizationTests.Every_satellite_declares_the_same_keys_as_the_neutral_resource
+Crystal.UI.Tests.LocalizationTests.Neutral_resource_is_english
+Crystal.UI.Tests.LocalizationTests.Progress_custom_format_receives_the_0_to_100_scale
+Crystal.UI.Tests.LocalizationTests.Progress_percentage_uses_the_culture_percent_pattern
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "cs-CZ", accept: "Přijmout", searchHint: "Hledat...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "da-DK", accept: "Accepter", searchHint: "Søg...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "de-DE", accept: "Akzeptieren", searchHint: "Suchen...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-AU", accept: "Accept", searchHint: "Search...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "en-GB", accept: "Accept", searchHint: "Search...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "es-ES", accept: "Aceptar", searchHint: "Buscar...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fi-FI", accept: "Hyväksy", searchHint: "Hae...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "fr-FR", accept: "Accepter", searchHint: "Rechercher...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "hu-HU", accept: "Elfogad", searchHint: "Keresés...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "it-IT", accept: "Accetta", searchHint: "Cerca...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ja-JP", accept: "承認", searchHint: "検索...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "ko-KR", accept: "수락", searchHint: "검색...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nb-NO", accept: "Godta", searchHint: "Søk...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nl-NL", accept: "Accepteren", searchHint: "Zoeken...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "nn-NO", accept: "Accept", searchHint: "Search...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pl-PL", accept: "Akceptuj", searchHint: "Szukaj...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-AO", accept: "Aceitar", searchHint: "Pesquisar...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-BR", accept: "Aceitar", searchHint: "Pesquisar...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "pt-PT", accept: "Aceitar", searchHint: "Pesquisar...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "sv-SE", accept: "Godkänn", searchHint: "Sök...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "tr-TR", accept: "Kabul et", searchHint: "Ara...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-CN", accept: "接受", searchHint: "搜索...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-HK", accept: "接受", searchHint: "搜尋...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hans", accept: "接受", searchHint: "搜索...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-Hant", accept: "接受", searchHint: "搜尋...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-SG", accept: "接受", searchHint: "搜索...")
+Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "zh-TW", accept: "接受", searchHint: "搜尋...")
+Crystal.UI.Tests.LocalizationTests.Satellite_placeholders_match_the_neutral_resource
+Crystal.UI.Tests.LocalizationTests.Satellites_do_not_copy_the_neutral_english_text
+Crystal.UI.Tests.LocalizationTests.Spot_fix_translations_stay_pinned
+Crystal.UI.Tests.LocalizationTests.Supported_languages_are_english_and_its_satellites
+Crystal.UI.Tests.LocalizationTests.Switching_DefaultThreadCurrentUICulture_switches_the_strings
+Crystal.UI.Tests.LocalizationTests.Template_strings_follow_a_culture_switch
+Crystal.UI.Tests.LocalizationTests.Window_caption_names_come_from_the_localized_strings
+Crystal.UI.Tests.LocalizedDefaultsTests.Localized_defaults_follow_a_culture_change_made_after_the_types_are_initialized
+Crystal.UI.Tests.PublicApiSnapshotTests.Public_api_matches_committed_snapshot
+Crystal.UI.Tests.ReadmeLocalizationTests.Every_readme_links_to_every_other_readme
+Crystal.UI.Tests.ReadmeLocalizationTests.Every_translation_has_the_code_blocks_of_the_english_readme
+Crystal.UI.Tests.ReadmeLocalizationTests.Every_translation_has_the_link_targets_of_the_english_readme
+Crystal.UI.Tests.ReadmeLocalizationTests.Every_translation_has_the_sections_of_the_english_readme
+Crystal.UI.Tests.ReadmeLocalizationTests.Translations_exist
+Crystal.UI.Tests.SnackbarQueueTests.Clear_removes_every_queued_message
+Crystal.UI.Tests.SnackbarQueueTests.Dispose_stops_the_queue_and_ignores_later_messages
+Crystal.UI.Tests.SnackbarQueueTests.Pause_scope_is_reentrant_and_safe_to_dispose_twice
+Crystal.UI.Tests.SnackbarQueueTests.Promoted_item_is_placed_before_non_promoted_items
+Crystal.UI.Tests.SnackbarQueueTests.Queue_discards_duplicates_when_DiscardDuplicates_is_on
+Crystal.UI.Tests.SnackbarQueueTests.Queue_does_not_treat_always_show_messages_as_duplicates
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_always_show_is_never_a_duplicate
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_compares_by_kind_title_content_and_action
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_is_persistent_for_persistent_kind_or_infinite_or_negative_duration(kind: Default, durationSeconds: -1, expected: True)
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_is_persistent_for_persistent_kind_or_infinite_or_negative_duration(kind: Default, durationSeconds: 3, expected: False)
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_is_persistent_for_persistent_kind_or_infinite_or_negative_duration(kind: Persistent, durationSeconds: 3, expected: True)
+Crystal.UI.Tests.SnackbarQueueTests.Queue_item_requires_action_content_and_handler_together
+Crystal.UI.Tests.SnackbarQueueTests.Queue_keeps_duplicates_when_DiscardDuplicates_is_off
+Crystal.UI.Tests.SnackbarQueueTests.Queue_preserves_fifo_order
+Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_a_negative_default_duration
+Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_null_content
+Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_null_duration_and_dispatcher_arguments
+Crystal.UI.Tests.SnackbarQueueTests.Queue_uses_the_configured_duration_and_kind
+Crystal.UI.Tests.StartupPerformanceTests.Cache_cleared_pack_icon_geometries_reparse_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.Cards_with_default_elevation_fit_budget
+Crystal.UI.Tests.StartupPerformanceTests.Icon_data_parse_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.Showing_a_crystal_window_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.Theme_creation_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.Theme_switch_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.Window_creation_fits_budget
+Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_merged_dictionary_source_resolves_to_a_theme_file
+Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary
+Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_theme_dictionary_part_is_merged_somewhere
+Crystal.UI.Tests.ThemeDictionaryStructureTests.Motion_durations_come_from_Crystal_Motion_tokens
+Crystal.UI.Tests.ThemeDictionaryStructureTests.No_theme_dictionary_exceeds_line_budget
+Crystal.UI.Tests.ThemeManagerTests.SetTheme_raises_ThemeChanged_with_old_and_new_values
+Crystal.UI.Tests.ThemeManagerTests.SetTheme_with_same_value_does_not_raise_ThemeChanged
+Crystal.UI.Tests.ThemeManagerTests.SubscribeWeak_stops_calling_a_collected_lambda
+Crystal.UI.Tests.ThemeManagerTests.Subscribe_keeps_a_static_handler_until_disposed
+Crystal.UI.Tests.ThemeManagerTests.Subscribe_keeps_an_inline_lambda_alive_after_a_collection
+Crystal.UI.Tests.ThemeManagerTests.Subscribe_receives_theme_changes_until_disposed
+Crystal.UI.Tests.ThemeManagerTests.Subscribe_supports_disposing_twice_and_rejects_null
+Crystal.UI.Tests.ThemeManagerTests.Toggle_switches_between_light_and_dark
+Crystal.UI.Tests.ThemeResourceReferenceTests.Every_resource_reference_resolves
+Crystal.UI.Tests.ThemeResourceReferenceTests.FontSize_bindings_resolve_to_double_tokens
+Crystal.UI.Tests.ThemeResourceReferenceTests.Themes_do_not_contain_hardcoded_hex_colors_outside_palette_schemes_and_tokens
+Crystal.UI.Tests.ThemeResourceReferenceTests.UniformCornerRadius_bindings_resolve_to_double_tokens
+Crystal.UI.Tests.ThemeTokenParityTests.Dark_scheme_only_references_dark_palette_colors
+Crystal.UI.Tests.ThemeTokenParityTests.Every_brush_the_theme_xaml_references_is_defined_in_high_contrast
+Crystal.UI.Tests.ThemeTokenParityTests.Every_crystal_theme_key_constant_resolves_in_the_light_theme
+Crystal.UI.Tests.ThemeTokenParityTests.GetSystemTheme_follows_the_windows_high_contrast_setting
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_field_borders_stand_out_from_the_surface
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_scheme_has_the_same_keys_as_light
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_scheme_uses_only_system_colors
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_state_fills_pair_with_highlight_text
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_theme_generates_palette_brushes
+Crystal.UI.Tests.ThemeTokenParityTests.High_contrast_theme_instantiates_and_resolves_system_colors
+Crystal.UI.Tests.ThemeTokenParityTests.Light_scheme_only_references_light_palette_colors
+Crystal.UI.Tests.ThemeTokenParityTests.Palette_keys_are_identical_in_light_and_dark
+Crystal.UI.Tests.ThemeTokenParityTests.Scheme_keys_are_identical_in_light_and_dark
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Actionbar")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ActionbarAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Arc")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Badge")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.BadgeAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Badged")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Banner")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.BannerAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.BannerClosingEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.BaseNavigationItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ButtonAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Card")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CheckBoxAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ComboBoxAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ContentToElementVerticalAlignm"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CornerRadiusOffsetConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalDialog")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalDialogBase")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalDialogs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalErrorDialog")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalTabControl")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalTabControlAutomationPee"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalTabStripPanel")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalTreeView")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalWindow")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalWindowBannerOptions")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalWindowCommands")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalWindowCommandsItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.CrystalWindows")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DataGridAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DataGridHeaderPanel")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DataGridValueToVisibilityConve"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogClosedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogClosingEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogHost")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogHostControl")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogHostControlBase")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogHostControlOptions")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogHosts")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogOpenedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DialogSession")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Divider")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DividerAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DividerLine")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DividerPanel")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DrawerClosedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DrawerClosingEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DrawerHost")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.DrawerOpenedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ElevationAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ElevationMarginConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ElevationRadiusConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ExpanderAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ExpanderHeaderToggleButton")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.FirstLevelNavigationItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.FirstValidationErrorConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.GroupBoxAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Helpers")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.HintProxyFabric")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ListSortDirectionIndicator")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ListViewAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ListViewItemAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Logo")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.MenuAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.NavigationItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.NavigationItemSelectedEventArg"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.NavigationRail")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.NotSelectableNavigationItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ObjectNotNullOrEmptyToVisibili"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIcon")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconContainer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconContainerAutomationPee"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconContainerSurface")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconDataFactory")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconExtension")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconImageExtension")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PackIconKindExtensions")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PasswordBoxAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PopupBox")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PopupBoxAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PopupEx")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ProgressBarAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ProgressControl")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.PropertyChangeNotifier")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.RadioButtonAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.RelayCommand")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ResizableTextBox")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ResizeGripAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ScrollBarAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ScrollBarThumbThicknessConvert"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ScrollViewerAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SecondLevelNavigationItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ShadowAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SideNavigation")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SideNavigationCommands")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SmartHint")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Snackbar")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarHelper")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarMessage")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarMessageEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarMessageQueue")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarMessageQueueItem")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.SnackbarOptions")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Snackbars")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabItemAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabItemClosedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabItemClosingEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabItemExAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TabStripScrollViewer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.Tag")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TagAutomationPeer")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TagClosingEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TextBlockAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TextBoxAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TextBoxCharacterCounterConvert"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ToolTipAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ToolTipMaxWidthResolverConvert"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ToolTipObjectResolverConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TransitionAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TreeItemsCollapseDecorator")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TreeViewAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TreeViewIndentPresenter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TreeViewItemAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.TreeViewItemCheckedChangedEven"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.ValidationAssist")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Controls.WillSelectNavigationItemEventA"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BooleanAndConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BooleanAndToVisibilityConver"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BooleanOrConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BooleanOrToVisibilityConvert"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BooleanToVisibilityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BrushOpacityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.BrushRoundConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.CoalesceValueConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ComboBoxDropdownMenuWidthCon"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.CountToVisibilityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.CursorConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.DrawerOffsetConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.EmptyEnumerableToBoolConvert"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.EmptyEnumerableVisibilityCon"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.EqualityToVisibilityConverte"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ExpanderHeaderCornerRadiusCo"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.GroupBoxHeaderCornerRadiusCo"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.HeightToUniformCornerRadiusC"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.HintProxyFabricConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.HorizontalThicknessConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.InverseBooleanToVisibilityCo"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.IsNotNullConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.IsTransparentBrushConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.MathConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.MathMultipleConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NotConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NotNullBooleanConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NotNullToVisibilityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NotZeroConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NotZeroToVisibilityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.NullableToVisibilityConverte"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ObjectCollectionToVisibility"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.PointValueConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.PopupShadowOffsetConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.RangeLengthConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ShadowConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ShadowOpacityMaskConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.SnackbarActionButtonPlacemen"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.SnackbarMessageTypeConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.TextFieldHelperTextVisibilit"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.TextFieldHintVisibilityConve"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.TextFieldPrefixTextVisibilit"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.TextVisibilityConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ThicknessCloneConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.ToolBarOverflowButtonVisibil"···)
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Converters.VerticalAlignmentConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Localization.CrystalStrings")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalTheme")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeChangedEventArgs")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Brushes")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Fonts")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Motion")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Opacity")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Paddings")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Palette")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+PaletteBrushes")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Radius")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Shadows")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Sizes")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Spacing")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+Strokes")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.CrystalThemeKeys+ToolTipTimings")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.DisplayPaletteBrushExtension")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.PaletteBrushExtension")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.SharedResourceDictionary")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Theming.ThemeManager")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "Crystal.UI.Windows.Options.CrystalDialogOptions")
+Crystal.UI.Tests.TypeInitializerTests.Static_constructor_does_not_throw(typeName: "XamlGeneratedNamespace.GeneratedInternalTypeHelper")
+Crystal.UI.Tests.Visual.ControlSmokeTests.Crystal_namespace_maps_controls_converters_and_localization
+Crystal.UI.Tests.Visual.ControlSmokeTests.Dialog_windows_apply_their_template_in_every_scheme
+Crystal.UI.Tests.Visual.ControlSmokeTests.Every_exempted_control_shape_is_pinned
+Crystal.UI.Tests.Visual.ControlSmokeTests.Every_public_control_renders_in_high_contrast
+Crystal.UI.Tests.Visual.ControlSmokeTests.Every_public_control_renders_offscreen_without_exception
+Crystal.UI.Tests.Visual.ControlSmokeTests.Shadow_mask_cache_is_bounded
+Crystal.UI.Tests.Visual.ControlSmokeTests.TemplatePart_attributes_match_realized_templates
+Crystal.UI.Tests.Visual.ControlSmokeTests.Template_parts_exist_on_their_controls
+Crystal.UI.Tests.Visual.ControlSmokeTests.Virtualizing_grid_renders_a_thousand_rows
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Button")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Card")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Home")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Input")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Snackbar")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "TreeView")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Every_demo_view_has_a_scene
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Actionbar")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Badge")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Banner")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Button")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Card")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Colors")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "DataGrid")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "DialogHost")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Divider")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "DrawerHost")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ElementCard")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Expander")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "GroupBox")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Home")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Input")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ListView")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Menu")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ModelBrowser")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "PackIcon")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ProgressBar")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "RulesEditor")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ScrollViewer")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Snackbar")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Tab")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Tag")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Toggle")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Tokens")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ToolTip")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "TreeView")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Window")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Every_sample_window_has_a_golden
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashDetailWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashResultsWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashRulesWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashSearchWindow")
+Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Clash_pane_matches_baseline
+Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Clash_results_window_content_matches_baseline
+Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Every_template_view_has_a_golden
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Light, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Light, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Dark, dpi: 144)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 144)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 96)

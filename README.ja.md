@@ -22,7 +22,7 @@
 
 > **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
 > fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
-> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）と[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 回）と[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
+> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）と[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 回）と[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 回）、[docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md)（第 8 回）、[docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md)（第 9 回）と[docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md)（第 10 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
 
 ## ドキュメント
 
@@ -45,6 +45,7 @@
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第 6 回デザインシステム監査: 13 の役割による指摘一覧 (P0–P3) と 1.3.2 以降の計画。
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — ラウンド8監査：13役割による台帳（P0–P3）とフォローアップ計画（スライス8-A〜8-D）。
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — ラウンド9監査：平均6.69、164件の指摘（P0 0 · P1 8 · P2 54 · P3 102）とフォローアップ計画（スライス9-A〜9-D）。
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 回監査：平均 6.85、133 件の指摘（P0 0 · P1 10 · P2 54 · P3 69）とフォローアップ計画（slices 10-A～10-D）
 
 ## プロジェクトについて
 

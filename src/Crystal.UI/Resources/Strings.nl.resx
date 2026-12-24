@@ -65,7 +65,7 @@
     <value>Selectie wissen (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Zoeken...</value>
+    <value>Zoeken…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>Geen resultaten</value>

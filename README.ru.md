@@ -22,7 +22,7 @@
 
 > **Форк.** Это форк репозитория [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4) и [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (раунд 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(раунд 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(раунд 7), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
+> Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4) и [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (раунд 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(раунд 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(раунд 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (раунд 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (раунд 9) и [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (раунд 10), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Документация
 
@@ -45,6 +45,7 @@
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — шестой раунд аудита дизайн-системы: реестр находок (P0–P3) от тринадцати ролей и план после 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Аудит раунда 8: реестр (P0–P3) по тринадцати ролям и план продолжения (срезы 8-A–8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Аудит раунда 9: средняя оценка 6,69, 164 находки (P0 0 · P1 8 · P2 54 · P3 102) и план продолжения (срезы 9-A–9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Аудит раунда 10: средний балл 6,85, 133 находки (P0 0 · P1 10 · P2 54 · P3 69) и план последующих срезов (slices 10-A–10-D).
 
 ## О проекте
 

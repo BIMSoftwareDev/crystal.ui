@@ -22,7 +22,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 
 > **Fork.** To jest fork repozytorium [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Pakiet forka to `BIMSoftwareDev.Crystal.UI` (NuGet), repozytorium to [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4) i [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (runda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(runda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(runda 7), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
+> Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4) i [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (runda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(runda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(runda 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (runda 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (runda 9) i [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (runda 10), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dokumentacja
 
@@ -45,6 +45,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — szósta runda audytu systemu projektowego: rejestr (P0–P3) z trzynastu ról i plan po 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Audyt rundy 8: rejestr (P0–P3) według trzynastu ról oraz plan dalszych prac (slice 8-A do 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Audyt rundy 9: średnia 6,69, 164 ustaleń (P0 0 · P1 8 · P2 54 · P3 102) oraz plan dalszych prac (slice 9-A do 9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Audyt rundy 10: średnia 6,85, 133 ustalenia (P0 0 · P1 10 · P2 54 · P3 69) oraz plan dalszych prac (slices 10-A do 10-D).
 
 ## O projekcie
 

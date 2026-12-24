@@ -22,12 +22,15 @@ namespace Crystal.UI.Tests;
 /// cache before each timed build (F6-PERF-05), so the XAML parse the first theme in a process
 /// pays is measured, whatever ran before it.
 /// Budgets are set from the values recorded in <c>docs/PERF.md</c> (windows-latest) with a wide
-/// margin for a noisy runner — they catch an order-of-magnitude regression, not jitter:
-/// Icons.json parses in under 600 ms; the theme builds in under 200 ms on net8/net48 and 350 ms
-/// on net10 (recorded ~29/~22/~32 ms).
-/// The window budget has no floor (round-6 F6-QA-03, F6-PERF-02): a window must cost less than
-/// half of the theme build measured in the same run, so a window that secretly rebuilt the theme
-/// fails on every framework. The window timing is ApplyTemplate plus a Measure/Arrange pass —
+/// margin for a noisy runner — they catch an order-of-magnitude regression, not jitter. The
+/// current budgets (docs/PERF.md is the source of truth): Icons.json parse 400 ms (+ index under
+/// 3.1M chars); theme build 200 ms on net8/net48 and 350 ms on net10; 50 Cards creation 600 ms /
+/// resize 300 ms; theme switch 150 ms per direction; cache-cleared geometry re-parse 25 ms;
+/// window Show 500 ms.
+/// The window budget is relative with an absolute cap (round-6 F6-QA-03, F6-PERF-02, retuned
+/// round-9 F9-PERF-01): a window must cost less than half of the theme build measured in the same
+/// run AND less than ThemeBudget/4 (50/87/50 ms), so a window that secretly rebuilt the theme
+/// fails on every framework while a fast runner cannot flake on a near-zero floor. The window timing is ApplyTemplate plus a Measure/Arrange pass —
 /// not a real Show/render, whose layered-window price stays unmeasured (docs/PERF.md).
 /// The actual milliseconds go to the test output and to one <c>startup-perf-*.md</c> file per
 /// measurement next to the test assembly (overwritten, not appended), which the CI step

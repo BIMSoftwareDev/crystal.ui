@@ -22,7 +22,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 > **Fork.** Este repositorio es un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > El paquete del fork es `BIMSoftwareDev.Crystal.UI` (NuGet), el repositorio es [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (ronda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (ronda 7), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
+> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (ronda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (ronda 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (ronda 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (ronda 9) y [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (ronda 10), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
@@ -45,6 +45,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — la sexta ronda de auditoría del sistema de diseño: el registro (P0–P3) de trece roles y el plan tras 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — La auditoría de la ronda 8: el registro (P0–P3) por trece roles y el plan de seguimiento (bloques 8-A a 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — La auditoría de la ronda 9: media 6,69, 164 hallazgos (P0 0 · P1 8 · P2 54 · P3 102) y el plan de seguimiento (bloques 9-A a 9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — La auditoría de la ronda 10: media 6,85, 133 hallazgos (P0 0 · P1 10 · P2 54 · P3 69) y el plan de seguimiento (slices 10-A a 10-D).
 
 ## Acerca del proyecto
 

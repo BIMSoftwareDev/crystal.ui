@@ -22,7 +22,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 
 > **Fork.** Ce dépôt est un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Le package du fork est `BIMSoftwareDev.Crystal.UI` (NuGet), le dépôt est [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Les changements du fork sont dans [CHANGELOG.md](CHANGELOG.md), les audits dans [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (tour 1) et [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (tour 2), et [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (tour 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (tour 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (tour 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (tour 7), les règles de participation dans [CONTRIBUTING.md](CONTRIBUTING.md).
+> Les changements du fork sont dans [CHANGELOG.md](CHANGELOG.md), les audits dans [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (tour 1) et [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (tour 2), et [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (tour 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (tour 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (tour 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (tour 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (tour 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (tour 9) et [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (tour 10), les règles de participation dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
@@ -45,6 +45,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — la sixième passe d'audit du design system : le registre (P0–P3) par treize rôles et le plan après 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — L’audit de la ronde 8 : le registre (P0–P3) par treize rôles et le plan de suivi (tranches 8-A à 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit de la ronde 9 : moyenne 6,69, 164 constats (P0 0 · P1 8 · P2 54 · P3 102) et le plan de suivi (tranches 9-A à 9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — L'audit de la ronde 10 : moyenne 6,85, 133 constatations (P0 0 · P1 10 · P2 54 · P3 69) et le plan de suivi (slices 10-A à 10-D).
 
 ## À propos du projet
 

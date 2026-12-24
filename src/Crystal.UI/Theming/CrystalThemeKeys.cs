@@ -691,6 +691,22 @@
             public const string SizeKbd = "Crystal.FontSize.Kbd";
             /// <summary>Theme key of the <c>Crystal.FontSize.Badge</c> typography metric.</summary>
             public const string SizeBadge = "Crystal.FontSize.Badge";
+            /// <summary>Token key <c>Crystal.FontSize.Display</c>.</summary>
+            public const string FontSizeDisplay = "Crystal.FontSize.Display";
+            /// <summary>Token key <c>Crystal.FontSize.Large</c>.</summary>
+            public const string FontSizeLarge = "Crystal.FontSize.Large";
+            /// <summary>Token key <c>Crystal.FontSize.Micro</c>.</summary>
+            public const string FontSizeMicro = "Crystal.FontSize.Micro";
+            /// <summary>Token key <c>Crystal.FontSize.Small</c>.</summary>
+            public const string FontSizeSmall = "Crystal.FontSize.Small";
+            /// <summary>Token key <c>Crystal.FontWeight.Bold</c>.</summary>
+            public const string FontWeightBold = "Crystal.FontWeight.Bold";
+            /// <summary>Token key <c>Crystal.FontWeight.Medium</c>.</summary>
+            public const string FontWeightMedium = "Crystal.FontWeight.Medium";
+            /// <summary>Token key <c>Crystal.FontWeight.Normal</c>.</summary>
+            public const string FontWeightNormal = "Crystal.FontWeight.Normal";
+            /// <summary>Token key <c>Crystal.FontWeight.SemiBold</c>.</summary>
+            public const string FontWeightSemiBold = "Crystal.FontWeight.SemiBold";
         }
 
         /// <summary>Theme keys of the spacing scale.</summary>
@@ -747,6 +763,20 @@
             public const string MenuLabel = "Crystal.Padding.Menu.Label";
             /// <summary>Theme key of the <c>Crystal.Margin.Menu.Separator</c> margin metric.</summary>
             public const string MenuSeparatorMargin = "Crystal.Margin.Menu.Separator";
+            /// <summary>Token key <c>Crystal.Margin.Lg</c>.</summary>
+            public const string MarginLg = "Crystal.Margin.Lg";
+            /// <summary>Token key <c>Crystal.Margin.Md</c>.</summary>
+            public const string MarginMd = "Crystal.Margin.Md";
+            /// <summary>Token key <c>Crystal.Margin.Sm</c>.</summary>
+            public const string MarginSm = "Crystal.Margin.Sm";
+            /// <summary>Token key <c>Crystal.Margin.Xl</c>.</summary>
+            public const string MarginXl = "Crystal.Margin.Xl";
+            /// <summary>Token key <c>Crystal.Margin.Xs</c>.</summary>
+            public const string MarginXs = "Crystal.Margin.Xs";
+            /// <summary>Token key <c>Crystal.Padding.ToolTip</c>.</summary>
+            public const string PaddingToolTip = "Crystal.Padding.ToolTip";
+            /// <summary>Token key <c>Crystal.Padding.ToolTip.Extended</c>.</summary>
+            public const string PaddingToolTipExtended = "Crystal.Padding.ToolTip.Extended";
         }
 
         /// <summary>Theme keys of the size metrics.</summary>
@@ -785,6 +815,24 @@
             public const string MenuPopupMinWidth = "Crystal.Menu.Popup.MinWidth";
             /// <summary>Theme key of the <c>Crystal.Menu.Popup.MaxHeight</c> size metric.</summary>
             public const string MenuPopupMaxHeight = "Crystal.Menu.Popup.MaxHeight";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Bold</c>.</summary>
+            public const string IconStrokeThicknessBold = "Crystal.Icon.StrokeThickness.Bold";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Heavy</c>.</summary>
+            public const string IconStrokeThicknessHeavy = "Crystal.Icon.StrokeThickness.Heavy";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Light</c>.</summary>
+            public const string IconStrokeThicknessLight = "Crystal.Icon.StrokeThickness.Light";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Medium</c>.</summary>
+            public const string IconStrokeThicknessMedium = "Crystal.Icon.StrokeThickness.Medium";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Strong</c>.</summary>
+            public const string IconStrokeThicknessStrong = "Crystal.Icon.StrokeThickness.Strong";
+            /// <summary>Token key <c>Crystal.Icon.StrokeThickness.Thin</c>.</summary>
+            public const string IconStrokeThicknessThin = "Crystal.Icon.StrokeThickness.Thin";
+            /// <summary>Token key <c>Crystal.Window.HeaderHeight</c>.</summary>
+            public const string WindowHeaderHeight = "Crystal.Window.HeaderHeight";
+            /// <summary>Token key <c>Crystal.Window.HeaderPadding</c>.</summary>
+            public const string WindowHeaderPadding = "Crystal.Window.HeaderPadding";
+            /// <summary>Token key <c>Crystal.Window.LogoSize</c>.</summary>
+            public const string WindowLogoSize = "Crystal.Window.LogoSize";
         }
 
         /// <summary>Theme keys of the stroke thickness metrics.</summary>
@@ -839,6 +887,20 @@
             public const string Shimmer = "Crystal.Motion.Shimmer";
             /// <summary>Theme key of the <c>Crystal.Motion.Slow</c> motion metric.</summary>
             public const string Slow = "Crystal.Motion.Slow";
+            /// <summary>Token key <c>Crystal.Easing.Accelerate</c>.</summary>
+            public const string EasingAccelerate = "Crystal.Easing.Accelerate";
+            /// <summary>Token key <c>Crystal.Easing.ComboBox.Chevron</c>.</summary>
+            public const string EasingComboBoxChevron = "Crystal.Easing.ComboBox.Chevron";
+            /// <summary>Token key <c>Crystal.Easing.Decelerate</c>.</summary>
+            public const string EasingDecelerate = "Crystal.Easing.Decelerate";
+            /// <summary>Token key <c>Crystal.Easing.EaseInOut</c>.</summary>
+            public const string EasingEaseInOut = "Crystal.Easing.EaseInOut";
+            /// <summary>Token key <c>Crystal.Easing.Quadratic</c>.</summary>
+            public const string EasingQuadratic = "Crystal.Easing.Quadratic";
+            /// <summary>Token key <c>Crystal.Easing.SmartHint</c>.</summary>
+            public const string EasingSmartHint = "Crystal.Easing.SmartHint";
+            /// <summary>Token key <c>Crystal.Easing.Standard</c>.</summary>
+            public const string EasingStandard = "Crystal.Easing.Standard";
         }
 
         /// <summary>Theme keys of the tooltip timing metrics.</summary>

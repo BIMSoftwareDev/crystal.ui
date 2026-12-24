@@ -22,7 +22,7 @@
 
 > **Fork.** 이 저장소는 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI)의 fork입니다.
 > fork의 패키지는 `BIMSoftwareDev.Crystal.UI`(NuGet), 저장소는 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)입니다.
-> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)(4차), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)(5차), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(6차), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(7차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
+> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)(4차), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)(5차), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(6차), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(7차), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md)(8차), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md)(9차) 및 [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md)(10차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
 
 ## 문서
 
@@ -45,6 +45,7 @@
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 6차 디자인 시스템 감사: 13개 역할의 지적 목록(P0–P3)과 1.3.2 이후 계획.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 8라운드 감사: 13개 역할별 등록부(P0–P3)와 후속 계획(슬라이스 8-A~8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 9라운드 감사: 평균 6.69, 발견 164건(P0 0 · P1 8 · P2 54 · P3 102)와 후속 계획(슬라이스 9-A~9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 10차 감사: 평균 6.85, 발견 사항 133건(P0 0 · P1 10 · P2 54 · P3 69)과 후속 계획(slices 10-A~10-D)
 
 ## 프로젝트 소개
 

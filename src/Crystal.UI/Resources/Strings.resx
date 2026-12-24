@@ -65,7 +65,7 @@
     <value>Clear selection (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Search...</value>
+    <value>Search…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>No results</value>

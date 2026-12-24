@@ -22,7 +22,7 @@
 
 > **Fork。** 本儲存庫是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
 > fork 的套件為 `BIMSoftwareDev.Crystal.UI`（NuGet），儲存庫為 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪）與 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 輪）與 [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 輪）與[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 輪）與[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪）與 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 輪）與 [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 輪）與[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 輪）與[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 輪），[docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md)（第 8 輪），[docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md)（第 9 輪）與[docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md)（第 10 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文件
 
@@ -45,6 +45,7 @@
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — 第六輪設計系統稽核：十三個角色的發現登錄（P0–P3）與 1.3.2 之後的計畫。
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — 第 8 輪審計：依十三個角色劃分的登記表（P0–P3）與後續計劃（切片 8-A 至 8-D）。
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — 第 9 輪審計：平均分 6.69，共 164 項發現（P0 0 · P1 8 · P2 54 · P3 102），後續計劃為切片 9-A 至 9-D。
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 輪稽核：平均 6.85，133 個問題（P0 0 · P1 10 · P2 54 · P3 69）及後續計劃（slices 10-A 至 10-D）。
 
 ## 關於專案
 

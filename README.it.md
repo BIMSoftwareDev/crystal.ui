@@ -22,7 +22,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 
 > **Fork.** Questo è un fork di [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Il pacchetto del fork è `BIMSoftwareDev.Crystal.UI` (NuGet), il repository è [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (giro 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (giro 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (giro 7), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (giro 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (giro 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (giro 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (giro 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (giro 9) e [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (giro 10), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentazione
 
@@ -45,6 +45,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — il sesto ciclo di audit del design system: il registro (P0–P3) di tredici ruoli e il piano dopo 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — L’audit del round 8: il registro (P0–P3) per tredici ruoli e il piano di follow-up (slice 8-A–8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit del round 9: media 6,69, 164 rilievi (P0 0 · P1 8 · P2 54 · P3 102) e il piano di follow-up (slice 9-A–9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — L'audit del giro 10: media 6,85, 133 rilievi (P0 0 · P1 10 · P2 54 · P3 69) e il piano di follow-up (slices 10-A-10-D).
 
 ## Informazioni sul progetto
 

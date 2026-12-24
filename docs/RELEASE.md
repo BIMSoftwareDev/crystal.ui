@@ -15,30 +15,45 @@ runs on every `v*` tag and refuses to continue unless:
 1. Write the user-facing notes under `## [Unreleased]` in `CHANGELOG.md` (one `### Added` /
    `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
    in the GitHub release body, which is this section verbatim).
-2. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
+2. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line at the top of
+   "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
+   project pinned to the previous version must know). `bump_version.py --check` fails a release
+   whose version has no bullet.
+3. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
+   visuals, defaults, state, announced text — is a MINOR even for XAML/test-only diffs; PATCH is
+   for changes no consumer can observe. Removals go through `[Obsolete]` first.
+4. PERF re-record decision: if the slice touched perf-relevant library code, re-record
+   `docs/PERF.md` from the new CI run (update the run citation and the table); otherwise say
+   why not in the release commit message. `--check` verifies a citation exists, not freshness.
+5. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
    (the notes move under the new heading; `[Unreleased]` starts empty).
-3. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
+6. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
    it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
    release whose summary file is missing, so there is no fallback body.
-4. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
-   all three target frameworks, tests with the per-TFM totals and coverage floors, template smoke).
-5. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
+7. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
+   all three target frameworks, tests with the per-TFM totals, pinned test-name lists and coverage
+   floors, template smoke).
+8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
    then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
    CHANGELOG section agree.
-6. Tag the `main` commit and push the tag:
+9. Tag the `main` commit and push the tag:
 
    ```bash
    git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"
    git push origin vX.Y.Z
    ```
 
-7. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
-   `net48`, `net8.0-windows7.0`, `net10.0-windows7.0`, then creates the **GitHub Release** (body =
-   the human summary from `docs/releases/<version>.md` followed by the `## [<version>]`
-   CHANGELOG section) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
-   (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
+10. Watch the tag run. The `pack` job builds, checks that the library nupkg `lib/` folder is exactly
+    `net48`, `net8.0-windows7.0`, `net10.0-windows7.0` (the tag-parity step there verifies the library
+    `<Version>` against the tag and the dated CHANGELOG section; all-pins parity — templates package,
+    template pin, demo strings — comes from `bump_version.py --check` earlier in the same job), then
+    **attests build provenance** over the artifacts (an attestation failure blocks the release), then
+    creates the **GitHub Release** (body = the human summary from `docs/releases/<version>.md` followed
+    by the `## [<version>]` CHANGELOG section and a "**Full Changelog**" compare link from the previous
+    tag) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
+    (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
 
 ## NuGet
 
@@ -51,6 +66,8 @@ means the push was accepted (or forgiven), not verified liveness; check nuget.or
 after publishing. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
+
+Review/expiry for the forgiven gate: unset `ALLOW_UNPUBLISHED_RELEASE` and publish the newest release to nuget.org as soon as `NUGET_API_KEY` is available; the fork maintainer owns the check, and the gate must not silently outlive the 1.14.0 release train — re-decide it at every MINOR release until publication actually happens.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

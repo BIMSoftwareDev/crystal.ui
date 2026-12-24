@@ -71,6 +71,8 @@ public class PublicApiSnapshotTests
                      .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
             sb.Append("type ").Append(type.FullName).Append(" :: ").Append(KindOf(type));
+            if (type.IsEnum)
+                sb.Append(" : ").Append(EnumUnderlyingName(type.GetEnumUnderlyingType()));
             if (type.IsAbstract && type.IsSealed)
                 sb.Append(" static");
             else
@@ -108,7 +110,7 @@ public class PublicApiSnapshotTests
                 if (accessor?.IsAbstract == true)
                     mods += IsOverride(accessor) ? " abstract override" : " abstract";
                 else if (IsOverride(accessor))
-                    mods += " override";
+                    mods += accessor.IsFinal ? " sealed override" : " override";
                 else if (accessor?.IsVirtual == true)
                     mods += " virtual";
                 mods += ObsoleteSuffix(prop);
@@ -149,6 +151,8 @@ public class PublicApiSnapshotTests
                 var fmods = field.IsLiteral ? " const" : field.IsStatic ? " static" : "";
                 if (field.IsInitOnly && !field.IsLiteral)
                     fmods += " readonly";
+                if (field.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsVolatile"))
+                    fmods += " volatile";
                 var mods = fmods + ObsoleteSuffix(field);
                 members.Add($"  {prefix}field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
             }
@@ -160,7 +164,16 @@ public class PublicApiSnapshotTests
                     continue;
 
                 var prefix = add.IsPublic ? "" : add.IsFamilyOrAssembly ? "protected internal " : "protected ";
-                var mods = add.IsAbstract ? (IsOverride(add) ? " abstract override" : " abstract") : IsOverride(add) ? " override" : add.IsVirtual ? " virtual" : "";
+                var mods = add.IsAbstract ? (IsOverride(add) ? " abstract override" : " abstract") : IsOverride(add) ? (add.IsFinal ? " sealed override" : " override") : add.IsVirtual ? " virtual" : "";
+                var remove = evt.RemoveMethod;
+                if (remove is not null && IsVisibleAccessor(remove))
+                {
+                    var removeMods = remove.IsAbstract ? (IsOverride(remove) ? "abstract override" : "abstract") : IsOverride(remove) ? (remove.IsFinal ? "sealed override" : "override") : remove.IsVirtual ? "virtual" : "";
+                    var addMods = add.IsAbstract ? (IsOverride(add) ? "abstract override" : "abstract") : IsOverride(add) ? (add.IsFinal ? "sealed override" : "override") : add.IsVirtual ? "virtual" : "";
+                    if (removeMods != addMods)
+                        mods += $" [remove: {removeMods}]";
+                }
+
                 mods += ObsoleteSuffix(evt);
                 members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
             }
@@ -175,12 +188,12 @@ public class PublicApiSnapshotTests
                 if (method.IsAbstract)
                     mods += IsOverride(method) ? " abstract override" : " abstract";
                 else if (IsOverride(method))
-                    mods += " override";
+                    mods += method.IsFinal ? " sealed override" : " override";
                 else if (method.IsVirtual)
                     mods += " virtual";
 
                 mods += ObsoleteSuffix(method);
-                members.Add($"  {prefix}method{mods} {TypeName(method.ReturnType)} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}");
+                members.Add($"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}");
             }
 
             members.Sort(StringComparer.Ordinal);
@@ -231,14 +244,58 @@ public class PublicApiSnapshotTests
     private static string ParameterText(ParameterInfo parameter)
     {
         var type = parameter.ParameterType;
-        if (!type.IsByRef)
-            return TypeName(type);
+        if (type.IsByRef)
+        {
+            var element = TypeName(type.GetElementType()!);
+            if (parameter.IsOut)
+                return "out " + element;
 
-        var element = TypeName(type.GetElementType()!);
-        if (parameter.IsOut)
-            return "out " + element;
+            return (parameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.InteropServices.InAttribute)) ? "in " : "ref ") + element;
+        }
 
-        return (parameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.InteropServices.InAttribute)) ? "in " : "ref ") + element;
+        if (parameter.GetCustomAttribute<ParamArrayAttribute>() is not null)
+            return "params " + TypeName(type);
+
+        if (IsDynamic(parameter))
+            return "dynamic";
+
+        return TupleText(type, parameter) ?? TypeName(type);
+    }
+
+    private static bool IsDynamic(ParameterInfo parameter) =>
+        parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
+
+    /// <summary>Tuple rendering with element names when the parameter carries them
+    /// (<c>TupleElementNamesAttribute</c>); null renders the plain ValueTuple type.</summary>
+    private static string? TupleText(Type type, ParameterInfo? source)
+    {
+        if (source is null || type.FullName is null || !type.FullName.StartsWith("System.ValueTuple", StringComparison.Ordinal))
+            return null;
+
+        var names = source.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames;
+        if (names is null)
+            return null;
+
+        var elementTypes = new List<Type>();
+        var current = type;
+        while (true)
+        {
+            var args = current.GetGenericArguments();
+            if (args.Length == 8)
+            {
+                elementTypes.AddRange(args.Take(7));
+                current = args[7];
+                continue;
+            }
+
+            elementTypes.AddRange(args);
+            break;
+        }
+
+        if (elementTypes.Count != names.Count)
+            return null;
+
+        return "(" + string.Join(", ", elementTypes.Zip(names, (t, n) => $"{TypeName(t)} {n}")) + ")";
     }
 
     /// <summary>The snapshot suffix for an obsolete member: its message is pinned too, so rewording
@@ -246,7 +303,7 @@ public class PublicApiSnapshotTests
     private static string ObsoleteSuffix(MemberInfo member)
     {
         var attr = member.GetCustomAttribute<ObsoleteAttribute>();
-        return attr is null ? "" : $" [obsolete: {attr.Message}]";
+        return attr is null ? "" : attr.IsError ? $" [obsolete: {attr.Message}, error]" : $" [obsolete: {attr.Message}]";
     }
 
     private static bool IsVisibleAccessor(MethodInfo? accessor) =>
@@ -259,7 +316,14 @@ public class PublicApiSnapshotTests
             return "";
 
         var name = accessor!.Name.StartsWith("get_", StringComparison.Ordinal) ? "get" : "set";
-        return accessor.IsPublic ? $" {name};" : accessor.IsFamilyOrAssembly ? $" protected internal {name};" : $" protected {name};";
+        if (name == "set"
+            && accessor.ReturnParameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsExternalInit"))
+        {
+            name = "init";
+        }
+
+        var mods = accessor.IsFinal && IsOverride(accessor) ? "sealed override " : "";
+        return accessor.IsPublic ? $" {mods}{name};" : accessor.IsFamilyOrAssembly ? $" protected internal {mods}{name};" : $" protected {mods}{name};";
     }
 
     /// <summary>
@@ -294,6 +358,19 @@ public class PublicApiSnapshotTests
         var name = type.Assembly.GetName().Name;
         return name == "mscorlib" || name == "System.Runtime" || name == "System.Private.CoreLib" || name == "netstandard";
     }
+
+    private static string EnumUnderlyingName(Type type) => type.FullName switch
+    {
+        "System.Byte" => "byte",
+        "System.SByte" => "sbyte",
+        "System.Int16" => "short",
+        "System.UInt16" => "ushort",
+        "System.Int32" => "int",
+        "System.UInt32" => "uint",
+        "System.Int64" => "long",
+        "System.UInt64" => "ulong",
+        _ => type.Name,
+    };
 
     private static string KindOf(Type type)
     {
@@ -374,10 +451,18 @@ public class PublicApiSnapshotTests
 
     private static string TypeName(Type type)
     {
+        if (type.IsGenericParameter)
+        {
+            var variance = type.GenericParameterAttributes & GenericParameterAttributes.VarianceMask;
+            var prefix = variance == GenericParameterAttributes.Covariant ? "+"
+                : variance == GenericParameterAttributes.Contravariant ? "-" : "";
+            return prefix + type.Name;
+        }
+
         if (type.IsByRef)
             return TypeName(type.GetElementType()!) + "&";
         if (type.IsArray)
-            return TypeName(type.GetElementType()!) + "[]";
+            return TypeName(type.GetElementType()!) + "[" + new string(',', type.GetArrayRank() - 1) + "]";
 
         if (type.IsGenericType)
         {

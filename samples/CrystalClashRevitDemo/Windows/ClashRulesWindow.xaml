@@ -89,7 +89,7 @@
                                 </DockPanel>
                                 <DockPanel Margin="0,6">
                                     <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Soft · 10 mm" Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <controls:Tag Content="Soft · under 10 mm" Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
                                         <TextBlock Text="Floors vs trays" FontWeight="SemiBold" />
                                         <TextBlock Text="Floors S-* × Cable trays · cable runs under the ceiling"
@@ -107,7 +107,7 @@
                                 </DockPanel>
                                 <DockPanel Margin="0,6" Opacity="0.55">
                                     <CheckBox Content="Enabled" IsChecked="False" DockPanel.Dock="Right" Margin="12,0,0,0" />
-                                    <controls:Tag Content="Soft · 5 mm" Variant="Subtle" Color="Neutral" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                    <controls:Tag Content="Soft · under 5 mm" Variant="Subtle" Color="Neutral" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
                                         <TextBlock Text="Doors vs pipes" FontWeight="SemiBold" />
                                         <TextBlock Text="Doors × Pipes · disabled — there are no doors in the model yet"

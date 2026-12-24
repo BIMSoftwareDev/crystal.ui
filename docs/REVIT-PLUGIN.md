@@ -243,7 +243,7 @@ public SnackbarMessageQueue MessageQueue { get; } = new(TimeSpan.FromSeconds(4))
 MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);   // stays until DismissCurrent
 ...
 MessageQueue.DismissCurrent();
-MessageQueue.Enqueue($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
+MessageQueue.Enqueue($"Clash search complete: {found.Count} {(found.Count == 1 ? "clash" : "clashes")}", SnackbarKind.Success);
 ```
 
 `SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand

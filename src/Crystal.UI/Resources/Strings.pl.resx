@@ -65,7 +65,7 @@
     <value>Wyczyść zaznaczenie (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>Szukaj...</value>
+    <value>Szukaj…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>Brak wyników</value>

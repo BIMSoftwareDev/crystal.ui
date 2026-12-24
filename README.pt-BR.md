@@ -22,7 +22,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 
 > **Fork.** Este é um fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > O pacote do fork é `BIMSoftwareDev.Crystal.UI` (NuGet), o repositório é [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> As mudanças do fork estão em [CHANGELOG.md](CHANGELOG.md), as auditorias em [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (rodada 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (rodada 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (rodada 4), e [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (rodada 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(rodada 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(rodada 7), as regras de participação em [CONTRIBUTING.md](CONTRIBUTING.md).
+> As mudanças do fork estão em [CHANGELOG.md](CHANGELOG.md), as auditorias em [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (rodada 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (rodada 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (rodada 4), e [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (rodada 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(rodada 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(rodada 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (rodada 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (rodada 9) e [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (rodada 10), as regras de participação em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentação
 
@@ -45,6 +45,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) — a sexta rodada de auditoria do design system: o registro (P0–P3) de treze papéis e o plano após 1.3.2.
 - [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) — Auditoria da rodada 8: o registro (P0–P3) por treze papéis e o plano de acompanhamento (fatias 8-A a 8-D).
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Auditoria da rodada 9: média 6,69, 164 achados (P0 0 · P1 8 · P2 54 · P3 102) e o plano de acompanhamento (fatias 9-A a 9-D).
+- [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — A auditoria da rodada 10: média 6,85, 133 achados (P0 0 · P1 10 · P2 54 · P3 69) e o plano de acompanhamento (slices 10-A a 10-D).
 
 ## Sobre o projeto
 

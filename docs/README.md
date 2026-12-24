@@ -21,12 +21,12 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [.github/SUPPORT.md](../.github/SUPPORT.md) | Support and release cadence. |
 | [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |
 | [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist. |
+| [releases/](releases/) | Per-version human release summaries (`<version>.md`), prepended to the GitHub Release body by the pack job. |
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | The first round of the audit: the architecture, consumer, QA, docs and security findings. |
 | [AUDIT-2026-12-round2.md](AUDIT-2026-12-round2.md) | The second round of the audit: what was still open after the first one. |
 | [AUDIT-2026-12-round4.md](AUDIT-2026-12-round4.md) | The round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0. |
 | [AUDIT-2026-12-round5.md](AUDIT-2026-12-round5.md) | The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target. |
 | [AUDIT-2026-12-round6.md](AUDIT-2026-12-round6.md) | The round-6 design-system audit: the register (P0–P3) by thirteen roles and the follow-up plan after 1.3.2. |
-
 | [AUDIT-2026-12-round7.md](AUDIT-2026-12-round7.md) | The round-7 audit of the design system: the register (P0–P3) by thirteen roles and the follow-up plan (slices 7-A to 7-D). |
 | [AUDIT-2026-12-round8.md](AUDIT-2026-12-round8.md) | The round-8 audit: the register (P0–P3) by thirteen roles and the follow-up plan (slices 8-A to 8-D). |
 | [AUDIT-2026-12-round9.md](AUDIT-2026-12-round9.md) | The round-9 audit: average 6.69, 164 findings (P0 0 · P1 8 · P2 54 · P3 102) and the follow-up plan (slices 9-A to 9-D). |

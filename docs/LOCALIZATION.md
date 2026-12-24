@@ -126,9 +126,7 @@ string.Format(CultureInfo.CurrentCulture, CrystalStrings.ActionbarSelectionForma
 **Progress percentages and the custom-format trap.** `ProgressControl` renders its percentage with the
 culture's percent pattern (`P0`) over the 0–1 fraction when no custom format is set, so 50 of 100 renders
 `50 %` (and `%50` in tr-TR). A custom `PercentageStringFormat` instead receives the percentage already
-scaled to **0–100** (`42.5`, not `0.425`): a format such as `"0"` therefore renders the number without a
-percent sign (append it yourself, e.g. `0"%"`), and passing the raw 0–1 fraction to a custom format
-renders `0`. Prefer leaving the format unset and letting `P0` localize the pattern.
+scaled to **0–100** (`42.5`, not `0.425`): a custom format is a composite format over the 0–100 value: `{0:0}` renders the number without a percent sign (append it yourself, e.g. `{0:0"%"}` renders `50%`), and passing the raw 0–1 fraction to a custom format renders `0`. Prefer leaving the format unset and letting `P0` localize the pattern.
 
 ## Right-to-left languages
 

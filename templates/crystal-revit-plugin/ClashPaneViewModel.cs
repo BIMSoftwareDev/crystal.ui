@@ -40,6 +40,9 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// PluginApplication at startup, null when the log could not be opened.</summary>
     internal static string? SearchLogPath { get; set; }
 
+    /// <summary>Snackbar sentence for a cancelled search (the Status line stays the short fragment).</summary>
+    internal const string CancelledSnackbarText = "Clash search cancelled — nothing was searched. Run the search again when ready.";
+
     public ClashPaneViewModel()
     {
         ScanCommand = new RelayCommand(_ => _ = ScanAsync(), _ => !IsBusy);
@@ -182,7 +185,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     /// <summary>Releases the busy state set at raise time when the handler faults before the
     /// async phase starts, so the pane does not stick in the busy state.</summary>
-    internal void AbortSearch(string status, SnackbarKind kind = SnackbarKind.Error)
+    internal void AbortSearch(string status, SnackbarKind kind = SnackbarKind.Error, string? snackbarStatus = null)
     {
         // Guarded end to end: this runs from the ExternalEvent handler and from fault
         // continuations — a fault here must never escape into Revit or strand the pane.
@@ -212,7 +215,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         try
         {
-            MessageQueue.Enqueue(status, kind);
+            MessageQueue.Enqueue(snackbarStatus ?? status, kind);
         }
         catch (Exception)
         {
@@ -241,7 +244,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         PendingRemover?.Invoke(this);
         if (IsBusy && !_phase2Running)
         {
-            AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+            AbortSearch("Clash search cancelled", SnackbarKind.Warning, CancelledSnackbarText);
         }
     }
 
@@ -255,7 +258,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // A duplicate raise slipped past the busy guard: the running phase 2 owns the
             // outcome, but this entry must not strand the pane busy \u2014 release it and say so.
             System.Diagnostics.Trace.TraceWarning("Clash search re-entered while phase 2 is already running; aborting the duplicate entry.");
-            AbortSearch("A clash search is already running", SnackbarKind.Warning);
+            AbortSearch("A clash search is already running", SnackbarKind.Warning, "A clash search is already running — wait for it to finish or cancel it first.");
             return;
         }
 
@@ -330,7 +333,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 }
 
                 Progress = 100;
-                var completeStatus = $"Clash search complete: {found!.Count} clashes (simulated results \u2014 replace ClashScanService with a real collect)";
+                var completeStatus = $"Clash search complete: {found!.Count} {(found.Count == 1 ? "clash" : "clashes")} (simulated results — replace ClashScanService with a real collect)";
                 Status = completeStatus;
 
                 // Show the modeless results window owned by the Revit main window (so it stays above

@@ -17,7 +17,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Card.Foreground" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Popover" Color="{x:Static SystemColors.WindowColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Popover.Foreground" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
-    <SolidColorBrush x:Key="Crystal.Brush.Overlay" Color="#000000" po:Freeze="True" Opacity="0.5" />
+    <SolidColorBrush x:Key="Crystal.Brush.Overlay" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" Opacity="0.5" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Hover" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />
     <SolidColorBrush x:Key="Crystal.Brush.Primary.Pressed" Color="{x:Static SystemColors.HighlightColor}" po:Freeze="True" />

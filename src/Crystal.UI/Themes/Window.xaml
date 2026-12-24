@@ -364,6 +364,7 @@
                                  Property="IsChecked"
                                  Value="True">
                             <Setter TargetName="PinButton" Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
+                            <Setter TargetName="PinButton" Property="AutomationProperties.Name" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
                         </Trigger>
                         <Trigger Property="IsActive" Value="False">
                             <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />

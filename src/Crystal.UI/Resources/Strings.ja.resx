@@ -65,7 +65,7 @@
     <value>選択を解除 (Esc)</value>
   </data>
   <data name="ComboBox.SearchHint" xml:space="preserve">
-    <value>検索...</value>
+    <value>検索…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>結果なし</value>

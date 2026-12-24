@@ -23,13 +23,15 @@ public partial class ClashPaneView : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        // Pane teardown: cancel any queued/running search, drop its queued entries and
-        // close the results window, so a closed pane never leaves a search running
-        // against a stale ViewModel. Each step is guarded: a fault in one must not
-        // skip the remaining cleanup (the queue removal releases a queued busy state).
+        // Pane teardown (round-12 F12-CON-08), ordered dead-first: Teardown marks the
+        // ViewModel dead, detaches the results window, drops queued entries, cancels any
+        // running search and disposes the snackbar queue; only then is the (already
+        // detached) window closed, so a faulting Close cannot resurrect a search path.
+        // Each step is guarded: a fault in one must not skip the remaining cleanup.
+        ClashResultsWindow? window = null;
         try
         {
-            _viewModel.CancelSearch();
+            window = _viewModel.Teardown();
         }
         catch (Exception ex)
         {
@@ -38,16 +40,7 @@ public partial class ClashPaneView : UserControl
 
         try
         {
-            _viewModel.CloseResultsWindow();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Trace.TraceError(ex.ToString());
-        }
-
-        try
-        {
-            _viewModel.RemoveFromHandlerQueue();
+            window?.Close();
         }
         catch (Exception ex)
         {

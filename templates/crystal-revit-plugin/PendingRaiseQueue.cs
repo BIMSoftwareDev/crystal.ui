@@ -18,7 +18,8 @@ internal sealed class RaiseQueue<TEntry, TOwner>
     private readonly List<TEntry> _entries = [];
     private readonly Func<TEntry, TOwner> _ownerOf;
 
-    /// <summary>Creates an empty queue; <paramref name="ownerOf"/> reads an entry's owner.</summary>
+    /// <summary>Creates an empty queue; <paramref name="ownerOf"/> reads an entry's owner.
+    /// It runs under the queue lock (<see cref="RemoveAllFor"/>), so it must be a cheap pure projection.</summary>
     internal RaiseQueue(Func<TEntry, TOwner> ownerOf) => _ownerOf = ownerOf;
 
     /// <summary>The number of queued entries.</summary>
@@ -36,16 +37,68 @@ internal sealed class RaiseQueue<TEntry, TOwner>
     /// <summary>Appends one raise entry at the tail.</summary>
     internal void Add(TEntry entry)
     {
+        if (entry is null)
+        {
+            throw new ArgumentNullException(nameof(entry));
+        }
+
         lock (_entries)
         {
             _entries.Add(entry);
         }
     }
 
+    /// <summary>Adds <paramref name="entry"/> and invokes <paramref name="raise"/> while holding
+    /// the queue lock, rolling the entry back when the raise is denied or faults — so an accepted
+    /// raise always corresponds to the entry at the head of the FIFO, even under concurrent
+    /// raises (round-12 F12-CON-05). The callback runs under the lock: it must be a cheap raise
+    /// call (ExternalEvent.Raise), never an operation on another queue. A faulting raise
+    /// propagates after the rollback.</summary>
+    internal bool AddAndRaise(TEntry entry, Func<bool> raise)
+    {
+        if (entry is null)
+        {
+            throw new ArgumentNullException(nameof(entry));
+        }
+
+        if (raise is null)
+        {
+            throw new ArgumentNullException(nameof(raise));
+        }
+
+        lock (_entries)
+        {
+            _entries.Add(entry);
+            bool accepted;
+            try
+            {
+                accepted = raise();
+            }
+            catch
+            {
+                _entries.Remove(entry);
+                throw;
+            }
+
+            if (!accepted)
+            {
+                _entries.Remove(entry);
+            }
+
+            return accepted;
+        }
+    }
+
     /// <summary>Drops exactly this entry (a denied or faulted raise must not delete an
-    /// earlier accepted entry for the same owner).</summary>
+    /// earlier accepted entry for the same owner). Matching is the default equality —
+    /// reference equality for handler entries, which do not override Equals.</summary>
     internal void Remove(TEntry entry)
     {
+        if (entry is null)
+        {
+            throw new ArgumentNullException(nameof(entry));
+        }
+
         lock (_entries)
         {
             _entries.Remove(entry);

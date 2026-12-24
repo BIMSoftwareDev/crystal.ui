@@ -13,7 +13,7 @@ internal static class ClashCsvExport
     internal const string SimulatedHeaderLine = "# Simulated results \u2014 replace ClashScanService with a real collect";
 
     /// <summary>The column header line of every export.</summary>
-    internal const string ColumnHeaderLine = "Id,Severity,ElementA,ElementB";
+    internal const string ColumnHeaderLine = "ID,Severity,ElementA,ElementB";
 
     /// <summary>One report row: the four fields escaped and comma-joined.</summary>
     internal static string EscapeRow(string id, string severity, string elementA, string elementB) =>

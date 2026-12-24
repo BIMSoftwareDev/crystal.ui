@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Plain-net8.0 logic tests: pure helpers with no WPF/Revit types, linked from the template,
        so they run on any OS (Linux included) without a Windows runner. WPF behaviour stays in
@@ -28,6 +28,7 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
     <Compile Include="ClashCsvExportTests.cs" />
     <Compile Include="PendingRaiseQueueTests.cs" />
+    <Compile Include="TemplateHostCompletenessTests.cs" />
   </ItemGroup>
 
 </Project>

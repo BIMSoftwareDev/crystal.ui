@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.IO;
 using Crystal.UI.Controls;
 
@@ -45,6 +45,9 @@ public partial class ClashResultsWindow : CrystalWindow
 #pragma warning disable VSTHRD100 // A WPF click handler has to be async void to await the export; the save below is wrapped in try/catch.
     private async void OnExportClick(object sender, RoutedEventArgs e)
     {
+        // Reentrancy guard (round-12 F12-CON-14): disabled from the click until the write
+        // finishes (finally below), so a second click cannot start a parallel export.
+        ExportButton.IsEnabled = false;
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Filter = "CSV files (*.csv)|*.csv",
@@ -53,7 +56,10 @@ public partial class ClashResultsWindow : CrystalWindow
 
         // Owned by this window: in Revit there is no Application.Current to own the dialog.
         if (dialog.ShowDialog(this) != true)
+        {
+            ExportButton.IsEnabled = true;
             return;
+        }
 
         try
         {
@@ -70,7 +76,7 @@ public partial class ClashResultsWindow : CrystalWindow
             {
                 await writer.WriteAsync(string.Join(Environment.NewLine, lines) + Environment.NewLine);
             }
-            ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
+            ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}. These are simulated results from the template stub.", SnackbarKind.Success);
         }
         catch (Exception ex)
         {
@@ -79,6 +85,14 @@ public partial class ClashResultsWindow : CrystalWindow
                 ? $" Details were written to the clash search log ({logPath})."
                 : string.Empty;
             ShowSnackbar($"Could not save the report. Close the file in Excel and try again.{detail}", SnackbarKind.Error);
+        }
+        finally
+        {
+            // The window may have closed during the write; only re-enable a live one.
+            if (IsLoaded)
+            {
+                ExportButton.IsEnabled = true;
+            }
         }
     }
 

@@ -47,5 +47,5 @@ public sealed class ClashCsvExportTests
 
     [Fact]
     public void Column_header_line_is_pinned() =>
-        Assert.Equal("Id,Severity,ElementA,ElementB", ClashCsvExport.ColumnHeaderLine);
+        Assert.Equal("ID,Severity,ElementA,ElementB", ClashCsvExport.ColumnHeaderLine);
 }

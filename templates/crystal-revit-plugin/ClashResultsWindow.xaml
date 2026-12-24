@@ -14,7 +14,7 @@
             <TextBlock Text="Clash search results"
                        Style="{StaticResource Crystal.TextBlock.Heading}" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Detected intersections and soft clashes"
+                       Text="Simulated intersections and soft clashes from the template stub — no model elements were checked"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         </StackPanel>
 

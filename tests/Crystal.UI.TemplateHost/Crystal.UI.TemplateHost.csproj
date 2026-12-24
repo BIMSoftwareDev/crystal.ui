@@ -2,7 +2,7 @@
 
   <!-- Compiles the UI part of the Revit plugin template (templates/crystal-revit-plugin) for the test host
        WITHOUT the Revit API: the two views and their code-behind, the view model, the scan stub, the shared
-       theme holder and the window placement. The Revit-only files (PluginApplication, ClashPaneProvider,
+       theme holder and the window placement. The Revit-only files (PluginApplication, ClashPaneProvider, ClashSearchHandler,
        PaneIds, RevitThemeSync, ShowClashPaneCommand, NetFrameworkShims) are left out, so the project
        references the library sources only and the template golden tests can render the views (net8) and the template ViewModel tests execute on the net8 and net10 legs. -->
   <PropertyGroup>
@@ -31,6 +31,7 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashScanService.cs" Link="ClashScanService.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ToleranceValidation.cs" Link="ToleranceValidation.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashCsvExport.cs" Link="ClashCsvExport.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />

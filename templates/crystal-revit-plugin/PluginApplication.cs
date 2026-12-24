@@ -38,8 +38,14 @@ public sealed class PluginApplication : IExternalApplication
         RegisterTraceListener();
         InitializeSearchHandler();
         _ = SearchHandler.Event;
-        ClashPaneViewModel.ExternalSearchRaiser = viewModel => SearchHandler.TryRaiseFor(viewModel);
-        ClashPaneViewModel.PendingRemover = viewModel => SearchHandler.RemovePending(viewModel);
+        // Per-instance wiring (round-12 F12-ARCH-04): the hook runs from each ViewModel's
+        // constructor and captures this pane's delegates as instance state, so the pane
+        // code-behind (compiled Revit-less in TemplateHost) never references this type.
+        ClashPaneViewModel.SearchWiring = viewModel =>
+        {
+            viewModel.ExternalSearchRaiser = (vm, input) => SearchHandler.TryRaiseFor(vm, input);
+            viewModel.PendingRemover = vm => SearchHandler.RemovePending(vm);
+        };
 
         RevitThemeSync.Attach(application);
 
@@ -57,8 +63,8 @@ public sealed class PluginApplication : IExternalApplication
     {
         RevitThemeSync.Detach(application);
         _searchHandler?.ClearPending();
-        ClashPaneViewModel.ExternalSearchRaiser = null;
-        ClashPaneViewModel.PendingRemover = null;
+        _searchHandler = null; // reset so a restarted session creates a fresh handler (F12-CON-10)
+        ClashPaneViewModel.SearchWiring = null;
         if (_traceListener is not null)
         {
             Trace.Listeners.Remove(_traceListener);
@@ -82,6 +88,21 @@ public sealed class PluginApplication : IExternalApplication
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), pluginName);
             Directory.CreateDirectory(directory);
             var logPath = Path.Combine(directory, "clash-search.log");
+
+            // Bounded log (round-12 F12-CON-09): roll an oversized file aside at startup
+            // instead of appending forever.
+            var existing = new FileInfo(logPath);
+            if (existing.Exists && existing.Length > 10_000_000)
+            {
+                var rolled = logPath + ".old";
+                if (File.Exists(rolled))
+                {
+                    File.Delete(rolled);
+                }
+
+                File.Move(logPath, rolled);
+            }
+
             var writer = new StreamWriter(logPath, append: true) { AutoFlush = true };
             _traceListener = new TextWriterTraceListener(writer) { Name = "Crystal.UI.ClashSearchLog" };
             Trace.Listeners.Add(_traceListener);

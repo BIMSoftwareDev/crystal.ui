@@ -21,9 +21,13 @@ namespace CrystalRevitPlugin;
 /// </summary>
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private sealed class PendingRaise(ClashPaneViewModel viewModel)
+    private sealed class PendingRaise(ClashPaneViewModel viewModel, ClashScanInput input)
     {
         internal ClashPaneViewModel ViewModel { get; } = viewModel;
+
+        /// <summary>The input snapshot captured at click time (round-12 F12-CON-02): the
+        /// handler execute works from this, never from the pane fields' later values.</summary>
+        internal ClashScanInput Input { get; } = input;
     }
 
     private readonly RaiseQueue<PendingRaise, ClashPaneViewModel> _pending = new(raise => raise.ViewModel);
@@ -49,38 +53,28 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public string GetName() => "Crystal.UI clash search";
 
-    /// <summary>Captures the target ViewModel for this raise and raises the event.
+    /// <summary>Captures the target ViewModel and its click-time input for this raise, then raises the event.
     /// The capture is per raise (a queue consumed by <see cref="Execute"/>), so a second
     /// raise that Revit denies cannot overwrite the queued first caller's slot — the
     /// denied entry is removed again before returning false.</summary>
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel)
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
     {
-        var raise = new PendingRaise(viewModel);
-        _pending.Add(raise);
+        var raise = new PendingRaise(viewModel, input);
 
-        bool accepted;
+        // Add + Raise are atomic under the queue lock (round-12 F12-CON-05): a concurrent
+        // raise can no longer interleave between the add and the Raise() call, so the raise
+        // Revit accepts always corresponds to the entry at the head of the FIFO. A denied or
+        // faulted raise rolls back exactly its own entry inside the same lock acquisition.
         try
         {
-            accepted = Event.Raise() == ExternalEventRequest.Accepted;
+            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted);
         }
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            RemoveRaise(raise);
             return false;
         }
-
-        if (!accepted)
-        {
-            RemoveRaise(raise);
-        }
-
-        return accepted;
     }
-
-    /// <summary>Drops exactly this raise's queue entry (a denied or faulted raise must not
-    /// delete an earlier accepted entry for the same ViewModel).</summary>
-    private void RemoveRaise(PendingRaise raise) => _pending.Remove(raise);
 
     /// <summary>Drops every queued entry for the ViewModel (pane teardown).</summary>
     internal void RemovePending(ClashPaneViewModel viewModel) => _pending.RemoveAllFor(viewModel);
@@ -100,22 +94,23 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
             // Phase 2 handles its own errors; an escaped fault is still logged here
             // (phase 1 is where a real collect throws) and releases the busy state.
             Trace.TraceError(ex.ToString());
-            AbortOnUiThread(viewModel);
+            await AbortOnUiThreadAsync(viewModel);
         }
     }
 
 #pragma warning restore VSTHRD100
 
-    private void AbortOnUiThread(ClashPaneViewModel viewModel)
+    private async Task AbortOnUiThreadAsync(ClashPaneViewModel viewModel)
     {
         // _dispatcher is non-null by construction (the constructor throws otherwise), so
-        // there is no "assume UI thread" fallback: off-thread aborts always marshal.
+        // there is no "assume UI thread" fallback: off-thread aborts always marshal, and the
+        // invocation is awaited/observed by the caller (round-12 F12-CON-07).
         void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
         try
         {
             if (!_dispatcher.CheckAccess())
             {
-                _ = _dispatcher.InvokeAsync(Abort);
+                await _dispatcher.InvokeAsync(Abort);
             }
             else
             {
@@ -149,10 +144,11 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
                 return;
             }
 
-            // Phase 1 — API context, synchronous: collect the snapshot the async
-            // phase works from. In the template stub the snapshot is just the pane
-            // settings; a real plugin reads the model here (FilteredElementCollector).
-            var input = viewModel.CaptureInput();
+            // Phase 1 — API context, synchronous: work from the snapshot captured at click
+            // time and carried by this raise entry (round-12 F12-CON-02). In the template
+            // stub the snapshot is just the pane settings; a real plugin reads the model
+            // here (FilteredElementCollector) from that same snapshot's set names.
+            var input = raise.Input;
 
             // Phase 2 — async compute on the snapshot. No Revit API calls past this line:
             // the continuation runs off the Revit UI thread. Observed so a faulted task

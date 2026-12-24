@@ -17,6 +17,9 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 {
     private readonly ClashScanService _service = new();
     private CancellationTokenSource? _cts;
+    private readonly object _ctsLock = new();
+    private int _phase2RunningFlag;
+    private bool _tornDown;
     private string _setA = "Walls and floors";
     private string _setB = "Pipes and ducts";
     private string _tolerance = "10";
@@ -25,7 +28,6 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     private bool _isBusy;
     private ClashResultsWindow? _resultsWindow;
     private bool _cancelRequested;
-    private bool _phase2Running;
 
     /// <summary>Failure sentence shared by the handler (phase 1) and phase 2. The cause is
     /// deliberately not guessed here: the exception goes to Trace (see PluginApplication's
@@ -42,8 +44,16 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// <summary>Snackbar sentence for a cancelled search (the Status line stays the short fragment).</summary>
     internal const string CancelledSnackbarText = "Clash search cancelled — nothing was searched. Run the search again when ready.";
 
+    /// <summary>Composition hook invoked from the constructor (round-12 F12-ARCH-04): set once
+    /// by PluginApplication at startup inside Revit to wire each new ViewModel instance's
+    /// <see cref="ExternalSearchRaiser"/>/<see cref="PendingRemover"/> to the handler. The
+    /// delegates themselves are instance state — panes never overwrite each other's wiring
+    /// through a process-global slot. Null outside Revit (tests, design time, goldens).</summary>
+    internal static Action<ClashPaneViewModel>? SearchWiring { get; set; }
+
     public ClashPaneViewModel()
     {
+        SearchWiring?.Invoke(this);
         ScanCommand = new RelayCommand(_ => _ = ScanAsync(), _ => !IsBusy);
         CancelCommand = new RelayCommand(_ => CancelSearch(), _ => IsBusy);
     }
@@ -74,6 +84,14 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     private async Task ScanAsync()
     {
+        if (_tornDown)
+        {
+            // The pane is gone (teardown already ran): a late rescan click on a detached
+            // results window must not start a search on a dead ViewModel.
+            System.Diagnostics.Trace.TraceWarning("Clash search ignored: the pane was already torn down.");
+            return;
+        }
+
         if (IsBusy)
         {
             Status = "A clash search is already running";
@@ -91,6 +109,22 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         // to the async phase. Outside Revit (tests, design time) there is no event — run directly.
         if (ExternalSearchRaiser is { } raiser)
         {
+            // Snapshot the validated input at click time, not when the handler eventually
+            // runs: edits made while the raise sits in the Revit queue must not change (or
+            // silently un-validate) the search the user asked for (round-12 F12-CON-02).
+            ClashScanInput input;
+            try
+            {
+                input = CaptureInput();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                Status = "Clash search failed";
+                MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
+                return;
+            }
+
             _cancelRequested = false;
 
             // Busy from the moment of the raise: the handler runs later, and a second click
@@ -99,10 +133,11 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             bool accepted;
             try
             {
-                accepted = raiser(this);
+                accepted = raiser(this, input);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted: {ex.Message}");
                 accepted = false;
             }
 
@@ -146,9 +181,16 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return false;
         }
 
-        // Show the parsed value back in invariant form, so the pane never silently
-        // searches with a different tolerance than the one displayed.
-        Tolerance = ToleranceValidation.FormatTolerance(tolerance);
+        // Show the parsed value back in invariant form only when the formatted text parses
+        // back to the same value: "0.###" would silently change e.g. 10.00004 to 10, and the
+        // search must run with the tolerance the user typed (round-12 F12-CON-13). A value the
+        // display format cannot represent exactly keeps its typed text (still valid input).
+        var formatted = ToleranceValidation.FormatTolerance(tolerance);
+        if (ToleranceValidation.TryParseTolerance(formatted, out var roundTripped) && roundTripped == tolerance)
+        {
+            Tolerance = formatted;
+        }
+
         return true;
     }
 
@@ -157,7 +199,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     internal void CancelSearch()
     {
         _cancelRequested = true;
-        _cts?.Cancel();
+        lock (_ctsLock)
+        {
+            _cts?.Cancel();
+        }
     }
 
     /// <summary>Consumes a cancel requested while the raise was queued (handler phase 1).</summary>
@@ -185,10 +230,12 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     /// <summary>Releases the busy state set at raise time when the handler faults before the
     /// async phase starts, so the pane does not stick in the busy state.</summary>
-    internal void AbortSearch(string status, SnackbarKind kind = SnackbarKind.Error, string? snackbarStatus = null)
+    internal void AbortSearch(string status, SnackbarKind kind, string snackbarStatus)
     {
         // Guarded end to end: this runs from the ExternalEvent handler and from fault
         // continuations — a fault here must never escape into Revit or strand the pane.
+        // After teardown the busy/status part still runs (flags must not strand), but the
+        // snackbar part is skipped: the pane (and its queue) is already gone.
         try
         {
             if (!IsBusy)
@@ -204,6 +251,11 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // Best effort only.
         }
 
+        if (_tornDown)
+        {
+            return;
+        }
+
         try
         {
             MessageQueue.DismissCurrent();
@@ -215,7 +267,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         try
         {
-            MessageQueue.Enqueue(snackbarStatus ?? status, kind);
+            MessageQueue.Enqueue(snackbarStatus, kind);
         }
         catch (Exception)
         {
@@ -224,17 +276,17 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Set by PluginApplication inside Revit: raises the ClashSearchHandler ExternalEvent for this
+    /// Set by PluginApplication at startup (applied per instance): raises the ClashSearchHandler ExternalEvent for this
     /// ViewModel and reports whether Revit accepted it. Null outside Revit (tests, design time),
     /// where the search runs directly. A delegate (not a Revit type) keeps this file compilable
     /// in the Revit-less TemplateHost.
     /// </summary>
-    internal static Func<ClashPaneViewModel, bool>? ExternalSearchRaiser { get; set; }
+    internal Func<ClashPaneViewModel, ClashScanInput, bool>? ExternalSearchRaiser { get; set; }
 
-    /// <summary>Set by PluginApplication inside Revit: drops this ViewModel's queued
+    /// <summary>Set by PluginApplication at startup (applied per instance): drops this ViewModel's queued
     /// ExternalEvent entries (pane teardown). Null outside Revit, where nothing is queued.
     /// A delegate (not the handler type) keeps this file compilable in the TemplateHost.</summary>
-    internal static Action<ClashPaneViewModel>? PendingRemover { get; set; }
+    internal Action<ClashPaneViewModel>? PendingRemover { get; set; }
 
     /// <summary>Drops this ViewModel's queued handler entries via <see cref="PendingRemover"/>
     /// and releases the busy state when the search was still queued (the entry is gone, so the
@@ -242,10 +294,47 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     internal void RemoveFromHandlerQueue()
     {
         PendingRemover?.Invoke(this);
-        if (IsBusy && !_phase2Running)
+        if (IsBusy && Volatile.Read(ref _phase2RunningFlag) == 0)
         {
             AbortSearch("Clash search cancelled", SnackbarKind.Warning, CancelledSnackbarText);
         }
+    }
+
+    /// <summary>Pane teardown (round-12 F12-CON-08): marks the ViewModel dead FIRST (so a
+    /// finishing phase 2 discards its outcome instead of resurrecting the results window on a
+    /// closed pane), detaches the results window, drops queued handler entries, cancels any
+    /// running search and disposes the snackbar queue. Returns the detached results window
+    /// (subscriptions already removed) for the pane to close, or null. Idempotent.</summary>
+    internal ClashResultsWindow? Teardown()
+    {
+        if (_tornDown)
+        {
+            return null;
+        }
+
+        _tornDown = true;
+
+        var window = _resultsWindow;
+        if (window is not null)
+        {
+            window.RescanRequested -= OnRescanRequested;
+            window.Closed -= OnResultsWindowClosed;
+            _resultsWindow = null;
+        }
+
+        RemoveFromHandlerQueue();
+        CancelSearch();
+
+        try
+        {
+            MessageQueue.Dispose();
+        }
+        catch (Exception)
+        {
+            // Best effort only: teardown must not throw into the pane's Unloaded handler.
+        }
+
+        return window;
     }
 
     /// <summary>Phase 2 of the two-phase recipe: the handler collected the snapshot in the
@@ -253,39 +342,47 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     internal async Task ExecuteSearchAsync(ClashScanInput input)
     {
-        if (_phase2Running)
+        if (Interlocked.CompareExchange(ref _phase2RunningFlag, 1, 0) != 0)
         {
-            // A duplicate raise slipped past the busy guard: the running phase 2 owns the
-            // outcome, but this entry must not strand the pane busy \u2014 release it and say so.
-            System.Diagnostics.Trace.TraceWarning("Clash search re-entered while phase 2 is already running; aborting the duplicate entry.");
-            AbortSearch("A clash search is already running", SnackbarKind.Warning, "A clash search is already running — wait for it to finish or cancel it first.");
+            // A duplicate raise slipped past the busy guard: IGNORE it (round-12 F12-CON-01).
+            // The running phase 2 owns the outcome and clears the busy state itself; aborting
+            // here would cancel the user's running search (busy flag + snackbar) instead.
+            System.Diagnostics.Trace.TraceWarning("Clash search re-entered while phase 2 is already running; the duplicate entry is ignored.");
             return;
         }
 
-        _phase2Running = true;
         _cancelRequested = false;
         Dispatcher? dispatcher = null;
+        CancellationTokenSource? cts = null;
         try
         {
             dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
             if (dispatcher is null)
             {
                 // Entry points are UI threads by contract (pane button, ExternalEvent handler);
-                // a dispatcher-less thread must never be treated as "already on the UI thread" —
-                // abort through the guarded path instead of applying results off-thread.
+                // a dispatcher-less thread must never be treated as "already on the UI thread",
+                // and no UI-bound state may be touched from it (round-12 F12-CON-04): trace the
+                // programming error and release only the phase-2 gate. The raise-time busy flag
+                // is owned by the pane UI thread, which alone can clear it.
                 System.Diagnostics.Trace.TraceError("Clash search aborted: ExecuteSearchAsync was entered without a UI-thread dispatcher.");
-                AbortSearch("Clash search failed — no results were updated.", SnackbarKind.Error, ScanFailedStatus);
+                Interlocked.Exchange(ref _phase2RunningFlag, 0);
                 return;
             }
-            _cts?.Dispose();
-            _cts = new CancellationTokenSource();
-            var token = _cts.Token;
+
+            lock (_ctsLock)
+            {
+                var previous = _cts;
+                _cts = cts = new CancellationTokenSource();
+                previous?.Dispose();
+            }
+
+            var token = cts.Token;
 
             Results.Clear();
             Progress = 0;
             IsBusy = true;
 
-            // Long operation: keep the \u201cLoading\u201d notification while the check runs,
+            // Long operation: keep the "Loading" notification while the check runs,
             // and close it when it finishes.
             MessageQueue.Enqueue("Searching the model\u2026", SnackbarKind.Loading);
 
@@ -319,6 +416,22 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // Every entry point (pane button, ExternalEvent handler, tests) is a UI thread.
             void Apply()
             {
+                // Teardown wins over every outcome (round-12 F12-CON-03): a search finishing
+                // after the pane closed must not resurrect the results window or enqueue onto
+                // the disposed queue; its results are discarded.
+                if (_tornDown)
+                {
+                    System.Diagnostics.Trace.TraceWarning("Clash search finished after the pane closed; its results were discarded.");
+                    return;
+                }
+
+                // A cancel landing between the service returning and this Apply running still
+                // counts as cancelled, even though the service itself completed.
+                if (!cancelled && failure is null && token.IsCancellationRequested)
+                {
+                    cancelled = true;
+                }
+
                 if (cancelled)
                 {
                     Status = "Clash search cancelled";
@@ -378,45 +491,70 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            // Faults in the setup above (queue/CTS) land here, so the pane never strands busy.
+            // Faults in the setup above (queue/CTS) and in Apply land here, so the pane never
+            // strands busy. This continuation may be off the UI thread: marshal the failure
+            // announcement through the captured dispatcher instead of touching UI state here
+            // (round-12 F12-CON-04).
             System.Diagnostics.Trace.TraceError(ex.ToString());
-            try
+            void Fail()
             {
                 Status = "Clash search failed";
                 MessageQueue.DismissCurrent();
                 MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
-            }
-            catch (Exception)
-            {
-                // Best effort only.
-            }
-        }
-        finally
-        {
-            // IsBusy=false touches CommandManager and the results window: finish on the
-            // dispatcher captured at entry when this continuation is off the UI thread.
-            void Finish()
-            {
-                _phase2Running = false;
-                IsBusy = false;
             }
 
             try
             {
                 if (dispatcher is not null && !dispatcher.CheckAccess())
                 {
-                    _ = dispatcher.InvokeAsync(Finish);
+                    await dispatcher.InvokeAsync(Fail);
                 }
                 else
                 {
-                    Finish();
+                    Fail();
                 }
             }
-            catch (Exception ex)
+            catch (Exception failEx)
             {
-                System.Diagnostics.Trace.TraceError(ex.ToString());
+                System.Diagnostics.Trace.TraceError(failEx.ToString());
             }
         }
+
+        // Finish on the dispatcher captured at entry (IsBusy=false touches CommandManager and
+        // the results window), and OBSERVE the invocation (round-12 F12-CON-07): a faulted
+        // finish must not silently strand the busy state; the gate reset runs either way.
+        void Finish()
+        {
+            Interlocked.Exchange(ref _phase2RunningFlag, 0);
+            IsBusy = false;
+        }
+
+        try
+        {
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+            {
+                await dispatcher.InvokeAsync(Finish);
+            }
+            else
+            {
+                Finish();
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+            Interlocked.Exchange(ref _phase2RunningFlag, 0);
+        }
+
+        lock (_ctsLock)
+        {
+            if (ReferenceEquals(_cts, cts))
+            {
+                _cts = null;
+            }
+        }
+
+        cts?.Dispose();
     }
 
     /// <summary>Reports progress through a captured Dispatcher instead of the ambient
@@ -427,7 +565,14 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         {
             if (dispatcher is not null && !dispatcher.CheckAccess())
             {
-                _ = dispatcher.InvokeAsync(() => report(value));
+                // Observed, not fire-and-forget (round-12 F12-CON-07): a faulted progress
+                // update (e.g. the pane tore down mid-report) lands in Trace, not in a void.
+                var operation = dispatcher.InvokeAsync(() => report(value));
+                _ = operation.Task.ContinueWith(
+                    faulted => System.Diagnostics.Trace.TraceWarning($"Clash search progress report faulted: {faulted.Exception?.GetBaseException().Message}"),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
             }
             else
             {
@@ -436,7 +581,15 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         }
     }
 
-    private void OnRescanRequested(object? sender, EventArgs e) => _ = ScanAsync();
+    private void OnRescanRequested(object? sender, EventArgs e)
+    {
+        if (_tornDown)
+        {
+            return;
+        }
+
+        _ = ScanAsync();
+    }
 
     private void OnResultsWindowClosed(object? sender, EventArgs e)
     {
@@ -449,7 +602,19 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     }
 
     /// <summary>Closes the results window if it is open (pane teardown).</summary>
-    internal void CloseResultsWindow() => _resultsWindow?.Close();
+    internal void CloseResultsWindow()
+    {
+        var window = _resultsWindow;
+        if (window is not null)
+        {
+            // Detach first: a faulting Close must not leave a live window whose rescan can
+            // still launch a search on this ViewModel (round-12 F12-CON-08).
+            window.RescanRequested -= OnRescanRequested;
+            window.Closed -= OnResultsWindowClosed;
+            _resultsWindow = null;
+            window.Close();
+        }
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

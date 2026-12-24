@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CrystalRevitPlugin;
 using Xunit;
@@ -116,5 +117,67 @@ public sealed class PendingRaiseQueueTests
         }
 
         Assert.Equal(1000, drained.Distinct().Count());
+    }
+
+    [Fact]
+    public void AddAndRaise_pairs_the_accepted_raise_with_its_own_entry_under_parallel_raises()
+    {
+        var queue = NewQueue();
+        var owner = new object();
+        var mismatches = 0;
+
+        var tasks = Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+        {
+            for (var i = 0; i < 125; i++)
+            {
+                var entry = new Entry(owner);
+
+                // The raise callback runs under the queue lock and simulates the handler
+                // Execute popping the head: the head must be this raise's own entry
+                // (round-12 F12-CON-05), never a concurrent raise's.
+                var accepted = queue.AddAndRaise(entry, () =>
+                {
+                    if (!queue.TryTakeNext(out var head) || !ReferenceEquals(head, entry))
+                    {
+                        Interlocked.Increment(ref mismatches);
+                    }
+
+                    return true;
+                });
+                Assert.True(accepted);
+            }
+        })).ToArray();
+
+        Task.WaitAll(tasks);
+
+        Assert.Equal(0, mismatches);
+        Assert.Equal(0, queue.Count);
+    }
+
+    [Fact]
+    public void AddAndRaise_denied_raise_rolls_back_only_its_own_entry()
+    {
+        var queue = NewQueue();
+        var owner = new object();
+        var acceptedEntry = new Entry(owner);
+        queue.Add(acceptedEntry);
+        var deniedEntry = new Entry(owner);
+
+        Assert.False(queue.AddAndRaise(deniedEntry, () => false));
+
+        Assert.Equal(1, queue.Count);
+        Assert.True(queue.TryTakeNext(out var taken));
+        Assert.Same(acceptedEntry, taken);
+    }
+
+    [Fact]
+    public void AddAndRaise_faulting_raise_rolls_back_and_propagates()
+    {
+        var queue = NewQueue();
+        var owner = new object();
+        var entry = new Entry(owner);
+
+        Assert.Throws<InvalidOperationException>(() => queue.AddAndRaise(entry, () => throw new InvalidOperationException("boom")));
+        Assert.Equal(0, queue.Count);
     }
 }

@@ -60,9 +60,9 @@ public partial class ClashResultsWindow : CrystalWindow
             // The simulated-results disclosure travels with the export: the CSV itself
             // says its rows came from the template stub, so nobody mistakes them for a
             // real collect (round-11 F11-UXW-02).
-            var lines = new List<string> { "# Simulated results \u2014 replace ClashScanService with a real collect", "Id,Severity,ElementA,ElementB" };
+            var lines = new List<string> { ClashCsvExport.SimulatedHeaderLine, ClashCsvExport.ColumnHeaderLine };
             foreach (var result in _results)
-                lines.Add(string.Join(",", EscapeCsv(result.Id), EscapeCsv(result.Severity), EscapeCsv(result.ElementA), EscapeCsv(result.ElementB)));
+                lines.Add(ClashCsvExport.EscapeRow(result.Id, result.Severity, result.ElementA, result.ElementB));
 
             // UTF-8 with BOM: Excel reads it correctly (plain UTF-8 garbles non-ASCII names).
             // Awaited so a large report never freezes the Revit UI thread.
@@ -90,20 +90,6 @@ public partial class ClashResultsWindow : CrystalWindow
     {
         ExportButton.IsEnabled = enabled;
         RescanButton.IsEnabled = enabled;
-    }
-
-    private static string EscapeCsv(string value)
-    {
-        // Formula-injection guard: a value opening with =, +, - or @ (element names are
-        // model-controlled) would execute as a formula when the CSV opens in a spreadsheet;
-        // a leading apostrophe forces text interpretation.
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
-        {
-            value = "'" + value;
-        }
-
-        var quote = '"';
-        return quote + value.Replace(quote.ToString(), new string(quote, 2)) + quote;
     }
 
     private void OnRescanClick(object sender, RoutedEventArgs e)

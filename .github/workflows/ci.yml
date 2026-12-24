@@ -88,12 +88,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Build
-        run: dotnet build Crystal.UI.slnx -c Release --no-restore
       - name: Logic tests (plain net8.0, any OS)
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release
+
+      - name: Build
+        run: dotnet build Crystal.UI.slnx -c Release --no-restore
 
       - name: Vulnerability scan (NuGet)
         shell: pwsh

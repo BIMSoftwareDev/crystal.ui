@@ -26,7 +26,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         internal ClashPaneViewModel ViewModel { get; } = viewModel;
     }
 
-    private readonly List<PendingRaise> _pending = [];
+    private readonly RaiseQueue<PendingRaise, ClashPaneViewModel> _pending = new(raise => raise.ViewModel);
 
     private readonly Dispatcher _dispatcher;
 
@@ -56,10 +56,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     internal bool TryRaiseFor(ClashPaneViewModel viewModel)
     {
         var raise = new PendingRaise(viewModel);
-        lock (_pending)
-        {
-            _pending.Add(raise);
-        }
+        _pending.Add(raise);
 
         bool accepted;
         try
@@ -83,31 +80,13 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     /// <summary>Drops exactly this raise's queue entry (a denied or faulted raise must not
     /// delete an earlier accepted entry for the same ViewModel).</summary>
-    private void RemoveRaise(PendingRaise raise)
-    {
-        lock (_pending)
-        {
-            _pending.Remove(raise);
-        }
-    }
+    private void RemoveRaise(PendingRaise raise) => _pending.Remove(raise);
 
     /// <summary>Drops every queued entry for the ViewModel (pane teardown).</summary>
-    internal void RemovePending(ClashPaneViewModel viewModel)
-    {
-        lock (_pending)
-        {
-            _pending.RemoveAll(candidate => ReferenceEquals(candidate.ViewModel, viewModel));
-        }
-    }
+    internal void RemovePending(ClashPaneViewModel viewModel) => _pending.RemoveAllFor(viewModel);
 
     /// <summary>Drops all queued entries (plugin teardown).</summary>
-    internal void ClearPending()
-    {
-        lock (_pending)
-        {
-            _pending.Clear();
-        }
-    }
+    internal void ClearPending() => _pending.Clear();
 
 #pragma warning disable VSTHRD100 // An observation wrapper has to be async void; the whole body is wrapped in try/catch.
     private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)
@@ -151,18 +130,10 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public void Execute(UIApplication application)
     {
-        ClashPaneViewModel? viewModel;
-        lock (_pending)
-        {
-            viewModel = _pending.Count > 0 ? _pending[0].ViewModel : null;
-            if (viewModel is not null)
-            {
-                _pending.RemoveAt(0);
-            }
-        }
-
-        if (viewModel is null)
+        if (!_pending.TryTakeNext(out var raise))
             return;
+
+        var viewModel = raise.ViewModel;
 
         try
         {

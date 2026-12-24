@@ -221,7 +221,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Hover` | #818B98 ×0.1 | #9198A1 ×0.12 |
 | `Selected` | #656C76 ×0.15 | #9198A1 ×0.20 |
 | `State.Foreground` | #1F2328 | #F0F6FC |
-| `Tab.Indicator` | #FD8C73 | #F78166 |
+| `Tab.Indicator` | #EC6547 | #F78166 |
 
 ### ScrollBar
 

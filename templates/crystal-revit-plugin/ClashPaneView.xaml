@@ -43,7 +43,7 @@
         <!-- Buttons and progress -->
         <StackPanel Grid.Row="2" Margin="16,0,16,8">
             <StackPanel Orientation="Horizontal">
-                <Button Content="Clash search"
+                <Button Content="Run clash search"
                         Style="{StaticResource Crystal.Button.Primary}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="Play"

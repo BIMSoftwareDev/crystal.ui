@@ -1,4 +1,5 @@
 using Autodesk.Revit.UI;
+using Crystal.UI.Controls;
 
 namespace CrystalRevitPlugin;
 
@@ -15,43 +16,103 @@ namespace CrystalRevitPlugin;
 /// </summary>
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
+    private readonly List<ClashPaneViewModel> _pending = [];
     private ExternalEvent? _event;
-
-    /// <summary>The pane ViewModel the search reports back to; set by the ViewModel before raising.</summary>
-    public ClashPaneViewModel? ViewModel { get; set; }
 
     /// <summary>The event instance, created once and kept alive for the session.</summary>
     public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
 
     public string GetName() => "Crystal.UI clash search";
 
+    /// <summary>Captures the target ViewModel for this raise and raises the event.
+    /// The capture is per raise (a queue consumed by <see cref="Execute"/>), so a second
+    /// raise that Revit denies cannot overwrite the queued first caller's slot — the
+    /// denied entry is removed again before returning false.</summary>
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel)
+    {
+        lock (_pending)
+        {
+            _pending.Add(viewModel);
+        }
+
+        var accepted = Event.Raise() == ExternalEventRequest.Accepted;
+        if (!accepted)
+        {
+            RemovePending(viewModel);
+        }
+
+        return accepted;
+    }
+
+    /// <summary>Drops every queued entry for the ViewModel (pane teardown).</summary>
+    internal void RemovePending(ClashPaneViewModel viewModel)
+    {
+        lock (_pending)
+        {
+            _pending.RemoveAll(candidate => ReferenceEquals(candidate, viewModel));
+        }
+    }
+
+    /// <summary>Drops all queued entries (plugin teardown).</summary>
+    internal void ClearPending()
+    {
+        lock (_pending)
+        {
+            _pending.Clear();
+        }
+    }
+
     public void Execute(UIApplication application)
     {
-        var viewModel = ViewModel;
+        ClashPaneViewModel? viewModel;
+        lock (_pending)
+        {
+            viewModel = _pending.Count > 0 ? _pending[0] : null;
+            if (viewModel is not null)
+            {
+                _pending.RemoveAt(0);
+            }
+        }
+
         if (viewModel is null)
             return;
 
-        var document = application.ActiveUIDocument?.Document;
-        if (document is null)
-        {
-            _ = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
-            return;
-        }
-
         try
         {
+            if (viewModel.ConsumeCancelRequested())
+            {
+                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning);
+                return;
+            }
+
+            if (application.ActiveUIDocument?.Document is null)
+            {
+                viewModel.AbortSearch("Open a model first, then run the clash search again.");
+                return;
+            }
+
             // Phase 1 — API context, synchronous: collect the snapshot the async
             // phase works from. In the template stub the snapshot is just the pane
             // settings; a real plugin reads the model here (FilteredElementCollector).
             var input = viewModel.CaptureInput();
 
             // Phase 2 — async compute on the snapshot. No Revit API calls past this line:
-            // the continuation runs off the Revit UI thread.
-            _ = viewModel.ExecuteSearchAsync(input);
+            // the continuation runs off the Revit UI thread. Observed so a faulted task
+            // cannot strand the pane busy (phase 2 also handles its own errors).
+            var task = viewModel.ExecuteSearchAsync(input);
+            _ = task.ContinueWith(
+                finished =>
+                {
+                    if (finished.IsFaulted)
+                    {
+                        viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
+                    }
+                },
+                TaskScheduler.FromCurrentSynchronizationContext());
         }
         catch (Exception)
         {
-            viewModel.AbortSearch("Clash search failed — no results were updated. Check the selected sets and try again.");
+            viewModel.AbortSearch(ClashPaneViewModel.ScanFailedStatus);
         }
     }
 }

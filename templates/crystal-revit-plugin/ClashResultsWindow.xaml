@@ -20,13 +20,13 @@
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Export to CSV"
+                <Button x:Name="ExportButton" Content="Export to CSV"
                         Margin="0,0,8,0"
                         Style="{StaticResource Crystal.Button.Outline}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="Download"
                         Click="OnExportClick" />
-                <Button Content="Search again"
+                <Button x:Name="RescanButton" Content="Search again"
                         Style="{StaticResource Crystal.Button.Primary}"
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="RefreshCcw"
@@ -51,7 +51,7 @@
         </DataGrid>
 
             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Text="No clashes found"
+                       Text="No clashes found — try widening the tolerance or checking the selected sets."
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                 <TextBlock.Style>
                     <Style TargetType="{x:Type TextBlock}">

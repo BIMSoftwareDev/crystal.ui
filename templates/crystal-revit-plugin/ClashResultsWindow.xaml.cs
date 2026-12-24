@@ -67,8 +67,16 @@ public partial class ClashResultsWindow : CrystalWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
-            ShowSnackbar("Could not save the report. Close the file in Excel and try again.", SnackbarKind.Error);
+            ShowSnackbar("Could not save the report. Close the file in Excel and try again. Details were written to the clash search log.", SnackbarKind.Error);
         }
+    }
+
+    /// <summary>Enables or disables the Export/Rescan actions while a search runs, so a
+    /// busy rescan click cannot queue a second concurrent search.</summary>
+    internal void SetActionButtonsEnabled(bool enabled)
+    {
+        ExportButton.IsEnabled = enabled;
+        RescanButton.IsEnabled = enabled;
     }
 
     private static string EscapeCsv(string value)
@@ -77,5 +85,15 @@ public partial class ClashResultsWindow : CrystalWindow
         return quote + value.Replace(quote.ToString(), new string(quote, 2)) + quote;
     }
 
-    private void OnRescanClick(object sender, RoutedEventArgs e) => RescanRequested?.Invoke(this, EventArgs.Empty);
+    private void OnRescanClick(object sender, RoutedEventArgs e)
+    {
+        if (RescanRequested is null)
+        {
+            // Shown without a ViewModel (no subscriber): say so instead of failing silently.
+            ShowSnackbar("Reopen the search from the clash pane to rescan.", SnackbarKind.Warning);
+            return;
+        }
+
+        RescanRequested.Invoke(this, EventArgs.Empty);
+    }
 }

@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace CrystalRevitPlugin;
@@ -16,5 +17,16 @@ public partial class ClashPaneView : UserControl
         Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
         DataContext = _viewModel;
+        Unloaded += OnUnloaded;
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        // Pane teardown: cancel any queued/running search, drop its queued entries and
+        // close the results window, so a closed pane never leaves a search running
+        // against a stale ViewModel.
+        _viewModel.CancelSearch();
+        _viewModel.CloseResultsWindow();
+        _viewModel.RemoveFromHandlerQueue();
     }
 }

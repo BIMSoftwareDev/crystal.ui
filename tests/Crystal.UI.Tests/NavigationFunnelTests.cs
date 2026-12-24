@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -24,7 +25,7 @@ public class NavigationFunnelTests
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
+    private static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
     {
         // A real frame pump, not same-thread Invoke (which runs inline and never
         // drains the queue): each pass processes continuations and binding updates
@@ -39,7 +40,7 @@ public class NavigationFunnelTests
             frame.Continue = true;
         }
 
-        Assert.True(condition(), because);
+        Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
     }
 
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
@@ -178,7 +179,8 @@ public class NavigationFunnelTests
                     () => ReferenceEquals(navigation.SelectedItem, third)
                         && third.IsSelected && !second.IsSelected
                         && thirdToggle.IsChecked == true && secondToggle.IsChecked == false,
-                    "the latched latest request is applied last");
+                    "the latched latest request is applied last",
+                    () => $"calls={calls}, selectedIsSecond={ReferenceEquals(navigation.SelectedItem, second)}, selectedIsThird={ReferenceEquals(navigation.SelectedItem, third)}, secondIsSelected={second.IsSelected}, thirdIsSelected={third.IsSelected}, secondChecked={secondToggle.IsChecked}, thirdChecked={thirdToggle.IsChecked}, selecting={navigation.GetType().GetField("_isSelectingNavigationItem", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(navigation)}, pending={navigation.GetType().GetField("_hasPendingNavigationRequest", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(navigation)}");
                 Pump();
                 Assert.True(third.IsSelected);
                 Assert.False(second.IsSelected);

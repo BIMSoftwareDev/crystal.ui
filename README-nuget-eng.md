@@ -47,6 +47,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 - [docs/AUDIT-2026-12-round4.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round4.md) — The round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0.
 - [docs/AUDIT-2026-12-round5.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round5.md) — The round-5 by-role audit: the register (P0–P3) and the follow-up plan after 1.2.0 and the net10 target.
 - [docs/AUDIT-2026-12-round6.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round6.md) — The round-6 design-system audit: the register (P0–P3) by thirteen roles and the follow-up plan after 1.3.2.
+- [docs/AUDIT-2026-12-round7.md](https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/AUDIT-2026-12-round7.md) — The round-6 design-system audit: the register (P0–P3) by thirteen roles and the follow-up plan after 1.3.2.
 
 ## About the project
 

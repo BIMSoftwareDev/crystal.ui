@@ -56,7 +56,7 @@
                           DisplayMemberPath="Title"
                           FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
                           controls:ListViewAssist.ShowSelectionIndicator="True"
-                          controls:ListViewAssist.ListViewItemPadding="{StaticResource Crystal.Margin.Sm}"
+                          controls:ListViewAssist.ListViewItemPadding="{DynamicResource Crystal.Margin.Sm}"
                           controls:ListViewItemAssist.SelectedFontWeight="{DynamicResource Crystal.FontWeight.Medium}" />
             </DockPanel>
         </controls:DrawerHost.LeftDrawerContent>

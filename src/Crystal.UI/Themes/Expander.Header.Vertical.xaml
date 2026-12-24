@@ -90,7 +90,7 @@
 
                                 <Border x:Name="PART_ChevronOrientation"
                                         Grid.Row="0"
-                                        Margin="{StaticResource Crystal.Margin.Bottom.Sm}"
+                                        Margin="{DynamicResource Crystal.Margin.Bottom.Sm}"
                                         HorizontalAlignment="Center"
                                         RenderTransformOrigin="0.5,0.5">
                                     <Border.RenderTransform>
@@ -143,7 +143,7 @@
                                                   Grid.Row="2"
                                                   Visibility="Collapsed"
                                                   HorizontalAlignment="Center"
-                                                  Margin="{StaticResource Crystal.Margin.Top.Sm}"
+                                                  Margin="{DynamicResource Crystal.Margin.Top.Sm}"
                                                   Content="{Binding Path=(controls:ExpanderAssist.HeaderAction), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                                   ContentTemplate="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplate), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                                   ContentTemplateSelector="{Binding Path=(controls:ExpanderAssist.HeaderActionTemplateSelector), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"

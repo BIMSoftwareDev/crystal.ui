@@ -27,7 +27,7 @@
                       MinWidth="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                       MinHeight="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                       controls:PackIcon.DefaultSize="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
-                      Margin="{StaticResource Crystal.Margin.Right.Sm}"
+                      Margin="{DynamicResource Crystal.Margin.Right.Sm}"
                       VerticalAlignment="Center"
                       TextElement.Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                     <ContentPresenter x:Name="IconPresenter"
@@ -60,7 +60,7 @@
 
                 <Border x:Name="ShortcutBadge"
                         Grid.Column="2"
-                        Margin="{StaticResource Crystal.Margin.Left.Xl}"
+                        Margin="{DynamicResource Crystal.Margin.Left.Xl}"
                         VerticalAlignment="Center"
                         Background="Transparent"
                         BorderBrush="Transparent"
@@ -172,7 +172,7 @@
                           MinWidth="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                           MinHeight="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                           controls:PackIcon.DefaultSize="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
-                          Margin="{StaticResource Crystal.Margin.Right.Sm}"
+                          Margin="{DynamicResource Crystal.Margin.Right.Sm}"
                           VerticalAlignment="Center"
                           TextElement.Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                         <ContentPresenter ContentSource="Icon"
@@ -198,7 +198,7 @@
 
                     <controls:PackIcon x:Name="ChevronIcon"
                                        Grid.Column="2"
-                                       Margin="{StaticResource Crystal.Margin.Left.Lg}"
+                                       Margin="{DynamicResource Crystal.Margin.Left.Lg}"
                                        Kind="ChevronRight"
                                        Size="12"
                                        VerticalAlignment="Center"

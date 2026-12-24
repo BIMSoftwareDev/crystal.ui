@@ -78,7 +78,7 @@
 
                             <ToggleButton x:Name="Expander"
                                           Grid.Column="1"
-                                          Margin="{StaticResource Crystal.Margin.Right.Xs}"
+                                          Margin="{DynamicResource Crystal.Margin.Right.Xs}"
                                           VerticalAlignment="Center"
                                           ClickMode="Press"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"

@@ -19,7 +19,7 @@
                     <Ellipse Width="16" Height="16"
                              Fill="{DynamicResource Crystal.Brush.Primary}"
                              Stroke="{DynamicResource Crystal.Brush.Border.Control}"
-                             StrokeThickness="{StaticResource Crystal.Icon.StrokeThickness.Thin}" />
+                             StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Thin}" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

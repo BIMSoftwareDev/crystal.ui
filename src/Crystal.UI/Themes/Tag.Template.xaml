@@ -39,7 +39,7 @@
                              Grid.Column="0"
                              Width="{TemplateBinding IconSize}"
                              Height="{TemplateBinding IconSize}"
-                             Margin="{StaticResource Crystal.Margin.Right.Xs}"
+                             Margin="{DynamicResource Crystal.Margin.Right.Xs}"
                              VerticalAlignment="Center"
                              Visibility="Collapsed">
                         <Canvas Width="12" Height="12">
@@ -65,7 +65,7 @@
                                        Grid.Column="2"
                                        Width="{TemplateBinding IconSize}"
                                        Height="{TemplateBinding IconSize}"
-                                       Margin="{StaticResource Crystal.Margin.Right.Xs}"
+                                       Margin="{DynamicResource Crystal.Margin.Right.Xs}"
                                        VerticalAlignment="Center"
                                        Foreground="{TemplateBinding Foreground}"
                                        Kind="{TemplateBinding LeadingIcon}"
@@ -73,7 +73,7 @@
 
                     <ContentPresenter x:Name="PART_LeftPresenter"
                                       Grid.Column="3"
-                                      Margin="{StaticResource Crystal.Margin.Right.Xs}"
+                                      Margin="{DynamicResource Crystal.Margin.Right.Xs}"
                                       VerticalAlignment="Center"
                                       Content="{TemplateBinding LeftContent}"
                                       ContentTemplate="{TemplateBinding LeftContentTemplate}"
@@ -165,11 +165,11 @@
             <Trigger Property="Size" Value="Sm">
                 <Setter TargetName="PART_Dot" Property="Width" Value="5" />
                 <Setter TargetName="PART_Dot" Property="Height" Value="5" />
-                <Setter TargetName="PART_Dot" Property="Margin" Value="{StaticResource Crystal.Margin.Right.Xs}" />
+                <Setter TargetName="PART_Dot" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Xs}" />
                 <Setter TargetName="PART_Checkmark" Property="Margin" Value="0,0,3,0" />
                 <Setter TargetName="PART_LeadingIcon" Property="Margin" Value="0,0,3,0" />
                 <Setter TargetName="PART_LeftPresenter" Property="Margin" Value="0,0,3,0" />
-                <Setter TargetName="PART_RightPresenter" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Xs}" />
+                <Setter TargetName="PART_RightPresenter" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Xs}" />
                 <Setter TargetName="PART_CloseButton" Property="Width" Value="14" />
                 <Setter TargetName="PART_CloseButton" Property="Height" Value="14" />
                 <Setter TargetName="PART_CloseButton" Property="Margin" Value="3,0,-2,0" />

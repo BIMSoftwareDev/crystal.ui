@@ -40,7 +40,7 @@
 
                     <TextBlock x:Name="PART_RequiredMark"
                                Text="*"
-                               Margin="{StaticResource Crystal.Margin.Left.Xs}"
+                               Margin="{DynamicResource Crystal.Margin.Left.Xs}"
                                FontSize="{TemplateBinding FontSize}"
                                FontWeight="{TemplateBinding controls:TextBoxAssist.LabelFontWeight}"
                                Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
@@ -49,7 +49,7 @@
 
                 <ContentPresenter x:Name="PART_HeaderTrailing"
                                   Grid.Column="1"
-                                  Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                  Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                   VerticalAlignment="Center"
                                   Content="{TemplateBinding controls:TextBoxAssist.HeaderTrailingContent}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
@@ -155,7 +155,7 @@
                                     VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ContentToElementVerticalAlignmentConverter.Instance}}">
                             <Button x:Name="PART_ClearButton"
                                     AutomationProperties.Name="{x:Static loc:CrystalStrings.ControlClear}"
-                                    Margin="{StaticResource Crystal.Margin.Left.Xs}"
+                                    Margin="{DynamicResource Crystal.Margin.Left.Xs}"
                                     VerticalAlignment="Center"
                                     Command="{x:Static controls:TextBoxAssist.ClearCommand}"
                                     Style="{StaticResource Crystal.TextBox.ClearButton}"

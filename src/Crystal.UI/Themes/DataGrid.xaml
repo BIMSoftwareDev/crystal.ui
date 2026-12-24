@@ -136,7 +136,7 @@
 
                                     <ContentPresenter x:Name="PART_ToolbarPresenter"
                                                       Grid.Column="1"
-                                                      Margin="{StaticResource Crystal.Margin.Left.Md}"
+                                                      Margin="{DynamicResource Crystal.Margin.Left.Md}"
                                                       VerticalAlignment="Center"
                                                       Content="{Binding Path=(controls:DataGridAssist.ToolbarContent), RelativeSource={RelativeSource TemplatedParent}}"
                                                       Visibility="{Binding Path=(controls:DataGridAssist.ToolbarContent), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:DataGridValueToVisibilityConverter.Instance}}" />

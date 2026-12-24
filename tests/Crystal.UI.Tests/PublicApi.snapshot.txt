@@ -5676,14 +5676,11 @@ type Crystal.UI.Theming.CrystalThemeKeys+Brushes :: class static
   field const System.String WarningSubtle = Crystal.Brush.Warning.Subtle
 type Crystal.UI.Theming.CrystalThemeKeys+Easings :: class static
   field const System.String Accelerate = Crystal.Easing.Accelerate
-  field const System.String ComboBoxChevron = Crystal.Easing.ComboBox.Chevron
   field const System.String Decelerate = Crystal.Easing.Decelerate
-  field const System.String EaseInOut = Crystal.Easing.EaseInOut
   field const System.String Quadratic = Crystal.Easing.Quadratic
   field const System.String SmartHint = Crystal.Easing.SmartHint
   field const System.String Standard = Crystal.Easing.Standard
 type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
-  field const System.String FamilyBrand = Crystal.FontFamily.Brand
   field const System.String FamilyHeading = Crystal.FontFamily.Heading
   field const System.String FamilyMono = Crystal.FontFamily.Mono
   field const System.String FamilySans = Crystal.FontFamily.Sans
@@ -5720,18 +5717,35 @@ type Crystal.UI.Theming.CrystalThemeKeys+Margins :: class static
   field const System.String Sm = Crystal.Margin.Sm
   field const System.String Xl = Crystal.Margin.Xl
   field const System.String Xs = Crystal.Margin.Xs
+type Crystal.UI.Theming.CrystalThemeKeys+Margins+Bottom :: class static
+  field const System.String Lg = Crystal.Margin.Bottom.Lg
+  field const System.String Sm = Crystal.Margin.Bottom.Sm
+  field const System.String Xs = Crystal.Margin.Bottom.Xs
+type Crystal.UI.Theming.CrystalThemeKeys+Margins+Left :: class static
+  field const System.String Lg = Crystal.Margin.Left.Lg
+  field const System.String Md = Crystal.Margin.Left.Md
+  field const System.String Sm = Crystal.Margin.Left.Sm
+  field const System.String Xl = Crystal.Margin.Left.Xl
+  field const System.String Xs = Crystal.Margin.Left.Xs
+type Crystal.UI.Theming.CrystalThemeKeys+Margins+Right :: class static
+  field const System.String Lg = Crystal.Margin.Right.Lg
+  field const System.String Md = Crystal.Margin.Right.Md
+  field const System.String Sm = Crystal.Margin.Right.Sm
+  field const System.String Xs = Crystal.Margin.Right.Xs
+type Crystal.UI.Theming.CrystalThemeKeys+Margins+Top :: class static
+  field const System.String Lg = Crystal.Margin.Top.Lg
+  field const System.String Md = Crystal.Margin.Top.Md
+  field const System.String Sm = Crystal.Margin.Top.Sm
+  field const System.String Xs = Crystal.Margin.Top.Xs
 type Crystal.UI.Theming.CrystalThemeKeys+Motion :: class static
   field const System.String Fast = Crystal.Motion.Fast
   field const System.String Instant = Crystal.Motion.Instant
   field const System.String Long = Crystal.Motion.Long
   field const System.String Normal = Crystal.Motion.Normal
   field const System.String ProgressIndeterminate = Crystal.Motion.ProgressIndeterminate
-  field const System.String Shimmer = Crystal.Motion.Shimmer
   field const System.String Slow = Crystal.Motion.Slow
   field const [obsolete: Use Easings.Accelerate instead. Removal in 2.0.] System.String EasingAccelerate = Crystal.Easing.Accelerate
-  field const [obsolete: Use Easings.ComboBoxChevron instead. Removal in 2.0.] System.String EasingComboBoxChevron = Crystal.Easing.ComboBox.Chevron
   field const [obsolete: Use Easings.Decelerate instead. Removal in 2.0.] System.String EasingDecelerate = Crystal.Easing.Decelerate
-  field const [obsolete: Use Easings.EaseInOut instead. Removal in 2.0.] System.String EasingEaseInOut = Crystal.Easing.EaseInOut
   field const [obsolete: Use Easings.Quadratic instead. Removal in 2.0.] System.String EasingQuadratic = Crystal.Easing.Quadratic
   field const [obsolete: Use Easings.SmartHint instead. Removal in 2.0.] System.String EasingSmartHint = Crystal.Easing.SmartHint
   field const [obsolete: Use Easings.Standard instead. Removal in 2.0.] System.String EasingStandard = Crystal.Easing.Standard
@@ -5916,7 +5930,6 @@ type Crystal.UI.Theming.CrystalThemeKeys+Shadows :: class static
   field const System.String Xl = Crystal.Shadow.Xl
 type Crystal.UI.Theming.CrystalThemeKeys+Sizes :: class static
   field const System.String BadgeDotSize = Crystal.Badge.DotSize
-  field const System.String BadgeMinHeight = Crystal.Badge.MinHeight
   field const System.String ControlHeightLg = Crystal.ControlHeight.Lg
   field const System.String ControlHeightMd = Crystal.ControlHeight.Md
   field const System.String ControlHeightSm = Crystal.ControlHeight.Sm
@@ -5924,7 +5937,6 @@ type Crystal.UI.Theming.CrystalThemeKeys+Sizes :: class static
   field const System.String IconSize = Crystal.Icon.Size
   field const System.String IconSizeSm = Crystal.Icon.Size.Sm
   field const System.String IconSizeXs = Crystal.Icon.Size.Xs
-  field const System.String MenuPopupMaxHeight = Crystal.Menu.Popup.MaxHeight
   field const System.String MenuPopupMinWidth = Crystal.Menu.Popup.MinWidth
   field const System.String TagHeightSm = Crystal.Tag.Height.Sm
   field const System.String ToolTipMaxWidth = Crystal.ToolTip.MaxWidth

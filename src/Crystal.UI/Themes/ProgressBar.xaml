@@ -35,7 +35,7 @@
 
                         <StackPanel x:Name="PART_Header"
                                     Grid.Row="0"
-                                    Margin="{StaticResource Crystal.Margin.Bottom.Sm}">
+                                    Margin="{DynamicResource Crystal.Margin.Bottom.Sm}">
                             <ContentPresenter x:Name="PART_Title"
                                               Content="{TemplateBinding Title}"
                                               ContentTemplate="{TemplateBinding TitleTemplate}"
@@ -43,7 +43,7 @@
                                               TextElement.Foreground="{TemplateBinding Foreground}" />
 
                             <ContentPresenter x:Name="PART_Message"
-                                              Margin="{StaticResource Crystal.Margin.Top.Xs}"
+                                              Margin="{DynamicResource Crystal.Margin.Top.Xs}"
                                               Content="{TemplateBinding Message}"
                                               ContentTemplate="{TemplateBinding MessageTemplate}"
                                               TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
@@ -64,7 +64,7 @@
 
                         <Grid x:Name="PART_MetaRow"
                               Grid.Row="2"
-                              Margin="{StaticResource Crystal.Margin.Top.Sm}">
+                              Margin="{DynamicResource Crystal.Margin.Top.Sm}">
                             <ContentPresenter x:Name="PART_Percentage"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
@@ -83,7 +83,7 @@
 
                         <Button x:Name="PART_CancelButton"
                                 Grid.Row="3"
-                                Margin="{StaticResource Crystal.Margin.Top.Md}"
+                                Margin="{DynamicResource Crystal.Margin.Top.Md}"
                                 HorizontalAlignment="Right"
                                 Content="{TemplateBinding CancelButtonContent}"
                                 Command="{TemplateBinding CancelCommand}"

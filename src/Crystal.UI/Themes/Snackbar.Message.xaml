@@ -126,7 +126,7 @@
                             <Border x:Name="PART_ActionHost"
                                     Grid.Row="0"
                                     Grid.Column="2"
-                                    Margin="{StaticResource Crystal.Margin.Left.Md}"
+                                    Margin="{DynamicResource Crystal.Margin.Left.Md}"
                                     VerticalAlignment="Center"
                                     Visibility="{TemplateBinding HasAction, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Button x:Name="PART_ActionButton"

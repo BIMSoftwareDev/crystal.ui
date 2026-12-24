@@ -158,7 +158,7 @@
 
                             <controls:PackIcon x:Name="PART_CheckIcon"
                                                Grid.Column="1"
-                                               Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                               Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                                Width="{DynamicResource Crystal.Icon.Size.Sm}"
                                                Height="{DynamicResource Crystal.Icon.Size.Sm}"
                                                VerticalAlignment="Center"

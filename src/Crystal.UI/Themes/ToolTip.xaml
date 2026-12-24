@@ -76,7 +76,7 @@
                         <Border x:Name="PART_Header"
                                 Grid.Row="0"
                                 Grid.Column="1"
-                                Margin="{StaticResource Crystal.Margin.Bottom.Xs}"
+                                Margin="{DynamicResource Crystal.Margin.Bottom.Xs}"
                                 VerticalAlignment="Center"
                                 TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Heading}"
                                 TextElement.Foreground="{TemplateBinding Foreground}">
@@ -157,7 +157,7 @@
                 <Setter TargetName="PART_Body" Property="Grid.ColumnSpan" Value="1" />
                 <Setter TargetName="PART_Body" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
                 <Setter TargetName="PART_ShortcutBadge" Property="Grid.Row" Value="1" />
-                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Sm}" />
+                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_Icon" Property="Grid.Row" Value="1" />
                 <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
                 <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
@@ -166,7 +166,7 @@
             <Trigger Property="HasContent" Value="False">
                 <Setter TargetName="PART_Body" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="PART_Header" Property="Margin" Value="0" />
-                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{StaticResource Crystal.Margin.Left.Sm}" />
+                <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
                 <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
             </Trigger>
@@ -192,8 +192,8 @@
             <PopupAnimation x:Key="{x:Static SystemParameters.ToolTipPopupAnimationKey}">None</PopupAnimation>
         </Style.Resources>
         <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="ToolTipService.BetweenShowDelay" Value="{StaticResource Crystal.ToolTip.BetweenShowDelay}" />
-        <Setter Property="ToolTipService.ShowDuration" Value="{StaticResource Crystal.ToolTip.ShowDuration}" />
+        <Setter Property="ToolTipService.BetweenShowDelay" Value="{DynamicResource Crystal.ToolTip.BetweenShowDelay}" />
+        <Setter Property="ToolTipService.ShowDuration" Value="{DynamicResource Crystal.ToolTip.ShowDuration}" />
         <Setter Property="HasDropShadow" Value="True" />
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.ToolTip}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.ToolTip.Border}" />

@@ -46,7 +46,7 @@
 
                     <TextBlock x:Name="PART_RequiredMark"
                                Text="*"
-                               Margin="{StaticResource Crystal.Margin.Left.Xs}"
+                               Margin="{DynamicResource Crystal.Margin.Left.Xs}"
                                FontSize="{TemplateBinding FontSize}"
                                FontWeight="{TemplateBinding controls:ComboBoxAssist.LabelFontWeight}"
                                Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
@@ -55,7 +55,7 @@
 
                 <ContentPresenter x:Name="PART_HeaderTrailing"
                                   Grid.Column="1"
-                                  Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                  Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                   VerticalAlignment="Center"
                                   Content="{TemplateBinding controls:ComboBoxAssist.HeaderTrailingContent}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
@@ -105,7 +105,7 @@
 
                         <StackPanel x:Name="PART_LeadingHost"
                                     Grid.Column="0"
-                                    Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                    Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                     Orientation="Horizontal"
                                     IsHitTestVisible="False"
                                     VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ContentToElementVerticalAlignmentConverter.Instance}}">
@@ -270,7 +270,7 @@
                                     <controls:PackIcon Grid.Column="0"
                                                        Width="{DynamicResource Crystal.Icon.Size.Sm}"
                                                        Height="{DynamicResource Crystal.Icon.Size.Sm}"
-                                                       Margin="{StaticResource Crystal.Margin.Right.Sm}"
+                                                       Margin="{DynamicResource Crystal.Margin.Right.Sm}"
                                                        VerticalAlignment="Center"
                                                        IsHitTestVisible="False"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -298,7 +298,7 @@
                                     <Button x:Name="PART_SearchClearButton"
                                             AutomationProperties.Name="{x:Static loc:CrystalStrings.ComboBoxClearSearch}"
                                             Grid.Column="2"
-                                            Margin="{StaticResource Crystal.Margin.Left.Xs}"
+                                            Margin="{DynamicResource Crystal.Margin.Left.Xs}"
                                             VerticalAlignment="Center"
                                             Command="{x:Static controls:ComboBoxAssist.ClearSearchCommand}"
                                             CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
@@ -353,7 +353,7 @@
                                     </Path>
 
                                     <TextBlock x:Name="PART_LoaderText"
-                                               Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                               Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                                VerticalAlignment="Center"
                                                FontSize="{DynamicResource Crystal.FontSize.Body}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"

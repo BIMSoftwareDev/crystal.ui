@@ -138,12 +138,12 @@
 
                                     <ContentPresenter x:Name="PART_ContentPresenter"
                                                       Grid.Row="1"
-                                                      Margin="{StaticResource Crystal.Margin.Top.Lg}"
+                                                      Margin="{DynamicResource Crystal.Margin.Top.Lg}"
                                                       UseLayoutRounding="False" />
 
                                     <Border x:Name="PART_AdditionalMessageBorder"
                                             Grid.Row="1"
-                                            Margin="{StaticResource Crystal.Margin.Top.Lg}"
+                                            Margin="{DynamicResource Crystal.Margin.Top.Lg}"
                                             MinHeight="64"
                                             Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                             BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
@@ -189,7 +189,7 @@
                                                     Content="{TemplateBinding CancelButtonLabel}" />
 
                                             <Button x:Name="PART_RejectButton"
-                                                    Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                                    Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                                     HorizontalAlignment="Right"
                                                     Visibility="{TemplateBinding ShowRejectButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                     Style="{StaticResource Crystal.Button.Secondary}"
@@ -197,7 +197,7 @@
 
                                             <Button x:Name="PART_AcceptButton"
                                                     IsDefault="True"
-                                                    Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                                    Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                                     HorizontalAlignment="Right"
                                                     Visibility="{TemplateBinding ShowAcceptButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                     Style="{StaticResource Crystal.Button.Primary}"

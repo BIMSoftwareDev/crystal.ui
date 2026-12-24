@@ -249,7 +249,7 @@
 
                                 <Grid x:Name="PART_ToggleHost"
                                       Grid.Column="5"
-                                      Margin="{StaticResource Crystal.Margin.Left.Sm}"
+                                      Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                       VerticalAlignment="Center">
 
                                     <Border x:Name="PART_ChevronOrientation"
@@ -340,7 +340,7 @@
 
                         <Trigger Property="TogglePlacement" Value="Left">
                             <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="{StaticResource Crystal.Margin.Right.Sm}" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Sm}" />
                         </Trigger>
 
                         <Trigger Property="TogglePlacement" Value="Inline">

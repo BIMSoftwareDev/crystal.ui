@@ -405,3 +405,9 @@ proposed above; no round-12 code changes yet (this report ships as 1.19.1). Exte
 carried unchanged: `NUGET_API_KEY` for the first nuget.org publication (F12-PM-01), the manual
 Windows accessibility pass (F12-A11Y-06), and the immutable-releases UI toggle for the repo
 owner (F12-OPS P3s).
+
+- **Report shipped as 1.19.1** (release commit `319984a`, tag run 51670877135; exactly 4 release
+  assets): docs/test-infrastructure only — the release also carries the post-1.19.0 parallel-CI
+  testing pass; no library API or visual change. Slices 12-A…12-D above are proposed; no
+  round-12 code changes yet. External blockers carried (NUGET_API_KEY, manual Windows
+  accessibility pass, immutable-releases UI toggle).

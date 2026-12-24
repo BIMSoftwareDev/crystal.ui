@@ -4,6 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-12-24
+
+### Changed
+
+- Template handler hardening (F10-CON-01–04): the fault continuation marshals through the `Dispatcher` captured when the handler was created (never `TaskScheduler.FromCurrentSynchronizationContext()`, which throws without an ambient context), phase-1 and escaped phase-2 faults are traced, the pending queue holds per-raise entries so a denied or faulted raise removes only its own entry, and a throwing `Raise()` is traced and reported as denied.
+- Pane teardown releases a queued search (F10-CON-02): `RemoveFromHandlerQueue` aborts the still-queued busy state (`IsBusy` without a running phase 2), and each `Unloaded` step is individually guarded so one fault cannot skip the remaining cleanup.
+- Phase-2 thread affinity (F10-CON-06): a re-entrant `ExecuteSearchAsync` aborts the duplicate instead of stranding busy; progress reports through a dispatcher-marshal `IProgress<double>` and the `finally` finish is marshaled to the dispatcher captured at entry.
+- Tolerance validation (F10-CON-12): non-finite values (`NaN`, infinities — checked via `IsNaN`/`IsInfinity` for net48) and same-set searches (A = B) are rejected up front, and `CaptureInput` fails fast instead of silently falling back to 10.
+- Clash search log (F10-CON-05): the log moves to a per-plugin path (`%LOCALAPPDATA%\<PluginAssemblyName>\clash-search.log`, from the assembly name) so template-based plugins no longer share one file, and failure sentences name the log only when registration succeeded (`ScanFailedStatus` is computed from `SearchLogPath`).
+- CSV export (F10-CON-07): catch-all error handling with tracing, formula-injection prefixing (`'`) for values starting with `=`, `+`, `-`, `@`, tab or CR, and an async `StreamWriter` write (net48-safe) instead of a synchronous UI-thread `File.WriteAllText`.
+- Stub honesty (F10-CON-08): a completed search now reports "(simulated results — replace ClashScanService with a real collect)" in the pane status, and the generated README plus the guide disclose the stub.
+
+### Added
+
+- Template package readme (F10-CON-14): `templates/README.md` packed via `PackageReadmeFile` (variants, flag precedence, stub and log-path disclosure); the root README tree comment no longer advertises the Templates package as published (aligned in all 13 readmes, nuget readme regenerated).
+- Documentation (F10-CON-09/10/13): the REVIT-PLUGIN guide's handler and raise snippets now match the shipped template (dispatcher observation, `_cancelRequested` reset, raiser try/catch, denied `Status`, service-owned `Task.Run` wording); a "Locked-down (offline) environments" section documents the offline restore variant (also in the generated README); the sample README gains a standalone-vs-Revit hosting note.
+- Template flags (F10-CON-11): the net48 shim exclusion now respects combined-flag precedence (`--revit2027` output no longer leaks `NetFrameworkShims.cs`), and `template.json` documents the precedence `--revit2027` > `--revit2024` > `--net10`.
+
 ## [1.12.0] — 2026-12-24
 
 ### Changed

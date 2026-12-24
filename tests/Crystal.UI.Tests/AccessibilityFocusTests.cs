@@ -871,7 +871,7 @@ public class AccessibilityFocusTests
         || path.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
         || path.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal);
 
-    private static bool TriggerShowsRing(TriggerBase trigger)
+    private static bool TriggerShowsFocusTreatment(TriggerBase trigger)
     {
         var property = trigger switch
         {
@@ -895,9 +895,12 @@ public class AccessibilityFocusTests
         if (setters is null)
             return false;
 
+        // The treatment may be the PART_FocusRing showing, or any named element restyled
+        // into visibility (the GridSplitter handle/active-line pattern), mirroring the
+        // text guard's named-element pass.
         foreach (var setter in setters)
         {
-            if (setter is Setter s && s.TargetName == "PART_FocusRing")
+            if (setter is Setter s && s.TargetName is { Length: > 0 })
             {
                 if (s.Property == FrameworkElement.VisibilityProperty
                     && string.Equals(s.Value?.ToString(), "Visible", StringComparison.OrdinalIgnoreCase))
@@ -908,6 +911,13 @@ public class AccessibilityFocusTests
                 if (s.Property == UIElement.OpacityProperty
                     && double.TryParse(s.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity)
                     && opacity > 0)
+                {
+                    return true;
+                }
+
+                if (s.Property.Name == "BorderBrush"
+                    && s.Value is not null
+                    && !string.Equals(s.Value.ToString(), "Transparent", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }
@@ -1149,7 +1159,7 @@ public class AccessibilityFocusTests
 
             foreach (var trigger in template.Triggers)
             {
-                if (TriggerShowsRing(trigger))
+                if (TriggerShowsFocusTreatment(trigger))
                     return true;
             }
 

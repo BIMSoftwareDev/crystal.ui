@@ -11,7 +11,7 @@
     <!-- Revit 2025 / 2026 = .NET 8 (net8.0-windows) -->
     <TargetFramework>net8.0-windows</TargetFramework>
     <!--#else-->
-    <!-- Default: .NET 10 hosts (Revit 2027 and the 2025.5 / 2026.5 point releases; --net10 states it explicitly) -->
+    <!-- Default: .NET 10 hosts (Revit 2027 and the 2025.5 / 2026.5 point releases) -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <!--#endif-->
     <!--#if (revit2027)-->

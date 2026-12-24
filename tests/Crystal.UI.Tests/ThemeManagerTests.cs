@@ -260,7 +260,7 @@ public class ThemeManagerTests
         var fields = typeof(ResourceDictionary).GetFields(BindingFlags.Instance | BindingFlags.NonPublic);
         var sourceField = fields.FirstOrDefault(field =>
                 field.FieldType == typeof(Uri) &&
-                field.Name.Contains("source", StringComparison.OrdinalIgnoreCase))
+                field.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) >= 0)
             ?? fields.FirstOrDefault(field => field.FieldType == typeof(Uri));
         Assert.NotNull(sourceField);
         var missingUri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__missing__.xaml", UriKind.Absolute);

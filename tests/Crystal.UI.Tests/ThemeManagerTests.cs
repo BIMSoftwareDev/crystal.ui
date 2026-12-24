@@ -268,12 +268,24 @@ public class ThemeManagerTests
         Assert.Equal(missingUri, broken.Source);
 
         // The field-only Source does not load by itself: the dictionary still looks
-        // initialized, so mark it uninitialized to make the first lookup load (and fail).
-        var initializedField = fields.FirstOrDefault(field =>
-                field.FieldType == typeof(bool) &&
-                field.Name.IndexOf("initial", StringComparison.OrdinalIgnoreCase) >= 0);
-        Assert.NotNull(initializedField);
-        initializedField!.SetValue(broken, false);
+        // initialized, so mark every init/state field uninitialized to make the first
+        // lookup load (and fail). Field shapes differ across TFMs, hence the broad match.
+        var initFields = fields.Where(field =>
+                (field.FieldType == typeof(bool) &&
+                 field.Name.IndexOf("init", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                (field.FieldType.IsEnum &&
+                 (field.Name.IndexOf("initial", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                  field.Name.IndexOf("state", StringComparison.OrdinalIgnoreCase) >= 0)))
+            .ToList();
+        Assert.True(
+            initFields.Count > 0,
+            "ResourceDictionary fields: " + string.Join(", ", fields.Select(field => field.Name + ":" + field.FieldType.Name)));
+        foreach (var initField in initFields)
+        {
+            initField.SetValue(
+                broken,
+                initField.FieldType == typeof(bool) ? false : Enum.ToObject(initField.FieldType, 0));
+        }
         ThemeCacheOf(theme)[variant] = broken;
     }
 

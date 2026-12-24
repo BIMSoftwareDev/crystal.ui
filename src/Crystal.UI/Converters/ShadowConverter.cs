@@ -19,7 +19,7 @@ namespace Crystal.UI.Converters
         // One frozen clone per elevation (round-9 F9-PERF-03): the converter formerly cloned the
         // shared elevation effect on every conversion. A frozen effect is shareable across
         // elements, and consumers only assign it to Effect - they never mutate it.
-        private static readonly Dictionary<Elevation, DropShadowEffect> CloneCache = new();
+        private static readonly Dictionary<(double BlurRadius, System.Windows.Media.Color Color, double Direction, double Opacity, System.Windows.Media.Effects.RenderingBias RenderingBias, double ShadowDepth), DropShadowEffect> CloneCache = new();
 
         /// <summary>
         /// Returns the shared frozen drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
@@ -57,20 +57,26 @@ namespace Crystal.UI.Converters
 
         private static DropShadowEffect? GetCachedClone(Elevation elevation)
         {
+            var source = Convert(elevation);
+            if (source is null)
+            {
+                return null;
+            }
+
+            // Keyed by every copied property, not by elevation alone: elevation shadow values
+            // differ per theme, so an elevation-only cache would serve the previous theme's
+            // shadow after a theme switch (caught by the Card goldens in round 9).
+            var key = (source.BlurRadius, source.Color, source.Direction, source.Opacity, source.RenderingBias, source.ShadowDepth);
             lock (CloneCache)
             {
-                if (CloneCache.TryGetValue(elevation, out var cached))
+                if (CloneCache.TryGetValue(key, out var cached))
                 {
                     return cached;
                 }
 
-                var clone = Clone(Convert(elevation));
-                if (clone is not null)
-                {
-                    clone.Freeze();
-                    CloneCache[elevation] = clone;
-                }
-
+                var clone = Clone(source);
+                clone!.Freeze();
+                CloneCache[key] = clone;
                 return clone;
             }
         }

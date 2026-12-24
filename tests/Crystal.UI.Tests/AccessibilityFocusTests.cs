@@ -267,30 +267,35 @@ public class AccessibilityFocusTests
             return null;
         }
 
+        // IsFocusVisible is the assist-property translation of keyboard focus: the check-box and
+        // switch templates drive PART_FocusRing from it instead of IsKeyboardFocused directly.
+        bool MentionsKeyboardFocus(string? value) =>
+            value is not null && (value.Contains("IsKeyboardFocused") || value.Contains("IsKeyboardFocusWithin") || value.Contains("IsFocusVisible"));
+
         bool ConditionMentionsFocus(XElement trigger)
         {
             if (trigger.Name.LocalName == "Trigger"
-                && ((string?)trigger.Attribute("Property") ?? "").Contains("IsKeyboardFocused"))
+                && MentionsKeyboardFocus((string?)trigger.Attribute("Property")))
             {
                 return true;
             }
 
             if (trigger.Name.LocalName == "MultiTrigger"
                 && trigger.Descendants().Any(e => e.Name.LocalName == "Condition"
-                    && ((string?)e.Attribute("Property") ?? "").Contains("IsKeyboardFocused")))
+                    && MentionsKeyboardFocus((string?)e.Attribute("Property"))))
             {
                 return true;
             }
 
             if (trigger.Name.LocalName == "DataTrigger")
             {
-                if (((string?)trigger.Attribute("Binding") ?? "").Contains("IsKeyboardFocused"))
+                if (MentionsKeyboardFocus((string?)trigger.Attribute("Binding")))
                 {
                     return true;
                 }
 
                 if (trigger.Descendants().Any(e => e.Name.LocalName == "Binding"
-                    && ((string?)e.Attribute("Path") ?? "").Contains("IsKeyboardFocused")))
+                    && MentionsKeyboardFocus((string?)e.Attribute("Path"))))
                 {
                     return true;
                 }

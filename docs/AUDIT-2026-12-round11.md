@@ -225,3 +225,23 @@ Round 11 audit state at `3ddafbc` (post-1.14.0): average 6.54 (round 10: 6.85), 
 P1 11 · P2 55 · P3 90 (157 findings). Slices 11-A…11-D proposed above; no round-11 code
 changes yet (this report ships as 1.14.1). External blockers carried unchanged (see the last
 bullet of 11-D and F11-PM-01/F11-UP-01).
+
+- **Slice 11-A (hotfixes) shipped as 1.15.0** (tag run 51556376465; release commit `3d16567`):
+  F11-CON-01 (P0) fixed via the pure `ToleranceValidation` helper (finite, non-negative,
+  invariant parse) shared by validation and capture, pinned by the new plain-net8.0
+  `Crystal.UI.LogicTests` suite (18 facts, runs on any OS including Linux) and executed
+  ViewModel facts on windows-latest. F11-CMP-01: the toggle re-assert now clears the local
+  value instead of freezing `IsChecked`; F11-CMP-02: selection is serialized with a latched
+  latest request while an async WillSelect callback is in flight. The realized funnel tests
+  also exposed two latent library bugs fixed in the same slice: an NRE on programmatic
+  selection when `NavigationItemSelectedCommand` is unset, and inverted
+  `WillSelectNavigationItemCallbackAsync` polarity versus its documented contract (returning
+  `false` cancels now). F11-CON-02/03: the handler Dispatcher is captured at startup on the
+  Revit UI thread via `InitializeSearchHandler` (the constructor throws when there is none),
+  and no path treats a null dispatcher as UI-thread access. F11-UXW-01/02: the Status/Snackbar
+  split is applied on the handler-failure and phase-2-cancel paths, and simulated results are
+  labeled in the results window title and the CSV header. F11-DOCS-01/02: guide section 5
+  snippets resynced. F11-QA-01/02: the per-name gate fails closed on a missing list, compares
+  ordinally with a distinctness assert, lists regenerated (415/358/358). F11-A11Y-01: rail
+  synthesis covers FrameworkElement and image icons. Test totals now 415/358/358 (plus the 18
+  plain-net8.0 logic facts outside the gate).

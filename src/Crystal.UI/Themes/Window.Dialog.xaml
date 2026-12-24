@@ -70,7 +70,7 @@
                                                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                                        BorderThickness="1"
                                                        Visibility="{TemplateBinding ShowIcon, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                       UniformCornerRadius="{DynamicResource Crystal.Radius.LgValue}"
+                                                       UniformCornerRadius="{DynamicResource Crystal.Radius.Lg.Value}"
                                                        controls:ElevationAssist.Elevation="Small">
                                             <controls:PackIcon x:Name="PART_Icon"
                                                                Kind="{TemplateBinding IconKind}"

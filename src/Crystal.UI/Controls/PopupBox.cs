@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Crystal.UI.Localization;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -161,6 +162,22 @@ namespace Crystal.UI.Controls
         public CustomPopupPlacementCallback PopupPlacementMethod => GetPopupPlacement;
 
         /// <summary>
+        /// Applies the toggle automation name: the explicit <see cref="ToggleAutomationName"/>
+        /// when set, otherwise the localized default, so an icon-only toggle is never unnamed.
+        /// </summary>
+        private void ApplyToggleAutomationName()
+        {
+            if (_toggleButton != null)
+            {
+                AutomationProperties.SetName(_toggleButton,
+                    !string.IsNullOrWhiteSpace(ToggleAutomationName) ? ToggleAutomationName : CrystalStrings.PopupBoxMoreActions);
+            }
+        }
+
+        private static void OnToggleAutomationNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => (d as PopupBox)?.ApplyToggleAutomationName();
+
+        /// <summary>
         /// Binds the popup, its content control and the toggle button of the template, wires the close command into the popup and applies the open or closed visual state.
         /// </summary>
         public override void OnApplyTemplate()
@@ -176,6 +193,7 @@ namespace Crystal.UI.Controls
             _popup = GetTemplateChild(PopupPartName) as PopupEx;
             _popupContentControl = GetTemplateChild(PopupContentControlPartName) as ContentControl;
             _toggleButton = GetTemplateChild(TogglePartName) as ToggleButton;
+            ApplyToggleAutomationName();
 
             if (_popup is not null)
             {

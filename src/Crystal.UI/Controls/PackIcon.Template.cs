@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Windows.Automation;
 using Crystal.UI.Theming;
 using System.Windows;
 using System.Windows.Automation.Peers;
@@ -171,7 +172,14 @@ namespace Crystal.UI.Controls
         /// Creates the automation peer that exposes this icon to UI automation clients.
         /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer()
-            => new PackIconAutomationPeer(this);
+        {
+            // Decorative icons leave the automation tree: only an explicitly named icon gets a
+            // peer. A nameless icon stays silent decoration inside its named parent instead of
+            // being announced by its kind.
+            return AutomationProperties.GetName(this) is { Length: > 0 }
+                ? new PackIconAutomationPeer(this)
+                : null!;
+        }
 
         #endregion Template & Transform Lifecycle
     }

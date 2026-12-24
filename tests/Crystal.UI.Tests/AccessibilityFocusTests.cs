@@ -269,10 +269,12 @@ public class AccessibilityFocusTests
 
         // IsFocusVisible / IsKeyboardFocusVisible are assist-property translations of keyboard
         // focus: the check-box, switch and tree-view templates drive PART_FocusRing from them
-        // instead of IsKeyboardFocused directly. The IsKeyboardFocus prefix also covers
-        // IsKeyboardFocused and IsKeyboardFocusWithin.
+        // instead of IsKeyboardFocused directly. Exact names only (plus assist-qualified
+        // forms), so a property that merely contains the substring does not qualify.
         bool MentionsKeyboardFocus(string? value) =>
-            value is not null && (value.Contains("IsKeyboardFocus") || value.Contains("IsFocusVisible"));
+            value is not null && (value is "IsKeyboardFocused" or "IsKeyboardFocusWithin" or "IsFocusVisible" or "IsKeyboardFocusVisible"
+                || value.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
+                || value.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal));
 
         bool ConditionMentionsFocus(XElement trigger)
         {
@@ -309,13 +311,34 @@ public class AccessibilityFocusTests
         IEnumerable<XElement> SettersOf(XElement trigger) =>
             trigger.Descendants().Where(e => e.Name.LocalName == "Setter");
 
+        bool ShowsValue(string? prop, string? value) => prop switch
+        {
+            "Visibility" => string.Equals(value, "Visible", StringComparison.OrdinalIgnoreCase),
+            "Opacity" => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity) && opacity > 0,
+            "BorderBrush" => value is null || (!string.Equals(value, "Transparent", StringComparison.OrdinalIgnoreCase) && value != "{x:Null}"),
+            _ => false,
+        };
+
         bool RingSetter(XElement trigger, string? targetName)
         {
             foreach (var setter in SettersOf(trigger))
             {
                 var prop = (string?)setter.Attribute("Property");
-                if ((prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush")
-                    && ((string?)setter.Attribute("TargetName") ?? targetName) == targetName)
+                if (prop is not ("Visibility" or "Opacity" or "BorderBrush"))
+                {
+                    continue;
+                }
+
+                // A ring setter must name its element: a setter without TargetName targets the
+                // templated control itself and cannot show a child ring. For the named-element
+                // pass (targetName null) an absent TargetName is the root-level restyle.
+                var setterTarget = (string?)setter.Attribute("TargetName");
+                if (targetName is not null ? setterTarget != targetName : setterTarget is not null)
+                {
+                    continue;
+                }
+
+                if (ShowsValue(prop, (string?)setter.Attribute("Value")))
                 {
                     return true;
                 }
@@ -326,6 +349,7 @@ public class AccessibilityFocusTests
 
         bool HasOwnRing(List<XElement> chain)
         {
+            var effectiveTemplateEvaluated = false;
             foreach (var style in chain)
             {
                 var template = FindTemplate(style);
@@ -333,6 +357,15 @@ public class AccessibilityFocusTests
                 {
                     continue;
                 }
+
+                // Only the first template in the chain is effective: a ring in a base template
+                // does not excuse a derived style whose own template dropped it.
+                if (effectiveTemplateEvaluated)
+                {
+                    break;
+                }
+
+                effectiveTemplateEvaluated = true;
 
                 var namedElements = new HashSet<string>(
                     template.Descendants()
@@ -362,7 +395,8 @@ public class AccessibilityFocusTests
                             var target = (string?)setter.Attribute("TargetName");
                             var prop = (string?)setter.Attribute("Property");
                             if (target is not null && namedElements.Contains(target)
-                                && (prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush"))
+                                && (prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush")
+                                && ShowsValue(prop, (string?)setter.Attribute("Value")))
                             {
                                 return true;
                             }
@@ -517,6 +551,11 @@ public class AccessibilityFocusTests
             foreach (Match m in _buttonStart.Matches(text))
             {
                 var startTag = m.Value;
+
+                // The PopupBox toggle is named in code (PopupBox.ApplyToggleAutomationName);
+                // the by-default name is pinned by PopupBox_toggle_has_automation_name_by_default.
+                if (Has(startTag, "x:Name=\"PART_Toggle\""))
+                    continue;
                 var inner = "";
                 if (!startTag.EndsWith("/>", StringComparison.Ordinal))
                 {
@@ -751,7 +790,7 @@ public class AccessibilityFocusTests
                         continue;
                     if (type.GetConstructor(Type.EmptyTypes) is null)
                         continue;
-                    if (theme[type] is null)
+                    if (theme[type] is null && theme[type.Name] is null)
                         continue;
                     if (_bclDelegatingExemptions.Contains(type.FullName!))
                         continue;
@@ -771,7 +810,7 @@ public class AccessibilityFocusTests
                         continue;
 
                     bclControl.ApplyTemplate();
-                    var bclStyle = theme[type] as Style ?? bclControl.Style;
+                    var bclStyle = theme[type] as Style ?? theme[type.Name] as Style ?? bclControl.Style;
                     if (!HasFocusVisual(bclStyle) && !HasOwnRing(bclControl, bclStyle))
                         offenders.Add(type.FullName!);
                 }
@@ -820,12 +859,195 @@ public class AccessibilityFocusTests
         return null;
     }
 
+    private static bool IsFocusTriggerProperty(DependencyProperty property) =>
+        property == UIElement.IsKeyboardFocusedProperty
+        || property == UIElement.IsKeyboardFocusWithinProperty
+        || property == Crystal.UI.Controls.CheckBoxAssist.IsFocusVisibleProperty
+        || property == Crystal.UI.Controls.TreeViewItemAssist.IsKeyboardFocusVisibleProperty;
+
+    private static bool MentionsFocusPath(string path) =>
+        path is "IsKeyboardFocused" or "IsKeyboardFocusWithin" or "IsFocusVisible" or "IsKeyboardFocusVisible"
+        || path.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
+        || path.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal);
+
+    private static bool TriggerShowsRing(TriggerBase trigger)
+    {
+        var property = trigger switch
+        {
+            Trigger t => t.Property,
+            MultiTrigger mt => mt.Conditions.FirstOrDefault(c => IsFocusTriggerProperty(c.Property))?.Property,
+            _ => null,
+        };
+        if (property is null || !IsFocusTriggerProperty(property))
+            return false;
+
+        var setters = trigger switch
+        {
+            Trigger t => (System.Collections.Generic.IEnumerable<SetterBase>)t.Setters,
+            MultiTrigger mt => (System.Collections.Generic.IEnumerable<SetterBase>)mt.Setters,
+            _ => null,
+        };
+        if (setters is null)
+            return false;
+
+        foreach (var setter in setters)
+        {
+            if (setter is Setter s
+                && s.Property == FrameworkElement.VisibilityProperty
+                && s.TargetName == "PART_FocusRing"
+                && string.Equals(s.Value?.ToString(), "Visible", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool StyleHidesFocusVisual(Style? style)
+    {
+        for (var current = style; current is not null; current = current.BasedOn)
+        {
+            var setters = current.Setters;
+            for (var j = setters.Count - 1; j >= 0; j--)
+            {
+                if (setters[j] is Setter setter && setter.Property == FrameworkElement.FocusVisualStyleProperty)
+                    return setter.Value is null;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The PopupBox toggle is named even when ToggleAutomationName is never set
+    /// (round-10 F10-A11Y-06): the localized default applies, and an explicit name wins.</summary>
+    [Fact]
+    public void PopupBox_toggle_has_automation_name_by_default()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                System.Windows.Controls.Primitives.ToggleButton? FindToggle(DependencyObject root)
+                {
+                    for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+                    {
+                        var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                        if (child is FrameworkElement element && element.Name == "PART_Toggle")
+                            return element as System.Windows.Controls.Primitives.ToggleButton;
+                        var found = FindToggle(child);
+                        if (found is not null)
+                            return found;
+                    }
+
+                    return null;
+                }
+
+                var popupBox = new Crystal.UI.Controls.PopupBox();
+                popupBox.ApplyTemplate();
+                var toggle = FindToggle(popupBox);
+                Assert.NotNull(toggle);
+                Assert.Equal(Crystal.UI.Localization.CrystalStrings.PopupBoxMoreActions,
+                    System.Windows.Automation.AutomationProperties.GetName(toggle));
+
+                popupBox.ToggleAutomationName = "Custom name";
+                Assert.Equal("Custom name", System.Windows.Automation.AutomationProperties.GetName(toggle));
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    /// <summary>A delegating exemption is only valid while the host actually delegates:
+    /// its theme style hides the host focus visual, or the host is not tabbable by default
+    /// (round-10 F10-A11Y-05).</summary>
+    [Fact]
+    public void Delegating_focus_exemptions_hide_the_host_visual()
+    {
+        var delegating = _bclDelegatingExemptions.Concat(new[]
+        {
+            "Crystal.UI.Controls.DialogHost",
+            "Crystal.UI.Controls.DrawerHost",
+        }).ToArray();
+        var failures = new List<string>();
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                VisualTestHost.UseTheme(theme);
+
+                var assembly = typeof(Crystal.UI.Controls.CrystalWindow).Assembly;
+                foreach (var name in delegating)
+                {
+                    var type = Type.GetType(name + ", PresentationFramework", throwOnError: false)
+                        ?? assembly.GetType(name);
+                    if (type is null)
+                    {
+                        failures.Add(name + ": type not found");
+                        continue;
+                    }
+
+                    var style = theme[type] as Style ?? theme[type.Name] as Style;
+                    Control? control = null;
+                    try
+                    {
+                        control = Activator.CreateInstance(type) as Control;
+                    }
+                    catch
+                    {
+                        // A type that cannot be instantiated here cannot prove non-tabbability;
+                        // the hiding check below still applies.
+                    }
+
+                    if (!StyleHidesFocusVisual(style) && control is not { IsTabStop: false })
+                    {
+                        failures.Add(name + ": theme style does not hide the host focus visual and the host is tabbable by default");
+                    }
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    /// <summary>A nameless PackIcon is decoration and leaves the automation tree
+    /// (round-10 F10-A11Y-10); an explicitly named one keeps its peer and name.</summary>
+    [Fact]
+    public void Nameless_pack_icon_leaves_the_automation_tree()
+    {
+        StaRunner.Run(() =>
+        {
+            var icon = new Crystal.UI.Controls.PackIcon { Kind = Crystal.UI.Controls.PackIconKind.AArrowDown };
+            var createPeer = typeof(Crystal.UI.Controls.PackIcon).GetMethod(
+                "OnCreateAutomationPeer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.NotNull(createPeer);
+            Assert.Null(createPeer!.Invoke(icon, null));
+
+            System.Windows.Automation.AutomationProperties.SetName(icon, "Home icon");
+            var peer = createPeer.Invoke(icon, null) as System.Windows.Automation.Peers.AutomationPeer;
+            Assert.NotNull(peer);
+            Assert.Equal("Home icon", peer!.GetName());
+        });
+    }
+
     private static bool HasOwnRing(Control control, Style? style)
     {
-        if (control.FindName("PART_FocusRing") is not null)
-            return true;
-
-        // FindName does not search template names, so walk the realized template tree.
+        // FindName does not search template names, so walk the realized template tree. A
+        // PART_FocusRing element alone does not count: some trigger must actually show it
+        // (checked below), otherwise a permanently collapsed ring would pass.
         if (TreeContainsRingOrFocusTrigger(control))
             return true;
 
@@ -839,9 +1061,7 @@ public class AccessibilityFocusTests
 
             foreach (var trigger in template.Triggers)
             {
-                if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
-                    return true;
-                if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+                if (TriggerShowsRing(trigger))
                     return true;
             }
 
@@ -865,18 +1085,15 @@ public class AccessibilityFocusTests
             visited++;
             if (current is FrameworkElement element)
             {
-                if (element.Name == "PART_FocusRing")
-                    return true;
-
                 for (var style = element.Style; style is not null; style = style.BasedOn)
                 {
                     foreach (var trigger in style.Triggers)
                     {
-                        if (trigger is Trigger t && t.Property == UIElement.IsKeyboardFocusedProperty)
+                        if (trigger is Trigger t && IsFocusTriggerProperty(t.Property))
                             return true;
-                        if (trigger is DataTrigger dt && (dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path?.Contains("IsKeyboardFocused") == true))
+                        if (trigger is DataTrigger dt && (dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path && MentionsFocusPath(path)))
                             return true;
-                        if (trigger is MultiTrigger mt && mt.Conditions.Any(c => c.Property == UIElement.IsKeyboardFocusedProperty))
+                        if (trigger is MultiTrigger mt && mt.Conditions.Any(c => IsFocusTriggerProperty(c.Property)))
                             return true;
                     }
                 }

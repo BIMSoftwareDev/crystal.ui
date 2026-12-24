@@ -1,4 +1,6 @@
 ﻿using System.Collections;
+using System.Windows.Controls.Primitives;
+using System.Threading.Tasks;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows;
@@ -317,6 +319,10 @@ namespace Crystal.UI.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(SideNavigation), new FrameworkPropertyMetadata(typeof(SideNavigation)));
         }
 
+        private bool _isApplyingSelection;
+
+        private bool _isReassertingToggle;
+
         /// <summary>
         /// Initializes a new instance of the <c>SideNavigation</c> class and binds the selection command.
         /// </summary>
@@ -326,6 +332,12 @@ namespace Crystal.UI.Controls
             Unloaded += UnloadedHandler;
 
             CommandBindings.Add(new CommandBinding(SideNavigationCommands.SelectNavigationItemCommand, SelectNavigationItemCommandHandlerAsync));
+
+            // The item toggles are the selection input: Checked/Unchecked bubble here from the
+            // item templates and funnel through the same selection logic as the command, so
+            // keyboard and UIA Toggle activation select exactly like a mouse click.
+            AddHandler(ToggleButton.CheckedEvent, OnNavigationItemToggleAsync);
+            AddHandler(ToggleButton.UncheckedEvent, OnNavigationItemToggleAsync);
         }
 
         /// <summary>
@@ -391,9 +403,19 @@ namespace Crystal.UI.Controls
         {
             if (NavigationItemsControl is { ItemsSource: not null })
             {
-                foreach (INavigationItem item in NavigationItemsControl.ItemsSource)
+                // Binding pushes from these assignments raise Checked/Unchecked on the item
+                // toggles; the funnel must not treat the application of a selection as input.
+                _isApplyingSelection = true;
+                try
                 {
-                    item.IsSelected = item == navigationItem;
+                    foreach (INavigationItem item in NavigationItemsControl.ItemsSource)
+                    {
+                        item.IsSelected = item == navigationItem;
+                    }
+                }
+                finally
+                {
+                    _isApplyingSelection = false;
                 }
             }
 
@@ -409,30 +431,71 @@ namespace Crystal.UI.Controls
             }
         }
 
-#pragma warning disable VSTHRD100 // A WPF command handler has to be async void; the whole body is wrapped in try/catch.
+#pragma warning disable VSTHRD100 // WPF routed-event handlers have to be async void; the whole bodies are wrapped in try/catch.
         private async void SelectNavigationItemCommandHandlerAsync(object sender, ExecutedRoutedEventArgs args)
         {
             try
             {
-                var navigationItemToSelect = args.Parameter as INavigationItem;
-
-                WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
-                RaiseEvent(eventArgs);
-
-                if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
-                {
-                    WillSelectNavigationItemCommand.Execute(eventArgs);
-                }
-
-                if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || !(await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
-                {
-                    SelectedItem = navigationItemToSelect;
-                }
+                await SelectNavigationItemAsync(args.Parameter as INavigationItem);
             }
             catch (Exception ex)
             {
                 // async void: an exception in the command handler would otherwise crash the whole process.
                 System.Diagnostics.Trace.TraceError(ex.ToString());
+            }
+        }
+
+        private async void OnNavigationItemToggleAsync(object sender, RoutedEventArgs args)
+        {
+            if (_isReassertingToggle || _isApplyingSelection || args.OriginalSource is not ToggleButton toggleButton)
+            {
+                return;
+            }
+
+            INavigationItem? navigationItem = toggleButton.DataContext as INavigationItem;
+            try
+            {
+                await SelectNavigationItemAsync(navigationItem);
+            }
+            catch (Exception ex)
+            {
+                // async void: an exception in the routed handler would otherwise crash the whole process.
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+            }
+            finally
+            {
+                // The toggle flipped before the selection outcome was known: on cancel, veto or
+                // re-clicking the already-selected item, IsChecked must follow IsSelected again
+                // (the one-way binding only pushes on IsSelected changes). The guard keeps this
+                // re-assert from re-entering the selection logic through its own events.
+                if (navigationItem != null)
+                {
+                    _isReassertingToggle = true;
+                    try
+                    {
+                        toggleButton.IsChecked = navigationItem.IsSelected;
+                    }
+                    finally
+                    {
+                        _isReassertingToggle = false;
+                    }
+                }
+            }
+        }
+
+        private async Task SelectNavigationItemAsync(INavigationItem? navigationItemToSelect)
+        {
+            WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
+            RaiseEvent(eventArgs);
+
+            if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
+            {
+                WillSelectNavigationItemCommand.Execute(eventArgs);
+            }
+
+            if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || !(await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
+            {
+                SelectedItem = navigationItemToSelect;
             }
         }
 

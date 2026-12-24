@@ -75,6 +75,7 @@
                                            TextWrapping="Wrap"
                                            FontSize="{DynamicResource Crystal.FontSize.Body}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                                           AutomationProperties.LiveSetting="Polite"
                                            Text="{Binding Path=(controls:DataGridAssist.EmptyText), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.DataGridEmptyText}}" />
 
                                 <ContentPresenter x:Name="PART_EmptyCustomPresenter"

@@ -100,11 +100,12 @@ namespace Crystal.UI.Controls
 
         /// <summary>Identifies the <c>ToggleAutomationName</c> dependency property.</summary>
         public static readonly DependencyProperty ToggleAutomationNameProperty =
-            DependencyProperty.Register(nameof(ToggleAutomationName), typeof(string), typeof(PopupBox), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(ToggleAutomationName), typeof(string), typeof(PopupBox), new PropertyMetadata(null, OnToggleAutomationNameChanged));
 
         /// <summary>
-        /// Gets or sets the automation name of the toggle button. Set it when the toggle shows only
-        /// an icon, so screen readers can announce it (round-7 F7-A11Y-07).
+        /// Automation name of the toggle button. When null or empty, the toggle falls back to
+        /// the localized default name (see <c>CrystalStrings.PopupBoxMoreActions</c>), so an
+        /// icon-only toggle is never unnamed.
         /// </summary>
         public string? ToggleAutomationName
         {

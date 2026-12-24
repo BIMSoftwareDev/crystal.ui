@@ -25,6 +25,9 @@ public static class CrystalStrings
 
     /// <summary>Placeholder of the search box in the drop-down list.</summary>
     public static string ComboBoxSearchHint => Get("ComboBox.SearchHint");
+    /// <summary>Automation name of the ComboBox search text box ("Search").</summary>
+    public static string ComboBoxSearchTextBox => Get("ComboBox.SearchTextBox");
+
 
     /// <summary>Text shown when the filter found no items.</summary>
     public static string ComboBoxNotFoundText => Get("ComboBox.NotFoundText");
@@ -84,6 +87,8 @@ public static class CrystalStrings
 
     /// <summary>Screen-reader name of the clear button of the ComboBox search box ("Clear search").</summary>
     public static string ComboBoxClearSearch => Get("ComboBox.ClearSearch");
+    /// <summary>Default automation name of the icon-only PopupBox toggle ("More actions").</summary>
+    public static string PopupBoxMoreActions => Get("PopupBox.MoreActions");
 
 
     /// <summary>Screen-reader name of the password reveal button ("Show password").</summary>

@@ -291,6 +291,7 @@
                                                  VerticalContentAlignment="Center"
                                                  FontSize="{DynamicResource Crystal.FontSize.Body}"
                                                  Foreground="{DynamicResource Crystal.Brush.Popover.Foreground}"
+                                                 AutomationProperties.Name="{x:Static loc:CrystalStrings.ComboBoxSearchTextBox}"
                                                  Style="{StaticResource Crystal.ComboBox.InnerTextBox}" />
                                     </Grid>
 
@@ -327,6 +328,7 @@
                                            FontSize="{DynamicResource Crystal.FontSize.Body}"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                                            Text="{Binding Path=(controls:ComboBoxAssist.NotFoundText), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.ComboBoxNotFoundText}}"
+                                           AutomationProperties.LiveSetting="Polite"
                                            Visibility="Collapsed" />
 
                                 <StackPanel x:Name="PART_LoaderState"

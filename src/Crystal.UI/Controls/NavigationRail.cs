@@ -32,6 +32,11 @@ namespace Crystal.UI.Controls
                 }
             }
 
+            foreach (var navigationItem in navigationItems)
+            {
+                EnsureRailItemName(navigationItem);
+            }
+
             NavigationItemsControl.ItemsSource = navigationItems;
 
             var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelected);
@@ -45,6 +50,40 @@ namespace Crystal.UI.Controls
             else
             {
                 SelectedItem = null;
+            }
+        }
+
+        /// <summary>
+        /// Names a rail item for accessibility when it has no label: rail items show only their
+        /// icon, so an empty <c>Label</c> would surface as an unnamed toggle button. The name is
+        /// synthesized from the icon kind and stored as the label (rail items render no label
+        /// text), with a trace warning so consumers still set an explicit label.
+        /// </summary>
+        private static void EnsureRailItemName(FirstLevelNavigationItem item)
+        {
+            if (!string.IsNullOrWhiteSpace(item.Label))
+            {
+                return;
+            }
+
+            string? synthesizedName = item.Icon switch
+            {
+                PackIconKind kind when kind != PackIconKind.None => kind.ToString(),
+                PackIcon packIcon when packIcon.Kind != PackIconKind.None => packIcon.Kind.ToString(),
+                string text when !string.IsNullOrWhiteSpace(text) => text,
+                _ => null,
+            };
+
+            if (synthesizedName != null)
+            {
+                System.Diagnostics.Trace.TraceWarning(
+                    $"Navigation rail item '{item.GetType().Name}' has no Label; its automation name was synthesized from its icon ('{synthesizedName}'). Set Label explicitly for a stable user-facing name.");
+                item.Label = synthesizedName;
+            }
+            else
+            {
+                System.Diagnostics.Trace.TraceWarning(
+                    $"Navigation rail item '{item.GetType().Name}' has no Label and no icon to synthesize an automation name from; the rail toggle will be unnamed. Set Label explicitly.");
             }
         }
     }

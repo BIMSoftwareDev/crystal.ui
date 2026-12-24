@@ -6,8 +6,9 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Ghost toggle for navigation items: a ToggleButton surface following the PinButton
-         precedent in Window.xaml, so selection exposes the UIA toggle pattern. IsChecked reflects
-         IsSelected one-way; the routed select command stays the single selection path. -->
+         precedent in Window.xaml, so selection exposes the UIA toggle pattern. The toggle is
+         the input: SideNavigation funnels Checked/Unchecked through the selection logic and
+         re-asserts IsChecked from IsSelected on cancel, veto or same-item re-click. -->
     <Style x:Key="Crystal.ToggleButton.Ghost"
            TargetType="{x:Type ToggleButton}"
            BasedOn="{StaticResource Crystal.Button.Ghost}" />
@@ -36,9 +37,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
-                                            CommandParameter="{Binding}"
-                                            IsEnabled="{Binding IsSelectable}"
+                                    <ToggleButton IsEnabled="{Binding IsSelectable}"
                                             AutomationProperties.Name="{Binding Label}"
                                             HorizontalContentAlignment="Stretch"
                                             Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:SideNavigation}}}"
@@ -96,10 +95,8 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Command="{x:Static controls:SideNavigationCommands.SelectNavigationItemCommand}"
-                                                  CommandParameter="{Binding}"
-                                                  AutomationProperties.Name="{Binding Label}"
-                                                  IsEnabled="{Binding IsSelectable}"
+                                    <ToggleButton AutomationProperties.Name="{Binding Label}"
+                                    IsEnabled="{Binding IsSelectable}"
                                                   HorizontalContentAlignment="Center"
                                                   Margin="{Binding SelectionMargin, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}"
                                                   controls:ButtonAssist.CornerRadius="{Binding SelectionCornerRadius, RelativeSource={RelativeSource AncestorType={x:Type controls:NavigationRail}}}">

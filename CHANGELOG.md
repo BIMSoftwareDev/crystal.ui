@@ -4,6 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- Navigation selection is driven by the item toggles (F10-CMP-01, F10-A11Y-02): `SideNavigation` funnels `Checked`/`Unchecked` from the item `ToggleButton`s through the same selection logic as `SelectNavigationItemCommand`, so keyboard and UIA Toggle activation select exactly like a mouse click. On cancel, veto (`WillSelectNavigationItemCallbackAsync` returning true) or re-clicking the already-selected item, `IsChecked` is re-asserted from `IsSelected` instead of diverging from it; the item templates no longer bind the command.
+- Rail items synthesize an automation name when `Label` is empty (F10-A11Y-01): `NavigationRail.InitItems` traces a warning and stores the icon-kind name as the label (rail items render no label text), so icon-only rail toggles are never unnamed.
+- `ComboBoxItem` selected state has a fill (F10-CMP-02): the `IsSelected` trigger sets `PART_ItemBorder` background to `Crystal.Brush.Selected` (highlight/hover layer above it), and the focus-ring corner radius aligns to `Crystal.Radius.MenuItem`.
+- Window header command containers are no longer tab stops (F10-CMP-03): the `CrystalWindowCommandsItem` style restores `IsTabStop=False`/`Focusable=False`; the caption and command buttons inside remain tabbable.
+- Slider ticks sit inside the padded root (F10-CMP-04): the reserved tick rows moved into `PART_Root`'s inner grid so consumer `Padding` insets ticks and track alike, and `PART_FocusRing` is scoped to the track row.
+- `TreeView` virtualization pin completed to the `ListView` set (F10-CMP-05): `ScrollViewer.PanningMode=Both`, `VirtualizingPanel.VirtualizationMode=Recycling`, `VirtualizingPanel.ScrollUnit=Pixel` setters and the template `PanningMode` binding. The PopupBox toggle is named in code regardless of template (F10-A11Y-06, below), and the PART_ smoke guard now checks declared part types (F10-CMP-07).
+- Searchable `ComboBox` naming and empty-state announcements (F10-CMP-06, F10-A11Y-09): `PART_SearchTextBox` carries the localized `CrystalStrings.ComboBoxSearchTextBox` name; the ComboBox `PART_EmptyState` and DataGrid `PART_EmptyText` are polite live regions.
+- Focus guards tightened (F10-A11Y-03/04/05): the text guard requires showing setters (not `Collapsed`/`Opacity 0`/`Transparent`) on the effective template only and exact focus-property names; the built-style guard requires a focus trigger that actually shows `PART_FocusRing`, enumerates keyed-only BCL styles, and pins delegating exemptions to styles that hide the host visual or non-tabbable hosts.
+- A nameless `PackIcon` leaves the automation tree (F10-A11Y-10): `OnCreateAutomationPeer` returns no peer unless `AutomationProperties.Name` is set, so decorative icons inside named parents are silent instead of announced by kind name.
+
+### Added
+
+- Localized default name for the icon-only `PopupBox` toggle (F10-A11Y-06): `CrystalStrings.PopupBoxMoreActions` ("More actions") applies when `ToggleAutomationName` is null or empty, on template apply and on property change.
+- Two `CrystalStrings` properties with keys in all 21 resource files: `ComboBoxSearchTextBox` (`ComboBox.SearchTextBox`) and `PopupBoxMoreActions` (`PopupBox.MoreActions`).
+
+
 ## [1.11.0] — 2026-12-24
 
 ### Changed

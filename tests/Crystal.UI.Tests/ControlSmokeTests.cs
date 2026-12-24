@@ -260,14 +260,14 @@ public class ControlSmokeTests
 
     /// <summary>Finds a named element in the realized visual tree: template parts live in the
     /// template namescope, which bare FindName on the templated root does not search.</summary>
-    private static bool HasNamedDescendant(DependencyObject root, string name)
+    private static bool HasNamedDescendant(DependencyObject root, string name, Type? expectedType = null)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             var child = VisualTreeHelper.GetChild(root, i);
-            if (child is FrameworkElement element && element.Name == name)
+            if (child is FrameworkElement element && element.Name == name && (expectedType is null || expectedType.IsInstanceOfType(element)))
                 return true;
-            if (HasNamedDescendant(child, name))
+            if (HasNamedDescendant(child, name, expectedType))
                 return true;
         }
 
@@ -480,7 +480,7 @@ public class ControlSmokeTests
                             if ((type.Name, attr.Name) is ("DialogHost", "PART_CardScaleTransform") or ("DialogHost", "PART_CardTranslateTransform") or ("DialogHost", "PART_PopupContentElement") or ("PopupBox", "PART_PopupContentControl") or ("CrystalDialog", "PART_AcceptButton") or ("CrystalDialog", "PART_RejectButton") or ("CrystalDialog", "PART_CancelButton") or ("CrystalDialog", "PART_CopyTextButton") or ("CrystalErrorDialog", "PART_AcceptButton") or ("CrystalErrorDialog", "PART_RejectButton") or ("CrystalErrorDialog", "PART_CancelButton") or ("CrystalErrorDialog", "PART_CopyTextButton"))
                                 continue;
 
-                            if (!HasNamedDescendant(control, attr.Name))
+                            if (!HasNamedDescendant(control, attr.Name, attr.Type))
                                 failures.Add(type.Name + ": " + attr.Name + " (" + attr.Type.Name + ") not found");
                         }
                     }

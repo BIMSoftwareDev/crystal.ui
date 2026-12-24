@@ -148,4 +148,10 @@
   <data name="Tag.Remove" xml:space="preserve">
     <value>Supprimer</value>
   </data>
+  <data name="PopupBox.MoreActions" xml:space="preserve">
+    <value>Plus d'actions</value>
+  </data>
+  <data name="ComboBox.SearchTextBox" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
 </root>

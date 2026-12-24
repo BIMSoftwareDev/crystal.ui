@@ -101,7 +101,7 @@
                 <ControlTemplate>
                     <Grid SnapsToDevicePixels="True">
                         <Border Margin="-3" BorderThickness="3"
-                                CornerRadius="{DynamicResource Crystal.Radius.Button.Ring}"
+                                CornerRadius="{DynamicResource Crystal.Radius.MenuItem}"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
                     </Grid>
                 </ControlTemplate>
@@ -175,6 +175,7 @@
 
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="FontWeight" Value="Medium" />
+                            <Setter TargetName="PART_ItemBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
                             <Setter TargetName="PART_CheckIcon" Property="Opacity" Value="1" />
                         </Trigger>
 

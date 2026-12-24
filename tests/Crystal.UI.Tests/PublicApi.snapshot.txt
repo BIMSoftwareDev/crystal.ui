@@ -5510,6 +5510,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String ComboBoxClearSearch { get; }
   prop static System.String ComboBoxNotFoundText { get; }
   prop static System.String ComboBoxSearchHint { get; }
+  prop static System.String ComboBoxSearchTextBox { get; }
   prop static System.String ControlClear { get; }
   prop static System.String DataGridEmptyText { get; }
   prop static System.String DataGridSelectAll { get; }
@@ -5522,6 +5523,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop static System.String DialogReject { get; }
   prop static System.String PasswordBoxHidePassword { get; }
   prop static System.String PasswordBoxShowPassword { get; }
+  prop static System.String PopupBoxMoreActions { get; }
   prop static System.String ProgressCancel { get; }
   prop static System.String SnackbarDismiss { get; }
   prop static System.String TabCloseTab { get; }

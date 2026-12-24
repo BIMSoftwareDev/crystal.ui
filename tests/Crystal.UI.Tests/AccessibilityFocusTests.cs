@@ -709,6 +709,23 @@ public class AccessibilityFocusTests
         "System.Windows.Controls.Primitives.ResizeGrip", "System.Windows.Controls.Primitives.ScrollBar",
     };
 
+    // Skip sets of the built focus guard (round-11 F11-QA-10): types that silently exit the
+    // guard because they have no parameterless constructor (Crystal and BCL loops) or no
+    // Crystal theme style (BCL loop). The pins are the union across TFMs; the guard asserts
+    // every actual skip is pinned, so a newly skipping type fails CI instead of quietly
+    // leaving the guard's coverage.
+    private static readonly HashSet<string> _crystalCtorlessPins = new(StringComparer.Ordinal)
+    {
+    };
+
+    private static readonly HashSet<string> _bclCtorlessPins = new(StringComparer.Ordinal)
+    {
+    };
+
+    private static readonly HashSet<string> _bclNoStylePins = new(StringComparer.Ordinal)
+    {
+    };
+
     /// <summary>Pins the BCL delegating exemptions (round-8 F8-QA-03 follow-through): the set is
     /// asserted verbatim and every name must still exist in PresentationFramework.</summary>
     [Fact]
@@ -743,6 +760,9 @@ public class AccessibilityFocusTests
     public void Tabbable_controls_have_a_focus_visual_or_own_ring()
     {
         var offenders = new List<string>();
+        var crystalCtorless = new List<string>();
+        var bclCtorless = new List<string>();
+        var bclNoStyle = new List<string>();
 
         StaRunner.Run(() =>
         {
@@ -761,7 +781,10 @@ public class AccessibilityFocusTests
                     if (_compositeExemptions.Contains(type.FullName!))
                         continue;
                     if (type.GetConstructor(Type.EmptyTypes) is null)
+                    {
+                        crystalCtorless.Add(type.FullName!);
                         continue;
+                    }
 
                     Control control;
                     try
@@ -790,9 +813,15 @@ public class AccessibilityFocusTests
                     if (!typeof(Control).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
                         continue;
                     if (type.GetConstructor(Type.EmptyTypes) is null)
+                    {
+                        bclCtorless.Add(type.FullName!);
                         continue;
+                    }
                     if (theme[type] is null && theme[type.Name] is null)
+                    {
+                        bclNoStyle.Add(type.FullName!);
                         continue;
+                    }
                     if (_bclDelegatingExemptions.Contains(type.FullName!))
                         continue;
 
@@ -825,6 +854,18 @@ public class AccessibilityFocusTests
         Assert.True(offenders.Count == 0,
             "Tabbable controls with no FocusVisualStyle and no own focus ring:" +
             Environment.NewLine + string.Join(Environment.NewLine, offenders));
+
+        AssertUnpinned(crystalCtorless, _crystalCtorlessPins, "Crystal controls without a parameterless constructor");
+        AssertUnpinned(bclCtorless, _bclCtorlessPins, "BCL controls without a parameterless constructor");
+        AssertUnpinned(bclNoStyle, _bclNoStylePins, "BCL controls with no Crystal theme style");
+    }
+
+    private static void AssertUnpinned(List<string> actual, HashSet<string> pins, string label)
+    {
+        var unexpected = actual.Where(n => !pins.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.True(unexpected.Length == 0,
+            label + " skipped by the built focus guard but not pinned: " + string.Join(", ", unexpected) +
+            " (pin them in AccessibilityFocusTests if the skip is intended)");
     }
 
     private static bool HasFocusVisual(Style? style)
@@ -872,18 +913,36 @@ public class AccessibilityFocusTests
         || path.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
         || path.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal);
 
-    private static bool TriggerShowsFocusTreatment(TriggerBase trigger)
+    private static bool TriggerShowsFocusTreatment(TriggerBase trigger) =>
+        TriggerShowsTreatment(trigger, IsFocusTriggerProperty, allowSelfSetter: false);
+
+    private static DependencyProperty? DataTriggerProperty(string path)
     {
-        var property = trigger switch
+        if (MentionsFocusPath(path))
+            return UIElement.IsKeyboardFocusedProperty;
+        if (path is "IsSelected" || path.EndsWith(".IsSelected", StringComparison.Ordinal))
+            return System.Windows.Controls.Primitives.Selector.IsSelectedProperty;
+        if (path is "IsHighlighted" || path.EndsWith(".IsHighlighted", StringComparison.Ordinal))
+            return System.Windows.Controls.MenuItem.IsHighlightedProperty;
+        return null;
+    }
+
+    // Setter evidence for a trigger (round-11 F11-QA-09): the trigger must match the caller's
+    // condition predicate over ALL its conditions (MultiTrigger included, DataTrigger paths
+    // mapped), and a setter must actually draw the treatment — Visibility/Opacity/BorderBrush/
+    // Background on a named element (the PART_FocusRing / GridSplitter pattern), or, when
+    // allowSelfSetter is set (item styles), on the element itself.
+    private static bool TriggerShowsTreatment(TriggerBase trigger, Func<DependencyProperty, bool> conditionMatches, bool allowSelfSetter)
+    {
+        var matched = trigger switch
         {
-            Trigger t => t.Property,
-            MultiTrigger mt => mt.Conditions.FirstOrDefault(c => IsFocusTriggerProperty(c.Property))?.Property,
-            DataTrigger dt => dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path && MentionsFocusPath(path)
-                ? UIElement.IsKeyboardFocusedProperty
-                : null,
-            _ => null,
+            Trigger t => conditionMatches(t.Property),
+            MultiTrigger mt => mt.Conditions.Any(c => conditionMatches(c.Property)),
+            DataTrigger dt => dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path
+                && DataTriggerProperty(path) is { } property && conditionMatches(property),
+            _ => false,
         };
-        if (property is null || !IsFocusTriggerProperty(property))
+        if (!matched)
             return false;
 
         var setters = trigger switch
@@ -896,12 +955,9 @@ public class AccessibilityFocusTests
         if (setters is null)
             return false;
 
-        // The treatment may be the PART_FocusRing showing, or any named element restyled
-        // into visibility (the GridSplitter handle/active-line pattern), mirroring the
-        // text guard's named-element pass.
         foreach (var setter in setters)
         {
-            if (setter is Setter s && s.TargetName is { Length: > 0 })
+            if (setter is Setter s && (allowSelfSetter || s.TargetName is { Length: > 0 }))
             {
                 if (s.Property == FrameworkElement.VisibilityProperty
                     && string.Equals(s.Value?.ToString(), "Visible", StringComparison.OrdinalIgnoreCase))
@@ -1145,17 +1201,17 @@ public class AccessibilityFocusTests
                     if (itemTemplate is null)
                         return false;
 
+                    // Same setter evidence as the host guard (round-11 F11-QA-09): a highlighted,
+                    // selected or keyboard-focused trigger must actually draw something — a
+                    // visible/opacity/border/background setter on a named element or on the item
+                    // itself — over ALL MultiTrigger conditions, not just the first.
                     foreach (var trigger in itemTemplate.Triggers)
                     {
-                        var property = trigger switch
-                        {
-                            Trigger t => t.Property,
-                            MultiTrigger mt => mt.Conditions.FirstOrDefault()?.Property,
-                            _ => null,
-                        };
-                        if (property == System.Windows.Controls.MenuItem.IsHighlightedProperty
-                            || property == System.Windows.Controls.Primitives.Selector.IsSelectedProperty
-                            || (property is not null && IsFocusTriggerProperty(property)))
+                        if (TriggerShowsTreatment(trigger,
+                                p => p == System.Windows.Controls.MenuItem.IsHighlightedProperty
+                                    || p == System.Windows.Controls.Primitives.Selector.IsSelectedProperty
+                                    || IsFocusTriggerProperty(p),
+                                allowSelfSetter: true))
                         {
                             return true;
                         }
@@ -1237,8 +1293,10 @@ public class AccessibilityFocusTests
     {
         // FindName does not search template names, so walk the realized template tree. A
         // PART_FocusRing element alone does not count: some trigger must actually show it
-        // (checked below), otherwise a permanently collapsed ring would pass.
-        if (TreeContainsRingOrFocusTrigger(control))
+        // (setter evidence via TriggerShowsFocusTreatment, also for descendant element
+        // styles — round-11 F11-QA-09 removed the any-focus-trigger short-circuit),
+        // otherwise a permanently collapsed ring would pass.
+        if (TreeShowsFocusTreatment(control))
             return true;
 
         // The effective template can come from the control itself or from the theme style;
@@ -1255,13 +1313,17 @@ public class AccessibilityFocusTests
                     return true;
             }
 
-            if (TreeContainsRingOrFocusTrigger(template.LoadContent()))
+            if (TreeShowsFocusTreatment(template.LoadContent()))
                 return true;
         }
 
         return false;
     }
-    private static bool TreeContainsRingOrFocusTrigger(DependencyObject? root)
+    // Descendant-element variant of the setter check (round-11 F11-QA-09): walks the tree and
+    // requires TriggerShowsFocusTreatment evidence from some element's style — the removed
+    // any-focus-trigger predicate let an unrelated IsKeyboardFocused setter (e.g. Opacity=0)
+    // satisfy the built guard.
+    private static bool TreeShowsFocusTreatment(DependencyObject? root)
     {
         if (root is null)
             return false;
@@ -1279,11 +1341,7 @@ public class AccessibilityFocusTests
                 {
                     foreach (var trigger in style.Triggers)
                     {
-                        if (trigger is Trigger t && IsFocusTriggerProperty(t.Property))
-                            return true;
-                        if (trigger is DataTrigger dt && (dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path && MentionsFocusPath(path)))
-                            return true;
-                        if (trigger is MultiTrigger mt && mt.Conditions.Any(c => IsFocusTriggerProperty(c.Property)))
+                        if (TriggerShowsFocusTreatment(trigger))
                             return true;
                     }
                 }

@@ -15,7 +15,8 @@ The version lives in:
     src/Crystal.UI.Demo announcement strings                 the pinned version copy in SnackbarViewModel, CardView, DialogHostView, DialogHostViewModel
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
-the template's pin. `--check` also fails when docs/PERF.md cites no recording run, and when `## [Unreleased]` still has notes while the current
+the template's pin. `--check` also fails when docs/PERF.md cites no recording run/commit or library
+sources changed since that commit, when the MIGRATION walkthrough misses a released version, and when `## [Unreleased]` still has notes while the current
 version's CHANGELOG section is already dated — those notes belong to a version that was not bumped.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from __future__ import annotations
 import datetime
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -130,13 +132,30 @@ def check() -> int:
         print(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
         ok = False
 
-    # The MIGRATION walkthrough must carry an entry for the current version: the per-release
-    # list decayed two releases behind twice (round-10 F10-DOCS-01/F10-PM-04).
-    if distinct and f"**{distinct[0]}**" not in MIGRATION.read_text(encoding="utf-8-sig"):
-        print(f"docs/MIGRATION.md has no walkthrough entry for the current version {distinct[0]} (see docs/RELEASE.md)")
-        ok = False
-
+    # The MIGRATION walkthrough must carry an entry for every released version from the
+    # walkthrough's first bullet onward (round-11 F11-PM-03): the old check verified only the
+    # current version as a bare substring anywhere in the file, so historical gaps (the
+    # missing 1.10.4 entry) were grandfathered forever. The floor is the oldest bullet already
+    # present; versions below it predate the walkthrough and stay out of scope.
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
+    bullet_versions = [tuple(int(p) for p in t.split(".")) for t in re.findall(r"^- \*\*(\d+\.\d+\.\d+)\*\*", MIGRATION.read_text(encoding="utf-8-sig"), re.M)]
+    if distinct and not bullet_versions:
+        print("docs/MIGRATION.md has no walkthrough bullets (- **X.Y.Z**) to derive the covered range from")
+        ok = False
+    elif distinct:
+        def vkey(text: str) -> tuple[int, ...]:
+            return tuple(int(p) for p in text.split("."))
+
+        bullet_set = set(bullet_versions)
+        released = [vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)]
+        missing = [v for v in released if v >= min(bullet_versions) and v not in bullet_set]
+        current = vkey(distinct[0])
+        if current not in bullet_set and current not in missing:
+            missing.append(current)
+        if missing:
+            names = ", ".join(".".join(str(p) for p in v) for v in sorted(missing))
+            print(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {names} (see docs/RELEASE.md)")
+            ok = False
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")
         ok = False
@@ -161,12 +180,38 @@ def check() -> int:
             print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
             ok = False
 
-    # PERF.md must cite the CI run its table was recorded from (round-9 F9-PERF-01): a numbers
-    # table with no provenance fails the check instead of silently going stale.
+    # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
+    # and the citation must be current (round-11 F11-PERF-01): if any library source under
+    # src/Crystal.UI (*.cs, *.xaml, the icon index) changed since the recording commit, the
+    # recorded numbers describe a library that no longer exists — re-record from the latest
+    # CI run's summaries. Requires a full-history checkout (CI uses fetch-depth: 0 at both
+    # --check call sites).
     perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
     if not re.search(r"run `\d{6,}`", perf[:4000]):
         print("docs/PERF.md does not cite the CI run its performance table was recorded from")
         ok = False
+    commit_match = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
+    if not commit_match:
+        print("docs/PERF.md does not cite the recording commit next to the run id")
+        ok = False
+    else:
+        recorded = commit_match.group(1)
+        verified = subprocess.run(["git", "rev-parse", "--verify", recorded + "^{commit}"],
+                                  cwd=ROOT, capture_output=True, text=True)
+        if verified.returncode != 0:
+            print(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
+            ok = False
+        else:
+            diff = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", "src/Crystal.UI"],
+                                  cwd=ROOT, capture_output=True, text=True)
+            changed = [line for line in diff.stdout.splitlines()
+                       if line.endswith((".cs", ".xaml")) or line.endswith("Themes/Resources/Icons.json")]
+            if changed:
+                print("docs/PERF.md performance table predates library changes since the recording commit:")
+                for line in changed[:10]:
+                    print(f"  {line}")
+                print("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md)")
+                ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

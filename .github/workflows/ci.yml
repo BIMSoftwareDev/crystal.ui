@@ -157,9 +157,9 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 430
-            'test-results-net10' = 373
-            'test-results-net48' = 373
+            'test-results-net8'  = 435
+            'test-results-net10' = 378
+            'test-results-net48' = 378
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -374,22 +374,26 @@ jobs:
           dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
           $dll = Get-ChildItem (Join-Path $dir 'bin\Release') -Recurse -Filter 'Crystal.UI.dll' | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
-  pack:
-    name: Pack and release
+  pack-build:
+    name: Pack and verify
     needs: build-test
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     timeout-minutes: 30
+    # Credential-less (F11-OPS-02): building, verifying and generating the SBOM runs no
+    # code with write permissions; only pack-release (release + attestations) and the
+    # secret-holding publish step are split out below.
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          # ls-remote below needs the token (F9-OPS-02); checkout removes it in the post step.
-          persist-credentials: true
+          # Credential-less job (F11-OPS-02): no token is persisted; the tag/main checks below
+          # use anonymous git transport against the public remote.
+          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -537,49 +541,73 @@ jobs:
           # A CycloneDX inventory of what ships: every artifact with its SHA-256, the library
           # package itself and its declared dependencies. Generated from the artifacts, so it
           # cannot drift from what is uploaded (F6-OPS-05; package signing waits for a certificate).
+          # Embedded third-party components carry purl/version/hashes/supplier/copyright so a
+          # scanner can match them to an upstream release (F11-UP-02/03); bom-refs are unique
+          # (dependencies deduplicated by purl, F11-OPS-05) and a dependencies graph links the
+          # metadata component to everything it contains.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
+          if (-not $env:NUGET_PACKAGES) { throw 'NUGET_PACKAGES is not set - cannot resolve dependency licence files' }
           $components = @()
           foreach ($file in Get-ChildItem artifacts -File | Sort-Object Name) {
             $components += @{
               type = 'file'
+              'bom-ref' = "file/$($file.Name)"
               name = $file.Name
               hashes = @(@{ alg = 'SHA-256'; content = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
             }
           }
           $lib = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } | Select-Object -First 1
+          if (-not $lib) { throw 'no Crystal.UI package in artifacts' }
+          $libraryRef = "pkg:nuget/bimsoftwaredev.crystal.ui@$env:VERSION"
           $zip = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
+          $dependencyRefs = @()
           try {
             $nuspecEntry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
             $reader = New-Object System.IO.StreamReader($nuspecEntry.Open())
             try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
             $components += @{
               type = 'library'
-              'bom-ref' = "pkg:nuget/BIMSoftwareDev.Crystal.UI@$env:VERSION"
+              'bom-ref' = $libraryRef
               name = 'BIMSoftwareDev.Crystal.UI'
               version = $env:VERSION
-              licenses = @(@{ license = @{ name = 'MIT' } })
-              purl = "pkg:nuget/BIMSoftwareDev.Crystal.UI@$env:VERSION"
+              licenses = @(@{ license = @{ id = 'MIT' } })
+              purl = $libraryRef
             }
             $meta = $nuspec.package.metadata
             if ($meta.dependencies) {
+              $seenPurls = @{}
               foreach ($group in @($meta.dependencies.group)) {
                 foreach ($dep in @($group.dependency)) {
                   if ($dep) {
-                    $purl = "pkg:nuget/$(([string]$dep.id).ToLowerInvariant())@$([string]$dep.version)"
-                    $entry = @{ type = 'library'; 'bom-ref' = $purl; name = [string]$dep.id; version = [string]$dep.version; purl = $purl }
-                    # Licence from the restored package's nuspec when available (F9-UP-11); a ranged
-                    # dependency version has no cache folder and simply keeps no licence entry.
-                    $depNuspec = Join-Path $env:NUGET_PACKAGES (([string]$dep.id).ToLowerInvariant() + '\' + ([string]$dep.version).ToLowerInvariant() + '\' + ([string]$dep.id).ToLowerInvariant() + '.nuspec')
-                    if (Test-Path $depNuspec) {
-                      try {
-                        [xml]$depDoc = Get-Content $depNuspec
-                        $lic = $depDoc.package.metadata.license
-                        if ($lic) {
-                          if ($lic.expression) { $entry.licenses = @(@{ license = @{ id = [string]$lic.expression } }) }
-                          elseif ($lic.url) { $entry.licenses = @(@{ license = @{ name = [string]$lic.url } }) }
-                        }
-                      } catch { Write-Warning "SBOM licence lookup failed for $($dep.id); the entry ships without a licence." }
+                    $depId = [string]$dep.id
+                    $depVersion = [string]$dep.version
+                    $purl = "pkg:nuget/$([System.Uri]::EscapeDataString($depId.ToLowerInvariant()))@$([System.Uri]::EscapeDataString($depVersion))"
+                    if ($seenPurls.ContainsKey($purl)) { continue }
+                    $seenPurls[$purl] = $true
+                    $entry = @{ type = 'library'; 'bom-ref' = $purl; name = $depId; version = $depVersion; purl = $purl }
+                    $dependencyRefs += $purl
+                    $exact = $depVersion -match '^\d+\.\d+\.\d+'
+                    if (-not $exact) {
+                      Write-Warning "SBOM: dependency $depId has ranged version '$depVersion' - no exact nuspec to read a licence from"
+                      "SBOM note: ranged dependency $depId ($depVersion) ships without a licence entry" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+                      $components += $entry
+                      continue
                     }
+                    $depNuspec = Join-Path $env:NUGET_PACKAGES ($depId.ToLowerInvariant() + '\' + $depVersion.ToLowerInvariant() + '\' + $depId.ToLowerInvariant() + '.nuspec')
+                    if (-not (Test-Path $depNuspec)) {
+                      throw "SBOM: nuspec not found for exact-version dependency $depId $depVersion at $depNuspec - was restore run?"
+                    }
+                    try {
+                      [xml]$depDoc = Get-Content $depNuspec
+                      $lic = $depDoc.package.metadata.license
+                      if ($lic) {
+                        if ($lic.expression) { $entry.licenses = @(@{ license = @{ id = [string]$lic.expression } }) }
+                        elseif ($lic.url) {
+                          Write-Warning "SBOM: dependency $depId licence is URL-only ($($lic.url)); recording it as licence name and url"
+                          $entry.licenses = @(@{ license = @{ name = [string]$lic.url; url = [string]$lic.url } })
+                        }
+                      }
+                    } catch { Write-Warning "SBOM licence lookup failed for $depId; the entry ships without a licence." }
                     $components += $entry
                   }
                 }
@@ -587,16 +615,41 @@ jobs:
             }
           } finally { $zip.Dispose() }
           # Third-party components embedded in the packages (F9-UP-11; see LICENSE-THIRD-PARTY.txt).
+          # Font versions are the name-ID5 versions of the shipped files; hashes are computed from
+          # those files so the SBOM cannot drift from the embedded bytes (F11-UP-02).
+          $resources = 'src/Crystal.UI/Themes/Resources'
+          $hashOf = { param($relative) (Get-FileHash (Join-Path $resources $relative) -Algorithm SHA256).Hash.ToLowerInvariant() }
           $components += @(
-            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; licenses = @(@{ license = @{ id = 'ISC' } }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/feather-icons'; name = 'Feather Icons subset (source of derived Lucide icons)'; licenses = @(@{ license = @{ id = 'MIT' } }); description = 'Copyright 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = 'pkg:generic/lucide-icons'; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; copyright = 'Copyright Lucide Contributors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Icons.json') }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/feather-icons'; name = 'Feather Icons subset (source of derived Lucide icons)'; purl = 'pkg:generic/feather-icons'; licenses = @(@{ license = @{ id = 'MIT' } }); supplier = @{ type = 'person'; name = 'Cole Bemis' }; copyright = 'Copyright (c) 2013-present Cole Bemis'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Icons.json') }); description = 'Copyright (c) 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = 'pkg:generic/inter@3.019'; version = '3.019'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = 'pkg:generic/comfortaa@3.105'; version = '3.105'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = 'pkg:generic/geist-mono@1.700'; version = '1.700'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
           )
+          # Template-generated project dependencies (F11-UP-03): the Templates package is content
+          # only; generated projects reference the library and these pinned packages per variant
+          # (versions mirror templates/crystal-revit-plugin/CrystalRevitPlugin.csproj).
+          $templatesRef = "pkg:nuget/bimsoftwaredev.crystal.ui.templates@$env:VERSION"
           $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
-          if ($templatesPkg) {
-            $components += @{ type = 'library'; 'bom-ref' = "pkg:nuget/BIMSoftwareDev.Crystal.UI.Templates@$env:VERSION"; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ name = 'MIT' } }); purl = "pkg:nuget/BIMSoftwareDev.Crystal.UI.Templates@$env:VERSION" }
+          if (-not $templatesPkg) { throw 'no Templates package in artifacts' }
+          $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): generated projects reference BIMSoftwareDev.Crystal.UI plus the Nice3point.Revit.Api.* packages below (pinned per Revit variant) and, on net48, System.Text.Json 8.0.6' }
+          foreach ($generated in @(
+            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2024.3.60' },
+            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2025.4.60' },
+            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2027.4.0' },
+            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2024.3.60' },
+            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2025.4.60' },
+            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2027.4.0' },
+            @{ id = 'System.Text.Json'; version = '8.0.6' }
+          )) {
+            $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
+            $components += @{ type = 'library'; 'bom-ref' = $generatedPurl; name = [string]$generated.id; version = [string]$generated.version; purl = $generatedPurl }
+          }
+          $metadataRef = $libraryRef
+          $allRefs = @($components | ForEach-Object { $_['bom-ref'] } | Where-Object { $_ -ne $metadataRef })
+          $dependencies = @(@{ ref = $metadataRef; dependsOn = $allRefs })
+          if ($dependencyRefs.Count -gt 0) {
+            $dependencies += @{ ref = $libraryRef; dependsOn = $dependencyRefs }
           }
           $sbom = @{
             bomFormat = 'CycloneDX'
@@ -605,13 +658,40 @@ jobs:
             metadata = @{
               timestamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
               tools = @(@{ vendor = 'BIMSoftwareDev'; name = 'Crystal.UI release pipeline'; version = $env:VERSION })
-              component = @{ type = 'library'; name = 'Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev' }
+              component = @{ type = 'library'; 'bom-ref' = $metadataRef; name = 'BIMSoftwareDev.Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev'; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $metadataRef }
             }
             components = $components
+            dependencies = $dependencies
           }
           $path = Join-Path artifacts "Crystal.UI-$env:VERSION-sbom.cdx.json"
           $sbom | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding utf8
           Write-Host "SBOM written to $path"
+
+      - name: Upload release artifacts for the release/publish jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-assets
+          retention-days: 7
+          path: |
+            artifacts
+            release-body.md
+          if-no-files-found: error
+
+  pack-release:
+    name: GitHub release and attestations
+    needs: pack-build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-assets
 
       - name: Attest build provenance (NuGet packages)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
@@ -622,7 +702,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.pack-build.outputs.version }}
         run: |
           # The first-party gh CLI instead of a third-party action holding write credentials (F6-OPS-07).
           # Any new artifact type must also be added to publish.yml's expected set and download patterns (F9-OPS-04).
@@ -635,6 +715,27 @@ jobs:
             gh release create $tag --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
           }
           if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation/upload failed for $tag" }
+
+  pack-publish:
+    name: Publish to NuGet
+    needs: pack-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-assets
 
       - name: NuGet publish (only when NUGET_API_KEY is configured)
         id: nuget

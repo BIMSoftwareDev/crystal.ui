@@ -70,7 +70,7 @@ public class PublicApiSnapshotTests
                                  !t.FullName.StartsWith("XamlGeneratedNamespace.", StringComparison.Ordinal))
                      .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
-            sb.Append("type ").Append(type.FullName).Append(" :: ").Append(KindOf(type));
+            sb.Append("type ").Append(TypeHeaderName(type)).Append(" :: ").Append(KindOf(type));
             if (type.IsEnum)
                 sb.Append(" : ").Append(EnumUnderlyingName(type.GetEnumUnderlyingType()));
             if (type.IsAbstract && type.IsSealed)
@@ -99,23 +99,10 @@ public class PublicApiSnapshotTests
 
             foreach (var prop in type.GetProperties(flags))
             {
-                var get = prop.GetMethod;
-                var set = prop.SetMethod;
-                if (!IsVisibleAccessor(get) && !IsVisibleAccessor(set))
+                if (!IsVisibleAccessor(prop.GetMethod) && !IsVisibleAccessor(prop.SetMethod))
                     continue;
 
-                var accessors = AccessorText(get) + AccessorText(set);
-                var accessor = get ?? set;
-                var mods = accessor?.IsStatic == true ? " static" : "";
-                if (accessor?.IsAbstract == true)
-                    mods += IsOverride(accessor) ? " abstract override" : " abstract";
-                else if (IsOverride(accessor))
-                    mods += accessor.IsFinal ? " sealed override" : " override";
-                else if (accessor?.IsVirtual == true)
-                    mods += " virtual";
-                mods += ObsoleteSuffix(prop);
-                var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : (get?.IsFamilyOrAssembly == true || set?.IsFamilyOrAssembly == true) ? "protected internal " : "protected ";
-                members.Add($"  {prefix}prop{mods} {TypeName(prop.PropertyType)} {prop.Name} {{{accessors} }}");
+                members.Add(PropertyLine(prop));
             }
 
             foreach (var field in type.GetFields(flags))
@@ -148,13 +135,8 @@ public class PublicApiSnapshotTests
                         value = " = default " + FormatValue(metadata.DefaultValue);
                     }
                 }
-                var fmods = field.IsLiteral ? " const" : field.IsStatic ? " static" : "";
-                if (field.IsInitOnly && !field.IsLiteral)
-                    fmods += " readonly";
-                if (field.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsVolatile"))
-                    fmods += " volatile";
-                var mods = fmods + ObsoleteSuffix(field);
-                members.Add($"  {prefix}field{mods} {TypeName(field.FieldType)} {field.Name}{value}");
+                var mods = FieldModifierText(field) + ObsoleteSuffix(field);
+                members.Add($"  {prefix}field{mods} {FieldTypeText(field)} {field.Name}{value}");
             }
 
             foreach (var evt in type.GetEvents(flags))
@@ -163,19 +145,7 @@ public class PublicApiSnapshotTests
                 if (add is null || !(add.IsPublic || add.IsFamily || add.IsFamilyOrAssembly))
                     continue;
 
-                var prefix = add.IsPublic ? "" : add.IsFamilyOrAssembly ? "protected internal " : "protected ";
-                var mods = add.IsAbstract ? (IsOverride(add) ? " abstract override" : " abstract") : IsOverride(add) ? (add.IsFinal ? " sealed override" : " override") : add.IsVirtual ? " virtual" : "";
-                var remove = evt.RemoveMethod;
-                if (remove is not null && IsVisibleAccessor(remove))
-                {
-                    var removeMods = remove.IsAbstract ? (IsOverride(remove) ? "abstract override" : "abstract") : IsOverride(remove) ? (remove.IsFinal ? "sealed override" : "override") : remove.IsVirtual ? "virtual" : "";
-                    var addMods = add.IsAbstract ? (IsOverride(add) ? "abstract override" : "abstract") : IsOverride(add) ? (add.IsFinal ? "sealed override" : "override") : add.IsVirtual ? "virtual" : "";
-                    if (removeMods != addMods)
-                        mods += $" [remove: {removeMods}]";
-                }
-
-                mods += ObsoleteSuffix(evt);
-                members.Add($"  {prefix}event{mods} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}");
+                members.Add(EventLine(evt));
             }
 
             foreach (var method in type.GetMethods(flags))
@@ -184,15 +154,8 @@ public class PublicApiSnapshotTests
                     continue;
 
                 var prefix = method.IsPublic ? "" : method.IsFamilyOrAssembly ? "protected internal " : "protected ";
-                var mods = method.IsStatic ? " static" : "";
-                if (method.IsAbstract)
-                    mods += IsOverride(method) ? " abstract override" : " abstract";
-                else if (IsOverride(method))
-                    mods += method.IsFinal ? " sealed override" : " override";
-                else if (method.IsVirtual)
-                    mods += " virtual";
-
-                mods += ObsoleteSuffix(method);
+                var methodMods = ModsOf(method);
+                var mods = (methodMods.Length > 0 ? " " + methodMods : "") + ObsoleteSuffix(method);
                 members.Add($"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}");
             }
 
@@ -209,6 +172,118 @@ public class PublicApiSnapshotTests
     /// IsVirtual alone cannot tell an override from a fresh virtual slot.</summary>
     private static bool IsOverride(MethodInfo? method) =>
         method is not null && method.IsVirtual && method.GetBaseDefinition().DeclaringType != method.DeclaringType;
+
+    /// <summary>Full modifier text of a method or accessor (round-11 F11-QA-05): static first, then
+    /// abstract/override/sealed, then virtual. One helper for properties, events and methods so a
+    /// setter-only change cannot hide behind a getter.</summary>
+    private static string ModsOf(MethodInfo? method)
+    {
+        if (method is null)
+            return "";
+
+        var mods = method.IsStatic ? "static" : "";
+        if (method.IsAbstract)
+            mods += (mods.Length > 0 ? " " : "") + (IsOverride(method) ? "abstract override" : "abstract");
+        else if (IsOverride(method))
+            mods += (mods.Length > 0 ? " " : "") + (method.IsFinal ? "sealed override" : "override");
+        else if (method.IsVirtual)
+            mods += (mods.Length > 0 ? " " : "") + "virtual";
+        return mods;
+    }
+
+    private static string VisibilityWord(MethodInfo method) =>
+        method.IsPublic ? "public" : method.IsFamilyOrAssembly ? "protected internal" : "protected";
+
+    /// <summary>The snapshot line of a property (round-11 F11-QA-05): modifiers live on the
+    /// accessors, not on the property, so a setter-only visibility or virtuality change is pinned.</summary>
+    private static string PropertyLine(PropertyInfo prop)
+    {
+        var get = prop.GetMethod;
+        var set = prop.SetMethod;
+        var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : (get?.IsFamilyOrAssembly == true || set?.IsFamilyOrAssembly == true) ? "protected internal " : "protected ";
+        var accessors = AccessorText(get) + AccessorText(set);
+        return $"  {prefix}prop{ObsoleteSuffix(prop)} {PropertyTypeText(prop)} {prop.Name} {{{accessors} }}";
+    }
+
+    /// <summary>Property type text: dynamic (seen through the getter's return modifiers) and
+    /// tuple element names (on the property or its getter) apply (round-11 F11-QA-06).</summary>
+    private static string PropertyTypeText(PropertyInfo prop)
+    {
+        var get = prop.GetMethod;
+        if (get is not null && IsDynamic(get.ReturnParameter))
+            return "dynamic";
+
+        return TupleText(prop.PropertyType, prop) ?? TupleText(prop.PropertyType, get?.ReturnParameter) ?? TypeName(prop.PropertyType);
+    }
+
+    private static string FieldTypeText(FieldInfo field) =>
+        field.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute")
+            ? "dynamic"
+            : TupleText(field.FieldType, field) ?? TypeName(field.FieldType);
+
+    private static string FieldModifierText(FieldInfo field)
+    {
+        var mods = field.IsLiteral ? " const" : field.IsStatic ? " static" : "";
+        if (field.IsInitOnly && !field.IsLiteral)
+            mods += " readonly";
+        if (field.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsVolatile"))
+            mods += " volatile";
+        return mods;
+    }
+
+    /// <summary>The snapshot line of an event (round-11 F11-QA-04): the remove accessor is always
+    /// rendered (visibility + modifiers, or a none/hidden marker) and static events carry their
+    /// static modifier from the add accessor.</summary>
+    private static string EventLine(EventInfo evt)
+    {
+        var add = evt.AddMethod!;
+        var prefix = add.IsPublic ? "" : add.IsFamilyOrAssembly ? "protected internal " : "protected ";
+        var mods = ModsOf(add);
+        var remove = evt.RemoveMethod;
+        string removeText;
+        if (remove is null)
+        {
+            removeText = "[remove: none]";
+        }
+        else if (!IsVisibleAccessor(remove))
+        {
+            removeText = "[remove: hidden]";
+        }
+        else
+        {
+            var parts = new List<string> { VisibilityWord(remove) };
+            var removeMods = ModsOf(remove);
+            if (removeMods.Length > 0)
+                parts.Add(removeMods);
+            removeText = $"[remove: {string.Join(" ", parts)}]";
+        }
+
+        var text = (mods.Length > 0 ? " " + mods : "") + " " + removeText + ObsoleteSuffix(evt);
+        return $"  {prefix}event{text} {TypeName(evt.EventHandlerType ?? typeof(void))} {evt.Name}";
+    }
+
+    /// <summary>Type header name with variance recorded once (round-11 F11-QA-08): a top-level
+    /// generic type renders its parameter declarations with out/in; nested types keep the full
+    /// name (their argument list spans the outer parameters too).</summary>
+    private static string TypeHeaderName(Type type)
+    {
+        var name = type.FullName ?? type.Name;
+        if (!type.IsGenericType || type.IsNested)
+            return name;
+
+        var tick = name.IndexOf('`');
+        if (tick >= 0)
+            name = name.Substring(0, tick);
+
+        var parameters = type.GetGenericArguments().Select(p =>
+        {
+            var variance = p.GenericParameterAttributes & GenericParameterAttributes.VarianceMask;
+            var prefix = variance == GenericParameterAttributes.Covariant ? "out "
+                : variance == GenericParameterAttributes.Contravariant ? "in " : "";
+            return prefix + p.Name;
+        });
+        return name + "<" + string.Join(", ", parameters) + ">";
+    }
 
     /// <summary>Generic parameter constraints (round-8 F8-QA-04): dropping a constraint is a binary
     /// break, so the snapshot records it for generic types and methods.</summary>
@@ -246,36 +321,45 @@ public class PublicApiSnapshotTests
         var type = parameter.ParameterType;
         if (type.IsByRef)
         {
-            var element = TypeName(type.GetElementType()!);
+            var element = ElementText(type.GetElementType()!, parameter);
             if (parameter.IsOut)
                 return "out " + element;
 
             return (parameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.InteropServices.InAttribute)) ? "in " : "ref ") + element;
         }
 
-        if (parameter.GetCustomAttribute<ParamArrayAttribute>() is not null)
-            return "params " + TypeName(type);
+        if (parameter.GetCustomAttribute<ParamArrayAttribute>() is not null && type.IsArray)
+            return "params " + ElementText(type.GetElementType()!, parameter) + "[" + new string(',', type.GetArrayRank() - 1) + "]";
 
-        if (IsDynamic(parameter))
-            return "dynamic";
-
-        return TupleText(type, parameter) ?? TypeName(type);
+        return ElementText(type, parameter);
     }
+
+    /// <summary>Element type text for a parameter shape: dynamic and tuple names apply to the
+    /// element of a by-ref or params-array parameter too (round-11 F11-QA-06).</summary>
+    private static string ElementText(Type type, ParameterInfo parameter) =>
+        IsDynamic(parameter) ? "dynamic" : TupleText(type, parameter) ?? TypeName(type);
 
     private static bool IsDynamic(ParameterInfo parameter) =>
         parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
 
     /// <summary>Tuple rendering with element names when the parameter carries them
     /// (<c>TupleElementNamesAttribute</c>); null renders the plain ValueTuple type.</summary>
-    private static string? TupleText(Type type, ParameterInfo? source)
+    private static string? TupleText(Type type, ICustomAttributeProvider? source)
     {
         if (source is null || type.FullName is null || !type.FullName.StartsWith("System.ValueTuple", StringComparison.Ordinal))
             return null;
 
-        var names = source.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames;
+        var names = source.GetCustomAttributes(typeof(System.Runtime.CompilerServices.TupleElementNamesAttribute), false)
+            .OfType<System.Runtime.CompilerServices.TupleElementNamesAttribute>()
+            .FirstOrDefault()?.TransformNames;
         if (names is null)
             return null;
 
+        // TransformNames flattens nested tuples and pads with empty entries (an 8-element tuple
+        // carries a trailing "", a nested rest tuple carries two), so the usable names are the
+        // non-empty ones in order; the element types flatten the same way by unwrapping the
+        // 8th-argument rest tuple (round-11 F11-QA-07).
+        var flatNames = names.Where(n => n is { Length: > 0 }).ToArray();
         var elementTypes = new List<Type>();
         var current = type;
         while (true)
@@ -292,10 +376,10 @@ public class PublicApiSnapshotTests
             break;
         }
 
-        if (elementTypes.Count != names.Count)
+        if (elementTypes.Count != flatNames.Length)
             return null;
 
-        return "(" + string.Join(", ", elementTypes.Zip(names, (t, n) => $"{TypeName(t)} {n}")) + ")";
+        return "(" + string.Join(", ", elementTypes.Zip(flatNames, (t, n) => $"{TypeName(t)} {n}")) + ")";
     }
 
     /// <summary>The snapshot suffix for an obsolete member: its message is pinned too, so rewording
@@ -322,8 +406,9 @@ public class PublicApiSnapshotTests
             name = "init";
         }
 
-        var mods = accessor.IsFinal && IsOverride(accessor) ? "sealed override " : "";
-        return accessor.IsPublic ? $" {mods}{name};" : accessor.IsFamilyOrAssembly ? $" protected internal {mods}{name};" : $" protected {mods}{name};";
+        var mods = ModsOf(accessor);
+        var text = (mods.Length > 0 ? mods + " " : "") + name + ";";
+        return accessor.IsPublic ? $" {text}" : accessor.IsFamilyOrAssembly ? $" protected internal {text}" : $" protected {text}";
     }
 
     /// <summary>
@@ -449,15 +534,168 @@ public class PublicApiSnapshotTests
         }
     }
 
+    // Synthetic shapes pinning the generator paths the live API does not exercise yet
+    // (round-11 F11-QA-03): sealed override, init, volatile, dynamic, remove accessor,
+    // variance and >7-element tuples. Custom-modifier detection (dynamic/in/init/volatile)
+    // is invisible to reflection on .NET (Core) runtimes and visible on .NET Framework, so
+    // the expected words come from a runtime probe instead of literals.
+    private static readonly bool _modifiersVisible =
+        typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Probe), BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetParameters()[0].GetOptionalCustomModifiers()
+            .Any(m => m.FullName == "System.Runtime.InteropServices.InAttribute");
+
+    private static string DynamicWord => _modifiersVisible ? "dynamic" : "object";
+    private static string InWord => _modifiersVisible ? "in" : "ref";
+    private static string InitWord => _modifiersVisible ? "init" : "set";
+
+    private abstract class FixtureBase
+    {
+        public virtual string Name { get; set; } = "";
+        public virtual string Title { get; set; } = "";
+        public virtual string Mode { get; protected set; } = "";
+
+        public virtual event EventHandler Changed { add { } remove { } }
+        protected virtual event EventHandler Muted { add { } remove { } }
+        public string InitOnly { get; init; } = "";
+        public dynamic Anything { get; set; } = null!;
+        public (int A, string B) Pair { get; set; }
+    }
+
+    private interface IFixtureKind
+    {
+        string Kind { get; }
+    }
+
+    private sealed class FixtureDerived : FixtureBase, IFixtureKind
+    {
+        public sealed override string Title { get; set; } = "";
+        public override string Mode { get; protected set; } = "";
+        public string Kind { get; set; } = "";
+        protected override event EventHandler Muted { add { } remove { } }
+    }
+
+    private class FixtureStatics
+    {
+        public static event EventHandler Pinged { add { } remove { } }
+        public volatile int Tick;
+        public const int Limit = 3;
+        public readonly int Serial;
+        public dynamic Field = null!;
+
+        public FixtureStatics()
+        {
+            Serial = 0;
+            Tick = 0;
+        }
+    }
+
+    private static class FixtureMethods
+    {
+        public static (int A, string B, long C, long D, long E, long F, long G, long H) Eight(
+            (int A, string B, long C, long D, long E, long F, long G, long H) t) => t;
+
+        public static (int A, string B, long C, long D, long E, long F, long G, long H, long I) Nine(
+            (int A, string B, long C, long D, long E, long F, long G, long H, long I) t) => t;
+
+        public static (int A, string B, long C, long D, long E, long F, long G, (long H, long I)) Nested(
+            (int A, string B, long C, long D, long E, long F, long G, (long H, long I)) t) => t;
+
+        public static void Shapes(ref dynamic d, in (int X, string Y) t, out dynamic o)
+        {
+            _ = t;
+            o = d;
+        }
+
+        public static void Params(params dynamic[] rest) => _ = rest;
+
+        public static void TupleParams(params (int X, string Y)[] tuples) => _ = tuples;
+
+        public static void Probe([System.Runtime.InteropServices.In] ref int x) => _ = x;
+    }
+
+    [Fact]
+    public void Generator_pins_per_accessor_modifiers()
+    {
+        var derived = typeof(FixtureDerived);
+        var title = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Title))!);
+        Assert.Contains("sealed override get;", title);
+        Assert.Contains("sealed override set;", title);
+        var mode = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Mode))!);
+        Assert.Contains("override get;", mode);
+        Assert.Contains("protected override set;", mode);
+        var kind = PropertyLine(derived.GetProperty(nameof(FixtureDerived.Kind))!);
+        Assert.Contains("sealed override get;", kind);
+        Assert.Contains(" set;", kind);
+        Assert.DoesNotContain("sealed override set;", kind);
+        var baseName = PropertyLine(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Name))!);
+        Assert.Contains("virtual get;", baseName);
+        Assert.Contains("virtual set;", baseName);
+        var init = AccessorText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.InitOnly))!.SetMethod);
+        Assert.Contains(InitWord + ";", init);
+    }
+
+    [Fact]
+    public void Generator_pins_event_remove_segments()
+    {
+        var baseLine = EventLine(typeof(FixtureBase).GetEvent(nameof(FixtureBase.Changed))!);
+        Assert.Contains("[remove: public virtual]", baseLine);
+        var derivedLine = EventLine(typeof(FixtureDerived).GetEvent("Muted")!);
+        Assert.Contains("[remove: protected override]", derivedLine);
+        var staticLine = EventLine(typeof(FixtureStatics).GetEvent(nameof(FixtureStatics.Pinged))!);
+        Assert.Contains("static", staticLine);
+        Assert.Contains("[remove: public static]", staticLine);
+    }
+
+    [Fact]
+    public void Generator_pins_parameter_shapes()
+    {
+        var shapes = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Shapes), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var parameters = shapes.GetParameters();
+        Assert.Equal("ref " + DynamicWord, ParameterText(parameters[0]));
+        Assert.Equal(InWord + " (System.Int32 X, System.String Y)", ParameterText(parameters[1]));
+        Assert.Equal("out " + DynamicWord, ParameterText(parameters[2]));
+        var rest = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Params), BindingFlags.NonPublic | BindingFlags.Static)!.GetParameters()[0];
+        Assert.Equal("params " + DynamicWord + "[]", ParameterText(rest));
+        var tuples = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.TupleParams), BindingFlags.NonPublic | BindingFlags.Static)!.GetParameters()[0];
+        Assert.Equal("params (System.Int32 X, System.String Y)[]", ParameterText(tuples));
+    }
+
+    [Fact]
+    public void Generator_pins_tuple_shapes()
+    {
+        var eight = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Eight), BindingFlags.NonPublic | BindingFlags.Static)!;
+        const string eightText = "(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H)";
+        Assert.Equal(eightText, TupleText(eight.GetParameters()[0].ParameterType, eight.GetParameters()[0]));
+        Assert.Equal(eightText, TupleText(eight.ReturnType, eight.ReturnParameter));
+        var nine = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Nine), BindingFlags.NonPublic | BindingFlags.Static)!;
+        Assert.Equal("(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H, System.Int64 I)",
+            TupleText(nine.GetParameters()[0].ParameterType, nine.GetParameters()[0]));
+        var nested = typeof(FixtureMethods).GetMethod(nameof(FixtureMethods.Nested), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var nestedText = TupleText(nested.GetParameters()[0].ParameterType, nested.GetParameters()[0]);
+        Assert.NotNull(nestedText);
+        Assert.Contains("System.Int64 H", nestedText);
+        Assert.Contains("System.Int64 I", nestedText);
+    }
+
+    [Fact]
+    public void Generator_pins_variance_and_field_shapes()
+    {
+        Assert.Equal("TOut", TypeName(typeof(FixtureVariance<,>).GetGenericArguments()[0]));
+        Assert.Equal("Crystal.UI.Tests.FixtureVariance<out TOut, in TIn>", TypeHeaderName(typeof(FixtureVariance<,>)));
+        var statics = typeof(FixtureStatics);
+        Assert.Equal(_modifiersVisible ? " volatile" : "", FieldModifierText(statics.GetField(nameof(FixtureStatics.Tick))!));
+        Assert.Equal(" const", FieldModifierText(statics.GetField(nameof(FixtureStatics.Limit))!));
+        Assert.Equal(DynamicWord, FieldTypeText(statics.GetField(nameof(FixtureStatics.Field))!));
+        Assert.Equal(DynamicWord, PropertyTypeText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Anything))!));
+        Assert.Equal("(System.Int32 A, System.String B)", PropertyTypeText(typeof(FixtureBase).GetProperty(nameof(FixtureBase.Pair))!));
+    }
+
     private static string TypeName(Type type)
     {
         if (type.IsGenericParameter)
-        {
-            var variance = type.GenericParameterAttributes & GenericParameterAttributes.VarianceMask;
-            var prefix = variance == GenericParameterAttributes.Covariant ? "+"
-                : variance == GenericParameterAttributes.Contravariant ? "-" : "";
-            return prefix + type.Name;
-        }
+            // Variance is recorded once, on the type header (TypeHeaderName); use sites render
+            // the bare parameter name (round-11 F11-QA-08).
+            return type.Name;
 
         if (type.IsByRef)
             return TypeName(type.GetElementType()!) + "&";
@@ -477,3 +715,10 @@ public class PublicApiSnapshotTests
         return type.FullName ?? type.Name;
     }
 }
+
+/// <summary>Variance fixture for the snapshot generator facts (round-11 F11-QA-03/08).</summary>
+internal interface FixtureVariance<out TOut, in TIn>
+{
+    TOut Echo(TIn input);
+}
+

@@ -2,20 +2,20 @@
 
 Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025/2026; net10.0-windows = Revit 2027 and 2025.5/2026.5 hosts on .NET 10; net48 = Revit 2024). The runner is shared and the spread is wide, so read these as orders of magnitude. Every measurement warms up first (untimed) and then takes the minimum of three runs, under the CI coverage collector, which inflates them — read them as upper bounds. The 8 scene goldens run on all three targets and match their baselines everywhere; the 42 page, sample and template goldens stay on net8.0-windows alone because WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of the pixels), so the same baselines would report a diff on every page.
 
-The table below is transcribed from run `51497999203` (the round-9 slice 9-B development build, 2026-12-24); every run re-measures and appends the new `startup-perf-*.md` summaries to its job summary. The citation is provenance, not freshness: re-record the table when a perf-relevant library change lands (see the release checklist in docs/RELEASE.md). Rows whose measurement was replaced in round 8 (slice 8-B) keep their historical values and say so in the row label. Headroom is the tightest budget/recorded ratio across the three TFMs of the recording run.
+The table below is transcribed from run `51579098801` (commit `6707544e454d614fba1b3aeed0fac5ee88094140`, the 1.16.0 release commit, 2026-12-24); every run re-measures and appends the new `startup-perf-*.md` summaries to its job summary (the same numbers are in the run's trx test output). `tools/bump_version.py --check` enforces currency (round-11 F11-PERF-01): it fails when any `src/Crystal.UI` source (`*.cs`, `*.xaml`, `Themes/Resources/Icons.json`) changed since the recording commit, so re-record the table from the latest CI run whenever a perf-relevant library change lands. Rows whose measurement was replaced in round 8 (slice 8-B) keep their historical values and say so in the row label. Headroom is the tightest budget/recorded ratio across the three TFMs of the recording run.
 
 
 | Measurement | net8.0-windows | net10.0-windows | net48 | Budget asserted in tests | Headroom |
 | --- | ---: | ---: | ---: | --- | ---: |
-| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 74.6 ms | 91.2 ms | 69.0 ms | 400 ms (+ index < 3.1M chars) | 4.4× |
-| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 14.2 ms | 56.9 ms | 32.2 ms | 200 ms net8/net48, 350 ms net10 | 6.2× |
-| A `CrystalWindow` created and templated on a shared theme, per window | 3.0 ms | 6.4 ms | 3.1 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 2.4× (theme/2 gate) |
-| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9) | 156.5 ms | 157.1 ms | 132.7 ms | 600 ms | 3.8× |
-| 50 `Card`s resized (every elevation shadow mask/effect recreated; frozen masks/effects shared from round 9) | 84.7 ms | 83.9 ms | 82.7 ms | 300 ms | 3.5× |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 150.4 ms | 143.3 ms | 127.5 ms | 400 ms (+ index < 3.1M chars) | 2.7× |
+| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 47.1 ms | 49.2 ms | 45.9 ms | 200 ms net8/net48, 350 ms net10 | 4.2× |
+| A `CrystalWindow` created and templated on a shared theme, per window | 3.3 ms | 3.6 ms | 2.2 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 7.2× (theme/2 gate) |
+| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9) | 96.5 ms | 86.0 ms | 86.9 ms | 600 ms | 6.2× |
+| 50 `Card`s resized (every elevation shadow mask/effect recreated; frozen masks/effects shared from round 9) | 53.3 ms | 52.7 ms | 53.3 ms | 300 ms | 5.6× |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced; kept for history) | 87 ms | 87 ms | 92 ms | — | — |
-| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 31.1 ms / 35.7 ms | 30.6 ms / 34.2 ms | 23.9 ms / 25.9 ms | 150 ms each direction | 4.2× |
-| Cache-cleared `PackIcon` geometry re-parse, 18 sampled kinds across the enum (index warm; from round 9) | 0.8 ms | 0.6 ms | 0.6 ms | 25 ms | 31.2× |
-| `CrystalWindow` Show + render tick + close | 48.2 ms | 73.1 ms | 66.0 ms | 500 ms | 6.8× |
+| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 20.5 ms / 22.3 ms | 22.5 ms / 21.1 ms | 14.5 ms / 19.6 ms | 150 ms each direction | 6.7× |
+| Cache-cleared `PackIcon` geometry re-parse, 18 sampled kinds across the enum (index warm; from round 9) | 0.4 ms | 0.4 ms | 0.4 ms | 25 ms | 62.5× |
+| `CrystalWindow` Show + render tick + close | 59.9 ms | 51.4 ms | 48.0 ms | 500 ms | 8.3× |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
@@ -41,8 +41,8 @@ The `Test gates` CI step asserts per-TFM line coverage (duplicate reports for a 
 within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recorded
 55.6 % (net8.0-windows), 49.8 % (net10.0-windows) and 49.8 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B). The recording run for the table above measured
-55.9 % (net8.0-windows), 50.0 % (net10.0-windows)
-and 50.0 % (net48).
+56.2 % (net8.0-windows), 51.0 % (net10.0-windows)
+and 51.0 % (net48).
 
 ## Virtualization
 

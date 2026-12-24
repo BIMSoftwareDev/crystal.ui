@@ -67,7 +67,7 @@ after publishing. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
-Review/expiry for the forgiven gate: unset `ALLOW_UNPUBLISHED_RELEASE` and publish the newest release to nuget.org as soon as `NUGET_API_KEY` is available; the fork maintainer owns the check, and the gate must not silently outlive the 1.14.0 release train — re-decide it at every MINOR release until publication actually happens.
+**Review rule for the forgiven gate (F11-PM-02):** owner: the `BIMSoftwareDev` account owner. Re-decide at every MINOR release, before tagging: unset `ALLOW_UNPUBLISHED_RELEASE` and publish the newest release to nuget.org as soon as `NUGET_API_KEY` is available. The gate may carry **one** forgiven MINOR train past this review; when the next MINOR after that is cut, either publication happens (secret set, variable unset the same day) or the release train pauses until the secret exists — no second forgiven MINOR. Last reviewed at 1.16.0 (2026-12-24); next forced review at the 1.17.0 tag. (This replaces the 1.14.0-train deadline, which expired in the release that introduced it.)
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

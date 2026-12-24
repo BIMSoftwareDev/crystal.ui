@@ -59,16 +59,16 @@ public class StartupPerformanceTests
     private const long ThemeSwitchBudgetMs = 150;
 
     /// <summary>Budget for a cache-cleared re-parse of sampled PackIcon geometries (round-9 F9-PERF-05).</summary>
-    private const long FirstGeometryBudgetMs = 50;
+    private const long FirstGeometryBudgetMs = 25;
 
     /// <summary>Budget for showing a CrystalWindow (layered window) and closing it (round-7 F7-PERF-03).</summary>
     private const long ShowWindowBudgetMs = 500;
 
     /// <summary>Budgets for 50 default-elevation Cards: construction + first render, and a resize
     /// that recreates every elevation shadow (round-9 F9-PERF-02/03; construction is timed).</summary>
-    private const long CardCreationBudgetMs = 800;
+    private const long CardCreationBudgetMs = 600;
 
-    private const long CardResizeBudgetMs = 600;
+    private const long CardResizeBudgetMs = 300;
 
     private readonly ITestOutputHelper _output;
 

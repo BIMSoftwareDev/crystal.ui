@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.20.0] — 2026-12-24
+
+### Changed
+
+- Revit plugin template: queued clash-search raises now carry the click-time input snapshot (edits made while the raise waits in the Revit queue no longer change the search), add+raise is atomic, and a duplicate phase-2 entry is ignored instead of aborting the running search.
+- Template teardown is dead-first (closing the pane discards a finishing search instead of reopening the results window), and the pane ViewModel delegates are per-instance instead of process-global statics.
+- Results window and CSV export now say "simulated" in the subtitle, the card description and the saved message; the CSV header is `ID` (was `Id`); the tolerance display normalization no longer rewrites values the format cannot represent exactly (the typed tolerance is searched).
+
+### Added
+
+- Executed template ViewModel concurrency facts (duplicate entry, teardown discard, click-time capture) and a TemplateHost link-completeness guard; the plain-net8.0 logic suite now has 39 cases.
+
 ## [1.19.1] — 2026-12-24
 
 ### Changed

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.19.1" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.20.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -67,6 +67,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.20.0** — template-only behavior fixes; the library API and visuals are unchanged and there is nothing to migrate. Regenerated projects pick up the click-time input snapshot, duplicate-entry ignore and dead-first teardown. One note: tolerance text that the display format would change (e.g. 10.00004) is now kept as typed and searched as typed.
 - **1.19.1** — test-infrastructure and docs release: no library API or visual change and nothing to migrate; carries the parallel-CI testing pass (template ViewModel tests on the net10 leg, raised coverage floors) after 1.19.0 and ships the round-12 audit report.
 - **1.19.0** — Template default is now .NET 10: `dotnet new crystal-revit-plugin` without flags generates a `net10.0-windows` project (Revit 2025 API packages 2025.4.60), for the current .NET 10 Revit hosts (2027, 2025.5, 2026.5). Action for upgraders generating a NEW plugin: for a Revit 2025 / 2026 host that runs on .NET 8, pass `--net8` (new flag); `--net10` still works and now spells the default; `--revit2024` and `--revit2027` are unchanged (precedence `--revit2027` > `--revit2024` > `--net8` > `--net10`). Already-generated projects do not change — retarget their `TargetFramework` manually (and rebuild) if you move a plugin between runtimes. The library package itself is unchanged.
 - **1.18.0** — Spacing-token completion and dead-token cleanup. New directional margin tokens (`Crystal.Margin.Left/Top/Right/Bottom.*`, also as `CrystalThemeKeys.Margins` nested constants) cover the on-scale gaps, and the previously dead `Crystal.Margin.Sm/Lg`, `Crystal.Padding.Control`, `Crystal.Icon.StrokeThickness.Thin`, `Crystal.Shadow.Color` and ToolTip delay tokens are now wired — tooltips therefore show after 100 ms and stay for 12 s instead of the WPF defaults (500 ms / 5 s). Six tokens with no rendering proof were removed with their constants (`Crystal.FontFamily.Brand`, `Crystal.Motion.Shimmer`, `Crystal.Easing.EaseInOut`, `Crystal.Easing.ComboBox.Chevron`, `Crystal.Menu.Popup.MaxHeight`, `Crystal.Badge.MinHeight`): if your XAML referenced one by key it now fails fast with a missing-resource error instead of silently doing nothing (`MenuAssist.MaxDropDownHeight` still defaults to 380). Everything else is internal: the contrast audit pins all 222 HighContrast mappings and names its 82 exemptions, the pt-PT string pin is completed, and the docs (MIGRATION accuracy, RELEASE order, README audit rows, A11Y checklist, severity legends/previews) were brought up to date.

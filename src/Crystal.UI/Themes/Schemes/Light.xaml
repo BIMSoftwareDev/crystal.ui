@@ -280,6 +280,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Tag.Coral.Filled.Foreground"       Color="{StaticResource Crystal.Palette.White}"      po:Freeze="True" />
 
     <!-- Elevation shadows (per theme) -->
+    <Color x:Key="Crystal.Shadow.Color">#000000</Color>
     <DropShadowEffect x:Key="Crystal.Shadow.Sm"
                       BlurRadius="4"
                       Direction="270"
@@ -312,7 +313,6 @@
                       ShadowDepth="10"
                       Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
-    <Color x:Key="Crystal.Shadow.Color">#000000</Color>
     <!-- Palette brushes are defined statically per scheme (round-7 F7-DSGN-03);
          CrystalTheme.EnsurePaletteBrushes synthesizes only keys a scheme leaves undefined. -->
     <SolidColorBrush x:Key="Crystal.Brush.Palette.Neutral.4" Color="{StaticResource Crystal.Palette.Neutral.4}" po:Freeze="True" />

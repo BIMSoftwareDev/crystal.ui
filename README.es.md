@@ -22,8 +22,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 > **Fork.** Este repositorio es un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > El paquete del fork es `BIMSoftwareDev.Crystal.UI` (NuGet), el repositorio es [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
-> Las rondas de auditoría 6 y 7 están en [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) y [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md).
+> Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (ronda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (ronda 7), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 

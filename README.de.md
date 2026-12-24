@@ -22,8 +22,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 > **Fork.** Dies ist ein Fork von [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Das Paket des Forks ist `BIMSoftwareDev.Crystal.UI` (NuGet), das Repository ist [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
-> Die Änderungen des Forks stehen in [CHANGELOG.md](CHANGELOG.md), die Audits in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (Runde 1) und [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (Runde 2), und [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (Runde 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (Runde 5), die Teilnahmeregeln in [CONTRIBUTING.md](CONTRIBUTING.md).
-> Die Audit-Runden 6 und 7 stehen in [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) und [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md).
+> Die Änderungen des Forks stehen in [CHANGELOG.md](CHANGELOG.md), die Audits in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (Runde 1) und [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (Runde 2), und [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (Runde 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (Runde 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (Runde 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (Runde 7), die Teilnahmeregeln in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dokumentation
 

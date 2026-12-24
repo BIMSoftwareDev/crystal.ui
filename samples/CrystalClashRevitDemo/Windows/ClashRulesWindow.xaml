@@ -68,12 +68,13 @@
                     <StackPanel>
                         <controls:Card Header="Active rules · 5 rules, 1 disabled" Margin="0,0,0,16">
                             <StackPanel Margin="16,8">
+                                <TextBlock Text="Hard = bodies intersect · Soft = clearance under tolerance. Severity (Critical / Needs review) is shown in the results." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" TextWrapping="Wrap" />
                                 <DockPanel Margin="0,6">
                                     <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
                                     <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                     <StackPanel>
                                         <TextBlock Text="Walls vs pipes" FontWeight="SemiBold" />
-                                        <TextBlock Text="Walls 200/300 × Pipes Ø40–Ø160 · cast-in-place concrete and drainage — the main source of C-012"
+                                        <TextBlock Text="Walls 200/300 × Pipes Ø 40–Ø 160 · cast-in-place concrete and drainage — the main source of C-012"
                                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                     </StackPanel>
                                 </DockPanel>
@@ -171,9 +172,9 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="12 crit." Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="12 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
-                                            <TextBlock Text="12 June · 09:41" FontWeight="SemiBold" />
+                                            <TextBlock Text="12 Jun · 09:41" FontWeight="SemiBold" />
                                             <TextBlock Text="47 clashes · 2 min 08 s"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                         </StackPanel>
@@ -186,9 +187,9 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="15 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="15 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
-                                            <TextBlock Text="5 June · 17:20" FontWeight="SemiBold" />
+                                            <TextBlock Text="5 Jun · 17:20" FontWeight="SemiBold" />
                                             <TextBlock Text="55 clashes · 1 min 54 s"
                                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                                         </StackPanel>
@@ -201,7 +202,7 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="18 crit." Variant="Subtle" Color="Warning" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="18 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
                                             <TextBlock Text="29 May · 11:03" FontWeight="SemiBold" />
                                             <TextBlock Text="61 clashes · 2 min 31 s"

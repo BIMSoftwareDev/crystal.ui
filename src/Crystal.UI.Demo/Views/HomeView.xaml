@@ -169,7 +169,7 @@
 
                     <TextBlock Margin="0,16,0,0"
                                HorizontalAlignment="Center"
-                               Text="Welcome to Crystal UI"
+                               Text="Welcome to Crystal.UI"
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Display}"
                                FontWeight="{DynamicResource Crystal.FontWeight.Bold}"

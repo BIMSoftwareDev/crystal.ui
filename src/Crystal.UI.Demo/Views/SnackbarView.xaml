@@ -193,7 +193,7 @@
                             <smtx:XamlDisplay UniqueKey="Snackbar_Kind_Loading">
                                 <controls:Snackbar Style="{StaticResource PreviewSnackbarStyle}"
                                                    Kind="Loading">
-                                    <controls:SnackbarMessage Content="Exporting tables and generating an archive..."
+                                    <controls:SnackbarMessage Content="Exporting tables and generating an archive…"
                                                               Kind="Loading"
                                                               ShowIcon="True" />
                                 </controls:Snackbar>

@@ -161,8 +161,8 @@ namespace Crystal.UI.Controls
             var maxLength = values.Length > 1 && values[1] is int max ? max : 0;
 
             return maxLength > 0
-                ? $"{length} / {maxLength}"
-                : length.ToString(CultureInfo.InvariantCulture);
+                ? string.Format(culture, "{0} / {1}", length, maxLength)
+                : length.ToString(culture);
         }
 
         /// <summary>

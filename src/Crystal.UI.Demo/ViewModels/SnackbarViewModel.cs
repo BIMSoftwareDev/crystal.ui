@@ -58,11 +58,11 @@ namespace Crystal.UI.Demo.ViewModels
 
             var content = kind switch
             {
-                SnackbarKind.Info => "An update of the Crystal.UI library to version 1.9 is available.",
-                SnackbarKind.Success => "The project changes were saved successfully.",
+                SnackbarKind.Info => "An update of the Crystal.UI library to version 1.10.1 is available.",
+                SnackbarKind.Success => "The project changes were saved.",
                 SnackbarKind.Warning => "The session token expires in 5 minutes.",
                 SnackbarKind.Error => "Could not connect to the remote build server.",
-                SnackbarKind.Loading => "Synchronizing resources and compiling themes...",
+                SnackbarKind.Loading => "Synchronizing resources and compiling themes…",
                 SnackbarKind.Persistent => "The notification stays on screen until the user closes it.",
                 _ => "The interface settings were applied."
             };

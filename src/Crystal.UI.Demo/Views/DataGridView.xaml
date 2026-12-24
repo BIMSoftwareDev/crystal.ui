@@ -166,7 +166,7 @@
                           ItemsSource="{Binding StateDemoItems}"
                           IsReadOnly="True"
                           controls:DataGridAssist.IsLoading="{Binding IsChecked, ElementName=LoadingStateToggle}"
-                          controls:DataGridAssist.LoadingText="Synchronizing the employee directory..."
+                          controls:DataGridAssist.LoadingText="Synchronizing the employee directory…"
                           controls:DataGridAssist.EmptyText="The employee list is empty. Click Restore to load the records.">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />

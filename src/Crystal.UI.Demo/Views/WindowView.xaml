@@ -37,7 +37,7 @@
             <WrapPanel VerticalAlignment="Center">
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="CrystalWindows_SimpleDialog">
-                        <Button Content="Confirmation (OK / Cancel)"
+                        <Button Content="Confirmation (Accept / Cancel)"
                                 Command="{Binding ShowSimpleDialogCommand}"
                                 Style="{StaticResource Crystal.Button.Primary}" />
                     </smtx:XamlDisplay>

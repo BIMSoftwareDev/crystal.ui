@@ -205,7 +205,7 @@ namespace Crystal.UI.Demo.ViewModels
                 return;
 
             LastActionStatus = SelectedItemsCount > 0
-                ? $"Action {actionName} completed for the selected items ({SelectedItemsCount} pcs.)"
+                ? $"Action {actionName} completed for the selected items ({SelectedItemsCount})"
                 : $"Action {actionName} completed";
         }
     }

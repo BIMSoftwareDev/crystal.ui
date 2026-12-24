@@ -31,14 +31,14 @@
                        FontSize="{DynamicResource Crystal.FontSize.Heading}"
                        FontWeight="SemiBold" />
             <TextBlock Margin="0,4,0,0"
-                       Text="“Severny Kvartal” residential complex · Building 2 — model 2_KR-AR.rvt is open in Revit, 12 480 elements available"
+                       Text="“Severny Kvartal” residential complex · Building 2 — model 2_KR-AR.rvt is open in Revit, 12,480 elements available"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         </StackPanel>
 
         <!-- Footer with the primary action -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <TextBlock VerticalAlignment="Center"
-                       Text="≈ 2 min · 1,842 pairs · an HTML and Excel report"
+                       Text="2 min 08 s · 1,842 pairs · an HTML and Excel report"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Save set" Margin="0,0,8,0"
@@ -69,7 +69,7 @@
                         BorderThickness="1" Margin="0,0,0,16">
                     <TextBlock TextWrapping="Wrap"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}">
-                        <Run FontWeight="SemiBold" Text="The last run was today at 09:41. " />
+                        <Run FontWeight="SemiBold" Text="The last run was 12 Jun · 09:41. " />
                         <Run Text="Found 47 clashes: 12 critical solid-body intersections and 35 soft ones with a clearance under 10 mm. Settings saved as “Structure vs MEP”." />
                     </TextBlock>
                 </Border>
@@ -119,7 +119,7 @@
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1">
                             <DockPanel>
-                                <controls:Tag Content="1 064 elements" Variant="Subtle" Color="Neutral"
+                                <controls:Tag Content="1,064 elements" Variant="Subtle" Color="Neutral"
                                               DockPanel.Dock="Right" Margin="12,0,0,0" />
                                 <StackPanel>
                                     <TextBlock Text="Structural elements" FontWeight="SemiBold" />
@@ -156,7 +156,7 @@
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                             <Run Text="Pairs to be checked: " />
                             <Run Text="1,842" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <Run Text=" of 96,000 possible pairs after bounding-box culling · about 2 minutes" />
+                            <Run Text=" of 96,000 possible pairs after bounding-box culling · 2 min 08 s" />
                         </TextBlock>
                     </StackPanel>
 
@@ -182,7 +182,7 @@
                             <TextBox Width="88" Text="10" />
                             <TextBlock Text="mm" Margin="8,0,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                            <controls:Tag Content="soft &lt; 10 mm" Variant="Subtle" Color="Warning" Margin="10,0,0,0" />
+                            <controls:Tag Content="Soft · under 10 mm" Variant="Subtle" Color="Warning" Margin="10,0,0,0" />
                         </StackPanel>
                         <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
                                    Text="Pairs closer than this distance are marked as “needs review”."
@@ -204,7 +204,7 @@
 
                 <controls:Card Header="Clash rules">
                     <StackPanel Margin="16,8">
-                        <CheckBox Content="Hard intersections (hard clash)" IsChecked="True" Margin="0,4" />
+                        <CheckBox Content="Hard intersections" IsChecked="True" Margin="0,4" />
                         <CheckBox Content="Soft clashes by clearance" IsChecked="True" Margin="0,4" />
                         <CheckBox Content="Ignore embedding into a wall" IsChecked="True" Margin="0,4" />
                         <CheckBox Content="Only those visible in the current view" IsChecked="False" Margin="0,4" />

@@ -8,7 +8,7 @@
                         d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
                         mc:Ignorable="d"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="Crystal UI"
+                        Title="Crystal.UI"
                         Version="Version"
                         LeftMargin="0"
                         RightMargin="0"

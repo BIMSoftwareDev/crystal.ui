@@ -36,7 +36,7 @@ namespace Crystal.UI.Demo.ViewModels
 #pragma warning restore VSTHRD101
         }
 
-        private string _lastResultText = "Waiting for an action...";
+        private string _lastResultText = "Waiting for an action…";
 
         public string LastResultText
         {
@@ -251,7 +251,7 @@ namespace Crystal.UI.Demo.ViewModels
             if (window is null)
                 return;
 
-            LastResultText = "EnterModal() activated for 1.5 sec (IsModalActive = True)...";
+            LastResultText = "EnterModal() activated for 1.5 sec (IsModalActive = True)…";
             using (window.EnterModal())
             {
                 await Task.Delay(1500);

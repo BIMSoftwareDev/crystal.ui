@@ -122,16 +122,16 @@
     <value>Dispensar</value>
   </data>
   <data name="Tab.CloseTab" xml:space="preserve">
-    <value>Fechar aba</value>
+    <value>Fechar separador</value>
   </data>
   <data name="Tab.ScrollBackward" xml:space="preserve">
-    <value>Rolar abas para trás</value>
+    <value>Deslocar separadores para trás</value>
   </data>
   <data name="Tab.ScrollForward" xml:space="preserve">
-    <value>Rolar abas para a frente</value>
+    <value>Deslocar separadores para a frente</value>
   </data>
   <data name="Tab.NewTab" xml:space="preserve">
-    <value>Nova aba</value>
+    <value>Novo separador</value>
   </data>
   <data name="Window.Minimize" xml:space="preserve">
     <value>Minimizar</value>

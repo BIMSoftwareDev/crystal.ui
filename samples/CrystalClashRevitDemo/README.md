@@ -40,8 +40,8 @@ Requires the .NET 10 SDK (the version `global.json` pins) and Windows. The proje
 dotnet run --project samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj
 ```
 
-The start window is the search; the “Run check” button opens the results,
-double-clicking a table row opens the clash card, the gear/“Edit rules” opens the rules.
+The start window is the search; the “Run clash search” button opens the results,
+double-clicking a table row opens the clash card, the gear (“Rule settings”) and the “Edit rules” link button open the rules.
 
 If the library comes as a package, replace the ProjectReference with:
 

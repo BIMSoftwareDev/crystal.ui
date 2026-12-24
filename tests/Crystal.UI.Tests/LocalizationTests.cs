@@ -100,6 +100,9 @@ public class LocalizationTests
     [InlineData("da-DK", "Accepter", "Søg...")]
     [InlineData("nb-NO", "Godta", "Søk...")]
     [InlineData("fi-FI", "Hyväksy", "Hae...")]
+    [InlineData("nn-NO", "Accept", "Search...")]
+    [InlineData("en-GB", "Accept", "Search...")]
+    [InlineData("en-AU", "Accept", "Search...")]
     public void Satellite_culture_switches_the_strings(string culture, string accept, string searchHint)
     {
         WriteCulture(() =>
@@ -289,8 +292,9 @@ public class LocalizationTests
     [Fact]
     public void Spot_fix_translations_stay_pinned()
     {
-        // Round-7 spot fixes that the parity/no-copy guards cannot see (round-8 F8-I18N-07):
-        // the pt password pair and the hu caption verbs revert silently if the satellites drift.
+        // Spot fixes that the parity/no-copy guards cannot see (round-8 F8-I18N-07, round-9
+        // F9-I18N-07/08): the pt password pair and Tab terminology, the hu caption verbs and
+        // the tr password pair revert silently if the satellites drift.
         StaRunner.Run(() =>
         {
             var previousUiCulture = CultureInfo.CurrentUICulture;
@@ -303,6 +307,14 @@ public class LocalizationTests
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("hu-HU");
                 Assert.Equal("Kisebbítés", CrystalStrings.WindowMinimize);
                 Assert.Equal("Nagyobbítás", CrystalStrings.WindowMaximize);
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-PT");
+                Assert.Equal("Fechar separador", CrystalStrings.TabCloseTab);
+                Assert.Equal("Deslocar separadores para a frente", CrystalStrings.TabScrollForward);
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+                Assert.Equal("Şifreyi göster", CrystalStrings.PasswordBoxShowPassword);
+                Assert.Equal("Şifreyi gizle", CrystalStrings.PasswordBoxHidePassword);
             }
             finally
             {
@@ -335,6 +347,42 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void Progress_custom_format_receives_the_0_to_100_scale()
+    {
+        // The custom-format branch receives the 0-100 percent value, not the 0-1 fraction
+        // the default P0 branch formats (round-9 F9-I18N-04; docs/LOCALIZATION.md).
+        StaRunner.Run(() =>
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+                var progress = new ProgressControl { Maximum = 100, Value = 50, ShowPercentage = true, PercentageStringFormat = "0\"%\"" };
+                Assert.Equal("50%", progress.DisplayPercentage);
+
+                progress.PercentageStringFormat = "0.#\"%\"";
+                progress.Value = 42.5;
+                Assert.Equal("42.5%", progress.DisplayPercentage);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
+        });
+    }
+
+    [Fact]
+    public void Character_counter_uses_the_supplied_culture()
+    {
+        // Both counter branches format with the converter culture (round-9 F9-I18N-09):
+        // ar-EG uses Arabic-Indic digits, so an InvariantCulture branch would visibly diverge.
+        var arabic = CultureInfo.GetCultureInfo("ar-EG");
+        var converter = TextBoxCharacterCounterConverter.Instance;
+        Assert.Equal("٣ / ٥", converter.Convert(new object[] { "abc", 5 }, typeof(string), null, arabic));
+        Assert.Equal("٣", converter.Convert(new object[] { "abc", 0 }, typeof(string), null, arabic));
+    }
+
+    [Fact]
     public void Window_caption_names_come_from_the_localized_strings()
     {
         // The shipped template binds every caption name via x:Static CrystalStrings (round-7
@@ -344,5 +392,33 @@ public class LocalizationTests
         var xaml = File.ReadAllText(RepoPaths.ThemesFile("Window.xaml"));
         Assert.Contains("AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowMinimize}\"", xaml);
         Assert.Contains("AutomationProperties.Name=\"{x:Static loc:CrystalStrings.WindowClose}\"", xaml);
+
+        // Every AutomationProperties.Name site in the themes is a localized x:Static binding
+        // or one of the allowlisted data/template bindings below (round-9 F9-I18N-05): a plain
+        // English literal here would announce English to every culture.
+        var allowlisted = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "{Binding Label}",
+            "{TemplateBinding CloseButtonToolTip}",
+            "{TemplateBinding ToggleAutomationName}",
+        };
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, @"AutomationProperties\.Name=""([^""]+)"""))
+            {
+                var value = match.Groups[1].Value;
+                var localized = value.StartsWith("{x:Static loc:CrystalStrings.", StringComparison.Ordinal)
+                    && value.EndsWith("}", StringComparison.Ordinal);
+                if (!localized && !allowlisted.Contains(value))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: {value}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "Non-localized AutomationProperties.Name sites in themes:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 }

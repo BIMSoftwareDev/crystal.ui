@@ -889,4 +889,15 @@ public class AccessibilityFocusTests
 
         return false;
     }
+    [Fact]
+    public void Sample_readme_names_the_real_controls()
+    {
+        // The sample README narrates its windows by control name (round-9 F9-UXW-03):
+        // the names must stay the names the sample XAML actually gives those controls.
+        var readme = File.ReadAllText(Path.Combine(RepoPaths.Root, "samples", "CrystalClashRevitDemo", "README.md"));
+        Assert.Contains("Run clash search", readme);
+        Assert.Contains("Rule settings", readme);
+        Assert.Contains("Edit rules", readme);
+        Assert.DoesNotContain("Run check", readme);
+    }
 }

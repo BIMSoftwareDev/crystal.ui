@@ -32,12 +32,22 @@ SAMPLE_README = ROOT / "samples" / "CrystalClashRevitDemo" / "README.md"
 SAMPLE_CSPROJ = ROOT / "samples" / "CrystalClashRevitDemo" / "CrystalClashRevitDemo.csproj"
 MIGRATION = ROOT / "docs" / "MIGRATION.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
+DEMO_SNACKBAR_VM = ROOT / "src" / "Crystal.UI.Demo" / "ViewModels" / "SnackbarViewModel.cs"
+DEMO_CARD_VIEW = ROOT / "src" / "Crystal.UI.Demo" / "Views" / "CardView.xaml"
+DEMO_DIALOGHOST_VIEW = ROOT / "src" / "Crystal.UI.Demo" / "Views" / "DialogHostView.xaml"
+DEMO_DIALOGHOST_VM = ROOT / "src" / "Crystal.UI.Demo" / "ViewModels" / "DialogHostViewModel.cs"
 
 VERSION_RE = re.compile(r"<Version>([^<]+)</Version>")
 PIN_RE = re.compile(r'Include="(?:BIMSoftwareDev\.)?Crystal\.UI" Version="([^"]+)"')
 MIGRATION_FORK_PIN_RE = re.compile(r'Include="BIMSoftwareDev\.Crystal\.UI" Version="([^"]+)"')
 MIGRATION_UPSTREAM_PIN_RE = re.compile(r'Include="Crystal\.UI" Version="([^"]+)"')
 VERSION_ARG_RE = re.compile(r"^\d+\.\d+\.\d+$")
+# Demo announcement copy pins (round-9 F9-UXW-04): the demo announces the current library
+# version in four places; --check fails when they drift from the csproj pins again.
+DEMO_UPDATE_RE = re.compile(r"to version (\d+\.\d+\.\d+)")
+DEMO_CARD_RE = re.compile(r"Crystal\.UI (\d+\.\d+\.\d+)")
+DEMO_DIALOG_RE = re.compile(r"component library (\d+\.\d+\.\d+)")
+DEMO_RELEASE_RE = re.compile(r"Release publishing v(\d+\.\d+\.\d+)")
 
 
 def read(path: pathlib.Path, pattern: re.Pattern[str]) -> str:
@@ -63,6 +73,10 @@ def versions() -> dict[str, str]:
         SAMPLE_README.relative_to(ROOT).as_posix(): read_all(SAMPLE_README, PIN_RE),
         SAMPLE_CSPROJ.relative_to(ROOT).as_posix(): read_all(SAMPLE_CSPROJ, PIN_RE),
         MIGRATION.relative_to(ROOT).as_posix(): read(MIGRATION, MIGRATION_FORK_PIN_RE),
+        DEMO_SNACKBAR_VM.relative_to(ROOT).as_posix(): read_all(DEMO_SNACKBAR_VM, DEMO_UPDATE_RE),
+        DEMO_CARD_VIEW.relative_to(ROOT).as_posix(): read_all(DEMO_CARD_VIEW, DEMO_CARD_RE),
+        DEMO_DIALOGHOST_VIEW.relative_to(ROOT).as_posix(): read_all(DEMO_DIALOGHOST_VIEW, DEMO_DIALOG_RE),
+        DEMO_DIALOGHOST_VM.relative_to(ROOT).as_posix(): read_all(DEMO_DIALOGHOST_VM, DEMO_RELEASE_RE),
     }
 
 
@@ -185,6 +199,10 @@ def bump(new_version: str) -> int:
     write_all(SAMPLE_README, PIN_RE, new_version)
     write_all(SAMPLE_CSPROJ, PIN_RE, new_version)
     write(MIGRATION, MIGRATION_FORK_PIN_RE, new_version)
+    write_all(DEMO_SNACKBAR_VM, DEMO_UPDATE_RE, new_version)
+    write_all(DEMO_CARD_VIEW, DEMO_CARD_RE, new_version)
+    write_all(DEMO_DIALOGHOST_VIEW, DEMO_DIALOG_RE, new_version)
+    write_all(DEMO_DIALOGHOST_VM, DEMO_RELEASE_RE, new_version)
     CHANGELOG.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
     print(f"version set to {new_version}; CHANGELOG section '## [{new_version}] — {today}' opened")

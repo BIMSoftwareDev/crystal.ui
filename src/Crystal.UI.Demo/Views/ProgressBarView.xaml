@@ -274,7 +274,7 @@
                     <smtx:XamlDisplay UniqueKey="ProgressControl_Standard">
                         <controls:ProgressControl Width="380"
                                                   Title="Compiling the project resources"
-                                                  Message="Building XAML dictionaries and optimizing assets..."
+                                                  Message="Building XAML dictionaries and optimizing assets…"
                                                   Value="68"
                                                   Counter="17 of 25 files"
                                                   Variant="Default" />

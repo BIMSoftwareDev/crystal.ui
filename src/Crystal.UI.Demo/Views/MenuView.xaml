@@ -42,7 +42,7 @@
                                     <controls:PackIcon Kind="FilePlus" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Open..." InputGestureText="Ctrl+O">
+                            <MenuItem Header="Open…" InputGestureText="Ctrl+O">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FolderOpen" />
                                 </MenuItem.Icon>

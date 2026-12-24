@@ -29,7 +29,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Outline}"
                                  controls:TextBoxAssist.Label="Outline (Default)"
-                                 controls:TextBoxAssist.Hint="Enter text..." />
+                                 controls:TextBoxAssist.Hint="Enter text…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -38,7 +38,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Inset}"
                                  controls:TextBoxAssist.Label="Inset"
-                                 controls:TextBoxAssist.Hint="A built-in background..." />
+                                 controls:TextBoxAssist.Hint="A built-in background…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -47,7 +47,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Filled}"
                                  controls:TextBoxAssist.Label="Filled"
-                                 controls:TextBoxAssist.Hint="Filled without a border..." />
+                                 controls:TextBoxAssist.Hint="Filled without a border…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -56,7 +56,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Ghost}"
                                  controls:TextBoxAssist.Label="Ghost"
-                                 controls:TextBoxAssist.Hint="A transparent field..." />
+                                 controls:TextBoxAssist.Hint="A transparent field…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -91,7 +91,7 @@
                                  controls:TextBoxAssist.Size="Xs"
                                  controls:TextBoxAssist.Label="Extra Small (Xs)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Search (Xs)..." />
+                                 controls:TextBoxAssist.Hint="Search (Xs)…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -101,7 +101,7 @@
                                  controls:TextBoxAssist.Size="Sm"
                                  controls:TextBoxAssist.Label="Small (Sm)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Search (Sm)..." />
+                                 controls:TextBoxAssist.Hint="Search (Sm)…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -111,7 +111,7 @@
                                  controls:TextBoxAssist.Size="Md"
                                  controls:TextBoxAssist.Label="Medium (Md — Default)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Search (Md)..." />
+                                 controls:TextBoxAssist.Hint="Search (Md)…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -121,7 +121,7 @@
                                  controls:TextBoxAssist.Size="Lg"
                                  controls:TextBoxAssist.Label="Large (Lg)"
                                  controls:TextBoxAssist.LeadingIcon="Search"
-                                 controls:TextBoxAssist.Hint="Search (Lg)..." />
+                                 controls:TextBoxAssist.Hint="Search (Lg)…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
@@ -134,7 +134,7 @@
                 <StackPanel Style="{StaticResource DemoFieldItemStyle}">
                     <smtx:XamlDisplay UniqueKey="TextBox_LeadingIcon_Clear">
                         <TextBox Width="250"
-                                 Text="Crystal UI Kit"
+                                 Text="Crystal.UI Kit"
                                  controls:TextBoxAssist.Label="Search components"
                                  controls:TextBoxAssist.LeadingIcon="Search"
                                  controls:TextBoxAssist.HasClearButton="True"
@@ -189,7 +189,7 @@
                                  MaxLength="250"
                                  Text="Support for resizing with the mouse by the bottom-right handle."
                                  controls:TextBoxAssist.Label="Task description (Vertical Resize)"
-                                 controls:TextBoxAssist.Hint="Enter a detailed description..."
+                                 controls:TextBoxAssist.Hint="Enter a detailed description…"
                                  controls:TextBoxAssist.HelperText="Drag the bottom-right corner"
                                  controls:TextBoxAssist.CharacterCounterVisibility="Visible" />
                     </smtx:XamlDisplay>
@@ -201,7 +201,7 @@
                                  Style="{StaticResource Crystal.TextBox.Textarea}"
                                  controls:TextBoxAssist.ResizeDirection="Both"
                                  controls:TextBoxAssist.Label="Free resize (ResizeDirection = Both)"
-                                 controls:TextBoxAssist.Hint="You can change the width and height..." />
+                                 controls:TextBoxAssist.Hint="You can change the width and height…" />
                     </smtx:XamlDisplay>
                 </StackPanel>
             </WrapPanel>
@@ -218,7 +218,7 @@
                                      controls:TextBoxAssist.Label="Password"
                                      controls:TextBoxAssist.IsRequired="True"
                                      controls:TextBoxAssist.LeadingIcon="Lock"
-                                     controls:TextBoxAssist.Hint="Enter a password..."
+                                     controls:TextBoxAssist.Hint="Enter a password…"
                                      controls:TextBoxAssist.HasClearButton="True" />
                     </smtx:XamlDisplay>
                 </StackPanel>
@@ -271,7 +271,7 @@
                                   controls:ComboBoxAssist.Label="Framework (with search)"
                                   controls:ComboBoxAssist.LeadingIcon="Layers"
                                   controls:ComboBoxAssist.IsSearchEnabled="True"
-                                  controls:ComboBoxAssist.SearchHint="Filter by name..."
+                                  controls:ComboBoxAssist.SearchHint="Filter by name…"
                                   controls:ComboBoxAssist.HasClearButton="True">
                             <ComboBoxItem Content="WPF (.NET 8)" />
                             <ComboBoxItem Content="Avalonia UI" />
@@ -287,7 +287,7 @@
                         <ComboBox Width="250"
                                   IsEditable="True"
                                   controls:ComboBoxAssist.Label="Editable (IsEditable)"
-                                  controls:ComboBoxAssist.Hint="Select or type..."
+                                  controls:ComboBoxAssist.Hint="Select or type…"
                                   controls:ComboBoxAssist.HasClearButton="True"
                                   controls:ComboBoxAssist.SelectAllOnFocus="True">
                             <ComboBoxItem Content="Yekaterinburg" />
@@ -323,9 +323,9 @@
                     <smtx:XamlDisplay UniqueKey="ComboBox_States_LoaderEmpty">
                         <ComboBox Width="250"
                                   controls:ComboBoxAssist.Label="Popup states (open the list)"
-                                  controls:ComboBoxAssist.Hint="Loader / Empty check..."
+                                  controls:ComboBoxAssist.Hint="Search the directory…"
                                   controls:ComboBoxAssist.ShowLoader="{Binding IsChecked, ElementName=ComboLoaderToggle}"
-                                  controls:ComboBoxAssist.LoadingText="Loading the directory..."
+                                  controls:ComboBoxAssist.LoadingText="Loading the directory…"
                                   controls:ComboBoxAssist.ShowNotFoundText="{Binding IsChecked, ElementName=ComboEmptyToggle}"
                                   controls:ComboBoxAssist.NotFoundText="Nothing found"
                                   controls:ComboBoxAssist.HelperText="Toggle the checkboxes in the section header">
@@ -393,7 +393,7 @@
                         <ComboBox Width="250"
                                   controls:ComboBoxAssist.Label="Department (Error)"
                                   controls:ComboBoxAssist.IsRequired="True"
-                                  controls:ComboBoxAssist.Hint="Nothing selected..."
+                                  controls:ComboBoxAssist.Hint="Select a department…"
                                   controls:ComboBoxAssist.State="Error"
                                   controls:ComboBoxAssist.ShowValidationIcon="True"
                                   controls:ComboBoxAssist.HelperText="Select a department from the list">

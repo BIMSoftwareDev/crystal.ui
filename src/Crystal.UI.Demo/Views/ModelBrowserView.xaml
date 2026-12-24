@@ -24,7 +24,7 @@
                     <controls:Card Width="360"
                                    Header="RVT-2026-014 model">
                         <StackPanel>
-                            <TextBox controls:TextBoxAssist.Hint="Search model elements..."
+                            <TextBox controls:TextBoxAssist.Hint="Search model elements…"
                                      controls:TextBoxAssist.LeadingIcon="Search"
                                      controls:TextBoxAssist.Size="Sm"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />

@@ -32,7 +32,7 @@
                        FontSize="{DynamicResource Crystal.FontSize.Heading}"
                        FontWeight="SemiBold" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Level 3 · grid B/4 · intersection depth 42 mm — the Ø110 pipe cannot pass without a sleeve and an opening"
+                       Text="Level 3 · grid B/4 · intersection depth 42 mm — the Ø 110 pipe cannot pass without a sleeve and an opening"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         </StackPanel>
 
@@ -66,7 +66,7 @@
                                          Stroke="White" StrokeThickness="2.5" />
                                 <TextBlock Canvas.Left="290" Canvas.Top="66" Text="Wall 300" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                                <TextBlock Canvas.Left="120" Canvas.Top="108" Text="Pipe Ø110" FontWeight="SemiBold"
+                                <TextBlock Canvas.Left="120" Canvas.Top="108" Text="Pipe Ø 110" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
                                 <TextBlock Canvas.Left="76" Canvas.Top="18" Text="● C-012 · 42 mm intersection"
                                            FontWeight="SemiBold" />
@@ -94,16 +94,16 @@
                 <controls:Card Header="Comment and history">
                     <StackPanel Margin="16">
                         <TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="56"
-                                 Text="A Ø159 sleeve and an opening in the cast-in-place concrete are needed. Coordinate with the structural engineer by Friday." />
+                                 Text="A Ø 159 sleeve and an opening in the cast-in-place concrete are needed. Coordinate with the structural engineer by Friday." />
                         <StackPanel Margin="0,12,0,0">
                             <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
                                 <Run FontWeight="SemiBold" Text="Anna Kovaleva " />
-                                <Run Text="today, 10:02 — confirmed the clash"
+                                <Run Text="12 Jun · 10:02 — confirmed the clash"
                                      Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </TextBlock>
                             <TextBlock TextWrapping="Wrap">
                                 <Run FontWeight="SemiBold" Text="ClashCheck " />
-                                <Run Text="today, 09:41 — found during the “Structure vs MEP” run"
+                                <Run Text="12 Jun · 09:41 — found during the “Structure vs MEP” run"
                                      Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </TextBlock>
                         </StackPanel>
@@ -122,12 +122,12 @@
                     </StackPanel>
                 </controls:Card>
 
-                <controls:Card Header="B · Drainage pipe Ø110" Margin="0,0,0,16">
+                <controls:Card Header="B · Drainage pipe Ø 110" Margin="0,0,0,16">
                     <StackPanel Margin="16,8">
                         <TextBlock Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8"
                                    Text="ElementId 918207 · Pipes" />
                         <DockPanel Margin="0,4"><TextBlock Text="System" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="K1 — domestic drainage" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Diameter" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Ø110 mm" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Diameter" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Ø 110 mm" FontWeight="SemiBold" /></DockPanel>
                         <DockPanel Margin="0,4"><TextBlock Text="Slope" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="0,02" FontWeight="SemiBold" /></DockPanel>
                     </StackPanel>
                 </controls:Card>

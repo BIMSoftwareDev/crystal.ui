@@ -274,6 +274,8 @@
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Button_Custom_CircleIcon">
                         <Button Content="{x:Null}"
+                                ToolTip="Round icon button"
+                                AutomationProperties.Name="Round icon button"
                                 Style="{StaticResource Crystal.Button.Secondary}"
                                 controls:ButtonAssist.Size="Icon"
                                 controls:ButtonAssist.CornerRadius="999"

@@ -6,7 +6,7 @@ namespace Crystal.UI.Demo.ViewModels
     public class ProgressBarViewModel : BindableBase
     {
         private double _progressValue = 45;
-        private string _transferMessage = "Copying update packages into the local cache...";
+        private string _transferMessage = "Copying update packages into the local cache…";
         private string _transferCounter = "45 of 100 MB";
 
         public ProgressBarViewModel()
@@ -29,7 +29,7 @@ namespace Crystal.UI.Demo.ViewModels
                     TransferCounter = $"{clamped:0} of 100 MB";
                     TransferMessage = clamped >= 100
                         ? "Synchronization completed successfully."
-                        : "Copying update packages into the local cache...";
+                        : "Copying update packages into the local cache…";
                 }
             }
         }

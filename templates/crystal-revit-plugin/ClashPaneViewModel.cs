@@ -135,7 +135,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return false;
         }
 
-        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) || tolerance < 0 || !double.IsFinite(tolerance))
+        if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance) || tolerance < 0 || !double.IsNaN(tolerance) && !double.IsInfinity(tolerance))
         {
             Status = "Invalid tolerance";
             MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
@@ -172,7 +172,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         // tolerance reaching the collect step is a programming error \u2014 fail fast here;
         // the handler's catch traces it and aborts the search.
         if (!double.TryParse(Tolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out var tolerance)
-            || tolerance < 0 || !double.IsFinite(tolerance))
+            || tolerance < 0 || !double.IsNaN(tolerance) && !double.IsInfinity(tolerance))
         {
             throw new InvalidOperationException($"Invalid tolerance \"{Tolerance}\" reached the collect step; run TryValidateInput first.");
         }

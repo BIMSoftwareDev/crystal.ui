@@ -63,7 +63,10 @@ public partial class ClashResultsWindow : CrystalWindow
 
             // UTF-8 with BOM: Excel reads it correctly (plain UTF-8 garbles non-ASCII names).
             // Awaited so a large report never freezes the Revit UI thread.
-            await File.WriteAllTextAsync(dialog.FileName, string.Join(Environment.NewLine, lines) + Environment.NewLine, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            using (var writer = new StreamWriter(dialog.FileName, append: false, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true)))
+            {
+                await writer.WriteAsync(string.Join(Environment.NewLine, lines) + Environment.NewLine);
+            }
             ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
         }
         catch (Exception ex)

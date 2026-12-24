@@ -336,7 +336,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
             // the continuation runs off the Revit UI thread. Observed so a faulted task
             // cannot strand the pane busy (phase 2 also handles its own errors).
             var task = viewModel.ExecuteSearchAsync(input);
-            _ = ObserveSearchAsync(viewModel, task);
+            ObserveSearchAsync(viewModel, task);
         }
         catch (Exception ex)
         {

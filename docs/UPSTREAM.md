@@ -23,8 +23,9 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
    review, goldens, CI green). Never merge upstream wholesale — the fork's token system, tests and
    release pipeline assume the fork's layout.
 3. After a sync lands, move the baseline tag deliberately (record the sync in `CHANGELOG.md` and
-   the audit progress first), then push it: `git tag -f upstream-v1.0.0 <new-base>
-   git push -f origin upstream-v1.0.0`.
+   the audit progress first), then recreate it annotated and force-push the move (record the sync in the commit message):
+   `git tag -d upstream-v1.0.0 && git tag -a upstream-v1.0.0 <new-base> -m "Upstream baseline: <upstream-ref> (<short-sha>)" && git push -f origin upstream-v1.0.0`.
+   An annotated tag keeps a peeled-ref audit trail a lightweight move loses.
 
 ## Maintainers
 
@@ -33,4 +34,4 @@ The bus factor is currently one (round-6 F6-UP-05): all commits are by BIMSoftwa
 until then, the `main`/`develop` rulesets (required checks, admin bypass) and the CI gates are the
 guardrail.
 
-Baseline tag: `upstream-v1.0.0` points at `db199fa` (the upstream 1.0.0 release merge). It was first pushed at the root commit `a6ff86f` by mistake in 6-D and force-moved to `db199fa` in 7-D; that recorded move is intentional.
+Baseline tag: `upstream-v1.0.0` points at `db199fa` (the upstream 1.0.0 release merge). It was first pushed at the root commit `a6ff86f` by mistake in 6-D and force-moved to `db199fa` in 7-D and converted to an annotated tag at the same commit in round 9 (9-D); that recorded move is intentional.

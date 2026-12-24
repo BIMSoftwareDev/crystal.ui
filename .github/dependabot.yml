@@ -1,3 +1,5 @@
+# Directory.Build.props carries no package references (versions live in the csprojs),
+# so it has no entry of its own (F9-OPS-08).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -54,4 +56,12 @@ updates:
       interval: weekly
     groups:
       templates:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /tests/Crystal.UI.TemplateHost
+    schedule:
+      interval: weekly
+    groups:
+      template-host:
         patterns: [ '*' ]

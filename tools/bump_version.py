@@ -147,14 +147,16 @@ def check() -> int:
             )
             ok = False
 
-        # A dated current-version section means the release is being cut: its human summary must exist.
-        if dated and not (pathlib.Path("docs") / "releases" / f"{distinct[0]}.md").exists():
-            print(f"docs/releases/{distinct[0]}.md is missing \u2014 a release needs its human summary (see docs/RELEASE.md)")
+        # A dated current-version section means the release is being cut: its human summary must exist
+        # and say something. ROOT-relative: the gate must not depend on the caller's CWD (F9-PM-04).
+        summary_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
+        if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
+            print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
             ok = False
 
     # PERF.md must cite the CI run its table was recorded from (round-9 F9-PERF-01): a numbers
     # table with no provenance fails the check instead of silently going stale.
-    perf = (pathlib.Path("docs") / "PERF.md").read_text(encoding="utf-8-sig")
+    perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
     if not re.search(r"run `\d{6,}`", perf[:4000]):
         print("docs/PERF.md does not cite the CI run its performance table was recorded from")
         ok = False

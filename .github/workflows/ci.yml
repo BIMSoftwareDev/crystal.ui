@@ -44,6 +44,7 @@ jobs:
             **/*.csproj
             **/packages.lock.json
             global.json
+            **/Directory.Build.props
 
       - name: Contrast audit (WCAG AA)
         env:
@@ -356,7 +357,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          persist-credentials: false
+          # ls-remote below needs the token (F9-OPS-02); checkout removes it in the post step.
+          persist-credentials: true
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -369,6 +371,7 @@ jobs:
             **/*.csproj
             **/packages.lock.json
             global.json
+            **/Directory.Build.props
 
       - name: Resolve version from tag
         id: version
@@ -480,10 +483,9 @@ jobs:
             'BIMSoftwareDev.Crystal.UI (.nupkg/.snupkg) and BIMSoftwareDev.Crystal.UI.Templates; SBOM (CycloneDX) attached.',
             '')
           $humanSummary = Join-Path 'docs/releases' "$version.md"
-          if (Test-Path $humanSummary) {
-            # A hand-written summary leads the release body instead of the generated one-liner (F7-PM-08).
-            $body = @($lines[$start], '') + (Get-Content $humanSummary) + @('')
-          }
+          if (-not (Test-Path $humanSummary)) { throw "docs/releases/$version.md is missing — the human summary is required (create it with the bump; see docs/RELEASE.md)" }
+          # A hand-written summary leads the release body instead of the generated one-liner (F7-PM-08).
+          $body = @($lines[$start], '') + (Get-Content $humanSummary) + @('')
           for ($i = $start + 1; $i -lt $lines.Count; $i++) {
             if ($lines[$i] -match '^## \[') { break }
             $body += $lines[$i]
@@ -531,11 +533,39 @@ jobs:
             if ($meta.dependencies) {
               foreach ($group in @($meta.dependencies.group)) {
                 foreach ($dep in @($group.dependency)) {
-                  if ($dep) { $components += @{ type = 'library'; name = [string]$dep.id; version = [string]$dep.version } }
+                  if ($dep) {
+                    $entry = @{ type = 'library'; name = [string]$dep.id; version = [string]$dep.version }
+                    # Licence from the restored package's nuspec when available (F9-UP-11); a ranged
+                    # dependency version has no cache folder and simply keeps no licence entry.
+                    $depNuspec = Join-Path $env:NUGET_PACKAGES (([string]$dep.id).ToLowerInvariant() + '\' + ([string]$dep.version).ToLowerInvariant() + '\' + ([string]$dep.id).ToLowerInvariant() + '.nuspec')
+                    if (Test-Path $depNuspec) {
+                      try {
+                        [xml]$depDoc = Get-Content $depNuspec
+                        $lic = $depDoc.package.metadata.license
+                        if ($lic) {
+                          if ($lic.expression) { $entry.licenses = @(@{ license = @{ id = [string]$lic.expression } }) }
+                          elseif ($lic.url) { $entry.licenses = @(@{ license = @{ name = [string]$lic.url } }) }
+                        }
+                      } catch { }
+                    }
+                    $components += $entry
+                  }
                 }
               }
             }
           } finally { $zip.Dispose() }
+          # Third-party components embedded in the packages (F9-UP-11; see LICENSE-THIRD-PARTY.txt).
+          $components += @(
+            @{ type = 'library'; name = 'Lucide icons (embedded vector path data)'; licenses = @(@{ license = @{ id = 'ISC' } }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; name = 'Feather Icons subset (source of derived Lucide icons)'; licenses = @(@{ license = @{ id = 'MIT' } }); description = 'Copyright 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; name = 'Inter font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)' },
+            @{ type = 'library'; name = 'Comfortaa font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
+            @{ type = 'library'; name = 'Geist Mono font (embedded)'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
+          )
+          $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
+          if ($templatesPkg) {
+            $components += @{ type = 'library'; 'bom-ref' = "pkg:nuget/BIMSoftwareDev.Crystal.UI.Templates@$env:VERSION"; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ name = 'MIT' } }); purl = "pkg:nuget/BIMSoftwareDev.Crystal.UI.Templates@$env:VERSION" }
+          }
           $sbom = @{
             bomFormat = 'CycloneDX'
             specVersion = '1.5'
@@ -563,6 +593,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           # The first-party gh CLI instead of a third-party action holding write credentials (F6-OPS-07).
+          # Any new artifact type must also be added to publish.yml's expected set and download patterns (F9-OPS-04).
           $tag = $env:GITHUB_REF_NAME
           $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
           gh release view $tag --json tagName *> $null
@@ -602,4 +633,5 @@ jobs:
             Write-Host "Release complete: GitHub Release created, nuget.org push accepted."
           } else {
             Write-Host "Release complete (forgiven): GitHub Release created, but the nuget.org push did not succeed and ALLOW_UNPUBLISHED_RELEASE=true let this job pass — the package is NOT live on nuget.org yet."
+            Write-Host '::warning::forgiven release — nuget.org publication still pending; remove ALLOW_UNPUBLISHED_RELEASE once NUGET_API_KEY is set (F9-PM-02)'
           }

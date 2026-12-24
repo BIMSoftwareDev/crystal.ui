@@ -33,6 +33,12 @@ and `docs/ROADMAP.md`): only the newest `1.x` release is supported, with no cale
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
 how long a release is maintained.
 
+**Labeling lesson (round-9 F9-PM-03):** judge a release by what *consumers observe*, not by diff size or
+file type. Theme XAML and test-only diffs that change rendered visuals are behavior changes — 1.8.1
+shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as a PATCH under a
+"guards/internal" label; under the forward rule above that was a MINOR. Before bumping a PATCH, ask
+whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR.
+
 New behavior that changes what existing code observes — while keeping every public signature, key
 and default — is a feature, not a fix: it ships as MINOR (the round-7 control revamps shipped as
 1.4.0). PATCH stays for fixes that restore documented behavior, contrast/documentation fixes and

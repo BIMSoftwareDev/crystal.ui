@@ -52,6 +52,21 @@ after publishing. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
+**Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
+created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,
+and verify liveness manually on nuget.org (the confirm gate never queries it). Until then every tag run
+stays green only by forgiveness — the confirm step logs forgiven releases distinctly and warns; review
+the variable at each release and remove it as soon as the secret lands.
+
+**Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
+exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).
+Older releases fail its exact-set assert by design.
+
+**Proven vs unproven (F9-PM-08):** the Publish workflow was exercised end-to-end on the v1.6.0 assets
+(run 51480686002) — verification and attestation checks passed and only the push itself failed on the
+missing secret. The first real push remains unproven until it happens; verify liveness on nuget.org
+right after it.
+
 When the secret is added later, publish an already-cut release with the manual **Publish (manual)**
 workflow (`workflow_dispatch`, input `tag`): it downloads the existing release assets and pushes them.
 

@@ -279,24 +279,111 @@ def derived_text_pairs(scheme: dict[str, tuple[str, float]]) -> list[tuple[str, 
     return pairs
 
 
+# Brushes that legitimately appear in no audited pair, named one by one (round-11 F11-DSGN-02):
+# a new brush that matches one of these categories but is not named here fails the coverage
+# audit instead of slipping into an exemption. Functional control boundaries (Input,
+# Border.Control) and focus rings are audited at 3:1; what remains is decorative by design.
+_EXEMPT_BRUSHES = frozenset({
+    # hairline dividers
+    "Accent.Border",
+    "Actionbar.Border",
+    "Banner.Border",
+    "Banner.Done.Filled.Border",
+    "Banner.Done.Subtle.Border",
+    "Banner.Error.Filled.Border",
+    "Banner.Error.Subtle.Border",
+    "Banner.Filled.Border",
+    "Banner.Info.Filled.Border",
+    "Banner.Info.Subtle.Border",
+    "Banner.Success.Filled.Border",
+    "Banner.Success.Subtle.Border",
+    "Banner.Warning.Filled.Border",
+    "Banner.Warning.Subtle.Border",
+    "Border",
+    "Border.Muted",
+    "Border.Primary",
+    "Sidebar.Border",
+    "Success.Emphasis.Border",
+    "Tag.Coral.Filled.Border",
+    "Tag.Coral.Subtle.Border",
+    "Tag.Destructive.Filled.Border",
+    "Tag.Destructive.Subtle.Border",
+    "Tag.Done.Filled.Border",
+    "Tag.Done.Subtle.Border",
+    "Tag.Filled.Border",
+    "Tag.Orange.Filled.Border",
+    "Tag.Orange.Subtle.Border",
+    "Tag.Outline.Border",
+    "Tag.Pink.Filled.Border",
+    "Tag.Pink.Subtle.Border",
+    "Tag.Primary.Filled.Border",
+    "Tag.Primary.Subtle.Border",
+    "Tag.Subtle.Border",
+    "Tag.Success.Filled.Border",
+    "Tag.Success.Subtle.Border",
+    "Tag.Warning.Filled.Border",
+    "Tag.Warning.Subtle.Border",
+    "ToolTip.Border",
+    "ToolTip.Kbd.Border",
+    # actionbar destructive states over the audited Actionbar surface
+    "Actionbar.Destructive.Hover",
+    "Actionbar.Destructive.Pressed",
+    # close-button state overlays over audited banner surfaces
+    "Banner.Close.Filled.Hover",
+    "Banner.Close.Filled.Pressed",
+    "Banner.Close.Hover",
+    "Banner.Close.Pressed",
+    # glyph duplicates banner title text
+    "Banner.Done.Inverted.Icon",
+    "Banner.Error.Inverted.Icon",
+    "Banner.Info.Inverted.Icon",
+    "Banner.Success.Inverted.Icon",
+    "Banner.Warning.Inverted.Icon",
+    # chart series colours, redundantly labelled
+    "Chart.1",
+    "Chart.2",
+    "Chart.3",
+    "Chart.4",
+    "Chart.5",
+    # translucent scrim composited over audited surfaces
+    "Overlay",
+    # palette ramp source colours, not rendered surfaces
+    "Palette.Display.Blue.2",
+    "Palette.Display.Blue.3",
+    "Palette.Display.Blue.4",
+    "Palette.Display.Blue.5",
+    "Palette.Display.Blue.6",
+    "Palette.Neutral.10",
+    "Palette.Neutral.11",
+    "Palette.Neutral.4",
+    "Palette.Neutral.5",
+    "Palette.Neutral.6",
+    "Palette.Neutral.8",
+    # decorative separator beside the audited thumb
+    "ScrollBar.Separator",
+    # transparent: shows the surface beneath
+    "ScrollBar.Track",
+    # loading placeholder surface, non-essential graphic
+    "Skeleton",
+    # status dot always paired with tag text
+    "Tag.Coral.Dot",
+    "Tag.Destructive.Dot",
+    "Tag.Done.Dot",
+    "Tag.Dot",
+    "Tag.Orange.Dot",
+    "Tag.Pink.Dot",
+    "Tag.Primary.Dot",
+    "Tag.Success.Dot",
+    "Tag.Warning.Dot",
+    # generic overlays over audited tag surfaces
+    "Tag.Hover",
+    "Tag.Pressed",
+})
+
+
 def _is_exempt(key: str) -> bool:
-    """Brushes that legitimately appear in no audited pair, by category (round-9 F9-DSGN-02).
-    Functional control boundaries (Input, Border.Control) and focus rings are audited at 3:1;
-    what remains here is decorative or redundant by design."""
-    return (
-        key.startswith("Palette.")  # palette ramp source colours, not rendered surfaces
-        or key.startswith("Chart.")  # chart series colours, redundantly labelled
-        or key == "Border" or key.startswith("Border.") or key.endswith(".Border")  # hairline dividers
-        or key == "Overlay"  # translucent scrim composited over audited surfaces (state pairs cover the composites)
-        or key == "ScrollBar.Track"  # transparent: shows the surface beneath, nothing to contrast against
-        or key == "ScrollBar.Separator"  # decorative separator beside the audited thumb
-        or key == "Skeleton"  # loading placeholder surface, non-essential graphic
-        or key == "Tag.Dot" or key.endswith(".Dot")  # status dot always paired with tag text
-        or key in ("Tag.Hover", "Tag.Pressed")  # generic overlays over audited tag surfaces
-        or key.startswith("Banner.Close.")  # close-button state overlays over audited banner surfaces
-        or key in ("Actionbar.Destructive.Hover", "Actionbar.Destructive.Pressed")  # actionbar destructive states over the audited Actionbar surface
-        or (key.endswith(".Inverted.Icon") and key != "Banner.Inverted.Icon")  # glyph duplicates banner title text
-    )
+    """Named-exemption membership (round-11 F11-DSGN-02): see _EXEMPT_BRUSHES."""
+    return key in _EXEMPT_BRUSHES
 
 
 def audit_coverage(name: str, scheme: dict[str, tuple[str, float]], used: set[str]) -> list[str]:
@@ -345,33 +432,242 @@ def audit_states(name: str, palette: dict[str, str], scheme: dict[str, tuple[str
 
 
 
+# Pinned High Contrast mapping (round-11 F11-DSGN-02): every brush maps to exactly this
+# SystemColors entry; a remap, a missing brush or a new unpinned mapping fails the audit.
+_HC_EXPECTED = {
+    "Crystal.Brush.Accent": "HighlightColor",
+    "Crystal.Brush.Accent.Border": "WindowFrameColor",
+    "Crystal.Brush.Accent.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Actionbar": "WindowColor",
+    "Crystal.Brush.Actionbar.Border": "WindowFrameColor",
+    "Crystal.Brush.Actionbar.Destructive.Foreground": "HotTrackColor",
+    "Crystal.Brush.Actionbar.Destructive.Hover": "HighlightColor",
+    "Crystal.Brush.Actionbar.Destructive.Pressed": "HighlightColor",
+    "Crystal.Brush.Actionbar.Foreground": "WindowTextColor",
+    "Crystal.Brush.Actionbar.Hover": "HighlightColor",
+    "Crystal.Brush.Actionbar.MutedForeground": "GrayTextColor",
+    "Crystal.Brush.Actionbar.Pressed": "HighlightColor",
+    "Crystal.Brush.Background": "WindowColor",
+    "Crystal.Brush.Background.Inset": "WindowColor",
+    "Crystal.Brush.Banner": "WindowColor",
+    "Crystal.Brush.Banner.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Close.Filled.Hover": "HighlightColor",
+    "Crystal.Brush.Banner.Close.Filled.Pressed": "HighlightColor",
+    "Crystal.Brush.Banner.Close.Hover": "HighlightColor",
+    "Crystal.Brush.Banner.Close.Pressed": "HighlightColor",
+    "Crystal.Brush.Banner.Description": "GrayTextColor",
+    "Crystal.Brush.Banner.Done.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Done.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Done.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Done.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Done.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Done.Subtle": "WindowColor",
+    "Crystal.Brush.Banner.Done.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Error.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Error.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Error.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Error.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Error.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Error.Subtle": "WindowColor",
+    "Crystal.Brush.Banner.Error.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Foreground": "WindowTextColor",
+    "Crystal.Brush.Banner.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Info.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Info.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Info.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Info.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Info.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Info.Subtle": "WindowColor",
+    "Crystal.Brush.Banner.Info.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Outline": "WindowColor",
+    "Crystal.Brush.Banner.Success.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Success.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Success.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Success.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Success.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Success.Subtle": "WindowColor",
+    "Crystal.Brush.Banner.Success.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Warning.Filled": "HighlightColor",
+    "Crystal.Brush.Banner.Warning.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Banner.Warning.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Banner.Warning.Icon": "HighlightColor",
+    "Crystal.Brush.Banner.Warning.Inverted.Icon": "WindowTextColor",
+    "Crystal.Brush.Banner.Warning.Subtle": "WindowColor",
+    "Crystal.Brush.Banner.Warning.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Border": "WindowFrameColor",
+    "Crystal.Brush.Border.Control": "WindowFrameColor",
+    "Crystal.Brush.Border.Muted": "GrayTextColor",
+    "Crystal.Brush.Border.Primary": "WindowFrameColor",
+    "Crystal.Brush.Card": "WindowColor",
+    "Crystal.Brush.Card.Foreground": "WindowTextColor",
+    "Crystal.Brush.Chart.1": "HighlightColor",
+    "Crystal.Brush.Chart.2": "HotTrackColor",
+    "Crystal.Brush.Chart.3": "WindowTextColor",
+    "Crystal.Brush.Chart.4": "GrayTextColor",
+    "Crystal.Brush.Chart.5": "WindowFrameColor",
+    "Crystal.Brush.Destructive": "HighlightColor",
+    "Crystal.Brush.Destructive.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Destructive.Hover": "HighlightColor",
+    "Crystal.Brush.Destructive.Pressed": "HighlightColor",
+    "Crystal.Brush.Destructive.Subtle": "WindowColor",
+    "Crystal.Brush.Destructive.Text": "HotTrackColor",
+    "Crystal.Brush.Done": "HighlightColor",
+    "Crystal.Brush.Done.Emphasis": "HighlightColor",
+    "Crystal.Brush.Done.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Done.Subtle": "WindowColor",
+    "Crystal.Brush.FocusRing": "HighlightColor",
+    "Crystal.Brush.FocusRing.Destructive": "HighlightColor",
+    "Crystal.Brush.FocusRing.Success": "HighlightColor",
+    "Crystal.Brush.FocusRing.Warning": "HighlightColor",
+    "Crystal.Brush.Foreground": "WindowTextColor",
+    "Crystal.Brush.Header": "WindowColor",
+    "Crystal.Brush.Hover": "HighlightColor",
+    "Crystal.Brush.Input": "WindowFrameColor",
+    "Crystal.Brush.Link": "HotTrackColor",
+    "Crystal.Brush.Muted": "WindowColor",
+    "Crystal.Brush.Muted.Foreground": "GrayTextColor",
+    "Crystal.Brush.Pale.Foreground": "GrayTextColor",
+    "Crystal.Brush.Palette.Display.Blue.2": "HighlightColor",
+    "Crystal.Brush.Palette.Display.Blue.3": "HighlightColor",
+    "Crystal.Brush.Palette.Display.Blue.4": "HighlightColor",
+    "Crystal.Brush.Palette.Display.Blue.5": "HighlightColor",
+    "Crystal.Brush.Palette.Display.Blue.6": "HighlightColor",
+    "Crystal.Brush.Palette.Neutral.10": "WindowTextColor",
+    "Crystal.Brush.Palette.Neutral.11": "WindowTextColor",
+    "Crystal.Brush.Palette.Neutral.4": "GrayTextColor",
+    "Crystal.Brush.Palette.Neutral.5": "GrayTextColor",
+    "Crystal.Brush.Palette.Neutral.6": "WindowTextColor",
+    "Crystal.Brush.Palette.Neutral.8": "WindowTextColor",
+    "Crystal.Brush.Popover": "WindowColor",
+    "Crystal.Brush.Popover.Foreground": "WindowTextColor",
+    "Crystal.Brush.Primary": "HighlightColor",
+    "Crystal.Brush.Primary.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Primary.Hover": "HighlightColor",
+    "Crystal.Brush.Primary.Pressed": "HighlightColor",
+    "Crystal.Brush.Ring": "HighlightColor",
+    "Crystal.Brush.ScrollBar.Separator": "GrayTextColor",
+    "Crystal.Brush.ScrollBar.Thumb": "GrayTextColor",
+    "Crystal.Brush.ScrollBar.Track": "WindowColor",
+    "Crystal.Brush.Secondary": "WindowColor",
+    "Crystal.Brush.Secondary.Foreground": "WindowTextColor",
+    "Crystal.Brush.Secondary.Hover": "HighlightColor",
+    "Crystal.Brush.Secondary.Pressed": "HighlightColor",
+    "Crystal.Brush.Secondary.Selected": "HighlightColor",
+    "Crystal.Brush.Selected": "HighlightColor",
+    "Crystal.Brush.Sidebar": "WindowColor",
+    "Crystal.Brush.Sidebar.Accent": "HighlightColor",
+    "Crystal.Brush.Sidebar.Accent.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Sidebar.Border": "WindowFrameColor",
+    "Crystal.Brush.Sidebar.Foreground": "WindowTextColor",
+    "Crystal.Brush.Sidebar.Primary": "HighlightColor",
+    "Crystal.Brush.Sidebar.Primary.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Sidebar.Ring": "HighlightColor",
+    "Crystal.Brush.Skeleton": "ControlColor",
+    "Crystal.Brush.State.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Success": "HighlightColor",
+    "Crystal.Brush.Success.Emphasis": "HighlightColor",
+    "Crystal.Brush.Success.Emphasis.Border": "WindowFrameColor",
+    "Crystal.Brush.Success.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Success.Hover": "HighlightColor",
+    "Crystal.Brush.Success.Pressed": "HighlightColor",
+    "Crystal.Brush.Success.Subtle": "WindowColor",
+    "Crystal.Brush.Tab.Indicator": "HighlightColor",
+    "Crystal.Brush.Tag.Coral.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Coral.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Coral.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Coral.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Coral.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Coral.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Coral.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Destructive.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Destructive.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Destructive.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Destructive.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Destructive.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Destructive.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Destructive.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Done.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Done.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Done.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Done.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Done.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Done.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Done.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Filled.Hover": "HighlightColor",
+    "Crystal.Brush.Tag.Filled.Pressed": "HighlightColor",
+    "Crystal.Brush.Tag.Hover": "HighlightColor",
+    "Crystal.Brush.Tag.Orange.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Orange.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Orange.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Orange.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Orange.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Orange.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Orange.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Outline": "WindowColor",
+    "Crystal.Brush.Tag.Outline.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Outline.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Pink.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Pink.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Pink.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Pink.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Pink.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Pink.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Pink.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Pressed": "HighlightColor",
+    "Crystal.Brush.Tag.Primary.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Primary.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Primary.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Primary.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Primary.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Primary.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Primary.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Subtle.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Success.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Success.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Success.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Success.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Success.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Success.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Success.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Warning.Dot": "HighlightColor",
+    "Crystal.Brush.Tag.Warning.Filled": "HighlightColor",
+    "Crystal.Brush.Tag.Warning.Filled.Border": "WindowFrameColor",
+    "Crystal.Brush.Tag.Warning.Filled.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Tag.Warning.Foreground": "WindowTextColor",
+    "Crystal.Brush.Tag.Warning.Subtle": "WindowColor",
+    "Crystal.Brush.Tag.Warning.Subtle.Border": "WindowFrameColor",
+    "Crystal.Brush.ToolTip": "WindowColor",
+    "Crystal.Brush.ToolTip.Border": "WindowFrameColor",
+    "Crystal.Brush.ToolTip.Foreground": "WindowTextColor",
+    "Crystal.Brush.ToolTip.Kbd": "WindowColor",
+    "Crystal.Brush.ToolTip.Kbd.Border": "WindowFrameColor",
+    "Crystal.Brush.ToolTip.Kbd.Foreground": "WindowTextColor",
+    "Crystal.Brush.ToolTip.MutedForeground": "GrayTextColor",
+    "Crystal.Brush.Warning": "HighlightColor",
+    "Crystal.Brush.Warning.Emphasis": "HighlightColor",
+    "Crystal.Brush.Warning.Foreground": "HighlightTextColor",
+    "Crystal.Brush.Warning.Subtle": "WindowColor",
+}
+
+
 def audit_high_contrast() -> list[str]:
-    """Structural check of the High Contrast scheme: every audited role maps to its SystemColors entry."""
+    """Structural check of the High Contrast scheme: every brush maps to its pinned SystemColors entry (round-11 F11-DSGN-02)."""
     text = (THEMES / "Schemes/HighContrast.xaml").read_text(encoding="utf-8-sig")
     scheme = dict(re.findall(
         r'x:Key="([^"]+)"\s+Color="\{x:Static SystemColors\.(\w+)\}"', text))
-    required = {
-        "Crystal.Brush.State.Foreground": "HighlightTextColor",
-        "Crystal.Brush.Primary.Foreground": "HighlightTextColor",
-        "Crystal.Brush.Destructive.Foreground": "HighlightTextColor",
-        "Crystal.Brush.Accent.Foreground": "HighlightTextColor",
-        "Crystal.Brush.Hover": "HighlightColor",
-        "Crystal.Brush.Selected": "HighlightColor",
-        "Crystal.Brush.Secondary.Hover": "HighlightColor",
-        "Crystal.Brush.Secondary.Pressed": "HighlightColor",
-        "Crystal.Brush.Secondary.Selected": "HighlightColor",
-        "Crystal.Brush.Actionbar.Hover": "HighlightColor",
-        "Crystal.Brush.Actionbar.Pressed": "HighlightColor",
-        "Crystal.Brush.Input": "WindowFrameColor",
-        "Crystal.Brush.Border.Control": "WindowFrameColor",
-        "Crystal.Brush.FocusRing": "HighlightColor",
-        "Crystal.Brush.Background": "WindowColor",
-        "Crystal.Brush.Card": "WindowColor",
-        "Crystal.Brush.Foreground": "WindowTextColor",
-    }
     problems: list[str] = []
     rows = []
-    for key, expected in required.items():
+    for key, expected in _HC_EXPECTED.items():
         actual = scheme.get(key, "(missing)")
         status = "ok" if actual == expected else "FAIL"
         rows.append((status, key, actual))
@@ -382,6 +678,9 @@ def audit_high_contrast() -> list[str]:
     defined = set(re.findall(r'x:Key="(Crystal\.Brush\.[^"]+)"', text))
     for key in sorted(defined - set(scheme) - {"Crystal.Brush.Overlay"}):
         problems.append(f"[HighContrast] {key}: defined but not mapped to a SystemColors entry")
+
+    for key in sorted(set(scheme) - set(_HC_EXPECTED)):
+        problems.append(f"[HighContrast] {key}: mapped to SystemColors.{scheme[key]} but not pinned - pin it deliberately")
 
     # Overlay scrim (round-11 F11-DSGN-03): a literal black at the Light/Dark opacity, so
     # it darkens under BOTH HC polarities (WindowTextColor is white under dark HC and
@@ -445,7 +744,7 @@ def main() -> int:
 
     print("\nContrast: every audited text pair passes AA (4.5:1), every audited non-text pair passes 3:1, "
           "every audited state pair passes AA (4.5:1) and the High Contrast scheme maps every audited "
-          "role to its system colour, and every scheme brush is in an audited pair or a classified exemption.")
+          "brush to its pinned system colour, and every scheme brush is in an audited pair or a named exemption.")
     return 0
 
 

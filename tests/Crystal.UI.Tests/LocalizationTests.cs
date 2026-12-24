@@ -313,6 +313,9 @@ public class LocalizationTests
                 Assert.Equal("Deslocar separadores para a frente", CrystalStrings.TabScrollForward);
                 Assert.Equal("Deslocar separadores para trás", CrystalStrings.TabScrollBackward);
                 Assert.Equal("Novo separador", CrystalStrings.TabNewTab);
+                Assert.Equal("Sem dados para exibir", CrystalStrings.DataGridEmptyText);
+                Assert.Equal("Manter a janela sempre à frente", CrystalStrings.WindowPinToolTip);
+                Assert.Equal("Deixar de manter a janela à frente", CrystalStrings.WindowUnpinToolTip);
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
                 Assert.Equal("Şifreyi göster", CrystalStrings.PasswordBoxShowPassword);

@@ -377,7 +377,20 @@ public class PublicApiSnapshotTests
                 continue;
             }
 
-            elementTypes.AddRange(args);
+            // Roslyn wraps a lone rest element in ValueTuple`1 (and a nested tuple in the
+            // rest slot in ValueTuple`1<ValueTuple<...>>, which is how an 8-tuple with a
+            // nested 8th element stays distinct from a flat 9-tuple): unwrap the wrapper
+            // instead of counting it as an element (round-11 F11-QA-07 follow-up).
+            if (args.Length == 1 && current.FullName is not null && current.FullName.StartsWith("System.ValueTuple", StringComparison.Ordinal))
+            {
+                current = args[0];
+                continue;
+            }
+
+            if (args.Length == 0)
+                elementTypes.Add(current);
+            else
+                elementTypes.AddRange(args);
             break;
         }
 
@@ -704,31 +717,8 @@ public class PublicApiSnapshotTests
             TupleText(nine.GetParameters()[0].ParameterType, nine.GetParameters()[0]));
         var nested = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Nested));
         var nestedParam = nested.GetParameters()[0];
-        var nestedText = TupleText(nestedParam.ParameterType, nestedParam);
-        var dumpNames = nestedParam.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames;
-        var flatCount = dumpNames?.Count(n => n is { Length: > 0 }) ?? -1;
-        var walkTypes = new List<Type>();
-        var walkCurrent = nestedParam.ParameterType;
-        var walkShape = new List<int>();
-        while (true)
-        {
-            var walkArgs = walkCurrent.GetGenericArguments();
-            walkShape.Add(walkArgs.Length);
-            if (walkArgs.Length == 8)
-            {
-                walkTypes.AddRange(walkArgs.Take(7));
-                walkCurrent = walkArgs[7];
-                continue;
-            }
-
-            walkTypes.AddRange(walkArgs);
-            break;
-        }
-
-        Assert.True(nestedText is not null,
-            "nested tuple full=" + string.Join("|", dumpNames ?? Array.Empty<string>()) + " flat=" + flatCount + " types=" + walkTypes.Count + " shape=" + string.Join("/", walkShape));
-        Assert.Contains("System.Int64 H", nestedText);
-        Assert.Contains("System.Int64 I", nestedText);
+        Assert.Equal("(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H, System.Int64 I)",
+            TupleText(nestedParam.ParameterType, nestedParam));
     }
 
     [Fact]

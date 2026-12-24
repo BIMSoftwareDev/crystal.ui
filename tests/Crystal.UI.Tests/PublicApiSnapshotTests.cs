@@ -339,8 +339,19 @@ public class PublicApiSnapshotTests
     private static string ElementText(Type type, ParameterInfo parameter) =>
         IsDynamic(parameter) ? "dynamic" : TupleText(type, parameter) ?? TypeName(type);
 
-    private static bool IsDynamic(ParameterInfo parameter) =>
-        parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
+    private static bool IsDynamic(ParameterInfo parameter)
+    {
+        if (parameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute"))
+            return true;
+
+        // By-ref and array parameters carry the modifier on the element type instead
+        // (round-11 F11-QA-06 follow-up from the net8 CI leg: ref dynamic rendered
+        // System.Object even though field/init required modifiers surfaced).
+        var type = parameter.ParameterType;
+        if (type.IsByRef || type.IsArray)
+            type = type.GetElementType()!;
+        return type.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.DynamicAttribute");
+    }
 
     /// <summary>Tuple rendering with element names when the parameter carries them
     /// (<c>TupleElementNamesAttribute</c>); null renders the plain ValueTuple type.</summary>
@@ -539,10 +550,21 @@ public class PublicApiSnapshotTests
     // variance and >7-element tuples. Custom-modifier detection (dynamic/in/init/volatile)
     // is invisible to reflection on .NET (Core) runtimes and visible on .NET Framework, so
     // the expected words come from a runtime probe instead of literals.
-    private static readonly bool _modifiersVisible =
-        FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Probe))
-            .GetParameters()[0].GetOptionalCustomModifiers()
-            .Any(m => m.FullName == "System.Runtime.InteropServices.InAttribute");
+    // Custom-modifier visibility is per-shape and per-runtime (the net8 CI leg surfaces
+    // field/init required modifiers but not by-ref parameter ones; .NET Framework surfaces
+    // all; .NET 10 surfaces none), so each expected word is calibrated by the exact
+    // detection the generator performs for that shape (round-11 F11-QA-03 follow-up).
+    private static readonly bool _dynamicVisible =
+        IsDynamic(FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Shapes)).GetParameters()[0]);
+    private static readonly bool _inVisible =
+        FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Shapes)).GetParameters()[1]
+            .GetRequiredCustomModifiers().Contains(typeof(System.Runtime.InteropServices.InAttribute));
+    private static readonly bool _initVisible =
+        FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.InitOnly)).SetMethod!.ReturnParameter
+            .GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsExternalInit");
+    private static readonly bool _volatileVisible =
+        FixtureField(typeof(FixtureStatics), nameof(FixtureStatics.Tick))
+            .GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsVolatile");
 
     // Fixture reflection lookups: the nested fixture types are private and their members
     // span public/protected/static, so every lookup goes through these unrestricted helpers
@@ -560,9 +582,9 @@ public class PublicApiSnapshotTests
     private static FieldInfo FixtureField(Type type, string name) =>
         type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)!;
 
-    private static string DynamicWord => _modifiersVisible ? "dynamic" : "object";
-    private static string InWord => _modifiersVisible ? "in" : "ref";
-    private static string InitWord => _modifiersVisible ? "init" : "set";
+    private static string DynamicWord => _dynamicVisible ? "dynamic" : "System.Object";
+    private static string InWord => _inVisible ? "in" : "ref";
+    private static string InitWord => _initVisible ? "init" : "set";
 
     private abstract class FixtureBase
     {
@@ -687,8 +709,10 @@ public class PublicApiSnapshotTests
         Assert.Equal("(System.Int32 A, System.String B, System.Int64 C, System.Int64 D, System.Int64 E, System.Int64 F, System.Int64 G, System.Int64 H, System.Int64 I)",
             TupleText(nine.GetParameters()[0].ParameterType, nine.GetParameters()[0]));
         var nested = FixtureMethod(typeof(FixtureMethods), nameof(FixtureMethods.Nested));
-        var nestedText = TupleText(nested.GetParameters()[0].ParameterType, nested.GetParameters()[0]);
-        Assert.NotNull(nestedText);
+        var nestedParam = nested.GetParameters()[0];
+        var nestedText = TupleText(nestedParam.ParameterType, nestedParam);
+        Assert.True(nestedText is not null,
+            "nested tuple TransformNames: " + string.Join("|", nestedParam.GetCustomAttribute<System.Runtime.CompilerServices.TupleElementNamesAttribute>()?.TransformNames ?? Array.Empty<string>()));
         Assert.Contains("System.Int64 H", nestedText);
         Assert.Contains("System.Int64 I", nestedText);
     }
@@ -699,7 +723,7 @@ public class PublicApiSnapshotTests
         Assert.Equal("TOut", TypeName(typeof(FixtureVariance<,>).GetGenericArguments()[0]));
         Assert.Equal("Crystal.UI.Tests.FixtureVariance<out TOut, in TIn>", TypeHeaderName(typeof(FixtureVariance<,>)));
         var statics = typeof(FixtureStatics);
-        Assert.Equal(_modifiersVisible ? " volatile" : "", FieldModifierText(FixtureField(statics, nameof(FixtureStatics.Tick))));
+        Assert.Equal(_volatileVisible ? " volatile" : "", FieldModifierText(FixtureField(statics, nameof(FixtureStatics.Tick))));
         Assert.Equal(" const", FieldModifierText(FixtureField(statics, nameof(FixtureStatics.Limit))));
         Assert.Equal(DynamicWord, FieldTypeText(FixtureField(statics, nameof(FixtureStatics.Field))));
         Assert.Equal(DynamicWord, PropertyTypeText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Anything))));

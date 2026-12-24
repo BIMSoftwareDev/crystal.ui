@@ -54,20 +54,58 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
     private async Task ScanAsync()
     {
-        // Inside Revit the API part must run in an ExternalEvent (docs/REVIT-PLUGIN.md):
-        // raise it and the handler calls ExecuteSearchAsync on the Revit UI thread inside
-        // an API context. Outside Revit (tests, design time) there is no event — run directly.
-        try
+        // Inside Revit the API collect step must run in an ExternalEvent (docs/REVIT-PLUGIN.md):
+        // raise it and the handler collects a snapshot on the Revit UI thread, then hands it
+        // to the async phase. Outside Revit (tests, design time) there is no event — run directly.
+        if (ExternalSearchRaiser is { } raiser)
         {
-            if (ExternalSearchRaiser?.Invoke(this) == true)
+            if (IsBusy)
                 return;
-        }
-        catch (Exception)
-        {
-            // No Revit runtime here: fall through to the direct run.
+
+            // Busy from the moment of the raise: the handler runs later, and a second click
+            // in between must not queue a second concurrent search.
+            IsBusy = true;
+            bool accepted;
+            try
+            {
+                accepted = raiser(this);
+            }
+            catch (Exception)
+            {
+                accepted = false;
+            }
+
+            if (!accepted)
+            {
+                // Denied (an event is already pending): say so instead of running outside
+                // the API context on a direct fallback.
+                IsBusy = false;
+                Status = "Revit is busy right now";
+                MessageQueue.Enqueue("Revit is busy right now — try the search again in a moment.", SnackbarKind.Warning);
+            }
+
+            return;
         }
 
-        await ExecuteSearchAsync();
+        await ExecuteSearchAsync(CaptureInput());
+    }
+
+    /// <summary>Snapshots the pane settings for the async phase (the template's collect step;
+    /// a real plugin collects model data in the handler instead).</summary>
+    internal ClashScanInput CaptureInput()
+        => new(SetA, SetB, double.TryParse(Tolerance, out var tolerance) ? tolerance : 10);
+
+    /// <summary>Releases the busy state set at raise time when the handler faults before the
+    /// async phase starts, so the pane does not stick in the busy state.</summary>
+    internal void AbortSearch(string status)
+    {
+        if (!IsBusy)
+            return;
+
+        IsBusy = false;
+        Status = status;
+        MessageQueue.DismissCurrent();
+        MessageQueue.Enqueue(status, SnackbarKind.Error);
     }
 
     /// <summary>
@@ -78,10 +116,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// </summary>
     internal static Func<ClashPaneViewModel, bool>? ExternalSearchRaiser { get; set; }
 
-    /// <summary>Entry from <see cref="ClashSearchHandler"/>: already on the Revit UI thread inside
-    /// an API context. <see cref="ExecuteSearchAsync"/> handles its own errors.</summary>
+    /// <summary>Phase 2 of the two-phase recipe: the handler collected the snapshot in the
+    /// API context; this method must not touch the Revit API. Handles its own errors.</summary>
 
-    internal async Task ExecuteSearchAsync()
+    internal async Task ExecuteSearchAsync(ClashScanInput input)
     {
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
@@ -97,7 +135,6 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         try
         {
-            var tolerance = double.TryParse(Tolerance, out var t) ? t : 10;
 
             var progress = new Progress<double>(value =>
             {
@@ -105,7 +142,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 Status = $"Searching… {value:0}%";
             });
 
-            var found = await _service.FindClashesAsync(SetA, SetB, tolerance, progress, token);
+            var found = await _service.FindClashesAsync(input, progress, token);
 
             foreach (var result in found)
                 Results.Add(result);
@@ -118,6 +155,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             if (_resultsWindow is null)
             {
                 _resultsWindow = new ClashResultsWindow();
+                _resultsWindow.RescanRequested += (_, _) => _ = ScanAsync();
                 if (UiTheme.MainWindowHandle != IntPtr.Zero)
                     new WindowInteropHelper(_resultsWindow).Owner = UiTheme.MainWindowHandle;
                 _resultsWindow.Closed += (_, _) => _resultsWindow = null;
@@ -138,11 +176,12 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             MessageQueue.DismissCurrent();
             MessageQueue.Enqueue("Clash search cancelled", SnackbarKind.Warning);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
             Status = "Clash search failed";
             MessageQueue.DismissCurrent();
-            MessageQueue.Enqueue("Clash search failed. See the Revit Output window for details.", SnackbarKind.Error);
+            MessageQueue.Enqueue("Clash search failed — no results were updated. Check the selected sets and try again.", SnackbarKind.Error);
         }
         finally
         {

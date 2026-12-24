@@ -78,6 +78,8 @@
                     <DockPanel>
                         <StackPanel Orientation="Horizontal">
                             <ToggleButton x:Name="MenuToggleButton"
+                                          AutomationProperties.Name="Toggle navigation drawer"
+                                          ToolTip="Toggle navigation drawer"
                                           Foreground="{DynamicResource Crystal.Brush.Secondary.Foreground}"
                                           controls:ButtonAssist.Size="Icon"
                                           controls:ButtonAssist.HasLeadingIcon="True"

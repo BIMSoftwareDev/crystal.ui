@@ -4,6 +4,25 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- Template: the clash pane hosts a `DialogHost` (`Identifier="ClashSearch"`) and `docs/REVIT-PLUGIN.md` documents the async dialog recipe — dialogs are shown from pane code, never from inside an ExternalEvent handler (F8-CON-06).
+- New theme tokens: `Crystal.Margin.*` uniform thicknesses (the type-correct `Margin` counterpart of the `Crystal.Spacing.*` doubles), named icon stroke weights (`Crystal.Icon.StrokeThickness.Thin/Light/Medium/Strong/Bold/Heavy`) and `Crystal.Easing.Quadratic` (F8-DSGN-02/04/05).
+
+### Changed
+
+- Template ExternalEvent recipe restructured to the two-phase pattern: the handler collects a snapshot synchronously in the API context and never commits a transaction around fire-and-forget async work; the pane marks itself busy before raising and reports a denied raise instead of running outside the API context; results-window rescan goes through the same ExternalEvent with the pane settings (F8-CON-01/02/03).
+- Theme literals tokenized: the three Double-to-Margin sites use `Crystal.Margin.*`, eight icon stroke literals use the named weights, eight inline easings use `Crystal.Easing.*` tokens, and the dialog window corner binds `Crystal.Radius.LgValue`; remaining asymmetric spacing/radius literals are documented as accepted optical sizes (F8-DSGN-02/03/04/05).
+- Quick-start prose in all 13 READMEs now names all three built-in schemes (Light, Dark, High Contrast) (F8-DOCS-02).
+
+### Fixed
+
+- Template: CSV export is owned by the results window, escapes every field, writes UTF-8 with BOM for Excel and reports save failures instead of crashing the Revit host; search failures no longer point at a log nothing writes (F8-CON-04, F8-UXW-05).
+- Generated `nuget.config` no longer clears inherited package sources, so a corporate feed configured in the user-level NuGet.Config stays available (F8-CON-05).
+- Samples/demo: remaining icon-only buttons named (ignored-pair remove/download in the rules window, demo drawer toggle), sample vocabulary unified on Clash rules / Ignored pairs with Critical/Warning severity, sample README numbers reconciled (47/12/35), the bounding-box culling claim given its before/after pair, and the demo fictional v2.4 update replaced with current-version (1.9) fiction (F8-UXW-01/02/03/04).
+- Localization: the second recipe snippet now sets `CurrentCulture` as well as `CurrentUICulture`; regional-alias prose corrected (`nn-NO` has no satellite and falls back to neutral English); alias tests added for pt-AO/zh-SG/zh-HK and the pt password pair + hu caption verbs pinned by a spot-check fact; the ProgressControl custom-format scale (0–100) documented in `docs/LOCALIZATION.md` and the `PercentageStringFormat` XML doc (F8-I18N-01/04/06/07).
+- `docs/A11Y-FOCUS.md`: High Contrast key count corrected to 223 per scheme (212 semantic + 11 palette), the same set in all three schemes (F8-DOCS-03).
+
 ## [1.8.1] — 2026-12-23
 
 ### Changed

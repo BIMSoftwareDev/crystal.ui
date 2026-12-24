@@ -45,7 +45,7 @@
                         <Canvas Width="12" Height="12">
                             <Path Data="M 2,6.2 L 4.8,9 L 10.2,3.2"
                                   Stroke="{TemplateBinding Foreground}"
-                                  StrokeThickness="1.75"
+                                  StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Bold}"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round" />

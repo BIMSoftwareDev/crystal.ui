@@ -197,7 +197,7 @@ namespace Crystal.UI.Controls
                 typeof(ProgressControl),
                 new PropertyMetadata(null, OnPercentageSourceChanged));
 
-        /// <summary>Gets or sets the format string of the percentage text. When null or empty, the culture percent pattern (P0) is used.</summary>
+        /// <summary>Gets or sets the format string of the percentage text. When null or empty, the culture percent pattern (P0) is used. A custom format receives the percentage on a 0–100 scale (42.5, not 0.425).</summary>
         public string PercentageStringFormat
         {
             get => (string)GetValue(PercentageStringFormatProperty);

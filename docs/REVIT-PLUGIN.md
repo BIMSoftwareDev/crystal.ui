@@ -54,6 +54,9 @@ The template variants all build in CI; the test suite runs on net48, net8.0-wind
 
 Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
+The generated `nuget.config` deliberately has no `<clear />`, so a corporate feed configured once in
+`%APPDATA%\\NuGet\\NuGet.Config` (or by IT policy) stays available to generated plugins; the template only
+adds nuget.org and the local feed on top.
 
 ## 2. A theme without a WPF Application
 
@@ -74,7 +77,7 @@ internal static class UiTheme
     private static CrystalTheme? _shared;
 
     // new CrystalTheme(variant) also calls ThemeManager.SetTheme(variant); RevitThemeSync keeps
-    // ThemeManager in line with the Revit UI theme, so the first use picks up Light or Dark.
+    // ThemeManager in line with the Revit UI theme, so the first use picks up Light, Dark or High Contrast.
     public static CrystalTheme Shared => _shared ??= new CrystalTheme(ThemeManager.Theme);
 }
 ```
@@ -235,44 +238,66 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public void Execute(UIApplication application)
     {
+        var viewModel = ViewModel;
+        if (viewModel is null)
+            return;
+
         var document = application.ActiveUIDocument?.Document;
         if (document is null)
         {
-            _ = ViewModel?.ExecuteSearchAsync();
+            _ = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
             return;
         }
 
-        // Writes need an explicit transaction: an ExternalEvent does not start one for you.
-        using var transaction = new Transaction(document, "Clash search");
-        transaction.Start();
         try
         {
-            _ = ViewModel?.ExecuteSearchAsync();
-            transaction.Commit();
+            // Phase 1 — API context, synchronous: collect the snapshot the async
+            // phase works from. Reads need no transaction; if a future collect
+            // step writes, open and commit the transaction HERE, in this phase.
+            var input = viewModel.CaptureInput();
+
+            // Phase 2 — async compute on the snapshot. No Revit API calls past this line:
+            // the continuation runs off the Revit UI thread.
+            _ = viewModel.ExecuteSearchAsync(input);
         }
-        catch
+        catch (Exception)
         {
-            transaction.RollBack();
-            throw;
+            viewModel.AbortSearch("Clash search failed — no results were updated. Check the selected sets and try again.");
         }
     }
 }
 ```
 
 Created once in `PluginApplication.OnStartup` (`SearchHandler.Event`, kept alive for the session).
-From the pane, the button only registers itself and raises; the ViewModel checks the `Raise()` result
-and falls back to a direct run outside Revit:
+From the pane, the button only registers itself and raises. The ViewModel marks itself busy **before**
+raising, so a second click cannot queue a concurrent search, and clears busy when Revit denies the
+raise; the direct run happens only when there is no Revit at all (`ExternalSearchRaiser is null` —
+tests, design time):
 
 ```csharp
-PluginApplication.SearchHandler.ViewModel = this;
-if (PluginApplication.SearchHandler.Event.Raise() == ExternalEventRequest.Accepted)
+if (ExternalSearchRaiser is { } raiser)
+{
+    IsBusy = true; // before the raise: no second click can queue a concurrent search
+    if (!raiser(this))
+    {
+        IsBusy = false; // denied: say so, never run outside the API context
+        MessageQueue.Enqueue("Revit is busy right now — try the search again in a moment.", SnackbarKind.Warning);
+    }
     return;
-await ExecuteSearchAsync(); // outside Revit (tests, design time)
+}
+await ExecuteSearchAsync(CaptureInput()); // outside Revit only (tests, design time)
 ```
 
-Note the transaction: an `ExternalEvent` does **not** start one for you (that belongs to
-`IExternalCommand`); writes without `Transaction.Start()` throw "no active transaction". Pure
-computation between API calls may go to `Task.Run`, but every API call stays on this thread.
+**The two-phase pattern.** The handler never commits a transaction around fire-and-forget async
+work — the continuation runs after the commit, off the Revit UI thread, where Revit API calls throw.
+Phase 1 (in the handler, synchronous, API context) collects an immutable snapshot: reads
+(`FilteredElementCollector`, element properties) need no transaction, and a collecting step that
+writes scopes its own transaction inside phase 1. Phase 2 computes asynchronously on the snapshot
+and touches no Revit API. If phase 2 produces model writes, raise the event again and apply them in
+phase 3, whose handler opens its own transaction around the synchronous mutation. An `ExternalEvent`
+does **not** start a transaction for you (that belongs to `IExternalCommand`); writes without
+`Transaction.Start()` throw "no active transaction". Pure computation between API calls may go to
+`Task.Run`, but every API call stays on the Revit UI thread inside an event handler.
 Ownership: set a modeless window's `Owner` to the Revit main window handle so it stays above Revit
 and closes with it — the template keeps the handle from `OnStartup`
 (`UiTheme.MainWindowHandle`) and sets it when the results window is created:
@@ -281,6 +306,17 @@ and closes with it — the template keeps the handle from `OnStartup`
 new System.Windows.Interop.WindowInteropHelper(window).Owner = UiTheme.MainWindowHandle;
 window.Show();
 ```
+
+**Dialogs from the pane.** The pane hosts a `DialogHost` (`Identifier="ClashSearch"` in the
+template's `ClashPaneView.xaml`), so pane code can await the async dialogs on the Revit UI thread:
+
+```csharp
+await DialogHost.Show(new TextBlock { Text = "No clashes found." }, "ClashSearch");
+```
+
+A modal dialog and an `ExternalEvent` handler must never mix: never show a dialog from inside
+`Execute` (the handler runs inside Revit's modal API loop). Show dialogs from pane/window code,
+and raise events from there.
 
 `Idling` is the lighter alternative for periodic polls ("do a little work when Revit is idle"); for a
 user-triggered operation, `ExternalEvent` is the recipe.

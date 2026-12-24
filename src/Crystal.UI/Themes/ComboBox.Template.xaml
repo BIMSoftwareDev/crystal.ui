@@ -341,7 +341,7 @@
                                           VerticalAlignment="Center"
                                           Data="{StaticResource Crystal.Geometry.ComboBox.SpinnerArc}"
                                           Stroke="{DynamicResource Crystal.Brush.Primary}"
-                                          StrokeThickness="1.75"
+                                          StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Bold}"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
                                           RenderTransformOrigin="0.5,0.5">

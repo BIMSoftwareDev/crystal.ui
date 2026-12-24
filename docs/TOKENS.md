@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 86 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 98 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 4 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -421,6 +421,11 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Spacing.Lg` | 16 |
 | `Crystal.Spacing.Xl` | 24 |
 | `Crystal.Spacing.Xxl` | 32 |
+| `Crystal.Margin.Xs` | 4 |
+| `Crystal.Margin.Sm` | 8 |
+| `Crystal.Margin.Md` | 12 |
+| `Crystal.Margin.Lg` | 16 |
+| `Crystal.Margin.Xl` | 24 |
 | `Crystal.Padding.Control` | 12,0,12,0 |
 | `Crystal.Padding.Card` | 16 |
 | `Crystal.Padding.Card.Header` | 16,16,16,0 |
@@ -445,6 +450,12 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.BorderThickness` | 1 |
 | `Crystal.FocusRing.Thickness` | 2 |
 | `Crystal.Icon.StrokeThickness` | 1.5 |
+| `Crystal.Icon.StrokeThickness.Thin` | 1 |
+| `Crystal.Icon.StrokeThickness.Light` | 1.35 |
+| `Crystal.Icon.StrokeThickness.Medium` | 1.4 |
+| `Crystal.Icon.StrokeThickness.Strong` | 1.6 |
+| `Crystal.Icon.StrokeThickness.Bold` | 1.75 |
+| `Crystal.Icon.StrokeThickness.Heavy` | 2 |
 | `Crystal.Opacity.Disabled` | 0.5 |
 | `Crystal.FontSize.Kbd` | 11 |
 | `Crystal.Padding.Kbd` | 5,1,5,1 |
@@ -488,6 +499,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Easing.EaseInOut` | EaseInOut |
 | `Crystal.Easing.SmartHint` | EaseOut |
 | `Crystal.Easing.ComboBox.Chevron` | EaseOut |
+| `Crystal.Easing.Quadratic` | EaseOut |
 
 ## Radius scale (`Crystal.Radius.*`)
 

@@ -81,6 +81,7 @@ public class LocalizationTests
     [InlineData("it-IT", "Accetta", "Cerca...")]
     [InlineData("es-ES", "Aceptar", "Buscar...")]
     [InlineData("pt-PT", "Aceitar", "Pesquisar...")]
+    [InlineData("pt-AO", "Aceitar", "Pesquisar...")]
     [InlineData("pt-BR", "Aceitar", "Pesquisar...")]
     [InlineData("pl-PL", "Akceptuj", "Szukaj...")]
     [InlineData("cs-CZ", "Přijmout", "Hledat...")]
@@ -91,6 +92,8 @@ public class LocalizationTests
     [InlineData("zh-Hant", "接受", "搜尋...")]
     [InlineData("zh-CN", "接受", "搜索...")]
     [InlineData("zh-TW", "接受", "搜尋...")]
+    [InlineData("zh-SG", "接受", "搜索...")]
+    [InlineData("zh-HK", "接受", "搜尋...")]
     [InlineData("nl-NL", "Accepteren", "Zoeken...")]
     [InlineData("tr-TR", "Kabul et", "Ara...")]
     [InlineData("sv-SE", "Godkänn", "Sök...")]
@@ -279,6 +282,31 @@ public class LocalizationTests
             finally
             {
                 CultureInfo.CurrentUICulture = previous;
+            }
+        });
+    }
+
+    [Fact]
+    public void Spot_fix_translations_stay_pinned()
+    {
+        // Round-7 spot fixes that the parity/no-copy guards cannot see (round-8 F8-I18N-07):
+        // the pt password pair and the hu caption verbs revert silently if the satellites drift.
+        StaRunner.Run(() =>
+        {
+            var previousUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-PT");
+                Assert.Equal("Mostrar palavra-passe", CrystalStrings.PasswordBoxShowPassword);
+                Assert.Equal("Ocultar palavra-passe", CrystalStrings.PasswordBoxHidePassword);
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("hu-HU");
+                Assert.Equal("Kisebbítés", CrystalStrings.WindowMinimize);
+                Assert.Equal("Nagyobbítás", CrystalStrings.WindowMaximize);
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previousUiCulture;
             }
         });
     }

@@ -156,7 +156,7 @@
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                             <Run Text="Pairs to be checked: " />
                             <Run Text="1,842" FontWeight="SemiBold" Foreground="{DynamicResource Crystal.Brush.Foreground}" />
-                            <Run Text=" of 1,842 possible after bounding-box culling · about 2 minutes" />
+                            <Run Text=" of 96,000 possible pairs after bounding-box culling · about 2 minutes" />
                         </TextBlock>
                     </StackPanel>
 
@@ -202,7 +202,7 @@
                     </StackPanel>
                 </controls:Card>
 
-                <controls:Card Header="Check rules">
+                <controls:Card Header="Clash rules">
                     <StackPanel Margin="16,8">
                         <CheckBox Content="Hard intersections (hard clash)" IsChecked="True" Margin="0,4" />
                         <CheckBox Content="Soft clashes by clearance" IsChecked="True" Margin="0,4" />

@@ -73,7 +73,7 @@
                               Stretch="Uniform"
                               Data="{StaticResource Crystal.Geometry.TextBox.ResizeLines}"
                               Stroke="{TemplateBinding Foreground}"
-                              StrokeThickness="1.35"
+                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Light}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round" />
                     </Border>

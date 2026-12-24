@@ -1,13 +1,17 @@
 namespace CrystalRevitPlugin;
 
+/// <summary>The phase-1 snapshot: everything the async phase needs, collected inside the
+/// ExternalEvent handler. Real Revit API reads belong to that collect step — never after an await.</summary>
+public sealed record ClashScanInput(string SetA, string SetB, double Tolerance);
+
 /// <summary>
-/// Clash search stub. In a real plugin the Revit API does the work here:
-/// collecting elements via FilteredElementCollector and testing pairs
-/// (ElementIntersectsElementFilter / clearance). Revit API calls must run on the
-/// Revit UI thread inside an ExternalEvent handler (docs/REVIT-PLUGIN.md, "Calling
-/// the Revit API from a modeless window") — never in Task.Run. Only pure
-/// computation between API calls may go to a background thread; report progress
-/// through <see cref="IProgress{T}"/>.
+/// Clash search stub. In a real plugin the Revit API does the collecting in the
+/// handler's phase 1 (FilteredElementCollector) and the testing here works on the
+/// collected snapshot: pairs via ElementIntersectsElementFilter / clearance on
+/// plain data. Revit API calls must run on the Revit UI thread inside an
+/// ExternalEvent handler (docs/REVIT-PLUGIN.md, "Calling the Revit API from a
+/// modeless window") — never in Task.Run. Only pure computation between API calls
+/// may go to a background thread; report progress through <see cref="IProgress{T}"/>.
 /// </summary>
 public sealed class ClashScanService
 {
@@ -21,9 +25,7 @@ public sealed class ClashScanService
     ];
 
     public async Task<IReadOnlyList<ClashResult>> FindClashesAsync(
-        string setA,
-        string setB,
-        double toleranceMm,
+        ClashScanInput input,
         IProgress<double>? progress,
         CancellationToken cancellationToken)
     {
@@ -40,7 +42,7 @@ public sealed class ClashScanService
         for (var i = 0; i < _demo.Length; i++)
         {
             var (severity, a, b) = _demo[i];
-            results.Add(new ClashResult($"C-{i + 1:000}", severity, $"{setA}: {a}", $"{setB}: {b}"));
+            results.Add(new ClashResult($"C-{i + 1:000}", severity, $"{input.SetA}: {a}", $"{input.SetB}: {b}"));
         }
 
         return results;

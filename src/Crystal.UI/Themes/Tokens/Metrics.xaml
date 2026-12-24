@@ -26,6 +26,19 @@
     <sys:Double x:Key="Crystal.Spacing.Xl">24</sys:Double>
     <sys:Double x:Key="Crystal.Spacing.Xxl">32</sys:Double>
 
+    <!--
+      Crystal.Spacing.* are one-dimensional gap sizes (doubles), not margins: use the
+      Crystal.Margin.* thicknesses for Margin. Asymmetric Margin/Padding literals in
+      templates (e.g. 6,0,0,0) are deliberate optical adjustments and stay literal by
+      design (round-8 F8-DSGN-02, accepted); tokenize a literal only when it recurs
+      with one meaning. Spacing.Lg/Xxl are consumer/demo scale steps kept as public keys.
+    -->
+    <Thickness x:Key="Crystal.Margin.Xs">4</Thickness>
+    <Thickness x:Key="Crystal.Margin.Sm">8</Thickness>
+    <Thickness x:Key="Crystal.Margin.Md">12</Thickness>
+    <Thickness x:Key="Crystal.Margin.Lg">16</Thickness>
+    <Thickness x:Key="Crystal.Margin.Xl">24</Thickness>
+
     <Thickness x:Key="Crystal.Padding.Control">12,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Padding.Card">16</Thickness>
     <Thickness x:Key="Crystal.Padding.Card.Header">16,16,16,0</Thickness>
@@ -60,6 +73,15 @@
     <Thickness x:Key="Crystal.BorderThickness">1</Thickness>
     <Thickness x:Key="Crystal.FocusRing.Thickness">2</Thickness>
     <sys:Double x:Key="Crystal.Icon.StrokeThickness">1.5</sys:Double>
+    <!-- Named icon weights beside the default above: per-site optical weights, tokenized
+         so the scale, not the literal, is the source of truth (round-8 F8-DSGN-05).
+         The Slider thumb Ellipse 1dp border stays literal: a control border, not an icon weight. -->
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Thin">1</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Light">1.35</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Medium">1.4</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Strong">1.6</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Bold">1.75</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.StrokeThickness.Heavy">2</sys:Double>
 
     <sys:Double x:Key="Crystal.Opacity.Disabled">0.5</sys:Double>
 
@@ -114,4 +136,5 @@
     <CubicEase x:Key="Crystal.Easing.EaseInOut" EasingMode="EaseInOut" po:Freeze="True" />
     <CubicEase x:Key="Crystal.Easing.SmartHint" EasingMode="EaseOut" po:Freeze="True" />
     <CubicEase x:Key="Crystal.Easing.ComboBox.Chevron" EasingMode="EaseOut" po:Freeze="True" />
+    <QuadraticEase x:Key="Crystal.Easing.Quadratic" EasingMode="EaseOut" po:Freeze="True" />
 </ResourceDictionary>

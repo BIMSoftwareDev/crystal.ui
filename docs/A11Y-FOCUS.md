@@ -92,7 +92,8 @@ not only `ToolTip`) or a control's own localized property (`{TemplateBinding Clo
 ## Windows High Contrast
 
 `CrystalThemeVariant.HighContrast` is the third theme variant: `Themes/Schemes/HighContrast.xaml` maps every
-`Crystal.Brush.*` of the Light/Dark schemes (212 keys, the same set — `ThemeTokenParityTests` checks it) to a
+`Crystal.Brush.*` of the Light and Dark schemes (223 keys per scheme = 212 semantic + 11 palette, the same
+set in all three schemes — `ThemeTokenParityTests` checks it) to a
 `SystemColors` entry, so the UI follows the Windows High Contrast scheme the user picked:
 
 | Brushes | SystemColors |

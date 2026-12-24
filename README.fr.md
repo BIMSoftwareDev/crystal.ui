@@ -87,7 +87,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 ### 2. Intégration dans `App.xaml`
 
-Ajoutez le dictionnaire racine `CrystalTheme` — il charge automatiquement les métriques, les ombres, l'échelle de rayon et le thème choisi (`Light` ou `Dark`) et, avec `IncludeControls="True"`, applique les styles de base aux contrôles WPF standards couverts (`DatePicker`, `Calendar` et `RichTextBox` conservent les styles Windows par défaut) :
+Ajoutez le dictionnaire racine `CrystalTheme` — il charge automatiquement les métriques, les ombres, l'échelle de rayon et le thème choisi (`Light`, `Dark` ou High Contrast) et, avec `IncludeControls="True"`, applique les styles de base aux contrôles WPF standards couverts (`DatePicker`, `Calendar` et `RichTextBox` conservent les styles Windows par défaut) :
 
 ```xml
 <Application x:Class="MyApp.App"

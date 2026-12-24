@@ -51,7 +51,7 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Check rules">
+            <TabItem Header="Clash rules">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                         <TextBlock VerticalAlignment="Center"
@@ -123,10 +123,12 @@
                                 <ColumnDefinition Width="360" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:Card Grid.Column="0" Header="Ignored · 3 pairs">
+                            <controls:Card Grid.Column="0" Header="Ignored pairs · 3 pairs">
                                 <StackPanel Margin="16,8">
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Remove ignored pair"
+                                                AutomationProperties.Name="Remove ignored pair"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -136,6 +138,8 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Remove ignored pair"
+                                                AutomationProperties.Name="Remove ignored pair"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -145,6 +149,8 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Remove ignored pair"
+                                                AutomationProperties.Name="Remove ignored pair"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -159,6 +165,8 @@
                                 <StackPanel Margin="16,8">
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Download run report"
+                                                AutomationProperties.Name="Download run report"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -172,6 +180,8 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Download run report"
+                                                AutomationProperties.Name="Download run report"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -185,6 +195,8 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,6">
                                         <Button Content="{x:Null}" DockPanel.Dock="Right"
+                                                ToolTip="Download run report"
+                                                AutomationProperties.Name="Download run report"
                                                 Style="{StaticResource Crystal.Button.Ghost}"
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
@@ -203,15 +215,15 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Ignored">
+            <TabItem Header="Ignored pairs">
                 <TextBlock Margin="16"
-                           Text="The list of ignored pairs is the bottom card on the “Check rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
+                           Text="The list of ignored pairs is the bottom card on the “Clash rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </TabItem>
 
             <TabItem Header="Run history">
                 <TextBlock Margin="16"
-                           Text="The run log is the “Run history” card on the “Check rules” tab: date, duration, number of clashes and a report download button."
+                           Text="The run log is the “Run history” card on the “Clash rules” tab: date, duration, number of clashes and a report download button."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </TabItem>
         </TabControl>

@@ -86,7 +86,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 ### 2. `App.xaml`에서 설정
 
-루트 사전 `CrystalTheme`을 추가합니다 — 메트릭, 그림자, 반경 스케일, 선택한 테마(`Light` 또는 `Dark`)를 자동으로 로드하고, `IncludeControls="True"`일 때 표준 WPF 컨트롤 전체에 기본 스타일을 적용합니다(`DatePicker`, `Calendar`, `RichTextBox`는 Windows 기본 스타일을 유지합니다.):
+루트 사전 `CrystalTheme`을 추가합니다 — 메트릭, 그림자, 반경 스케일, 선택한 테마(`Light`, `Dark` 또는 High Contrast)를 자동으로 로드하고, `IncludeControls="True"`일 때 표준 WPF 컨트롤 전체에 기본 스타일을 적용합니다(`DatePicker`, `Calendar`, `RichTextBox`는 Windows 기본 스타일을 유지합니다.):
 
 ```xml
 <Application x:Class="MyApp.App"

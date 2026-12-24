@@ -70,10 +70,7 @@
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualStateGroup.Transitions>
-                        <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Instant}">
-                            <VisualTransition.GeneratedEasingFunction>
-                                <CubicEase EasingMode="EaseOut" />
-                            </VisualTransition.GeneratedEasingFunction>
+                        <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Instant}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Standard}">
                         </VisualTransition>
                         <VisualTransition To="Pressed" GeneratedDuration="0" />
                     </VisualStateGroup.Transitions>

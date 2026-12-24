@@ -47,10 +47,7 @@
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Unchecked"
                                                       To="Checked"
-                                                      GeneratedDuration="{StaticResource Crystal.Motion.Fast}">
-                                        <VisualTransition.GeneratedEasingFunction>
-                                            <CubicEase EasingMode="EaseOut" />
-                                        </VisualTransition.GeneratedEasingFunction>
+                                                      GeneratedDuration="{StaticResource Crystal.Motion.Fast}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Standard}">
                                     </VisualTransition>
                                 </VisualStateGroup.Transitions>
 

@@ -20,7 +20,6 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <controls:Tag Content="Critical" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
-                    <controls:Tag Content="Hard" Variant="Subtle" Color="Warning" Margin="0,0,8,0" />
                     <controls:Tag Content="New" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
                     <TextBlock VerticalAlignment="Center"
                                Text="ID 812340 × 918207"
@@ -136,7 +135,7 @@
                 <controls:Card Header="Resolution">
                     <StackPanel Margin="16">
                         <TextBlock Text="Status" Margin="0,0,0,6" />
-                        <ComboBox SelectedIndex="1" Margin="0,0,0,12">
+                        <ComboBox SelectedIndex="0" Margin="0,0,0,12">
                             <ComboBoxItem Content="New" />
                             <ComboBoxItem Content="In progress" />
                             <ComboBoxItem Content="Resolved" />

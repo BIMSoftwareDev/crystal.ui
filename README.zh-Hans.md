@@ -85,7 +85,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 ### 2. 在 `App.xaml` 中配置
 
-引入根字典 `CrystalTheme` — 它会自动加载度量、阴影、圆角刻度和所选主题（`Light` 或 `Dark`），并在 `IncludeControls="True"` 时把基础样式应用到所有原生 WPF 控件（`DatePicker`、`Calendar` 和 `RichTextBox` 保留 Windows 默认样式。）：
+引入根字典 `CrystalTheme` — 它会自动加载度量、阴影、圆角刻度和所选主题（`Light`、`Dark` 或 High Contrast），并在 `IncludeControls="True"` 时把基础样式应用到所有原生 WPF 控件（`DatePicker`、`Calendar` 和 `RichTextBox` 保留 Windows 默认样式。）：
 
 ```xml
 <Application x:Class="MyApp.App"

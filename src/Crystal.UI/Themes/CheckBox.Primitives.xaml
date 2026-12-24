@@ -53,10 +53,7 @@
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualStateGroup.Transitions>
-                                    <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Fast}">
-                                        <VisualTransition.GeneratedEasingFunction>
-                                            <CubicEase EasingMode="EaseOut" />
-                                        </VisualTransition.GeneratedEasingFunction>
+                                    <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Fast}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Standard}">
                                     </VisualTransition>
                                 </VisualStateGroup.Transitions>
 
@@ -124,7 +121,7 @@
                                       VerticalAlignment="Center"
                                       Data="{StaticResource Crystal.Geometry.CheckMark}"
                                       Stroke="{Binding Path=(controls:CheckBoxAssist.CheckedForeground), RelativeSource={RelativeSource TemplatedParent}}"
-                                      StrokeThickness="1.4"
+                                      StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Medium}"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"
                                       StrokeLineJoin="Round" />

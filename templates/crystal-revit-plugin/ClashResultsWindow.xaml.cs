@@ -12,6 +12,10 @@ public partial class ClashResultsWindow : CrystalWindow
 {
     private readonly WindowPlacement _placement = WindowPlacement.For("ClashResultsWindow");
 
+    /// <summary>Raised by "Search again"; the pane ViewModel (which created this window) subscribes
+    /// and runs the search through the same ExternalEvent recipe as the pane button.</summary>
+    public event EventHandler? RescanRequested;
+
     public ClashResultsWindow()
     {
         // One shared CrystalTheme for the whole Revit session (building a theme costs hundreds of
@@ -45,14 +49,26 @@ public partial class ClashResultsWindow : CrystalWindow
             Filter = "CSV files (*.csv)|*.csv",
             FileName = "clashes.csv",
         };
-        if (dialog.ShowDialog() != true)
+
+        // Owned by this window: in Revit there is no Application.Current to own the dialog.
+        if (dialog.ShowDialog(this) != true)
             return;
 
-        var lines = new List<string> { "Id,Severity,ElementA,ElementB" };
-        foreach (var result in _results)
-            lines.Add($"{result.Id},{result.Severity},{EscapeCsv(result.ElementA)},{EscapeCsv(result.ElementB)}");
-        File.WriteAllLines(dialog.FileName, lines);
-        ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
+        try
+        {
+            var lines = new List<string> { "Id,Severity,ElementA,ElementB" };
+            foreach (var result in _results)
+                lines.Add(string.Join(",", EscapeCsv(result.Id), EscapeCsv(result.Severity), EscapeCsv(result.ElementA), EscapeCsv(result.ElementB)));
+
+            // UTF-8 with BOM: Excel reads it correctly (plain UTF-8 garbles non-ASCII names).
+            File.WriteAllText(dialog.FileName, string.Join(Environment.NewLine, lines) + Environment.NewLine, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}", SnackbarKind.Success);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+            ShowSnackbar("Could not save the report. Close the file in Excel and try again.", SnackbarKind.Error);
+        }
     }
 
     private static string EscapeCsv(string value)
@@ -61,23 +77,5 @@ public partial class ClashResultsWindow : CrystalWindow
         return quote + value.Replace(quote.ToString(), new string(quote, 2)) + quote;
     }
 
-    private void OnRescanClick(object sender, RoutedEventArgs e) => _ = RescanAsync();
-
-    private async Task RescanAsync()
-    {
-        ShowSnackbar("Searching…", SnackbarKind.Loading);
-        try
-        {
-            var found = await new ClashScanService().FindClashesAsync(
-                string.Empty, string.Empty, 10, new Progress<double>(), CancellationToken.None);
-            ShowResults(found);
-            DismissCurrentSnackbar();
-            ShowSnackbar($"Clash search complete: {found.Count} clashes", SnackbarKind.Success);
-        }
-        catch (Exception)
-        {
-            DismissCurrentSnackbar();
-            ShowSnackbar("Clash search failed. See the Revit Output window for details.", SnackbarKind.Error);
-        }
-    }
+    private void OnRescanClick(object sender, RoutedEventArgs e) => RescanRequested?.Invoke(this, EventArgs.Empty);
 }

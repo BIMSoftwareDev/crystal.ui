@@ -60,7 +60,7 @@
                                           VerticalAlignment="Center"
                                           Data="{TemplateBinding IconGeometry}"
                                           Stroke="{TemplateBinding IconForeground}"
-                                          StrokeThickness="1.6"
+                                          StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Strong}"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round" />
@@ -134,7 +134,7 @@
 
                                     <Button x:Name="PART_CopyTextButton"
                                             Grid.Column="1"
-                                            Margin="{DynamicResource Crystal.Spacing.Xs}"
+                                            Margin="{DynamicResource Crystal.Margin.Xs}"
                                             VerticalAlignment="Top"
                                             Visibility="Collapsed"
                                             Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -148,7 +148,7 @@
                                               Stretch="Uniform"
                                               Data="{StaticResource Crystal.Geometry.Dialog.Copy}"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
-                                              StrokeThickness="1.4"
+                                              StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Medium}"
                                               StrokeStartLineCap="Round"
                                               StrokeEndLineCap="Round"
                                               StrokeLineJoin="Round" />

@@ -96,6 +96,7 @@ var culture = settings.Language switch
     _ => "en-US",
 };
 CultureInfo.CurrentUICulture = new CultureInfo(culture);
+CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture;
 ```
@@ -120,6 +121,13 @@ Per-culture formats: `CrystalStrings` contains the complete sentences and `Forma
 ```csharp
 string.Format(CultureInfo.CurrentCulture, CrystalStrings.ActionbarSelectionFormat, count)
 ```
+
+**Progress percentages and the custom-format trap.** `ProgressControl` renders its percentage with the
+culture's percent pattern (`P0`) over the 0–1 fraction when no custom format is set, so 50 of 100 renders
+`50 %` (and `%50` in tr-TR). A custom `PercentageStringFormat` instead receives the percentage already
+scaled to **0–100** (`42.5`, not `0.425`): a format such as `"0"` therefore renders the number without a
+percent sign (append it yourself, e.g. `0"%"`), and passing the raw 0–1 fraction to a custom format
+renders `0`. Prefer leaving the format unset and letting `P0` localize the pattern.
 
 ## Right-to-left languages
 
@@ -146,8 +154,9 @@ use a satellite at all; an RTL add-in is out of scope of this library.
 
 The satellite lookup is the standard .NET resource fallback (exact culture, then parents, then the
 neutral English). Regional spellings without their own satellite resolve to the nearest shipped one:
-`pt-PT`/`pt-AO` → `pt`, `nb-NO`/`nn-NO` → `nb`, `zh-CN`/`zh-SG` → `zh-Hans`, `zh-TW`/`zh-HK` →
-`zh-Hant`, `en-GB`/`en-AU` → neutral English. `zh-CN`, `zh-TW` and `pt-PT` are covered by tests.
+`pt-PT`/`pt-AO` → `pt`, `nb-NO` → `nb`, `zh-CN`/`zh-SG` → `zh-Hans`, `zh-TW`/`zh-HK` →
+`zh-Hant`, `en-GB`/`en-AU` → neutral English. `zh-CN`, `zh-TW`, `pt-PT`, `zh-SG`, `zh-HK` and `pt-AO` are covered by tests; `nn-NO` has no satellite
+(`nn` is not a parent of `nb`) and falls back to neutral English, as do `en-GB`/`en-AU`.
 
 ## What is localized, what is not
 

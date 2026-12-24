@@ -68,7 +68,7 @@
                                       RenderTransformOrigin="0.5,0.5"
                                       Data="{StaticResource Crystal.Geometry.Snackbar.SpinnerArc}"
                                       Stroke="{DynamicResource Crystal.Brush.Banner.Info.Icon}"
-                                      StrokeThickness="1.75"
+                                      StrokeThickness="{DynamicResource Crystal.Icon.StrokeThickness.Bold}"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round">
                                     <Path.RenderTransform>

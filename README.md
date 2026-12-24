@@ -107,7 +107,7 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 
 ### 2. Wiring it up in `App.xaml`
 
-Include the root `CrystalTheme` dictionary — it automatically loads the metrics, shadows, the radius scale and the chosen theme (`Light` or `Dark`) and, with `IncludeControls="True"`, applies the base styles to the stock WPF controls the theme covers (`DatePicker`, `Calendar` and `RichTextBox` keep the default Windows styles):
+Include the root `CrystalTheme` dictionary — it automatically loads the metrics, shadows, the radius scale and the chosen theme (`Light`, `Dark` or High Contrast) and, with `IncludeControls="True"`, applies the base styles to the stock WPF controls the theme covers (`DatePicker`, `Calendar` and `RichTextBox` keep the default Windows styles):
 
 ```xml
 <Application x:Class="MyApp.App"

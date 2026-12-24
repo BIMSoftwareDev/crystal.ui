@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI">
 
+    <!-- Dialogs from the pane render here: DialogHost.Show(content, "ClashSearch"). One host per pane. -->
+    <controls:DialogHost Identifier="ClashSearch">
     <Grid Background="{DynamicResource Crystal.Brush.Background}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -100,4 +102,5 @@
                            Placement="BottomCenter"
                            Margin="12" />
     </Grid>
+    </controls:DialogHost>
 </UserControl>

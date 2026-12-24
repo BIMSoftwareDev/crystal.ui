@@ -272,10 +272,7 @@
 
                                                 <VisualStateGroup x:Name="CheckStates">
                                                     <VisualStateGroup.Transitions>
-                                                        <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Normal}">
-                                                            <VisualTransition.GeneratedEasingFunction>
-                                                                <QuadraticEase EasingMode="EaseOut" />
-                                                            </VisualTransition.GeneratedEasingFunction>
+                                                        <VisualTransition GeneratedDuration="{StaticResource Crystal.Motion.Normal}" GeneratedEasingFunction="{StaticResource Crystal.Easing.Quadratic}">
                                                         </VisualTransition>
                                                     </VisualStateGroup.Transitions>
                                                     <VisualState x:Name="Unchecked" />
@@ -341,7 +338,7 @@
                                           PopupAnimation="Fade"
                                           AllowsTransparency="True">
                             <ContentControl x:Name="PART_PopupContentControl"
-                                            Margin="{DynamicResource Crystal.Spacing.Md}"
+                                            Margin="{DynamicResource Crystal.Margin.Md}"
                                             Content="{TemplateBinding PopupContent}"
                                             ContentTemplate="{TemplateBinding PopupContentTemplate}"
                                             Focusable="False" />

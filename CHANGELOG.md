@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.14.0] — 2026-12-24
+
+### Changed
+
+- Tab indicator contrast (F10-DSGN-01/02): the Light `Tab.Indicator` moves from `Crystal.Palette.Coral.3` to `Coral.4` (2.29:1 → 3.03:1 on Muted, passing on Background/Card/Muted/Secondary), the HighContrast overlay scrim maps to `SystemColors.WindowTextColor`, and the contrast parser now reads literal and `Transparent` brushes and fails loudly on any defined brush it cannot parse (223/223 brushes per scheme; HighContrast 223 mappings of 223 defined).
+- Severity taxonomy unified (F10-UXW-01/02): stub and sample rows use only `Critical` / `Needs review` (no more `Warning`/`Info` severities), the pane severity tag colors by severity, rule tags read "Soft · under X mm" like the search window, `AbortSearch` separates the short `Status` fragment from the full Snackbar sentence (cancelled, already-running and no-model paths carry both), and the completion count pluralizes ("1 clash").
+- Naming and guards (F10-UXW-05, F10-I18N-01/03/08): the window pin toggle's automation name follows its checked state (Pin/Unpin like its tooltip), `ComboBox.SearchHint` uses the single ellipsis glyph in all 21 cultures, the caption-name guard also scans Setter-form `AutomationProperties.Name`, and the pt Tab strings are pinned in tests.
+- Snapshot generator latent shapes (F10-QA-03/04): the public-API snapshot now renders sealed overrides, init-only accessors, volatile fields, event remove-accessor asymmetry, array rank, generic variance, enum underlying types, `params`/`dynamic`/tuple parameters and the obsolete error flag, so those breaking changes can no longer pass silently.
+
+### Added
+
+- `CrystalThemeKeys` constants for every Metrics token (F10-DSGN-08): 31 new constants (FontWeight, Margin.Xs–Lg, Easing, Icon stroke thickness, Padding.ToolTip, Window sizes).
+- Per-name test gate (F10-QA-05): CI pins the sorted test-name list per framework (`.github/test-names/`) next to the totals, so a deleted case compensated by a new one still fails.
+- MIGRATION walkthrough completed (F10-DOCS-01): entries for 1.10.2, 1.10.3, 1.11.0, 1.12.0 and 1.13.0, enforced by `bump_version.py --check` requiring the current version's bullet; RELEASE checklist gains the MIGRATION, labeling and PERF re-record steps plus compare-link/attestation verification (F10-DOCS-02/07, F10-PM-02/04), the docs index lists `releases/` (F10-DOCS-04), and all 13 READMEs gain the round-10 audit row and blockquote links (F10-DOCS-03).
+- SBOM identifiers (F10-UP-02/OPS-05): dependency components carry `purl`/`bom-ref`, embedded third-party components carry stable `bom-ref` ids, and a licence lookup failure now warns instead of silently shipping an unlicensed entry.
+- PERF header synced (F10-QA-12/F10-PERF-02): the perf test header quotes the current budgets and the relative-with-cap window budget; PERF.md states the recorded run is provenance, not freshness.
+
 ## [1.13.0] — 2026-12-24
 
 ### Changed

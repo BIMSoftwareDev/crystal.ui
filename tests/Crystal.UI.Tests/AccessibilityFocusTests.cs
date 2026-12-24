@@ -267,10 +267,12 @@ public class AccessibilityFocusTests
             return null;
         }
 
-        // IsFocusVisible is the assist-property translation of keyboard focus: the check-box and
-        // switch templates drive PART_FocusRing from it instead of IsKeyboardFocused directly.
+        // IsFocusVisible / IsKeyboardFocusVisible are assist-property translations of keyboard
+        // focus: the check-box, switch and tree-view templates drive PART_FocusRing from them
+        // instead of IsKeyboardFocused directly. The IsKeyboardFocus prefix also covers
+        // IsKeyboardFocused and IsKeyboardFocusWithin.
         bool MentionsKeyboardFocus(string? value) =>
-            value is not null && (value.Contains("IsKeyboardFocused") || value.Contains("IsKeyboardFocusWithin") || value.Contains("IsFocusVisible"));
+            value is not null && (value.Contains("IsKeyboardFocus") || value.Contains("IsFocusVisible"));
 
         bool ConditionMentionsFocus(XElement trigger)
         {

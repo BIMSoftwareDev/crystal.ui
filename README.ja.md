@@ -22,8 +22,7 @@
 
 > **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
 > fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
-> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
-> 監査ラウンド6と7は[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)と[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)にあります。
+> fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）と[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 回）と[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
 
 ## ドキュメント
 

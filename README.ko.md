@@ -22,8 +22,7 @@
 
 > **Fork.** 이 저장소는 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI)의 fork입니다.
 > fork의 패키지는 `BIMSoftwareDev.Crystal.UI`(NuGet), 저장소는 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)입니다.
-> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)(4차), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)(5차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
-> 감사 라운드 6과 7은 [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)와 [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)에 있습니다.
+> fork의 변경 사항은 [CHANGELOG.md](CHANGELOG.md), 감사 보고서는 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)(1차)와 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)(2차), [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)(4차), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)(5차), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(6차), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(7차), 참여 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.
 
 ## 문서
 

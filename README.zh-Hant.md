@@ -22,8 +22,7 @@
 
 > **Fork。** 本儲存庫是 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 的 fork。
 > fork 的套件為 `BIMSoftwareDev.Crystal.UI`（NuGet），儲存庫為 [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui)。
-> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪）與 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 輪）與 [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
-> 第 6 輪和第 7 輪稽核見 [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) 與 [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)。
+> fork 的變更記錄在 [CHANGELOG.md](CHANGELOG.md)，稽核見 [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 輪）與 [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 輪）與 [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 輪）與 [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 輪）與[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 輪）與[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 輪），參與規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文件
 

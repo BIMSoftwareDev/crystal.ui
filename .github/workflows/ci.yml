@@ -270,12 +270,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The test legs upload a single TestResults path, so the artifact root holds the files
+      # directly (least-common-ancestor stripping); downloading the merged artifacts into
+      # TestResults/ restores the layout the gates script below reads.
       - name: Download test results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: test-results-*
           merge-multiple: true
-          path: .
+          path: TestResults
 
       - name: Test gates (trx counters, test totals + per-TFM line coverage)
         shell: pwsh

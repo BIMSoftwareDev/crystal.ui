@@ -161,17 +161,10 @@ namespace Crystal.UI.Controls
         /// </summary>
         private static string? SynthesizeRailItemName(FirstLevelNavigationItem item, ToggleButton toggle)
         {
-            if (FindDescendant<PackIcon>(toggle) is { Kind: not PackIconKind.None } packIcon)
-            {
-                return packIcon.Kind.ToString();
-            }
-
-            if (FindNamedDescendant(toggle) is { } elementName)
-            {
-                return elementName;
-            }
-
-            return item.Icon switch
+            // Model-icon shapes first (deterministic, independent of how fully the toggle
+            // template has realized its icon presenter yet), then the realized descendants
+            // (which cover the IconTemplate-only shape).
+            var fromModel = item.Icon switch
             {
                 PackIconKind kind when kind != PackIconKind.None => kind.ToString(),
                 PackIcon icon when icon.Kind != PackIconKind.None => icon.Kind.ToString(),
@@ -179,6 +172,17 @@ namespace Crystal.UI.Controls
                 FrameworkElement element when !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) => AutomationProperties.GetName(element),
                 _ => null,
             };
+            if (fromModel is not null)
+            {
+                return fromModel;
+            }
+
+            if (FindDescendant<PackIcon>(toggle) is { Kind: not PackIconKind.None } packIcon)
+            {
+                return packIcon.Kind.ToString();
+            }
+
+            return FindNamedDescendant(toggle);
         }
 
         private static string? FindNamedDescendant(DependencyObject root)

@@ -230,7 +230,8 @@ public class NavigationFunnelTests
                 var toggle = FindToggle(host, item);
                 PumpUntil(
                     () => AutomationProperties.GetName(toggle) == "Accessibility",
-                    "the rail toggle name is synthesized from the realized pack icon");
+                    "the rail toggle name is synthesized from the realized pack icon",
+                    () => $"name='{AutomationProperties.GetName(toggle)}' label='{item.Label}'");
                 Assert.Null(item.Label);
             }
             finally

@@ -32,7 +32,7 @@ public class TreeViewSelectionTests
         public override string ToString() => Name;
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
+    private static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
     {
         var frame = new DispatcherFrame();
         for (var i = 0; i < 250 && !condition(); i++)
@@ -44,7 +44,7 @@ public class TreeViewSelectionTests
             frame.Continue = true;
         }
 
-        Assert.True(condition(), because);
+        Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
     }
 
     private static CrystalTreeView Realize(CrystalTreeView tree)
@@ -95,14 +95,19 @@ public class TreeViewSelectionTests
     {
         StaRunner.Run(() =>
         {
-            var tree = NewTree(out _, out _, out var leaf, checkboxes: false);
+            var tree = NewTree(out var root, out _, out var leaf, checkboxes: false);
             Realize(tree);
 
             tree.BindableSelectedItem = leaf;
 
             PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),
-                "the deep item becomes selected after its collapsed ancestors expand");
+                "the deep item becomes selected after its collapsed ancestors expand",
+                () =>
+                {
+                    var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
+                    return $"selected={tree.SelectedItem} bindable={tree.BindableSelectedItem} rootExpanded={rootContainer?.IsExpanded} rootHasItems={rootContainer?.HasItems} rootItems={rootContainer?.Items.Count}";
+                });
         });
     }
 

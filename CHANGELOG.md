@@ -4,6 +4,25 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.30.2] — 2026-12-25
+
+### Changed
+
+- The release snapshot classifier now catches breaking additions and header changes (round-15 F15-PM-01): adding a member to an interface, adding an abstract member to an abstract type, removing header tokens (base type, implemented interfaces, kind), or adding non-interface header tokens (sealing, abstract/static, generic constraints) is a breaking diff; a pure interface addition stays legal. The classifier is extracted to `classify_snapshot_diff` and pinned by 21 synthetic cases in `tools/test_bump_version.py`, executed in CI.
+- Deprecation transitions no longer false-fire as removals (round-15 F15-PM-02): `[Obsolete]` segments are normalized out of the snapshot diff, so adding, rewording or lifting a deprecation with membership unchanged is non-breaking - but newly deprecated members now require a `### Deprecated` CHANGELOG entry.
+- Breaking labels must carry substance (round-15 F15-PM-03/F15-PM-07): a `### Breaking (errata)` / `### Breaking` heading now requires bullets, and every removed member/type name from the gate's own diff must appear in the section or the MIGRATION bullet. Removed shipped theme `x:Key`s are classified like removed members and must be named in the MIGRATION bullet.
+- The MIGRATION gate verifies guidance, not just existence (round-15 F15-PM-08): bullets are parsed only under the walkthrough heading, must be newest-first with at least 40 characters of guidance, and the required set is the union of CHANGELOG sections and merged v-tags plus the current version (floor pinned at 1.3.0); bullets for unreleased versions fail.
+- The publish-or-pause decision point is enforced (round-15 F15-PM-04/F15-PM-05/F15-PM-09): a new MINOR train whose consecutive re-forgiven count would exceed 12 fails `--check` unless it publishes or carries a dated waiver line in `docs/RELEASE.md` (PATCH releases ride the 1.30.0 #12 stamp); `published` stamps must cite nuget.org liveness and the publish run id; date expiries are capped at 366 days; pre-1.25.0 stamps must carry their retroactive markers and later stamps must not. Version bumps accept exactly patch+1, the next MINOR, or the next MAJOR above the latest merged tag, and stamp requirements are bounded to released trains plus the current train.
+- The 2.0 removal story is now an inventory (round-15 F15-PM-06/F15-PM-10): `docs/2.0-REMOVALS.md` lists all 76 `[Obsolete]`-promised removals (35 converter types, 29 `CrystalThemeKeys` aliases, 4 `DialogHost` static methods, 3 `GroupBoxAssist` members, 3 `CrystalStrings` aliases, 2 `SideNavigation` dependency properties), generated from the snapshot by `tools/gen_2_0_removals.py` and drift-guarded by `--check`, with an explicit 2.0 breaking budget (the inventory only) and the support transition (support moves to 2.x at 2.0.0; the final 1.x gets security fixes for a 90-day overlap) mirrored in `docs/SEMVER.md`, `docs/ROADMAP.md`, `.github/SUPPORT.md` and `SECURITY.md`.
+- The PERF citation is verified, not just shaped (round-15 F15-PM-11): in CI, `--check` verifies the cited run id and its headSha via `gh` (explicit repository slug), and a headroom value that cannot be recomputed now fails instead of being skipped.
+
+### Fixed
+
+- `CrystalStrings.Get` no longer silently leaks a missing resource key name (round-15 F15-I18N-06): the missing-neutral branch fails loud via `Debug.Fail` in debug builds, and a new mapping fact pins every public string property to a non-empty value that is not a key name under en-US and de-DE. The pt/pt-BR pin comment now counts the eight differing keys correctly (F15-I18N-05).
+- Documentation index now lists the round-14 and round-15 audits, `EXECUTED-COVERAGE.md` and `2.0-REMOVALS.md` (round-15 F15-DOCS-02); `docs/SEMVER.md` no longer excepts the `Crystal.UI.Internal` namespace the snapshot no longer excludes (F15-DOCS-03); `docs/LOCALIZATION.md` counts five routed commands with four distinct texts (F15-DOCS-05); the README "About" sentences name .NET 10 in all 12 READMEs (nuget README regenerated) (F15-DOCS-07).
+
+Gate totals 569/518/500, LogicTests 58. PERF re-recorded from run 51823227447 (coverage 62.3/58.0/57.7 unchanged).
+
 ## [1.30.1] — 2026-12-25
 
 ### Fixed

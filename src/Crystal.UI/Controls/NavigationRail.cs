@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -17,7 +18,9 @@ namespace Crystal.UI.Controls
         // Items already traced as unnameable, so container regeneration does not spam the trace.
         private readonly HashSet<INavigationItem> _unnamedRailItems = [];
 
-        private readonly HashSet<ToggleButton> _railNameHookedToggles = [];
+        private readonly HashSet<INavigationItem> _railObservedItems = [];
+
+        private readonly HashSet<ToggleButton> _railSynthesizedToggles = [];
 
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
@@ -111,18 +114,22 @@ namespace Crystal.UI.Controls
                     continue;
                 }
 
-                // The Label binding can re-push (null) after generation-time application;
-                // re-apply on Loaded and once more at Background priority, when bindings
-                // have settled (Loaded may never fire for a detached toggle).
-                if (_railNameHookedToggles.Add(toggle))
+                if (_railObservedItems.Add(navigationItem) && navigationItem is INotifyPropertyChanged notifying)
                 {
-                    toggle.Loaded += OnRailToggleLoaded;
-                    toggle.Dispatcher.BeginInvoke(
-                        System.Windows.Threading.DispatcherPriority.Background,
-                        new Action(ApplySynthesizedRailNames));
+                    notifying.PropertyChanged += OnRailItemPropertyChanged;
                 }
 
-                if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(toggle)))
+                if (!string.IsNullOrWhiteSpace(navigationItem.Label))
+                {
+                    if (AutomationProperties.GetName(toggle) != navigationItem.Label)
+                    {
+                        AutomationProperties.SetName(toggle, navigationItem.Label);
+                    }
+
+                    continue;
+                }
+
+                if (_railSynthesizedToggles.Contains(toggle))
                 {
                     continue;
                 }
@@ -130,7 +137,13 @@ namespace Crystal.UI.Controls
                 var synthesizedName = SynthesizeRailItemName(navigationItem, toggle);
                 if (synthesizedName is not null)
                 {
+                    // Deterministic against binding timing (round-12 F12-CMP-12 follow-up):
+                    // the template's {Binding Label} would re-push its null over a plain
+                    // SetName whenever it (re)evaluates, so the synthesized name replaces the
+                    // binding; later Label changes re-apply through OnRailItemPropertyChanged.
+                    System.Windows.Data.BindingOperations.ClearBinding(toggle, AutomationProperties.NameProperty);
                     AutomationProperties.SetName(toggle, synthesizedName);
+                    _railSynthesizedToggles.Add(toggle);
                 }
                 else if (_unnamedRailItems.Add(navigationItem))
                 {
@@ -140,7 +153,34 @@ namespace Crystal.UI.Controls
             }
         }
 
-        private void OnRailToggleLoaded(object sender, RoutedEventArgs e) => ApplySynthesizedRailNames();
+        private void OnRailItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(NavigationItem.Label))
+            {
+                ApplySynthesizedRailNames();
+            }
+        }
+
+        /// <summary>Detaches the rail's item subscriptions with the control (round-12 F12-CMP-14 follow-up).</summary>
+        public NavigationRail()
+        {
+            Unloaded += OnRailUnloaded;
+        }
+
+        private void OnRailUnloaded(object sender, RoutedEventArgs e)
+        {
+            foreach (var item in _railObservedItems)
+            {
+                if (item is INotifyPropertyChanged notifying)
+                {
+                    notifying.PropertyChanged -= OnRailItemPropertyChanged;
+                }
+            }
+
+            _railObservedItems.Clear();
+            _railSynthesizedToggles.Clear();
+            _unnamedRailItems.Clear();
+        }
 
         private ToggleButton? FindRailToggle(FirstLevelNavigationItem item)
         {

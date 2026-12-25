@@ -95,7 +95,7 @@ public class TreeViewSelectionTests
     {
         StaRunner.Run(() =>
         {
-            var tree = NewTree(out var root, out _, out var leaf, checkboxes: false);
+            var tree = NewTree(out var root, out var child, out var leaf, checkboxes: false);
             Realize(tree);
 
             tree.BindableSelectedItem = leaf;
@@ -106,7 +106,8 @@ public class TreeViewSelectionTests
                 () =>
                 {
                     var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
-                    return $"selected={tree.SelectedItem} bindable={tree.BindableSelectedItem} rootExpanded={rootContainer?.IsExpanded} rootHasItems={rootContainer?.HasItems} rootItems={rootContainer?.Items.Count}";
+                    var childContainer = rootContainer?.ItemContainerGenerator.ContainerFromItem(child) as TreeViewItem;
+                    return $"selected={tree.SelectedItem} bindable={tree.BindableSelectedItem} rootExpanded={rootContainer?.IsExpanded} rootHasItems={rootContainer?.HasItems} rootItems={rootContainer?.Items.Count} childExists={childContainer is not null} childExpanded={childContainer?.IsExpanded} rootGen={rootContainer?.ItemContainerGenerator.Status}";
                 });
         });
     }

@@ -465,6 +465,13 @@ public class ThemeManagerTests
     {
         StaRunner.Run(() =>
         {
+            // Force the factory path deterministically: ResolveSource prefers the active
+            // instance's scheme when it matches the requested variant, so a leftover
+            // HighContrast global theme from another fact would skip the poisoned factory.
+            var initialTheme = ThemeManager.Theme;
+            try
+            {
+            ThemeManager.SetTheme(CrystalThemeVariant.Light);
             var field = typeof(ElevationInfo).GetField("_snapshotFactories", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.NotNull(field);
             var factories = (System.Collections.Concurrent.ConcurrentDictionary<CrystalThemeVariant, Lazy<System.Windows.ResourceDictionary>>)field!.GetValue(null)!;
@@ -488,6 +495,11 @@ public class ThemeManagerTests
             finally
             {
                 factories.TryRemove(variant, out _);
+            }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initialTheme);
             }
         });
     }

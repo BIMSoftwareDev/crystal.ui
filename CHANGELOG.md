@@ -4,6 +4,32 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.28.0] — 2026-12-25
+
+### Added
+
+- Directional margin tokens completed: `Crystal.Margin.Bottom.Dp6`/`Md`/`Xl`, `Crystal.Margin.Top.Xl` and `Crystal.Margin.Right.Xl`, with matching `CrystalThemeKeys.Margins` constants, so every side x step combination (Dp2/Dp6/Xs/Sm/Md/Lg/Xl) exists (F14-ARCH-12).
+- The `crystal:` XAML prefix now also resolves the `Crystal.UI.Windows.Options` namespace (`XmlnsDefinition` added), so `CrystalDialogOptions` is reachable by prefix like every other public namespace (F14-ARCH-09).
+
+### Changed
+
+- Template pane re-arm preserves user state (template-only): hide/show or dock/float unload/load cycles now carry the element sets, tolerance, last status and results over to the fresh ViewModel instead of resetting them to defaults (F14-CON-03).
+- Template handler lifecycle (template-only): `ClashSearchHandler.DisposeEvent()` releases the rooted `ExternalEvent` when the plugin stops, the startup wiring captures the handler instance instead of re-reading the static getter per raise, and a not-initialized/disposed handler now reports "Search handler is not available" instead of the misleading "Revit is busy right now" (F14-CON-05). The `SearchWiring` hook is backed by a volatile field and traces when a ViewModel is created unwired (F14-ARCH-11).
+- ThemeManager robustness: overlapping `RefreshAllMotionDurations` calls announce only for the latest generation, and operations aborted by dispatcher teardown no longer strand the pending count (F14-ARCH-03); a failed elevation snapshot creation evicts its single-flight factory so the next caller retries instead of rethrowing a cached exception forever (F14-ARCH-04); `Theme` is backed by a volatile field and dispatcher-less hosts get a traced check against the first-registered dispatcher in `VerifyAccess` instead of a no-op (F14-ARCH-05).
+- `SharedResourceDictionary` copy is cycle-safe inside the snapshot's own merged graph: a cyclic internal graph now throws `InvalidOperationException` into the existing rollback path instead of recursing to a process-fatal `StackOverflowException` (F14-ARCH-06).
+- `ShadowConverter` clone cache is bounded (64 entries, FIFO eviction), mirroring the shadow-mask cache cap (F14-ARCH-07).
+- Dialog options copy is single-sourced: `CrystalDialogOptions.CopyTo` (internal) is the one option list consumed by the hosting capture path, replacing the duplicated hand-mirrored assignments (F14-ARCH-09).
+- Templates package README states the correct default variant (`.NET 10`) and the full flag precedence including `--net8`; the generated project README carries the same precedence sentence (F14-CON-01). The REVIT-PLUGIN upgrade procedure now reads the effective variant from the existing csproj, reuses the same `-n` name, and lists every behaviour-carrying template file including `ClashCsvExport.cs` (F14-CON-02).
+
+### Fixed
+
+- Template trace-log lifecycle (template-only): trace-listener registration is idempotent, `Trace.AutoFlush` is captured and restored on plugin stop, `SearchLogPath` is cleared on stop so failure sentences stop promising log details nobody writes, and `RevitThemeSync.Attach` no longer double-subscribes (F14-CON-04).
+- Removed the unused internal `ClearText` helper (F14-ARCH-08; `AssemblyTextFileReader` is retained — `PackIconDataFactory` consumes its read extension).
+- Public-API snapshot guard no longer excludes the `Crystal.UI.Internal` namespace wholesale (dead filter today — its types are internal — removed so any future public type there is guarded) (F14-ARCH-10, partial: the actual-snapshot write location is unchanged).
+- Docs: REVIT-PLUGIN section-5 snippets synced with the shipped template (culture-correct completion wording with the simulated-results disclosure, the guarded `AddAndRaise` raise helper, the full dispatcher-capture throw message) and pinned by extended `RevitPluginGuideTests` asserts covering section 4-6 shapes and the Templates README (F14-DOCS-02).
+
+Gate totals 534/483/465, LogicTests 57. PERF re-recorded from run 51795477621 (coverage 61.1/56.5/56.2).
+
 ## [1.27.0] — 2026-12-25
 
 ### Added

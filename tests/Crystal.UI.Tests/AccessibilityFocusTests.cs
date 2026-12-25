@@ -1346,19 +1346,85 @@ public class AccessibilityFocusTests
             return thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0;
         }
 
-        if (value is not null && value.GetType().Name == "ResourceReferenceExpression")
+        // Tokenized thickness (round-15 F15-DSGN-02): a {DynamicResource Crystal.BorderThickness}
+        // setter holds a deferred resource-reference expression until a theme resolves it.
+        // Hunt the token key wherever the expression carries it (property/field values or
+        // its text form) and resolve it against the Metrics token values, so a tokenized
+        // ring counts exactly like the literal it replaced.
+        foreach (var key in CandidateResourceKeys(value))
         {
-            var key = value.GetType().GetProperty("ResourceKey")?.GetValue(value) as string;
-            return key == "Crystal.BorderThickness" || key == "Crystal.FocusVisual.FrameThickness";
+            if (TokenThicknesses.Value.TryGetValue(key, out var tokenThickness)
+                && (tokenThickness.Left > 0 || tokenThickness.Top > 0 || tokenThickness.Right > 0 || tokenThickness.Bottom > 0))
+            {
+                return true;
+            }
         }
 
-        // Deferred/unresolved forms (markup-extension instances, deferred references):
-        // their text form still names the token.
-        var text = value?.ToString();
-        return text is not null
-               && (text.IndexOf("Crystal.BorderThickness", StringComparison.Ordinal) >= 0
-                   || text.IndexOf("Crystal.FocusVisual.FrameThickness", StringComparison.Ordinal) >= 0);
+        return false;
     }
+
+    private static System.Collections.Generic.IEnumerable<string> CandidateResourceKeys(object? value)
+    {
+        if (value is null)
+        {
+            yield break;
+        }
+
+        var type = value.GetType();
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        foreach (var property in type.GetProperties(flags))
+        {
+            if (property.GetIndexParameters().Length == 0
+                && property.GetValue(value)?.ToString() is { } keyText
+                && keyText.StartsWith("Crystal.", StringComparison.Ordinal))
+            {
+                yield return keyText;
+            }
+        }
+
+        foreach (var field in type.GetFields(flags))
+        {
+            if (field.GetValue(value)?.ToString() is { } keyText
+                && keyText.StartsWith("Crystal.", StringComparison.Ordinal))
+            {
+                yield return keyText;
+            }
+        }
+
+        var text = value.ToString();
+        if (text is not null)
+        {
+            foreach (Match match in Regex.Matches(text, @"Crystal\.[A-Za-z0-9_.]+"))
+            {
+                yield return match.Value;
+            }
+        }
+    }
+
+    private static readonly Lazy<IReadOnlyDictionary<string, Thickness>> TokenThicknesses = new(() =>
+    {
+        var map = new Dictionary<string, Thickness>(StringComparer.Ordinal);
+        var metricsPath = Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml");
+        foreach (Match match in Regex.Matches(File.ReadAllText(metricsPath), "<Thickness\\s+x:Key=\"(Crystal\\.[^\"]+)\"[^>]*>\\s*([^<]+?)\\s*</Thickness>"))
+        {
+            var parts = match.Groups[2].Value.Trim().Split(',');
+            if (parts.Length == 1
+                && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var uniform))
+            {
+                map[match.Groups[1].Value] = new Thickness(uniform);
+            }
+            else if (parts.Length == 4
+                     && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var left)
+                     && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var top)
+                     && double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var right)
+                     && double.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var bottom))
+            {
+                map[match.Groups[1].Value] = new Thickness(left, top, right, bottom);
+            }
+        }
+
+        return map;
+    });
 
 
     private static bool IsTrueValue(object? value) =>

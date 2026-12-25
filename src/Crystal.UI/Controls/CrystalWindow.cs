@@ -99,9 +99,9 @@ namespace Crystal.UI.Controls
             }
         }
 
-        // The XAML trigger sets the name from x:Static values resolved at template load;
-        // re-reading CrystalStrings here (template apply + every toggle) picks up a
-        // runtime culture switch at the next toggle (round-11 F11-I18N-01).
+        // The pin name is stable across topmost states (Window.PinName, round-14
+        // F13-UXW-06); re-reading CrystalStrings here (template apply + every toggle)
+        // still picks up a runtime culture switch at the next toggle (round-11 F11-I18N-01).
         private void ApplyPinAutomationName()
         {
             if (_pinButton is null)
@@ -109,8 +109,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            var text = (_pinButton.IsChecked ?? Topmost) ? CrystalStrings.WindowUnpinToolTip : CrystalStrings.WindowPinToolTip;
-            AutomationProperties.SetName(_pinButton, text);
+            AutomationProperties.SetName(_pinButton, CrystalStrings.WindowPinName);
 
             // No local ToolTip write (round-12 F12-CMP-12): the style trigger owns the
             // tooltip, so a template re-apply refreshes it instead of a stale local value

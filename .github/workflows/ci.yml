@@ -654,7 +654,10 @@ jobs:
           foreach ($file in $files) {
             $tokens = $null
             $errors = $null
-            [void][System.Management.Automation.Language.Parser]::ParseInput((Get-Content -Raw -LiteralPath $file.FullName), [ref]$tokens, [ref]$errors)
+            # GitHub ${{ }} expressions are substituted by the runner before execution;
+            # neutralize them so the raw-text parse sees the script pwsh actually runs.
+            $text = (Get-Content -Raw -LiteralPath $file.FullName) -replace '\$\{\{.*?\}\}', '__GH_EXPR__'
+            [void][System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$tokens, [ref]$errors)
             if ($errors.Count -gt 0) {
               $failed++
               Write-Host "PARSE FAIL $($file.Name)"

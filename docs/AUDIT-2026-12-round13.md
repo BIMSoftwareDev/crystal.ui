@@ -353,3 +353,9 @@ Not started: slices 13-A…13-D await the owner's go-ahead.
   including the corrected SBOM step and a spot-checked Lucide component. **Round 13 is fully closed:**
   slices 13-A (1.23.0), 13-B (1.24.0), 13-C (1.24.1) and 13-D (1.25.0) all shipped; the carried P3
   tails roll to round 14 as backlog.
+
+- **1.25.1 correction shipped** (fix commit `66df60b`, release commit `7afaee6`, tag run
+  51781057097; exactly 4 release assets): the 1.25.0 SBOM's Templates `dependsOn` concatenated the
+  library purl into the first generated purl as one string (PowerShell scalar-plus-array
+  concatenation in the new graph edge); fixed to `@($libraryRef) + $generatedRefs` and verified in
+  the shipped 1.25.1 SBOM (8 separate entries, library first). No other change.

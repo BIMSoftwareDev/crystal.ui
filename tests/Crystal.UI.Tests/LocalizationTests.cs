@@ -119,10 +119,10 @@ public class LocalizationTests
         WriteCulture(() =>
         {
             CultureInfo.CurrentUICulture = new CultureInfo("pt-BR");
-            Assert.Equal("Nenhum resultado", CrystalStrings.ComboBoxNotFoundText);
+            Assert.Equal("Nenhum resultado encontrado.", CrystalStrings.ComboBoxNotFoundText);
 
             CultureInfo.CurrentUICulture = new CultureInfo("pt-PT");
-            Assert.Equal("Sem resultados", CrystalStrings.ComboBoxNotFoundText);
+            Assert.Equal("Não foram encontrados resultados.", CrystalStrings.ComboBoxNotFoundText);
         });
     }
 
@@ -313,7 +313,7 @@ public class LocalizationTests
                 Assert.Equal("Deslocar separadores para a frente", CrystalStrings.TabScrollForward);
                 Assert.Equal("Deslocar separadores para trás", CrystalStrings.TabScrollBackward);
                 Assert.Equal("Novo separador", CrystalStrings.TabNewTab);
-                Assert.Equal("Sem dados para exibir", CrystalStrings.DataGridEmptyText);
+                Assert.Equal("Nenhum dado para exibir.", CrystalStrings.DataGridEmptyText);
                 Assert.Equal("Manter a janela sempre à frente", CrystalStrings.WindowPinToolTip);
                 Assert.Equal("Deixar de manter a janela à frente", CrystalStrings.WindowUnpinToolTip);
 

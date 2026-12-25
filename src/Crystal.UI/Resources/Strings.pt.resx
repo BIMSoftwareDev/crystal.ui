@@ -68,7 +68,7 @@
     <value>Pesquisar…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Nenhum resultado encontrado.</value>
+    <value>Não foram encontrados resultados.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Aceitar</value>

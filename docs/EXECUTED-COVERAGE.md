@@ -32,7 +32,7 @@ BannerVariant
 BaseNavigationItem
 BooleanAndConverter
 BooleanAndToVisibilityConverter
-BooleanConverter<T>
+BooleanConverter
 BooleanOrConverter
 BooleanOrToVisibilityConverter
 BrushOpacityConverter
@@ -99,6 +99,7 @@ ExpanderHeaderToggleButton
 ExpanderToggleKind
 ExpanderTogglePlacement
 FirstValidationErrorConverter
+GeneratedInternalTypeHelper
 GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
 HeightToUniformCornerRadiusConverter

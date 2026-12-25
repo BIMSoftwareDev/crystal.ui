@@ -205,19 +205,23 @@ public class StartupPerformanceTests
                 // Every variant timed (round-15 F15-PERF-01): a Dark first theme or a first
                 // HighContrast apply pays scheme parse + palette synthesis + shadow preload
                 // that a Light-only budget never saw. Same budget for each variant.
+                // Each alloc probe runs right after its own variant's timing loop, in the
+                // same warm state the Light-only probe historically measured (round-15
+                // F15-PERF-02): probing after all three variants inflated the delta with
+                // registrations/caches from the other variants' builds.
                 (lightMs, _) = MeasureTheme(CrystalThemeVariant.Light);
-                (darkMs, _) = MeasureTheme(CrystalThemeVariant.Dark);
-                (highContrastMs, _) = MeasureTheme(CrystalThemeVariant.HighContrast);
                 lightAllocMb = MeasuredAllocMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
                     _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 });
+                (darkMs, _) = MeasureTheme(CrystalThemeVariant.Dark);
                 darkAllocMb = MeasuredAllocMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
                     _ = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
                 });
+                (highContrastMs, _) = MeasureTheme(CrystalThemeVariant.HighContrast);
             }
             finally
             {

@@ -159,7 +159,4 @@
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Sulje ilmoitus</value></data>
   <data name="Navigation.RailItem" xml:space="preserve"><value>Navigointikohde {0} / {1}</value></data>
-  <data name="TextBox.CharacterCounterFormat" xml:space="preserve">
-    <value>{0} / {1}</value>
-  </data>
 </root>

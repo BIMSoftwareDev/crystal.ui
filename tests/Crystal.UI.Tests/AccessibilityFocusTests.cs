@@ -1335,6 +1335,27 @@ public class AccessibilityFocusTests
     // GridSplitter pattern), a Background fill, or a BorderBrush together with a positive
     // BorderThickness setter in the same trigger; or, when allowSelfSetter is set (item
     // styles), on the element itself.
+    // Tokenized thickness (round-15 F15-DSGN-02): a {DynamicResource Crystal.BorderThickness}
+    // setter holds a resource-reference expression until a theme resolves it; its token
+    // value is a uniform 1 (Crystal.FocusVisual.FrameThickness is 3), so it counts as
+    // positive paint evidence exactly like the literal it replaced.
+    private static bool IsPositiveThicknessSetterValue(object? value)
+    {
+        if (value is Thickness thickness)
+        {
+            return thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0;
+        }
+
+        if (value is not null && value.GetType().Name == "ResourceReferenceExpression")
+        {
+            var key = value.GetType().GetProperty("ResourceKey")?.GetValue(value) as string;
+            return key == "Crystal.BorderThickness" || key == "Crystal.FocusVisual.FrameThickness";
+        }
+
+        return false;
+    }
+
+
     private static bool IsTrueValue(object? value) =>
         value is true || string.Equals(value?.ToString(), "True", StringComparison.OrdinalIgnoreCase);
 
@@ -1366,8 +1387,7 @@ public class AccessibilityFocusTests
         // setter in the same trigger (a ring collapsed to thickness 0 draws nothing).
         var hasPositiveThickness = setters.OfType<Setter>().Any(s =>
             s.Property.Name == "BorderThickness" &&
-            s.Value is Thickness thickness &&
-            (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0))
+            IsPositiveThicknessSetterValue(s.Value))
             || StyleHasPositiveThickness(templateStyle);
 
         foreach (var setter in setters)
@@ -1433,8 +1453,7 @@ public class AccessibilityFocusTests
             {
                 if (setter.Property.Name == "BorderThickness" &&
                     string.IsNullOrEmpty(setter.TargetName) &&
-                    setter.Value is Thickness thickness &&
-                    (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0))
+                    IsPositiveThicknessSetterValue(setter.Value))
                 {
                     return true;
                 }

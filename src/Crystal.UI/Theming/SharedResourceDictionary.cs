@@ -108,9 +108,9 @@ namespace Crystal.UI.Theming
                             throw new InvalidOperationException(
                                 $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
 
-                        // Evict a single entry instead of clearing wholesale (round-15
-                        // F15-PERF-13): one new URI must not flush every other theme snapshot.
-                        if (_sharedCache.Count >= MaxCachedSnapshots)
+                        // Trim back to the bound one entry at a time (round-15 F15-PERF-13):
+                        // never a wholesale clear of every other theme snapshot.
+                        while (_sharedCache.Count >= MaxCachedSnapshots)
                         {
                             foreach (var stale in _sharedCache.Keys)
                             {

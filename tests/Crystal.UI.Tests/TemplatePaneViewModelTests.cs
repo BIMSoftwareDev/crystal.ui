@@ -373,7 +373,7 @@ public class TemplatePaneViewModelTests
             File.WriteAllText(path, "{\"Other\":{\"Left\":1,\"Top\":2,\"Width\":300,\"Height\":200,\"Maximized\":false}}");
             var placement = new WindowPlacement(dir, "Win1");
 
-            placement.Save(new Window());
+            placement.Save(new Window { Width = 400, Height = 300, Left = 10, Top = 20 });
 
             var saved = File.ReadAllText(path);
             Assert.Contains("\"Other\"", saved);

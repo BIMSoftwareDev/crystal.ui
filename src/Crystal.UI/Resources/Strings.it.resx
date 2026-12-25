@@ -159,7 +159,4 @@
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Chiudi notifica</value></data>
   <data name="Navigation.RailItem" xml:space="preserve"><value>Elemento di navigazione {0} di {1}</value></data>
-  <data name="TextBox.CharacterCounterFormat" xml:space="preserve">
-    <value>{0} / {1}</value>
-  </data>
 </root>

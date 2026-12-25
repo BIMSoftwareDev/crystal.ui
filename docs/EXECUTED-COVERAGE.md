@@ -119,8 +119,6 @@ ListViewAssist
 ListViewItemAssist
 Logo
 MathConverter
-MathMultipleConverter
-MathOperation
 MenuAssist
 NavigationItemSelectedCallback
 NavigationItemSelectedEventArgs
@@ -129,7 +127,6 @@ NotConverter
 NotNullBooleanConverter
 NotNullToVisibilityConverter
 NotSelectableNavigationItem
-NotZeroConverter
 NotZeroToVisibilityConverter
 NullableToVisibilityConverter
 ObjectCollectionToVisibilityConverter
@@ -149,8 +146,6 @@ PackIconImageExtension
 PackIconKindExtensions
 PaletteBrushExtension
 PasswordBoxAssist
-PointValueConverter
-PopupBoxAutomationPeer
 PopupBoxPlacementMode
 PopupBoxPopupMode
 PopupEx
@@ -181,7 +176,6 @@ SnackbarActionButtonPlacementMode
 SnackbarActionButtonPlacementModeConverter
 SnackbarAppearance
 SnackbarHelper
-SnackbarMessage
 SnackbarMessageEventArgs
 SnackbarMessageEventHandler
 SnackbarMessageTypeConverter

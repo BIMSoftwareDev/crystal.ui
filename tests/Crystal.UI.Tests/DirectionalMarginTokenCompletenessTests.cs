@@ -144,7 +144,6 @@ public class DirectionalMarginTokenCompletenessTests
         var allowList = new HashSet<string>(StringComparer.Ordinal)
         {
             "Crystal.Margin.Lg",
-            "Crystal.Margin.Right.Lg",
             "Crystal.Margin.Top.Xl",
             "Crystal.Margin.Right.Xl",
             "Crystal.Margin.Bottom.Dp6",
@@ -382,7 +381,10 @@ public class DirectionalMarginTokenCompletenessTests
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
             var text = StripXamlComments(File.ReadAllText(file));
-            var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1).Replace('\\', '/');
+            var themesRoot = Path.Combine(root, "src", "Crystal.UI", "Themes");
+            var relative = (file.StartsWith(themesRoot, StringComparison.OrdinalIgnoreCase)
+                ? file.Substring(themesRoot.Length + 1)
+                : file).Replace('\\', '/');
             void Count(string value)
             {
                 var key = relative + "|" + value.Trim();

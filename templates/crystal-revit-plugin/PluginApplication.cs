@@ -44,6 +44,7 @@ public sealed class PluginApplication : IExternalApplication
         var searchLogPath = RegisterTraceListener();
         InitializeSearchHandler();
         _ = SearchHandler.Event;
+        var searchHandler = SearchHandler;
 
         RevitThemeSync.Attach(application);
 

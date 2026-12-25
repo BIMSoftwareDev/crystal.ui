@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.30.2" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.31.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.31.0** — MINOR release: one additive public property (`CrystalStrings.TextBoxCharacterCounterFormat`; snapshot addition only, nothing removed). Template consumers porting the generated files must update two internal seams: `ClashSearchHandler.TryRaiseFor` now returns `RaiseOutcome` instead of `bool`, and the `SearchWiring`/`SearchLogPath` statics are replaced by constructor injection (PluginApplication → provider → view → ViewModel) — regenerate the plugin project or port those wiring lines. Template window title/legend text and the unavailable-vs-busy reporting changed accordingly. Library consumers need no migration steps.
 - **1.30.2** — patch release with no consumer-facing API changes: release governance was hardened (the snapshot classifier now catches breaking additions and header changes, deprecations no longer false-fire as removals, breaking headings must name what was removed with bullets, removed theme keys are gated, MIGRATION bullets must be ordered and substantive, the publish-or-pause decision at 12 re-forgiven trains is enforced from the next MINOR train, and the 76 promised 2.0 removals are inventoried in `docs/2.0-REMOVALS.md`); a missing localization key now fails loud in debug builds. No migration steps are required for existing code.
 - **1.30.1** — patch release with no consumer-facing API or behavior changes: measurement and QA guards were hardened (golden bottom-band comparison, counter-agreeing CI gates, Dark smoke coverage, comment-aware text scans, Dark/HighContrast theme budgets) and the coverage inventory was honestly renamed to name-referenced; no migration steps are required.
 - **1.30.0** — behavior corrections around closing (no API removals; one additive protected override `CrystalDialogBase.OnClosing`): `DrawerOpened` now means "opening finished" and `DrawerClosed` also fires on transitions-disabled closes, so code sequencing on these events should expect the later, complete timing; `Tag.Close()` and `TabAssist.RequestCloseTab` no longer report a close that did not happen (a TabAssist close command must remove the tab itself to count as closed; `AutoRemoveOnClose` defaults to true); a refusing close command now vetoes Banner/Tag/Snackbar/DialogHostControl closes, and Banner `IsOpen=false` is vetoable via `Closing`; DialogHost sessions report `IsEnded` only after the close commits; `CrystalDialogBase.Result` after a vetoed close stays `Canceled`; sortable column headers show a keyboard-focus cue; in dispatcher-less (e.g. Revit) hosts, wrong-thread `SetTheme`/`Register` calls now throw instead of only tracing.

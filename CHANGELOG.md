@@ -4,6 +4,28 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.31.0] — 2026-12-25
+
+### Added
+
+- `CrystalStrings.TextBoxCharacterCounterFormat` (round-15 F15-I18N-04): the TextBox character-counter separator now comes from resources in all 21 cultures (language-invariant numeric pattern, allowlisted in the satellite-copy guard).
+
+### Changed
+
+- Template search raise outcomes are classified, not collapsed (round-15 F15-CON-01): `ClashSearchHandler.TryRaiseFor` returns `RaiseOutcome` (Accepted/Denied/Unavailable/Faulted) instead of `bool`, so a disposed or uninitialized handler is reported as "Search handler is not available" instead of the misleading busy message, and an unexpected raise fault reports scan-failed. The wiring is constructor-injected (F15-ARCH-03): the `SearchWiring`/`SearchLogPath` process-global slots are removed and PluginApplication passes the handler delegates and log path through the pane provider, view and ViewModel constructors.
+- Template consumer fixes (round-15 F15-CON-02..F15-CON-11): CSV export actions have a single owner (ViewModel busy state combined with export-in-progress) and report formatting runs off the UI thread over a click-time snapshot; `WindowPlacement` writes atomically (temp file + replace) and preserves unreadable state as `.bak` with a trace; the ribbon keeps one shared tab but panel/button ids are per-assembly; a cancel requested during the dispatcher hop is honored instead of erased; pane re-arm maps a mid-search predecessor to Ready with progress reset; set names are captured trimmed and Unicode FormC-normalized; `RaiseQueue` rollback is reference-identical; handler disposal is ordered under lock; the dead `CloseResultsWindow` helper is removed and teardown failures are traced.
+- Component contracts (round-15 F15-CMP-14..F15-CMP-18, F15-A11Y-02): PopupBox Opened/Closed transitions coalesce reentrant flips so Opened always precedes Closed, and peer `Expand()` without PART_Popup traces and throws `ElementNotAvailableException`; NavigationRail synthesized-name retries are bounded (25, then one trace) and authored toggle names win over synthesis and labels; DialogHost reschedules its focus move when the template reapplies while open; Snackbar messages cycle their title/body text through empty on activation for the Polite live region. RenderTransform ownership by controls is documented at every assignment site (F15-CMP-18).
+- Theme affinity and cache bounds (round-15 F15-ARCH-04..F15-ARCH-08, F15-PERF-13): ElevationInfo evicts only the exact failed snapshot factory instance; motion-refresh completion handles operations aborted before subscription exactly once; `SharedResourceDictionary` copies are work-budgeted (100k visits/entries) and trim one entry at a time past 64 snapshots instead of clearing wholesale; the ComboBox filter accessor cache is bounded at 256 entries with nulls never cached; Expander accordion groups are pruned when their last peer dies.
+- Token discipline (round-15 F15-DSGN-01/F15-DSGN-02/F15-DSGN-04/F15-DSGN-05/F15-DSGN-06/F15-DSGN-09): setter-form Margin/Padding literals equal to token values are tokenized (27 sites, plus 3 normalized attribute-form sites), uniform `BorderThickness="1"` setters use `Crystal.BorderThickness`, and PackIcon IconSize setters use `Crystal.Icon.Size` tokens where defined; CornerRadius (28 sites) and KeyTime (38 sites) literals are pinned by exemption-inventory guards; `DynamicResource` motion durations are confined to DialogHost/DrawerHost and documented as the reduced-motion exception.
+- Numeric converters (round-15 F15-I18N-03): the obsolete MathMultiple, RangeLength, PointValue, NotZero and NotZeroToVisibility converters read numbers with the binding culture (direct conversion for numeric values, supplied-culture parsing for strings) instead of ambient-culture round-trips.
+
+### Fixed
+
+- CI and supply chain (round-15 F15-OPS-01..F15-OPS-15, F15-UP-01..F15-UP-09): nuget.org confirmation now compares flat-container SHA-512 sidecars, not just index presence; a failed push is never forgiven (only a missing key is); the pwsh-parse job pins 38 run blocks across ci/publish/gen-locks; SBOM licence lookup throws for exact-version dependencies and the Lucide component carries its copyright; publish.yml hashes Icons.json from its manifest stream, pins the SDK via global.json and stops persisting checkout credentials; gen-locks restores and tag-check git calls are exit-checked; a root `nuget.config` pins nuget.org as the only package source; dependabot covers `/templates` and LogicTests; CodeQL concurrency is per-event. `NOTICE.md` refresh steps are executable and font preview copies are listed; `docs/UPSTREAM.md` records the sync-procedure gaps, the withdrawn PRs #3/#4 and the unpublished-package disclosure.
+- Previews and demo (round-15 F15-UXW-01..F15-UXW-10): the HTML previews mirror the live XAML one-to-one (disabled button states, canonical window titles, live subtitles, no preview-only invented chrome), the rules preview is rebuilt from the live rows with the verbatim severity legend, one severity phrasing is used in sample, template and previews, demo ElementCard dead buttons are disabled with ToolTips and diameter spacing is canonical; the sample README documents preview button states and formats.
+
+Gate totals 589/538/515, LogicTests 66. PERF re-recorded from run 51829679087 (coverage 62.7/58.5/58.0; headrooms icons 2.3×, theme 2.9×, window 9.9×, cards-create 4.0×, cards-resize 2.6×, theme-switch 1.6×, geometry 8.1×, show 6.0×, treeview-settle 66.4×).
+
 ## [1.30.2] — 2026-12-25
 
 ### Changed

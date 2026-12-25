@@ -424,3 +424,16 @@ owner (F12-OPS P3s).
   completeness guard landed with it; gate totals 443/392/382, LogicTests 39. Residuals carried to
   later slices: F12-CON-15 (WindowPlacement sync IO) and F12-CON-16 (guide snippet) are P3 doc/IO
   items tracked in 12-C/12-D scopes below.
+
+- **Slice 12-B shipped as 1.21.0** (release commit `170c058`, tag run 51734696422; exactly 4 release
+  assets): components completion — one serialized selection pump for toggle+command paths with
+  toggle re-assert (F12-CMP-02/F12-A11Y-02), NavigationRail tracking/null-skip/item-preserving name
+  synthesis (F12-CMP-01/14, F12-A11Y-01), non-selectable rejection at every entry point and
+  IsSelectable notification (F12-CMP-04/05), PropertyChanged(null) reconciliation (F12-CMP-06),
+  DialogHost cancel-before-close + fault-isolated opened/closing handlers (F12-CMP-03/09), TreeView
+  pending selection with recursive ancestor expansion and cascade intent for unrealized children
+  (F12-CMP-07/08), PauseScope actually pausing + sealed SnackbarMessageQueue/DialogSession
+  (F12-CMP-10/18), pin/PopupBox culture re-reads (F12-CMP-12/F12-A11Y-08), live-region empty-state
+  re-announces (F12-A11Y-03), vertical Slider ticks (F12-CMP-11), ProgressControl caption/format
+  (F12-CMP-13/15), DataGrid space delivery (F12-CMP-16). Executed facts for all of the above; gate
+  totals 457/406/396, LogicTests 39; PERF.md re-recorded from run 51733544227 at `60e4dc5`.

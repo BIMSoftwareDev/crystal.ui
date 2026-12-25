@@ -456,3 +456,25 @@ owner (F12-OPS P3s).
   REVIT-PLUGIN snippet synced to RaiseQueue/AddAndRaise + Task.Run qualified (F12-CON-16).
   Gate totals unchanged 457/406/396, LogicTests 39; PERF.md re-recorded from run 51739205376
   at `50b0cf8`. No consumer-facing API/behavior change (PATCH).
+
+- **Slice 12-D shipped as 1.22.0** (release commit `885a122`, tag run 51744946818; exactly 4 release
+  assets): design tokens/governance/SBOM completion \u2014 ThemeKeys now covers every scheme brush
+  (Tag/Banner constants, Border/Link, display palette shades) plus Dp2/Dp6 directional margin
+  tokens with ~76 literal sites migrated and Bottom.Md/Bottom.Dp6 skipped (zero sites)
+  (F12-DSGN-01/02), Banner metrics on DynamicResource with a guard fact (F12-DSGN-03), unified
+  demo severity axis, sample dead actions wired/disabled, Version badges removed, template pane
+  empty state, preview/composite alignment (F12-UXW-01/04\u201308), sentence empty-state defaults
+  in all 21 languages, routed command texts read from CrystalStrings at first use
+  (F12-UXW-08/F12-I18N-03), culture-correct template percent + documented plural/tolerance
+  decisions + the REVIT-PLUGIN localizing worked pattern (F12-I18N-01/02), mechanized
+  forgiven-gate stamps 1.19.0\u20131.22.0 in bump --check (F12-PM-01; publishing still waits on
+  NUGET_API_KEY), 1.18.0 errata + narrow SEMVER dead-token exception (F12-PM-02), SBOM icons
+  hash from the built assembly + Lucide snapshot version + Feather as externalReference,
+  generated-dep licences and per-component graph (F12-UP-01\u201303), pack-publish attestation +
+  release-digest verification (F12-OPS-02), solo-maintainer posture in SECURITY.md (F12-OPS-01),
+  weak elevation hint, dispatcher-marshaled motion refresh announcing only on success, and
+  affinity-contracted elevation snapshots (F12-ARCH-01\u201303). Gate totals 458/407/397,
+  LogicTests 39; PERF re-recorded (58.1/53.0/53.6). **Round 12 is closed**: slices 12-A\u201312-D
+  shipped as 1.20.0/1.21.0/1.21.1/1.22.0; honest residuals are external or accepted \u2014 nuget.org
+  publication (no NUGET_API_KEY), font SBOM hashes stay source-provenance, OPS-01 solo posture,
+  I18N-01 documented decision instead of shipped resx.

@@ -1875,6 +1875,7 @@ type Crystal.UI.Controls.INavigationItem :: interface abstract | implements Syst
   prop System.Boolean IsSelectable { abstract get; abstract set; }
   prop System.Boolean IsSelected { abstract get; abstract set; }
 type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract
+  method abstract System.IDisposable PauseScope()
   method abstract System.Void Clear()
   method abstract System.Void DismissCurrent()
   method abstract System.Void Enqueue(Crystal.UI.Controls.SnackbarMessageQueueItem item)
@@ -4347,7 +4348,7 @@ type Crystal.UI.Controls.SnackbarMessageQueue :: class sealed | implements Cryst
   ctor ()
   ctor (System.TimeSpan messageDuration)
   ctor (System.TimeSpan messageDuration, System.Windows.Threading.Dispatcher dispatcher)
-  method System.IDisposable PauseScope()
+  method virtual System.IDisposable PauseScope()
   method virtual System.Void Clear()
   method virtual System.Void DismissCurrent()
   method virtual System.Void Dispose()

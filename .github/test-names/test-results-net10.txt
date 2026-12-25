@@ -74,6 +74,9 @@ Crystal.UI.Tests.DialogHostSlice12BTests.Throwing_closing_handler_cannot_block_t
 Crystal.UI.Tests.DialogHostSlice12BTests.Throwing_opened_handler_faults_the_show_and_closes_the_dialog
 Crystal.UI.Tests.DialogHostSlice12BTests.Vetoed_close_parameter_does_not_leak_into_a_later_bypass_close
 Crystal.UI.Tests.DirectionalMarginTokenCompletenessTests.Directional_margin_matrix_is_complete_in_metrics_and_theme_keys
+Crystal.UI.Tests.DirectionalMarginTokenCompletenessTests.Focus_visual_and_border_thickness_literals_are_tokenized
+Crystal.UI.Tests.DirectionalMarginTokenCompletenessTests.Margin_tokens_have_a_consumer_or_are_documented_scale_steps
+Crystal.UI.Tests.DirectionalMarginTokenCompletenessTests.Template_spacing_literals_do_not_equal_margin_or_padding_token_values
 Crystal.UI.Tests.EnglishOnlyTests.No_cyrillic_text_outside_the_localization_files
 Crystal.UI.Tests.ExecutedCoverageInventoryTests.Snapshot_only_public_types_match_the_checked_in_inventory
 Crystal.UI.Tests.IconDataTests.Every_PackIconKind_except_None_has_path_data
@@ -89,6 +92,7 @@ Crystal.UI.Tests.LocalizationTests.Every_satellite_declares_the_same_keys_as_the
 Crystal.UI.Tests.LocalizationTests.Neutral_resource_is_english
 Crystal.UI.Tests.LocalizationTests.Progress_custom_format_receives_the_0_to_100_scale
 Crystal.UI.Tests.LocalizationTests.Progress_percentage_uses_the_culture_percent_pattern
+Crystal.UI.Tests.LocalizationTests.Rail_item_generic_name_uses_the_localized_positional_template
 Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "cs-CZ", accept: "Přijmout", searchHint: "Hledat…")
 Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "da-DK", accept: "Accepter", searchHint: "Søg…")
 Crystal.UI.Tests.LocalizationTests.Satellite_culture_switches_the_strings(culture: "de-DE", accept: "Akzeptieren", searchHint: "Suchen…")
@@ -339,6 +343,7 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ExpanderHeaderCo
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ExpanderHeaderToggleButton")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "FirstLevelNavigationItem")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "FirstValidationErrorConverter")
+Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "FocusVisual")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Fonts")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "GeneratedInternalTypeHelper")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "GroupBoxAssist")

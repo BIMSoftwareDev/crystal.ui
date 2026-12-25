@@ -5538,6 +5538,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String WindowClose { static get; }
   prop System.String WindowMaximize { static get; }
   prop System.String WindowMinimize { static get; }
+  prop System.String WindowPinName { static get; }
   prop System.String WindowPinToolTip { static get; }
   prop System.String WindowRestore { static get; }
   prop System.String WindowUnpinToolTip { static get; }
@@ -5805,6 +5806,9 @@ type Crystal.UI.Theming.CrystalThemeKeys+Easings :: class static
   field const System.String Quadratic = Crystal.Easing.Quadratic
   field const System.String SmartHint = Crystal.Easing.SmartHint
   field const System.String Standard = Crystal.Easing.Standard
+type Crystal.UI.Theming.CrystalThemeKeys+FocusVisual :: class static
+  field const System.String FrameThickness = Crystal.FocusVisual.FrameThickness
+  field const System.String Offset = Crystal.FocusVisual.Offset
 type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field const System.String FamilyHeading = Crystal.FontFamily.Heading
   field const System.String FamilyMono = Crystal.FontFamily.Mono
@@ -5837,6 +5841,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+Fonts :: class static
   field const [obsolete: Use WeightNormal instead. Removal in 2.0.] System.String FontWeightNormal = Crystal.FontWeight.Normal
   field const [obsolete: Use WeightSemiBold instead. Removal in 2.0.] System.String FontWeightSemiBold = Crystal.FontWeight.SemiBold
 type Crystal.UI.Theming.CrystalThemeKeys+Margins :: class static
+  field const System.String HorizontalDp2 = Crystal.Margin.Horizontal.Dp2
   field const System.String Lg = Crystal.Margin.Lg
   field const System.String Md = Crystal.Margin.Md
   field const System.String Sm = Crystal.Margin.Sm
@@ -5851,6 +5856,7 @@ type Crystal.UI.Theming.CrystalThemeKeys+Margins+Bottom :: class static
   field const System.String Xl = Crystal.Margin.Bottom.Xl
   field const System.String Xs = Crystal.Margin.Bottom.Xs
 type Crystal.UI.Theming.CrystalThemeKeys+Margins+Left :: class static
+  field const System.String Dp10 = Crystal.Margin.Left.Dp10
   field const System.String Dp2 = Crystal.Margin.Left.Dp2
   field const System.String Dp6 = Crystal.Margin.Left.Dp6
   field const System.String Lg = Crystal.Margin.Left.Lg

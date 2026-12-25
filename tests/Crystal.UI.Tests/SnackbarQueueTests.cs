@@ -236,14 +236,21 @@ public class SnackbarQueueTests
 
     private static void PumpUntil(Func<bool> condition, string because)
     {
+        // Wall-clock budget as well as frames: queue processing involves real timers
+        // (snackbar availability polling), which a pure frame loop can outrun.
         var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        for (var i = 0; i < 500 && !condition() && DateTime.UtcNow < deadline; i++)
         {
             Dispatcher.CurrentDispatcher.BeginInvoke(
                 DispatcherPriority.Background,
                 () => frame.Continue = false);
             Dispatcher.PushFrame(frame);
             frame.Continue = true;
+            if (!condition())
+            {
+                System.Threading.Thread.Sleep(10);
+            }
         }
 
         Assert.True(condition(), because);
@@ -278,22 +285,27 @@ public class SnackbarQueueTests
             VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             using var queue = NewQueue(TimeSpan.FromSeconds(30));
             var snackbar = new Snackbar { MessageQueue = queue };
-            var host = new Border { Width = 600, Height = 400, Child = snackbar };
-            host.Measure(new Size(600, 400));
-            host.Arrange(new Rect(0, 0, 600, 400));
-            snackbar.ApplyTemplate();
-            host.UpdateLayout();
-
-            using (queue.PauseScope())
+            var window = new Window { Width = 600, Height = 400, Content = snackbar };
+            window.Show();
+            try
             {
-                queue.Enqueue("held");
-                PumpFrames(40);
+                PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
 
-                Assert.Single(queue.QueuedMessages);
-                Assert.False(HasText(snackbar, "held"));
+                using (queue.PauseScope())
+                {
+                    queue.Enqueue("held");
+                    PumpFrames(40);
+
+                    Assert.Single(queue.QueuedMessages);
+                    Assert.False(HasText(snackbar, "held"));
+                }
+
+                PumpUntil(() => HasText(snackbar, "held"), "the held message shows once the pause scope is released");
             }
-
-            PumpUntil(() => HasText(snackbar, "held"), "the held message shows once the pause scope is released");
+            finally
+            {
+                window.Close();
+            }
         });
     }
 

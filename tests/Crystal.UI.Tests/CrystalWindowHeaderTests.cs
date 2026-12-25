@@ -82,11 +82,12 @@ public class CrystalWindowHeaderTests
         });
     }
 
-    /// <summary>Round-11 F11-I18N-01: after a runtime culture switch the pin toggle's name and
-    /// tooltip are re-read from CrystalStrings at the next toggle (the XAML x:Static trigger
-    /// values were resolved at template load).</summary>
+    /// <summary>Round-11 F11-I18N-01 / round-12 F12-CMP-12: after a runtime culture switch the
+    /// pin toggle's name is re-read from CrystalStrings at the next toggle (the XAML x:Static
+    /// trigger values were resolved at template load). The tooltip is owned by the style
+    /// trigger (no local write), so it refreshes on template re-apply, not on toggle.</summary>
     [Fact]
-    public void PinButton_name_and_tooltip_reread_the_culture_on_toggle()
+    public void PinButton_name_rereads_the_culture_on_toggle()
     {
         StaRunner.Run(() =>
         {
@@ -107,7 +108,6 @@ public class CrystalWindowHeaderTests
 
                 Assert.True(window.Topmost);
                 Assert.Equal(CrystalStrings.WindowUnpinToolTip, AutomationProperties.GetName(toggle));
-                Assert.Equal(CrystalStrings.WindowUnpinToolTip, toggle.ToolTip);
             }
             finally
             {

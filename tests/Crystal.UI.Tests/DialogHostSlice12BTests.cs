@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -108,7 +109,7 @@ public class DialogHostSlice12BTests
             host.CurrentSession!.Close("done");
             PumpUntil(() => !host.IsOpen, "the dialog closes despite the throwing closing handler");
 
-            Assert.True(showTask.IsCompletedSuccessfully);
+            Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
             Assert.Equal("done", showTask.Result);
         });
     }

@@ -433,11 +433,11 @@ namespace Crystal.UI.Controls
             ExpandPathToItem(treeView, targetItem);
 
             var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
-            if (attempts < 10)
+            if (attempts < 25)
             {
                 treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
                 treeView.Dispatcher.BeginInvoke(
-                    DispatcherPriority.Loaded,
+                    DispatcherPriority.Background,
                     new Action(() => TryApplyPendingSelection(treeView)));
             }
             else
@@ -462,7 +462,7 @@ namespace Crystal.UI.Controls
                 }
 
                 if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    childContainer.HasItems &&
+                    (childContainer.HasItems || childContainer.ItemsSource is not null) &&
                     ContainsItemDeep(childContainer, targetItem))
                 {
                     childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
@@ -486,7 +486,7 @@ namespace Crystal.UI.Controls
                 }
 
                 if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    childContainer.HasItems &&
+                    (childContainer.HasItems || childContainer.ItemsSource is not null) &&
                     ContainsItemDeep(childContainer, targetItem))
                 {
                     return true;

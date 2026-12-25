@@ -70,7 +70,11 @@ public class LocalizedDefaultsTests
                 Assert.Equal(CrystalStrings.DialogCancel, host.CancelButtonLabel);
 
                 var progress = new ProgressControl();
-                Assert.Equal(CrystalStrings.ProgressCancel, progress.CancelButtonContent);
+
+                // Round-12 F12-CMP-13: the DP default is null ("localized default", resolved
+                // at the template part in the current culture) instead of a coerced string
+                // frozen at construction time.
+                Assert.Null(progress.CancelButtonContent);
 
                 var actionbar = new Actionbar();
                 Assert.Equal(CrystalStrings.ActionbarSelectionFormat, actionbar.SelectionStringFormat);

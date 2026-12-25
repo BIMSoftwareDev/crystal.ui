@@ -17,6 +17,8 @@ namespace Crystal.UI.Controls
         // Items already traced as unnameable, so container regeneration does not spam the trace.
         private readonly HashSet<INavigationItem> _unnamedRailItems = [];
 
+        private readonly HashSet<ToggleButton> _railNameHookedToggles = [];
+
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
         /// <c>IsSelected</c> writes like <c>SideNavigation</c> does (round-12 F12-CMP-01) and
@@ -109,6 +111,13 @@ namespace Crystal.UI.Controls
                     continue;
                 }
 
+                // The Label binding can re-push (null) after generation-time application;
+                // re-apply on Loaded, when bindings have settled.
+                if (_railNameHookedToggles.Add(toggle))
+                {
+                    toggle.Loaded += OnRailToggleLoaded;
+                }
+
                 if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(toggle)))
                 {
                     continue;
@@ -126,6 +135,8 @@ namespace Crystal.UI.Controls
                 }
             }
         }
+
+        private void OnRailToggleLoaded(object sender, RoutedEventArgs e) => ApplySynthesizedRailNames();
 
         private ToggleButton? FindRailToggle(FirstLevelNavigationItem item)
         {

@@ -491,6 +491,16 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // A binding-driven Unchecked for an item that is not selected is synchronization,
+            // not user input (e.g. a direct IsSelected=false write unchecks the toggle before
+            // reconciliation clears SelectedItem): treating it as a select request would
+            // resurrect the just-deselected item. A user re-click of the selected item still
+            // arrives with IsSelected=true and funnels through normally.
+            if (args.RoutedEvent == ToggleButton.UncheckedEvent && !navigationItem.IsSelected)
+            {
+                return;
+            }
+
             // Legacy templates that bind the select command to the toggle itself route
             // the click through the command; funnelling it here too would run the
             // WillSelect logic twice (round-11 CMP-05).

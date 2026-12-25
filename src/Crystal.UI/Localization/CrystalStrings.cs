@@ -16,8 +16,21 @@ public static class CrystalStrings
     private const string _resourceBaseName = "Crystal.UI.Resources.Strings";
     private static readonly ResourceManager _resources = new(_resourceBaseName, typeof(CrystalStrings).Assembly);
 
-    internal static string Get(string key) =>
-        _resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    internal static string Get(string key)
+    {
+        var value = _resources.GetString(key, CultureInfo.CurrentUICulture);
+        if (value is null)
+        {
+            // A missing neutral key is a programming error (property/key mismatch), not a
+            // user-facing state: fail loud in debug builds instead of leaking the key name
+            // to end users and screen readers (round-15 F15-I18N-06). LocalizationTests pin
+            // every property value against the neutral key set.
+            System.Diagnostics.Debug.Fail($"CrystalStrings: no neutral resource for key '{key}'.");
+            return key;
+        }
+
+        return value;
+    }
 
     /// <summary>Format of the "N selected" line in the Actionbar: <c>Selected: {0}</c>.</summary>
     public static string ActionbarSelectionFormat => Get("Actionbar.SelectionFormat");

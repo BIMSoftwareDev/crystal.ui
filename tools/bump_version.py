@@ -22,6 +22,7 @@ version's CHANGELOG section is already dated — those notes belong to a version
 from __future__ import annotations
 
 import datetime
+import json
 import os
 import pathlib
 import re
@@ -115,6 +116,186 @@ def section(changelog: str, header: str) -> str:
     return changelog[body: end if end >= 0 else len(changelog)]
 
 
+_OBSOLETE_SEGMENT_RE = re.compile(r"\s*\[obsolete: [^\]]*\]")
+_OBSOLETE_CAPTURE_RE = re.compile(r"\[obsolete: ([^\]]*)\]")
+
+
+def _strip_obsolete(line: str) -> str:
+    """Snapshot line without its [obsolete: ...] segment, whitespace-normalized.
+
+    The segment sits mid-line (after the modifiers), so removing it must also
+    collapse the gap it leaves, or a pure deprecation transition reads as a
+    removal plus an addition (round-15 F15-PM-02).
+    """
+    return " ".join(_OBSOLETE_SEGMENT_RE.sub("", line).split())
+
+
+def _parse_snapshot(text: str):
+    """(headers, members) per owning type lhs: 'type X :: R' -> headers[X]=R."""
+    headers = {}
+    members = {}
+    current = None
+    for line in text.splitlines():
+        if line.startswith("type ") and " :: " in line:
+            lhs, rhs = line.split(" :: ", 1)
+            current = lhs.strip()
+            if current.startswith("type "):
+                current = current[5:].strip()
+            headers[current] = rhs
+            members.setdefault(current, [])
+        elif current is not None and line.strip():
+            members[current].append(line)
+    return headers, members
+
+
+def _member_name(stripped_line: str, owner_lhs: str) -> str:
+    line = stripped_line.strip()
+    if line.startswith("ctor"):
+        return owner_lhs.rsplit(".", 1)[-1]
+    if "{" in line and (" prop " in line or line.startswith("prop ")):
+        return line.split("{", 1)[0].split()[-1]
+    if "(" in line:
+        return line.split("(", 1)[0].split()[-1]
+    if "=" in line:
+        return line.split("=", 1)[0].split()[-1]
+    return line.split()[-1]
+
+
+def _header_tokens(rhs: str) -> Counter:
+    return Counter(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", _strip_obsolete(rhs)))
+
+
+def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
+    """Classify a public-API snapshot diff (round-15 F15-PM-01/F15-PM-02).
+
+    Breaking: a member/type removal, any header token removal, a header token
+    addition that is not a qualified (dotted) type name (sealing, abstract-izing,
+    kind or constraint changes), a member added to an interface, or an abstract
+    member added to an abstract type. Pure [Obsolete] transitions (added, removed
+    or reworded with membership unchanged) are not breaking; they are counted in
+    deprecated_transitions so the caller can require a Deprecated entry.
+    Pure interface additions (dotted tokens landing in a header) stay legal.
+    """
+    old_h, old_m = _parse_snapshot(old_text)
+    new_h, new_m = _parse_snapshot(new_text)
+    reasons = []
+    removed_names = []
+    removed_lines = []
+
+    def _collect(lhs, lines):
+        for line in lines:
+            stripped = _strip_obsolete(line)
+            removed_lines.append(stripped)
+            removed_names.append(_member_name(stripped, lhs))
+
+    deprecated = 0
+    for lhs in old_h:
+        if lhs not in new_h:
+            continue
+        if _OBSOLETE_CAPTURE_RE.search(old_h[lhs]) is None and _OBSOLETE_CAPTURE_RE.search(new_h[lhs]):
+            deprecated += 1
+        old_obs = Counter(_strip_obsolete(l) for l in old_m[lhs] if _OBSOLETE_CAPTURE_RE.search(l))
+        new_obs = Counter(_strip_obsolete(l) for l in new_m[lhs] if _OBSOLETE_CAPTURE_RE.search(l))
+        for key, count in new_obs.items():
+            deprecated += max(0, count - old_obs.get(key, 0))
+
+    for lhs, lines in old_m.items():
+        if lhs not in new_m:
+            reasons.append(f"type removed: {lhs}")
+            removed_names.append(lhs)
+            removed_names.append(lhs.rsplit(".", 1)[-1])
+            _collect(lhs, lines)
+        else:
+            gone = (Counter(_strip_obsolete(l) for l in lines)
+                    - Counter(_strip_obsolete(l) for l in new_m[lhs])).elements()
+            _collect(lhs, list(gone))
+    if removed_lines and not any(r.startswith("type removed") for r in reasons):
+        reasons.insert(0, f"removed members: {len(removed_lines)}")
+
+    for lhs in new_m:
+        if lhs not in old_m:
+            continue
+        added = (Counter(_strip_obsolete(l) for l in new_m[lhs])
+                 - Counter(_strip_obsolete(l) for l in old_m[lhs])).elements()
+        if not added:
+            continue
+        tokens = _header_tokens(new_h[lhs])
+        is_interface = tokens.get("interface", 0) > 0
+        is_abstract = tokens.get("abstract", 0) > 0
+        for line in added:
+            if is_interface:
+                reasons.append(f"member added to interface {lhs}: {line}")
+            elif is_abstract and re.search(r"\babstract\b", line):
+                reasons.append(f"abstract member added to abstract type {lhs}: {line}")
+
+    sealed = []
+    for lhs in old_h:
+        if lhs not in new_h:
+            continue
+        old_tok, new_tok = _header_tokens(old_h[lhs]), _header_tokens(new_h[lhs])
+        gone = old_tok - new_tok
+        gained = new_tok - old_tok
+        if "sealed" in gained:
+            sealed.append(lhs)
+        if gone:
+            reasons.append(f"header tokens removed for {lhs}: {', '.join(sorted(gone.elements()))}")
+        bad_gain = sorted({t for t in gained.elements() if "." not in t})
+        if bad_gain:
+            reasons.append(f"header tokens added for {lhs} (not a pure interface addition): {', '.join(bad_gain)}")
+
+    return {
+        "breaking": bool(reasons),
+        "reasons": reasons,
+        "sealed": sealed,
+        "removed_names": removed_names,
+        "removed_lines": removed_lines,
+        "deprecated_transitions": deprecated,
+    }
+
+
+def _merged_tag_versions() -> list[tuple[int, int, int]]:
+    run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"],
+                         cwd=ROOT, capture_output=True, text=True)
+    if run.returncode != 0:
+        return []
+    out = []
+    for tag in run.stdout.splitlines():
+        m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag.strip())
+        if m:
+            out.append(tuple(int(x) for x in m.groups()))
+    return out
+
+
+_XKEY_RE = re.compile(r"""x:Key\s*=\s*["']([^"']+)["']""")
+
+
+def _theme_keys_in(text: str) -> set:
+    return set(_XKEY_RE.findall(text))
+
+
+def _removed_theme_keys(prev_tag: str):
+    """x:Key values shipped at prev_tag but gone from the worktree (F15-PM-07).
+
+    Returns None when the tag tree cannot be listed (caller fails closed).
+    """
+    listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", prev_tag, "--", "src/Crystal.UI/Themes"],
+                            cwd=ROOT, capture_output=True, text=True)
+    if listed.returncode != 0:
+        return None
+    old_keys = set()
+    for path in listed.stdout.splitlines():
+        path = path.strip()
+        if not path.endswith(".xaml"):
+            continue
+        shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        if shown.returncode == 0:
+            old_keys |= _theme_keys_in(shown.stdout)
+    new_keys = set()
+    for xaml in (ROOT / "src" / "Crystal.UI" / "Themes").rglob("*.xaml"):
+        new_keys |= _theme_keys_in(xaml.read_text(encoding="utf-8-sig"))
+    return sorted(old_keys - new_keys)
+
+
 def check() -> int:
     found = versions()
     distinct = sorted(set(found.values()))
@@ -134,35 +315,60 @@ def check() -> int:
         print(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
         ok = False
 
-    # The MIGRATION walkthrough must carry an entry for every released version from the
-    # pinned floor onward (round-11 F11-PM-03, floor pinned in round 12 F12-DOCS-06): the
-    # old check verified only the current version as a bare substring anywhere in the file,
-    # so historical gaps (the missing 1.10.4 entry) were grandfathered forever. The floor is
-    # the constant 1.3.0 (the first walkthrough bullet), NOT derived from the file itself:
-    # deleting the oldest bullet must not silently lower the floor and grandfather it too.
-    # Versions below 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
+    # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
+    # an entry for every released version from the pinned floor onward (round-11 F11-PM-03,
+    # floor pinned in round 12 F12-DOCS-06, hardened round-15 F15-PM-08): bullets are parsed
+    # only under that heading, must be newest-first with a minimum content length, and the
+    # required set is the union of CHANGELOG sections and merged v-tags (deleting a section
+    # together with its bullet no longer deletes the requirement). The floor is the constant
+    # 1.3.0 (the first walkthrough bullet), NOT derived from the file itself. Versions below
+    # 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
-    bullet_versions = [tuple(int(p) for p in t.split(".")) for t in re.findall(r"^- \*\*(\d+\.\d+\.\d+)\*\*", MIGRATION.read_text(encoding="utf-8-sig"), re.M)]
+    _migration_bullets = {}
+    _migration_current_bullet = ""
+    _mig_text = MIGRATION.read_text(encoding="utf-8-sig")
+    _mig_head = re.search(r"^#{2,4}\s+.*what each release changed", _mig_text, re.M | re.I)
+    _mig_region = ""
+    if _mig_head:
+        _mig_tail = _mig_text[_mig_head.end():]
+        _mig_next = re.search(r"^##\s", _mig_tail, re.M)
+        _mig_region = _mig_tail[:_mig_next.start()] if _mig_next else _mig_tail
+    _bullet_rows = [(tuple(int(p) for p in m.groups()[:3]), m.group(4).strip(), m.group(0))
+                    for m in re.finditer(r"^- \*\*(\d+)\.(\d+)\.(\d+)\*\*(.*)$", _mig_region, re.M)]
+    bullet_versions = [row[0] for row in _bullet_rows]
+    for _ver, _tail, _full in _bullet_rows:
+        _migration_bullets[_ver] = _full
+    if not _mig_head:
+        print("docs/MIGRATION.md has no 'What each release changed' walkthrough heading to parse bullets under (F15-PM-08)")
+        ok = False
     if len(bullet_versions) != len(set(bullet_versions)):
         _dupes = sorted({v for v in bullet_versions if bullet_versions.count(v) > 1})
-        print(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {", ".join(".".join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
+        print(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {', '.join('.'.join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
         ok = False
-    if distinct and not bullet_versions:
-        print("docs/MIGRATION.md has no walkthrough bullets (- **X.Y.Z**) at or above the pinned 1.3.0 floor")
+    if any(a <= b for a, b in zip(bullet_versions, bullet_versions[1:])):
+        print("docs/MIGRATION.md walkthrough bullets are not newest-first (F15-PM-08): keep strictly descending version order under the walkthrough heading")
         ok = False
-    elif distinct:
+    _thin = [v for v, tail, _f in _bullet_rows if len(tail) < 40]
+    if _thin:
+        print(f"docs/MIGRATION.md walkthrough bullets under 40 chars of guidance for {', '.join('.'.join(str(p) for p in v) for v in _thin)} (F15-PM-08): a placeholder bullet is not migration guidance")
+        ok = False
+    if distinct:
         def vkey(text: str) -> tuple[int, ...]:
             return tuple(int(p) for p in text.split("."))
 
-        bullet_set = set(bullet_versions)
-        released = [vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)]
-        missing = [v for v in released if v >= (1, 3, 0) and v not in bullet_set]
-        current = vkey(distinct[0])
-        if current not in bullet_set and current not in missing:
-            missing.append(current)
-        if missing:
-            names = ", ".join(".".join(str(p) for p in v) for v in sorted(missing))
-            print(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {names} (see docs/RELEASE.md)")
+        _bullet_set = set(bullet_versions)
+        _released = {vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)}
+        _released |= set(_merged_tag_versions())
+        _current = vkey(distinct[0])
+        _migration_current_bullet = _migration_bullets.get(_current, "")
+        _required = {v for v in _released if v >= (1, 3, 0)} | {_current}
+        _missing = sorted(_required - _bullet_set)
+        if _missing:
+            print(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {', '.join('.'.join(str(p) for p in v) for v in _missing)} (see docs/RELEASE.md)")
+            ok = False
+        _extra = sorted(v for v in _bullet_set if v >= (1, 3, 0) and v not in _required)
+        if _extra:
+            print(f"docs/MIGRATION.md walkthrough carries bullets for unreleased versions: {', '.join('.'.join(str(p) for p in v) for v in _extra)} (F15-PM-08): bullets track CHANGELOG sections and merged tags only")
             ok = False
     # Forgiven-gate review stamp (round-12 F12-PM-01, mechanized): every MINOR train must
     # carry a stamped publish-or-re-forgive decision in docs/RELEASE.md ("- **X.Y.0** —
@@ -202,8 +408,22 @@ def check() -> int:
             elif _dt.date.fromisoformat(_expiry) < _date:
                 print(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)")
                 return False
+            elif (_dt.date.fromisoformat(_expiry) - _date).days > 366:
+                print(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) more than 366 days after its review ({_date_s}) (F15-PM-05): cap date expiries at 366 days")
+                return False
             if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
                 print(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)")
+                return False
+            if _verb == "published" and ("nuget.org" not in _rest or not re.search(r"\brun \d{5,}\b", _rest)):
+                print(f"docs/RELEASE.md stamp for {_name} claims published without nuget.org + publish run evidence (F15-PM-05): a published stamp must cite the liveness probe result and the run id")
+                return False
+            _train_parts = [int(x) for x in _name.split(".")]
+            _is_retro = bool(re.search(r"retroactiv|unstamped", _rest, re.I))
+            if (_train_parts[0], _train_parts[1]) < (1, 25) and not _is_retro:
+                print(f"docs/RELEASE.md stamp for {_name} is retroactively documented but does not say so (F15-PM-05): pre-1.25.0 trains must carry a 'retroactively'/'unstamped' marker")
+                return False
+            if (_train_parts[0], _train_parts[1]) >= (1, 25) and _is_retro:
+                print(f"docs/RELEASE.md stamp for {_name} carries a retroactive marker (F15-PM-05): trains from 1.25.0 are stamped contemporaneously with the full contract - a retroactive stamp means the decision was not recorded at release")
                 return False
             return True
 
@@ -218,25 +438,55 @@ def check() -> int:
                 continue
             _found[_k] = _m
             _verbs[_k] = _m.group(4)
+        _required_trains = sorted(
+            {(v[0], v[1]) for v in _merged_tag_versions()
+             if (1, 19) <= (v[0], v[1]) <= (_cur[0], _cur[1])}
+            | ({(_cur[0], _cur[1])} if (_cur[0], _cur[1]) >= (1, 19) else set()))
+
+        def _forgiven_count(_train):
+            _count = 0
+            for _candidate in reversed(_required_trains):
+                if _candidate > _train:
+                    continue
+                if _verbs.get(_candidate) == "re-forgiven":
+                    _count += 1
+                else:
+                    break
+            return _count
+
         for _t, _m in sorted(_found.items()):
             if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
                 ok = False
             elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
-                _count = 0
-                _walk = _t
-                while _verbs.get(_walk) == "re-forgiven":
-                    _count += 1
-                    _walk = (_walk[0], _walk[1] - 1) if _walk[1] > 0 else (_walk[0] - 1, 99)
+                _count = _forgiven_count(_t)
                 if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
                     print(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
                     ok = False
-        _t = (1, 19)
-        while _t <= (_cur[0], _cur[1]):
+        for _t in _required_trains:
             if _t not in _found:
                 _name = f"{_t[0]}.{_t[1]}.0"
                 print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
                 ok = False
-            _t = (_t[0], _t[1] + 1) if _t[1] < 99 else (_t[0] + 1, 0)
+        _cur_count = _forgiven_count((_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
+        if _cur_count > 12:
+            _cur_name = f"{_cur[0]}.{_cur[1]}.0"
+            _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* — granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M)
+            _waiver_ok = False
+            if _waiver:
+                try:
+                    _granted = _dt.date.fromisoformat(_waiver.group(1))
+                except ValueError:
+                    _granted = None
+                _wexp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _waiver.group(2))
+                if _granted is not None and _granted <= _dt.date.today() and _wexp:
+                    if re.fullmatch(r"\d+\.\d+\.0", _wexp.group(1)):
+                        _waiver_ok = _wexp.group(1) == f"{_cur[0]}.{_cur[1] + 1}.0"
+                    else:
+                        _wexp_date = _dt.date.fromisoformat(_wexp.group(1))
+                        _waiver_ok = _granted <= _wexp_date <= _granted + _dt.timedelta(days=366)
+            if not _waiver_ok:
+                print(f"docs/RELEASE.md: {_cur_name} would be consecutive re-forgiven #{_cur_count}, past the publish-or-pause decision point at 12 (F15-PM-04): publish (a 'published' stamp with nuget.org + run evidence resets the count) or record a dated waiver '- **Waiver for {_cur_name}** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>' - PATCH-only releases ride the 1.30.0 #12 stamp")
+                ok = False
 
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")
@@ -263,9 +513,10 @@ def check() -> int:
             ok = False
 
     # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14
-    # F14-PM-01/F14-PM-02): in 1.x a MINOR/PATCH whose public snapshot seals a type or
-    # removes a member (multiset diff per owning type header, so duplicated member lines
-    # cannot hide a removal), or whose CHANGELOG section uses ### Removed, FAILS - a
+    # F14-PM-01/F14-PM-02, classifier extended round-15 F15-PM-01..03): in 1.x a MINOR/PATCH
+    # whose public snapshot diff is breaking per classify_snapshot_diff (removals, header
+    # token changes, interface/abstract member additions; multiset per owning type after
+    # [Obsolete]-segment normalization), or which removes a shipped theme x:Key, FAILS - a
     # plain "Breaking" word no longer labels it through. The only deliberate exception is
     # a "### Breaking (errata)" heading (recorded errata); a >=2.0 MAJOR must carry a
     # "### Breaking" heading for the same diff. When no previous tag/snapshot is reachable
@@ -280,6 +531,25 @@ def check() -> int:
         if "### Removed" in _section and not _has_breaking:
             print(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a ### Breaking heading (F14-PM-02): removals must be labelled with the heading, and in 1.x only a deliberate ### Breaking (errata) heading may carry them")
             ok = False
+
+        def _subsection_bullets(heading_re):
+            _hm = re.search(heading_re, _section, re.M)
+            if not _hm:
+                return []
+            _tail = _section[_hm.end():]
+            _stop = re.search(r"^#{2,3}\s", _tail, re.M)
+            if _stop:
+                _tail = _tail[:_stop.start()]
+            return [l for l in _tail.splitlines() if re.match(r"\s*[-*]\s+\S", l)]
+
+        def _missing_names(names, texts):
+            _hay = "\n".join(texts)
+            _missing = []
+            for _n in dict.fromkeys(names):
+                if not re.search(rf"(?<![A-Za-z0-9_.]){re.escape(_n)}(?![A-Za-z0-9_.])", _hay):
+                    _missing.append(_n)
+            return _missing
+
         _prev_tag = None
         _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True)
         if _tags_run.returncode == 0:
@@ -296,45 +566,52 @@ def check() -> int:
         _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True) if _prev_tag else None
         if _prev_tag and _show is not None and _show.returncode == 0:
             _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
-            _old_lines = _old_text.splitlines()
-            _new_lines = (ROOT / _snap_path).read_text(encoding="utf-8-sig").splitlines()
-
-            def _headers(lines):
-                out = {}
-                for _l in lines:
-                    if _l.startswith("type ") and " :: " in _l:
-                        _lhs, _rhs = _l.split(" :: ", 1)
-                        out[_lhs.strip()] = _rhs
-                return out
-
-            def _by_type(lines):
-                out = {}
-                cur = None
-                for _l in lines:
-                    if _l.startswith("type ") and " :: " in _l:
-                        cur = _l.split(" :: ", 1)[0].strip()
-                        out.setdefault(cur, [])
-                    elif cur is not None and _l.strip():
-                        out[cur].append(_l)
-                return out
-
-            _old_h, _new_h = _headers(_old_lines), _headers(_new_lines)
-            _sealed = [k for k in _new_h if k in _old_h and "sealed" in _new_h[k] and "sealed" not in _old_h[k]]
-            _old_by, _new_by = _by_type(_old_lines), _by_type(_new_lines)
-            _removed = []
-            for _lhs, _olines in _old_by.items():
-                if _lhs not in _new_by:
-                    _removed.extend(_olines)
-                else:
-                    _removed.extend((Counter(_olines) - Counter(_new_by[_lhs])).elements())
-            _breaking_diff = bool(_sealed or _removed)
-            if _cur_t[0] == 1:
-                if _breaking_diff and not _has_errata:
-                    print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed members={len(_removed)} (first: {_removed[:3]}) - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
-                    ok = False
-            elif _breaking_diff and not _has_breaking:
-                print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed members={len(_removed)} (first: {_removed[:3]}) - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
+            _new_text = (ROOT / _snap_path).read_text(encoding="utf-8-sig")
+            _result = classify_snapshot_diff(_old_text, _new_text)
+            _removed_keys = _removed_theme_keys(_prev_tag)
+            if _removed_keys is None:
+                print(f"theme-key diff vs {_prev_tag} could not run: git ls-tree failed (F15-PM-07) - run --check from a full checkout with tags")
                 ok = False
+                _removed_keys = []
+            _breaking_diff = _result["breaking"] or bool(_removed_keys)
+            _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
+            _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
+            if _breaking_diff and not _heading_ok:
+                if _cur_t[0] == 1:
+                    print(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
+                else:
+                    print(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
+                ok = False
+            elif _breaking_diff:
+                if not _subsection_bullets(_heading_re):
+                    print(f"CHANGELOG.md [{distinct[0]}]: the breaking heading carries no bullet (F15-PM-03) - name what was sealed/removed and what replaces it")
+                    ok = False
+                _missing = _missing_names(_result["removed_names"] + _result["removed_lines"],
+                                          [_section, _migration_current_bullet])
+                if _missing:
+                    print(f"CHANGELOG.md [{distinct[0]}] / MIGRATION bullet do not name removed API members (F15-PM-03): {', '.join(_missing[:8])} - name every removed member/type in the section or the migration bullet")
+                    ok = False
+                _missing_keys = _missing_names(_removed_keys, [_migration_current_bullet])
+                if _missing_keys:
+                    print(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
+                    ok = False
+            if _result["deprecated_transitions"] and not re.search(r"^###\s+Deprecated\b", _section, re.M):
+                print(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] - add a '### Deprecated' entry to CHANGELOG.md [{distinct[0]}] (F15-PM-02)")
+                ok = False
+            _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
+            if not _inv_path.exists():
+                print("docs/2.0-REMOVALS.md is missing (F15-PM-06): generate it with python3 tools/gen_2_0_removals.py")
+                ok = False
+            else:
+                import importlib.util as _ilu
+                _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
+                _gen_mod = _ilu.module_from_spec(_spec)
+                _spec.loader.exec_module(_gen_mod)
+                _expected_inv = _gen_mod.generate(_new_text)
+                _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+                if _actual_inv != _expected_inv:
+                    print("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
+                    ok = False
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
             print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:
@@ -411,6 +688,30 @@ def check() -> int:
             if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
                    for pattern in _ci_patterns):
                 changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+            _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
+            if _run_m and (os.environ.get("CRYSTAL_VERIFY_PERF_RUN") == "1"
+                           or os.environ.get("GITHUB_ACTIONS") == "true"):
+                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha"]
+                _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
+                if not _repo_slug:
+                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True)
+                    _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
+                    if _slug_m:
+                        _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
+                if _repo_slug:
+                    _gh_args += ["--repo", _repo_slug]
+                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True)
+                _gh_ok = False
+                if _gh.returncode == 0:
+                    try:
+                        _gh_data = json.loads(_gh.stdout)
+                        _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
+                                  and str(_gh_data.get("headSha", "")).startswith(recorded))
+                    except ValueError:
+                        _gh_ok = False
+                if not _gh_ok:
+                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha pair (F15-PM-11): {(_gh.stderr or _gh.stdout).strip()[:200]}")
+                    ok = False
             if changed:
                 print("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
                 for line in changed[:10]:
@@ -536,6 +837,9 @@ def check() -> int:
         if not _check_headroom("theme", "control styles built",
                                min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
             ok = False
+    else:
+        print(f"docs/PERF.md theme headroom cannot be recomputed: timings={_theme_timings or None}, budgets={_theme_budgets or None} (F15-PM-11) - a skipped headroom check is a failed check")
+        ok = False
 
     _window_timings = _timings("created and templated")
     if len(_window_timings) == 3 and len(_theme_timings) == 3 and _window_share:
@@ -543,6 +847,9 @@ def check() -> int:
                        for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
         if not _check_headroom("window", "created and templated", _binding):
             ok = False
+    else:
+        print(f"docs/PERF.md window headroom cannot be recomputed: theme timings={_theme_timings or None}, window timings={_window_timings or None}, share={_window_share} (F15-PM-11) - a skipped headroom check is a failed check")
+        ok = False
 
     for _label, _marker, _const in [
         ("card creation", "constructed + first rendered", "CardCreationBudgetMs"),
@@ -577,6 +884,18 @@ def bump(new_version: str) -> int:
         return 1
     if f"## [{new_version}]" in text:
         print(f"CHANGELOG.md already has a '## [{new_version}]' section")
+        return 1
+    _current = tuple(int(part) for part in read(LIBRARY_CSPROJ, VERSION_RE).split("."))
+    _target = tuple(int(part) for part in new_version.split("."))
+    _allowed = {(_current[0], _current[1], _current[2] + 1),
+                (_current[0], _current[1] + 1, 0), (_current[0] + 1, 0, 0)}
+    if _target not in _allowed:
+        print(f"'{new_version}' is not a single step from the current version {'.'.join(str(part) for part in _current)}: expected "
+              f"{_current[0]}.{_current[1]}.{_current[2] + 1} (PATCH), {_current[0]}.{_current[1] + 1}.0 (MINOR) or {_current[0] + 1}.0.0 (MAJOR) (F15-PM-09)")
+        return 1
+    _tags = _merged_tag_versions()
+    if _tags and _target <= max(_tags):
+        print(f"'{new_version}' is not greater than the latest merged tag v{'.'.join(str(part) for part in max(_tags))} (F15-PM-09)")
         return 1
 
     today = datetime.date.today().isoformat()

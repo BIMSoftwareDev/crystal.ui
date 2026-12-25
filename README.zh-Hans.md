@@ -53,7 +53,7 @@
 
 ## 项目简介
 
-**Crystal UI（`Crystal XAML ToolKit`）** — 用于构建现代企业与桌面 WPF 应用的通用 UI 套件。该库围绕清晰的排版、精细的间距、严格的语义颜色令牌体系，以及在经典 **.NET Framework 4.8** 和 **.NET 8** 上都保持高性能的视觉树而设计。
+**Crystal UI（`Crystal XAML ToolKit`）** — 用于构建现代企业与桌面 WPF 应用的通用 UI 套件。该库围绕清晰的排版、精细的间距、严格的语义颜色令牌体系，以及在经典 **.NET Framework 4.8** 和 **.NET 8** 和 **.NET 10** 上都保持高性能的视觉树而设计。
 
 仓库包含三个项目：
 - **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net48`；`net8.0-windows`；`net10.0-windows`）。

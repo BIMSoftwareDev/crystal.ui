@@ -15,11 +15,13 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [REVIT-PLUGIN.md](REVIT-PLUGIN.md) | Crystal.UI in a Revit plugin: the `dotnet new` template, the shared theme, a DockablePane, long-running work, the non-layered window opt-out and the icon subset. |
 | [MIGRATION.md](MIGRATION.md) | Migrating from upstream `Crystal.UI` 1.0.0 (or your own styles) to this fork; the 1.1.0 → 1.2.0 (English by default) and the per-version walkthrough up to the current release. |
 | [SEMVER.md](SEMVER.md) | The public API, SemVer and deprecation. |
+| [2.0-REMOVALS.md](2.0-REMOVALS.md) | The 2.0.0 removal inventory: every `[Obsolete]` member promised removal in 2.0, the breaking budget and the support transition — generated from the API snapshot (`tools/gen_2_0_removals.py`). |
 | [RELEASE.md](RELEASE.md) | The release checklist: version, annotated tag, the `pack` job, NuGet. |
 | [ROADMAP.md](ROADMAP.md) | Near-term plans and the known issues that outlive a slice. |
 | [UPSTREAM.md](UPSTREAM.md) | The upstream policy: no default PRs, the baseline tag, the sync procedure. |
 | [.github/SUPPORT.md](../.github/SUPPORT.md) | Support and release cadence. |
 | [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |
+| [EXECUTED-COVERAGE.md](EXECUTED-COVERAGE.md) | The name-referenced coverage inventory: public types the tests reference by name vs snapshot-only types (a reference scan, not executed coverage). |
 | [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist. |
 | [releases/](releases/) | Per-version human release summaries (`<version>.md`), prepended to the GitHub Release body by the pack job. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only. |
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | The first round of the audit: the architecture, consumer, QA, docs and security findings. |
@@ -34,6 +36,8 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [AUDIT-2026-12-round11.md](AUDIT-2026-12-round11.md) | The round-11 audit: average 6.54, 157 findings (P0 1 · P1 11 · P2 55 · P3 90) and the follow-up plan (slices 11-A to 11-D). |
 | [AUDIT-2026-12-round12.md](AUDIT-2026-12-round12.md) | The round-12 audit: average 6.77, 155 findings (P0 0 · P1 17 · P2 64 · P3 74) and the follow-up plan (slices 12-A to 12-D, shipped in 1.20.0–1.22.0). |
 | [AUDIT-2026-12-round13.md](AUDIT-2026-12-round13.md) | The round-13 audit: average 7.62, 134 findings (P0 0 · P1 6 · P2 32 · P3 96) and the follow-up plan (slices 13-A to 13-D). |
+| [AUDIT-2026-12-round14.md](AUDIT-2026-12-round14.md) | The round-14 audit: average 7.77, 131 findings (P0 0 · P1 2 · P2 29 · P3 100) and the follow-up plan (slices 14-A to 14-D). |
+| [AUDIT-2026-12-round15.md](AUDIT-2026-12-round15.md) | The round-15 audit: average 7.15, 140 findings (P0 0 · P1 20 · P2 47 · P3 73) and the follow-up plan (slices 15-A to 15-D). |
 
 ## Other things in this folder
 
@@ -49,4 +53,6 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 - `tools/contrast_audit.py` — checks the contrast pairs quoted in `A11Y-FOCUS.md`;
 - `tools/gen_nuget_readme.py` — generates `README-nuget-eng.md` (the readme nuget.org shows) from `README.md`;
 - `tools/trim_icons.py` — the icon subset helper named in `REVIT-PLUGIN.md` and `PERF.md`;
+- `tools/gen_2_0_removals.py` — regenerates `2.0-REMOVALS.md` from the public-API snapshot (`bump_version.py --check` fails on drift);
+- `tools/test_bump_version.py` — unit tests for the release snapshot classifier (CI runs it in the pwsh-parse job);
 - `tools/bump_version.py` — the version bump of `RELEASE.md` (CI runs `--check`).

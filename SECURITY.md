@@ -6,10 +6,11 @@ Security fixes are made on the latest released version of the library (`main`, w
 
 | Version | Supported |
 | --- | --- |
-| 1.x (latest release) | yes |
+| 2.x (latest release, once 2.0.0 ships) | yes |
+| 1.x (latest release, until 2.0.0 ships) | yes; for 90 days after 2.0.0 security fixes only, then no |
 | older releases | no |
 
-Only the latest 1.x release is supported for security fixes (see `.github/SUPPORT.md`); older releases are not patched — upgrade to the newest 1.x.
+Only the newest release line is supported for security fixes (see `.github/SUPPORT.md`); after the 2.0.0 transition the final 1.x is security-only for 90 days - older releases are not patched, upgrade to the newest supported release.
 
 ## Reporting a vulnerability
 

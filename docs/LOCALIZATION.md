@@ -119,7 +119,7 @@ culture switch.
 **Accepted freeze on an idle runtime switch (round-14 F14-CMP-10/F14-A11Y-04).** A culture switch while a
 control already exists does not re-evaluate values already captured for that control: coerced defaults
 (dialog captions, Actionbar selection format and close tooltip, ComboBox search hint and not-found text,
-DataGrid empty text, including the five routed command texts documented at their declarations), template
+DataGrid empty text, including the five routed commands documented at their declarations (four distinct texts; `Clear` is shared by TextBox and ComboBox)), template
 `{x:Static CrystalStrings.*}` captions, tooltips and automation names (window caption buttons, clear
 buttons, tab close/scroll, DataGrid SelectAll), code-applied values (PopupBox toggle name until reopen or
 a ToggleContent change, NavigationRail synthesized generic names, CrystalWindow pin name/tooltip until the

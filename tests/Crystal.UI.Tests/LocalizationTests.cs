@@ -116,10 +116,11 @@ public class LocalizationTests
     [Fact]
     public void Brazilian_portuguese_overrides_generic_portuguese()
     {
-        // All nine pt/pt-BR differing keys pinned both ways (round-14 F14-I18N-02); a pt-BR
-        // slide back to PT-PT wording (aba -> separador, senha -> palavra-passe, pin verbs)
-        // now fails here instead of passing the parity guards. DataGrid.EmptyText is the one
-        // deliberately shared sentence: both cultures are pinned to it with this comment.
+        // Eight pt/pt-BR differing keys pinned both ways (round-14 F14-I18N-02; count corrected
+        // in round-15 F15-I18N-05): a pt-BR slide back to PT-PT wording (aba -> separador,
+        // senha -> palavra-passe, pin verbs) fails here instead of passing the parity guards.
+        // Window.UnpinToolTip is identical in both cultures and DataGrid.EmptyText is the one
+        // deliberately shared sentence; both are pinned identical here too.
         WriteCulture(() =>
         {
             CultureInfo.CurrentUICulture = new CultureInfo("pt-BR");
@@ -145,6 +146,35 @@ public class LocalizationTests
             Assert.Equal("Manter sempre à frente", CrystalStrings.WindowPinToolTip);
             Assert.Equal("Remover da frente", CrystalStrings.WindowUnpinToolTip);
             Assert.Equal("Nenhum dado para exibir.", CrystalStrings.DataGridEmptyText);
+        });
+    }
+
+    [Fact]
+    public void CrystalStrings_values_never_fall_back_to_key_names()
+    {
+        // Round-15 F15-I18N-06: a missing neutral key must never surface as the key name
+        // itself. Every public string property is read under en-US and a satellite culture
+        // and must be non-empty and different from every neutral key name.
+        var neutral = ReadResx("Strings.resx");
+        var keyNames = new HashSet<string>(neutral.Keys, StringComparer.Ordinal);
+        var properties = typeof(CrystalStrings)
+            .GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(p => p.PropertyType == typeof(string))
+            .OrderBy(p => p.Name, StringComparer.Ordinal)
+            .ToList();
+        Assert.NotEmpty(properties);
+        WriteCulture(() =>
+        {
+            foreach (var culture in new[] { "en-US", "de-DE" })
+            {
+                CultureInfo.CurrentUICulture = new CultureInfo(culture);
+                foreach (var property in properties)
+                {
+                    var value = (string)property.GetValue(null)!;
+                    Assert.False(string.IsNullOrWhiteSpace(value), $"{culture} {property.Name} is empty");
+                    Assert.False(keyNames.Contains(value), $"{culture} {property.Name} leaked the resource key '{value}'");
+                }
+            }
         });
     }
 

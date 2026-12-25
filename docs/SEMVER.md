@@ -5,8 +5,8 @@ The Crystal.UI fork follows [Semantic Versioning](https://semver.org/) and
 
 ## What counts as public API
 
-- All `public` / `protected` types and members of the `Crystal.UI` assembly (the exception is the
-  `Crystal.UI.Internal` namespace).
+- All `public` / `protected` types and members of the `Crystal.UI` assembly (every public type is snapshot-guarded, including any future public type under
+  `Crystal.UI.Internal` — today that namespace holds only internal types).
 - Theme resource keys: `Crystal.Brush.*`, `Crystal.FontSize.*`, `Crystal.Radius.*`, `Crystal.Spacing.*`,
   `Crystal.Motion.*`, `Crystal.Margin.*`, `Crystal.Easing.*`, `Crystal.Icon.StrokeThickness.*`,
   styles `Crystal.Button.*`, `Crystal.Card.*`, `Crystal.DataGrid.*`, etc.
@@ -31,7 +31,7 @@ While the major version is `1.x`, breaking changes are not allowed — use `[Obs
 The support window is stated in [.github/SUPPORT.md](../.github/SUPPORT.md) (mirrored in `SECURITY.md`
 and `docs/ROADMAP.md`): only the newest `1.x` release is supported, with no calendar window and no
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
-how long a release is maintained.
+how long a release is maintained. When 2.0.0 ships, support moves to 2.x: the final 1.x release then receives security fixes only for a 90-day overlap and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
 
 **One version train for library + templates.** The library package and the `Crystal.UI.Templates`
 package share a single version: the tag, both csproj `<Version>` values and the template's library
@@ -75,13 +75,7 @@ pattern first, or waits for 2.0. The 1.21.0 sealing was deliberate and labelled
 the migration path; it stands as errata, not as a standing exception, and is not a precedent
 by analogy.
 
-**Snapshot classification gate.** `tools/bump_version.py --check` diffs the public-API snapshot
-against the previous release tag (multiset per owning type, so duplicated member lines cannot
-hide a removal). In 1.x a sealed or removed member fails the check outright — only a deliberate
-`### Breaking (errata)` CHANGELOG heading may label such a diff, and a plain mention of the word
-does not pass. A MAJOR release must carry a `### Breaking` heading for the same diff. When no
-previous tag/snapshot is reachable the check fails instead of skipping, unless
-`CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1` waives it explicitly.
+**Snapshot classification gate.** `tools/bump_version.py --check` diffs the public-API snapshot against the previous release tag with the extended classifier (`tools/test_bump_version.py` pins it): member/type removals, header token changes (base, interfaces, kind, sealing, abstract/static), member additions to interfaces or abstract types, and removed shipped theme `x:Key`s are breaking; pure `[Obsolete]` transitions are not, but newly deprecated members require a `### Deprecated` CHANGELOG entry. In 1.x a breaking diff fails the check outright — only a deliberate `### Breaking (errata)` heading **with bullets naming what was removed** may label it (removed theme keys must additionally be named in the MIGRATION bullet), and a plain mention of the word does not pass. A MAJOR release must carry a `### Breaking` heading with the same substance for the same diff. When no previous tag/snapshot is reachable the check fails instead of skipping, unless `CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1` waives it explicitly.
 
 **One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
 major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are
@@ -125,7 +119,7 @@ them, and inventories that measured name-mentions instead of execution):
 
 ## Deprecation procedure
 
-1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`.
+1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`. The release gate requires a `### Deprecated` CHANGELOG entry for the transition, and every member promised removal in 2.0 is inventoried in [2.0-REMOVALS.md](2.0-REMOVALS.md).
 2. No `Crystal.Brush.Deprecated`-style markers exist: keep the old theme key in place.
 3. Keep it for at least two MINOR releases; the deprecation entry records the earliest version
    it may be removed in (the removal-version promise replaces any calendar term, which release

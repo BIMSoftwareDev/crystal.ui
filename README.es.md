@@ -53,7 +53,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 
 ## Acerca del proyecto
 
-**Crystal UI (`Crystal XAML ToolKit`)** — un kit de UI universal para construir aplicaciones WPF modernas, corporativas y de escritorio. La biblioteca se basa en una tipografía limpia, unos espaciados medidos con precisión, un sistema estricto de tokens de color semánticos y un alto rendimiento del árbol visual tanto en el clásico **.NET Framework 4.8** como en **.NET 8**.
+**Crystal UI (`Crystal XAML ToolKit`)** — un kit de UI universal para construir aplicaciones WPF modernas, corporativas y de escritorio. La biblioteca se basa en una tipografía limpia, unos espaciados medidos con precisión, un sistema estricto de tokens de color semánticos y un alto rendimiento del árbol visual tanto en el clásico **.NET Framework 4.8** como en **.NET 8** y **.NET 10**.
 
 El repositorio contiene tres proyectos:
 - **`Crystal.UI`** — la biblioteca principal de temas, tokens, extensiones de marcado, propiedades `*Assist` y controles (`net48`; `net8.0-windows`; `net10.0-windows`).

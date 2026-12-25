@@ -287,3 +287,22 @@ Not started: slices 13-A…13-D await the owner's go-ahead.
   off-dispatcher-declined fallback theme (F13-ARCH-02/F13-ARCH-03). Gate totals 501/450/440,
   LogicTests 39; PERF re-recorded (58.5/53.4/53.6 \u2192 58.5/53.4/53.9). F13-CMP-08 (P3 culture-switch
   freeze) was not in this slice's scope and carries forward with the other P3 tails.
+
+- **Slice 13-B shipped as 1.24.0** (release commit `9a0b97d`, final tag target `98009c0` after the
+  pre-publication tag move below, tag run 51760633036; exactly 4 release assets): template consumer
+  lifecycle and guidance \u2014 pane re-arm with a fresh ViewModel after unload/load (F13-CON-02),
+  phase-2 entry hopping to the construction-captured dispatcher off-thread plus dispatcher-less
+  busy release and faulted-Finish busy clear (F13-CON-04), one observed launch helper for both
+  ScanAsync entry points (F13-CON-05), inputs disabled while busy via CanEditInputs (F13-CON-09),
+  REVIT-PLUGIN section-5 snippets synced verbatim and pinned by a LogicTests guide test
+  (F13-CON-03/F13-DOCS-01), first-build prerequisites (NET 10 SDK / NET 9+ compiler for
+  LangVersion 13 / NET Framework 4.8 Developer Pack) in REVIT-PLUGIN section 1 and the template
+  README (F13-CON-06), and the Upgrading a generated plugin porting procedure with MIGRATION
+  1.20.0 addendum + checklist step (F13-CON-01). Gate totals 506/455/440, LogicTests 40; PERF
+  re-recorded (59.1/54.3/54.0). Release unblockers found on the way: the TreeView demo golden
+  renders 1717px or 1725px tall depending on the windows-latest runner image (trailing layout
+  rounding), so VisualBaseline HeightDrift went 2 \u2192 16 with a best-alignment/trailing-area
+  compare for drifted renders only (equal heights stay strict), baselines restored to the
+  majority-image 1717px actuals, and the v1.24.0 tag was moved from `81a9944` to `98009c0`
+  before any publication (pack never reached the release step on the first target). F13-CON-07/08
+  (P3) were not in this slice's section-4 scope and carry forward with the other P3 tails.

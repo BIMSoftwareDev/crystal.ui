@@ -459,6 +459,16 @@ namespace Crystal.UI.Controls
                 return true;
             }
 
+            ExpandAllRealized(parent);
+            parent.UpdateLayout();
+            return false;
+        }
+
+        // Expands every realized container with children, recursively: each retry pass
+        // generates the next level (containers exist only after their parent expands), so
+        // deep targets become reachable level by level.
+        private static void ExpandAllRealized(ItemsControl parent)
+        {
             var count = parent.Items.Count;
             for (var i = 0; i < count; i++)
             {
@@ -466,11 +476,9 @@ namespace Crystal.UI.Controls
                     (childContainer.HasItems || childContainer.ItemsSource is not null))
                 {
                     childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                    ExpandAllRealized(childContainer);
                 }
             }
-
-            parent.UpdateLayout();
-            return false;
         }
 
         private static void ClearTreeSelection(ItemsControl parent)

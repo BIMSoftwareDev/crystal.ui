@@ -22,6 +22,8 @@ namespace Crystal.UI.Controls
 
         private readonly HashSet<ToggleButton> _railSynthesizedToggles = [];
 
+        private bool _railRetryScheduled;
+
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
         /// <c>IsSelected</c> writes like <c>SideNavigation</c> does (round-12 F12-CMP-01) and
@@ -111,6 +113,22 @@ namespace Crystal.UI.Controls
                 var toggle = FindRailToggle(navigationItem);
                 if (toggle is null)
                 {
+                    // The container exists but its content (the toggle) may not be realized
+                    // yet at generation time: retry once when the dispatcher drains past
+                    // layout, instead of waiting for a Loaded event a detached toggle
+                    // never gets.
+                    if (!_railRetryScheduled && NavigationItemsControl is not null)
+                    {
+                        _railRetryScheduled = true;
+                        NavigationItemsControl.Dispatcher.BeginInvoke(
+                            System.Windows.Threading.DispatcherPriority.Background,
+                            new Action(() =>
+                            {
+                                _railRetryScheduled = false;
+                                ApplySynthesizedRailNames();
+                            }));
+                    }
+
                     continue;
                 }
 

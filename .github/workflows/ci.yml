@@ -111,7 +111,7 @@ jobs:
           if (-not (Test-Path $namesFile)) { throw "Pinned LogicTests name list is missing: $namesFile" }
           [xml]$trx = Get-Content $trxFile
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 39
+          $expectedTotal = 40
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
           $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
@@ -290,8 +290,8 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 501
-            'test-results-net10' = 450
+            'test-results-net8'  = 506
+            'test-results-net10' = 455
             'test-results-net48' = 440
           }
           $seen = @{}

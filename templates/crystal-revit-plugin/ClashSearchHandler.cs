@@ -48,8 +48,21 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     }
     private ExternalEvent? _event;
 
+    private volatile bool _disposed;
+
     /// <summary>The event instance, created once and kept alive for the session.</summary>
-    public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
+    public ExternalEvent Event
+    {
+        get
+        {
+            if (_disposed)
+            {
+                throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
+            }
+
+            return _event ??= ExternalEvent.Create(this);
+        }
+    }
 
     public string GetName() => "Crystal.UI clash search";
 
@@ -81,6 +94,26 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     /// <summary>Drops all queued entries (plugin teardown).</summary>
     internal void ClearPending() => _pending.Clear();
+
+    /// <summary>Releases the ExternalEvent (plugin teardown, round-14 F14-CON-05): the
+    /// event is rooted by Revit for the process lifetime, so abandoning the handler
+    /// without disposing leaks one event per in-process plugin reload cycle. After
+    /// disposal, raises fail loudly (disposed) instead of recreating a rooted event or
+    /// being misreported as a busy denial.</summary>
+    internal void DisposeEvent()
+    {
+        var created = _event;
+        _event = null;
+        _disposed = true;
+        try
+        {
+            created?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
+        }
+    }
 
 #pragma warning disable VSTHRD100 // An observation wrapper has to be async void; the whole body is wrapped in try/catch.
     private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)

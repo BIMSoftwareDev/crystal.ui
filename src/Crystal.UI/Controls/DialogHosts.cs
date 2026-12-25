@@ -36,23 +36,8 @@ namespace Crystal.UI.Controls
         /// Finds a nested <see cref="DialogHost"/> by its <c>Identifier</c>.
         /// </summary>
         /// <param name="identifier">The identifier of the dialog host to find.</param>
-        public DialogHost? FindByIdentifier(object? identifier)
-        {
-            if (identifier is null)
-                return null;
-
-            var count = Items.Count;
-            for (var i = 0; i < count; i++)
-            {
-                var host = ItemContainerGenerator.ContainerFromIndex(i) as DialogHost
-                           ?? Items[i] as DialogHost;
-
-                if (host is not null && Equals(host.Identifier, identifier))
-                    return host;
-            }
-
-            return null;
-        }
+        public DialogHost? FindByIdentifier(object? identifier) =>
+            DialogHostResolver.TryFindByIdentifier(this, identifier);
 
         /// <summary>Returns <c>true</c> when the item of the collection is already a <c>DialogHost</c> container.</summary>
         /// <param name="item">The item of the collection to test.</param>

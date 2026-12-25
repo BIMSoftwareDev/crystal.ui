@@ -135,22 +135,7 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>Walks up the visual and the logical tree and returns the dialog host that contains this control, or <c>null</c>.</summary>
-        protected DialogHost? GetDialogHost()
-        {
-            DependencyObject? current = this;
-            while (current is not null)
-            {
-                if (current is DialogHost dialogHost)
-                {
-                    return dialogHost;
-                }
-
-                var visualParent = current is Visual ? VisualTreeHelper.GetParent(current) : null;
-                current = visualParent ?? LogicalTreeHelper.GetParent(current);
-            }
-
-            return null;
-        }
+        protected DialogHost? GetDialogHost() => DialogHostResolver.TryFindAncestor(this);
 
         #endregion Template & Interaction
     }

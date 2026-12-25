@@ -11,8 +11,18 @@ namespace CrystalRevitPlugin;
 /// </summary>
 internal static class RevitThemeSync
 {
+    // Attach is idempotent (round-14 F14-CON-04): a repeated Attach without Detach must
+    // not double-subscribe either event.
+    private static bool _attached;
+
     public static void Attach(UIControlledApplication application)
     {
+        if (_attached)
+        {
+            return;
+        }
+
+        _attached = true;
         ApplyFromRevit();
         application.ThemeChanged += OnThemeChanged;
         System.Windows.SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
@@ -20,6 +30,12 @@ internal static class RevitThemeSync
 
     public static void Detach(UIControlledApplication application)
     {
+        if (!_attached)
+        {
+            return;
+        }
+
+        _attached = false;
         application.ThemeChanged -= OnThemeChanged;
         System.Windows.SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
     }

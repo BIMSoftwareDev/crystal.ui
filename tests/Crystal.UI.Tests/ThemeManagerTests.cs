@@ -418,6 +418,109 @@ public class ThemeManagerTests
     }
 
     [Fact]
+    public void Motion_refresh_overlapping_calls_announce_once_for_the_latest_generation()
+    {
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            Crystal.UI.Tests.Visual.VisualTestHost.UseTheme(theme);
+
+            var notified = 0;
+            System.Action handler = () => System.Threading.Interlocked.Increment(ref notified);
+            MotionDurations.ReducedMotionRefreshed += handler;
+            try
+            {
+                // Two overlapping refreshes raised off the registering dispatcher: both
+                // queue work there, but only the newest generation may announce
+                // (round-14 F14-ARCH-03) — exactly one announcement after pumping.
+                System.Threading.Tasks.Task.Run(() =>
+                {
+                    ThemeManager.RefreshAllMotionDurations();
+                    ThemeManager.RefreshAllMotionDurations();
+                }).Wait();
+
+                PumpUntil(() => notified >= 1, "the latest generation announces");
+
+                for (var i = 0; i < 50; i++)
+                {
+                    var frame = new System.Windows.Threading.DispatcherFrame();
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        () => frame.Continue = false);
+                    System.Windows.Threading.Dispatcher.PushFrame(frame);
+                    frame.Continue = true;
+                }
+
+                Assert.Equal(1, notified);
+            }
+            finally
+            {
+                MotionDurations.ReducedMotionRefreshed -= handler;
+            }
+        });
+    }
+
+    [Fact]
+    public void Elevation_snapshot_factory_failure_is_evicted_and_retried()
+    {
+        StaRunner.Run(() =>
+        {
+            var field = typeof(ElevationInfo).GetField("_snapshotFactories", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            var factories = (System.Collections.Concurrent.ConcurrentDictionary<CrystalThemeVariant, Lazy<System.Windows.ResourceDictionary>>)field!.GetValue(null)!;
+            var resolve = typeof(ElevationInfo).GetMethod("ResolveSource", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(resolve);
+
+            var variant = CrystalThemeVariant.HighContrast;
+            factories[variant] = new Lazy<System.Windows.ResourceDictionary>(
+                () => throw new InvalidOperationException("poisoned snapshot factory"));
+            try
+            {
+                var ex = Assert.Throws<System.Reflection.TargetInvocationException>(
+                    () => resolve!.Invoke(null, new object[] { variant }));
+                Assert.IsType<InvalidOperationException>(ex.InnerException);
+                Assert.False(factories.ContainsKey(variant));
+
+                var snapshot = Assert.IsType<System.Windows.ResourceDictionary>(
+                    resolve.Invoke(null, new object[] { variant }));
+                Assert.NotNull(snapshot);
+            }
+            finally
+            {
+                factories.TryRemove(variant, out _);
+            }
+        });
+    }
+
+    [Fact]
+    public void Theme_read_is_visible_from_a_worker_after_a_handshake()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                var gate = new System.Threading.ManualResetEventSlim(false);
+                var observed = CrystalThemeVariant.Light;
+                var worker = System.Threading.Tasks.Task.Run(() =>
+                {
+                    gate.Wait();
+                    observed = ThemeManager.Theme;
+                });
+                gate.Set();
+                worker.Wait();
+
+                Assert.Equal(CrystalThemeVariant.Dark, observed);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    [Fact]
     public void Elevation_shadow_read_from_a_background_thread_returns_the_cached_effect()
     {
         StaRunner.Run(() =>

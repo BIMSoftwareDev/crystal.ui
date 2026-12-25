@@ -1,6 +1,6 @@
 ﻿# CrystalRevitPlugin — a Revit plugin template on Crystal.UI
 
-`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (default: .NET 10 hosts — Revit 2027 and the 2025.5 / 2026.5 point releases — on `net10.0-windows` with the Revit 2025 API packages; `--revit2027` for Revit 2027 with the 2027 API; `--net8` for Revit 2025 / 2026 on .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8):
+`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (default: .NET 10 hosts — Revit 2027 and the 2025.5 / 2026.5 point releases — on `net10.0-windows` with the Revit 2025 API packages; `--revit2027` for Revit 2027 with the 2027 API; `--net8` for Revit 2025 / 2026 on .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8): Precedence when flags combine: `--revit2027` > `--revit2024` > `--net8` > `--net10` (with no flags, the default `--net10` variant is generated).
 
 - `PluginApplication` — `IExternalApplication`: registers the DockablePane and the ribbon button;
 - `ClashPaneProvider` + `ClashPaneView` — a DockablePane with Crystal.UI content

@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 115 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 120 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 5 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -438,16 +438,21 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Margin.Top.Sm` | 0,8,0,0 |
 | `Crystal.Margin.Top.Md` | 0,12,0,0 |
 | `Crystal.Margin.Top.Lg` | 0,16,0,0 |
+| `Crystal.Margin.Top.Xl` | 0,24,0,0 |
 | `Crystal.Margin.Right.Dp2` | 0,0,2,0 |
 | `Crystal.Margin.Right.Dp6` | 0,0,6,0 |
 | `Crystal.Margin.Right.Xs` | 0,0,4,0 |
 | `Crystal.Margin.Right.Sm` | 0,0,8,0 |
 | `Crystal.Margin.Right.Md` | 0,0,12,0 |
 | `Crystal.Margin.Right.Lg` | 0,0,16,0 |
+| `Crystal.Margin.Right.Xl` | 0,0,24,0 |
 | `Crystal.Margin.Bottom.Dp2` | 0,0,0,2 |
+| `Crystal.Margin.Bottom.Dp6` | 0,0,0,6 |
 | `Crystal.Margin.Bottom.Xs` | 0,0,0,4 |
 | `Crystal.Margin.Bottom.Sm` | 0,0,0,8 |
+| `Crystal.Margin.Bottom.Md` | 0,0,0,12 |
 | `Crystal.Margin.Bottom.Lg` | 0,0,0,16 |
+| `Crystal.Margin.Bottom.Xl` | 0,0,0,24 |
 | `Crystal.Padding.Control` | 12,0,12,0 |
 | `Crystal.Padding.Card` | 16 |
 | `Crystal.Padding.Card.Header` | 16,16,16,0 |

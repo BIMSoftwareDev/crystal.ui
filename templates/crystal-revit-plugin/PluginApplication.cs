@@ -29,6 +29,10 @@ public sealed class PluginApplication : IExternalApplication
 
     private static TraceListener? _traceListener;
 
+    // Trace.AutoFlush as found at registration, restored on stop (round-14 F14-CON-04):
+    // setting it is process-global and must not outlive the plugin in the host process.
+    private static bool? _priorTraceAutoFlush;
+
     public Result OnStartup(UIControlledApplication application)
     {
         // Revit has no Application.Current, so a modal Crystal dialog cannot resolve an owner window:
@@ -41,10 +45,15 @@ public sealed class PluginApplication : IExternalApplication
         // Per-instance wiring (round-12 F12-ARCH-04): the hook runs from each ViewModel's
         // constructor and captures this pane's delegates as instance state, so the pane
         // code-behind (compiled Revit-less in TemplateHost) never references this type.
+        // Capture the handler instance (round-14 F14-CON-05): the delegates must not
+        // re-read the static SearchHandler getter per raise — after the plugin stops
+        // that getter throws "not initialized", which the ViewModel would otherwise fold
+        // into the misleading "Revit is busy" outcome. A disposed handler fails loudly.
+        var searchHandler = SearchHandler;
         ClashPaneViewModel.SearchWiring = viewModel =>
         {
-            viewModel.ExternalSearchRaiser = (vm, input) => SearchHandler.TryRaiseFor(vm, input);
-            viewModel.PendingRemover = vm => SearchHandler.RemovePending(vm);
+            viewModel.ExternalSearchRaiser = (vm, input) => searchHandler.TryRaiseFor(vm, input);
+            viewModel.PendingRemover = vm => searchHandler.RemovePending(vm);
         };
 
         RevitThemeSync.Attach(application);
@@ -63,8 +72,12 @@ public sealed class PluginApplication : IExternalApplication
     {
         RevitThemeSync.Detach(application);
         _searchHandler?.ClearPending();
+        _searchHandler?.DisposeEvent();
         _searchHandler = null; // reset so a restarted session creates a fresh handler (F12-CON-10)
         ClashPaneViewModel.SearchWiring = null;
+        // Stop promising log details nobody writes any more (round-14 F14-CON-04), and
+        // give the host process its Trace.AutoFlush back.
+        ClashPaneViewModel.SearchLogPath = null;
         if (_traceListener is not null)
         {
             Trace.Listeners.Remove(_traceListener);
@@ -72,11 +85,22 @@ public sealed class PluginApplication : IExternalApplication
             _traceListener = null;
         }
 
+        if (_priorTraceAutoFlush is { } priorAutoFlush)
+        {
+            Trace.AutoFlush = priorAutoFlush;
+            _priorTraceAutoFlush = null;
+        }
+
         return Result.Succeeded;
     }
 
     private static void RegisterTraceListener()
     {
+        if (_traceListener is not null)
+        {
+            return;
+        }
+
         // Template failures write to Trace; the Revit journal shows Trace output only when a
         // listener is registered, so mirror it into a per-user log file the error sentences name.
         // The folder is this plugin's own assembly name (per generated project), so several
@@ -106,6 +130,7 @@ public sealed class PluginApplication : IExternalApplication
             var writer = new StreamWriter(logPath, append: true) { AutoFlush = true };
             _traceListener = new TextWriterTraceListener(writer) { Name = "Crystal.UI.ClashSearchLog" };
             Trace.Listeners.Add(_traceListener);
+            _priorTraceAutoFlush = Trace.AutoFlush;
             Trace.AutoFlush = true;
 
             // Only now may the failure sentences promise log details (and name the file).

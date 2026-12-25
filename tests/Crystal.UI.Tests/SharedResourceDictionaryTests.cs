@@ -66,6 +66,36 @@ public class SharedResourceDictionaryTests
     }
 
     [Fact]
+    public void Cyclic_merged_graph_inside_the_snapshot_is_rolled_back_and_not_cached()
+    {
+        StaRunner.Run(() =>
+        {
+            var shared = new SharedResourceDictionary();
+            var snapshot = new ResourceDictionary();
+            var a = new ResourceDictionary();
+            var b = new ResourceDictionary();
+            a.MergedDictionaries.Add(b);
+            b.MergedDictionaries.Add(a);
+            snapshot.MergedDictionaries.Add(a);
+
+            var uri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__innercycle__.xaml", UriKind.Absolute);
+            var cache = Cache();
+            cache[uri] = snapshot;
+            try
+            {
+                var ex = Assert.Throws<InvalidOperationException>(() => shared.Source = uri);
+                Assert.Contains("cyclic", ex.Message);
+                Assert.Null(shared.Source);
+                Assert.Empty(shared.MergedDictionaries);
+            }
+            finally
+            {
+                cache.Remove(uri);
+            }
+        });
+    }
+
+    [Fact]
     public void Cache_is_bounded()
     {
         StaRunner.Run(() =>

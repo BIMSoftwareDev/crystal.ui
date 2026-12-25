@@ -40,6 +40,20 @@ namespace Crystal.UI.Theming
         private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
         private static readonly List<StrongThemeSubscription> _strongSubscriptions = [];
 
+        // Volatile reads/writes (round-14 F14-ARCH-05): Theme is read cross-thread (e.g.
+        // ElevationInfo.GetDropShadow on a setter thread), and a plain auto-property gave
+        // no happens-before guarantee in dispatcher-less hosts.
+        private static volatile CrystalThemeVariant _theme = CrystalThemeVariant.Light;
+
+        // Generation of the latest RefreshAllMotionDurations call (round-14 F14-ARCH-03):
+        // overlapping calls announce only for the newest generation.
+        private static int _motionRefreshGeneration;
+
+        // Dispatcher of the first registered theme (round-14 F14-ARCH-05): in
+        // dispatcher-less hosts (no Application.Current) VerifyAccess checks against it
+        // and traces instead of throwing.
+        private static System.Windows.Threading.Dispatcher? _registrationDispatcher;
+
         // The most recently registered/applied theme instance, as a cheap hint for
         // ElevationInfo's active-instance shortcut (round-11 F11-PERF-03): reading it is
         // a volatile reference read instead of a target-snapshot allocation per shadow
@@ -53,7 +67,11 @@ namespace Crystal.UI.Theming
             _elevationTheme is { } hint && hint.TryGetTarget(out var theme) ? theme : null;
 
         /// <summary>Theme variant every registered element is currently using; <c>Light</c> until changed.</summary>
-        public static CrystalThemeVariant Theme { get; private set; } = CrystalThemeVariant.Light;
+        public static CrystalThemeVariant Theme
+        {
+            get => _theme;
+            private set => _theme = value;
+        }
 
         /// <summary>Occurs after <c>SetTheme</c> switched the theme, once every registered element has been updated.</summary>
         public static event EventHandler<CrystalThemeChangedEventArgs>? ThemeChanged;
@@ -80,6 +98,10 @@ namespace Crystal.UI.Theming
         /// </summary>
         internal static void RefreshAllMotionDurations()
         {
+            // Generation guard (round-14 F14-ARCH-03): overlapping calls (e.g. invoked
+            // from a worker thread while a queued refresh is still draining elsewhere)
+            // must not announce out of order or twice; only the newest generation announces.
+            var generation = Interlocked.Increment(ref _motionRefreshGeneration);
             var refreshed = true;
             var queued = new List<(CrystalTheme Theme, System.Windows.Threading.Dispatcher Dispatcher)>();
 
@@ -109,7 +131,7 @@ namespace Crystal.UI.Theming
 
             if (queued.Count == 0)
             {
-                if (refreshed)
+                if (refreshed && generation == Volatile.Read(ref _motionRefreshGeneration))
                 {
                     MotionDurations.NotifyReducedMotionRefreshed();
                 }
@@ -135,6 +157,13 @@ namespace Crystal.UI.Theming
 
                 try
                 {
+                    if (generation != Volatile.Read(ref _motionRefreshGeneration))
+                    {
+                        // Superseded by a newer refresh call: that call announces (or has
+                        // announced) for its own generation (round-14 F14-ARCH-03).
+                        return;
+                    }
+
                     if (!announceDispatcher.CheckAccess())
                     {
                         announceDispatcher.BeginInvoke(new Action(MotionDurations.NotifyReducedMotionRefreshed));
@@ -154,7 +183,7 @@ namespace Crystal.UI.Theming
             {
                 try
                 {
-                    dispatcher.BeginInvoke(new Action(() =>
+                    var operation = dispatcher.BeginInvoke(new Action(() =>
                     {
                         var ok = true;
                         try
@@ -169,6 +198,11 @@ namespace Crystal.UI.Theming
 
                         CompleteOne(ok);
                     }));
+                    // An operation aborted by dispatcher teardown never runs its callback,
+                    // so without this the pending count would never drain (round-14
+                    // F14-ARCH-03): the aborted completion also marks the refresh failed,
+                    // which deterministically suppresses the announcement.
+                    operation.Aborted += (_, _) => CompleteOne(false);
                 }
                 catch (Exception ex)
                 {
@@ -388,7 +422,13 @@ namespace Crystal.UI.Theming
             // taken from the registering thread (Register already asserts UI-thread access
             // when an application dispatcher exists); FromThread never creates one.
             _ = theme;
-            return System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
+            var dispatcher = System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
+            if (dispatcher is not null)
+            {
+                Interlocked.CompareExchange(ref _registrationDispatcher, dispatcher, null);
+            }
+
+            return dispatcher;
         }
 
         private static List<CrystalTheme> SnapshotTargets()
@@ -462,7 +502,24 @@ namespace Crystal.UI.Theming
             return targets.Count > 0 ? targets[targets.Count - 1] : null;
         }
 
-        private static void VerifyAccess() => Application.Current?.Dispatcher.VerifyAccess();
+        private static void VerifyAccess()
+        {
+            if (Application.Current?.Dispatcher is { } appDispatcher)
+            {
+                appDispatcher.VerifyAccess();
+                return;
+            }
+
+            // Dispatcher-less host (round-14 F14-ARCH-05): no application dispatcher exists
+            // to assert against, so check against the dispatcher captured at first
+            // registration and trace (never throw) on mismatch — Revit hosting shapes must
+            // keep working while still surfacing wrong-thread theme calls.
+            var captured = Volatile.Read(ref _registrationDispatcher);
+            if (captured is not null && !captured.CheckAccess())
+            {
+                Trace.TraceWarning("Crystal.UI: theme API called from a thread other than the registered dispatcher thread (dispatcher-less host: call SetTheme/Register from the UI thread).");
+            }
+        }
 
         /// <summary>One <c>Subscribe</c> registration: the handler is held until the token is disposed.</summary>
         private sealed class StrongThemeSubscription(Action<CrystalThemeChangedEventArgs> handler) : IDisposable

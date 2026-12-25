@@ -131,7 +131,19 @@ namespace Crystal.UI.Theming
             var factory = _snapshotFactories.GetOrAdd(
                 variant,
                 v => new Lazy<ResourceDictionary>(() => CreateSnapshot(v), LazyThreadSafetyMode.ExecutionAndPublication));
-            return factory.Value;
+            try
+            {
+                return factory.Value;
+            }
+            catch
+            {
+                // ExecutionAndPublication caches a factory exception forever: one transient
+                // failure (dispatcher closing mid-Invoke, a pack-URI load hiccup) would
+                // poison this variant for the process lifetime (round-14 F14-ARCH-04).
+                // Evict so the next caller retries creation.
+                _snapshotFactories.TryRemove(variant, out _);
+                throw;
+            }
         }
 
         private static ResourceDictionary CreateSnapshot(CrystalThemeVariant variant)

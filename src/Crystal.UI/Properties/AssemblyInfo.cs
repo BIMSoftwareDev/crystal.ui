@@ -14,3 +14,4 @@ using System.Windows.Markup;
 [assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI.Controls")]
 [assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI.Converters")]
 [assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI.Localization")]
+[assembly: XmlnsDefinition("http://schemas.crystalui.dev/xaml", "Crystal.UI.Windows.Options")]

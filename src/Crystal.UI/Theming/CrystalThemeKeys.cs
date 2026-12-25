@@ -1049,6 +1049,8 @@
                 public const string Md = "Crystal.Margin.Top.Md";
                 /// <summary>Theme key of the <c>Crystal.Margin.Top.Lg</c> margin metric.</summary>
                 public const string Lg = "Crystal.Margin.Top.Lg";
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Xl</c> margin metric.</summary>
+                public const string Xl = "Crystal.Margin.Top.Xl";
             }
             /// <summary>Theme keys of the right margin metrics.</summary>
             public static class Right
@@ -1065,18 +1067,26 @@
                 public const string Md = "Crystal.Margin.Right.Md";
                 /// <summary>Theme key of the <c>Crystal.Margin.Right.Lg</c> margin metric.</summary>
                 public const string Lg = "Crystal.Margin.Right.Lg";
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Xl</c> margin metric.</summary>
+                public const string Xl = "Crystal.Margin.Right.Xl";
             }
             /// <summary>Theme keys of the bottom margin metrics.</summary>
             public static class Bottom
             {
                     /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Dp2</c> margin metric.</summary>
                 public const string Dp2 = "Crystal.Margin.Bottom.Dp2";
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Dp6</c> margin metric.</summary>
+                public const string Dp6 = "Crystal.Margin.Bottom.Dp6";
             /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Bottom.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Sm</c> margin metric.</summary>
                 public const string Sm = "Crystal.Margin.Bottom.Sm";
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Md</c> margin metric.</summary>
+                public const string Md = "Crystal.Margin.Bottom.Md";
                 /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Lg</c> margin metric.</summary>
                 public const string Lg = "Crystal.Margin.Bottom.Lg";
+                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Xl</c> margin metric.</summary>
+                public const string Xl = "Crystal.Margin.Bottom.Xl";
             }
         }
 

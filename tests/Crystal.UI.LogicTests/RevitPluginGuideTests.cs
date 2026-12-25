@@ -22,6 +22,24 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("raiser(this, input)", guide);
         Assert.Contains("CaptureInput()", guide);
         Assert.Contains("ClashScanInput", guide);
+
+        // Round-14 DOCS-02/CON-01/CON-02 pins: the completion wording, the guarded raise
+        // helper, the section-6 placement call, the Templates package README variant
+        // truth and the upgrade procedure's effective-variant/file-list completeness.
+        Assert.Contains("ToString(CultureInfo.CurrentCulture)", guide);
+        Assert.Contains("(simulated results).", guide);
+        Assert.DoesNotContain("internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input) =>", guide);
+        Assert.Contains("_pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted)", guide);
+        Assert.Contains("WindowPlacement.For(\"ClashResultsWindow\")", guide);
+        Assert.Contains("ClashCsvExport.cs", guide);
+        Assert.Contains("NetFrameworkShims.cs", guide);
+        Assert.Contains("effective variant", guide);
+        Assert.Contains("same `-n` project name", guide);
+
+        var templatesReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "README.md"));
+        Assert.Contains("--revit2027` > `--revit2024` > `--net8` > `--net10`", templatesReadme);
+        Assert.DoesNotContain("default Revit 2025/2026 (.NET 8)", templatesReadme);
+        Assert.Contains("--net8", templatesReadme);
     }
 
     private static string RepoRoot()

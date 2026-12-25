@@ -72,5 +72,35 @@ namespace Crystal.UI.Windows.Options
         public bool? ShowCloseButton { get; set; }
         /// <summary>Whether the button that copies the text of the dialog to the clipboard is shown.</summary>
         public bool? ShowCopyTextButton { get; set; }
+
+        /// <summary>Copies every option to <paramref name="target"/> (round-14 F14-ARCH-09):
+        /// the single source for the option list, consumed by the hosting capture path.
+        /// The dialog-apply list in <c>CrystalDialogBase.ApplyOptions</c> is the twin that
+        /// must agree; <c>CrystalDialogOptionsTests</c> covers both directions.</summary>
+        internal void CopyTo(CrystalDialogOptions target)
+        {
+            target.Owner = Owner;
+            target.OwnerHandle = OwnerHandle;
+            target.Width = Width;
+            target.Height = Height;
+            target.Title = Title;
+            target.Message = Message;
+            target.AdditionalMessage = AdditionalMessage;
+            target.IsFontMono = IsFontMono;
+            target.IconKind = IconKind;
+            target.IconForeground = IconForeground;
+            target.ShowIcon = ShowIcon;
+            target.IsIconSolid = IsIconSolid;
+            target.DialogLevelType = DialogLevelType;
+            target.AcceptButtonLabel = AcceptButtonLabel;
+            target.AcceptButtonType = AcceptButtonType;
+            target.ShowAcceptButton = ShowAcceptButton;
+            target.RejectButtonLabel = RejectButtonLabel;
+            target.ShowRejectButton = ShowRejectButton;
+            target.CancelButtonLabel = CancelButtonLabel;
+            target.ShowCancelButton = ShowCancelButton;
+            target.ShowCloseButton = ShowCloseButton;
+            target.ShowCopyTextButton = ShowCopyTextButton;
+        }
     }
 }

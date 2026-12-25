@@ -159,12 +159,35 @@ namespace Crystal.UI.Theming
             return copy;
         }
 
-        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target)
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target) =>
+            CopyEntries(source, target, new HashSet<ResourceDictionary>());
+
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target, HashSet<ResourceDictionary> path)
         {
             // Flatten in lookup-precedence order: earlier merged dictionaries are overridden by
             // later ones, and the dictionary's own entries win last.
-            foreach (var merged in source.MergedDictionaries)
-                CopyEntries(merged, target);
+            // The path set (not a global visited set) guards cycles inside the snapshot's own
+            // merged graph: a cycle wholly inside the graph (A->B->A among merged children)
+            // passes the instance-cycle check in the Source setter and would otherwise recurse
+            // to a process-fatal StackOverflowException that no rollback can catch
+            // (round-14 F14-ARCH-06). Throwing lets the setter's existing rollback handle it.
+            // A diamond (the same dictionary merged under two parents) is not a cycle: the
+            // path entry is removed when the branch finishes, so it is copied at each site
+            // exactly as the previously unguarded recursion did.
+            if (!path.Add(source))
+            {
+                throw new InvalidOperationException("Crystal.UI: the theme snapshot contains a cyclic merged-dictionary graph; refusing to copy it.");
+            }
+
+            try
+            {
+                foreach (var merged in source.MergedDictionaries)
+                    CopyEntries(merged, target, path);
+            }
+            finally
+            {
+                path.Remove(source);
+            }
 
             foreach (DictionaryEntry entry in source)
                 target[entry.Key] = entry.Value;

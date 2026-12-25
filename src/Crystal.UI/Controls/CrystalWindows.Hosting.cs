@@ -40,32 +40,10 @@ namespace Crystal.UI.Controls
             });
         }
 
-        private static void ApplyCaptured(CrystalDialogOptions source, CrystalDialogOptions target)
-        {
-            target.Owner = source.Owner;
-            target.OwnerHandle = source.OwnerHandle;
-            target.Width = source.Width;
-            target.Height = source.Height;
-            target.Title = source.Title;
-            target.Message = source.Message;
-            target.AdditionalMessage = source.AdditionalMessage;
-            target.AdditionalMessage = source.AdditionalMessage;
-            target.IsFontMono = source.IsFontMono;
-            target.IconKind = source.IconKind;
-            target.IconForeground = source.IconForeground;
-            target.ShowIcon = source.ShowIcon;
-            target.IsIconSolid = source.IsIconSolid;
-            target.DialogLevelType = source.DialogLevelType;
-            target.AcceptButtonLabel = source.AcceptButtonLabel;
-            target.AcceptButtonType = source.AcceptButtonType;
-            target.ShowAcceptButton = source.ShowAcceptButton;
-            target.RejectButtonLabel = source.RejectButtonLabel;
-            target.ShowRejectButton = source.ShowRejectButton;
-            target.CancelButtonLabel = source.CancelButtonLabel;
-            target.ShowCancelButton = source.ShowCancelButton;
-            target.ShowCloseButton = source.ShowCloseButton;
-            target.ShowCopyTextButton = source.ShowCopyTextButton;
-        }
+        // Single-sourced option copy (round-14 F14-ARCH-09): CrystalDialogOptions.CopyTo is
+        // the one list; this delegate only forwards the captured options onto the dialog's.
+        private static void ApplyCaptured(CrystalDialogOptions source, CrystalDialogOptions target) =>
+            source.CopyTo(target);
 
         /// <summary>
         /// Shows the given window modally on the UI thread. The owner is resolved from <c>explicitOwner</c>, from <c>explicitOwnerHandle</c>, or from the currently active window. Returns the dialog result, or <c>null</c> when the window was closed without one.

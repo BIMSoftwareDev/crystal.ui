@@ -252,6 +252,76 @@ public class TemplatePaneViewModelTests
         });
     }
 
+    [Fact]
+    public void Pane_rearm_preserves_user_state_after_unload_load_cycle()
+    {
+        StaRunner.Run(() =>
+        {
+            var view = new ClashPaneView();
+            var host = new Border { Width = 900, Height = 600, Child = view };
+            host.Measure(new Size(900, 600));
+            host.Arrange(new Rect(0, 0, 900, 600));
+            view.ApplyTemplate();
+            host.UpdateLayout();
+
+            var first = Assert.IsType<ClashPaneViewModel>(view.DataContext);
+            first.SetA = "Custom structures";
+            first.SetB = "Custom services";
+            first.Tolerance = "2.5";
+            first.Status = "Custom status";
+            first.Results.Add(new ClashResult("C-001", "Critical", "Beam 1", "Duct 1"));
+
+            view.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+            view.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+            var second = Assert.IsType<ClashPaneViewModel>(view.DataContext);
+            Assert.NotSame(first, second);
+            Assert.Equal("Custom structures", second.SetA);
+            Assert.Equal("Custom services", second.SetB);
+            Assert.Equal("2.5", second.Tolerance);
+            Assert.Equal("Custom status", second.Status);
+            var result = Assert.Single(second.Results);
+            Assert.Equal("C-001", result.Id);
+        });
+    }
+
+    [Fact]
+    public void Handler_unavailable_outcome_is_not_reported_as_busy()
+    {
+        StaRunner.Run(() =>
+        {
+            var viewModel = new ClashPaneViewModel();
+            viewModel.ExternalSearchRaiser = (_, _) => throw new InvalidOperationException(
+                "SearchHandler is not initialized; call InitializeSearchHandler from OnStartup (Revit UI thread) first.");
+
+            viewModel.ScanCommand.Execute(null);
+
+            Assert.False(viewModel.IsBusy);
+            Assert.Equal("Search handler is not available", viewModel.Status);
+        });
+    }
+
+    [Fact]
+    public void SearchLogPath_clear_drops_the_log_promise_from_failure_sentences()
+    {
+        StaRunner.Run(() =>
+        {
+            var previous = ClashPaneViewModel.SearchLogPath;
+            try
+            {
+                ClashPaneViewModel.SearchLogPath = @"C:\logs\clash-search.log";
+                Assert.Contains("clash-search.log", ClashPaneViewModel.ScanFailedStatus);
+
+                ClashPaneViewModel.SearchLogPath = null;
+                Assert.DoesNotContain("clash-search.log", ClashPaneViewModel.ScanFailedStatus);
+            }
+            finally
+            {
+                ClashPaneViewModel.SearchLogPath = previous;
+            }
+        });
+    }
+
     private static void PumpUntil(Func<bool> condition, string because)
     {
         // A real frame pump (like NavigationFunnelTests): same-thread Invoke would run

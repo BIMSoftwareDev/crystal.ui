@@ -51,16 +51,21 @@
     <Thickness x:Key="Crystal.Margin.Top.Sm">0,8,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Md">0,12,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Lg">0,16,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Xl">0,24,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Dp2">0,0,2,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Dp6">0,0,6,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Xs">0,0,4,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Sm">0,0,8,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Md">0,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Lg">0,0,16,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Xl">0,0,24,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Dp2">0,0,0,2</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Dp6">0,0,0,6</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Xs">0,0,0,4</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Sm">0,0,0,8</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Md">0,0,0,12</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Lg">0,0,0,16</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Xl">0,0,0,24</Thickness>
 
     <Thickness x:Key="Crystal.Padding.Control">12,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Padding.Card">16</Thickness>

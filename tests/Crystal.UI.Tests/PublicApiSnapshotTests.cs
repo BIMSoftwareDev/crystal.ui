@@ -66,7 +66,6 @@ public class PublicApiSnapshotTests
         var sb = new StringBuilder();
         foreach (var type in _library.GetExportedTypes()
                      .Where(t => t.FullName is not null &&
-                                 !t.FullName.StartsWith("Crystal.UI.Internal.", StringComparison.Ordinal) &&
                                  !t.FullName.StartsWith("XamlGeneratedNamespace.", StringComparison.Ordinal))
                      .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {

@@ -30,7 +30,12 @@ public partial class ClashPaneView : UserControl
         // The fresh instance re-wires itself through SearchWiring in its constructor.
         if (_viewModel.IsTornDown)
         {
+            // Preserve the user's state across the swap (round-14 F14-CON-03): sets,
+            // tolerance, last status and results carry over; only the disposed queue /
+            // cancellation machinery is fresh in the new instance.
+            var tornDown = _viewModel;
             _viewModel = new ClashPaneViewModel();
+            _viewModel.RestoreStateFrom(tornDown);
             DataContext = _viewModel;
         }
     }

@@ -22,6 +22,25 @@ namespace Crystal.UI.Converters
         // elements, and consumers only assign it to Effect - they never mutate it.
         private static readonly Dictionary<(double BlurRadius, System.Windows.Media.Color Color, double Direction, double Opacity, System.Windows.Media.Effects.RenderingBias RenderingBias, double ShadowDepth), DropShadowEffect> CloneCache = new();
 
+        private static readonly Queue<(double BlurRadius, System.Windows.Media.Color Color, double Direction, double Opacity, System.Windows.Media.Effects.RenderingBias RenderingBias, double ShadowDepth)> _cloneOrder = new();
+
+        // Bounded FIFO (round-14 F14-ARCH-07): the cache is keyed by every copied effect
+        // property, so unbounded growth needs churning custom scheme values; the sibling
+        // mask converter already caps its cache — this one caps at 64 clones.
+        private const int MaxCachedClones = 64;
+
+        /// <summary>Current clone-cache size (tests; round-14 F14-ARCH-07).</summary>
+        internal static int CachedCloneCount
+        {
+            get
+            {
+                lock (CloneCache)
+                {
+                    return CloneCache.Count;
+                }
+            }
+        }
+
         /// <summary>
         /// Returns the shared frozen drop shadow effect of the given elevation, or <c>null</c> when the value is not an elevation.
         /// </summary>
@@ -64,9 +83,16 @@ namespace Crystal.UI.Converters
                 return null;
             }
 
-            // Keyed by every copied property, not by elevation alone: elevation shadow values
-            // differ per theme, so an elevation-only cache would serve the previous theme's
-            // shadow after a theme switch (caught by the Card goldens in round 9).
+            return GetOrCreateClone(source);
+        }
+
+        /// <summary>Returns the shared frozen clone of the given effect, creating and
+        /// caching it (bounded FIFO, round-14 F14-ARCH-07) on first use. Keyed by every
+        /// copied property, not by elevation alone: elevation shadow values differ per
+        /// theme, so an elevation-only cache would serve the previous theme's shadow
+        /// after a theme switch (caught by the Card goldens in round 9).</summary>
+        internal static DropShadowEffect GetOrCreateClone(DropShadowEffect source)
+        {
             var key = (source.BlurRadius, source.Color, source.Direction, source.Opacity, source.RenderingBias, source.ShadowDepth);
             lock (CloneCache)
             {
@@ -78,6 +104,12 @@ namespace Crystal.UI.Converters
                 var clone = Clone(source);
                 clone!.Freeze();
                 CloneCache[key] = clone;
+                _cloneOrder.Enqueue(key);
+                while (_cloneOrder.Count > MaxCachedClones)
+                {
+                    CloneCache.Remove(_cloneOrder.Dequeue());
+                }
+
                 return clone;
             }
         }

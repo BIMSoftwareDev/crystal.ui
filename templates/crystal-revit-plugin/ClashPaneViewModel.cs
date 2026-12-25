@@ -55,12 +55,29 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// <see cref="ExternalSearchRaiser"/>/<see cref="PendingRemover"/> to the handler. The
     /// delegates themselves are instance state — panes never overwrite each other's wiring
     /// through a process-global slot. Null outside Revit (tests, design time, goldens).</summary>
-    internal static Action<ClashPaneViewModel>? SearchWiring { get; set; }
+    private static volatile Action<ClashPaneViewModel>? _searchWiring;
+
+    internal static Action<ClashPaneViewModel>? SearchWiring
+    {
+        get => _searchWiring;
+        set => _searchWiring = value;
+    }
 
     public ClashPaneViewModel()
     {
         _uiDispatcher = Dispatcher.FromThread(Thread.CurrentThread);
-        SearchWiring?.Invoke(this);
+        var wiring = SearchWiring;
+        if (wiring is null)
+        {
+            // Loud by trace, not silent (round-14 F14-ARCH-11): without PluginApplication's
+            // startup wiring this instance has no raiser. Outside Revit (tests, design time,
+            // goldens) that is legitimate and the direct path runs instead.
+            System.Diagnostics.Trace.TraceWarning("ClashPaneViewModel created without SearchWiring: clash searches run on the direct path; inside Revit, PluginApplication.OnStartup must set SearchWiring before creating panes.");
+        }
+        else
+        {
+            wiring.Invoke(this);
+        }
         ScanCommand = new RelayCommand(_ => _ = RunScanObservedAsync(), _ => !IsBusy);
         CancelCommand = new RelayCommand(_ => CancelSearch(), _ => IsBusy);
     }
@@ -146,9 +163,20 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // in between must not queue a second concurrent search.
             IsBusy = true;
             bool accepted;
+            var handlerUnavailable = false;
             try
             {
                 accepted = raiser(this, input);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.IndexOf("not initialized", System.StringComparison.Ordinal) >= 0
+                                                        || ex.Message.IndexOf("disposed", System.StringComparison.Ordinal) >= 0)
+            {
+                // The handler itself is gone (plugin stopped / restarted without a new
+                // handler): retrying can never succeed, so this must not be reported as
+                // "Revit is busy" (round-14 F14-CON-05).
+                System.Diagnostics.Trace.TraceWarning($"The clash search handler is not available: {ex.Message}");
+                handlerUnavailable = true;
+                accepted = false;
             }
             catch (Exception ex)
             {
@@ -158,11 +186,19 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
             if (!accepted)
             {
-                // Denied (an event is already pending): say so instead of running outside
-                // the API context on a direct fallback.
                 IsBusy = false;
-                Status = "Revit is busy right now";
-                MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
+                if (handlerUnavailable)
+                {
+                    Status = "Search handler is not available";
+                    MessageQueue.Enqueue("The clash search handler is not available (the plugin may have stopped). Restart the plugin in Revit, then run the search again.", SnackbarKind.Error);
+                }
+                else
+                {
+                    // Denied (an event is already pending): say so instead of running outside
+                    // the API context on a direct fallback.
+                    Status = "Revit is busy right now";
+                    MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
+                }
             }
 
             return;
@@ -357,6 +393,23 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// closed pane), detaches the results window, drops queued handler entries, cancels any
     /// running search and disposes the snackbar queue. Returns the detached results window
     /// (subscriptions already removed) for the pane to close, or null. Idempotent.</summary>
+    /// <summary>Carries the user-visible state over a pane re-arm (round-14 F14-CON-03):
+    /// hide/show or dock/float cycles replace a torn-down ViewModel with a fresh one, and
+    /// the user's sets, tolerance, last status and results must survive the swap. The
+    /// snackbar queue and cancellation machinery stay fresh (the old queue was disposed).</summary>
+    internal void RestoreStateFrom(ClashPaneViewModel other)
+    {
+        SetA = other.SetA;
+        SetB = other.SetB;
+        Tolerance = other.Tolerance;
+        Status = other.Status;
+        Results.Clear();
+        foreach (var result in other.Results)
+        {
+            Results.Add(result);
+        }
+    }
+
     internal ClashResultsWindow? Teardown()
     {
         if (_tornDown)

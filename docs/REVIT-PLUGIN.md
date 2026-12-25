@@ -257,7 +257,8 @@ public SnackbarMessageQueue MessageQueue { get; } = new(TimeSpan.FromSeconds(4))
 MessageQueue.Enqueue("Checking the model…", SnackbarKind.Loading);   // stays until DismissCurrent
 ...
 MessageQueue.DismissCurrent();
-MessageQueue.Enqueue($"Clash search complete: {found.Count} {(found.Count == 1 ? "clash" : "clashes")}", SnackbarKind.Success);
+var completeStatus = $"Clash search complete: {found!.Count.ToString(CultureInfo.CurrentCulture)} {(found.Count == 1 ? "clash" : "clashes")}";
+MessageQueue.Enqueue(completeStatus + " (simulated results).", SnackbarKind.Success);
 ```
 
 `SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
@@ -304,7 +305,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         // thread) calls InitializeSearchHandler() before any use. A dispatcher-less
         // thread is a programming error, never "already on the UI thread".
         _dispatcher = Dispatcher.FromThread(Thread.CurrentThread)
-            ?? throw new InvalidOperationException("ClashSearchHandler must be created on the Revit UI thread.");
+            ?? throw new InvalidOperationException("ClashSearchHandler must be created on the Revit UI thread (Dispatcher.FromThread returned null); create it from PluginApplication.OnStartup.");
     }
     private ExternalEvent? _event;
 
@@ -312,8 +313,24 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public string GetName() => "Crystal.UI clash search";
 
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input) =>
-        _pending.AddAndRaise(new PendingRaise(viewModel, input), () => Event.Raise() == ExternalEventRequest.Accepted);
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
+    {
+        var raise = new PendingRaise(viewModel, input);
+
+        // Add + Raise are atomic under the queue lock (round-12 F12-CON-05): a concurrent
+        // raise can no longer interleave between the add and the Raise() call, so the raise
+        // Revit accepts always corresponds to the entry at the head of the FIFO. A denied or
+        // faulted raise rolls back exactly its own entry inside the same lock acquisition.
+        try
+        {
+            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted);
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(ex.ToString());
+            return false;
+        }
+    }
 
     // + RemovePending(viewModel) / ClearPending() for pane teardown — see the template.
 }
@@ -474,13 +491,24 @@ the copied template updated itself.
 Port procedure (the 1.20 changes are mechanical and the same shapes apply to later template
 fixes):
 
-1. Regenerate the **same variant** (same flags) from the current template into a scratch
-   folder: `dotnet new crystal-revit-plugin -n ClashCheck -o C:\\src\\ClashCheck-next --net8`
-   (adjust the flag to your variant).
+1. Regenerate your **effective variant** from the current template into a scratch
+   folder, reusing the **same `-n` project name** as your existing project (the template
+   replaces the source name throughout, so a different name floods the diff with
+   namespace noise; regenerated GUIDs always differ — that is expected diff noise, and
+   step 2 keeps your own pane GUID and manifest `ClientId`):
+   `dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck-next --net8`
+   (adjust the flag to your variant). Read the effective variant from your existing
+   project's csproj (`TargetFramework` / `RevitApiVersion`) and choose the flag that
+   reproduces it — do **not** assume "same flags" means "no flags": the no-flag default
+   flipped from `net8.0-windows` to `net10.0-windows` in 1.19.0, so a pre-1.19 project
+   generated with no flags needs `--net8` now to stay a Revit 2025/2026 (.NET 8) plugin.
 2. Diff the template files against your project. The files that carry template behaviour are
    `ClashPaneViewModel.cs`, `ClashSearchHandler.cs`, `PendingRaiseQueue.cs`,
    `ClashPaneView.xaml` / `.xaml.cs`, `ClashResultsWindow.xaml` / `.xaml.cs`,
-   `PluginApplication.cs`, `ClashScanService.cs`, `ToleranceValidation.cs` and the csproj.
+   `PluginApplication.cs`, `ClashScanService.cs`, `ToleranceValidation.cs`,
+   `ClashCsvExport.cs`, `NetFrameworkShims.cs`, `RevitThemeSync.cs`, `UiTheme.cs`,
+   `WindowPlacement.cs`, the `*.addin` manifests, the generated `README.md` (which
+   carries the current prerequisites) and the csproj.
    Keep your own edits: the pane GUID and manifest `ClientId`, the `.addin` assembly name,
    your `LocalFeed`/`nuget.config` wiring and your real collect/compute code in
    `ClashScanService` (and its phase-1 home in the handler for real plugins).

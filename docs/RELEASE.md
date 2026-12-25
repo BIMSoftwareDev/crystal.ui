@@ -93,9 +93,10 @@ The `pack-publish` job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-d
 repository secret `NUGET_API_KEY` is set**; without the secret the step logs an `::error::`
 annotation and is allowed to fail (`continue-on-error`) — nothing is published. The job then
 fails in "Confirm the release is complete" unless the NuGet push step
-succeeded **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set. The gate inspects the push outcome only — it never queries nuget.org, so a green confirm
-means the push was accepted (or forgiven), not verified liveness; check nuget.org manually
-after publishing. The fork's current
+succeeded **or** the repository variable `ALLOW_UNPUBLISHED_RELEASE=true` is set. When the push reports success the confirm step probes nuget.org's flat-container index for both
+package ids and fails unless the exact version is listed (F13-OPS-02) — a green confirm then means
+verified liveness. The forgiven path (no secret) still proves nothing about nuget.org, so check
+it manually after the first real publish. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
@@ -109,7 +110,7 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,
-and verify liveness manually on nuget.org (the confirm gate never queries it). Until then every tag run
+and verify liveness manually on nuget.org (the confirm step now probes the flat-container index on a reported-success push, F13-OPS-02; verify manually anyway until the first real push has happened). Until then every tag run
 stays green only by forgiveness — the confirm step logs forgiven releases distinctly and warns; review
 the variable at each release and remove it as soon as the secret lands.
 
@@ -119,8 +120,9 @@ Older releases fail its exact-set assert by design.
 
 **Proven vs unproven (F9-PM-08):** the Publish workflow was exercised end-to-end on the v1.6.0 assets
 (run 51480686002) — verification and attestation checks passed and only the push itself failed on the
-missing secret. The first real push remains unproven until it happens; verify liveness on nuget.org
-right after it.
+missing secret. The first real push remains unproven until it happens; both publish paths now probe nuget.org's
+flat-container index after a reported-success push (F13-OPS-02), and the first real publish should
+still be eyeballed on nuget.org right after it.
 
 When the secret is added later, publish an already-cut release with the manual **Publish (manual)**
 workflow (`workflow_dispatch`, input `tag`): it downloads the existing release assets and pushes them.

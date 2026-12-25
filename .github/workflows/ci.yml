@@ -102,7 +102,7 @@ jobs:
       # Pinned total + names for the logic suite (round-12 F12-QA-04/F12-OPS-03): the per-TFM
       # gate below cannot see this suite, so a deleted case compensated by a new one (or a
       # silent shrink to zero) must fail here. Fail closed on a missing trx or pin list.
-      - name: Logic tests gate (pinned total and names)
+      - name: Logic tests gate (pinned total, counters and names)
         shell: pwsh
         run: |
           $trxFile = 'TestResults/test-results-logic.trx'
@@ -110,11 +110,20 @@ jobs:
           if (-not (Test-Path $trxFile)) { throw "LogicTests trx is missing: $trxFile" }
           if (-not (Test-Path $namesFile)) { throw "Pinned LogicTests name list is missing: $namesFile" }
           [xml]$trx = Get-Content $trxFile
+          $c = $trx.TestRun.ResultSummary.Counters
+          if ([int]$c.failed -ne 0 -or [int]$c.notExecuted -ne 0 -or [int]$c.timeout -ne 0 -or [int]$c.aborted -ne 0) {
+            throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
+          }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
           $expectedTotal = 40
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
           $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
+          if ($expectedNames.Count -ne $expectedTotal) { throw "Pinned LogicTests list has $($expectedNames.Count) names, expected $expectedTotal" }
+          $sortedPins = @($expectedNames)
+          [Array]::Sort($sortedPins, [StringComparer]::Ordinal)
+          if ((Compare-Object $expectedNames $sortedPins -CaseSensitive).Count -gt 0) { throw 'Pinned LogicTests list is not in ordinal order (F13-QA-02)' }
+          if (@([Linq.Enumerable]::Distinct([string[]]$expectedNames, [StringComparer]::Ordinal)).Count -ne $expectedNames.Count) { throw 'Pinned LogicTests list contains duplicates (F13-QA-02)' }
           if (@($expectedNames | Where-Object { $_ -match '···' }).Count -gt 0) { throw 'Pinned LogicTests names contain truncated display names (round-12 F12-QA-01)' }
           $diff = @(Compare-Object $expectedNames $actual -CaseSensitive | Select-Object -First 5)
           if ($diff.Count -gt 0) {
@@ -170,10 +179,49 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      # Locked restore plus the same trx/counters/names gate as the Windows Build job
+      # (F13-QA-01/F13-OPS-06): a bare run could exit 0 having executed nothing (or with a
+      # skipped case) and the aggregator would still read this leg as proof it ran off-Windows.
       - name: Logic tests (plain net8.0)
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
-        run: dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release
+        run: |
+          dotnet restore tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj --locked-mode
+          dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release --no-restore --logger "trx;LogFileName=test-results-logic.trx" --results-directory TestResults
+
+      - name: Logic tests gate (pinned total, counters and names)
+        run: |
+          python3 - <<'PYEOF'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          trx_path = Path('TestResults/test-results-logic.trx')
+          names_path = Path('.github/test-names/test-results-logic.txt')
+          if not trx_path.is_file():
+              raise SystemExit(f'LogicTests trx is missing: {trx_path}')
+          if not names_path.is_file():
+              raise SystemExit(f'Pinned LogicTests name list is missing: {names_path}')
+          root = ET.parse(trx_path).getroot()
+          counters = next(e for e in root.iter() if e.tag.endswith('Counters'))
+          bad = {k: int(counters.get(k, 0)) for k in ('failed', 'notExecuted', 'timeout', 'aborted')}
+          if any(bad.values()):
+              raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
+          actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
+          expected_total = 40
+          if len(actual) != expected_total:
+              raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
+          expected = [line for line in names_path.read_text(encoding='utf-8-sig').splitlines() if line]
+          if len(expected) != expected_total:
+              raise SystemExit(f'Pinned LogicTests list has {len(expected)} names, expected {expected_total}')
+          if expected != sorted(expected):
+              raise SystemExit('Pinned LogicTests list is not in ordinal order (F13-QA-02)')
+          if len(set(expected)) != len(expected):
+              raise SystemExit('Pinned LogicTests list contains duplicates (F13-QA-02)')
+          if any('\u00b7\u00b7\u00b7' in name for name in expected):
+              raise SystemExit('Pinned LogicTests names contain truncated display names (round-12 F12-QA-01)')
+          if actual != expected:
+              raise SystemExit('LogicTests names differ from the pinned list (.github/test-names/test-results-logic.txt)')
+          print(f'LogicTests gate (Linux): total={len(actual)}, counters clean, names match the pinned list')
+          PYEOF
 
   test:
     name: Test (${{ matrix.tfm }})
@@ -321,9 +369,14 @@ jobs:
                 $failed = $true
               }
               $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
-              [Array]::Sort($expectedNames, [StringComparer]::Ordinal)
-              # Pinned-side hygiene (round-12 F12-QA-08): the pin list itself must be
-              # ordinal-sorted, distinct and free of xUnit-truncated display names.
+              if ($expected.ContainsKey($file.BaseName) -and $expectedNames.Count -ne $expected[$file.BaseName]) {
+                $summary += ("{0}: pinned test-name list has {1} names, expected {2}" -f $file.BaseName, $expectedNames.Count, $expected[$file.BaseName])
+                $failed = $true
+              }
+              # Pinned-side hygiene (round-12 F12-QA-08, repaired round-13 F13-QA-02): the pin
+              # list itself must be ordinal-sorted, distinct and free of truncated names.
+              # Sortedness is asserted on a sorted copy of the RAW lines - sorting the pins
+              # in place first made the old comparison unreachable.
               $sortedExpected = @($expectedNames)
               [Array]::Sort($sortedExpected, [StringComparer]::Ordinal)
               if ((Compare-Object $expectedNames $sortedExpected -CaseSensitive).Count -gt 0) {
@@ -349,6 +402,13 @@ jobs:
               $summary += ("{0}: total {1} is not the expected {2}" -f $file.BaseName, $c.total, $expected[$file.BaseName])
               $failed = $true
             }
+          }
+          # Exact trx set (F13-QA-02): an unexpected extra trx must fail too, not only a missing one.
+          $trxNames = @(Get-ChildItem TestResults -Filter 'test-results-*.trx' | ForEach-Object { $_.BaseName } | Sort-Object)
+          $expectedKeys = @($expected.Keys | Sort-Object)
+          if ((Compare-Object $trxNames $expectedKeys -CaseSensitive).Count -gt 0) {
+            $summary += "trx set differs from the expected legs: present=[$($trxNames -join ', ')] expected=[$($expectedKeys -join ', ')]"
+            $failed = $true
           }
           foreach ($name in $expected.Keys) {
             if (-not $seen.ContainsKey($name)) { $summary += "missing $name.trx"; $failed = $true }
@@ -443,28 +503,32 @@ jobs:
           # not from the loose folder.
           $tplFeed = Join-Path $env:RUNNER_TEMP 'crystal-templates'
           New-Item -ItemType Directory -Force -Path $tplFeed | Out-Null
-          dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true
+          # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
+          # last command's, so a failing build in the middle would otherwise be masked by a
+          # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          function Invoke-Checked {
+            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+          }
+          Invoke-Checked dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true
           $tplPackage = Get-ChildItem $tplFeed -Filter '*.Templates.*.nupkg' | Select-Object -First 1
           if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
-          dotnet new install $tplPackage.FullName
+          Invoke-Checked dotnet new install $tplPackage.FullName
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'
-          dotnet new crystal-revit-plugin -n ClashCheck -o $dir
-          dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release `
-            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck -o $dir
+          Invoke-Checked dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
           if (Test-Path (Join-Path $dir 'NetFrameworkShims.cs')) { throw 'the default template output must not contain NetFrameworkShims.cs (net48-only)' }
           $dir2024 = Join-Path $env:RUNNER_TEMP 'ClashCheck2024'
-          dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024
-          dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release `
-            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024
+          Invoke-Checked dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
           if (-not (Test-Path (Join-Path $dir2024 'NetFrameworkShims.cs'))) { throw 'the --revit2024 template output must contain NetFrameworkShims.cs' }
           $dir2027 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027'
-          dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027
-          dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release `
-            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027
+          Invoke-Checked dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
           $dirNet10 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet10'
-          dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10
-          dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release `
-            -p:CrystalUIProject="${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10
+          Invoke-Checked dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
 
       - name: Template smoke — package path (the default build a plugin author gets)
         shell: pwsh
@@ -475,7 +539,15 @@ jobs:
           # the csproj <Version>.
           $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
           New-Item -ItemType Directory -Force -Path $feed | Out-Null
-          dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true
+          # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
+          # last command's, so a failing build in the middle would otherwise be masked by a
+          # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          function Invoke-Checked {
+            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+          }
+          Invoke-Checked dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true
           $nugetConfig = @(
             '<?xml version="1.0" encoding="utf-8"?>'
             '<configuration>'
@@ -490,16 +562,16 @@ jobs:
             $name = "ClashCheckPkg$variant"
             $dir = Join-Path $env:RUNNER_TEMP $name
             if ($variant -eq '24') {
-              dotnet new crystal-revit-plugin -n $name -o $dir --revit2024
+              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --revit2024
             } elseif ($variant -eq '27') {
-              dotnet new crystal-revit-plugin -n $name -o $dir --revit2027
+              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --revit2027
             } elseif ($variant -eq 'net10') {
-              dotnet new crystal-revit-plugin -n $name -o $dir --net10
+              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --net10
             } else {
-              dotnet new crystal-revit-plugin -n $name -o $dir
+              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir
             }
             Set-Content -Path (Join-Path $dir 'nuget.config') -Value $nugetConfig -Encoding utf8
-            dotnet build (Join-Path $dir "$name.csproj") -c Release
+            Invoke-Checked dotnet build (Join-Path $dir "$name.csproj") -c Release
             $out = Join-Path $dir 'bin\Release'
             $required = @('Crystal.UI.dll', 'cs\Crystal.UI.resources.dll', 'da\Crystal.UI.resources.dll', 'de\Crystal.UI.resources.dll', 'es\Crystal.UI.resources.dll', 'fi\Crystal.UI.resources.dll', 'fr\Crystal.UI.resources.dll', 'hu\Crystal.UI.resources.dll', 'it\Crystal.UI.resources.dll', 'ja\Crystal.UI.resources.dll', 'ko\Crystal.UI.resources.dll', 'nb\Crystal.UI.resources.dll', 'nl\Crystal.UI.resources.dll', 'pl\Crystal.UI.resources.dll', 'pt\Crystal.UI.resources.dll', 'pt-BR\Crystal.UI.resources.dll', 'ru\Crystal.UI.resources.dll', 'sv\Crystal.UI.resources.dll', 'tr\Crystal.UI.resources.dll', 'zh-Hans\Crystal.UI.resources.dll', 'zh-Hant\Crystal.UI.resources.dll')
             if ($variant -eq '24') { $required += @('System.Text.Json.dll', 'System.Buffers.dll', 'System.ValueTuple.dll', 'System.Text.Encodings.Web.dll', 'Microsoft.Bcl.AsyncInterfaces.dll', 'System.Memory.dll', 'System.Runtime.CompilerServices.Unsafe.dll', 'System.Threading.Tasks.Extensions.dll') }
@@ -515,7 +587,15 @@ jobs:
         run: |
           $feed = Join-Path $env:RUNNER_TEMP 'crystal-feed'
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheckShip'
-          dotnet new crystal-revit-plugin -n ClashCheckShip -o $dir --force
+          # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
+          # last command's, so a failing build in the middle would otherwise be masked by a
+          # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          function Invoke-Checked {
+            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+          }
+          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheckShip -o $dir --force
           # The shipped config resolves the relative LocalFeed source: populate it from the
           # packed library instead of rewriting the config (F9-QA-02) - this proves the
           # shipped file restores as generated, with no clear override.
@@ -524,7 +604,7 @@ jobs:
           $shippedHash = (Get-FileHash 'templates/crystal-revit-plugin/nuget.config').Hash
           $generatedHash = (Get-FileHash (Join-Path $dir 'nuget.config')).Hash
           if ($shippedHash -ne $generatedHash) { throw 'generated nuget.config differs from the shipped template file' }
-          dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
+          Invoke-Checked dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
           $dll = Get-ChildItem (Join-Path $dir 'bin\Release') -Recurse -Filter 'Crystal.UI.dll' | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
 
@@ -906,6 +986,28 @@ jobs:
           $sbom | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding utf8
           Write-Host "SBOM written to $path"
 
+      # Exact release asset set (F13-OPS-03): fail here, before anything is attested,
+      # released or pushed, if the pack/SBOM outputs drift from the four expected files.
+      # Keep the names in sync with publish.yml's verifier.
+      - name: Assert the exact release asset set
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $expected = @(
+            "BIMSoftwareDev.Crystal.UI.$env:VERSION.nupkg"
+            "BIMSoftwareDev.Crystal.UI.$env:VERSION.snupkg"
+            "BIMSoftwareDev.Crystal.UI.Templates.$env:VERSION.nupkg"
+            "Crystal.UI-$env:VERSION-sbom.cdx.json"
+          )
+          $actual = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          $extra = @($actual | Where-Object { $_ -notin $expected })
+          $missing = @($expected | Where-Object { $_ -notin $actual })
+          if ($extra.Count -gt 0 -or $missing.Count -gt 0) {
+            throw "release asset set mismatch: extra=[$($extra -join ', ')] missing=[$($missing -join ', ')] (expected exactly: $($expected -join ', '))"
+          }
+          Write-Host "release asset set: exactly the expected $($expected.Count) files"
+
       - name: Upload release artifacts for the release/publish jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -977,22 +1079,38 @@ jobs:
         with:
           name: release-assets
 
-      # Defense in depth (round-12 F12-OPS-02): prove the artifact bytes about to be pushed
-      # are the attested release assets \u2014 attestation verify per package (mirrors
-      # publish.yml) plus SHA-256 equality with the GitHub Release copies.
+      # Defense in depth (round-12 F12-OPS-02, completed round-13 F13-OPS-03): prove the
+      # artifact bytes about to be pushed are the attested release assets - attestation
+      # verify for every expected asset (packages AND the SBOM), the exact four-file set
+      # asserted on BOTH the artifact and the release side, plus SHA-256 equality.
       - name: Verify attestations and release digests
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          foreach ($pkg in (Get-ChildItem artifacts -Filter '*.nupkg') + (Get-ChildItem artifacts -Filter '*.snupkg')) {
+          $version = $tag -replace '^v', ''
+          $expected = @(
+            "BIMSoftwareDev.Crystal.UI.$version.nupkg"
+            "BIMSoftwareDev.Crystal.UI.$version.snupkg"
+            "BIMSoftwareDev.Crystal.UI.Templates.$version.nupkg"
+            "Crystal.UI-$version-sbom.cdx.json"
+          )
+          $artifactNames = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          if ($artifactNames.Count -ne $expected.Count -or (Compare-Object $artifactNames $expected -CaseSensitive).Count -gt 0) {
+            throw "artifact set is not exactly the expected release assets: present=[$($artifactNames -join ', ')] expected=[$($expected -join ', ')] (F13-OPS-03)"
+          }
+          foreach ($pkg in (Get-ChildItem artifacts -File | Where-Object { $_.Name -in $expected })) {
             & gh attestation verify $pkg.FullName --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw "attestation verification failed for $($pkg.Name)" }
           }
           New-Item -ItemType Directory -Force -Path release-check | Out-Null
           & gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.nupkg' --pattern '*.snupkg' --pattern 'Crystal.UI-*-sbom.cdx.json' --dir release-check
           if ($LASTEXITCODE -ne 0) { throw 'downloading the release assets for digest comparison failed' }
+          $releaseNames = @(Get-ChildItem release-check -File | ForEach-Object { $_.Name })
+          if ($releaseNames.Count -ne $expected.Count -or (Compare-Object $releaseNames $expected -CaseSensitive).Count -gt 0) {
+            throw "release asset set is not exactly the expected four files: present=[$($releaseNames -join ', ')] expected=[$($expected -join ', ')] (F13-OPS-03)"
+          }
           foreach ($file in Get-ChildItem artifacts -File) {
             $copy = Join-Path release-check $file.Name
             if (-not (Test-Path $copy)) { throw "release asset $($file.Name) is missing from the GitHub Release" }
@@ -1000,7 +1118,7 @@ jobs:
             $b = (Get-FileHash $copy -Algorithm SHA256).Hash
             if ($a -ne $b) { throw "digest mismatch for $($file.Name) between downloaded artifact and release asset" }
           }
-          Write-Host 'attestations verified; artifact digests match the release assets'
+          Write-Host 'attestations verified for every expected asset; artifact and release asset sets match exactly; digests equal'
 
       - name: NuGet publish (only when NUGET_API_KEY is configured)
         id: nuget
@@ -1015,8 +1133,10 @@ jobs:
           }
           dotnet nuget push artifacts/*.nupkg --api-key $env:NUGET_API_KEY `
             --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed for the .nupkg packages (exit ${LASTEXITCODE})" }
           dotnet nuget push artifacts/*.snupkg --api-key $env:NUGET_API_KEY `
             --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed for the .snupkg symbol packages (exit ${LASTEXITCODE})" }
 
       - name: Confirm the release is complete
         shell: pwsh
@@ -1028,7 +1148,27 @@ jobs:
             throw 'The GitHub Release exists but nuget.org was not updated. Set the NUGET_API_KEY secret and run the Publish workflow for this tag, or set the repository variable ALLOW_UNPUBLISHED_RELEASE=true to accept a release that lives on GitHub alone.'
           }
           if ($env:PUBLISH -eq 'success') {
-            Write-Host "Release complete: GitHub Release created, nuget.org push accepted."
+            # The push reported success: prove both packages are actually live instead of
+            # trusting the step outcome (F13-OPS-02). Flat-container index per package id,
+            # retried briefly for registry propagation. The forgiven branch below never
+            # reaches this probe - it has not published anything by definition.
+            $liveVersion = ($env:GITHUB_REF_NAME -replace '^v', '').ToLowerInvariant()
+            foreach ($id in @('bimsoftwaredev.crystal.ui', 'bimsoftwaredev.crystal.ui.templates')) {
+              $live = $false
+              foreach ($attempt in 1..10) {
+                try {
+                  $index = Invoke-RestMethod -Uri "https://api.nuget.org/v3-flatcontainer/$id/index.json" -TimeoutSec 30
+                  if (@($index.versions) -contains $liveVersion) { $live = $true; break }
+                } catch {
+                  Write-Host "liveness probe attempt $attempt for $id $liveVersion failed: $($_.Exception.Message)"
+                }
+                Start-Sleep -Seconds 6
+              }
+              if (-not $live) {
+                throw "nuget.org does not list $id $liveVersion in its flat-container index although the push reported success - the publication is not live (check nuget.org directly)."
+              }
+            }
+            Write-Host "Release complete: GitHub Release created, both packages verified live on nuget.org."
           } else {
             Write-Host "Release complete (forgiven): GitHub Release created, but the nuget.org push did not succeed and ALLOW_UNPUBLISHED_RELEASE=true let this job pass — the package is NOT live on nuget.org yet."
             Write-Host '::warning::forgiven release — nuget.org publication still pending; remove ALLOW_UNPUBLISHED_RELEASE once NUGET_API_KEY is set (F9-PM-02)'

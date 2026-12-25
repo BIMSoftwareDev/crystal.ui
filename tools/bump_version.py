@@ -237,16 +237,29 @@ def check() -> int:
                            and "<VersionSuffix>" not in line for line in _diff_lines(path))
 
             changed = []
-            for name in _diff_names("src/Crystal.UI", "tests/Crystal.UI.Tests",
-                                    "tests/Crystal.UI.TemplateHost"):
-                if name.endswith((".cs", ".xaml")) or name.endswith("Themes/Resources/Icons.json"):
+            for name in _diff_names():
+                if name in ("Directory.Build.props", "global.json",
+                            "tests/Crystal.UI.Tests/xunit.runner.json"):
+                    # Build/restore/test-runner inputs: they change what is built and
+                    # measured even though no measured source changed (F13-PERF-01).
                     changed.append(name)
-                elif name.endswith(".csproj") and _csproj_content_changed(name):
+                elif name.endswith("packages.lock.json"):
                     changed.append(name)
-            # ci.yml counts only through its measurement lines: totals/floors edits in the
-            # harvest commit must not invalidate the recording they describe.
+                elif name.startswith(("src/Crystal.UI/", "tests/Crystal.UI.Tests/",
+                                       "tests/Crystal.UI.TemplateHost/")):
+                    if (name.endswith((".cs", ".xaml", ".resx"))
+                            or name.endswith("Themes/Resources/Icons.json")):
+                        changed.append(name)
+                    elif name.endswith(".csproj") and _csproj_content_changed(name):
+                        changed.append(name)
+            # ci.yml counts only through its measurement-defining lines: totals/floors edits
+            # in the harvest commit must not invalidate the recording they describe, but the
+            # runner/SDK/matrix/topology lines define the measurement system too
+            # (F13-PERF-01), so they are patterns now.
             _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
-                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-")
+                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
+                            "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
+                            "matrix", "fail-fast")
             if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
                    for pattern in _ci_patterns):
                 changed.append(".github/workflows/ci.yml (test/coverage step lines)")
@@ -295,6 +308,91 @@ def check() -> int:
             or _theme_perf[0] != int(_theme_m.group(3)) or _theme_perf[1] != int(_theme_m.group(2))):
         print(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
         ok = False
+
+    # Icon-index memory budget and the window share/ceiling the table quotes
+    # (F13-PERF-02): the list above covered the millisecond constants only.
+    _icon_chars = _budget_const("IconCharsBudget")
+    if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in perf:
+        print(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF table lacks '< {_icon_chars / 1_000_000:.1f}M chars' \u2014 keep the table and the test constants in sync")
+        ok = False
+
+    _window_share = _budget_const("WindowShareOfTheme")
+    _window_row = next((line for line in perf.splitlines()
+                        if line.strip().startswith("|") and "created and templated" in line), "")
+    _share_m = re.search(r"< theme/(\d+)", _window_row)
+    _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+)/(\d+)/(\d+) ms\)", _window_row)
+    _theme_budgets = [int(_theme_m.group(3)), int(_theme_m.group(2)), int(_theme_m.group(1))] if _theme_m else []
+    _ceilings = [b // 4 for b in _theme_budgets]
+    if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
+            or not _ceiling_m or int(_ceiling_m.group(1)) != 4
+            or [int(_ceiling_m.group(i)) for i in (2, 3, 4)] != _ceilings):
+        print(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
+        ok = False
+
+    # Coverage floors quoted in PERF.md must equal the gates step's $floors (F13-PERF-01):
+    # the harvest carve-out exempts floors edits from the currency guard, so without this
+    # agreement a lowered floor would leave the PERF paragraph silently stale.
+    _ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig")
+    _floors_m = re.search(r"\$floors = @\{ 'net8' = ([\d.]+); 'net10' = ([\d.]+); 'net48' = ([\d.]+) \}", _ci_text)
+    _floors_quoted = re.findall(r"to ([\d.]+)/([\d.]+)/([\d.]+) %", perf)
+    if (not _floors_m or not _floors_quoted
+            or [f"{float(_floors_m.group(i)) * 100:.1f}" for i in (1, 2, 3)] != list(_floors_quoted[-1])):
+        print(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
+        ok = False
+
+    # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
+    # from the table's own printed timings and budgets (tightest leg wins; the window row
+    # binds at min(theme/share, ceiling) per leg, not at the absolute ceiling alone).
+    def _row(marker):
+        return next((line.split("|") for line in perf.splitlines()
+                     if line.strip().startswith("|") and marker in line), [])
+
+    def _timings(marker):
+        cells = _row(marker)
+        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:5]))] if len(cells) > 5 else []
+
+    def _check_headroom(label, marker, recomputed):
+        cells = _row(marker)
+        found = re.search(r"([\d.]+)\u00d7", cells[6]) if len(cells) > 6 else None
+        printed = found.group(1) if found else None
+        if printed is None or f"{recomputed:.1f}" != printed:
+            print(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings \u2014 recompute the Headroom column, do not hand-write it")
+            return False
+        return True
+
+    _icons_budget = _budget_const("IconBudgetMs")
+    _icons_vals = _timings("Icons.json` parsed")
+    if (_icons_budget is None or not _icons_vals
+            or not _check_headroom("icons", "Icons.json` parsed", _icons_budget / max(_icons_vals))):
+        ok = False
+
+    _theme_timings = _timings("control styles built")
+    if len(_theme_timings) == 3 and len(_theme_budgets) == 3:
+        if not _check_headroom("theme", "control styles built",
+                               min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
+            ok = False
+
+    _window_timings = _timings("created and templated")
+    if len(_window_timings) == 3 and len(_theme_timings) == 3 and _window_share:
+        _binding = min(min(t / _window_share, c) / w
+                       for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
+        if not _check_headroom("window", "created and templated", _binding):
+            ok = False
+
+    for _label, _marker, _const in [
+        ("card creation", "constructed + first rendered", "CardCreationBudgetMs"),
+        ("card resize", "50 `Card`s resized", "CardResizeBudgetMs"),
+        ("theme switch", "Theme switch Light", "ThemeSwitchBudgetMs"),
+        ("geometry re-parse", "geometry re-parse,", "FirstGeometryBudgetMs"),
+        ("show window", "Show + render tick", "ShowWindowBudgetMs"),
+    ]:
+        _budget = _budget_const(_const)
+        _vals = _timings(_marker)
+        if _budget is None or not _vals:
+            print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const}={_budget}, PERF timings={_vals or None} \u2014 keep the table and the test constants in sync")
+            ok = False
+        elif not _check_headroom(_label, _marker, _budget / max(_vals)):
+            ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

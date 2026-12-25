@@ -159,3 +159,26 @@ jobs:
             --source https://api.nuget.org/v3/index.json --skip-duplicate
           dotnet nuget push artifacts/*.snupkg --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Verify the packages are live on nuget.org
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          # The push exit code is not proof of liveness (F13-OPS-02): query the
+          # flat-container index for both package ids until the exact version is listed.
+          version="$(printf '%s' "${TAG#v}" | tr '[:upper:]' '[:lower:]')"
+          for id in bimsoftwaredev.crystal.ui bimsoftwaredev.crystal.ui.templates; do
+            live=""
+            for attempt in $(seq 1 10); do
+              if curl -fsSL "https://api.nuget.org/v3-flatcontainer/$id/index.json" | grep -qi "\"$version\""; then
+                live=1
+                break
+              fi
+              sleep 6
+            done
+            if [ -z "$live" ]; then
+              echo "::error::nuget.org flat-container index for $id does not list version $version after the push"
+              exit 1
+            fi
+          done

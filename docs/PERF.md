@@ -7,15 +7,15 @@ The table below is transcribed from run `51759367530` (commit `10c49caee44328768
 
 | Measurement | net8.0-windows | net10.0-windows | net48 | Budget asserted in tests | Headroom |
 | --- | ---: | ---: | ---: | --- | ---: |
-| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 187.5 ms | 140.4 ms | 56.5 ms | 400 ms (+ index < 3.1M chars) | 2.1\u00d7 |
-| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 75.3 ms | 52.7 ms | 67.1 ms | 200 ms net8/net48, 350 ms net10 | 2.7\u00d7 |
-| A `CrystalWindow` created and templated on a shared theme, per window | 6.8 ms | 4.3 ms | 2.7 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 7.4\u00d7 (theme/2 gate) |
-| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 167.8 ms | 93.1 ms | 115.3 ms | 600 ms | 3.6\u00d7 |
-| 50 `Card`s resized (distinct size per card; drop-shadow effects are frozen and shared, only the per-size shadow masks are recreated) | 102.4 ms | 64.9 ms | 88.2 ms | 300 ms | 2.9\u00d7 |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 187.5 ms | 140.4 ms | 56.5 ms | 400 ms (+ index < 3.1M chars) | 2.1× |
+| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 75.3 ms | 52.7 ms | 67.1 ms | 200 ms net8/net48, 350 ms net10 | 2.7× |
+| A `CrystalWindow` created and templated on a shared theme, per window | 6.8 ms | 4.3 ms | 2.7 ms | < theme/2 (same run, 1 ms floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 5.5× (theme/2 gate) |
+| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 167.8 ms | 93.1 ms | 115.3 ms | 600 ms | 3.6× |
+| 50 `Card`s resized (distinct size per card; drop-shadow effects are frozen and shared, only the per-size shadow masks are recreated) | 102.4 ms | 64.9 ms | 88.2 ms | 300 ms | 2.9× |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced; kept for history) | 87 ms | 87 ms | 92 ms | — | — |
-| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 38.7 ms / 43.1 ms | 27.1 ms / 27.0 ms | 17.7 ms / 19.7 ms | 150 ms each direction | 3.5\u00d7 |
-| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 5.6 ms | 1.2 ms | 1.7 ms | 25 ms | 4.5\u00d7 |
-| `CrystalWindow` Show + render tick + close | 74.7 ms | 56.7 ms | 59.1 ms | 500 ms | 6.7\u00d7 |
+| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 38.7 ms / 43.1 ms | 27.1 ms / 27.0 ms | 17.7 ms / 19.7 ms | 150 ms each direction | 3.5× |
+| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 5.6 ms | 1.2 ms | 1.7 ms | 25 ms | 4.5× |
+| `CrystalWindow` Show + render tick + close | 74.7 ms | 56.7 ms | 59.1 ms | 500 ms | 6.7× |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly. The test legs collect the files into their
@@ -29,7 +29,7 @@ Every measurement warms up first (untimed) and then takes the minimum of three r
 
 - `Icons.json` parses in under 400 ms.
 - The theme builds in under 200 ms on net8/net48 and 350 ms on net10, cache cleared per timed build.
-- A `CrystalWindow` costs less than half of the theme build measured by the same run — with **no floor** — and under an absolute ceiling of a quarter of the theme budget (50 ms net8/net48, 87 ms net10), so a window regressing toward a full theme build fails even if the theme build also regressed. The window test also asserts its own theme measurement against the theme budget. The window timing is ApplyTemplate plus a Measure/Arrange pass on a shared theme, not a real Show (round-8 F8-PERF-02).
+- A `CrystalWindow` costs less than half of the theme build measured by the same run — with a **1 ms floor** — and under an absolute ceiling of a quarter of the theme budget (50 ms net8/net48, 87 ms net10), so a window regressing toward a full theme build fails even if the theme build also regressed. The window test also asserts its own theme measurement against the theme budget. The window timing is ApplyTemplate plus a Measure/Arrange pass on a shared theme, not a real Show (round-8 F8-PERF-02).
 - 50 default-elevation `Card`s: construction + first render (fresh cards each repetition, construction timed — round-9 F9-PERF-03; one shared size, so shadow masks are warm after the first repetition) is asserted under 600 ms, and a subsequent resize to distinct per-card sizes (drop-shadow effects are frozen and shared; only the per-size shadow masks are recreated — round-12 F12-PERF-06) is asserted under 300 ms.
 - Theme switching (Light↔Dark) is measured over a shown, populated window (cards, a list box and a data grid) with a render pump after each switch, per direction (round-9 F9-PERF-04), and asserted under 150 ms each.
 - Cache-cleared `PackIcon` geometry re-parses (the 18 longest path-data kinds, `None` excluded, index warm — round-9 F9-PERF-05, de-biased in round 12) are asserted under 25 ms.

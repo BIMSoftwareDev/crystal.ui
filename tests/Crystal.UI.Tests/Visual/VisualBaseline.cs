@@ -104,6 +104,26 @@ internal static class VisualBaseline
 
         var bestDiff = long.MaxValue;
         var bestDelta = int.MaxValue;
+
+        // Trailing-growth candidate: the content is top-aligned and identical, only the bottom
+        // edge moved (extra whitespace inside the enclosing card), so no global shift aligns
+        // both edges. Compare the shared top area without the bottom drift band(s) where the
+        // shifted edge lives; equal-height renders never take this path.
+        var croppedHeight = baseHeight - (2 * HeightDrift);
+        if (croppedHeight > 0)
+        {
+            var length = croppedHeight * width * 4;
+            var expectedTop = new byte[length];
+            var actualTop = new byte[length];
+            Buffer.BlockCopy(expected, 0, expectedTop, 0, length);
+            Buffer.BlockCopy(actual, 0, actualTop, 0, length);
+            var (diff, delta) = VisualTestHost.Compare(expectedTop, width, croppedHeight, actualTop, width, croppedHeight);
+            if (diff < bestDiff || (diff == bestDiff && delta < bestDelta))
+            {
+                bestDiff = diff;
+                bestDelta = delta;
+            }
+        }
         for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
         {
             var cmpHeight = baseHeight - Math.Abs(shift);

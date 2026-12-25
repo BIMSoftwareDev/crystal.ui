@@ -19,17 +19,22 @@ public class ExecutedCoverageInventoryTests
 {
     private static string RepoRoot()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        for (var i = 0; i < 12 && dir is not null; i++, dir = dir.Parent)
+        // The net48 test host runs from the SDK folder, so walking up from the base
+        // directory never reaches the checkout there; the working directory does.
+        foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {
-            if (File.Exists(Path.Combine(dir.FullName, "Crystal.UI.slnx")) &&
-                Directory.Exists(Path.Combine(dir.FullName, "tests")))
+            var dir = new DirectoryInfo(start);
+            for (var i = 0; i < 12 && dir is not null; i++, dir = dir.Parent)
             {
-                return dir.FullName;
+                if (File.Exists(Path.Combine(dir.FullName, "Crystal.UI.slnx")) &&
+                    Directory.Exists(Path.Combine(dir.FullName, "tests")))
+                {
+                    return dir.FullName;
+                }
             }
         }
 
-        throw new InvalidOperationException($"Repo root not found walking up from {AppContext.BaseDirectory}");
+        throw new InvalidOperationException($"Repo root not found walking up from {AppContext.BaseDirectory} or {Directory.GetCurrentDirectory()}");
     }
 
     [Fact]
@@ -45,7 +50,9 @@ public class ExecutedCoverageInventoryTests
 
         var texts = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Path.GetFileName(file) != "PublicApiSnapshotTests.cs" &&
-                           Path.GetFileName(file) != "ExecutedCoverageInventoryTests.cs")
+                           Path.GetFileName(file) != "ExecutedCoverageInventoryTests.cs" &&
+                           !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                               .Any(segment => segment is "bin" or "obj"))
             .Select(File.ReadAllText);
         var blob = string.Join("\n", texts);
 

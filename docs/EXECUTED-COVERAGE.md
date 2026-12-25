@@ -6,7 +6,9 @@ auditor's name-reference scan: a type counts as referenced when its simple name 
 as a whole word in some `tests/**/*.cs` file (the snapshot generator and this inventory's
 own guard are excluded). XAML-only usage (converters referenced from theme dictionaries)
 does not show in `.cs` text, so a few listed types are in fact executed through rendered
-controls; the list is a triage inventory, not a coverage claim.
+controls; the list is a triage inventory, not a coverage claim. Build output
+(`bin/`/`obj/`) is excluded from the scan on both sides so the set is identical locally
+and in CI.
 
 `ExecutedCoverageInventoryTests` recomputes the scan from the built assembly on every leg
 and fails when the snapshot-only set drifts from the list below, so new public types must
@@ -213,7 +215,6 @@ ValidationAssist
 VerticalAlignmentConverter
 WillSelectNavigationItemEventArgs
 WillSelectNavigationItemEventHandler
-
 ## How to shrink this list
 
 Name the type in an executed test: a converter theory, a peer test, or a realized-control

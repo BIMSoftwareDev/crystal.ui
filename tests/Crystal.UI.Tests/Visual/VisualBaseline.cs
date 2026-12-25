@@ -110,7 +110,15 @@ internal static class VisualBaseline
         var baseHeight = Math.Min(expectedHeight, actualHeight);
         if (expectedHeight == actualHeight || !HeightDriftAllowedFor(name))
         {
-            var (diff, delta) = VisualTestHost.Compare(expected, width, baseHeight, actual, width, baseHeight);
+            // Trim both to the shared top area first: VisualTestHost.Compare loops over the
+            // first array, so passing the taller full array against a shorter one would
+            // index past its end instead of reporting the strict-top-aligned mismatch.
+            var strictLength = baseHeight * width * 4;
+            var expectedStrict = new byte[strictLength];
+            var actualStrict = new byte[strictLength];
+            Buffer.BlockCopy(expected, 0, expectedStrict, 0, strictLength);
+            Buffer.BlockCopy(actual, 0, actualStrict, 0, strictLength);
+            var (diff, delta) = VisualTestHost.Compare(expectedStrict, width, baseHeight, actualStrict, width, baseHeight);
             return (diff, delta, expectedHeight == actualHeight
                 ? "strict (equal heights)"
                 : "strict top-aligned (height drift not allowlisted for this case)");

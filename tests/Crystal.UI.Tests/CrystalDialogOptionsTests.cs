@@ -19,17 +19,20 @@ public class CrystalDialogOptionsTests
 {
     private static object? SentinelFor(Type type, string name)
     {
-        if (type == typeof(string))
+        // Most option properties are Nullable<T> wrappers (bool?, double?, enum?):
+        // unwrap before dispatching, reflection wraps the value back on SetValue.
+        var effective = Nullable.GetUnderlyingType(type) ?? type;
+        if (effective == typeof(string))
         {
             return "sentinel-" + name;
         }
 
-        if (type == typeof(bool?))
+        if (effective == typeof(bool))
         {
             return true;
         }
 
-        if (type == typeof(double?))
+        if (effective == typeof(double))
         {
             return 321.5;
         }
@@ -44,14 +47,14 @@ public class CrystalDialogOptionsTests
             return new Window();
         }
 
-        if (type == typeof(Brush))
+        if (effective == typeof(Brush))
         {
             return Brushes.Red;
         }
 
-        if (type.IsEnum)
+        if (effective.IsEnum)
         {
-            var values = Enum.GetValues(type);
+            var values = Enum.GetValues(effective);
             return values.Length > 1 ? values.GetValue(1) : values.GetValue(0);
         }
 

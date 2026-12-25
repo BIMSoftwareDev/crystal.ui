@@ -15,7 +15,6 @@ and fails when the snapshot-only set drifts from the list below, so new public t
 be executed by a test or added here deliberately.
 
 ## Snapshot-only types (pinned by ExecutedCoverageInventoryTests)
-AcceptButtonType
 ActionbarAutomationPeer
 Arc
 BadgeAssist
@@ -45,7 +44,6 @@ ContentToElementVerticalAlignmentConverter
 CornerRadiusOffsetConverter
 CountToVisibilityConverter
 CrystalButtonSize
-CrystalDialogOptions
 CrystalDialogResult
 CrystalDialogs
 CrystalDisplayPaletteColor
@@ -70,7 +68,6 @@ DialogClosingEventArgs
 DialogClosingEventHandler
 DialogHostControlOptions
 DialogHostOpenDialogCommandDataContextSource
-DialogLevelType
 DialogOpenedEventArgs
 DialogOpenedEventHandler
 DialogSession
@@ -169,7 +166,6 @@ ScrollBarThumbThicknessConverter
 ScrollViewerAssist
 SecondLevelNavigationItem
 ShadowAssist
-ShadowConverter
 SnackbarActionButtonPlacementMode
 SnackbarActionButtonPlacementModeConverter
 SnackbarAppearance

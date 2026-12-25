@@ -1,6 +1,11 @@
 ﻿using System.Collections;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Crystal.UI.Controls;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -26,6 +31,66 @@ public class ComboBoxAssistSearchTests
         var comboBox = new ComboBox { ItemsSource = itemsSource };
         ComboBoxAssist.SetIsSearchEnabled(comboBox, true);
         return comboBox;
+    }
+
+    private static ComboBox Realize(ComboBox comboBox)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var host = new Border { Width = 500, Height = 400, Child = comboBox };
+        host.Measure(new Size(500, 400));
+        host.Arrange(new Rect(0, 0, 500, 400));
+        comboBox.ApplyTemplate();
+        if (comboBox.Template is null)
+        {
+            comboBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.ComboBox");
+            comboBox.ApplyTemplate();
+        }
+
+        host.UpdateLayout();
+        return comboBox;
+    }
+
+    private static void PumpBackground()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            () => frame.Continue = false);
+        Dispatcher.PushFrame(frame);
+        frame.Continue = true;
+    }
+
+    private static TextBlock? FindEmptyState(ComboBox comboBox)
+    {
+        var found = (comboBox as System.Windows.Controls.Control)?.Template?.FindName("PART_EmptyState", comboBox) as TextBlock;
+        if (found is not null)
+        {
+            return found;
+        }
+
+        TextBlock? Walk(DependencyObject root)
+        {
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is TextBlock textBlock &&
+                    (textBlock.Name == "PART_EmptyState" || textBlock.Text == Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText))
+                {
+                    return textBlock;
+                }
+
+                var nested = Walk(child);
+                if (nested is not null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
+        return Walk(comboBox);
     }
 
     [Fact]
@@ -131,6 +196,39 @@ public class ComboBoxAssistSearchTests
             ComboBoxAssist.SetIsSearchEnabled(comboBox, false);
 
             Assert.Equal(3, VisibleCount(comboBox));
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-09: typing a query that filters to zero items cycles the
+    /// empty-state live text (empty, then restored on a Background tick) like the
+    /// dropdown-open path does, instead of only flipping Collapsed to Visible.</summary>
+    [Fact]
+    public void Typing_to_zero_results_cycles_the_empty_state_live_text()
+    {
+        StaRunner.Run(() =>
+        {
+            var comboBox = NewComboBox(new[] { "Alpha", "Beta", "Gamma" });
+            Realize(comboBox);
+
+            comboBox.IsDropDownOpen = true;
+            comboBox.UpdateLayout();
+            PumpBackground();
+            PumpBackground();
+
+            var emptyState = FindEmptyState(comboBox);
+            Assert.NotNull(emptyState);
+            var notFoundText = Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText;
+            Assert.Equal(notFoundText, emptyState!.Text);
+
+            ComboBoxAssist.SetSearchText(comboBox, "zzz");
+
+            Assert.Equal(0, comboBox.Items.Count);
+            Assert.Equal(string.Empty, emptyState.Text);
+
+            PumpBackground();
+
+            Assert.Equal(Visibility.Visible, emptyState.Visibility);
+            Assert.Equal(notFoundText, emptyState.Text);
         });
     }
 }

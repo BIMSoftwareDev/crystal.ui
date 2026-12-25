@@ -363,7 +363,19 @@ namespace Crystal.UI.Controls
         {
             base.OnApplyTemplate();
 
+            var previousControl = NavigationItemsControl;
             NavigationItemsControl = Template.FindName(_navigationItemsControlName, this) as ItemsControl;
+
+            // Re-templating does not re-fire Loaded (round-14 F14-CMP-04): a swapped items
+            // control must receive the current items immediately or the host renders empty
+            // until the next reload. InitItems is virtual, so NavigationRail re-hooks its
+            // container generator for the new control from here as well.
+            if (NavigationItemsControl is not null &&
+                !ReferenceEquals(previousControl, NavigationItemsControl) &&
+                Items is not null)
+            {
+                InitItems(Items);
+            }
         }
 
         private void LoadedHandler(object sender, RoutedEventArgs args)
@@ -841,7 +853,21 @@ namespace Crystal.UI.Controls
                 }
             }
 
-            var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+            // A SelectedItem assigned before Items (the usual MVVM binding order) does not
+            // make its item IsSelected, so the IsSelected scan alone would silently drop it
+            // (round-14 F14-CMP-03). Adopt a present, selectable preset first; only a preset
+            // that is absent from the new list (or no longer selectable) is cleared, traced.
+            INavigationItem? selectedItem = null;
+            if (SelectedItem is { IsSelectable: true } preset &&
+                navigationItems.Any(item => ReferenceEquals(item, preset)))
+            {
+                preset.IsSelected = true;
+                selectedItem = preset;
+            }
+            else
+            {
+                selectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+            }
 
             if (selectedItem != null)
             {
@@ -852,6 +878,11 @@ namespace Crystal.UI.Controls
             }
             else
             {
+                if (SelectedItem is not null)
+                {
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: clearing the {GetType().Name} selection '{SelectedItem.GetType().Name}' because it is not a selectable item in the current items.");
+                }
+
                 SelectedItem = null;
             }
         }

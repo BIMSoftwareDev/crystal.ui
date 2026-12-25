@@ -48,7 +48,9 @@ namespace Crystal.UI.Controls
                     OnBindableSelectedItemPropertyChanged));
 
         /// <summary>
-        /// Selected tree item with two-way MVVM binding support.
+        /// Selected tree item with two-way MVVM binding support. A target that is not in the
+        /// tree yet stays pending and is selected when it arrives (round-14 F14-CMP-05);
+        /// data-item matching is equality-based (first match), like <see cref="TreeView.SelectedItem"/>.
         /// </summary>
         public object? BindableSelectedItem
         {
@@ -62,27 +64,6 @@ namespace Crystal.UI.Controls
                 return;
 
             TreeViewAssist.SelectItemInTree(treeView, e.NewValue);
-        }
-
-        /// <summary>
-        /// Rolls <see cref="BindableSelectedItem"/> back to the tree's actual selection after a
-        /// pending programmatic selection gave up (round-13 F13-CMP-03), without re-entering
-        /// the selection pipeline for the value being restored.
-        /// </summary>
-        internal void RollbackBindableSelectedItem(object? actualSelectedItem)
-        {
-            if (_isSyncingBindableSelectedItem)
-                return;
-
-            try
-            {
-                _isSyncingBindableSelectedItem = true;
-                SetCurrentValue(BindableSelectedItemProperty, actualSelectedItem);
-            }
-            finally
-            {
-                _isSyncingBindableSelectedItem = false;
-            }
         }
 
         /// <summary>

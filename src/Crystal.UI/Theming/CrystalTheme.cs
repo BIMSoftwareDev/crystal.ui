@@ -200,6 +200,12 @@ namespace Crystal.UI.Theming
             if (ReferenceEquals(_currentTheme, next))
                 return;
 
+            // Preload before the commit point (round-14 F14-ARCH-02): an unreadable scheme
+            // fails the apply while this instance still reports the old variant, so
+            // ThemeManager.SetTheme can abort/roll back instead of stranding a half-applied
+            // theme that reports the new variant while the global one stayed old.
+            ElevationInfo.Preload(theme, next);
+
             if (_currentTheme is null)
             {
                 if (_controlsDictionary is not null)
@@ -223,7 +229,6 @@ namespace Crystal.UI.Theming
 
             _currentTheme = next;
             _appliedVariant = theme;
-            ElevationInfo.Preload(theme, next);
         }
 
         /// <summary>

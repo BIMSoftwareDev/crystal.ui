@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -32,6 +33,20 @@ public class TreeViewSelectionTests
         public override string ToString() => Name;
     }
 
+    private sealed class MutableNode
+    {
+        public MutableNode(string name)
+        {
+            Name = name;
+        }
+
+        public string Name { get; }
+
+        public ObservableCollection<MutableNode> Children { get; } = [];
+
+        public override string ToString() => Name;
+    }
+
     private static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
     {
         var frame = new DispatcherFrame();
@@ -45,6 +60,20 @@ public class TreeViewSelectionTests
         }
 
         Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
+    }
+
+    private static void PumpBackgroundPasses(int passes, Action? afterPass = null)
+    {
+        for (var i = 0; i < passes; i++)
+        {
+            var frame = new DispatcherFrame();
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+            afterPass?.Invoke();
+        }
     }
 
     private static CrystalTreeView Realize(CrystalTreeView tree)
@@ -170,24 +199,92 @@ public class TreeViewSelectionTests
         });
     }
 
+    /// <summary>Round-14 F14-CMP-05: an absent target no longer expands unrelated branches
+    /// for 25 passes and no longer overwrites the bound value at give-up; the pending
+    /// selection stays armed (and silent) until the target arrives or is superseded.</summary>
     [Fact]
-    public void Absent_bindable_target_rolls_back_and_restores_collapsed_state()
+    public void Absent_bindable_target_stays_armed_without_expanding_unrelated_branches()
     {
         StaRunner.Run(() =>
         {
             var tree = NewTree(out var root, out _, out _, checkboxes: false);
             Realize(tree);
 
-            tree.BindableSelectedItem = new Node("absent");
+            TreeViewItem? rootContainer = null;
             PumpUntil(
-                () => tree.BindableSelectedItem is null,
-                "the give-up path rolls the bound value back to the actual (empty) selection",
-                () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
+                () => (rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem) is not null,
+                "the root container is realized");
 
+            var absent = new Node("absent");
+            tree.BindableSelectedItem = absent;
+            PumpBackgroundPasses(
+                35,
+                () => Assert.False(rootContainer!.IsExpanded, "an absent target must not expand unrelated branches during the attempt"));
+
+            Assert.Same(absent, tree.BindableSelectedItem);
             Assert.Null(tree.SelectedItem);
-            var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
-            Assert.NotNull(rootContainer);
             Assert.False(rootContainer!.IsExpanded);
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-05: a target added to the (observable) data after the old
+    /// 25-pass give-up horizon is still selected, without the caller re-setting the bound value.</summary>
+    [Fact]
+    public void Late_arriving_bindable_target_is_selected_when_it_appears_in_the_data()
+    {
+        StaRunner.Run(() =>
+        {
+            var leaf = new MutableNode("late-leaf");
+            var root = new MutableNode("root");
+
+            var template = new DataTemplate(typeof(MutableNode));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(MutableNode.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
+            var tree = new CrystalTreeView { ItemsSource = new[] { root }, ItemContainerStyle = style };
+            Realize(tree);
+
+            tree.BindableSelectedItem = leaf;
+            PumpBackgroundPasses(35);
+
+            Assert.Same(leaf, tree.BindableSelectedItem);
+            Assert.Null(tree.SelectedItem);
+
+            root.Children.Add(leaf);
+
+            PumpUntil(
+                () => ReferenceEquals(tree.SelectedItem, leaf),
+                "the armed pending selection picks up the late-arriving item without re-setting the bound value",
+                () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-06: a TreeViewItem realized in another tree must not be
+    /// selected through this tree's BindableSelectedItem (no cross-tree contamination).</summary>
+    [Fact]
+    public void Foreign_treeviewitem_target_is_ignored_without_selecting_in_either_tree()
+    {
+        StaRunner.Run(() =>
+        {
+            var treeA = NewTree(out _, out _, out _, checkboxes: false);
+            Realize(treeA);
+            var treeB = NewTree(out var rootB, out _, out _, checkboxes: false);
+            Realize(treeB);
+
+            TreeViewItem? foreign = null;
+            PumpUntil(
+                () => (foreign = treeB.ItemContainerGenerator.ContainerFromItem(rootB) as TreeViewItem) is not null,
+                "the foreign container is realized in tree B");
+
+            treeA.BindableSelectedItem = foreign;
+            PumpBackgroundPasses(5);
+
+            Assert.Null(treeA.SelectedItem);
+            Assert.Null(treeB.SelectedItem);
+            Assert.False(foreign!.IsSelected);
         });
     }
 }

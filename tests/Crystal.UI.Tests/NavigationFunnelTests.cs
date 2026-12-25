@@ -698,4 +698,106 @@ public class NavigationFunnelTests
             }
         });
     }
+
+    /// <summary>Round-14 F14-CMP-03: a SelectedItem assigned before Items (the usual MVVM
+    /// binding order) is adopted by InitItems instead of being silently cleared.</summary>
+    [Fact]
+    public void Preset_SelectedItem_survives_Items_assignment()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First" };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation();
+            navigation.SelectedItem = second;
+            navigation.Items = new[] { first, second };
+            var (host, _) = Host(navigation);
+            try
+            {
+                Assert.Same(second, navigation.SelectedItem);
+                Assert.True(second.IsSelected);
+                Assert.False(first.IsSelected);
+
+                var toggle = FindToggle(host, second);
+                PumpUntil(() => toggle.IsChecked == true, "the preset item's toggle is checked");
+
+                var third = new FirstLevelNavigationItem { Label = "Third" };
+                navigation.Items = new object[] { first, second, third };
+                Pump();
+
+                Assert.Same(second, navigation.SelectedItem);
+                Assert.True(second.IsSelected);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-03 (rail): the same preset adoption holds in the
+    /// NavigationRail InitItems override.</summary>
+    [Fact]
+    public void Rail_preset_SelectedItem_survives_Items_assignment()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First" };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var rail = new NavigationRail();
+            rail.SelectedItem = second;
+            rail.Items = new[] { first, second };
+            var (host, _) = Host(rail);
+            try
+            {
+                Assert.Same(second, rail.SelectedItem);
+                Assert.True(second.IsSelected);
+                Assert.False(first.IsSelected);
+                Assert.NotNull(FindToggle(host, second));
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-04: re-templating swaps the items control without a
+    /// reload; OnApplyTemplate must fill the new control from the current Items (and, for
+    /// the rail, re-run its InitItems so the generator hook moves to the new control).</summary>
+    [Fact]
+    public void Re_template_fills_the_new_items_control()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var rail = new NavigationRail { Items = new[] { first, second } };
+            var (host, _) = Host(rail);
+            try
+            {
+                Assert.Same(first, rail.SelectedItem);
+
+                var template = new ControlTemplate(typeof(NavigationRail));
+                var rootFactory = new FrameworkElementFactory(typeof(StackPanel));
+                var itemsFactory = new FrameworkElementFactory(typeof(ItemsControl));
+                itemsFactory.Name = "PART_NavigationItemsControl";
+                rootFactory.AppendChild(itemsFactory);
+                template.VisualTree = rootFactory;
+
+                rail.Template = template;
+                rail.ApplyTemplate();
+                host.UpdateLayout();
+
+                var newItemsControl = rail.Template.FindName("PART_NavigationItemsControl", rail) as ItemsControl;
+                Assert.NotNull(newItemsControl);
+                Assert.Equal(2, newItemsControl!.Items.Count);
+                Assert.Same(first, rail.SelectedItem);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
 }

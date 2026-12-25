@@ -20,5 +20,8 @@
 
         /// <summary>Removes every queued message and hides the one on screen.</summary>
         void Clear();
+
+        /// <summary>Pauses the queue until the returned scope is disposed; nested pauses are counted.</summary>
+        IDisposable PauseScope();
     }
 }

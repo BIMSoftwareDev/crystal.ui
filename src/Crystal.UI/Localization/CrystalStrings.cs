@@ -8,6 +8,8 @@ namespace Crystal.UI.Localization;
 /// the other 20 supported languages are supplied by <c>Strings.&lt;culture&gt;.resx</c> satellites.
 /// The language is chosen from <see cref="CultureInfo.CurrentUICulture"/>; if you override
 /// the language in the application, the strings are picked up on the next read of a property.
+/// Values already captured into a template or a coerced dependency-property default are not
+/// re-read on an idle culture switch (round-14 accepted freeze; see docs/LOCALIZATION.md).
 /// </summary>
 public static class CrystalStrings
 {

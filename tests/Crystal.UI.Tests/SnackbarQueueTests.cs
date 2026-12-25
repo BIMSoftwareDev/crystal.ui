@@ -309,6 +309,66 @@ public class SnackbarQueueTests
         });
     }
 
+    /// <summary>Round-14 F14-CMP-08: a PauseScope taken while the loop is waiting for a
+    /// snackbar to pair must still hold the next message (pause re-checked after the wait).</summary>
+    [Fact]
+    public void Pause_taken_while_waiting_for_a_snackbar_holds_the_next_message()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            using var queue = NewQueue(TimeSpan.FromSeconds(30));
+            var snackbar = new Snackbar { MessageQueue = queue };
+            var window = new Window { Width = 600, Height = 400, Content = snackbar };
+            try
+            {
+                queue.Enqueue("held-race");
+                var pause = queue.PauseScope();
+                window.Show();
+
+                PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
+                PumpFrames(60);
+
+                Assert.Single(queue.QueuedMessages);
+                Assert.False(HasText(snackbar, "held-race"));
+
+                pause.Dispose();
+                PumpUntil(() => HasText(snackbar, "held-race"), "the held message shows once the pause scope is released");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-08: disposing the queue while a PauseScope is alive signals
+    /// the pause wait, so the processing loop exits instead of staying parked forever.</summary>
+    [Fact]
+    public void Dispose_while_paused_releases_the_processing_loop()
+    {
+        StaRunner.Run(() =>
+        {
+            var queue = NewQueue(TimeSpan.FromSeconds(30));
+            var pause = queue.PauseScope();
+            queue.Enqueue("never shown");
+            PumpFrames(20);
+
+            queue.Dispose();
+
+            PumpUntil(() => !IsProcessing(queue), "the processing loop exits after dispose while paused");
+            pause.Dispose();
+        });
+    }
+
+    private static bool IsProcessing(SnackbarMessageQueue queue)
+    {
+        var field = typeof(SnackbarMessageQueue).GetField(
+            "_isProcessing",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        return field is not null && field.GetValue(queue) is true;
+    }
+
     [Fact]
     public void Queue_item_requires_action_content_and_handler_together()
     {

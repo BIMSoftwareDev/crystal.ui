@@ -60,6 +60,14 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // One already-open contract for both entry points (round-14 F14-CMP-01): the async
+            // Show APIs throw here, so the command path must not silently swap content under a
+            // live session either. Checked before any handler/content state is touched.
+            if (host.IsOpen)
+            {
+                throw new InvalidOperationException("DialogHost is already open.");
+            }
+
             if (e.OriginalSource is DependencyObject sourceObj)
             {
                 host._attachedDialogOpenedEventHandler = GetDialogOpenedAttached(sourceObj);
@@ -90,6 +98,12 @@ namespace Crystal.UI.Controls
             }
 
             host.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
+            e.Handled = true;
+        }
+
+        private static void OnOpenDialogCanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = sender is DialogHost { IsOpen: false };
             e.Handled = true;
         }
 

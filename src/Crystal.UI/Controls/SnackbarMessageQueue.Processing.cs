@@ -78,6 +78,14 @@ namespace Crystal.UI.Controls
                     if (snackbar is null || _isDisposed)
                         break;
 
+                    // Re-check the pause after the snackbar wait (round-14 F14-CMP-08): a
+                    // PauseScope taken while waiting for a snackbar to pair must still hold
+                    // the next message back. Loop back through the pause gate at the top.
+                    if (System.Threading.Volatile.Read(ref _pauseCounter) > 0)
+                    {
+                        continue;
+                    }
+
                     LinkedListNode<SnackbarMessageQueueItem>? activeNode;
                     var dismissTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 

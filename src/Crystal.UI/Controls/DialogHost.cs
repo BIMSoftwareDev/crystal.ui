@@ -97,7 +97,9 @@ namespace Crystal.UI.Controls
         private bool _isCoverMouseDown;
 
         /// <summary>
-        /// Routed command that opens the dialog configured in its command parameter in the nearest <c>DialogHost</c>.
+        /// Routed command that opens the dialog configured in its command parameter in the nearest <c>DialogHost</c>;
+        /// it can execute only while no dialog is open, and executing it while a dialog is open throws
+        /// <see cref="InvalidOperationException"/> (the same already-open contract as the async Show APIs).
         /// </summary>
         public static readonly RoutedCommand OpenDialogCommand = new(nameof(OpenDialogCommand), typeof(DialogHost));
         /// <summary>
@@ -113,7 +115,7 @@ namespace Crystal.UI.Controls
 
             CommandManager.RegisterClassCommandBinding(
                 typeof(DialogHost),
-                new CommandBinding(OpenDialogCommand, OnOpenDialogExecuted));
+                new CommandBinding(OpenDialogCommand, OnOpenDialogExecuted, OnOpenDialogCanExecute));
 
             CommandManager.RegisterClassCommandBinding(
                 typeof(DialogHost),

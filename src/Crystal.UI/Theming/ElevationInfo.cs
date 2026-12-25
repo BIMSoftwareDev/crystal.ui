@@ -58,8 +58,23 @@ namespace Crystal.UI.Theming
 
             // Computed outside _sync (round-13 F13-ARCH-02): the read may marshal to the
             // application dispatcher, and holding _sync across that Invoke could deadlock
-            // against a UI thread waiting for _sync.
-            var shadows = ShadowsFromSource(source);
+            // against a UI thread waiting for _sync. A null result means the marshal failed
+            // (round-14 F14-ARCH-01): serve the last cached shadows for the variant if any,
+            // without caching the fallback under the current source.
+            var shadows = ShadowsFromSource(source, variant);
+            if (shadows is null)
+            {
+                lock (_sync)
+                {
+                    if (_byVariant.TryGetValue(variant, out var cached) &&
+                        cached.Shadows.TryGetValue(elevationOrdinal, out var hit))
+                    {
+                        return hit;
+                    }
+
+                    return null;
+                }
+            }
 
             lock (_sync)
             {
@@ -79,8 +94,15 @@ namespace Crystal.UI.Theming
         /// dictionary is cached as the source, not the theme root (F11-PERF-02).</summary>
         internal static void Preload(CrystalThemeVariant variant, ResourceDictionary scheme)
         {
-            // Computed outside _sync for the same marshaling reason as GetDropShadow.
-            var shadows = ShadowsFromSource(scheme);
+            // Computed outside _sync for the same marshaling reason as GetDropShadow. A
+            // failed marshal (round-14 F14-ARCH-01) is not an apply failure: shadows simply
+            // are not preloaded and the first successful read computes them.
+            var shadows = ShadowsFromSource(scheme, variant);
+            if (shadows is null)
+            {
+                return;
+            }
+
             lock (_sync)
             {
                 _byVariant[variant] = (scheme, shadows);
@@ -129,7 +151,11 @@ namespace Crystal.UI.Theming
         // when an application dispatcher exists, a caller without access marshals the read to
         // it instead of touching a dispatcher-owned dictionary cross-thread. Dispatcher-less
         // hosts fall back to the creating-thread-owned snapshot read under _sync.
-        private static IDictionary<int, DropShadowEffect?> ShadowsFromSource(ResourceDictionary source)
+        // Returns null only when the marshal to the application dispatcher failed: the
+        // dictionary is dispatcher-owned, so the fallback must never read it on the calling
+        // thread (round-14 F14-ARCH-01). The lock-guarded direct read below is reserved for
+        // dispatcher-less hosts. Callers treat null as "shadows unavailable right now".
+        private static IDictionary<int, DropShadowEffect?>? ShadowsFromSource(ResourceDictionary source, CrystalThemeVariant variant)
         {
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher is not null && !dispatcher.CheckAccess())
@@ -140,7 +166,8 @@ namespace Crystal.UI.Theming
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: marshaling the elevation shadow read to the application dispatcher failed ({ex.Message}); reading the snapshot on the calling thread under the cache lock.");
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: marshaling the elevation shadow read for the {variant} variant to the application dispatcher failed ({ex.Message}); shadows are unavailable until a later read succeeds.");
+                    return null;
                 }
             }
 

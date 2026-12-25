@@ -14,7 +14,9 @@ namespace Crystal.UI.Tests;
 /// <summary>
 /// Round-12 DialogHost facts (F12-CMP-03/F12-CMP-09): cancellation completes the Show task
 /// as cancelled instead of with a null result, and throwing opened/closing handlers cannot
-/// strand a half-open or unclosable dialog.
+/// strand a half-open or unclosable dialog. Round-14 facts (F14-CMP-01/F14-CMP-02): one
+/// already-open contract for Show and OpenDialogCommand, and no vetoed close parameter
+/// leaking into a later bypass close.
 /// </summary>
 public class DialogHostSlice12BTests
 {
@@ -144,6 +146,70 @@ public class DialogHostSlice12BTests
             host.CurrentSession!.Close("two");
             PumpUntil(() => secondTask.IsCompleted, "the second show completes");
             Assert.Equal("two", secondTask.Result);
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-01: a second OpenDialogCommand execution must not swap the
+    /// content/DataContext under the live session; CanExecute is false while open.</summary>
+    [Fact]
+    public void OpenDialogCommand_second_open_preserves_the_live_session()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = Realize(new DialogHost());
+
+            DialogHost.OpenDialogCommand.Execute("A", host);
+            PumpUntil(() => host.IsOpen, "the dialog opens");
+            var session = host.CurrentSession;
+
+            Assert.False(DialogHost.OpenDialogCommand.CanExecute("B", host));
+
+            Exception? thrown = null;
+            try
+            {
+                DialogHost.OpenDialogCommand.Execute("B", host);
+            }
+            catch (Exception ex)
+            {
+                thrown = ex;
+            }
+
+            Assert.True(
+                thrown is null || thrown is InvalidOperationException || thrown.InnerException is InvalidOperationException,
+                $"unexpected exception: {thrown}");
+            Assert.True(host.IsOpen);
+            Assert.Equal("A", host.DialogContent);
+            Assert.Same(session, host.CurrentSession);
+        });
+    }
+
+    /// <summary>Round-14 F14-CMP-02: the parameter of a vetoed close is cleared, so a later
+    /// close that bypasses InternalClose completes the Show task with null, not "vetoed".</summary>
+    [Fact]
+    public void Vetoed_close_parameter_does_not_leak_into_a_later_bypass_close()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = Realize(new DialogHost());
+
+            var showTask = host.ShowInternalAsync(
+                "content",
+                null,
+                (_, args) => args.Cancel(),
+                null,
+                CancellationToken.None);
+            PumpUntil(() => host.IsOpen, "the dialog opens");
+
+            host.CurrentSession!.Close("vetoed");
+            PumpUntil(
+                () => host.IsOpen && host.CurrentSession is { IsEnded: false },
+                "the dialog stays open after the veto");
+
+            host.IsOpen = false;
+            PumpUntil(() => showTask.IsCompleted, "the show task completes on the bypass close");
+
+            Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
+            Assert.Null(showTask.Result);
         });
     }
 }

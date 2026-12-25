@@ -15,7 +15,7 @@ namespace Crystal.UI.Controls
     /// <summary>Vertical navigation rail: a narrow <c>SideNavigation</c> whose items are <c>FirstLevelNavigationItem</c> entries shown as icons.</summary>
     public class NavigationRail : SideNavigation
     {
-        private bool _railContainerHooked;
+        private ItemsControl? _railHookedControl;
 
         private readonly HashSet<INavigationItem> _railObservedItems = [];
 
@@ -91,7 +91,23 @@ namespace Crystal.UI.Controls
                 }
             }
 
-            SelectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+            // Same preset adoption as the base class (round-14 F14-CMP-03): a SelectedItem
+            // bound before Items must survive InitItems instead of being replaced by the
+            // first IsSelected item (or cleared) on every collection change.
+            INavigationItem? adopted = null;
+            if (SelectedItem is { IsSelectable: true } preset &&
+                navigationItems.Any(item => ReferenceEquals(item, preset)))
+            {
+                preset.IsSelected = true;
+                adopted = preset;
+            }
+
+            var previousSelection = SelectedItem;
+            SelectedItem = adopted ?? navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+            if (SelectedItem is null && previousSelection is not null)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: clearing the NavigationRail selection '{previousSelection.GetType().Name}' because it is not a selectable item in the current items.");
+            }
 
             HookRailContainers();
             ApplySynthesizedRailNames();
@@ -99,13 +115,22 @@ namespace Crystal.UI.Controls
 
         private void HookRailContainers()
         {
-            if (_railContainerHooked || NavigationItemsControl is null)
+            // Track the hooked control instance (round-14 F14-CMP-04): a re-template swaps
+            // the items control, and the generator subscription must move to the new control
+            // or synthesized names never re-apply for the new template.
+            var control = NavigationItemsControl;
+            if (control is null || ReferenceEquals(control, _railHookedControl))
             {
                 return;
             }
 
-            _railContainerHooked = true;
-            NavigationItemsControl.ItemContainerGenerator.StatusChanged += OnRailContainersStatusChanged;
+            if (_railHookedControl is not null)
+            {
+                _railHookedControl.ItemContainerGenerator.StatusChanged -= OnRailContainersStatusChanged;
+            }
+
+            _railHookedControl = control;
+            control.ItemContainerGenerator.StatusChanged += OnRailContainersStatusChanged;
         }
 
         private void OnRailContainersStatusChanged(object? sender, EventArgs e)

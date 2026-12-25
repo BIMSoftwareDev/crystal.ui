@@ -101,11 +101,18 @@ namespace Crystal.UI.Controls
         /// <summary>Pauses the queue until the returned scope is disposed; nested pauses are counted.</summary>
         public IDisposable PauseScope()
         {
-            if (_isDisposed)
-                return EmptyDisposable.Instance;
+            // Check-and-increment under _syncRoot (round-14 F14-CMP-08): a PauseScope taken
+            // concurrently with Dispose either increments before the disposed flag is set
+            // (and Dispose then signals the pause wait) or observes the flag and returns a
+            // do-nothing scope — it can never park the loop on a signal nobody will set.
+            lock (_syncRoot)
+            {
+                if (_isDisposed)
+                    return EmptyDisposable.Instance;
 
-            Interlocked.Increment(ref _pauseCounter);
-            return new PauseToken(this);
+                Interlocked.Increment(ref _pauseCounter);
+                return new PauseToken(this);
+            }
         }
 
         private void ReleasePause()
@@ -242,14 +249,24 @@ namespace Crystal.UI.Controls
             }
         }
 
-        /// <summary>Stops the queue: closes the current message and ignores further messages.</summary>
+        /// <summary>Stops the loop: closes the current message and ignores further messages.</summary>
         public void Dispose()
         {
-            if (_isDisposed)
-                return;
+            TaskCompletionSource<bool>? pauseSignal;
+            lock (_syncRoot)
+            {
+                if (_isDisposed)
+                    return;
 
-            _isDisposed = true;
+                _isDisposed = true;
+                pauseSignal = _pauseReleasedSignal;
+                _pauseReleasedSignal = null;
+            }
+
             _snackbarAvailableSignal?.TrySetResult(false);
+            // Wake a loop parked in WaitWhilePausedAsync (round-14 F14-CMP-08): it re-checks
+            // _isDisposed after the wait and exits instead of stranding the loop task.
+            pauseSignal?.TrySetResult(true);
             Clear();
         }
 

@@ -23,7 +23,7 @@ namespace Crystal.UI.Controls
 
         /// <summary>Identifies the <c>ToggleContent</c> dependency property.</summary>
         public static readonly DependencyProperty ToggleContentProperty =
-            DependencyProperty.Register(nameof(ToggleContent), typeof(object), typeof(PopupBox), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(ToggleContent), typeof(object), typeof(PopupBox), new PropertyMetadata(null, OnToggleContentChanged));
 
         /// <summary>Content of the toggle button while the popup is closed.</summary>
         public object? ToggleContent
@@ -34,7 +34,7 @@ namespace Crystal.UI.Controls
 
         /// <summary>Identifies the <c>ToggleContentTemplate</c> dependency property.</summary>
         public static readonly DependencyProperty ToggleContentTemplateProperty =
-            DependencyProperty.Register(nameof(ToggleContentTemplate), typeof(DataTemplate), typeof(PopupBox), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(ToggleContentTemplate), typeof(DataTemplate), typeof(PopupBox), new PropertyMetadata(null, OnToggleContentChanged));
 
         /// <summary>Template that renders the <c>ToggleContent</c> of the toggle button.</summary>
         public DataTemplate? ToggleContentTemplate

@@ -116,6 +116,19 @@ were first touched (for example when the language setting is read inside a singl
 every control created afterwards. The theme object itself holds no localized strings, so it does not need to be rebuilt after a
 culture switch.
 
+**Accepted freeze on an idle runtime switch (round-14 F14-CMP-10/F14-A11Y-04).** A culture switch while a
+control already exists does not re-evaluate values already captured for that control: coerced defaults
+(dialog captions, Actionbar selection format and close tooltip, ComboBox search hint and not-found text,
+DataGrid empty text, including the five routed command texts documented at their declarations), template
+`{x:Static CrystalStrings.*}` captions, tooltips and automation names (window caption buttons, clear
+buttons, tab close/scroll, DataGrid SelectAll), code-applied values (PopupBox toggle name until reopen or
+a ToggleContent change, NavigationRail synthesized generic names, CrystalWindow pin name/tooltip until the
+next toggle or template re-apply, ProgressControl cancel caption and formatted percentage until its value
+changes again or the template is re-applied) and `DialogHostControlOptions` captions captured when the
+options object was constructed. This is the documented contract, not an accident: set the culture before
+showing the window (the recipes above), or re-apply the template, recreate the options object, or reopen
+the popup after switching. New controls created after the switch always read the new culture.
+
 Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
 (e.g. `Actionbar.SelectionFormat` = `Selected: {0}`), so pass a culture-aware string for the argument:
 

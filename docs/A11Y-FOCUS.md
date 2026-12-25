@@ -139,8 +139,9 @@ release that touches the chrome, the dialogs, the inputs or a theme:
      toggle state and the selection agree); when the host cancels a selection
      (`WillSelectNavigationItemCallbackAsync` returns `false`) the toggle re-reads as unselected;
    - the window pin button reads its state by name ("Keep the window on top" / "Stop keeping
-     the window on top"), and after a runtime culture switch both names re-read in the new
-     culture;
+     the window on top"); after a runtime culture switch the untouched pin keeps the old
+     language until the next toggle or template re-apply (accepted freeze — see
+     `docs/LOCALIZATION.md`), so record the re-read on toggle, not on the switch itself;
    - the `PopupBox` toggle reads its visible text when it has one, and its localized name after
      the popup reopens in a new culture;
    - the `ComboBox` "no results" state and the `DataGrid` empty text cycle their live-region

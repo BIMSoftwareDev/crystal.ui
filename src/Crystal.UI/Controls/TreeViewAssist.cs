@@ -309,8 +309,27 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(null));
 
+        private static readonly DependencyProperty _pendingRetryHookedProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingSelectionRetryHooked",
+                typeof(bool),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(BooleanBoxes.FalseBox));
+
+        private static readonly DependencyProperty _isApplyingPendingProperty =
+            DependencyProperty.RegisterAttached(
+                "IsApplyingPendingSelection",
+                typeof(bool),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(BooleanBoxes.FalseBox));
+
         /// <summary>
         /// Two-way binding of the selected item for the standard <see cref="TreeView"/>.
+        /// Data-item matching is equality-based (first equal container wins), consistent with
+        /// <see cref="TreeView.SelectedItem"/>. A <see cref="TreeViewItem"/> target must belong
+        /// to this tree; a foreign container is traced and ignored (round-14 F14-CMP-06). A
+        /// target that is not in the tree yet stays pending and is selected when it arrives
+        /// (round-14 F14-CMP-05).
         /// </summary>
         public static readonly DependencyProperty SelectedItemProperty =
             DependencyProperty.RegisterAttached(
@@ -400,16 +419,31 @@ namespace Crystal.UI.Controls
 
             if (targetItem is TreeViewItem directContainer)
             {
+                // A container from another tree (or a bare container) must not be selected
+                // here: it would set its own IsSelected while this tree's SelectedItem stays
+                // unchanged, desyncing BindableSelectedItem (round-14 F14-CMP-06).
+                if (!IsContainerOfTree(directContainer, treeView))
+                {
+                    System.Diagnostics.Trace.TraceWarning("Crystal.UI: BindableSelectedItem was given a TreeViewItem that does not belong to this tree; the selection is unchanged.");
+                    return;
+                }
+
+                for (var ancestor = FindParentTreeViewItem(directContainer); ancestor is not null; ancestor = FindParentTreeViewItem(ancestor))
+                {
+                    ancestor.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                }
+
                 directContainer.SetCurrentValue(TreeViewItem.IsSelectedProperty, BooleanBoxes.TrueBox);
                 ClearPendingSelection(treeView);
                 return;
             }
 
-            // Pending selection (round-12 F12-CMP-07): the target may sit under collapsed or
-            // not-yet-generated containers, where ContainerFromItem cannot reach it. Remember
-            // the target, expand its ancestor path and retry as containers generate; give up
-            // (traced) after a bounded number of Loaded passes instead of silently desyncing
-            // BindableSelectedItem from SelectedItem.
+            // Pending selection (round-12 F12-CMP-07, round-14 F14-CMP-05): the target may sit
+            // under collapsed or not-yet-generated containers, where ContainerFromItem cannot
+            // reach it, or may not be in the data yet at all. Remember the target and expand
+            // only its ancestor path; while it is unreachable the attempt stays armed (no
+            // unrelated branches expand, the bound value is not overwritten) and retries on
+            // the next layout pass, which late-arriving data necessarily produces.
             // A new target supersedes an in-flight pending attempt: undo the previous
             // attempt's expansions before snapshotting for this one (round-13 F13-CMP-03).
             if (treeView.GetValue(_pendingSelectedItemProperty) is not null)
@@ -425,6 +459,8 @@ namespace Crystal.UI.Controls
 
         internal static void ClearPendingSelection(TreeView treeView)
         {
+            UnhookPendingRetry(treeView);
+
             // Undo the pending attempt's expansions (round-13 F13-CMP-03): every realized
             // container returns to its snapshot state except the ancestors of the item that
             // is actually selected now (the pending target on success, a user selection on
@@ -533,83 +569,138 @@ namespace Crystal.UI.Controls
             return null;
         }
 
-        private static void RollbackBindableSelection(TreeView treeView)
+        private static bool IsContainerOfTree(DependencyObject container, TreeView treeView)
         {
-            if (treeView is CrystalTreeView crystalTreeView)
+            for (DependencyObject? current = container; current is not null; current = VisualTreeHelper.GetParent(current))
             {
-                crystalTreeView.RollbackBindableSelectedItem(treeView.SelectedItem);
+                if (ReferenceEquals(current, treeView))
+                {
+                    return true;
+                }
+            }
+
+            for (DependencyObject? current = container; current is not null; current = LogicalTreeHelper.GetParent(current))
+            {
+                if (ReferenceEquals(current, treeView))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void HookPendingRetry(TreeView treeView)
+        {
+            if ((bool)treeView.GetValue(_pendingRetryHookedProperty))
+            {
                 return;
             }
 
-            try
+            treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.TrueBox);
+            treeView.LayoutUpdated += OnPendingRetryLayoutUpdated;
+        }
+
+        private static void UnhookPendingRetry(TreeView treeView)
+        {
+            if (!(bool)treeView.GetValue(_pendingRetryHookedProperty))
             {
-                treeView.SetValue(_isSyncingSelectionProperty, BooleanBoxes.TrueBox);
-                treeView.SetCurrentValue(SelectedItemProperty, treeView.SelectedItem);
+                return;
             }
-            finally
+
+            treeView.LayoutUpdated -= OnPendingRetryLayoutUpdated;
+            treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.FalseBox);
+        }
+
+        private static void OnPendingRetryLayoutUpdated(object? sender, EventArgs e)
+        {
+            // A late-arriving target (async-loaded child collection) surfaces through a
+            // layout pass: generation or an Items change invalidates layout, and only then
+            // is a retry worthwhile (round-14 F14-CMP-05). No layout, no retry, no spin.
+            if (sender is TreeView treeView && treeView.GetValue(_pendingSelectedItemProperty) is not null)
             {
-                treeView.SetValue(_isSyncingSelectionProperty, BooleanBoxes.FalseBox);
+                TryApplyPendingSelection(treeView);
             }
         }
 
         private static void TryApplyPendingSelection(TreeView treeView)
         {
+            if ((bool)treeView.GetValue(_isApplyingPendingProperty))
+            {
+                return;
+            }
+
             var targetItem = treeView.GetValue(_pendingSelectedItemProperty);
             if (targetItem is null)
             {
                 return;
             }
 
-            if (Equals(treeView.SelectedItem, targetItem))
+            treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.TrueBox);
+            try
             {
-                ClearPendingSelection(treeView);
-                return;
-            }
+                if (Equals(treeView.SelectedItem, targetItem))
+                {
+                    ClearPendingSelection(treeView);
+                    return;
+                }
 
-            if (TrySelectGeneratedContainerRecursive(treeView, targetItem))
-            {
-                ClearPendingSelection(treeView);
-                return;
-            }
+                if (TrySelectGeneratedContainerRecursive(treeView, targetItem))
+                {
+                    ClearPendingSelection(treeView);
+                    return;
+                }
 
-            // Expand only the ancestor path when the data walk can see it (round-13
-            // F13-CMP-03); levels the walk cannot cross (unrealized containers) fall back
-            // to expanding the realized frontier for this pass, and ClearPendingSelection
-            // restores every unrelated branch this attempt expanded.
-            if (!ExpandTowardsTarget(treeView, targetItem))
-            {
-                ExpandAllRealized(treeView);
-            }
+                var found = ExpandTowardsTarget(treeView, targetItem, out var expandedAny);
+                if (!found && !expandedAny)
+                {
+                    // Not reachable through realized data yet (round-14 F14-CMP-05): do not
+                    // expand unrelated branches and do not discard the bound value. Stay
+                    // armed and retry on the next layout pass, which a late-arriving data
+                    // addition or container generation necessarily produces.
+                    HookPendingRetry(treeView);
+                    return;
+                }
 
-            treeView.UpdateLayout();
+                treeView.UpdateLayout();
 
-            var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
-            if (attempts < 25)
-            {
-                treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
-                treeView.Dispatcher.BeginInvoke(
-                    DispatcherPriority.Background,
-                    new Action(() => TryApplyPendingSelection(treeView)));
+                if (expandedAny)
+                {
+                    treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+                }
+
+                var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
+                if (attempts < 25)
+                {
+                    treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
+                    treeView.Dispatcher.BeginInvoke(
+                        DispatcherPriority.Background,
+                        new Action(() => TryApplyPendingSelection(treeView)));
+                }
+                else
+                {
+                    // Progress passes are exhausted without a selection (containers found
+                    // but not selectable/generated yet): stop spinning on Background retries
+                    // but stay armed for the next layout pass instead of rolling back.
+                    HookPendingRetry(treeView);
+                }
             }
-            else
+            finally
             {
-                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: BindableSelectedItem '{targetItem}' was not found in the tree; the selection is unchanged.");
-                // Round-13 F13-CMP-03: ending the pending attempt restores collapsed state
-                // (ClearPendingSelection) and rolls the bound value back to the actual
-                // selection, so the two-way property never keeps asserting a target the
-                // tree does not have selected.
-                ClearPendingSelection(treeView);
-                RollbackBindableSelection(treeView);
+                treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.FalseBox);
             }
         }
 
-        // Expands the first realized container on the data path to the target (round-13
-        // F13-CMP-03): only ancestors of the target expand when the walk can see the path
-        // through realized containers' Items. Returns false when no realized container
-        // leads to the target (an unrealized level or an absent target); the caller then
-        // falls back to expanding the whole realized frontier for that pass.
-        private static bool ExpandTowardsTarget(ItemsControl parent, object targetItem)
+        // Expands containers on the data path to the target (round-13 F13-CMP-03): only
+        // ancestors of the target expand when the walk can see the path through realized
+        // containers' Items. Returns true when a generated container for the target is now
+        // reachable; expandedAny reports whether this call newly expanded at least one
+        // container (the round-14 F14-CMP-05 progress signal). False with expandedAny false
+        // means no realized container leads to the target yet; callers must not fall back to
+        // expanding unrelated branches.
+        private static bool ExpandTowardsTarget(ItemsControl parent, object targetItem, out bool expandedAny)
         {
+            expandedAny = false;
             if (parent.ItemContainerGenerator.ContainerFromItem(targetItem) is TreeViewItem)
             {
                 return true;
@@ -624,8 +715,15 @@ namespace Crystal.UI.Controls
                     continue;
                 }
 
-                childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
-                return ExpandTowardsTarget(childContainer, targetItem);
+                if (!childContainer.IsExpanded)
+                {
+                    childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                    expandedAny = true;
+                }
+
+                var foundDeeper = ExpandTowardsTarget(childContainer, targetItem, out var deeperExpanded);
+                expandedAny |= deeperExpanded;
+                return foundDeeper;
             }
 
             return false;
@@ -644,7 +742,7 @@ namespace Crystal.UI.Controls
 
                 var container = item as TreeViewItem ?? GetContainerAtIndex(parent, i);
                 if (container is TreeViewItem childContainer &&
-                    childContainer.HasItems &&
+                    (childContainer.HasItems || childContainer.Items.Count > 0) &&
                     DataSubtreeContains(childContainer, targetItem))
                 {
                     return true;
@@ -652,23 +750,6 @@ namespace Crystal.UI.Controls
             }
 
             return false;
-        }
-
-        // Expands every realized container with children, recursively: each retry pass
-        // generates the next level (containers exist only after their parent expands), so
-        // deep targets become reachable level by level.
-        private static void ExpandAllRealized(ItemsControl parent)
-        {
-            var count = parent.Items.Count;
-            for (var i = 0; i < count; i++)
-            {
-                if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    (childContainer.HasItems || childContainer.ItemsSource is not null))
-                {
-                    childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
-                    ExpandAllRealized(childContainer);
-                }
-            }
         }
 
         private static void ClearTreeSelection(ItemsControl parent)
@@ -703,7 +784,7 @@ namespace Crystal.UI.Controls
             for (var i = 0; i < count; i++)
             {
                 if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    childContainer.HasItems &&
+                    (childContainer.HasItems || childContainer.Items.Count > 0) &&
                     TrySelectGeneratedContainerRecursive(childContainer, targetItem))
                 {
                     return true;

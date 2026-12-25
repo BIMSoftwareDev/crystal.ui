@@ -317,6 +317,11 @@ namespace Crystal.UI.Controls
             if (closingArgs.IsCancelled)
             {
                 currentSession.IsEnded = false;
+                // The pending parameter belonged to this cancelled close only (round-14
+                // F14-CMP-02): clear it so a later close that bypasses InternalClose
+                // (IsOpen=false, host window closed) cannot complete the Show task with
+                // a result from a close that never happened.
+                currentSession.CloseParameter = null;
                 return;
             }
 

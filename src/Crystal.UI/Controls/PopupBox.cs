@@ -169,7 +169,9 @@ namespace Crystal.UI.Controls
         /// the localized default (WCAG Label-in-Name: voice-control users must be able to target
         /// the button by what they see); a name supplied by the toggle style/template is
         /// respected; only a toggle that would otherwise be unnamed gets the localized default.
-        /// Re-read on popup open so a runtime culture switch is picked up (F11-I18N-01).
+        /// Re-read on popup open so a runtime culture switch is picked up (F11-I18N-01), and on
+        /// <see cref="ToggleContent"/>/<see cref="ToggleContentTemplate"/> changes so a runtime
+        /// caption swap never leaves a stale name behind (round-14 F14-CMP-07).
         /// </summary>
         private void ApplyToggleAutomationName()
         {
@@ -185,7 +187,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            if (_toggleButton.Content is string text && !string.IsNullOrWhiteSpace(text))
+            if (HasVisibleToggleText())
             {
                 if (_toggleNameAppliedByCode)
                 {
@@ -210,6 +212,68 @@ namespace Crystal.UI.Controls
 
         private static void OnToggleAutomationNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => (d as PopupBox)?.ApplyToggleAutomationName();
+
+        // ToggleContent/ToggleContentTemplate drive what the toggle actually shows
+        // (round-14 F14-CMP-07): re-evaluate the name precedence immediately, and once more
+        // at Background priority, when a TemplateBinding/template realization may lag the
+        // property change by a pass.
+        private static void OnToggleContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is PopupBox popupBox)
+            {
+                popupBox.ApplyToggleAutomationName();
+                popupBox.Dispatcher.BeginInvoke(
+                    System.Windows.Threading.DispatcherPriority.Background,
+                    new Action(popupBox.ApplyToggleAutomationName));
+            }
+        }
+
+        // Visible text outranks the localized default (Label-in-Name) for every toggle shape:
+        // a string ToggleContent, a string toggle Content, or text realized by the content
+        // template (a TextBlock in the toggle's visual tree) all count as visible text.
+        private bool HasVisibleToggleText()
+        {
+            if (ToggleContent is string text && !string.IsNullOrWhiteSpace(text))
+            {
+                return true;
+            }
+
+            if (_toggleButton?.Content is string toggleText && !string.IsNullOrWhiteSpace(toggleText))
+            {
+                return true;
+            }
+
+            if (ToggleContent is TextBlock toggleBlock && !string.IsNullOrWhiteSpace(toggleBlock.Text))
+            {
+                return true;
+            }
+
+            if (_toggleButton?.Content is TextBlock contentBlock && !string.IsNullOrWhiteSpace(contentBlock.Text))
+            {
+                return true;
+            }
+
+            return _toggleButton is not null && HasVisibleText(_toggleButton);
+        }
+
+        private static bool HasVisibleText(DependencyObject root)
+        {
+            if (root is TextBlock textBlock && !string.IsNullOrWhiteSpace(textBlock.Text))
+            {
+                return true;
+            }
+
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                if (HasVisibleText(VisualTreeHelper.GetChild(root, i)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         // Visible text content outranks the localized default name (Label-in-Name): a Content
         // change re-evaluates the precedence immediately instead of leaving the previous name

@@ -79,6 +79,14 @@ namespace Crystal.UI.Controls
                 state.IsUpdatingFilter = false;
             }
 
+            // Typed-to-zero (round-14 F14-CMP-09): the template flips PART_EmptyState visible
+            // on HasItems=False, but no path cycled its live text when typing filtered the
+            // view to zero — announce it here, the same transition the template uses.
+            if (comboBox.IsDropDownOpen && !comboBox.HasItems)
+            {
+                AnnounceNotFound(comboBox);
+            }
+
             // Restore focus only if it was actually lost from PART_SearchTextBox
             if (comboBox.IsDropDownOpen &&
                 !comboBox.IsEditable &&

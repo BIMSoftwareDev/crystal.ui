@@ -207,6 +207,14 @@ namespace Crystal.UI.Theming
                 catch (Exception ex)
                 {
                     failures++;
+                    // Half-applied targets (round-14 F14-ARCH-02): a theme that already
+                    // reports the new variant despite throwing must join the rollback set,
+                    // or it stays silently divergent from ThemeManager.Theme.
+                    if (targets[i].AppliedVariant == theme)
+                    {
+                        applied.Add(targets[i]);
+                    }
+
                     // One faulty registered theme must not block the remaining applies;
                     // the failure is handled by the abort below (F8-ARCH-01, F11-ARCH-01).
                     Trace.TraceError($"Crystal.UI: applying the {theme} theme to a registered theme failed: {ex}");

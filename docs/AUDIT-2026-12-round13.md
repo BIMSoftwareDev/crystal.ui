@@ -306,3 +306,24 @@ Not started: slices 13-A…13-D await the owner's go-ahead.
   majority-image 1717px actuals, and the v1.24.0 tag was moved from `81a9944` to `98009c0`
   before any publication (pack never reached the release step on the first target). F13-CON-07/08
   (P3) were not in this slice's section-4 scope and carry forward with the other P3 tails.
+
+- **Slice 13-C shipped as 1.24.1** (release commit `22b23ae`, tag run 51766203358 attempt 3;
+  exactly 4 release assets): release/CI integrity and measurement governance \u2014 every native
+  command in the three template-smoke steps is exit-code checked via a scriptblock wrapper, so a
+  failing variant build can no longer be masked by a later success (F13-OPS-01); pack-build asserts
+  the exact four-file release asset set before upload, pack-publish asserts the same set on both
+  the artifact and release sides and attestation-verifies every expected asset including the SBOM,
+  each NuGet push invocation is exit-checked, and the confirm step probes nuget.org's
+  flat-container index for both package ids on a reported-success push (manual Publish mirrors the
+  probe) (F13-OPS-02/03); the LogicTests gate reads trx outcome counters on both the Windows Build
+  job and the Linux leg (now locked-restore plus its own pinned trx gate), pin-list hygiene is
+  asserted on raw lines before any sort, and the main gates assert the exact trx set
+  (F13-QA-01/02, F13-OPS-06); the PERF currency guard covers runner/SDK/matrix/topology CI lines
+  and Directory.Build.props/global.json/packages.lock.json/xunit.runner.json/.resx inputs, and the
+  budgets check is completed (icon-index chars, window share/ceiling, coverage-floor agreement,
+  full Headroom recomputation; window row corrected to the binding gate, "1 ms floor" wording
+  fixed, literal \u00d7 sequences in the table replaced with the real sign) (F13-PERF-01/02). Gate
+  totals unchanged 506/455/440, LogicTests 40; PERF re-recorded (59.0/54.3/54.0). The tag run
+  needed two full reruns for the pre-existing Theme_switch budget flake (156.7/164.1 ms vs the
+  150 ms budget); the new pack asserts and the SBOM attestation verify passed on the green attempt.
+  The liveness probes themselves remain unexercised until NUGET_API_KEY lands (forgiven path).

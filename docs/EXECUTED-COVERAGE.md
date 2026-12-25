@@ -44,7 +44,6 @@ ContentToElementVerticalAlignmentConverter
 CornerRadiusOffsetConverter
 CountToVisibilityConverter
 CrystalButtonSize
-CrystalDialogResult
 CrystalDialogs
 CrystalDisplayPaletteColor
 CrystalPaletteColor
@@ -176,9 +175,7 @@ SnackbarMessageTypeConverter
 SnackbarOptions
 SnackbarPlacement
 SnackbarSlideDirection
-TabAssist
 TabCloseButtonDisplay
-TabItemAssist
 TabItemClosedEventArgs
 TabItemClosingEventArgs
 TabItemExAutomationPeer

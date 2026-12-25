@@ -17,7 +17,7 @@ namespace Crystal.UI.Controls
         #region Input & Action Handling
 
         /// <summary>Closes the tag: when the close command can execute, raises the <c>Closing</c> event, executes the close command and collapses the tag when it should collapse on close.</summary>
-        /// <remarks>The <c>Closed</c> event is raised only when the close took effect (the command executed or the tag collapsed); a no-op close raises nothing (round-15 F15-CMP-07). Programmatic <c>Close()</c> is intentionally not gated by <c>ShowCloseButton</c>: that flag governs the visible affordance and the keyboard/command path, while <c>Close()</c> is the programmatic dismissal API.</remarks>
+        /// <remarks>The <c>Closed</c> event is raised only when the close took effect (the command executed or the tag collapsed); a no-op close raises no Closed event (round-15 F15-CMP-07). Programmatic <c>Close()</c> is intentionally not gated by <c>ShowCloseButton</c>: that flag governs the visible affordance and the keyboard/command path, while <c>Close()</c> is the programmatic dismissal API.</remarks>
         public void Close()
         {
             if (!IsEnabled)

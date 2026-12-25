@@ -139,7 +139,9 @@ public class CloseSemanticsSlice15Tests
             var (window, tabs, first, _) = RealizeTabs();
             try
             {
-                // No command and AutoRemoveOnClose left false: nothing closes the tab.
+                // No command and AutoRemoveOnClose explicitly off: nothing closes the tab
+                // (the attached property defaults to true). 
+                TabAssist.SetAutoRemoveOnClose(tabs, false);
                 var closed = 0;
                 tabs.AddHandler(TabAssist.TabItemClosedEvent, new RoutedEventHandler((_, _) => closed++));
 
@@ -218,7 +220,9 @@ public class CloseSemanticsSlice15Tests
 
             tag.Close();
 
-            Assert.Equal(0, closing);
+            // Closing is the request/veto point and fires; Closed means the close
+            // took effect, so a no-op close (no command, no collapse) raises no Closed.
+            Assert.Equal(1, closing);
             Assert.Equal(0, closed);
             Assert.Equal(Visibility.Visible, tag.Visibility);
         });

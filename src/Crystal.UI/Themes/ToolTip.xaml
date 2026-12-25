@@ -160,7 +160,7 @@
                 <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_Icon" Property="Grid.Row" Value="1" />
                 <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
-                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+                <Setter TargetName="PART_Icon" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Dp6}" />
             </Trigger>
 
             <Trigger Property="HasContent" Value="False">
@@ -168,7 +168,7 @@
                 <Setter TargetName="PART_Header" Property="Margin" Value="0" />
                 <Setter TargetName="PART_ShortcutBadge" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_Icon" Property="VerticalAlignment" Value="Center" />
-                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+                <Setter TargetName="PART_Icon" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Dp6}" />
             </Trigger>
 
             <Trigger SourceName="PART_ShortcutText" Property="Text" Value="">

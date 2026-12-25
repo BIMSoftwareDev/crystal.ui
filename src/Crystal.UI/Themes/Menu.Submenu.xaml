@@ -51,7 +51,7 @@
                                       SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 
                     <TextBlock x:Name="DescriptionText"
-                               Margin="0,2,0,0"
+                               Margin="{DynamicResource Crystal.Margin.Top.Dp2}"
                                Text="{Binding Path=(controls:MenuAssist.Description), RelativeSource={RelativeSource TemplatedParent}}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
@@ -189,7 +189,7 @@
                                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 
                         <TextBlock x:Name="DescriptionText"
-                                   Margin="0,2,0,0"
+                                   Margin="{DynamicResource Crystal.Margin.Top.Dp2}"
                                    Text="{Binding Path=(controls:MenuAssist.Description), RelativeSource={RelativeSource TemplatedParent}}"
                                    FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"

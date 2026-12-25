@@ -347,14 +347,14 @@
                             <Setter TargetName="PART_HeaderCol" Property="Width" Value="Auto" />
                             <Setter TargetName="PART_SpacerCol" Property="Width" Value="*" />
                             <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="2" />
-                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="6,0,0,0" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Dp6}" />
                         </Trigger>
 
                         <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.StretchHeader), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False">
                             <Setter TargetName="PART_HeaderCol" Property="Width" Value="Auto" />
                             <Setter TargetName="PART_SpacerCol" Property="Width" Value="*" />
                             <Setter TargetName="PART_ToggleHost" Property="Grid.Column" Value="2" />
-                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="6,0,0,0" />
+                            <Setter TargetName="PART_ToggleHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Dp6}" />
                         </DataTrigger>
 
                         <DataTrigger Binding="{Binding Path=(controls:ExpanderAssist.ToggleKind), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="PlusMinus">

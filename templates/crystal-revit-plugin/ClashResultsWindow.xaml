@@ -4,7 +4,6 @@
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
                         Title="Clash search · Results (simulated)"
-                        Version="v1.0"
                         Width="960" Height="640"
                         MinWidth="720" MinHeight="480">
 

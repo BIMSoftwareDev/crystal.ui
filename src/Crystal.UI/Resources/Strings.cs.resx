@@ -68,7 +68,7 @@
     <value>Hledat…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Žádné výsledky</value>
+    <value>Nebyly nalezeny žádné výsledky.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Přijmout</value>
@@ -92,7 +92,7 @@
     <value>Kopírovat text</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Žádná data k zobrazení</value>
+    <value>Žádná data k zobrazení.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Vybrat vše</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Hledat</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Zavřít oznámení</value></data>
 </root>

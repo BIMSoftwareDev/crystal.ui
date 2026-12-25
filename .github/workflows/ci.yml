@@ -714,8 +714,12 @@ jobs:
           # cannot drift from what is uploaded (F6-OPS-05; package signing waits for a certificate).
           # Embedded third-party components carry purl/version/hashes/supplier/copyright so a
           # scanner can match them to an upstream release (F11-UP-02/03); bom-refs are unique
-          # (dependencies deduplicated by purl, F11-OPS-05) and a dependencies graph links the
-          # metadata component to everything it contains.
+          # (dependencies deduplicated by purl, F11-OPS-05). The icons hash is taken from the
+          # Icons.json embedded in the BUILT assembly (round-12 F12-UP-02), so it cannot drift
+          # from the packed bytes even under -p:CrystalUI_IconsJson=<subset>; font hashes are
+          # source-provenance hashes (fonts compile into .resources and are not byte-extracted).
+          # The dependencies graph is per component (round-12 F12-UP-03): library -> its nuspec
+          # deps + embedded third-party; Templates -> the generated-project deps.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $nugetPackages = $env:NUGET_PACKAGES
           if (-not $nugetPackages) {
@@ -791,13 +795,49 @@ jobs:
             }
           } finally { $zip.Dispose() }
           # Third-party components embedded in the packages (F9-UP-11; see LICENSE-THIRD-PARTY.txt).
-          # Font versions are the name-ID5 versions of the shipped files; hashes are computed from
-          # those files so the SBOM cannot drift from the embedded bytes (F11-UP-02).
+          # Font versions are the name-ID5 versions of the shipped files; font hashes are
+          # source-provenance hashes. The icons hash is extracted from the built assembly.
           $resources = 'src/Crystal.UI/Themes/Resources'
           $hashOf = { param($relative) (Get-FileHash (Join-Path $resources $relative) -Algorithm SHA256).Hash.ToLowerInvariant() }
+          # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02):
+          # WPF compiles loose resources into the .g.resources manifest stream, so read the
+          # entry back out of the packed dll instead of trusting the source tree.
+          $iconsHash = $null
+          $zip2 = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
+          try {
+            $dllEntry = $zip2.Entries | Where-Object { $_.FullName -eq 'lib/net8.0-windows7.0/Crystal.UI.dll' } | Select-Object -First 1
+            if (-not $dllEntry) { $dllEntry = $zip2.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' } | Select-Object -First 1 }
+            if (-not $dllEntry) { throw 'SBOM: Crystal.UI.dll not found in the library package' }
+            $tmpDll = Join-Path $env:RUNNER_TEMP 'sbom-Crystal.UI.dll'
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($dllEntry, $tmpDll, $true)
+          } finally { $zip2.Dispose() }
+          $asm = [System.Reflection.Assembly]::LoadFrom($tmpDll)
+          $iconsStream = $null
+          foreach ($name in $asm.GetManifestResourceNames()) {
+            if ($name -like '*Icons.json') { $iconsStream = $asm.GetManifestResourceStream($name); break }
+          }
+          if (-not $iconsStream) {
+            $gResources = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
+            if (-not $gResources) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
+            $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gResources))
+            try {
+              foreach ($entry in $reader) {
+                if ([string]$entry.Key -like '*icons.json') {
+                  if ($entry.Value -is [System.IO.Stream]) { $iconsStream = $entry.Value }
+                  elseif ($entry.Value -is [byte[]]) { $iconsStream = New-Object System.IO.MemoryStream(,$entry.Value) }
+                  break
+                }
+              }
+            } finally { $reader.Dispose() }
+          }
+          if (-not $iconsStream) { throw 'SBOM: embedded Icons.json resource not found in the built assembly' }
+          try {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try { $iconsHash = ([System.BitConverter]::ToString($sha.ComputeHash($iconsStream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+          } finally { $iconsStream.Dispose() }
+          $lucideVersion = 'snapshot-' + $iconsHash.Substring(0, 12)
           $components += @(
-            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = 'pkg:generic/lucide-icons'; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; copyright = 'Copyright Lucide Contributors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Icons.json') }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/feather-icons'; name = 'Feather Icons subset (source of derived Lucide icons)'; purl = 'pkg:generic/feather-icons'; licenses = @(@{ license = @{ id = 'MIT' } }); supplier = @{ type = 'person'; name = 'Cole Bemis' }; copyright = 'Copyright (c) 2013-present Cole Bemis'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Icons.json') }); description = 'Copyright (c) 2013-present Cole Bemis - https://feathericons.com (see LICENSE-THIRD-PARTY.txt)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://feathericons.com' }) },
             @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = 'pkg:generic/inter@3.019'; version = '3.019'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt)' },
             @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = 'pkg:generic/comfortaa@3.105'; version = '3.105'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
             @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = 'pkg:generic/geist-mono@1.700'; version = '1.700'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
@@ -809,6 +849,12 @@ jobs:
           $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
           if (-not $templatesPkg) { throw 'no Templates package in artifacts' }
           $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): generated projects reference BIMSoftwareDev.Crystal.UI plus the Nice3point.Revit.Api.* packages below (pinned per Revit variant) and, on net48, System.Text.Json 8.0.6' }
+          $generatedRefs = @()
+          $generatedLicences = @{
+            'nice3point.revit.api.revitapi' = @{ id = 'MIT' }
+            'nice3point.revit.api.revitapiui' = @{ id = 'MIT' }
+            'system.text.json' = @{ id = 'MIT' }
+          }
           foreach ($generated in @(
             @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2024.3.60' },
             @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2025.4.60' },
@@ -819,14 +865,31 @@ jobs:
             @{ id = 'System.Text.Json'; version = '8.0.6' }
           )) {
             $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
-            $components += @{ type = 'library'; 'bom-ref' = $generatedPurl; name = [string]$generated.id; version = [string]$generated.version; purl = $generatedPurl }
+            $generatedRefs += $generatedPurl
+            $entry = @{ type = 'library'; 'bom-ref' = $generatedPurl; name = [string]$generated.id; version = [string]$generated.version; purl = $generatedPurl }
+            # Licence data (round-12 F12-UP-03): read the restored package's nuspec when
+            # present (same lookup as library deps); otherwise the pinned table (versions
+            # mirror the template csproj pins the smoke job builds against).
+            $genNuspec = Join-Path $nugetPackages (([string]$generated.id).ToLowerInvariant() + '\' + ([string]$generated.version).ToLowerInvariant() + '\' + ([string]$generated.id).ToLowerInvariant() + '.nuspec')
+            $licence = $null
+            if (Test-Path $genNuspec) {
+              try {
+                [xml]$genDoc = Get-Content $genNuspec
+                $lic = $genDoc.package.metadata.license
+                if ($lic -and $lic.expression) { $licence = @{ license = @{ id = [string]$lic.expression } } }
+                elseif ($lic -and $lic.url) { $licence = @{ license = @{ name = [string]$lic.url; url = [string]$lic.url } } }
+              } catch { Write-Warning "SBOM: generated dependency $($generated.id) licence lookup failed; using the pinned table." }
+            }
+            if (-not $licence) { $licence = @{ license = $generatedLicences[([string]$generated.id).ToLowerInvariant()] } }
+            if ($licence) { $entry.licenses = @($licence) }
+            $components += $entry
           }
           $metadataRef = $libraryRef
-          $allRefs = @($components | ForEach-Object { $_['bom-ref'] } | Where-Object { $_ -ne $metadataRef })
-          $dependencies = @(@{ ref = $metadataRef; dependsOn = $allRefs })
-          if ($dependencyRefs.Count -gt 0) {
-            $dependencies += @{ ref = $libraryRef; dependsOn = $dependencyRefs }
-          }
+          $embeddedRefs = @('third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font')
+          $dependencies = @(
+            @{ ref = $libraryRef; dependsOn = @($dependencyRefs + $embeddedRefs) }
+            @{ ref = $templatesRef; dependsOn = $generatedRefs }
+          )
           $sbom = @{
             bomFormat = 'CycloneDX'
             specVersion = '1.5'
@@ -900,6 +963,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      attestations: read
     steps:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -912,6 +976,31 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-assets
+
+      # Defense in depth (round-12 F12-OPS-02): prove the artifact bytes about to be pushed
+      # are the attested release assets \u2014 attestation verify per package (mirrors
+      # publish.yml) plus SHA-256 equality with the GitHub Release copies.
+      - name: Verify attestations and release digests
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          foreach ($pkg in (Get-ChildItem artifacts -Filter '*.nupkg') + (Get-ChildItem artifacts -Filter '*.snupkg')) {
+            & gh attestation verify $pkg.FullName --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw "attestation verification failed for $($pkg.Name)" }
+          }
+          New-Item -ItemType Directory -Force -Path release-check | Out-Null
+          & gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.nupkg' --pattern '*.snupkg' --pattern 'Crystal.UI-*-sbom.cdx.json' --dir release-check
+          if ($LASTEXITCODE -ne 0) { throw 'downloading the release assets for digest comparison failed' }
+          foreach ($file in Get-ChildItem artifacts -File) {
+            $copy = Join-Path release-check $file.Name
+            if (-not (Test-Path $copy)) { throw "release asset $($file.Name) is missing from the GitHub Release" }
+            $a = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+            $b = (Get-FileHash $copy -Algorithm SHA256).Hash
+            if ($a -ne $b) { throw "digest mismatch for $($file.Name) between downloaded artifact and release asset" }
+          }
+          Write-Host 'attestations verified; artifact digests match the release assets'
 
       - name: NuGet publish (only when NUGET_API_KEY is configured)
         id: nuget

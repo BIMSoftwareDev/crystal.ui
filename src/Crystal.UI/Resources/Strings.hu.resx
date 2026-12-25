@@ -68,7 +68,7 @@
     <value>Keresés…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Nincs találat</value>
+    <value>Nincs találat.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Elfogad</value>
@@ -92,7 +92,7 @@
     <value>Szöveg másolása</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Nincs megjeleníthető adat</value>
+    <value>Nincs megjeleníthető adat.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Mind kijelölése</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Keresés</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Értesítés bezárása</value></data>
 </root>

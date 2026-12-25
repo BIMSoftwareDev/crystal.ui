@@ -171,16 +171,16 @@
                 <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Sm}" />
                 <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_AddTabButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Xs}" />
-                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,2,0" />
-                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="2,0,0,0" />
+                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Dp2}" />
+                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Dp2}" />
             </Trigger>
             <Trigger Property="controls:TabAssist.Variant" Value="Pills">
                 <Setter TargetName="PART_StripBorder" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="PART_HeaderLeading" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Sm}" />
                 <Setter TargetName="PART_HeaderTrailing" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Sm}" />
                 <Setter TargetName="PART_AddTabButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Xs}" />
-                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,2,0" />
-                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="2,0,0,0" />
+                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Dp2}" />
+                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Left.Dp2}" />
             </Trigger>
 
             <Trigger SourceName="PART_TabScrollViewer" Property="HasOverflow" Value="True">
@@ -211,12 +211,12 @@
                 <Setter TargetName="PART_ScrollBackButton" Property="Grid.Row" Value="0" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Grid.Column" Value="1" />
                 <Setter TargetName="PART_ScrollBackButton" Property="HorizontalAlignment" Value="Center" />
-                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,0,2" />
+                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Bottom.Dp2}" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Tag" Value="{StaticResource Crystal.Geometry.Tabs.ChevronUp}" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Grid.Row" Value="2" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Grid.Column" Value="1" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="HorizontalAlignment" Value="Center" />
-                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="0,2,0,0" />
+                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Tag" Value="{StaticResource Crystal.Geometry.Tabs.ChevronDown}" />
                 <Setter TargetName="PART_AddTabButton" Property="Grid.Row" Value="1" />
                 <Setter TargetName="PART_AddTabButton" Property="Grid.Column" Value="0" />
@@ -238,12 +238,12 @@
                 <Setter TargetName="PART_ScrollBackButton" Property="Grid.Row" Value="0" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Grid.Column" Value="1" />
                 <Setter TargetName="PART_ScrollBackButton" Property="HorizontalAlignment" Value="Center" />
-                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="0,0,0,2" />
+                <Setter TargetName="PART_ScrollBackButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Bottom.Dp2}" />
                 <Setter TargetName="PART_ScrollBackButton" Property="Tag" Value="{StaticResource Crystal.Geometry.Tabs.ChevronUp}" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Grid.Row" Value="2" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Grid.Column" Value="1" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="HorizontalAlignment" Value="Center" />
-                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="0,2,0,0" />
+                <Setter TargetName="PART_ScrollForwardButton" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                 <Setter TargetName="PART_ScrollForwardButton" Property="Tag" Value="{StaticResource Crystal.Geometry.Tabs.ChevronDown}" />
                 <Setter TargetName="PART_AddTabButton" Property="Grid.Row" Value="1" />
                 <Setter TargetName="PART_AddTabButton" Property="Grid.Column" Value="0" />

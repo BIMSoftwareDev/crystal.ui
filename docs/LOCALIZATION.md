@@ -169,6 +169,15 @@ neutral English). Regional spellings without their own satellite resolve to the 
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English, by design — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
 - The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
-- Not localized: the five `RoutedUICommand` texts (`Clear`, `Close` and similar command labels) and
-  PackIcon glyph names stay English — a command's text is also its menu-header fallback, so apps that
-  show it should localize at the menu level (round-7 F7-I18N-02).
+- Routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from
+  `CrystalStrings` when the command's type is first touched (round-12 F12-I18N-03): set
+  `CurrentCulture`/`CurrentUICulture` before first use. A later culture switch does not re-read
+  them, so an application that binds one of these commands to a `MenuItem` and switches language
+  at runtime sets the header itself (the library's own chrome never uses command texts — its
+  automation names and tooltips come from `CrystalStrings`):
+
+  ```xml
+  <MenuItem Command="{x:Static controls:ComboBoxAssist.ClearCommand}"
+            Header="{x:Static loc:CrystalStrings.ControlClear}" />
+  ```
+

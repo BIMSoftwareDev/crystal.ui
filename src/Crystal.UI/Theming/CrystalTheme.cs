@@ -27,6 +27,11 @@ namespace Crystal.UI.Theming
         private readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _themeCache = new();
         private ResourceDictionary? _currentTheme;
 
+        private CrystalThemeVariant? _appliedVariant;
+
+        /// <summary>The variant this instance applied last, if any (the elevation resolver verifies its hint against it).</summary>
+        internal CrystalThemeVariant? AppliedVariant => _appliedVariant;
+
         /// <summary>The scheme dictionary currently applied to this theme, if any (the elevation resolver's active-instance source).</summary>
         internal ResourceDictionary? CurrentScheme => _currentTheme;
         private ResourceDictionary? _controlsDictionary;
@@ -217,6 +222,7 @@ namespace Crystal.UI.Theming
             }
 
             _currentTheme = next;
+            _appliedVariant = theme;
             ElevationInfo.Preload(theme, next);
         }
 

@@ -249,7 +249,7 @@
                                                 <ToggleButton x:Name="PinButton"
                                                               AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowPinToolTip}"
                                                               ToolTip="{x:Static loc:CrystalStrings.WindowPinToolTip}"
-                                                              Margin="6,0,0,0"
+                                                              Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                               IsChecked="{Binding Topmost, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                                               Visibility="{TemplateBinding ShowPinButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                               Style="{StaticResource Crystal.Style.Window.PinButton}"
@@ -257,7 +257,7 @@
 
                                                 <Button x:Name="MinimizeButton"
                                                         AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowMinimize}"
-                                                        Margin="6,0,0,0"
+                                                        Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                         Command="{x:Static SystemCommands.MinimizeWindowCommand}"
                                                         Visibility="{TemplateBinding ShowMinimizeButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
@@ -267,7 +267,7 @@
 
                                                 <Button x:Name="MaximizeButton"
                                                         AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowMaximize}"
-                                                        Margin="6,0,0,0"
+                                                        Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                         Command="{x:Static SystemCommands.MaximizeWindowCommand}"
                                                         Visibility="{TemplateBinding ShowMaximizeButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
@@ -277,7 +277,7 @@
 
                                                 <Button x:Name="RestoreButton"
                                                         AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowRestore}"
-                                                        Margin="6,0,0,0"
+                                                        Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                         Command="{x:Static SystemCommands.RestoreWindowCommand}"
                                                         Visibility="Collapsed"
                                                         Style="{StaticResource Crystal.Button.Ghost}"
@@ -287,7 +287,7 @@
 
                                                 <Button x:Name="CloseButton"
                                                         AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowClose}"
-                                                        Margin="6,0,0,0"
+                                                        Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                         Command="{x:Static SystemCommands.CloseWindowCommand}"
                                                         Visibility="{TemplateBinding ShowCloseButton, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                         Style="{StaticResource Crystal.Button.Ghost}"

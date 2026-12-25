@@ -28,28 +28,36 @@
     <!--
       Crystal.Spacing.* are one-dimensional gap sizes (doubles), not margins: use the
       Crystal.Margin.* thicknesses for Margin. Asymmetric Margin/Padding literals in
-      templates (e.g. 6,0,0,0) are deliberate optical adjustments and stay literal by
-      design (round-8 F8-DSGN-02, accepted); tokenize a literal only when it recurs
-      with one meaning. Spacing.Lg/Xxl are consumer/demo scale steps kept as public keys.
+      templates stay literal by design (round-8 F8-DSGN-02, accepted), except the recurring
+      one-sided 2dp/6dp steps, which are tokens (Crystal.Margin.*.Dp2/Dp6, round-12
+      F12-DSGN-02); tokenize a literal only when it recurs with one meaning.
+      Spacing.Lg/Xxl are consumer/demo scale steps kept as public keys.
     -->
     <Thickness x:Key="Crystal.Margin.Xs">4</Thickness>
     <Thickness x:Key="Crystal.Margin.Sm">8</Thickness>
     <Thickness x:Key="Crystal.Margin.Md">12</Thickness>
     <Thickness x:Key="Crystal.Margin.Lg">16</Thickness>
     <Thickness x:Key="Crystal.Margin.Xl">24</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Dp2">2,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Dp6">6,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Xs">4,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Sm">8,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Md">12,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Lg">16,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Xl">24,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Dp2">0,2,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Top.Dp6">0,6,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Xs">0,4,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Sm">0,8,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Md">0,12,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Top.Lg">0,16,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Dp2">0,0,2,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Right.Dp6">0,0,6,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Xs">0,0,4,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Sm">0,0,8,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Md">0,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Right.Lg">0,0,16,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Bottom.Dp2">0,0,0,2</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Xs">0,0,0,4</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Sm">0,0,0,8</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Lg">0,0,0,16</Thickness>

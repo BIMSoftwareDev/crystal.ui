@@ -19,17 +19,17 @@
     </Style>
 
     <Style x:Key="Crystal.Banner" TargetType="{x:Type controls:Banner}">
-        <Setter Property="MinHeight" Value="{StaticResource Crystal.ControlHeight.Lg}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Lg}" />
         <Setter Property="Padding" Value="20,6" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="FontFamily" Value="{StaticResource Crystal.FontFamily.Sans}" />
-        <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Caption}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
+        <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Foreground}" />
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Banner.Border}" />
         <Setter Property="IconForeground" Value="{DynamicResource Crystal.Brush.Banner.Icon}" />
-        <Setter Property="IconSize" Value="{StaticResource Crystal.Icon.Size.Sm}" />
+        <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
         <Setter Property="CloseButtonStyle" Value="{StaticResource Crystal.Banner.CloseButton}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Top" />
@@ -91,7 +91,7 @@
                                                   ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
                                                   ContentStringFormat="{TemplateBinding HeaderStringFormat}"
                                                   RecognizesAccessKey="False"
-                                                  TextElement.FontWeight="{StaticResource Crystal.FontWeight.Heading}">
+                                                  TextElement.FontWeight="{DynamicResource Crystal.FontWeight.Heading}">
                                     <ContentPresenter.Resources>
                                         <Style TargetType="{x:Type TextBlock}">
                                             <Setter Property="TextWrapping" Value="Wrap" />
@@ -181,7 +181,7 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="PART_Root" Property="Opacity" Value="{StaticResource Crystal.Opacity.Disabled}" />
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="{DynamicResource Crystal.Opacity.Disabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -196,14 +196,14 @@
             <Trigger Property="Size" Value="Large">
                 <Setter Property="MinHeight" Value="52" />
                 <Setter Property="Padding" Value="24,10" />
-                <Setter Property="IconSize" Value="{StaticResource Crystal.Icon.Size.Sm}" />
-                <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Body}" />
+                <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Sm}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
             </Trigger>
 
             <Trigger Property="Layout" Value="Stacked">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Card}" />
-                <Setter Property="FontSize" Value="{StaticResource Crystal.FontSize.Body}" />
+                <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
             </Trigger>
 
             <Trigger Property="Color" Value="Info">
@@ -240,7 +240,7 @@
             <Trigger Property="Variant" Value="Outline">
                 <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Banner.Outline}" />
                 <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Banner.Foreground}" />
-                <Setter Property="BorderThickness" Value="{StaticResource Crystal.BorderThickness}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
             </Trigger>
 
             <MultiTrigger>

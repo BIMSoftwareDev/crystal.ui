@@ -145,4 +145,17 @@ public class ThemeResourceReferenceTests
         Assert.True(failures.Count == 0, "Non-double tokens bound to " + attribute + ":\n" + string.Join("\n", failures));
     }
 
+    /// <summary>
+    /// Banner metric tokens must resolve dynamically (round-12 F12-DSGN-03): a custom Metrics
+    /// dictionary overrides sizes/fonts/opacities for every control, Banner included. Style
+    /// BasedOn references stay StaticResource (WPF requires it there).
+    /// </summary>
+    [Fact]
+    public void Banner_metric_tokens_use_dynamic_resource()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RepoPaths.ThemesDir, "Banner.xaml"));
+        var rx = new Regex(@"{StaticResource\s+Crystal\.(ControlHeight|FontFamily|FontSize|FontWeight|Icon\.|Opacity\.|BorderThickness|Margin\.|Padding\.|Spacing\.)");
+        Assert.DoesNotMatch(rx, xaml);
+    }
+
 }

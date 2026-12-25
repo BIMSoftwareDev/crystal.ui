@@ -1,4 +1,4 @@
-# Security Policy
+﻿# Security Policy
 
 ## Supported versions
 
@@ -34,3 +34,12 @@ The library itself has no package dependencies, opens no network connections and
 the main risk surface is markup/XAML and resource parsing, and the resources embedded in the assembly
 (`Icons.json` and the bundled fonts). Vulnerabilities in the demo application, the sample, the project template,
 the GitHub Actions workflow and the build scripts are in scope too.
+
+## Maintainer review posture
+
+This repository has a single maintainer. Workflow files (`.github/workflows/**`) are therefore
+self-governed: no second approval identity exists to require, and a wildcard CODEOWNERS implying
+review would be theatre (round-12 F12-OPS-01, accepted risk). Mitigations instead: the branch
+ruleset's strict required status checks, SHA-pinned actions, credential-split release jobs and
+attestation verification on publish. Revisit when a second maintainer joins: then require
+code-owner review for `.github/**` in the branch ruleset.

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Crystal.UI.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,9 +29,9 @@ namespace Crystal.UI.Controls
         private static readonly SineEase _defaultSlideExitEase = CreateFrozenSineEase(EasingMode.EaseIn);
         private static readonly SineEase _defaultOpacityEase = CreateFrozenSineEase(EasingMode.EaseInOut);
 
-        /// <summary>The routed command that closes the snackbar, running its close command when one is set.</summary>
+        /// <summary>The routed command that closes the snackbar, running its close command when one is set. Its text is read from <see cref="CrystalStrings"/> at first use: set the culture before touching the command.</summary>
         public static readonly RoutedUICommand CloseCommand =
-            new("Close Snackbar", nameof(CloseCommand), typeof(Snackbar));
+            new(CrystalStrings.SnackbarCloseCommand, nameof(CloseCommand), typeof(Snackbar));
 
         private FrameworkElement? _toastHost;
         private TranslateTransform? _slideTransform;

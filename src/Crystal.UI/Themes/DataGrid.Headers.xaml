@@ -136,7 +136,7 @@
                                 <Path x:Name="PART_SortIcon"
                                       Width="12"
                                       Height="12"
-                                      Margin="6,0,0,0"
+                                      Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                       Stretch="Uniform"
                                       IsHitTestVisible="False"
                                       Visibility="Collapsed"

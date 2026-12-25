@@ -96,20 +96,20 @@
                             <controls:PackIcon x:Name="PART_LeadingIcon"
                                                Width="{TemplateBinding controls:TextBoxAssist.LeadingIconSize}"
                                                Height="{TemplateBinding controls:TextBoxAssist.LeadingIconSize}"
-                                               Margin="0,0,6,0"
+                                               Margin="{DynamicResource Crystal.Margin.Right.Dp6}"
                                                VerticalAlignment="Center"
                                                Foreground="{TemplateBinding controls:TextBoxAssist.IconForeground}"
                                                Kind="{TemplateBinding controls:TextBoxAssist.LeadingIcon}"
                                                Visibility="{TemplateBinding controls:TextBoxAssist.HasLeadingIcon, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
                             <ContentPresenter x:Name="PART_LeadingContent"
-                                              Margin="0,0,6,0"
+                                              Margin="{DynamicResource Crystal.Margin.Right.Dp6}"
                                               VerticalAlignment="Center"
                                               Content="{TemplateBinding controls:TextBoxAssist.LeadingContent}"
                                               Visibility="{Binding (controls:TextBoxAssist.LeadingContent), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ObjectNotNullOrEmptyToVisibilityConverter.Instance}}" />
 
                             <TextBlock x:Name="PART_PrefixText"
-                                       Margin="0,0,2,0"
+                                       Margin="{DynamicResource Crystal.Margin.Right.Dp2}"
                                        VerticalAlignment="Center"
                                        Text="{TemplateBinding controls:TextBoxAssist.PrefixText}"
                                        FontSize="{TemplateBinding FontSize}"
@@ -162,7 +162,7 @@
                                     Visibility="Collapsed" />
 
                             <TextBlock x:Name="PART_SuffixText"
-                                       Margin="2,0,0,0"
+                                       Margin="{DynamicResource Crystal.Margin.Left.Dp2}"
                                        VerticalAlignment="Center"
                                        Text="{TemplateBinding controls:TextBoxAssist.SuffixText}"
                                        FontSize="{TemplateBinding FontSize}"
@@ -170,7 +170,7 @@
                                        Visibility="{Binding (controls:TextBoxAssist.SuffixText), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ObjectNotNullOrEmptyToVisibilityConverter.Instance}}" />
 
                             <ContentPresenter x:Name="PART_TrailingContent"
-                                              Margin="6,0,0,0"
+                                              Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                               VerticalAlignment="Center"
                                               Content="{TemplateBinding controls:TextBoxAssist.TrailingContent}"
                                               Visibility="{Binding (controls:TextBoxAssist.TrailingContent), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ObjectNotNullOrEmptyToVisibilityConverter.Instance}}" />
@@ -178,7 +178,7 @@
                             <controls:PackIcon x:Name="PART_TrailingIcon"
                                                Width="{TemplateBinding controls:TextBoxAssist.TrailingIconSize}"
                                                Height="{TemplateBinding controls:TextBoxAssist.TrailingIconSize}"
-                                               Margin="6,0,0,0"
+                                               Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                VerticalAlignment="Center"
                                                Foreground="{TemplateBinding controls:TextBoxAssist.IconForeground}"
                                                Kind="{TemplateBinding controls:TextBoxAssist.TrailingIcon}"
@@ -187,7 +187,7 @@
                             <controls:PackIcon x:Name="PART_ValidationIcon"
                                                Width="{TemplateBinding controls:TextBoxAssist.TrailingIconSize}"
                                                Height="{TemplateBinding controls:TextBoxAssist.TrailingIconSize}"
-                                               Margin="6,0,0,0"
+                                               Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"
                                                Kind="TriangleAlert"

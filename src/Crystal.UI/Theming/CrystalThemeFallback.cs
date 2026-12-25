@@ -9,6 +9,8 @@ namespace Crystal.UI.Theming
 
         /// <summary>
         /// Makes sure the element has a Crystal theme: when neither the application nor the element carries one, a shared theme with the current theme of the theme manager is added to it.
+        /// Affinity (round-12 F12-ARCH-03): the shared fallback is [ThreadStatic] by design — each
+        /// thread owns its fallback theme and it is never handed across threads.
         /// </summary>
         /// <param name="element">The element that receives a Crystal theme when it has none.</param>
         public static void EnsureTheme(FrameworkElement? element)

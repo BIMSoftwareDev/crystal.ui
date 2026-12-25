@@ -273,6 +273,251 @@
 
             /// <summary>Theme key of the <c>Crystal.Brush.Skeleton</c> brush.</summary>
             public const string Skeleton = "Crystal.Brush.Skeleton";
+
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner</c> brush.</summary>
+            public const string Banner = "Crystal.Brush.Banner";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Border</c> brush.</summary>
+            public const string BannerBorder = "Crystal.Brush.Banner.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Close.Filled.Hover</c> brush.</summary>
+            public const string BannerCloseFilledHover = "Crystal.Brush.Banner.Close.Filled.Hover";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Close.Filled.Pressed</c> brush.</summary>
+            public const string BannerCloseFilledPressed = "Crystal.Brush.Banner.Close.Filled.Pressed";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Close.Hover</c> brush.</summary>
+            public const string BannerCloseHover = "Crystal.Brush.Banner.Close.Hover";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Close.Pressed</c> brush.</summary>
+            public const string BannerClosePressed = "Crystal.Brush.Banner.Close.Pressed";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Description</c> brush.</summary>
+            public const string BannerDescription = "Crystal.Brush.Banner.Description";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Filled</c> brush.</summary>
+            public const string BannerDoneFilled = "Crystal.Brush.Banner.Done.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Filled.Border</c> brush.</summary>
+            public const string BannerDoneFilledBorder = "Crystal.Brush.Banner.Done.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Filled.Foreground</c> brush.</summary>
+            public const string BannerDoneFilledForeground = "Crystal.Brush.Banner.Done.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Icon</c> brush.</summary>
+            public const string BannerDoneIcon = "Crystal.Brush.Banner.Done.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Inverted.Icon</c> brush.</summary>
+            public const string BannerDoneInvertedIcon = "Crystal.Brush.Banner.Done.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Subtle</c> brush.</summary>
+            public const string BannerDoneSubtle = "Crystal.Brush.Banner.Done.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Done.Subtle.Border</c> brush.</summary>
+            public const string BannerDoneSubtleBorder = "Crystal.Brush.Banner.Done.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Filled</c> brush.</summary>
+            public const string BannerErrorFilled = "Crystal.Brush.Banner.Error.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Filled.Border</c> brush.</summary>
+            public const string BannerErrorFilledBorder = "Crystal.Brush.Banner.Error.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Filled.Foreground</c> brush.</summary>
+            public const string BannerErrorFilledForeground = "Crystal.Brush.Banner.Error.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Icon</c> brush.</summary>
+            public const string BannerErrorIcon = "Crystal.Brush.Banner.Error.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Inverted.Icon</c> brush.</summary>
+            public const string BannerErrorInvertedIcon = "Crystal.Brush.Banner.Error.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Subtle</c> brush.</summary>
+            public const string BannerErrorSubtle = "Crystal.Brush.Banner.Error.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Error.Subtle.Border</c> brush.</summary>
+            public const string BannerErrorSubtleBorder = "Crystal.Brush.Banner.Error.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Filled</c> brush.</summary>
+            public const string BannerFilled = "Crystal.Brush.Banner.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Filled.Border</c> brush.</summary>
+            public const string BannerFilledBorder = "Crystal.Brush.Banner.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Filled.Foreground</c> brush.</summary>
+            public const string BannerFilledForeground = "Crystal.Brush.Banner.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Foreground</c> brush.</summary>
+            public const string BannerForeground = "Crystal.Brush.Banner.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Icon</c> brush.</summary>
+            public const string BannerIcon = "Crystal.Brush.Banner.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Filled</c> brush.</summary>
+            public const string BannerInfoFilled = "Crystal.Brush.Banner.Info.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Filled.Border</c> brush.</summary>
+            public const string BannerInfoFilledBorder = "Crystal.Brush.Banner.Info.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Filled.Foreground</c> brush.</summary>
+            public const string BannerInfoFilledForeground = "Crystal.Brush.Banner.Info.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Icon</c> brush.</summary>
+            public const string BannerInfoIcon = "Crystal.Brush.Banner.Info.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Inverted.Icon</c> brush.</summary>
+            public const string BannerInfoInvertedIcon = "Crystal.Brush.Banner.Info.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Subtle</c> brush.</summary>
+            public const string BannerInfoSubtle = "Crystal.Brush.Banner.Info.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Info.Subtle.Border</c> brush.</summary>
+            public const string BannerInfoSubtleBorder = "Crystal.Brush.Banner.Info.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Inverted.Icon</c> brush.</summary>
+            public const string BannerInvertedIcon = "Crystal.Brush.Banner.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Outline</c> brush.</summary>
+            public const string BannerOutline = "Crystal.Brush.Banner.Outline";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Filled</c> brush.</summary>
+            public const string BannerSuccessFilled = "Crystal.Brush.Banner.Success.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Filled.Border</c> brush.</summary>
+            public const string BannerSuccessFilledBorder = "Crystal.Brush.Banner.Success.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Filled.Foreground</c> brush.</summary>
+            public const string BannerSuccessFilledForeground = "Crystal.Brush.Banner.Success.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Icon</c> brush.</summary>
+            public const string BannerSuccessIcon = "Crystal.Brush.Banner.Success.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Inverted.Icon</c> brush.</summary>
+            public const string BannerSuccessInvertedIcon = "Crystal.Brush.Banner.Success.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Subtle</c> brush.</summary>
+            public const string BannerSuccessSubtle = "Crystal.Brush.Banner.Success.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Success.Subtle.Border</c> brush.</summary>
+            public const string BannerSuccessSubtleBorder = "Crystal.Brush.Banner.Success.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Filled</c> brush.</summary>
+            public const string BannerWarningFilled = "Crystal.Brush.Banner.Warning.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Filled.Border</c> brush.</summary>
+            public const string BannerWarningFilledBorder = "Crystal.Brush.Banner.Warning.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Filled.Foreground</c> brush.</summary>
+            public const string BannerWarningFilledForeground = "Crystal.Brush.Banner.Warning.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Icon</c> brush.</summary>
+            public const string BannerWarningIcon = "Crystal.Brush.Banner.Warning.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Inverted.Icon</c> brush.</summary>
+            public const string BannerWarningInvertedIcon = "Crystal.Brush.Banner.Warning.Inverted.Icon";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Subtle</c> brush.</summary>
+            public const string BannerWarningSubtle = "Crystal.Brush.Banner.Warning.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Banner.Warning.Subtle.Border</c> brush.</summary>
+            public const string BannerWarningSubtleBorder = "Crystal.Brush.Banner.Warning.Subtle.Border";
+
+            /// <summary>Theme key of the <c>Crystal.Brush.Border.Control</c> brush.</summary>
+            public const string BorderControl = "Crystal.Brush.Border.Control";
+            /// <summary>Theme key of the <c>Crystal.Brush.Link</c> brush.</summary>
+            public const string Link = "Crystal.Brush.Link";
+
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Dot</c> brush.</summary>
+            public const string TagCoralDot = "Crystal.Brush.Tag.Coral.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Filled</c> brush.</summary>
+            public const string TagCoralFilled = "Crystal.Brush.Tag.Coral.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Filled.Border</c> brush.</summary>
+            public const string TagCoralFilledBorder = "Crystal.Brush.Tag.Coral.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Filled.Foreground</c> brush.</summary>
+            public const string TagCoralFilledForeground = "Crystal.Brush.Tag.Coral.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Foreground</c> brush.</summary>
+            public const string TagCoralForeground = "Crystal.Brush.Tag.Coral.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Subtle</c> brush.</summary>
+            public const string TagCoralSubtle = "Crystal.Brush.Tag.Coral.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Coral.Subtle.Border</c> brush.</summary>
+            public const string TagCoralSubtleBorder = "Crystal.Brush.Tag.Coral.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Dot</c> brush.</summary>
+            public const string TagDestructiveDot = "Crystal.Brush.Tag.Destructive.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Filled</c> brush.</summary>
+            public const string TagDestructiveFilled = "Crystal.Brush.Tag.Destructive.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Filled.Border</c> brush.</summary>
+            public const string TagDestructiveFilledBorder = "Crystal.Brush.Tag.Destructive.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Filled.Foreground</c> brush.</summary>
+            public const string TagDestructiveFilledForeground = "Crystal.Brush.Tag.Destructive.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Foreground</c> brush.</summary>
+            public const string TagDestructiveForeground = "Crystal.Brush.Tag.Destructive.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Subtle</c> brush.</summary>
+            public const string TagDestructiveSubtle = "Crystal.Brush.Tag.Destructive.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Destructive.Subtle.Border</c> brush.</summary>
+            public const string TagDestructiveSubtleBorder = "Crystal.Brush.Tag.Destructive.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Dot</c> brush.</summary>
+            public const string TagDoneDot = "Crystal.Brush.Tag.Done.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Filled</c> brush.</summary>
+            public const string TagDoneFilled = "Crystal.Brush.Tag.Done.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Filled.Border</c> brush.</summary>
+            public const string TagDoneFilledBorder = "Crystal.Brush.Tag.Done.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Filled.Foreground</c> brush.</summary>
+            public const string TagDoneFilledForeground = "Crystal.Brush.Tag.Done.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Foreground</c> brush.</summary>
+            public const string TagDoneForeground = "Crystal.Brush.Tag.Done.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Subtle</c> brush.</summary>
+            public const string TagDoneSubtle = "Crystal.Brush.Tag.Done.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Done.Subtle.Border</c> brush.</summary>
+            public const string TagDoneSubtleBorder = "Crystal.Brush.Tag.Done.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Dot</c> brush.</summary>
+            public const string TagDot = "Crystal.Brush.Tag.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Filled</c> brush.</summary>
+            public const string TagFilled = "Crystal.Brush.Tag.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Filled.Border</c> brush.</summary>
+            public const string TagFilledBorder = "Crystal.Brush.Tag.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Filled.Foreground</c> brush.</summary>
+            public const string TagFilledForeground = "Crystal.Brush.Tag.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Filled.Hover</c> brush.</summary>
+            public const string TagFilledHover = "Crystal.Brush.Tag.Filled.Hover";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Filled.Pressed</c> brush.</summary>
+            public const string TagFilledPressed = "Crystal.Brush.Tag.Filled.Pressed";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Hover</c> brush.</summary>
+            public const string TagHover = "Crystal.Brush.Tag.Hover";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Dot</c> brush.</summary>
+            public const string TagOrangeDot = "Crystal.Brush.Tag.Orange.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Filled</c> brush.</summary>
+            public const string TagOrangeFilled = "Crystal.Brush.Tag.Orange.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Filled.Border</c> brush.</summary>
+            public const string TagOrangeFilledBorder = "Crystal.Brush.Tag.Orange.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Filled.Foreground</c> brush.</summary>
+            public const string TagOrangeFilledForeground = "Crystal.Brush.Tag.Orange.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Foreground</c> brush.</summary>
+            public const string TagOrangeForeground = "Crystal.Brush.Tag.Orange.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Subtle</c> brush.</summary>
+            public const string TagOrangeSubtle = "Crystal.Brush.Tag.Orange.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Orange.Subtle.Border</c> brush.</summary>
+            public const string TagOrangeSubtleBorder = "Crystal.Brush.Tag.Orange.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Outline</c> brush.</summary>
+            public const string TagOutline = "Crystal.Brush.Tag.Outline";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Outline.Border</c> brush.</summary>
+            public const string TagOutlineBorder = "Crystal.Brush.Tag.Outline.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Outline.Foreground</c> brush.</summary>
+            public const string TagOutlineForeground = "Crystal.Brush.Tag.Outline.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Dot</c> brush.</summary>
+            public const string TagPinkDot = "Crystal.Brush.Tag.Pink.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Filled</c> brush.</summary>
+            public const string TagPinkFilled = "Crystal.Brush.Tag.Pink.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Filled.Border</c> brush.</summary>
+            public const string TagPinkFilledBorder = "Crystal.Brush.Tag.Pink.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Filled.Foreground</c> brush.</summary>
+            public const string TagPinkFilledForeground = "Crystal.Brush.Tag.Pink.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Foreground</c> brush.</summary>
+            public const string TagPinkForeground = "Crystal.Brush.Tag.Pink.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Subtle</c> brush.</summary>
+            public const string TagPinkSubtle = "Crystal.Brush.Tag.Pink.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pink.Subtle.Border</c> brush.</summary>
+            public const string TagPinkSubtleBorder = "Crystal.Brush.Tag.Pink.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Pressed</c> brush.</summary>
+            public const string TagPressed = "Crystal.Brush.Tag.Pressed";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Dot</c> brush.</summary>
+            public const string TagPrimaryDot = "Crystal.Brush.Tag.Primary.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Filled</c> brush.</summary>
+            public const string TagPrimaryFilled = "Crystal.Brush.Tag.Primary.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Filled.Border</c> brush.</summary>
+            public const string TagPrimaryFilledBorder = "Crystal.Brush.Tag.Primary.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Filled.Foreground</c> brush.</summary>
+            public const string TagPrimaryFilledForeground = "Crystal.Brush.Tag.Primary.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Foreground</c> brush.</summary>
+            public const string TagPrimaryForeground = "Crystal.Brush.Tag.Primary.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Subtle</c> brush.</summary>
+            public const string TagPrimarySubtle = "Crystal.Brush.Tag.Primary.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Primary.Subtle.Border</c> brush.</summary>
+            public const string TagPrimarySubtleBorder = "Crystal.Brush.Tag.Primary.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Subtle</c> brush.</summary>
+            public const string TagSubtle = "Crystal.Brush.Tag.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Subtle.Border</c> brush.</summary>
+            public const string TagSubtleBorder = "Crystal.Brush.Tag.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Subtle.Foreground</c> brush.</summary>
+            public const string TagSubtleForeground = "Crystal.Brush.Tag.Subtle.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Dot</c> brush.</summary>
+            public const string TagSuccessDot = "Crystal.Brush.Tag.Success.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Filled</c> brush.</summary>
+            public const string TagSuccessFilled = "Crystal.Brush.Tag.Success.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Filled.Border</c> brush.</summary>
+            public const string TagSuccessFilledBorder = "Crystal.Brush.Tag.Success.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Filled.Foreground</c> brush.</summary>
+            public const string TagSuccessFilledForeground = "Crystal.Brush.Tag.Success.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Foreground</c> brush.</summary>
+            public const string TagSuccessForeground = "Crystal.Brush.Tag.Success.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Subtle</c> brush.</summary>
+            public const string TagSuccessSubtle = "Crystal.Brush.Tag.Success.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Success.Subtle.Border</c> brush.</summary>
+            public const string TagSuccessSubtleBorder = "Crystal.Brush.Tag.Success.Subtle.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Dot</c> brush.</summary>
+            public const string TagWarningDot = "Crystal.Brush.Tag.Warning.Dot";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Filled</c> brush.</summary>
+            public const string TagWarningFilled = "Crystal.Brush.Tag.Warning.Filled";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Filled.Border</c> brush.</summary>
+            public const string TagWarningFilledBorder = "Crystal.Brush.Tag.Warning.Filled.Border";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Filled.Foreground</c> brush.</summary>
+            public const string TagWarningFilledForeground = "Crystal.Brush.Tag.Warning.Filled.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Foreground</c> brush.</summary>
+            public const string TagWarningForeground = "Crystal.Brush.Tag.Warning.Foreground";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Subtle</c> brush.</summary>
+            public const string TagWarningSubtle = "Crystal.Brush.Tag.Warning.Subtle";
+            /// <summary>Theme key of the <c>Crystal.Brush.Tag.Warning.Subtle.Border</c> brush.</summary>
+            public const string TagWarningSubtleBorder = "Crystal.Brush.Tag.Warning.Subtle.Border";
         }
 
         /// <summary>
@@ -285,6 +530,16 @@
             public const string White = "Crystal.Brush.Palette.White";
             /// <summary>Theme key of the <c>Crystal.Brush.Palette.Black</c> black palette brush.</summary>
             public const string Black = "Crystal.Brush.Palette.Black";
+            /// <summary>Theme key of the <c>Crystal.Brush.Palette.Display.Blue.2</c> display palette brush (also built by <see cref="GetDisplay"/>).</summary>
+            public const string DisplayBlue2 = "Crystal.Brush.Palette.Display.Blue.2";
+            /// <summary>Theme key of the <c>Crystal.Brush.Palette.Display.Blue.3</c> display palette brush (also built by <see cref="GetDisplay"/>).</summary>
+            public const string DisplayBlue3 = "Crystal.Brush.Palette.Display.Blue.3";
+            /// <summary>Theme key of the <c>Crystal.Brush.Palette.Display.Blue.4</c> display palette brush (also built by <see cref="GetDisplay"/>).</summary>
+            public const string DisplayBlue4 = "Crystal.Brush.Palette.Display.Blue.4";
+            /// <summary>Theme key of the <c>Crystal.Brush.Palette.Display.Blue.5</c> display palette brush (also built by <see cref="GetDisplay"/>).</summary>
+            public const string DisplayBlue5 = "Crystal.Brush.Palette.Display.Blue.5";
+            /// <summary>Theme key of the <c>Crystal.Brush.Palette.Display.Blue.6</c> display palette brush (also built by <see cref="GetDisplay"/>).</summary>
+            public const string DisplayBlue6 = "Crystal.Brush.Palette.Display.Blue.6";
 
             /// <summary>Builds the brush key of the given palette colour and shade, for example <c>Crystal.Brush.Palette.Blue.5</c>.
             /// Neutral accepts shades 0..13, every other colour 0..9.</summary>
@@ -764,7 +1019,11 @@
             /// <summary>Theme keys of the left margin metrics.</summary>
             public static class Left
             {
-                /// <summary>Theme key of the <c>Crystal.Margin.Left.Xs</c> margin metric.</summary>
+                    /// <summary>Theme key of the <c>Crystal.Margin.Left.Dp2</c> margin metric.</summary>
+                public const string Dp2 = "Crystal.Margin.Left.Dp2";
+                /// <summary>Theme key of the <c>Crystal.Margin.Left.Dp6</c> margin metric.</summary>
+                public const string Dp6 = "Crystal.Margin.Left.Dp6";
+            /// <summary>Theme key of the <c>Crystal.Margin.Left.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Left.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Left.Sm</c> margin metric.</summary>
                 public const string Sm = "Crystal.Margin.Left.Sm";
@@ -778,7 +1037,11 @@
             /// <summary>Theme keys of the top margin metrics.</summary>
             public static class Top
             {
-                /// <summary>Theme key of the <c>Crystal.Margin.Top.Xs</c> margin metric.</summary>
+                    /// <summary>Theme key of the <c>Crystal.Margin.Top.Dp2</c> margin metric.</summary>
+                public const string Dp2 = "Crystal.Margin.Top.Dp2";
+                /// <summary>Theme key of the <c>Crystal.Margin.Top.Dp6</c> margin metric.</summary>
+                public const string Dp6 = "Crystal.Margin.Top.Dp6";
+            /// <summary>Theme key of the <c>Crystal.Margin.Top.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Top.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Top.Sm</c> margin metric.</summary>
                 public const string Sm = "Crystal.Margin.Top.Sm";
@@ -790,7 +1053,11 @@
             /// <summary>Theme keys of the right margin metrics.</summary>
             public static class Right
             {
-                /// <summary>Theme key of the <c>Crystal.Margin.Right.Xs</c> margin metric.</summary>
+                    /// <summary>Theme key of the <c>Crystal.Margin.Right.Dp2</c> margin metric.</summary>
+                public const string Dp2 = "Crystal.Margin.Right.Dp2";
+                /// <summary>Theme key of the <c>Crystal.Margin.Right.Dp6</c> margin metric.</summary>
+                public const string Dp6 = "Crystal.Margin.Right.Dp6";
+            /// <summary>Theme key of the <c>Crystal.Margin.Right.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Right.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Right.Sm</c> margin metric.</summary>
                 public const string Sm = "Crystal.Margin.Right.Sm";
@@ -802,7 +1069,9 @@
             /// <summary>Theme keys of the bottom margin metrics.</summary>
             public static class Bottom
             {
-                /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Xs</c> margin metric.</summary>
+                    /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Dp2</c> margin metric.</summary>
+                public const string Dp2 = "Crystal.Margin.Bottom.Dp2";
+            /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Bottom.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Bottom.Sm</c> margin metric.</summary>
                 public const string Sm = "Crystal.Margin.Bottom.Sm";

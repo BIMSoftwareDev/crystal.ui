@@ -120,7 +120,7 @@
                         </Grid.ColumnDefinitions>
 
                         <ContentPresenter Grid.Column="0"
-                                          Margin="0,0,2,0"
+                                          Margin="{DynamicResource Crystal.Margin.Right.Dp2}"
                                           VerticalAlignment="Center"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"

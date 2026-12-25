@@ -1,4 +1,5 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Threading;
 using System.Windows.Threading;
 using System.Windows.Interop;
@@ -392,7 +393,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             IProgress<double> progress = new DispatcherProgress(dispatcher, value =>
             {
                 Progress = value;
-                Status = $"Searching\u2026 {value:0}%";
+                Status = $"Searching\u2026 {(value / 100.0).ToString("P0", CultureInfo.CurrentCulture)}";
             });
 
             IReadOnlyList<ClashResult>? found = null;
@@ -455,7 +456,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 }
 
                 Progress = 100;
-                var completeStatus = $"Clash search complete: {found!.Count} {(found.Count == 1 ? "clash" : "clashes")}";
+                // Binary English plural by design in the shipped template (round-12
+                // F12-I18N-02): localized builds must select the plural form for their
+                // culture — see "Localizing the template" in docs/REVIT-PLUGIN.md.
+                var completeStatus = $"Clash search complete: {found!.Count.ToString(CultureInfo.CurrentCulture)} {(found.Count == 1 ? "clash" : "clashes")}";
                 Status = completeStatus;
 
                 // Show the modeless results window owned by the Revit main window (so it stays above

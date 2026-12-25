@@ -35,19 +35,22 @@ namespace Crystal.UI.Theming
     /// </summary>
     public static class ThemeManager
     {
-        private static readonly List<WeakReference<CrystalTheme>> _targets = [];
+        private static readonly List<TargetEntry> _targets = [];
         private static readonly object _targetsLock = new();
         private static readonly List<WeakThemeSubscription> _weakSubscriptions = [];
         private static readonly List<StrongThemeSubscription> _strongSubscriptions = [];
 
         // The most recently registered/applied theme instance, as a cheap hint for
         // ElevationInfo's active-instance shortcut (round-11 F11-PERF-03): reading it is
-        // a volatile field read instead of a target-snapshot allocation per shadow
-        // conversion. Replaced on every Register and successful SetTheme.
-        private static volatile CrystalTheme? _elevationTheme;
+        // a volatile reference read instead of a target-snapshot allocation per shadow
+        // conversion. Replaced on every Register and successful SetTheme. Held WEAKLY
+        // (round-12 F12-ARCH-01): a strong static would pin the whole last theme graph
+        // for the process lifetime after every other reference is dropped.
+        private static volatile WeakReference<CrystalTheme>? _elevationTheme;
 
-        /// <summary>The most recently registered theme instance (the elevation resolver's active-instance hint).</summary>
-        internal static CrystalTheme? ElevationTheme => _elevationTheme;
+        /// <summary>The most recently registered theme instance (the elevation resolver's active-instance hint), or null once it has been collected.</summary>
+        internal static CrystalTheme? ElevationTheme =>
+            _elevationTheme is { } hint && hint.TryGetTarget(out var theme) ? theme : null;
 
         /// <summary>Theme variant every registered element is currently using; <c>Light</c> until changed.</summary>
         public static CrystalThemeVariant Theme { get; private set; } = CrystalThemeVariant.Light;
@@ -64,20 +67,47 @@ namespace Crystal.UI.Theming
                 if (e.PropertyName != nameof(SystemParameters.ClientAreaAnimation))
                     return;
 
-                foreach (var target in SnapshotTargets())
+                // Marshal per target to the dispatcher captured at registration
+                // (round-12 F12-ARCH-02): the OS-settings event may be raised off the
+                // UI thread, and RefreshMotionDurations touches theme dictionaries.
+                // The refresh is announced only when every target refreshed (or queued
+                // successfully) — subscribers must not hear about a refresh that
+                // silently degraded to trace lines.
+                var refreshed = true;
+                foreach (var entry in SnapshotEntries())
                 {
-                    try
+                    if (!entry.Theme.TryGetTarget(out var theme))
+                        continue;
+
+                    var dispatcher = entry.Dispatcher;
+                    if (dispatcher is null || dispatcher.CheckAccess())
                     {
-                        target.RefreshMotionDurations();
+                        try
+                        {
+                            theme.RefreshMotionDurations();
+                        }
+                        catch (Exception ex)
+                        {
+                            refreshed = false;
+                            Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                        }
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        // One faulty registered theme must not block the others (F8-ARCH-01).
-                        Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                        try
+                        {
+                            dispatcher.BeginInvoke(new Action(theme.RefreshMotionDurations));
+                        }
+                        catch (Exception ex)
+                        {
+                            refreshed = false;
+                            Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                        }
                     }
                 }
 
-                MotionDurations.NotifyReducedMotionRefreshed();
+                if (refreshed)
+                    MotionDurations.NotifyReducedMotionRefreshed();
             };
         }
 
@@ -142,7 +172,7 @@ namespace Crystal.UI.Theming
 
             Theme = theme;
             if (applied.Count > 0)
-                _elevationTheme = applied[applied.Count - 1];
+                _elevationTheme = new WeakReference<CrystalTheme>(applied[applied.Count - 1]);
 
             var args = new CrystalThemeChangedEventArgs(old, theme);
             if (ThemeChanged is not null)
@@ -264,15 +294,50 @@ namespace Crystal.UI.Theming
         /// Live registered themes in registration order; dead weak references are pruned under
         /// the lock so callers iterate a stable snapshot outside it (F10-ARCH-08).
         /// </summary>
+        /// <summary>One registered theme: the weak target itself plus the dispatcher captured at
+        /// registration (round-12 F12-ARCH-02), so automatic refreshes marshal per target.</summary>
+        private sealed class TargetEntry(WeakReference<CrystalTheme> theme, System.Windows.Threading.Dispatcher? dispatcher)
+        {
+            public WeakReference<CrystalTheme> Theme { get; } = theme;
+
+            public System.Windows.Threading.Dispatcher? Dispatcher { get; } = dispatcher;
+        }
+
+        // The theme's own dispatcher, captured at registration (round-12 F12-ARCH-02): the
+        // automatic motion refresh marshals per target instead of running on whatever thread
+        // raised SystemParameters.StaticPropertyChanged. A theme without dispatcher affinity
+        // (dispatcher-less host) refreshes inline, as before.
+        private static System.Windows.Threading.Dispatcher? CaptureDispatcher(CrystalTheme theme)
+        {
+            // ResourceDictionary is not a DispatcherObject, so the dispatcher's identity is
+            // taken from the registering thread (Register already asserts UI-thread access
+            // when an application dispatcher exists); FromThread never creates one.
+            _ = theme;
+            return System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
+        }
+
         private static List<CrystalTheme> SnapshotTargets()
+        {
+            var entries = SnapshotEntries();
+            var live = new List<CrystalTheme>(entries.Count);
+            foreach (var entry in entries)
+            {
+                if (entry.Theme.TryGetTarget(out var theme))
+                    live.Add(theme);
+            }
+
+            return live;
+        }
+
+        private static List<TargetEntry> SnapshotEntries()
         {
             lock (_targetsLock)
             {
-                var live = new List<CrystalTheme>(_targets.Count);
+                var live = new List<TargetEntry>(_targets.Count);
                 for (var i = _targets.Count - 1; i >= 0; i--)
                 {
-                    if (_targets[i].TryGetTarget(out var target))
-                        live.Add(target);
+                    if (_targets[i].Theme.TryGetTarget(out _))
+                        live.Add(_targets[i]);
                     else
                         _targets.RemoveAt(i);
                 }
@@ -295,7 +360,7 @@ namespace Crystal.UI.Theming
                 var alreadyRegistered = false;
                 for (var i = _targets.Count - 1; i >= 0; i--)
                 {
-                    if (!_targets[i].TryGetTarget(out var existing))
+                    if (!_targets[i].Theme.TryGetTarget(out var existing))
                     {
                         _targets.RemoveAt(i);
                     }
@@ -306,10 +371,10 @@ namespace Crystal.UI.Theming
                 }
 
                 if (!alreadyRegistered)
-                    _targets.Add(new WeakReference<CrystalTheme>(theme));
+                    _targets.Add(new TargetEntry(new WeakReference<CrystalTheme>(theme), CaptureDispatcher(theme)));
             }
 
-            _elevationTheme = theme;
+            _elevationTheme = new WeakReference<CrystalTheme>(theme);
         }
 
         /// <summary>

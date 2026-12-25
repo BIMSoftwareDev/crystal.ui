@@ -425,3 +425,35 @@ resources and, when used, the icon and font resources go together.
   no exit-handler unregistration; the registration lives and dies with the plugin deployment.
 - The window positions live in `%LOCALAPPDATA%\<ProjectName>\window-state.json` (the template);
   the folder is per user and needs no admin rights.
+
+## Localizing the template
+
+The shipped template's own pane/window text is English-only by documented decision (round-12
+F12-I18N-01): the library underneath localizes fully, but the template sentences ship as literals
+so the generated plugin builds with zero extra setup. To ship a localized plugin:
+
+1. Extract the template sentences into your own resources: add `Strings.resx` (and a satellite
+   such as `Strings.de.resx`) to the generated project, expose them through a resx designer class
+   (`Strings.ClashSearch`, ...), bind XAML with `{x:Static}` against that class, and route
+   ViewModel sentences through a `ResourceManager` helper keyed by `CurrentUICulture`:
+
+   ```csharp
+   private static readonly ResourceManager Strings =
+       new("YourPlugin.Strings", typeof(ClashPaneViewModel).Assembly);
+
+   private static string L(string key) => Strings.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+   ```
+
+2. Keep the tolerance box invariant (round-12 F12-I18N-02): it parses and displays with
+   `CultureInfo.InvariantCulture` by design, so a search never silently runs with a different
+   tolerance than the one shown. If your users type comma decimals, accept both separators
+   explicitly at the parse site and reformat the displayed value — never parse with the ambient
+   culture and hope.
+3. Select plural forms per culture: the shipped completion sentence uses the binary English
+   `clash`/`clashes` rule. Russian/Polish/Arabic need the CLDR category (one/few/many/other) —
+   e.g. for Russian, `count % 10 == 1 && count % 100 != 11` is "one", `count % 10` in 2..4 with
+   `count % 100` outside 12..14 is "few", everything else is "many"; give each form its own
+   resource key and select by that rule in your `L` caller.
+
+The progress percentage in the pane status is already culture-correct (`P0` formatting, so
+tr-TR renders `%42`); no localization work is needed there.

@@ -122,7 +122,7 @@
                                                        Visibility="Collapsed"
                                                        Width="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                                        Height="{Binding Path=(controls:ExpanderAssist.IconSize), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
-                                                       Margin="0,0,6,0"
+                                                       Margin="{DynamicResource Crystal.Margin.Right.Dp6}"
                                                        VerticalAlignment="Center"
                                                        Kind="{Binding Path=(controls:ExpanderAssist.LeadingIcon), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                                                        Foreground="{Binding Path=(controls:ExpanderAssist.IconForeground), RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" />

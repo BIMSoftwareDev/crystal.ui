@@ -175,11 +175,11 @@
                         <Trigger Property="controls:RadioButtonAssist.HasHelperText" Value="True">
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
-                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,2,0,0" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                         </Trigger>
                         <Trigger Property="VerticalContentAlignment" Value="Top">
                             <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
-                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,2,0,0" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                         </Trigger>
 
                         <MultiTrigger>
@@ -190,7 +190,7 @@
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_HelperText" Property="Text" Value="{Binding Path=(Validation.Errors)/ErrorContent, RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
-                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,2,0,0" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -200,7 +200,7 @@
                             <Setter TargetName="PART_HelperText" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_HelperText" Property="Text" Value="{Binding Path=(controls:RadioButtonAssist.ErrorText), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter TargetName="PART_IndicatorHost" Property="VerticalAlignment" Value="Top" />
-                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="0,2,0,0" />
+                            <Setter TargetName="PART_IndicatorHost" Property="Margin" Value="{DynamicResource Crystal.Margin.Top.Dp2}" />
                         </MultiTrigger>
 
                         <Trigger Property="controls:RadioButtonAssist.IsInvalid" Value="True">

@@ -1,2 +1,4 @@
+﻿# Single-maintainer repository (round-12 F12-OPS-01): @BIMSoftwareDev is the sole code owner.
+# Ownership here is accountability, not a review gate — see SECURITY.md, "Maintainer review posture".
 # Default owner for everything in the repository.
 * @BIMSoftwareDev

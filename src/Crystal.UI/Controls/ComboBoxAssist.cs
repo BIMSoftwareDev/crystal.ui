@@ -62,13 +62,13 @@ namespace Crystal.UI.Controls
         internal const string PopupScrollViewerPartName = "PART_PopupScrollViewer";
         internal const string FieldRootPartName = "PART_FieldRoot";
 
-        /// <summary>The routed command that clears the selected item and the text of the combo box.</summary>
+        /// <summary>The routed command that clears the selected item and the text of the combo box. Its text is read from <see cref="CrystalStrings"/> at first use: set the culture before touching the command.</summary>
         public static readonly RoutedUICommand ClearCommand =
-            new("Clear", nameof(ClearCommand), typeof(ComboBoxAssist));
+            new(CrystalStrings.ControlClear, nameof(ClearCommand), typeof(ComboBoxAssist));
 
-        /// <summary>The routed command that clears the search text of the combo box drop-down.</summary>
+        /// <summary>The routed command that clears the search text of the combo box drop-down. Its text is read from <see cref="CrystalStrings"/> at first use: set the culture before touching the command.</summary>
         public static readonly RoutedUICommand ClearSearchCommand =
-            new("ClearSearch", nameof(ClearSearchCommand), typeof(ComboBoxAssist));
+            new(CrystalStrings.ComboBoxClearSearch, nameof(ClearSearchCommand), typeof(ComboBoxAssist));
 
         private static readonly ConcurrentDictionary<(Type OwnerType, string PropertyPath), Func<object, object?>?> PropertyAccessorCache = new();
 

@@ -89,7 +89,7 @@
                     <Condition Property="HasIcon" Value="True" />
                     <Condition Property="HasHeaderContent" Value="True" />
                 </MultiTrigger.Conditions>
-                <Setter TargetName="PART_Icon" Property="Margin" Value="0,0,6,0" />
+                <Setter TargetName="PART_Icon" Property="Margin" Value="{DynamicResource Crystal.Margin.Right.Dp6}" />
             </MultiTrigger>
 
             <Trigger Property="IsEnabled" Value="False">

@@ -88,8 +88,13 @@ corporate user-level feed - the shipped config deliberately has no `<clear />`),
    build additionally loads in Revit 2025 / 2026 when placed in `Addins\2025\` / `Addins\2026\`
    (the 2025 API is forward-compatible for this template).
 
-   The template's own pane and window text is English-only by design: localize it via
-   `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`
+The template's own pane and window text is English-only by design: localize it via
+`CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`
+(see "Localizing the template" in the Crystal.UI documentation). Two behaviours are deliberate
+and stay invariant in a localized build: the tolerance box parses and displays with the
+invariant culture so a search never silently uses a different tolerance than the one shown
+(accept comma decimals explicitly if your users need them), and the completion count uses the
+binary English plural — select the plural form per culture when you translate that sentence.
    (see `docs/LOCALIZATION.md` in the library repository).
 3. Launch Revit: on the Add-Ins tab open the “Crystal.UI” panel → “Clash search”; the pane opens on the right.
 

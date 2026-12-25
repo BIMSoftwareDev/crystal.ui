@@ -26,7 +26,7 @@
                         MinWidth="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                         MinHeight="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                         controls:PackIcon.DefaultSize="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
-                        Margin="0,0,6,0"
+                        Margin="{DynamicResource Crystal.Margin.Right.Dp6}"
                         VerticalAlignment="Center"
                         TextElement.Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                     <ContentPresenter ContentSource="Icon"
@@ -85,7 +85,7 @@
                             MinWidth="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                             MinHeight="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
                             controls:PackIcon.DefaultSize="{Binding Path=(controls:MenuAssist.IconSize), RelativeSource={RelativeSource TemplatedParent}}"
-                            Margin="0,0,6,0"
+                            Margin="{DynamicResource Crystal.Margin.Right.Dp6}"
                             VerticalAlignment="Center"
                             TextElement.Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
                         <ContentPresenter ContentSource="Icon"

@@ -68,7 +68,7 @@
     <value>Поиск…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Не найдено</value>
+    <value>Ничего не найдено.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Принять</value>
@@ -92,7 +92,7 @@
     <value>Копировать текст</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Нет данных для отображения</value>
+    <value>Нет данных для отображения.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Выбрать всё</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Поиск</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Закрыть уведомление</value></data>
 </root>

@@ -1,4 +1,4 @@
-# Versioning and public API policy
+﻿# Versioning and public API policy
 
 The Crystal.UI fork follows [Semantic Versioning](https://semver.org/) and
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -45,6 +45,16 @@ and default — is a feature, not a fix: it ships as MINOR (the round-7 control 
 internal changes. One historical exception is closed, not repeated: 1.3.6 removed three
 `CrystalStrings` string properties inside a PATCH; the properties were restored as `[Obsolete]`
 aliases in 1.6.0. From now on removals always go through the deprecation procedure below.
+
+**Dead XAML tokens (1.18.0 errata, round 12).** Six unreferenced theme keys — and their
+`CrystalThemeKeys` constants, two of them `[Obsolete]` aliases already promising removal in
+2.0 — were removed directly in the 1.18.0 MINOR instead of waiting for a MAJOR. That broke
+the letter of the rules above and stands as errata (`CHANGELOG.md` 1.18.0; `docs/MIGRATION.md`
+1.22.0). The narrow exception going forward: a *XAML resource key* may be removed in a MINOR
+only when (a) no shipped XAML, code or test references it, (b) the removal is listed under
+`### Removed` at the next release, and (c) MIGRATION.md names the keys. `[Obsolete]` CLR
+members keep the removal-in-MAJOR promise without exception; the 1.18.0 alias removals are
+the recorded breach, not a precedent.
 
 **One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
 major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are

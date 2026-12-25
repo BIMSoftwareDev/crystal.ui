@@ -108,7 +108,7 @@
                                                        Grid.Row="1"
                                                        Grid.Column="0"
                                                        Grid.ColumnSpan="2"
-                                                       Margin="0,2,0,0"
+                                                       Margin="{DynamicResource Crystal.Margin.Top.Dp2}"
                                                        LineHeight="20"
                                                        Text="{TemplateBinding Message}"
                                                        TextWrapping="Wrap"

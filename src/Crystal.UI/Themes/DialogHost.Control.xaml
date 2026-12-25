@@ -75,7 +75,7 @@
                                                TextWrapping="Wrap" />
 
                                     <ScrollViewer x:Name="PART_MessageViewer"
-                                                  Margin="0,6,0,0"
+                                                  Margin="{DynamicResource Crystal.Margin.Top.Dp6}"
                                                   MaxHeight="260"
                                                   Focusable="False"
                                                   VerticalScrollBarVisibility="Auto"

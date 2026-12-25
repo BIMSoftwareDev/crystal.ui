@@ -68,7 +68,7 @@
     <value>Rechercher…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Aucun résultat</value>
+    <value>Aucun résultat trouvé.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Accepter</value>
@@ -92,7 +92,7 @@
     <value>Copier le texte</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Aucune donnée à afficher</value>
+    <value>Aucune donnée à afficher.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Tout sélectionner</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Rechercher</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Fermer la notification</value></data>
 </root>

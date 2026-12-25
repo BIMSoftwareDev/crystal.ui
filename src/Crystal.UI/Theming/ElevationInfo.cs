@@ -15,7 +15,10 @@ namespace Crystal.UI.Theming
     /// already-parsed scheme is preferred over re-parsing the scheme file (F8-PERF-05).
     /// Elevation is addressed by ordinal (the <c>Crystal.UI.Controls.Elevation</c> values) so this
     /// Theming type does not reference Controls (round-11 F11-ARCH-04); the public façade is
-    /// <c>ElevationAssist.GetDropShadow</c>.
+    /// <c>ElevationAssist.GetDropShadow</c>. Snapshot affinity (round-12 F12-ARCH-03): scheme
+    /// snapshots are created on the application dispatcher when one exists (never under the
+    /// cache lock); in dispatcher-less hosts the creating thread owns the snapshot and reads
+    /// stay serialized by the cache locks below.
     /// </summary>
     internal static class ElevationInfo
     {
@@ -66,33 +69,58 @@ namespace Crystal.UI.Theming
         {
             // Prefer the active theme instance's already-applied scheme dictionary over parsing
             // the scheme file again on a first-frame path (round-8 F8-PERF-05). The instance comes
-            // from ThemeManager's volatile hint (Register/SetTheme), not a fresh snapshot, and its
-            // CurrentScheme is the scheme it actually applied last — so a stale instance whose
-            // variant differs from the global one is verified, not trusted blindly (F11-ARCH-02).
+            // from ThemeManager's weak hint (Register/SetTheme), not a fresh snapshot, and is
+            // trusted only when the variant it actually applied matches (round-12 F12-ARCH-01):
+            // a stale instance whose applied variant differs from the global one must not leak
+            // its scheme into this variant's shadows.
             var active = ThemeManager.ElevationTheme;
-            if (active is not null && variant == ThemeManager.Theme && active.CurrentScheme is { } current)
+            if (active is not null && variant == ThemeManager.Theme && active.AppliedVariant == variant && active.CurrentScheme is { } current)
                 return current;
 
             lock (_snapshotSync)
             {
-                if (!_schemeSnapshots.TryGetValue(variant, out var snapshot))
-                {
-                    var scheme = variant switch
-                    {
-                        CrystalThemeVariant.Dark => "Dark",
-                        CrystalThemeVariant.HighContrast => "HighContrast",
-                        _ => "Light",
-                    };
-                    snapshot = new ResourceDictionary
-                    {
-                        Source = new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/{scheme}.xaml", UriKind.Absolute)
-                    };
-                    _schemeSnapshots[variant] = snapshot;
-                }
+                if (_schemeSnapshots.TryGetValue(variant, out var existing))
+                    return existing;
+            }
 
-                return snapshot;
+            // Create outside _snapshotSync (round-12 F12-ARCH-03): when an application
+            // dispatcher exists, the snapshot dictionary is created on it — ResourceDictionary
+            // is thread-affine, and first-caller-wins creation on a background thread would pin
+            // the snapshot (and its scheme load) to that thread. Creating outside the lock
+            // keeps a dispatcher Invoke from deadlocking against a UI thread waiting for
+            // _snapshotSync. In dispatcher-less hosts (Revit/test harness) the calling thread
+            // creates it; reads stay serialized by _sync (ShadowsFrom runs under it).
+            var created = CreateSnapshot(variant);
+
+            lock (_snapshotSync)
+            {
+                if (_schemeSnapshots.TryGetValue(variant, out var winner))
+                    return winner;
+
+                _schemeSnapshots[variant] = created;
+                return created;
             }
         }
+
+        private static ResourceDictionary CreateSnapshot(CrystalThemeVariant variant)
+        {
+            ResourceDictionary Create() => new ResourceDictionary
+            {
+                Source = new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/{SchemeName(variant)}.xaml", UriKind.Absolute)
+            };
+
+            var dispatcher = Application.Current?.Dispatcher;
+            return dispatcher is not null && !dispatcher.CheckAccess()
+                ? dispatcher.Invoke(Create)
+                : Create();
+        }
+
+        private static string SchemeName(CrystalThemeVariant variant) => variant switch
+        {
+            CrystalThemeVariant.Dark => "Dark",
+            CrystalThemeVariant.HighContrast => "HighContrast",
+            _ => "Light",
+        };
 
         private static IDictionary<int, DropShadowEffect?> ShadowsFrom(ResourceDictionary dictionary) =>
             new Dictionary<int, DropShadowEffect?>

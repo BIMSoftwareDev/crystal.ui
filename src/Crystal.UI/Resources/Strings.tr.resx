@@ -68,7 +68,7 @@
     <value>Ara…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Sonuç yok</value>
+    <value>Sonuç bulunamadı.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Kabul et</value>
@@ -92,7 +92,7 @@
     <value>Metni kopyala</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Görüntülenecek veri yok</value>
+    <value>Görüntülenecek veri yok.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Tümünü seç</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Ara</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Bildirimi kapat</value></data>
 </root>

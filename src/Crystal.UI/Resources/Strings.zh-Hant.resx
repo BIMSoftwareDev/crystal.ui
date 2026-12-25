@@ -68,7 +68,7 @@
     <value>搜尋…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>無結果</value>
+    <value>找不到結果。</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>接受</value>
@@ -92,7 +92,7 @@
     <value>複製文字</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>暫無資料</value>
+    <value>沒有要顯示的資料。</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>全選</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>搜尋</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>關閉通知</value></data>
 </root>

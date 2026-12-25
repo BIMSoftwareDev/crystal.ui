@@ -182,7 +182,7 @@
 
                                 <TextBlock x:Name="PART_HelperText"
                                            Grid.Row="1"
-                                           Margin="0,2,0,0"
+                                           Margin="{DynamicResource Crystal.Margin.Top.Dp2}"
                                            Visibility="Collapsed"
                                            TextWrapping="Wrap"
                                            Text="{Binding Path=(controls:CheckBoxAssist.HelperText), RelativeSource={RelativeSource TemplatedParent}}"

@@ -1,10 +1,9 @@
-<controls:CrystalWindow x:Class="CrystalClashRevitDemo.Windows.ClashResultsWindow"
+﻿<controls:CrystalWindow x:Class="CrystalClashRevitDemo.Windows.ClashResultsWindow"
                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
                         Title="ClashCheck · Clash search results"
-                        Version="v0.9 demo"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
                         WindowStartupLocation="CenterScreen">
@@ -19,11 +18,11 @@
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Search"
                             Click="OnNewCheckClick" />
-                    <Button Content="Excel" Margin="0,0,8,0"
+                    <Button Content="Export to Excel" Margin="0,0,8,0" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 47 rows to Excel."
                             Style="{StaticResource Crystal.Button.Outline}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Download" />
-                    <Button Content="HTML report"
+                    <Button Content="Export HTML report" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 47 rows as an HTML report."
                             Style="{StaticResource Crystal.Button.Primary}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="FileText" />

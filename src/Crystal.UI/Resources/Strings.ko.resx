@@ -68,7 +68,7 @@
     <value>검색…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>결과 없음</value>
+    <value>결과를 찾을 수 없습니다.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>수락</value>
@@ -92,7 +92,7 @@
     <value>텍스트 복사</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>표시할 데이터가 없습니다</value>
+    <value>표시할 데이터가 없습니다.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>모두 선택</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>검색</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>알림 닫기</value></data>
 </root>

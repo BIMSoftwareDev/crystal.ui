@@ -89,7 +89,7 @@
                                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
                                 <ContentPresenter x:Name="PART_TitlePresenter"
                                                   Visibility="{TemplateBinding Title, Converter={StaticResource TextVisibilityConverter}}"
-                                                  Margin="0,0,0,2"
+                                                  Margin="{DynamicResource Crystal.Margin.Bottom.Dp2}"
                                                   Content="{TemplateBinding Title}"
                                                   ContentTemplate="{TemplateBinding TitleTemplate}"
                                                   ContentStringFormat="{TemplateBinding TitleStringFormat}"

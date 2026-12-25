@@ -158,6 +158,18 @@ def check() -> int:
             names = ", ".join(".".join(str(p) for p in v) for v in sorted(missing))
             print(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {names} (see docs/RELEASE.md)")
             ok = False
+    # Forgiven-gate review stamp (round-12 F12-PM-01, mechanized): every MINOR train must
+    # carry a stamped publish-or-re-forgive decision in docs/RELEASE.md ("- **X.Y.0** —
+    # reviewed ..."). PATCH releases ride on their MINOR's stamp. Without a stamp the
+    # check fails, so the train cannot silently ship another forgiven MINOR.
+    if distinct:
+        _cur = tuple(int(part) for part in distinct[0].split("."))
+        _need = ".".join(str(part) for part in (_cur[0], _cur[1], 0))
+        _release_md = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8-sig")
+        if not re.search(rf"^- \*\*{re.escape(_need)}\*\* \u2014 reviewed ", _release_md, re.M):
+            print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_need} (round-12 F12-PM-01): record the publish-or-re-forgive decision for the {_need} train before releasing")
+            ok = False
+
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")
         ok = False

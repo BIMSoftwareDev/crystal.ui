@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Crystal.UI.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -86,9 +87,11 @@ namespace Crystal.UI.Controls
         internal const string ResizeThumbPartName = "PART_ResizeThumb";
 
         /// <summary>
-        /// Command that clears the text of the text box it is invoked on.
+        /// Command that clears the text of the text box it is invoked on. Its text is read
+        /// from <see cref="CrystalStrings"/> at first use: set the culture before touching
+        /// the command.
         /// </summary>
-        public static readonly RoutedUICommand ClearCommand = new("Clear", nameof(ClearCommand), typeof(TextBoxAssist));
+        public static readonly RoutedUICommand ClearCommand = new(CrystalStrings.ControlClear, nameof(ClearCommand), typeof(TextBoxAssist));
 
         static TextBoxAssist()
         {

@@ -68,7 +68,7 @@
     <value>Søg…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>Ingen resultater</value>
+    <value>Ingen resultater fundet.</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Accepter</value>
@@ -92,7 +92,7 @@
     <value>Kopiér tekst</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>Ingen data at vise</value>
+    <value>Ingen data at vise.</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>Vælg alle</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>Søg</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Luk besked</value></data>
 </root>

@@ -1,4 +1,4 @@
-using Crystal.UI.Controls;
+﻿using Crystal.UI.Controls;
 using Prism.Commands;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
@@ -42,14 +42,14 @@ namespace Crystal.UI.Demo.ViewModels
                 {
                     Name = "Clearance between equipment and walls",
                     Description = "The minimum clearance is 100 mm for maintenance.",
-                    Severity = "Warning",
+                    Severity = "Needs review",
                     SeverityColor = TagColor.Warning
                 },
                 new ClashRuleItem
                 {
                     Name = "Intersection of cable trays with partitions",
                     Description = "Check intersections of cable trays with non-metallic partitions.",
-                    Severity = "Warning",
+                    Severity = "Needs review",
                     SeverityColor = TagColor.Warning,
                     IsEnabled = false
                 },
@@ -57,8 +57,8 @@ namespace Crystal.UI.Demo.ViewModels
                 {
                     Name = "Soft collision of windows with shop fronts",
                     Description = "An informational check for duplicated families.",
-                    Severity = "Info",
-                    SeverityColor = TagColor.Primary
+                    Severity = "Needs review",
+                    SeverityColor = TagColor.Warning
                 }
             ];
 
@@ -77,8 +77,8 @@ namespace Crystal.UI.Demo.ViewModels
             {
                 Name = $"New rule #{_nextRuleNumber++}",
                 Description = "Configure the element sets and the tolerance in the rule properties.",
-                Severity = "Info",
-                SeverityColor = TagColor.Neutral
+                Severity = "Needs review",
+                SeverityColor = TagColor.Warning
             });
         }
 

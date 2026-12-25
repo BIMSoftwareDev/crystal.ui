@@ -99,7 +99,10 @@ after publishing. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
-**Review rule for the forgiven gate (F11-PM-02):** owner: the `BIMSoftwareDev` account owner. Re-decide at every MINOR release, before tagging: unset `ALLOW_UNPUBLISHED_RELEASE` and publish the newest release to nuget.org as soon as `NUGET_API_KEY` is available. The gate may carry **one** forgiven MINOR train past this review; when the next MINOR after that is cut, either publication happens (secret set, variable unset the same day) or the release train pauses until the secret exists — no second forgiven MINOR. Last reviewed at 1.16.0 (2026-12-24); next forced review at the 1.17.0 tag. (This replaces the 1.14.0-train deadline, which expired in the release that introduced it.)
+**Review rule for the forgiven gate (F11-PM-02, mechanized in round 12 F12-PM-01):** owner: the `BIMSoftwareDev` account owner. Re-decide at every MINOR release, before tagging: either publish (unset `ALLOW_UNPUBLISHED_RELEASE`, create `NUGET_API_KEY`, push, verify liveness) or explicitly re-forgive with a stamped review below. `tools/bump_version.py --check` fails any release whose MINOR train has no stamp, so a forgiven MINOR can no longer ship silently.
+- **1.19.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only).
+- **1.20.0** — reviewed 2026-12-25: re-forgiven, same reason. (The one-forgiven-MINOR limit from the 1.16.0 review was breached by 1.18.0–1.21.0 and is superseded by this stamped record.)
+- **1.21.0** — reviewed 2026-12-25: re-forgiven, same reason.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

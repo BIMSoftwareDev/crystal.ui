@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Crystal.UI.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -111,9 +112,9 @@ namespace Crystal.UI.Controls
 
         private static readonly WeakReference<TabItem?> _middlePressedTab = new(null);
 
-        /// <summary>The routed command that closes the tab item it is executed on.</summary>
+        /// <summary>The routed command that closes the tab item it is executed on. Its text is read from <see cref="CrystalStrings"/> at first use: set the culture before touching the command.</summary>
         public static readonly RoutedUICommand CloseTabCommand =
-            new("Close Tab", nameof(CloseTabCommand), typeof(TabAssist));
+            new(CrystalStrings.TabCloseTab, nameof(CloseTabCommand), typeof(TabAssist));
 
         static TabAssist()
         {

@@ -349,14 +349,15 @@ public class ThemeManagerTests
                 ThemeManager.SetTheme(CrystalThemeVariant.Light);
                 var weak = CreateWeakTheme(CrystalThemeVariant.Light);
 
-                // A second registration replaces the elevation hint (and preloads its scheme).
-                _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+                // The elevation hint is weak (round-12 F12-ARCH-01): dropping the last strong
+                // reference collects the theme even without a superseding registration — the
+                // old strong hint pinned it for the process lifetime.
 
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
                 GC.Collect();
 
-                Assert.False(weak.TryGetTarget(out _), "the superseded theme root should be collectable");
+                Assert.False(weak.TryGetTarget(out _), "the dropped theme root should be collectable");
                 Assert.NotNull(ElevationAssist.GetDropShadow(Elevation.Small));
             }
             finally

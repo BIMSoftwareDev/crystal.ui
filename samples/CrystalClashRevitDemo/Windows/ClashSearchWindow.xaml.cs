@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Crystal.UI.Controls;
 
 namespace CrystalClashRevitDemo.Windows;
@@ -20,4 +20,6 @@ public partial class ClashSearchWindow : CrystalWindow
     {
         new ClashRulesWindow { Owner = this }.ShowDialog();
     }
+    private void OnCancelClick(object sender, RoutedEventArgs e) => Close();
+
 }

@@ -68,7 +68,7 @@
     <value>検索…</value>
   </data>
   <data name="ComboBox.NotFoundText" xml:space="preserve">
-    <value>結果なし</value>
+    <value>結果が見つかりません。</value>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>承認</value>
@@ -92,7 +92,7 @@
     <value>テキストをコピー</value>
   </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
-    <value>表示するデータがありません</value>
+    <value>表示するデータがありません。</value>
   </data>
   <data name="DataGrid.SelectAll" xml:space="preserve">
     <value>すべて選択</value>
@@ -154,4 +154,5 @@
   <data name="ComboBox.SearchTextBox" xml:space="preserve">
     <value>検索</value>
   </data>
+  <data name="Snackbar.CloseCommand" xml:space="preserve"><value>通知を閉じる</value></data>
 </root>

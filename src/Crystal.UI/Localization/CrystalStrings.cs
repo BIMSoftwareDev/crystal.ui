@@ -48,6 +48,8 @@ public static class CrystalStrings
 
     /// <summary>Close button of the error dialog ("Close").</summary>
     public static string DialogClose => Get("Dialog.Close");
+    /// <summary>Text of the snackbar close command ("Close Snackbar").</summary>
+    public static string SnackbarCloseCommand => Get("Snackbar.CloseCommand");
 
     /// <summary>Title of the error dialog ("Error").</summary>
     public static string DialogErrorTitle => Get("Dialog.ErrorTitle");

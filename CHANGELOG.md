@@ -82,6 +82,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Six dead theme tokens and their `CrystalThemeKeys` constants, which had no rendering proof anywhere in the repository: `Crystal.FontFamily.Brand` (a duplicate of `Crystal.FontFamily.Sans`), `Crystal.Motion.Shimmer`, `Crystal.Easing.EaseInOut`, `Crystal.Easing.ComboBox.Chevron`, `Crystal.Menu.Popup.MaxHeight` (the `MenuAssist.MaxDropDownHeight` default of 380 remains the contract) and `Crystal.Badge.MinHeight`. A consumer XAML reference to one now fails fast with a missing-resource error instead of silently doing nothing. XAML resource keys cannot carry `[Obsolete]`, so these were removed directly in this MINOR (the same approach as the 1.6.0 dead-type removal).
 
+> **Errata (round 12, 2026-12-25):** the removals above were consumer-visible and should have been marked Breaking; the two `[Obsolete]` easing alias constants among them were promised removal in 2.0. The keys were dead (unreferenced anywhere in the repository) — see the narrow dead-token exception in `docs/SEMVER.md`. This note is the record; no restore is planned.
+
 ## [1.17.0] — 2026-12-24
 
 ### Fixed

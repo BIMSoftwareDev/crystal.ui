@@ -75,6 +75,16 @@ public class BaselineInventoryTests
             .ToArray();
         Assert.True(actuals.Length == 0,
             "Committed golden failure artifacts must not be in the repository: " + string.Join(", ", actuals));
+
+        // Same for snapshot actuals (round-15 F15-ARCH-08): PublicApiSnapshotTests writes
+        // PublicApi.snapshot.actual.txt under the root TestResults area, never beside the baseline.
+        var testsDir = Directory.GetParent(BaselinesDir)!.FullName;
+        var textActuals = Directory.EnumerateFiles(testsDir, "*.actual.txt", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Select(f => Path.GetRelativePath(testsDir, f).Replace('\\', '/'))
+            .ToArray();
+        Assert.True(textActuals.Length == 0,
+            "Committed snapshot failure artifacts must not be in the repository: " + string.Join(", ", textActuals));
     }
 
     [Theory]

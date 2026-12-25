@@ -308,7 +308,7 @@
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="Height" Value="12" />
                 <Setter Property="MinHeight" Value="12" />
-                <Setter Property="Padding" Value="2,0" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Horizontal.Dp2}" />
                 <Setter Property="Template" Value="{StaticResource Crystal.ScrollBar.HorizontalTemplate}" />
             </Trigger>
 

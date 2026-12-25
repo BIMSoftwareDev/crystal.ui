@@ -64,7 +64,7 @@
         <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
         <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
         <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Lg}" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Popover.Menu}" />
         <Setter Property="Margin" Value="{DynamicResource Crystal.Margin.Bottom.Lg}" />
         <Setter Property="UniformCornerRadius" Value="{DynamicResource Crystal.Radius.Actionbar.Value}" />
         <Setter Property="HorizontalAlignment" Value="Center" />

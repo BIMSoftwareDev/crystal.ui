@@ -78,13 +78,13 @@
 
                         <controls:Card.Footer>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Show in Revit"
+                                <Button Content="Show in Revit" IsEnabled="False" ToolTip="Not wired in the demo — in a real plugin this acts on the selected element."
                                         Style="{StaticResource Crystal.Button.Primary}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"
                                         controls:ButtonAssist.LeadingIcon="Eye"
                                         Margin="0,0,8,0" />
-                                <Button Content="Isolate"
+                                <Button Content="Isolate" IsEnabled="False" ToolTip="Not wired in the demo — in a real plugin this acts on the selected element."
                                         Style="{StaticResource Crystal.Button.Outline}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"
@@ -105,7 +105,7 @@
                             </StackPanel>
 
                             <TextBlock Margin="0,12,0,0"
-                                       Text="A pipe Ø110 passes through a 220 mm wall — intersection depth 42 mm."
+                                       Text="A pipe Ø 110 passes through a 220 mm wall — intersection depth 42 mm."
                                        TextWrapping="Wrap" />
 
                             <TextBlock Margin="0,8,0,0"
@@ -116,13 +116,13 @@
 
                         <controls:Card.Footer>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Next"
+                                <Button Content="Next" IsEnabled="False" ToolTip="Not wired in the demo — in a real plugin this acts on the selected element."
                                         Style="{StaticResource Crystal.Button.Secondary}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasTrailingIcon="True"
                                         controls:ButtonAssist.TrailingIcon="ChevronRight"
                                         Margin="0,0,8,0" />
-                                <Button Content="Copy the report"
+                                <Button Content="Copy the report" IsEnabled="False" ToolTip="Not wired in the demo — in a real plugin this acts on the selected element."
                                         Style="{StaticResource Crystal.Button.Ghost}"
                                         controls:ButtonAssist.Size="Sm"
                                         controls:ButtonAssist.HasLeadingIcon="True"

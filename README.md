@@ -254,10 +254,10 @@ XAML sources are in `samples/CrystalClashRevitDemo/Windows`, HTML previews are i
 <table>
 <tr>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Clash search" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Check results" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Item card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Check rules, dark theme" /></td>
 </tr>
 </table>
@@ -276,7 +276,7 @@ HTML previews are in `docs/preview/composites`.
 <td><img src="docs/composites/rules-editor.png" alt="Check rules editor" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Item card" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card" /></td>
 </tr>
 </table>
 ---

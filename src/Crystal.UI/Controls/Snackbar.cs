@@ -83,6 +83,7 @@ namespace Crystal.UI.Controls
                 group.Children.Add(_slideTransform);
 
                 _toastHost.RenderTransformOrigin = new Point(0.5, 0.5);
+                // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
                 _toastHost.RenderTransform = group;
 
                 if (IsActive)
@@ -191,6 +192,13 @@ namespace Crystal.UI.Controls
 
             var designMode = DesignerProperties.GetIsInDesignMode(snackbar);
             snackbar.ApplyVisualState(newValue, animate: !designMode);
+            if (newValue && snackbar.Message is SnackbarMessage snackbarMessage)
+            {
+                // Live-region re-announce (round-15 F15-A11Y-02): the Collapsed-to-Visible
+                // flip alone is not reliably announced, so cycle the text like the
+                // ComboBox/DataGrid empty states do.
+                snackbarMessage.CycleTextForAnnouncement();
+            }
             snackbar.RaiseEvent(new RoutedPropertyChangedEventArgs<bool>(oldValue, newValue, IsActiveChangedEvent));
         }
 

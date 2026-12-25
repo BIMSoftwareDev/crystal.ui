@@ -35,6 +35,47 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(null, OnLayoutContentAffectingChanged));
         }
 
+        /// <summary>
+        /// Re-announces the title/body text through the Polite live region (round-15
+        /// F15-A11Y-02): empties the string title/content and restores them on a
+        /// Background tick, the same cycle the ComboBox/DataGrid empty states use,
+        /// instead of relying on the Collapsed-to-Visible flip screen readers may miss.
+        /// </summary>
+        internal void CycleTextForAnnouncement()
+        {
+            var title = Title as string;
+            var content = Content as string;
+            if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(content))
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(title))
+            {
+                Title = string.Empty;
+            }
+
+            if (!string.IsNullOrEmpty(content))
+            {
+                Content = string.Empty;
+            }
+
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new System.Action(() =>
+                {
+                    if (!string.IsNullOrEmpty(title))
+                    {
+                        Title = title;
+                    }
+
+                    if (!string.IsNullOrEmpty(content))
+                    {
+                        Content = content;
+                    }
+                }));
+        }
+
         #region Title & HasTitle
 
         private static readonly DependencyPropertyKey _hasTitlePropertyKey =

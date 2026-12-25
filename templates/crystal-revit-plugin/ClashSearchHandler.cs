@@ -48,6 +48,8 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     }
     private ExternalEvent? _event;
 
+    private readonly object _eventLock = new();
+
     private volatile bool _disposed;
 
     /// <summary>The event instance, created once and kept alive for the session.</summary>
@@ -60,7 +62,15 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
                 throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
             }
 
-            return _event ??= ExternalEvent.Create(this);
+            lock (_eventLock)
+            {
+                if (_disposed)
+                {
+                    throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
+                }
+
+                return _event ??= ExternalEvent.Create(this);
+            }
         }
     }
 
@@ -70,7 +80,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     /// The capture is per raise (a queue consumed by <see cref="Execute"/>), so a second
     /// raise that Revit denies cannot overwrite the queued first caller's slot — the
     /// denied entry is removed again before returning false.</summary>
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
+    internal RaiseOutcome TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
     {
         var raise = new PendingRaise(viewModel, input);
 
@@ -80,12 +90,23 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         // faulted raise rolls back exactly its own entry inside the same lock acquisition.
         try
         {
-            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted);
+            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted)
+                ? RaiseOutcome.Accepted
+                : RaiseOutcome.Denied;
         }
         catch (Exception ex)
         {
-            Trace.TraceError(ex.ToString());
-            return false;
+            var outcome = RaiseFailureClassifier.Classify(ex);
+            if (outcome == RaiseOutcome.Unavailable)
+            {
+                Trace.TraceWarning($"The clash search handler is not available: {ex.Message}");
+            }
+            else
+            {
+                Trace.TraceError(ex.ToString());
+            }
+
+            return outcome;
         }
     }
 
@@ -102,9 +123,13 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     /// being misreported as a busy denial.</summary>
     internal void DisposeEvent()
     {
-        var created = _event;
-        _event = null;
-        _disposed = true;
+        Volatile.Write(ref _disposed, true);
+        ExternalEvent? created;
+        lock (_eventLock)
+        {
+            created = _event;
+            _event = null;
+        }
         try
         {
             created?.Dispose();
@@ -138,7 +163,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         // _dispatcher is non-null by construction (the constructor throws otherwise), so
         // there is no "assume UI thread" fallback: off-thread aborts always marshal, and the
         // invocation is awaited/observed by the caller (round-12 F12-CON-07).
-        void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
+        void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, viewModel.ScanFailedStatus);
         try
         {
             if (!_dispatcher.CheckAccess())
@@ -192,7 +217,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
+            viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, viewModel.ScanFailedStatus);
         }
     }
 }

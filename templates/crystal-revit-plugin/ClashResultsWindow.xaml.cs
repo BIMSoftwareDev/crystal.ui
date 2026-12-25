@@ -16,6 +16,13 @@ public partial class ClashResultsWindow : CrystalWindow
     /// and runs the search through the same ExternalEvent recipe as the pane button.</summary>
     public event EventHandler? RescanRequested;
 
+    private bool _exportInProgress;
+    private bool _actionsEnabled = true;
+
+    /// <summary>Trace log path injected by the owning ViewModel (round-15 F15-ARCH-03);
+    /// names the log in the save-failure sentence, null when logging never started.</summary>
+    internal string? SearchLogPath { get; set; }
+
     public ClashResultsWindow()
     {
         // One shared CrystalTheme for the whole Revit session (building a theme costs tens of
@@ -47,7 +54,8 @@ public partial class ClashResultsWindow : CrystalWindow
     {
         // Reentrancy guard (round-12 F12-CON-14): disabled from the click until the write
         // finishes (finally below), so a second click cannot start a parallel export.
-        ExportButton.IsEnabled = false;
+        _exportInProgress = true;
+        ApplyButtonState();
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Filter = "CSV files (*.csv)|*.csv",
@@ -57,7 +65,8 @@ public partial class ClashResultsWindow : CrystalWindow
         // Owned by this window: in Revit there is no Application.Current to own the dialog.
         if (dialog.ShowDialog(this) != true)
         {
-            ExportButton.IsEnabled = true;
+            _exportInProgress = false;
+            ApplyButtonState();
             return;
         }
 
@@ -66,22 +75,29 @@ public partial class ClashResultsWindow : CrystalWindow
             // The simulated-results disclosure travels with the export: the CSV itself
             // says its rows came from the template stub, so nobody mistakes them for a
             // real collect (round-11 F11-UXW-02).
-            var lines = new List<string> { ClashCsvExport.SimulatedHeaderLine, ClashCsvExport.ColumnHeaderLine };
-            foreach (var result in _results)
-                lines.Add(ClashCsvExport.EscapeRow(result.Id, result.Severity, result.ElementA, result.ElementB));
+            // Snapshot at click time, then format off the UI thread over the immutable
+            // snapshot (round-15 F15-CON-02): formatting a large report must not freeze
+            // the Revit UI thread; only the final write stays awaited here.
+            var snapshot = _results;
+            var csv = await System.Threading.Tasks.Task.Run(() =>
+            {
+                var lines = new List<string> { ClashCsvExport.SimulatedHeaderLine, ClashCsvExport.ColumnHeaderLine };
+                foreach (var result in snapshot)
+                    lines.Add(ClashCsvExport.EscapeRow(result.Id, result.Severity, result.ElementA, result.ElementB));
+                return string.Join(Environment.NewLine, lines) + Environment.NewLine;
+            });
 
             // UTF-8 with BOM: Excel reads it correctly (plain UTF-8 garbles non-ASCII names).
-            // Awaited so a large report never freezes the Revit UI thread.
             using (var writer = new StreamWriter(dialog.FileName, append: false, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true)))
             {
-                await writer.WriteAsync(string.Join(Environment.NewLine, lines) + Environment.NewLine);
+                await writer.WriteAsync(csv);
             }
             ShowSnackbar($"Report saved: {Path.GetFileName(dialog.FileName)}. These are simulated results from the template stub.", SnackbarKind.Success);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
-            var detail = ClashPaneViewModel.SearchLogPath is { } logPath
+            var detail = SearchLogPath is { } logPath
                 ? $" Details were written to the clash search log ({logPath})."
                 : string.Empty;
             ShowSnackbar($"Could not save the report. Close the file in Excel and try again.{detail}", SnackbarKind.Error);
@@ -89,9 +105,12 @@ public partial class ClashResultsWindow : CrystalWindow
         finally
         {
             // The window may have closed during the write; only re-enable a live one.
+            _exportInProgress = false;
             if (IsLoaded)
             {
-                ExportButton.IsEnabled = true;
+                // Re-apply the combined gate (ViewModel busy state AND not exporting)
+                // instead of forcing enabled (round-15 F15-CON-02).
+                ApplyButtonState();
             }
         }
     }
@@ -102,6 +121,16 @@ public partial class ClashResultsWindow : CrystalWindow
     /// busy rescan click cannot queue a second concurrent search.</summary>
     internal void SetActionButtonsEnabled(bool enabled)
     {
+        _actionsEnabled = enabled;
+        ApplyButtonState();
+    }
+
+    /// <summary>Single owner of the action buttons (round-15 F15-CON-02): enabled only
+    /// when the ViewModel allows actions AND no export write is in progress, whichever
+    /// writer changed state last.</summary>
+    private void ApplyButtonState()
+    {
+        var enabled = _actionsEnabled && !_exportInProgress;
         ExportButton.IsEnabled = enabled;
         RescanButton.IsEnabled = enabled;
     }

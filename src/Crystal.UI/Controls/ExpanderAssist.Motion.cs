@@ -196,6 +196,11 @@ namespace Crystal.UI.Controls
                 if (ReferenceEquals(GetRootScope(peer), activeScope))
                     peer.SetCurrentValue(Expander.IsExpandedProperty, BooleanBoxes.FalseBox);
             }
+
+            // A group whose peers all died is dropped here too (round-15 F15-ARCH-07),
+            // not only on unregister: the static map must not accumulate empty keys.
+            if (list.Count == 0)
+                _accordionGroups.Remove(groupName);
         }
 
         private static DependencyObject GetRootScope(DependencyObject element)

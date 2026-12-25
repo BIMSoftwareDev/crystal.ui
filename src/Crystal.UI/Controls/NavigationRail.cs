@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -25,6 +26,19 @@ namespace Crystal.UI.Controls
         private readonly HashSet<INavigationItem> _railSynthesizedItems = [];
 
         private bool _railRetryScheduled;
+
+        // Bounded synthesized-name retry (round-15 F15-CMP-15): generations can lag
+        // layout, but polling Background forever for a toggle that never realizes
+        // (detached host, virtualized-away container) must stop and trace once.
+        private const int MaxRailNameRetries = 25;
+
+        private int _railRetryCount;
+
+        private bool _railRetryTracedMissingToggle;
+
+        // Names this rail applied itself, so authored toggle names are respected
+        // (round-15 F15-CMP-16) while rail-applied names may be superseded.
+        private ConditionalWeakTable<ToggleButton, string> _railAppliedNames = new();
 
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
@@ -167,9 +181,10 @@ namespace Crystal.UI.Controls
                     // yet at generation time: retry once when the dispatcher drains past
                     // layout, instead of waiting for a Loaded event a detached toggle
                     // never gets.
-                    if (!_railRetryScheduled && NavigationItemsControl is not null)
+                    if (!_railRetryScheduled && _railRetryCount < MaxRailNameRetries && NavigationItemsControl is not null)
                     {
                         _railRetryScheduled = true;
+                        _railRetryCount++;
                         NavigationItemsControl.Dispatcher.BeginInvoke(
                             System.Windows.Threading.DispatcherPriority.Background,
                             new Action(() =>
@@ -178,9 +193,17 @@ namespace Crystal.UI.Controls
                                 ApplySynthesizedRailNames();
                             }));
                     }
+                    else if (!_railRetryScheduled && !_railRetryTracedMissingToggle)
+                    {
+                        _railRetryTracedMissingToggle = true;
+                        System.Diagnostics.Trace.TraceWarning("Crystal.UI: a NavigationRail toggle stayed unrealized after the bounded synthesized-name retries; its name is applied on the next items/property change instead of polling forever (round-15 F15-CMP-15).");
+                    }
 
                     continue;
                 }
+
+                // A realized toggle ends the retry streak for this generation pass.
+                _railRetryCount = 0;
 
                 if (_railObservedItems.Add(navigationItem) && navigationItem is INotifyPropertyChanged notifying)
                 {
@@ -191,10 +214,22 @@ namespace Crystal.UI.Controls
                 {
                     // A real label supersedes any synthesized name (round-13 F13-CMP-07):
                     // forget the synthesis so clearing the label later re-synthesizes.
+                    // An authored toggle name the rail did not apply wins over the label
+                    // (round-15 F15-CMP-16): consumer-authored names are never overwritten.
                     _railSynthesizedItems.Remove(navigationItem);
-                    if (AutomationProperties.GetName(toggle) != navigationItem.Label)
+                    var currentName = AutomationProperties.GetName(toggle);
+                    var appliedByRail = _railAppliedNames.TryGetValue(toggle, out var appliedLabel)
+                                        && string.Equals(appliedLabel, currentName, StringComparison.Ordinal);
+                    if (!string.IsNullOrWhiteSpace(currentName) && !appliedByRail)
+                    {
+                        continue;
+                    }
+
+                    if (currentName != navigationItem.Label)
                     {
                         AutomationProperties.SetName(toggle, navigationItem.Label);
+                        _railAppliedNames.Remove(toggle);
+                        _railAppliedNames.Add(toggle, navigationItem.Label);
                     }
 
                     continue;
@@ -208,6 +243,17 @@ namespace Crystal.UI.Controls
                 // Always yields a name (round-13 F13-A11Y-01): an authored shape (string icon,
                 // named element/descendant) wins, otherwise the localized positional generic
                 // name \u2014 a rail toggle is never left unnamed.
+                // Respect an authored toggle name the rail did not apply (round-15
+                // F15-CMP-16): synthesized names never overwrite consumer-authored names.
+                var existingName = AutomationProperties.GetName(toggle);
+                var railApplied = _railAppliedNames.TryGetValue(toggle, out var appliedSynthesized)
+                                  && string.Equals(appliedSynthesized, existingName, StringComparison.Ordinal);
+                if (!string.IsNullOrWhiteSpace(existingName) && !railApplied)
+                {
+                    _railSynthesizedItems.Add(navigationItem);
+                    continue;
+                }
+
                 var synthesizedName = SynthesizeRailItemName(navigationItem, toggle, i, items.Count);
                 // Deterministic against binding timing (round-12 F12-CMP-12 follow-up):
                 // the template's {Binding Label} would re-push its null over a plain
@@ -215,6 +261,8 @@ namespace Crystal.UI.Controls
                 // binding; later Label/Icon changes re-apply through OnRailItemPropertyChanged.
                 System.Windows.Data.BindingOperations.ClearBinding(toggle, AutomationProperties.NameProperty);
                 AutomationProperties.SetName(toggle, synthesizedName);
+                _railAppliedNames.Remove(toggle);
+                _railAppliedNames.Add(toggle, synthesizedName);
                 _railSynthesizedItems.Add(navigationItem);
             }
         }
@@ -269,6 +317,9 @@ namespace Crystal.UI.Controls
 
             _railObservedItems.Clear();
             _railSynthesizedItems.Clear();
+            _railAppliedNames = new ConditionalWeakTable<ToggleButton, string>();
+            _railRetryCount = 0;
+            _railRetryTracedMissingToggle = false;
         }
 
         private ToggleButton? FindRailToggle(FirstLevelNavigationItem item)

@@ -128,6 +128,12 @@ namespace Crystal.UI.Controls
         private static readonly SineEase _sharedSineEase = CreateFrozenSineEase();
 
         private PopupEx? _popup;
+
+        private bool _popupTransitionRaising;
+
+        /// <summary>Whether the template's popup part is present (round-15 F15-CMP-14):
+        /// without PART_Popup a programmatic open would report Expanded with no visual popup.</summary>
+        internal bool HasPopupPart => _popup is not null;
         private ContentControl? _popupContentControl;
         private ToggleButton? _toggleButton;
         private bool _toggleNameAppliedByCode;
@@ -377,13 +383,38 @@ namespace Crystal.UI.Controls
 
             VisualStateManager.GoToState(popupBox, isOpen ? PopupIsOpenStateName : PopupIsClosedStateName, true);
 
-            if (UIElementAutomationPeer.FromElement(popupBox) is PopupBoxAutomationPeer peer)
-                peer.RaiseExpandCollapseAutomationEvent(!isOpen, isOpen);
+            popupBox.RaisePopupTransition(isOpen);
+        }
 
-            if (isOpen)
-                popupBox.OnOpened();
-            else
-                popupBox.OnClosed();
+        private void RaisePopupTransition(bool isOpen)
+        {
+            if (_popupTransitionRaising)
+            {
+                // Nested transition: an Opened/Closed handler flipped IsPopupOpen while
+                // this raise was in flight. The outer pass re-reads the current value
+                // below and raises the settling transition after its own, so subscribers
+                // observe Opened before Closed, never inverted (round-15 F15-CMP-14).
+                return;
+            }
+
+            _popupTransitionRaising = true;
+            try
+            {
+                if (UIElementAutomationPeer.FromElement(this) is PopupBoxAutomationPeer peer)
+                    peer.RaiseExpandCollapseAutomationEvent(!isOpen, isOpen);
+
+                if (isOpen)
+                    OnOpened();
+                else
+                    OnClosed();
+            }
+            finally
+            {
+                _popupTransitionRaising = false;
+            }
+
+            if (IsPopupOpen != isOpen)
+                RaisePopupTransition(IsPopupOpen);
         }
 
         private static void OnPlacementPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -489,6 +520,12 @@ namespace Crystal.UI.Controls
         {
             if (!IsEnabled())
                 throw new ElementNotEnabledException();
+
+            if (!PopupBoxOwner.HasPopupPart)
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox Expand() was called on a control whose template has no PART_Popup part; the popup cannot open.");
+                throw new ElementNotAvailableException();
+            }
 
             PopupBoxOwner.SetCurrentValue(PopupBox.IsPopupOpenProperty, true);
         }

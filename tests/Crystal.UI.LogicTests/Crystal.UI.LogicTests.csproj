@@ -29,6 +29,8 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
     <Compile Include="ClashCsvExportTests.cs" />
     <Compile Include="PendingRaiseQueueTests.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\RaiseOutcome.cs" Link="RaiseOutcome.cs" />
+    <Compile Include="RaiseOutcomeTests.cs" />
     <Compile Include="TemplateHostCompletenessTests.cs" />
     <Compile Include="RevitPluginGuideTests.cs" />
   </ItemGroup>

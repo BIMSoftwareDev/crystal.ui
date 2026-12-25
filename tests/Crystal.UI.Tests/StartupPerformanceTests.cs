@@ -29,9 +29,9 @@ namespace Crystal.UI.Tests;
 /// current budgets (docs/PERF.md is the source of truth): Icons.json parse 400 ms (+ index under
 /// 3.1M chars); theme build 200 ms on net8/net48 and 350 ms on net10; 50 Cards creation 600 ms /
 /// resize 300 ms; theme switch 150 ms per direction; cache-cleared geometry re-parse 25 ms;
-/// window Show 500 ms; theme switch 150 ms pumped per direction plus an 80 ms
+/// window Show 500 ms; theme switch 150 ms dispatcher-drained per direction plus an 80 ms
 /// SetTheme-only sub-budget; allocation budgets (net8/net10) icons 48 MB, theme 24 MB,
-/// cards 24 MB, theme switch 6 MB; TreeView absent-pending settle charter 750 ms.
+/// cards 24 MB, theme switch 6 MB; TreeView absent-pending settle: 250 ms charter assert (750 ms rerun-guidance ceiling).
 /// The window budget is relative with an absolute cap (round-6 F6-QA-03, F6-PERF-02, retuned
 /// round-9 F9-PERF-01): a window must cost less than half of the theme build measured in the same
 /// run AND less than ThemeBudget/4 (50/87/50 ms), so a window that secretly rebuilt the theme
@@ -360,19 +360,28 @@ public class StartupPerformanceTests
                 for (var i = 0; i < 3; i++)
                 {
                     ShadowOpacityMaskConverter.ClearMaskCache();
+                    // Distinctness precomputed outside the timed region (round-15 F15-PERF-11):
+                    // the 50 fractional pairs are built and asserted first, so the stopwatch
+                    // below measures only the resize assignments + render.
+                    var plannedSizes = new List<(double Width, double Height)>();
+                    for (var plannedIndex = 0; plannedIndex < 50; plannedIndex++)
+                    {
+                        var index = (i * 50) + plannedIndex;
+                        plannedSizes.Add((150 + (index * 3.7), 90 + (index * 1.31)));
+                    }
+
+                    Assert.Equal(50, plannedSizes.Distinct().Count());
+
                     var sw = Stopwatch.StartNew();
                     var cardIndex = 0;
-                    var sizes = new HashSet<(double, double)>();
                     foreach (Card card in host.Children)
                     {
-                        var index = (i * 50) + cardIndex;
-                        card.Width = 150 + (index * 3.7);
-                        card.Height = 90 + (index * 1.31);
-                        sizes.Add((card.Width, card.Height));
+                        var (width, height) = plannedSizes[cardIndex];
+                        card.Width = width;
+                        card.Height = height;
                         cardIndex++;
                     }
 
-                    Assert.Equal(50, sizes.Count);
                     VisualTestHost.Render(host, 96);
                     sw.Stop();
                     bestResize = Math.Min(bestResize, sw.Elapsed.TotalMilliseconds);
@@ -401,7 +410,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (cold first creation rep {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocText(cardsAllocMb, CardsAllocBudgetMb)})";
+        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (first creation rep (process-warm) {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocText(cardsAllocMb, CardsAllocBudgetMb)})";
         _output.WriteLine(line);
         WriteSummary("cards", line);
 
@@ -478,7 +487,7 @@ public class StartupPerformanceTests
                 ThemeManager.SetTheme(CrystalThemeVariant.Light);
                 window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
 
-                // Per-direction bests with a render pump after each switch (round-9 F9-PERF-04).
+                // Per-direction bests with the dispatcher drained after each switch (content render, round-15 F15-PERF-08; round-9 F9-PERF-04).
                 // Round-14 F14-PERF-01 methodology: rep 0 is a settle rep whose timings are
                 // discarded (composition after warmup is still draining); reps 1-3 take the
                 // minima. The SetTheme-only duration is timed separately (pump excluded) and
@@ -523,7 +532,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var switchLine = $"Theme switch (populated window, pumped): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocText(switchAllocLightMb, ThemeSwitchAllocBudgetMb)})";
+        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocText(switchAllocLightMb, ThemeSwitchAllocBudgetMb)})";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
@@ -643,7 +652,10 @@ public class StartupPerformanceTests
         _output.WriteLine(line);
         WriteSummary("treeview-pending", line);
 
-        Assert.True(bestMs < TreeViewAbsentBudgetMs, $"Absent-target pending selection took {bestMs:F1} ms to settle on a {nodes}-node tree (budget {TreeViewAbsentBudgetMs} ms)");
+        // Charter assert (round-15 F15-PERF-09): 250 ms is still >20x the worst recorded
+        // leg, so the settle budget binds; the 750 ms ceiling stays documented rerun
+        // guidance for slow pools (mirrors the theme-switch protocol), not the assert.
+        Assert.True(bestMs < 250, $"Absent-target pending selection took {bestMs:F1} ms to settle on a {nodes}-node tree (charter assert 250 ms; rerun guidance ceiling {TreeViewAbsentBudgetMs} ms)");
     }
 
     private sealed class AbsentNode(string name)
@@ -722,8 +734,13 @@ public class StartupPerformanceTests
         _output.WriteLine(geometryLine);
         WriteSummary("first-geometry", geometryLine);
 
-        Assert.True(parsed >= 8 && elapsed < FirstGeometryBudgetMs,
-            $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms)");
+        // Full-sample gate (round-15 F15-PERF-06): with the full icon set present the
+        // sample is exactly the 18 longest-path kinds (None excluded), and the cache
+        // observability counter must report at least the sampled kinds after the reps.
+        Assert.True(parsed == 18 && elapsed < FirstGeometryBudgetMs,
+            $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample)");
+        StaRunner.Run(() => Assert.True(PackIconDataFactory.CachedGeometryCount >= parsed,
+            $"Geometry cache should hold at least the {parsed} sampled kinds, holds {PackIconDataFactory.CachedGeometryCount}"));
     }
 
     /// <summary>Real Show/render price (round-7 F7-PERF-03): CrystalWindow is a layered window

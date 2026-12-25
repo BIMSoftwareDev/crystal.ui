@@ -9,10 +9,26 @@ namespace CrystalRevitPlugin;
 /// </summary>
 public partial class ClashPaneView : UserControl
 {
-    private ClashPaneViewModel _viewModel = new();
+    private ClashPaneViewModel _viewModel;
+
+    private readonly Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? _externalSearchRaiser;
+    private readonly Action<ClashPaneViewModel>? _pendingRemover;
+    private readonly string? _searchLogPath;
 
     public ClashPaneView()
+        : this(null, null, null)
     {
+    }
+
+    internal ClashPaneView(
+        Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? externalSearchRaiser,
+        Action<ClashPaneViewModel>? pendingRemover,
+        string? searchLogPath)
+    {
+        _externalSearchRaiser = externalSearchRaiser;
+        _pendingRemover = pendingRemover;
+        _searchLogPath = searchLogPath;
+        _viewModel = new ClashPaneViewModel(externalSearchRaiser, pendingRemover, searchLogPath);
         // Revit has no System.Windows.Application (Application.Current == null), so the shared
         // theme is merged into the control's own resources before the XAML is parsed.
         Resources.MergedDictionaries.Add(UiTheme.Shared);
@@ -27,14 +43,14 @@ public partial class ClashPaneView : UserControl
         // Re-arm (round-13 F13-CON-02): hide/show or dock/float reparenting fires
         // Unloaded/Loaded on this same instance; the torn-down ViewModel (and its disposed
         // snackbar queue) must be replaced or Run would stay dead until Revit restarts.
-        // The fresh instance re-wires itself through SearchWiring in its constructor.
+        // The fresh instance receives the same injected delegates from this view.
         if (_viewModel.IsTornDown)
         {
             // Preserve the user's state across the swap (round-14 F14-CON-03): sets,
             // tolerance, last status and results carry over; only the disposed queue /
             // cancellation machinery is fresh in the new instance.
             var tornDown = _viewModel;
-            _viewModel = new ClashPaneViewModel();
+            _viewModel = new ClashPaneViewModel(_externalSearchRaiser, _pendingRemover, _searchLogPath);
             _viewModel.RestoreStateFrom(tornDown);
             DataContext = _viewModel;
         }

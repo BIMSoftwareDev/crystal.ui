@@ -440,8 +440,13 @@ public class AccessibilityFocusTests
     // AutomationProperties.Name — it must be set on the element (or in its style). The candidates are
     // derived from the theme XAML: a button whose content is an icon (a PackIcon, a Path, or a
     // ButtonAssist leading/trailing icon) and no text.
+    // ExpanderHeaderToggleButton joins the candidate set (round-15 F15-A11Y-09): the
+    // Expander header is a real toggle whose content is the consumer Header binding, so
+    // the TemplateBinding exemption in the fact applies to it exactly as to buttons.
+    // MenuItem stays out: its screen-reader name is its Header via the menu peer, not an
+    // icon-content shape this text scan can judge.
     private static readonly Regex _buttonStart =
-        new(@"<(Button|ToggleButton|RepeatButton)\b[^>]*>", RegexOptions.Singleline | RegexOptions.Compiled);
+        new(@"<(Button|ToggleButton|RepeatButton|ExpanderHeaderToggleButton)\b[^>]*>", RegexOptions.Singleline | RegexOptions.Compiled);
 
     private static readonly Regex _styleRef =
         new(@"Style=""\{(?:Static|Dynamic)Resource\s+([^}]+)\}""", RegexOptions.Compiled);
@@ -560,6 +565,14 @@ public class AccessibilityFocusTests
     // Composites and hosts: keyboard focus belongs to their child elements, which carry
     // their own rings; tabbing into the container standalone is not a supported scenario
     // (round-7 F7-QA-02 follow-up — the list is the guard's whole exemption surface).
+    // Justification (round-15 F15-A11Y-07): every entry is a composite or host control
+    // (badge/banner/card/dialog chrome, tab/tree/window hosts, DialogHost/DrawerHost,
+    // navigation hosts, PopupBox, ProgressControl, Snackbar, Tag) whose own surface is
+    // not itself tabbable — focus lands on a child part that draws its own ring, or the
+    // control is display-only. The set is pinned verbatim by
+    // Composite_focus_exemptions_are_pinned, so adding an entry is a reviewed decision,
+    // never a silent skip; unstyled BCL controls are disclosed as unsupported-by-theme
+    // in docs/A11Y-FOCUS.md.
     private static readonly HashSet<string> _compositeExemptions = new(StringComparer.Ordinal)
     {
         "Crystal.UI.Controls.Badge", "Crystal.UI.Controls.Badged", "Crystal.UI.Controls.Banner",
@@ -668,6 +681,11 @@ public class AccessibilityFocusTests
     // RepeatButton, Thumb, Separator) are evaluated by the text guard over the theme XAML; the
     // built guard cannot resolve their DynamicResource paint/thickness in an unconnected
     // LoadContent tree, so it delegates those types to the text guard instead of false-failing.
+    // Justification (round-15 F15-A11Y-07): every entry is a BCL container or
+    // delegating type whose focus visual belongs to its items/content parts (or to
+    // the text guard for the custom-key styles above); none is skipped silently —
+    // the set is pinned verbatim by the fact below and unstyled BCL controls are
+    // disclosed as unsupported-by-theme in docs/A11Y-FOCUS.md.
     private static readonly HashSet<string> _bclDelegatingExemptions = new(StringComparer.Ordinal)
     {
         "System.Windows.Controls.ContextMenu", "System.Windows.Controls.DataGrid",

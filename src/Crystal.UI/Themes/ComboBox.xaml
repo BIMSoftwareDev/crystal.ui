@@ -18,7 +18,7 @@
         <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
         <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
         <Setter Property="FontWeight" Value="Regular" />
-        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Badge}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="MaxDropDownHeight" Value="280" />

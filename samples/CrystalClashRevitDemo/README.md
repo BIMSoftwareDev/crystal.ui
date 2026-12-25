@@ -21,7 +21,7 @@ The table data is `Models/DemoClashData.cs` (the same rows as in the screenshots
 ## Screenshots (`screenshots/`)
 
 - `01-search.png` — clash search
-- `02-results.png` — check results
+- `02-results.png` — ClashCheck · Clash search results (demo data)
 - `03-detail.png` — the C-012 clash card
 - `04-rules-dark.png` — clash rules in the dark theme
 
@@ -31,6 +31,8 @@ be run. The previews mirror the Crystal.UI theme one-to-one: the tokens are take
 in the repository (background `#FFFFFF`/`#0D1117`, card `#FFFFFF`/`#151B23`, border `#E0E6EB`/`#2F3742`, control and field border `#818B98`/`#656C76`, primary `#0969DA`/`#1F6FEB`
 etc.), the fonts are the same Inter / Comfortaa / Geist Mono that are embedded in the library itself.
 The XAML windows in this project are shipped code: on Windows they produce the same windows.
+
+Preview fidelity (round-15 F15-UXW-01/F15-UXW-05): the HTML previews mirror the live XAML one-to-one — titles, subtitles and disabled states included. Buttons that are `IsEnabled="False"` in XAML render `disabled` in the previews: search (New set, set chevrons, swap sets), results (Export to Excel, Export HTML report), detail (Show in Revit, Isolate pair, Compare with the previous run, Copy report, Save), rules (Add rule, Save rules, remove-pair icons) — each carries its live ToolTip reason in XAML. Preview formats are English canonical: comma thousands separators, dot decimals, `12 Jun · 09:41` dates, title-case severity labels (`Critical` / `Needs review`).
 
 ## Hosting note (standalone sample vs Revit)
 

@@ -14,7 +14,7 @@
     <Style x:Key="Crystal.SwitchCheckBox.GH" TargetType="{x:Type CheckBox}" BasedOn="{StaticResource Crystal.SwitchCheckBox}">
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Secondary}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
         <Setter Property="controls:CheckBoxAssist.IndicatorWidth" Value="34" />
         <Setter Property="controls:CheckBoxAssist.CornerRadius" Value="5" />
         <Setter Property="Template">

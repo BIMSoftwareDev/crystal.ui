@@ -633,6 +633,10 @@ asserted in `tools/contrast_audit.py`).
 
 ## Metrics (`Themes/Tokens/Metrics.xaml`)
 
+Motion durations are referenced with `StaticResource` everywhere except `DialogHost.xaml` and
+`DrawerHost.xaml`, which use `DynamicResource` so the reduced-motion runtime switch reaches
+their storyboards (round-15 F15-DSGN-05; the discipline is also stated in `Themes/Tokens/Metrics.xaml`).
+
 | Key | Value |
 | --- | --- |
 | `Crystal.FontFamily.Sans` | Inter |

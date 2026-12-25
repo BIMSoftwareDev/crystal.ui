@@ -159,4 +159,7 @@
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Zavřít oznámení</value></data>
   <data name="Navigation.RailItem" xml:space="preserve"><value>Položka navigace {0} z {1}</value></data>
+  <data name="TextBox.CharacterCounterFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
 </root>

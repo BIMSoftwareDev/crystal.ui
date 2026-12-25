@@ -432,6 +432,8 @@ FodyWeavers.xsd
 
 # Visual regression actuals (written on mismatch; baselines are committed)
 tests/Crystal.UI.Tests/VisualBaselines/**/*.actual.png
+tests/Crystal.UI.Tests/PublicApi.snapshot.actual.txt
+TestResults/
 
 !docs/releases/
 !docs/releases/*.md

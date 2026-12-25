@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -161,7 +162,7 @@ namespace Crystal.UI.Controls
             var maxLength = values.Length > 1 && values[1] is int max ? max : 0;
 
             return maxLength > 0
-                ? string.Format(culture, "{0} / {1}", length, maxLength)
+                ? string.Format(culture, CrystalStrings.TextBoxCharacterCounterFormat, length, maxLength)
                 : length.ToString(culture);
         }
 

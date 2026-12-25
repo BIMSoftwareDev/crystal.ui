@@ -169,6 +169,7 @@ namespace Crystal.UI.Controls
                 return existing;
 
             var transform = new TranslateTransform();
+            // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
             element.RenderTransform = transform;
             return transform;
         }

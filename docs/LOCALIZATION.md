@@ -113,7 +113,9 @@ captions, the `ProgressControl` cancel text, the `Actionbar` selection format an
 inside the control templates (`{x:Static loc:CrystalStrings.*}` captions, tooltips and automation names)
 are resolved when the template is applied to a control. So setting the culture after the library's types
 were first touched (for example when the language setting is read inside a single command) still reaches
-every control created afterwards. The theme object itself holds no localized strings, so it does not need to be rebuilt after a
+every control created afterwards. Template `{x:Static}` strings are captured when the template is first
+applied to a control instance, so an already-realized control keeps its captured strings until its
+template is re-applied (the accepted-freeze contract below; round-15 F15-I18N-02). The theme object itself holds no localized strings, so it does not need to be rebuilt after a
 culture switch.
 
 **Accepted freeze on an idle runtime switch (round-14 F14-CMP-10/F14-A11Y-04).** A culture switch while a

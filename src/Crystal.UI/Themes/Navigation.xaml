@@ -19,7 +19,7 @@
         <Setter Property="SelectionBackground" Value="{DynamicResource Crystal.Brush.Primary}" />
         <Setter Property="SelectionForeground" Value="{DynamicResource Crystal.Brush.Primary.Foreground}" />
         <Setter Property="LabelForeground" Value="{DynamicResource Crystal.Brush.Foreground}" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Popover.Menu}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:SideNavigation}">

@@ -31,8 +31,9 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
-          # ls-remote below needs the token (F9-OPS-02); checkout removes it in the post step.
-          persist-credentials: true
+          # No persisted token (round-15 F15-OPS-05): the repository is public, so the
+          # ls-remote verification below needs no credentials.
+          persist-credentials: false
 
       - name: Verify the tag (strict shape, annotated, on main)
         env:
@@ -177,6 +178,21 @@ jobs:
           } finally { $zip.Dispose() }
           $asm = [System.Reflection.Assembly]::LoadFrom($tmpDll)
           $found = @{}
+          # Icons.json is embedded as a direct manifest resource (EmbeddedResource), not a
+          # .g.resources Page entry like the fonts - hash it from its manifest stream first
+          # (round-15 F15-UP-01; searching only .g.resources could never find it).
+          foreach ($name in $asm.GetManifestResourceNames()) {
+            if ($name -like '*Icons.json') {
+              $stream = $asm.GetManifestResourceStream($name)
+              if ($stream) {
+                try {
+                  $sha = [System.Security.Cryptography.SHA256]::Create()
+                  try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+                } finally { $stream.Dispose() }
+                $found['third-party/lucide-icons'] = $hash
+              }
+            }
+          }
           foreach ($name in $asm.GetManifestResourceNames()) {
             if ($name -like '*.g.resources') {
               $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($name))
@@ -203,10 +219,16 @@ jobs:
           }
           Write-Host "embedded third-party hashes verified against the SBOM ($($expected.Count) components)"
 
+      - name: Setup .NET (pinned by global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
       - name: Push to nuget.org
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
+          set -euo pipefail
           if [ -z "$NUGET_API_KEY" ]; then
             echo "::error::NUGET_API_KEY is not set — add the repository secret first"
             exit 1
@@ -235,6 +257,17 @@ jobs:
             done
             if [ -z "$live" ]; then
               echo "::error::nuget.org flat-container index for $id does not list version $version after the push"
+              exit 1
+            fi
+            # Hash credibility beyond presence (round-15 F15-OPS-01): served bytes must
+            # match the flat-container .sha512 sidecar (base64), decoded to hex here.
+            pkg="https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg"
+            curl -fsSL "$pkg" -o "/tmp/$id.$version.nupkg"
+            expected512="$(curl -fsSL "$pkg.sha512" | tr -d '\r\n')"
+            actual512="$(sha512sum "/tmp/$id.$version.nupkg" | cut -d' ' -f1)"
+            expectedHex="$(printf '%s' "$expected512" | base64 -d | od -An -tx1 | tr -d ' \n')"
+            if [ "$actual512" != "$expectedHex" ]; then
+              echo "::error::nuget.org package hash mismatch for $id $version (flat-container .sha512 does not match the served package)"
               exit 1
             fi
           done

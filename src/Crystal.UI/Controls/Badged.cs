@@ -245,6 +245,7 @@ namespace Crystal.UI.Controls
             _badge = GetTemplateChild(BadgePartName) as Badge;
             if (_badge is not null)
             {
+                // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
                 _badge.RenderTransform = _badgeTranslate;
                 _badge.SizeChanged += OnBadgeSizeChanged;
                 SyncOptionalBrushes();

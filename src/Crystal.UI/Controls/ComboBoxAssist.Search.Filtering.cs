@@ -162,9 +162,27 @@ namespace Crystal.UI.Controls
 
             if (!string.IsNullOrEmpty(propertyPath))
             {
-                var accessor = PropertyAccessorCache.GetOrAdd(
-                    (item.GetType(), propertyPath!),
-                    static key => BuildFastPropertyGetter(key.OwnerType, key.PropertyPath));
+                var cacheKey = (OwnerType: item.GetType(), PropertyPath: propertyPath!);
+                if (!PropertyAccessorCache.TryGetValue(cacheKey, out var accessor))
+                {
+                    accessor = BuildFastPropertyGetter(cacheKey.OwnerType, cacheKey.PropertyPath);
+                    if (accessor is not null)
+                    {
+                        // Bounded, nulls never cached (round-15 F15-ARCH-07): a miss is
+                        // rebuilt next time instead of pinning a null forever, and past
+                        // the cap one arbitrary entry is evicted.
+                        if (PropertyAccessorCache.Count >= MaxPropertyAccessors)
+                        {
+                            foreach (var stale in PropertyAccessorCache.Keys)
+                            {
+                                PropertyAccessorCache.TryRemove(stale, out _);
+                                break;
+                            }
+                        }
+
+                        PropertyAccessorCache.TryAdd(cacheKey, accessor);
+                    }
+                }
 
                 if (accessor is not null)
                     return accessor(item)?.ToString();

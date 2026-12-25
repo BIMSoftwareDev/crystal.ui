@@ -98,6 +98,7 @@ namespace Crystal.UI.Controls
             if (_rootElement is not null)
             {
                 _slideTransform = new TranslateTransform(0d, 0d);
+                // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
                 _rootElement.RenderTransform = _slideTransform;
                 _rootElement.RenderTransformOrigin = new Point(0.5, 0.5);
             }

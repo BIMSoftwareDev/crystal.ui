@@ -45,7 +45,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border.Muted}" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="8,0,8,0" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Button.Xs}" />
         <Setter Property="MinHeight" Value="{DynamicResource Crystal.ControlHeight.Md}" />
         <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
         <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />

@@ -195,6 +195,30 @@ public class DirectionalMarginTokenCompletenessTests
             tokenValues.Add(match.Groups[2].Value.Trim());
         }
 
+        // Thickness-normalized comparison (round-15 F15-DSGN-01): 1/2/4-component
+        // values expand to the same four sides, so "6,0" and "6,0,6,0" are one value.
+        static string? NormalizeThickness(string value)
+        {
+            var parts = value.Split(',').Select(part => part.Trim()).ToArray();
+            return parts.Length switch
+            {
+                1 => string.Join(",", parts[0], parts[0], parts[0], parts[0]),
+                2 => string.Join(",", parts[0], parts[1], parts[0], parts[1]),
+                4 => string.Join(",", parts),
+                _ => null,
+            };
+        }
+
+        var normalizedTokenValues = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var tokenValue in tokenValues)
+        {
+            var normalized = NormalizeThickness(tokenValue);
+            if (normalized is not null)
+            {
+                normalizedTokenValues.Add(normalized);
+            }
+        }
+
         var offenders = new List<string>();
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
@@ -202,7 +226,8 @@ public class DirectionalMarginTokenCompletenessTests
             foreach (Match match in Regex.Matches(text, "\\b(?:Margin|Padding)=\"([^\"]+)\""))
             {
                 var value = match.Groups[1].Value;
-                if (value.Contains('{') || !tokenValues.Contains(value))
+                var normalizedValue = NormalizeThickness(value);
+                if (value.Contains('{') || normalizedValue is null || !normalizedTokenValues.Contains(normalizedValue))
                 {
                     continue;
                 }
@@ -210,6 +235,27 @@ public class DirectionalMarginTokenCompletenessTests
                 var line = text.Substring(0, match.Index).Count(c => c == '\n') + 1;
                 var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1);
                 offenders.Add($"{relative}:{line} literal \"{value}\" equals a margin/padding token value - use the token");
+            }
+        }
+
+        // Setter form (round-15 F15-DSGN-01): Property="Margin|Padding" Value="..."
+        // (including TargetName setters) bypassed the attribute-form guard above; the
+        // same token-equal rule now covers both spellings, on comment-stripped text.
+        var setterPattern = new Regex("<Setter\\b[^>]*Property=\"(Margin|Padding)\"[^>]*Value=\"([^\"]+)\"");
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in setterPattern.Matches(text))
+            {
+                var value = match.Groups[2].Value.Trim();
+                var normalized = NormalizeThickness(value);
+                if (value.Contains('{') || normalized is null || !normalizedTokenValues.Contains(normalized))
+                {
+                    continue;
+                }
+
+                var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1);
+                offenders.Add($"{relative} setter {match.Groups[1].Value}=\"{value}\" equals a margin/padding token value - use the token");
             }
         }
 
@@ -243,11 +289,185 @@ public class DirectionalMarginTokenCompletenessTests
             {
                 offenders.Add(relative + ": literal BorderThickness - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
             }
+
+            // Setter form (round-15 F15-DSGN-02): Property="BorderThickness" Value="1"
+            // bypassed the attribute-form check above; both spellings are token-only now
+            // (uniform-1 variants included), on comment-stripped text.
+            var setterText = StripXamlComments(text);
+            foreach (Match match in Regex.Matches(setterText, "<Setter\\b[^>]*Property=\"BorderThickness\"[^>]*Value=\"(1|3|1\\.0|1,1,1,1)\""))
+            {
+                offenders.Add(relative + ": setter BorderThickness=\"" + match.Groups[1].Value + "\" - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
+            }
         }
 
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
 
+
+
+    [Fact]
+    public void CornerRadius_literals_match_the_pinned_optical_exemption_inventory()
+    {
+        // Exemption inventory (round-15 F15-DSGN-04): every literal CornerRadius is a
+        // pinned optical/size-variant site — micro-optical radii (switch thumb 0.75,
+        // cell 1.5), size-variant scales (GridSplitter, tab, TreeView item), pill/badge
+        // optics (DialogHost/Tag/Window badges) and PackIcon clipping radii. There is no
+        // Crystal.CornerRadius token scale to migrate to, so the inventory is the guard:
+        // any new literal (or a changed count) fails here until it is tokenized or
+        // consciously pinned with a reason.
+        var expected = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Banner.xaml|0"] = 1,
+            ["CheckBox.SwitchGH.xaml|0.75"] = 1,
+            ["DataGrid.Cells.xaml|1.5"] = 1,
+            ["DialogHost.Control.xaml|8"] = 1,
+            ["GridSplitter.xaml|2"] = 2,
+            ["GridSplitter.xaml|4"] = 1,
+            ["PackIcon.xaml|0"] = 1,
+            ["PackIcon.xaml|10"] = 1,
+            ["PackIcon.xaml|4"] = 1,
+            ["PackIcon.xaml|6"] = 3,
+            ["PackIcon.xaml|8"] = 1,
+            ["PackIcon.xaml|999"] = 1,
+            ["Tab.Item.Template.xaml|1"] = 1,
+            ["Tab.Item.Template.xaml|10"] = 1,
+            ["Tab.Item.Template.xaml|9"] = 1,
+            ["Tag.Parts.xaml|7"] = 2,
+            ["Tag.Parts.xaml|8"] = 2,
+            ["Tag.Parts.xaml|9"] = 2,
+            ["TreeView.Item.xaml|10"] = 1,
+            ["TreeView.Item.xaml|2"] = 1,
+            ["TreeView.Item.xaml|9"] = 1,
+            ["Window.xaml|4"] = 1,
+        };
+        Assert.Equal(expected, LiteralInventory("CornerRadius"));
+    }
+
+    [Fact]
+    public void KeyTime_literals_match_the_pinned_inventory()
+    {
+        // KeyTime inventory (round-15 F15-DSGN-06): these literals are loop-phase
+        // proportions (ProgressBar indeterminate cycles, identically phased) and short
+        // transition keyframes (Badge/DialogHost/Expander), not values on the Motion
+        // duration scale — pinning them keeps the distinction explicit instead of
+        // letting new off-scale literals appear undocumented.
+        var expected = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Badge.xaml|0:0:0"] = 2,
+            ["Badge.xaml|0:0:0.2"] = 2,
+            ["DialogHost.xaml|0"] = 2,
+            ["DialogHost.xaml|0:0:0"] = 1,
+            ["DialogHost.xaml|0:0:0.12"] = 1,
+            ["Expander.xaml|0"] = 5,
+            ["Expander.xaml|0:0:0.15"] = 1,
+            ["Expander.xaml|0:0:0.3"] = 2,
+            ["ProgressBar.Circular.xaml|0:0:0"] = 2,
+            ["ProgressBar.Circular.xaml|0:0:0.7"] = 2,
+            ["ProgressBar.Circular.xaml|0:0:1.4"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:0"] = 4,
+            ["ProgressBar.Linear.xaml|0:0:0.6"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:0.75"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:1.25"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:1.35"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:1.95"] = 2,
+            ["ProgressBar.Linear.xaml|0:0:2"] = 2,
+        };
+        Assert.Equal(expected, LiteralInventory("KeyTime"));
+    }
+
+    private Dictionary<string, int> LiteralInventory(string attributeName)
+    {
+        var root = RepoRoot();
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1).Replace('\\', '/');
+            void Count(string value)
+            {
+                var key = relative + "|" + value.Trim();
+                counts[key] = counts.TryGetValue(key, out var count) ? count + 1 : 1;
+            }
+
+            foreach (Match match in Regex.Matches(text, "\\b" + attributeName + "=\"([^\"]+)\""))
+            {
+                if (!match.Groups[1].Value.Contains('{'))
+                {
+                    Count(match.Groups[1].Value);
+                }
+            }
+
+            foreach (Match match in Regex.Matches(text, "<Setter\\b[^>]*Property=\"" + attributeName + "\"[^>]*Value=\"([^\"]+)\""))
+            {
+                if (!match.Groups[1].Value.Contains('{'))
+                {
+                    Count(match.Groups[1].Value);
+                }
+            }
+        }
+
+        return counts;
+    }
+
+
+    [Fact]
+    public void PackIcon_icon_size_setters_use_icon_size_tokens_when_a_token_exists()
+    {
+        // Narrow size-token guard (round-15 F15-DSGN-09 remainder): only the PackIcon
+        // IconSize setters have unambiguous token meaning. Values with a
+        // Crystal.Icon.Size.* token must use it; 20/24 stay literal because no token
+        // exists for them. The Width/Height ladder beside them is the container scale
+        // definition (comment in PackIcon.xaml), not a token candidate.
+        var root = RepoRoot();
+        var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var tokenValues = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(metrics, "x:Key=\"Crystal\\.Icon\\.Size[^\"]*\"[^>]*>\\s*([^<]+?)\\s*<"))
+        {
+            tokenValues.Add(match.Groups[1].Value.Trim());
+        }
+
+        Assert.True(tokenValues.Count >= 3, "Crystal.Icon.Size tokens must exist in Metrics.xaml");
+
+        var packIcon = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "PackIcon.xaml")));
+        var offenders = new List<string>();
+        foreach (Match match in Regex.Matches(packIcon, "<Setter\\b[^>]*Property=\"IconSize\"[^>]*Value=\"([^\"]+)\""))
+        {
+            var value = match.Groups[1].Value.Trim();
+            if (!value.Contains('{') && tokenValues.Contains(value))
+            {
+                offenders.Add($"PackIcon.xaml setter IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+            }
+        }
+
+        Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
+    }
+
+
+    [Fact]
+    public void DynamicResource_motion_durations_are_confined_to_dialog_and_drawer_hosts()
+    {
+        // Motion discipline (round-15 F15-DSGN-05): Crystal.Motion.* is StaticResource
+        // everywhere except DialogHost.xaml/DrawerHost.xaml, whose DynamicResource
+        // references let the reduced-motion runtime switch reach live storyboards.
+        var root = RepoRoot();
+        var offenders = new List<string>();
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            var name = Path.GetFileName(file);
+            if (name is "DialogHost.xaml" or "DrawerHost.xaml")
+            {
+                continue;
+            }
+
+            var text = StripXamlComments(File.ReadAllText(file));
+            if (text.Contains("{DynamicResource Crystal.Motion."))
+            {
+                offenders.Add(name + " uses {DynamicResource Crystal.Motion.*} outside DialogHost/DrawerHost");
+            }
+        }
+
+        Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
+    }
 
     private static string StripXamlComments(string text)
         => Regex.Replace(text, "<!--[\\s\\S]*?-->", m => new string('\n', m.Value.Count(c => c == '\n')));

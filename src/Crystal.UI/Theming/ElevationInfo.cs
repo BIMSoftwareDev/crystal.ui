@@ -140,8 +140,15 @@ namespace Crystal.UI.Theming
                 // ExecutionAndPublication caches a factory exception forever: one transient
                 // failure (dispatcher closing mid-Invoke, a pack-URI load hiccup) would
                 // poison this variant for the process lifetime (round-14 F14-ARCH-04).
-                // Evict so the next caller retries creation.
-                _snapshotFactories.TryRemove(variant, out _);
+                // Evict so the next caller retries creation — but only the exact Lazy
+                // instance that failed (round-15 F15-ARCH-04): a blind remove could evict
+                // a healthy replacement factory a racing caller already published.
+                var factories = (IDictionary<CrystalThemeVariant, Lazy<ResourceDictionary>>)_snapshotFactories;
+                var failedEntry = new KeyValuePair<CrystalThemeVariant, Lazy<ResourceDictionary>>(variant, factory);
+                if (factories.Contains(failedEntry))
+                {
+                    factories.Remove(failedEntry);
+                }
                 throw;
             }
         }

@@ -148,4 +148,7 @@ public static class CrystalStrings
 
     /// <summary>Screen-reader name of the close button of a Tag ("Remove").</summary>
     public static string TagRemove => Get("Tag.Remove");
+
+    /// <summary>Gets the format of the text box character counter ("{0} / {1}": current length, maximum length).</summary>
+    public static string TextBoxCharacterCounterFormat => Get("TextBox.CharacterCounterFormat");
 }

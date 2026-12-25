@@ -101,7 +101,9 @@ and stay invariant in a localized build: the tolerance box parses and displays w
 invariant culture so a search never silently uses a different tolerance than the one shown
 (accept comma decimals explicitly if your users need them), and the completion count uses the
 binary English plural — select the plural form per culture when you translate that sentence.
-   (see `docs/LOCALIZATION.md` in the library repository).
+   (see `docs/LOCALIZATION.md` in the library repository). No satellite resources ship
+   with the template (round-15 F15-I18N-01 decision stands): to localize the pane, add
+   your own `Strings.resx` plus satellites and set both cultures before first use.
 3. Launch Revit: on the Add-Ins tab open the “Crystal.UI” panel → “Clash search”; the pane opens on the right.
 
 ## Upgrading a generated project

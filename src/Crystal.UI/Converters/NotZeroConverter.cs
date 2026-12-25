@@ -14,12 +14,40 @@ namespace Crystal.UI.Converters
         /// <param name="culture">The culture to use in the converter.</param>
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (double.TryParse((value ?? "").ToString(), out var val))
+            if (TryConvertToDouble(value, culture, out var val))
             {
                 return Math.Abs(val) > 0.0;
             }
 
             return null;
+        }
+
+        // Culture-correct numeric read (round-15 F15-I18N-03): numeric values convert
+        // directly with the binding culture; strings parse with that same culture
+        // instead of round-tripping through ambient-culture ToString()/TryParse().
+        private static bool TryConvertToDouble(object? value, CultureInfo culture, out double result)
+        {
+            if (value is string text)
+            {
+                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out result);
+            }
+
+            if (value is null || value is bool)
+            {
+                result = 0.0;
+                return false;
+            }
+
+            try
+            {
+                result = System.Convert.ToDouble(value, culture);
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+            {
+                result = 0.0;
+                return false;
+            }
         }
 
         /// <summary>Not supported: returns <c>Binding.DoNothing</c>.</summary>

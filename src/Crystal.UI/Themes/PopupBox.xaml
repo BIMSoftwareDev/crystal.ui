@@ -136,7 +136,7 @@
         <Setter Property="PopupUniformCornerRadius" Value="{DynamicResource Crystal.Radius.Popover.Value}" />
         <Setter Property="PopupElevation" Value="Large" />
         <Setter Property="SideOffset" Value="4" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Popover.Menu}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="True" />

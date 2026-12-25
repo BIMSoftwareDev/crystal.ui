@@ -44,7 +44,7 @@
         <Setter Property="SelectionOpacity" Value="0.22" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Ring}" />
         <Setter Property="BorderThickness" Value="1.5" />
-        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Menu}" />
         <Setter Property="Margin" Value="-4,-2" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -174,7 +174,7 @@
     <Style x:Key="Crystal.DataGrid.Cell" TargetType="{x:Type DataGridCell}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
         <Setter Property="Padding" Value="{Binding Path=(controls:DataGridAssist.CellPadding), RelativeSource={RelativeSource Self}}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

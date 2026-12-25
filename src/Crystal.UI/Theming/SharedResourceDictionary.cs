@@ -16,8 +16,8 @@ namespace Crystal.UI.Theming
     /// </summary>
     public sealed class SharedResourceDictionary : ResourceDictionary
     {
-        // Bounded retention (round-11 F11-ARCH-03): past MaxCachedSnapshots the per-thread
-        // cache is cleared wholesale; snapshots reload lazily on the next request.
+        // Bounded retention (round-11 F11-ARCH-03, refined round-15 F15-PERF-13):
+        // past MaxCachedSnapshots a single entry is evicted; snapshots reload lazily.
         private const int MaxCachedSnapshots = 64;
 
         // Per-thread by design: WPF resource dictionaries are thread-affine, so no lock is needed.
@@ -108,8 +108,16 @@ namespace Crystal.UI.Theming
                             throw new InvalidOperationException(
                                 $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
 
+                        // Evict a single entry instead of clearing wholesale (round-15
+                        // F15-PERF-13): one new URI must not flush every other theme snapshot.
                         if (_sharedCache.Count >= MaxCachedSnapshots)
-                            _sharedCache.Clear();
+                        {
+                            foreach (var stale in _sharedCache.Keys)
+                            {
+                                _sharedCache.Remove(stale);
+                                break;
+                            }
+                        }
 
                         _sharedCache[value] = cached;
                     }
@@ -159,10 +167,16 @@ namespace Crystal.UI.Theming
             return copy;
         }
 
-        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target) =>
-            CopyEntries(source, target, new HashSet<ResourceDictionary>());
+        // Work budget for one snapshot copy (round-15 F15-ARCH-06): a layered diamond
+        // merged graph revisits shared dictionaries per path (the path set guards cycles,
+        // not revisits), so unbounded diamonds would copy exponentially. Past the budget
+        // the copy throws the same rollback InvalidOperationException as a cycle.
+        private const int MaxCopyWork = 100_000;
 
-        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target, HashSet<ResourceDictionary> path)
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target) =>
+            CopyEntries(source, target, new HashSet<ResourceDictionary>(), new int[1]);
+
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target, HashSet<ResourceDictionary> path, int[] budget)
         {
             // Flatten in lookup-precedence order: earlier merged dictionaries are overridden by
             // later ones, and the dictionary's own entries win last.
@@ -179,10 +193,15 @@ namespace Crystal.UI.Theming
                 throw new InvalidOperationException("Crystal.UI: the theme snapshot contains a cyclic merged-dictionary graph; refusing to copy it.");
             }
 
+            if (++budget[0] > MaxCopyWork)
+            {
+                throw new InvalidOperationException("Crystal.UI: the theme snapshot copy exceeded its work budget (possible diamond merged graph); refusing to copy it.");
+            }
+
             try
             {
                 foreach (var merged in source.MergedDictionaries)
-                    CopyEntries(merged, target, path);
+                    CopyEntries(merged, target, path, budget);
             }
             finally
             {
@@ -190,7 +209,14 @@ namespace Crystal.UI.Theming
             }
 
             foreach (DictionaryEntry entry in source)
+            {
+                if (++budget[0] > MaxCopyWork)
+                {
+                    throw new InvalidOperationException("Crystal.UI: the theme snapshot copy exceeded its work budget (possible diamond merged graph); refusing to copy it.");
+                }
+
                 target[entry.Key] = entry.Value;
+            }
         }
 
         private static bool ContainsTransitively(ResourceDictionary root, ResourceDictionary target) =>

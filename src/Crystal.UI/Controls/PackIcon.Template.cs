@@ -77,6 +77,7 @@ namespace Crystal.UI.Controls
             {
                 if (_flipTransform is not null || _rotateTransform is not null || _spinTransform is not null)
                 {
+                    // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
                     _pathElement.RenderTransform = Transform.Identity;
                     _flipTransform = null;
                     _rotateTransform = null;
@@ -114,6 +115,7 @@ namespace Crystal.UI.Controls
             group.Children.Add(_spinTransform);
 
             _pathElement.RenderTransformOrigin = new Point(0.5, 0.5);
+            // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
             _pathElement.RenderTransform = group;
         }
 

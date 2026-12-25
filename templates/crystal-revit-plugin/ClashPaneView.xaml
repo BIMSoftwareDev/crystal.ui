@@ -68,7 +68,7 @@
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        TextWrapping="Wrap" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Severity: Critical = bodies intersect; Needs review = soft clash (clearance under tolerance)."
+                       Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review."
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                        TextWrapping="Wrap" />

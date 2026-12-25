@@ -107,6 +107,7 @@
 
     <!-- Thicknesses -->
     <Thickness x:Key="Crystal.BorderThickness">1</Thickness>
+    <!-- BorderThickness policy (round-15 F15-DSGN-02): a uniform 1 uses Crystal.BorderThickness; 0, directional (0,0,0,1 etc.) and 1.5 literals are accepted off-scale alignments, not token candidates. -->
     <Thickness x:Key="Crystal.FocusRing.Thickness">2</Thickness>
     <Thickness x:Key="Crystal.FocusVisual.FrameThickness">3</Thickness>
     <Thickness x:Key="Crystal.FocusVisual.Offset">-3</Thickness>
@@ -158,7 +159,11 @@
 
     <sys:Double x:Key="Crystal.Menu.Popup.MinWidth">168</sys:Double>
 
-    <!-- Motion -->
+    <!-- Motion. Duration discipline (round-15 F15-DSGN-05): Crystal.Motion.* is
+         referenced with StaticResource everywhere EXCEPT DialogHost.xaml and
+         DrawerHost.xaml, which use DynamicResource so the reduced-motion runtime
+         switch (MotionDurations.ReducedMotionRefreshed) reaches their storyboards.
+         Do not add new DynamicResource motion references elsewhere. -->
     <Duration x:Key="Crystal.Motion.Instant">0:0:0.08</Duration>
     <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>
     <Duration x:Key="Crystal.Motion.Normal">0:0:0.2</Duration>

@@ -22,8 +22,6 @@
         <div class="sub">“Severny Kvartal” residential complex · Building 2 — model <span class="mono">2_KR-AR.rvt</span> is open in Revit, 12,480 elements available</div>
       </div>
       <div class="sp">
-        <span class="tag neutral"><span class="dot"></span>Revit 2024</span>
-        <span class="tag success"><span class="dot"></span>Model connected</span>
       </div>
     </div>
 
@@ -36,7 +34,7 @@
       <!-- Left column -->
       <div class="grow" style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><div><div class="t">Check scope</div><div class="d">Where to take the elements for the test</div></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><div><div class="t">Check scope</div></div></div>
           <div class="card-body">
             <div class="grid2">
               <div class="field"><label class="lbl">Scope <span class="req">*</span></label>
@@ -54,20 +52,20 @@
         </div>
 
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><div><div class="t">Element sets</div><div class="d">Compare set A against set B</div></div><div class="sp"><button class="btn ghost xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New set</button></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg><div><div class="t">Element sets</div><div class="d">Compare set A against set B</div></div><div class="sp"><button class="btn ghost xs" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New set</button></div></div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
             <div class="setrow">
               <div class="avatar">A</div>
               <div style="flex:1;min-width:0"><div class="nm">Structural elements</div><div class="ds">Walls · Columns · Floors · Beams</div></div>
-              <span class="cat">1 064 elements</span>
-              <div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <span class="cat">1,064 elements</span>
+              <button class="btn ghost xs" disabled title="Not wired in the demo"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
-            <div style="display:flex;justify-content:center"><div class="iconbtn" style="border:1px solid var(--border);background:var(--card);width:32px;height:32px"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></div></div>
+            <div style="display:flex;justify-content:center"><button class="btn ghost xs" disabled title="Not wired in the demo"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></div></button>
             <div class="setrow">
               <div class="avatar" style="background:var(--success-bg);color:var(--success-fg);border-color:var(--success-br)">B</div>
               <div style="flex:1;min-width:0"><div class="nm">MEP systems</div><div class="ds">Pipes · Ducts · Cable trays</div></div>
               <span class="cat">778 elements</span>
-              <div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <button class="btn ghost xs" disabled title="Not wired in the demo"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="hint">Pairs to be checked: <span class="num" style="color:var(--fg);font-weight:600">1,842</span> of 96,000 possible pairs after bounding-box culling · 2 min 08 s</div>
           </div>
@@ -77,11 +75,11 @@
       <!-- Right column -->
       <div style="width:340px;flex:none;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Tolerances</div><div class="d">Millimetres, as in Revit</div></div></div>
+          <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Tolerances</div></div></div>
           <div class="card-body">
             <div class="field"><label class="lbl">Clearance for soft clashes</label>
               <div style="display:flex;align-items:center;gap:10px">
-                <div class="stepper"><div class="stepbtn" style="border-radius:6px 0 0 6px">−</div><div class="input" style="border-radius:0;border-left:none;border-right:none">10</div><div class="stepbtn" style="border-radius:0 6px 6px 0;border-left:none">+</div></div>
+                <div class="input" style="width:88px">10</div>
                 <span style="color:var(--muted)">mm</span>
                 <span class="tag warning">Soft · under 10 mm</span>
               </div>
@@ -89,7 +87,7 @@
             </div>
             <div class="field"><label class="lbl">Minimum intersection depth</label>
               <div style="display:flex;align-items:center;gap:10px">
-                <div class="stepper"><div class="stepbtn" style="border-radius:6px 0 0 6px">−</div><div class="input" style="border-radius:0;border-left:none;border-right:none">1</div><div class="stepbtn" style="border-radius:0 6px 6px 0;border-left:none">+</div></div>
+                <div class="input" style="width:88px">1</div>
                 <span style="color:var(--muted)">mm</span>
               </div>
               <div class="hint">Contacts under 1 mm are ignored — that is modelling noise.</div>

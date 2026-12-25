@@ -112,7 +112,7 @@
                                     Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                     Height="20"
                                     MinWidth="20"
-                                    Padding="6,0"
+                                    Padding="{DynamicResource Crystal.Padding.Badge}"
                                     CornerRadius="10"
                                     VerticalAlignment="Center"
                                     Background="{DynamicResource Crystal.Brush.Secondary.Selected}"

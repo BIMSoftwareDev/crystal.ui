@@ -24,12 +24,40 @@ namespace Crystal.UI.Converters
                 return new Point();
             }
 
-            if (double.TryParse(values[0].ToString(), out var x) && double.TryParse(values[1].ToString(), out var y))
+            if (TryConvertToDouble(values[0], culture, out var x) && TryConvertToDouble(values[1], culture, out var y))
             {
                 return new Point(x, y);
             }
 
             return new Point();
+        }
+
+        // Culture-correct numeric read (round-15 F15-I18N-03): numeric values convert
+        // directly with the binding culture; strings parse with that same culture
+        // instead of round-tripping through ambient-culture ToString()/TryParse().
+        private static bool TryConvertToDouble(object? value, CultureInfo culture, out double result)
+        {
+            if (value is string text)
+            {
+                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out result);
+            }
+
+            if (value is null || value is bool)
+            {
+                result = 0.0;
+                return false;
+            }
+
+            try
+            {
+                result = System.Convert.ToDouble(value, culture);
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+            {
+                result = 0.0;
+                return false;
+            }
         }
 
         /// <summary>

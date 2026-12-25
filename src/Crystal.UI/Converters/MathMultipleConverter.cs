@@ -22,7 +22,7 @@ namespace Crystal.UI.Converters
                 return Binding.DoNothing;
             }
 
-            if (!double.TryParse(value[0].ToString(), out var result1) || !double.TryParse(value[1].ToString(), out var result2))
+            if (!TryConvertToDouble(value[0], culture, out var result1) || !TryConvertToDouble(value[1], culture, out var result2))
             {
                 return 0;
             }
@@ -34,6 +34,34 @@ namespace Crystal.UI.Converters
                 MathOperation.Divide => result1 / result2,
                 _ => result1 + result2
             };
+        }
+
+        // Culture-correct numeric read (round-15 F15-I18N-03): numeric values convert
+        // directly with the binding culture; strings parse with that same culture
+        // instead of round-tripping through ambient-culture ToString()/TryParse().
+        private static bool TryConvertToDouble(object? value, CultureInfo culture, out double result)
+        {
+            if (value is string text)
+            {
+                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out result);
+            }
+
+            if (value is null || value is bool)
+            {
+                result = 0.0;
+                return false;
+            }
+
+            try
+            {
+                result = System.Convert.ToDouble(value, culture);
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+            {
+                result = 0.0;
+                return false;
+            }
         }
 
         /// <summary>Not supported; the conversion works in one direction only.</summary>

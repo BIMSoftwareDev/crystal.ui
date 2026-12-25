@@ -18,9 +18,12 @@ namespace Crystal.UI.Converters
         // Frozen mask brushes by (width, height, blur radius): a card resize used to rebuild the
         // drawing brush per element per size (round-9 F9-PERF-03). A frozen brush is shareable, so
         // cards of the same size and elevation reuse one instance; the cache is keyed by exact
-        // doubles (no rounding), so a stale-size mask can never be served.
+        // doubles (no rounding), so a stale-size mask can never be served. Eviction is LRU
+        // (hit-refresh, round-15 F15-PERF-07): hot sizes survive a long resize instead of
+        // ageing out FIFO; exact-double keys stay (a same-size dedupe, not a resize cache).
         private static readonly Dictionary<(double Width, double Height, double BlurRadius), DrawingBrush> MaskCache = new();
-        private static readonly Queue<(double Width, double Height, double BlurRadius)> _maskOrder = new();
+        private static readonly LinkedList<(double Width, double Height, double BlurRadius)> _maskOrder = new();
+        private static readonly Dictionary<(double Width, double Height, double BlurRadius), LinkedListNode<(double Width, double Height, double BlurRadius)>> _maskNodes = new();
 
         private const int MaxCachedMasks = 128;
 
@@ -43,6 +46,7 @@ namespace Crystal.UI.Converters
             {
                 MaskCache.Clear();
                 _maskOrder.Clear();
+                _maskNodes.Clear();
             }
         }
 
@@ -77,6 +81,14 @@ namespace Crystal.UI.Converters
             {
                 if (MaskCache.TryGetValue(cacheKey, out var cached))
                 {
+                    // LRU hit-refresh (round-15 F15-PERF-07): a mask in active resize
+                    // use moves to the back instead of ageing out FIFO mid-drag.
+                    if (_maskNodes.TryGetValue(cacheKey, out var node))
+                    {
+                        _maskOrder.Remove(node);
+                        _maskOrder.AddLast(node);
+                    }
+
                     return cached;
                 }
             }
@@ -103,9 +115,19 @@ namespace Crystal.UI.Converters
             {
                 if (!MaskCache.ContainsKey(cacheKey))
                 {
-                    _maskOrder.Enqueue(cacheKey);
+                    _maskNodes[cacheKey] = _maskOrder.AddLast(cacheKey);
                     while (MaskCache.Count >= MaxCachedMasks && _maskOrder.Count > 0)
-                        MaskCache.Remove(_maskOrder.Dequeue());
+                    {
+                        var evicted = _maskOrder.First!.Value;
+                        _maskOrder.RemoveFirst();
+                        _maskNodes.Remove(evicted);
+                        MaskCache.Remove(evicted);
+                    }
+                }
+                else if (_maskNodes.TryGetValue(cacheKey, out var existing))
+                {
+                    _maskOrder.Remove(existing);
+                    _maskOrder.AddLast(existing);
                 }
 
                 MaskCache[cacheKey] = rv;

@@ -7,7 +7,10 @@ non-text pairs — control borders, the focus ring, the outline button frame
 (WCAG 1.4.11: 3:1) — and of the state pairs (text over a hover/pressed overlay
 composited on its base surface), and of the High Contrast
 scheme SystemColors mapping, and exits with code 1 if any pair is below its
-threshold.
+threshold. The High Contrast check is structural: it pins the exact SystemColors
+mapping, not legibility in any real user scheme; muted text deliberately follows
+GrayText, and legibility in the user's own contrast theme remains a manual-pass
+item (docs/A11Y-FOCUS.md, round-15 F15-A11Y-05).
 
 Pairs are also derived from the scheme keys themselves (round-9 F9-DSGN-02): every
 X.Foreground brush is audited on its X surface, and the audit fails when a scheme brush
@@ -173,16 +176,36 @@ def parse_palette(path: Path) -> dict[str, str]:
 
 
 def parse_scheme(path: Path) -> dict[str, tuple[str, float]]:
-    """key -> (palette reference, opacity). A brush without an Opacity attribute is opaque."""
+    """key -> (palette reference, opacity). A brush without an Opacity attribute is opaque.
+
+    Parsed with an XML parser (round-15 F15-A11Y-06): the previous per-line regex
+    silently shrank coverage when an entry wrapped across lines. The parsed brush
+    count is asserted against the Crystal.Brush.* keys defined in the file, so a
+    parser blind spot fails loud instead of auditing fewer pairs.
+    """
+    import xml.etree.ElementTree as ET
+
     text = path.read_text(encoding="utf-8-sig")
+    defined = len(re.findall(r'x:Key="Crystal\.Brush\.', text))
     scheme: dict[str, tuple[str, float]] = {}
-    for line in text.splitlines():
-        m = _SCHEME_RE.search(line)
+    for element in ET.fromstring(text).iter():
+        key = next((v for k, v in element.attrib.items() if k.endswith("}Key") or k == "x:Key"), None)
+        if key is None or not key.startswith("Crystal.Brush."):
+            continue
+        color = element.get("Color")
+        if color is None:
+            continue
+        m = _SCHEME_RE.search(f'x:Key="{key}" Color="{color}"')
         if not m:
             continue
-        opacity = _OPACITY_RE.search(line)
         ref = m.group(2).strip() if m.group(2) else (m.group(3) or "Transparent")
-        scheme[m.group(1)] = (ref, float(opacity.group(1)) if opacity else 1.0)
+        opacity = element.get("Opacity")
+        scheme[key] = (ref, float(opacity) if opacity is not None else 1.0)
+    if len(scheme) != defined:
+        raise RuntimeError(
+            f"parse_scheme({path.name}): parsed {len(scheme)} brushes but {defined} "
+            "Crystal.Brush.* keys are defined - parser blind spot, refusing to audit a subset"
+        )
     return scheme
 
 
@@ -226,12 +249,21 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float
         if key_fg not in scheme or key_bg not in scheme:
             problems.append(f"[{name}] missing key: {key_fg if key_fg not in scheme else key_bg}")
             continue
-        ref_fg, _ = scheme[key_fg]
-        ref_bg, _ = scheme[key_bg]
+        ref_fg, opacity_fg = scheme[key_fg]
+        ref_bg, opacity_bg = scheme[key_bg]
         color_fg, color_bg = _resolve(palette, ref_fg), _resolve(palette, ref_bg)
         if not color_fg or not color_bg:
             problems.append(f"[{name}] color not found in the palette: {fg} / {bg}")
             continue
+        if opacity_bg < 1.0:
+            # A translucent background has no single deterministic surface color:
+            # fail loud instead of silently discarding the opacity (F15-A11Y-06).
+            problems.append(f"[{name}] non-opaque background brush cannot be audited deterministically: {bg} (opacity {opacity_bg})")
+            continue
+        if opacity_fg < 1.0:
+            # Composite the translucent foreground over its background instead of
+            # silently discarding the opacity (round-15 F15-A11Y-06).
+            color_fg = blend(color_fg, opacity_fg, color_bg)
         ratio = contrast(color_fg, color_bg)
         status = "ok" if ratio >= threshold else "FAIL"
         rows.append((ratio, status, fg, bg, color_fg, color_bg))

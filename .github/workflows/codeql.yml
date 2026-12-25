@@ -13,8 +13,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: codeql-${{ github.ref }}
-  cancel-in-progress: false
+  # Per-event groups (round-15 F15-OPS-14): the weekly schedule never queues behind or
+  # cancels push/PR analyses on the same ref, and stale push/PR runs still supersede.
+  group: codeql-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   analyze:

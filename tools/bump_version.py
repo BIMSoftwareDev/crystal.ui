@@ -724,14 +724,25 @@ def check() -> int:
     _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
 
     def _budget_const(name):
-        found = re.search(rf"{name} = ([\d_]+)", _perf_tests)
-        return int(found.group(1).replace("_", "")) if found else None
+        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
+        # "{name} = N" search also matches usages and locals, so a drifted or
+        # duplicated constant could silently read the wrong number.
+        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
+        if len(found) != 1:
+            print(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
+            return None
+        return int(found[0].replace("_", ""))
 
     def _perf_cell_ints(marker):
         for line in perf.splitlines():
             if line.strip().startswith("|") and marker in line:
                 cells = line.split("|")
-                return [int(x) for x in re.findall(r"\d+", cells[5])] if len(cells) > 5 else []
+                if len(cells) <= 5:
+                    return []
+                values = [int(x) for x in re.findall(r"\d+", cells[5])]
+                if len(values) != 3:
+                    print(f"docs/PERF.md Budgets row '{marker}': expected 3 leg values (net8/net10/net48), found {len(values)} (F15-PERF-04)")
+                return values
         return []
 
     for _label, _const_name, _marker in [

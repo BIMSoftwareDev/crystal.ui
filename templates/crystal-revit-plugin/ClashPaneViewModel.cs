@@ -24,6 +24,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     // ViewModel on the UI thread, so a phase-2 entry from a background continuation can
     // hop back instead of touching UI-bound state or stranding the busy flag.
     private readonly Dispatcher? _uiDispatcher;
+    private readonly string? _searchLogPath;
     private int _phase2RunningFlag;
     private bool _tornDown;
     private string _setA = "Walls and floors";
@@ -38,45 +39,40 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// <summary>Failure sentence shared by the handler (phase 1) and phase 2. The cause is
     /// deliberately not guessed here: the exception goes to Trace (see PluginApplication's
     /// log listener), and the sentence names that log only when logging actually started
-    /// (<see cref="SearchLogPath"/>), instead of promising details that were never written.</summary>
-    internal static string ScanFailedStatus => SearchLogPath is { } logPath
+    /// (the log path injected at construction), instead of promising details that were never written.</summary>
+    internal string ScanFailedStatus => _searchLogPath is { } logPath
         ? $"Clash search failed \u2014 no results were updated. Check the selected sets and try the search again. Details were written to the clash search log ({logPath})."
         : "Clash search failed \u2014 no results were updated. Check the selected sets and try the search again.";
 
-    /// <summary>Path of the Trace log file when registration succeeded; set by
-    /// PluginApplication at startup, null when the log could not be opened.</summary>
-    internal static string? SearchLogPath { get; set; }
 
     /// <summary>Snackbar sentence for a cancelled search (the Status line stays the short fragment).</summary>
     internal const string CancelledSnackbarText = "Clash search cancelled — no results were updated. Run the search again when you need updated results.";
 
-    /// <summary>Composition hook invoked from the constructor (round-12 F12-ARCH-04): set once
-    /// by PluginApplication at startup inside Revit to wire each new ViewModel instance's
-    /// <see cref="ExternalSearchRaiser"/>/<see cref="PendingRemover"/> to the handler. The
-    /// delegates themselves are instance state — panes never overwrite each other's wiring
-    /// through a process-global slot. Null outside Revit (tests, design time, goldens).</summary>
-    private static volatile Action<ClashPaneViewModel>? _searchWiring;
-
-    internal static Action<ClashPaneViewModel>? SearchWiring
-    {
-        get => _searchWiring;
-        set => _searchWiring = value;
-    }
 
     public ClashPaneViewModel()
+        : this(null, null, null)
+    {
+    }
+
+    /// <summary>Constructor-injected wiring (round-15 F15-ARCH-03): PluginApplication passes
+    /// the handler delegates and the Trace log path it owns, so no process-global slot can
+    /// hand one pane another pane's (or a stopped plugin's) handler. All-null is the
+    /// outside-Revit shape (tests, design time, goldens): searches run on the direct path.</summary>
+    internal ClashPaneViewModel(
+        Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? externalSearchRaiser,
+        Action<ClashPaneViewModel>? pendingRemover,
+        string? searchLogPath)
     {
         _uiDispatcher = Dispatcher.FromThread(Thread.CurrentThread);
-        var wiring = SearchWiring;
-        if (wiring is null)
+        _searchLogPath = searchLogPath;
+        ExternalSearchRaiser = externalSearchRaiser;
+        PendingRemover = pendingRemover;
+        if (externalSearchRaiser is null)
         {
             // Loud by trace, not silent (round-14 F14-ARCH-11): without PluginApplication's
-            // startup wiring this instance has no raiser. Outside Revit (tests, design time,
-            // goldens) that is legitimate and the direct path runs instead.
-            System.Diagnostics.Trace.TraceWarning("ClashPaneViewModel created without SearchWiring: clash searches run on the direct path; inside Revit, PluginApplication.OnStartup must set SearchWiring before creating panes.");
-        }
-        else
-        {
-            wiring.Invoke(this);
+            // injected raiser this instance has no handler. Outside Revit (tests, design
+            // time, goldens) that is legitimate and the direct path runs instead.
+            System.Diagnostics.Trace.TraceWarning("ClashPaneViewModel created without an injected search raiser: clash searches run on the direct path; inside Revit, PluginApplication must inject the handler delegates before creating panes.");
         }
         ScanCommand = new RelayCommand(_ => _ = RunScanObservedAsync(), _ => !IsBusy);
         CancelCommand = new RelayCommand(_ => CancelSearch(), _ => IsBusy);
@@ -162,35 +158,32 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // Busy from the moment of the raise: the handler runs later, and a second click
             // in between must not queue a second concurrent search.
             IsBusy = true;
-            bool accepted;
-            var handlerUnavailable = false;
+            RaiseOutcome outcome;
             try
             {
-                accepted = raiser(this, input);
-            }
-            catch (InvalidOperationException ex) when (ex.Message.IndexOf("not initialized", System.StringComparison.Ordinal) >= 0
-                                                        || ex.Message.IndexOf("disposed", System.StringComparison.Ordinal) >= 0)
-            {
-                // The handler itself is gone (plugin stopped / restarted without a new
-                // handler): retrying can never succeed, so this must not be reported as
-                // "Revit is busy" (round-14 F14-CON-05).
-                System.Diagnostics.Trace.TraceWarning($"The clash search handler is not available: {ex.Message}");
-                handlerUnavailable = true;
-                accepted = false;
+                outcome = raiser(this, input);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted: {ex.Message}");
-                accepted = false;
+                // Safety net for custom raisers (the shipped handler already returns an
+                // outcome): classify through the same pure classifier, never substring-match
+                // at this call site alone (round-15 F15-CON-01).
+                outcome = RaiseFailureClassifier.Classify(ex);
+                System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted ({outcome}): {ex.Message}");
             }
 
-            if (!accepted)
+            if (outcome != RaiseOutcome.Accepted)
             {
                 IsBusy = false;
-                if (handlerUnavailable)
+                if (outcome == RaiseOutcome.Unavailable)
                 {
                     Status = "Search handler is not available";
                     MessageQueue.Enqueue("The clash search handler is not available (the plugin may have stopped). Restart the plugin in Revit, then run the search again.", SnackbarKind.Error);
+                }
+                else if (outcome == RaiseOutcome.Faulted)
+                {
+                    Status = "Clash search failed";
+                    MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
                 }
                 else
                 {
@@ -251,7 +244,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return false;
         }
 
-        if (string.Equals(SetA.Trim(), SetB.Trim(), StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(NormalizeSetName(SetA), NormalizeSetName(SetB), StringComparison.OrdinalIgnoreCase))
         {
             Status = "Select two different element sets";
             MessageQueue.Enqueue("Element sets A and B must be different \u2014 a set cannot be clashed against itself.", SnackbarKind.Error);
@@ -297,6 +290,13 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         return requested;
     }
 
+    /// <summary>Normalizes a set name for capture and comparison (round-15 F15-CON-10):
+    /// trimmed and Unicode Form-C, so the searched snapshot is the validated text.
+    /// Set-name matching downstream stays exact-match on this normalized form
+    /// (see docs/REVIT-PLUGIN.md).</summary>
+    private static string NormalizeSetName(string? value) =>
+        (value ?? string.Empty).Trim().Normalize(System.Text.NormalizationForm.FormC);
+
     /// <summary>Snapshots the pane settings for the async phase (the template's collect step;
     /// a real plugin collects model data in the handler instead).</summary>
     internal ClashScanInput CaptureInput()
@@ -309,7 +309,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             throw new InvalidOperationException($"Invalid tolerance \"{Tolerance}\" reached the collect step; run TryValidateInput first.");
         }
 
-        return new(SetA, SetB, tolerance);
+        return new(NormalizeSetName(SetA), NormalizeSetName(SetB), tolerance);
     }
 
     /// <summary>Releases the busy state set at raise time when the handler faults before the
@@ -365,7 +365,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     /// where the search runs directly. A delegate (not a Revit type) keeps this file compilable
     /// in the Revit-less TemplateHost.
     /// </summary>
-    internal Func<ClashPaneViewModel, ClashScanInput, bool>? ExternalSearchRaiser { get; set; }
+    internal Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? ExternalSearchRaiser { get; set; }
 
     /// <summary>Set by PluginApplication at startup (applied per instance): drops this ViewModel's queued
     /// ExternalEvent entries (pane teardown). Null outside Revit, where nothing is queued.
@@ -402,7 +402,19 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         SetA = other.SetA;
         SetB = other.SetB;
         Tolerance = other.Tolerance;
-        Status = other.Status;
+        // A predecessor torn down mid-search must not resurrect its transient
+        // "Searching..." status or progress on the fresh instance (round-15 F15-CON-08).
+        if (other.IsBusy || other.Status.StartsWith("Searching", StringComparison.Ordinal))
+        {
+            Status = "Ready";
+            Progress = 0;
+        }
+        else
+        {
+            Status = other.Status;
+            Progress = other.Progress;
+        }
+
         Results.Clear();
         foreach (var result in other.Results)
         {
@@ -434,9 +446,18 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         {
             MessageQueue.Dispose();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Best effort only: teardown must not throw into the pane's Unloaded handler.
+            // Best effort only: teardown must not throw into the pane's Unloaded handler,
+            // but the failure still leaves a trace (round-15 F15-CON-11).
+            try
+            {
+                System.Diagnostics.Trace.TraceWarning($"Disposing the clash search snackbar queue failed: {ex.Message}");
+            }
+            catch (Exception)
+            {
+                // Tracing must never break teardown either.
+            }
         }
 
         return window;
@@ -491,6 +512,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             return;
         }
 
+        // A cancel requested while the raise was queued (handler phase 1) or during the
+        // dispatcher hop into this method must not be erased by the reset below
+        // (round-15 F15-CON-08): consume it into the cancelled outcome instead.
+        var cancelRequestedAtEntry = _cancelRequested;
         _cancelRequested = false;
         Dispatcher? dispatcher = entryDispatcher;
         CancellationTokenSource? cts = null;
@@ -527,7 +552,14 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             var cancelled = false;
             try
             {
-                found = await _service.FindClashesAsync(input, progress, token);
+                if (!cancelRequestedAtEntry)
+                {
+                    found = await _service.FindClashesAsync(input, progress, token);
+                }
+                else
+                {
+                    cancelled = true;
+                }
             }
             catch (OperationCanceledException)
             {
@@ -593,6 +625,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 if (_resultsWindow is null)
                 {
                     _resultsWindow = new ClashResultsWindow();
+                    _resultsWindow.SearchLogPath = _searchLogPath;
                     _resultsWindow.RescanRequested += OnRescanRequested;
                     if (UiTheme.MainWindowHandle != IntPtr.Zero)
                         new WindowInteropHelper(_resultsWindow).Owner = UiTheme.MainWindowHandle;
@@ -743,20 +776,6 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Closes the results window if it is open (pane teardown).</summary>
-    internal void CloseResultsWindow()
-    {
-        var window = _resultsWindow;
-        if (window is not null)
-        {
-            // Detach first: a faulting Close must not leave a live window whose rescan can
-            // still launch a search on this ViewModel (round-12 F12-CON-08).
-            window.RescanRequested -= OnRescanRequested;
-            window.Closed -= OnResultsWindowClosed;
-            _resultsWindow = null;
-            window.Close();
-        }
-    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

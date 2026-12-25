@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -12,7 +13,7 @@ public sealed class WindowPlacement
 {
     private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
-    private sealed class State
+    internal sealed class State
     {
         public double Left { get; set; }
         public double Top { get; set; }
@@ -35,7 +36,30 @@ public sealed class WindowPlacement
         _path = Path.Combine(dir, "window-state.json");
     }
 
+    internal WindowPlacement(string directory, string key)
+    {
+        _key = key;
+        _path = Path.Combine(directory, "window-state.json");
+    }
+
     public static WindowPlacement For(string windowKey) => new(windowKey);
+
+    /// <summary>Writes <paramref name="contents"/> via a same-directory temp file and an
+    /// atomic replace (round-15 F15-CON-03): a concurrent reader never sees a truncated
+    /// file, and a crashed writer leaves the previous state intact.</summary>
+    internal static void WriteAllTextAtomic(string path, string contents)
+    {
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, contents);
+        if (File.Exists(path))
+        {
+            File.Replace(temp, path, null);
+        }
+        else
+        {
+            File.Move(temp, path);
+        }
+    }
 
     /// <summary>Restore the window position. Call before showing (before Show / ShowDialog).</summary>
     public void Restore(Window window)
@@ -71,7 +95,7 @@ public sealed class WindowPlacement
         window.Closing += (_, _) => Save(window);
     }
 
-    private void Save(Window window)
+    internal void Save(Window window)
     {
         // For a maximized window Left/Top/Width/Height are the screen bounds, not its normal ones.
         var bounds = window.WindowState == WindowState.Normal
@@ -87,19 +111,32 @@ public sealed class WindowPlacement
             Maximized = window.WindowState == WindowState.Maximized,
         };
 
-        try
+        // Read-modify-write the shared file, retrying once on a sharing violation
+        // (round-15 F15-CON-03): another Revit process of the same user may hold it
+        // briefly. Failures are traced, never silent.
+        for (var attempt = 0; ; attempt++)
         {
-            var all = ReadAll();
-            all[_key] = state;
+            try
+            {
+                var all = ReadAll();
+                all[_key] = state;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(all, _json));
-        }
-        catch (Exception)
-        {
-            // Window position is not a critical setting: a write error is not shown.
+                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+                WriteAllTextAtomic(_path, JsonSerializer.Serialize(all, _json));
+                return;
+            }
+            catch (IOException ex) when (attempt == 0)
+            {
+                Trace.TraceWarning($"Saving the window position {_path} hit a sharing violation; retrying once: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning($"Saving the window position {_path} failed: {ex.Message}");
+                return;
+            }
         }
     }
+
 
     private State? LoadState()
     {
@@ -107,7 +144,24 @@ public sealed class WindowPlacement
         return all.TryGetValue(_key, out var state) ? state : null;
     }
 
-    private Dictionary<string, State> ReadAll()
+    /// <summary>Preserves an unreadable state file as <c>window-state.json.bak</c> and
+    /// traces the loss (round-15 F15-CON-03): a corrupt or half-written file must never
+    /// silently wipe every other window key on the next save.</summary>
+    private void PreserveUnreadableFile(Exception ex)
+    {
+        try
+        {
+            File.Copy(_path, _path + ".bak", overwrite: true);
+        }
+        catch (Exception)
+        {
+            // Preserving the file is best effort; the trace below is the diagnostic.
+        }
+
+        Trace.TraceWarning($"Window placement state {_path} could not be read; the unreadable file was preserved as .bak: {ex.Message}");
+    }
+
+    internal Dictionary<string, State> ReadAll()
     {
         try
         {
@@ -117,8 +171,9 @@ public sealed class WindowPlacement
             return JsonSerializer.Deserialize<Dictionary<string, State>>(File.ReadAllText(_path), _json)
                    ?? new Dictionary<string, State>();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            PreserveUnreadableFile(ex);
             return new Dictionary<string, State>();
         }
     }

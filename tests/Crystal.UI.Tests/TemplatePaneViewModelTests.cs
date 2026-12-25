@@ -1,5 +1,6 @@
 #if CRYSTAL_VMTESTS // TemplateHost is referenced on the net8 and net10 legs; the goldens stay net8-only
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -83,7 +84,7 @@ public class TemplatePaneViewModelTests
             viewModel.ExternalSearchRaiser = (_, input) =>
             {
                 captured = input;
-                return false; // denied: the pane falls back to not-busy, never a direct run
+                return RaiseOutcome.Denied; // denied: the pane falls back to not-busy, never a direct run
             };
 
             viewModel.ScanCommand.Execute(null);
@@ -302,23 +303,101 @@ public class TemplatePaneViewModelTests
     }
 
     [Fact]
-    public void SearchLogPath_clear_drops_the_log_promise_from_failure_sentences()
+    public void Unavailable_outcome_is_not_reported_as_busy()
     {
         StaRunner.Run(() =>
         {
-            var previous = ClashPaneViewModel.SearchLogPath;
-            try
-            {
-                ClashPaneViewModel.SearchLogPath = @"C:\logs\clash-search.log";
-                Assert.Contains("clash-search.log", ClashPaneViewModel.ScanFailedStatus);
+            var viewModel = new ClashPaneViewModel();
+            viewModel.ExternalSearchRaiser = (_, _) => RaiseOutcome.Unavailable;
 
-                ClashPaneViewModel.SearchLogPath = null;
-                Assert.DoesNotContain("clash-search.log", ClashPaneViewModel.ScanFailedStatus);
-            }
-            finally
-            {
-                ClashPaneViewModel.SearchLogPath = previous;
-            }
+            viewModel.ScanCommand.Execute(null);
+
+            Assert.False(viewModel.IsBusy);
+            Assert.Equal("Search handler is not available", viewModel.Status);
+        });
+    }
+
+    [Fact]
+    public void Faulted_outcome_is_reported_as_scan_failed_not_busy()
+    {
+        StaRunner.Run(() =>
+        {
+            var viewModel = new ClashPaneViewModel();
+            viewModel.ExternalSearchRaiser = (_, _) => RaiseOutcome.Faulted;
+
+            viewModel.ScanCommand.Execute(null);
+
+            Assert.False(viewModel.IsBusy);
+            Assert.Equal("Clash search failed", viewModel.Status);
+        });
+    }
+
+    [Fact]
+    public void CaptureInput_trims_and_unicode_normalizes_set_names()
+    {
+        StaRunner.Run(() =>
+        {
+            var viewModel = new ClashPaneViewModel { SetA = "  Cafe\u0301 walls  ", SetB = " Pipes " };
+
+            var input = viewModel.CaptureInput();
+
+            Assert.Equal("Caf\u00e9 walls", input.SetA);
+            Assert.Equal("Pipes", input.SetB);
+        });
+    }
+
+    [Fact]
+    public void RestoreStateFrom_maps_a_searching_predecessor_to_ready()
+    {
+        StaRunner.Run(() =>
+        {
+            var tornDown = new ClashPaneViewModel { SetA = "Custom sets", Status = "Searching\u2026 42%", Progress = 42 };
+            var fresh = new ClashPaneViewModel();
+
+            fresh.RestoreStateFrom(tornDown);
+
+            Assert.Equal("Custom sets", fresh.SetA);
+            Assert.Equal("Ready", fresh.Status);
+            Assert.Equal(0, fresh.Progress);
+        });
+    }
+
+    [Fact]
+    public void WindowPlacement_save_preserves_other_keys_and_corrupt_file_is_backed_up()
+    {
+        StaRunner.Run(() =>
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "crystal-placement-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "window-state.json");
+            File.WriteAllText(path, "{\"Other\":{\"Left\":1,\"Top\":2,\"Width\":300,\"Height\":200,\"Maximized\":false}}");
+            var placement = new WindowPlacement(dir, "Win1");
+
+            placement.Save(new Window());
+
+            var saved = File.ReadAllText(path);
+            Assert.Contains("\"Other\"", saved);
+            Assert.Contains("\"Win1\"", saved);
+
+            File.WriteAllText(path, "{not json");
+            Assert.Empty(placement.ReadAll());
+            Assert.True(File.Exists(path + ".bak"));
+            Assert.Contains("{not json", File.ReadAllText(path + ".bak"));
+
+            Directory.Delete(dir, recursive: true);
+        });
+    }
+
+    [Fact]
+    public void Injected_search_log_path_controls_the_log_promise_in_failure_sentences()
+    {
+        StaRunner.Run(() =>
+        {
+            var withLog = new ClashPaneViewModel(null, null, @"C:\logs\clash-search.log");
+            Assert.Contains("clash-search.log", withLog.ScanFailedStatus);
+
+            var withoutLog = new ClashPaneViewModel(null, null, null);
+            Assert.DoesNotContain("clash-search.log", withoutLog.ScanFailedStatus);
         });
     }
 

@@ -210,4 +210,42 @@ public sealed class PendingRaiseQueueTests
         Assert.Throws<InvalidOperationException>(() => queue.AddAndRaise(entry, () => throw new InvalidOperationException("boom")));
         Assert.Equal(0, queue.Count);
     }
+
+    private sealed class EqualEntry(string id)
+    {
+        public override bool Equals(object? obj) => obj is EqualEntry other && other._id == _id;
+        public override int GetHashCode() => _id.GetHashCode();
+        private readonly string _id = id;
+    }
+
+    [Fact]
+    public void AddAndRaise_denial_rolls_back_only_its_own_reference_equal_entry()
+    {
+        var queue = new RaiseQueue<EqualEntry, object>(_ => new object());
+        var first = new EqualEntry("same");
+        queue.Add(first);
+
+        var twin = new EqualEntry("same");
+        Assert.False(queue.AddAndRaise(twin, () => false));
+
+        Assert.Equal(1, queue.Count);
+        Assert.True(queue.TryTakeNext(out var head));
+        Assert.Same(first, head);
+    }
+
+    [Fact]
+    public void AddAndRaise_fault_rolls_back_only_its_own_reference_equal_entry()
+    {
+        var queue = new RaiseQueue<EqualEntry, object>(_ => new object());
+        var first = new EqualEntry("same");
+        queue.Add(first);
+
+        var twin = new EqualEntry("same");
+        Assert.Throws<InvalidOperationException>(
+            () => queue.AddAndRaise(twin, () => throw new InvalidOperationException("raise blew up")));
+
+        Assert.Equal(1, queue.Count);
+        Assert.True(queue.TryTakeNext(out var head));
+        Assert.Same(first, head);
+    }
 }

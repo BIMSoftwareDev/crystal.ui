@@ -131,6 +131,6 @@ them, and inventories that measured name-mentions instead of execution):
 - [ ] `dotnet test` is green; if the API change is intentional, update `PublicApi.snapshot.txt`.
 - [ ] Release notes in the release commit per `docs/RELEASE.md` step 1 (do not write slice commits
   under `[Unreleased]`; it stays empty on `develop`): `Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`.
-- [ ] Theme keys added/changed synchronously in `Schemes/Light.xaml`, `Schemes/Dark.xaml` and `Schemes/HighContrast.xaml` (parity is checked by a test).
+- [ ] Theme keys added/changed synchronously: brushes in `Schemes/Light.xaml`, `Schemes/Dark.xaml` and `Schemes/HighContrast.xaml`; metric/spacing/motion tokens in `Tokens/Metrics.xaml` (parity is checked by a test).
 - [ ] When colors change — `python tools/contrast_audit.py` passes (WCAG AA).
 - [ ] A link to the PR explaining "why" (an issue or an ADR note in the description).

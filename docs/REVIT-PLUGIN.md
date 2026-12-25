@@ -64,7 +64,7 @@ run inside a .NET 10 Revit, and vice versa — pick the variant that matches the
 
 The library itself ships `net48`, `net8.0-windows` and `net10.0-windows` assets; NuGet picks the one that
 matches the plugin's target framework, so the same `BIMSoftwareDev.Crystal.UI` package serves all of them.
-The template variants all build in CI; the test suite runs on net48, net8.0-windows and net10.0-windows.
+The template variants all build in CI (default, `--net10`, `--net8`, `--revit2027` and `--revit2024` are generated and built by the smoke steps); the test suite runs on net48, net8.0-windows and net10.0-windows, and the pure template logic also runs on Linux (net8.0). The generated net48 plugin is build-checked but not executed in CI — its runtime paths are the consumer's Revit 2024 smoke test (round-15 F15-CON-06).
 
 Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
@@ -313,11 +313,25 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     }
     private ExternalEvent? _event;
 
-    public ExternalEvent Event => _event ??= ExternalEvent.Create(this);
+    public ExternalEvent Event
+    {
+        get
+        {
+            if (_disposed)
+            {
+                throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
+            }
+
+            lock (_eventLock)
+            {
+                return _event ??= ExternalEvent.Create(this);
+            }
+        }
+    }
 
     public string GetName() => "Crystal.UI clash search";
 
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
+    internal RaiseOutcome TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input)
     {
         var raise = new PendingRaise(viewModel, input);
 
@@ -327,12 +341,23 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
         // faulted raise rolls back exactly its own entry inside the same lock acquisition.
         try
         {
-            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted);
+            return _pending.AddAndRaise(raise, () => Event.Raise() == ExternalEventRequest.Accepted)
+                ? RaiseOutcome.Accepted
+                : RaiseOutcome.Denied;
         }
         catch (Exception ex)
         {
-            Trace.TraceError(ex.ToString());
-            return false;
+            var outcome = RaiseFailureClassifier.Classify(ex);
+            if (outcome == RaiseOutcome.Unavailable)
+            {
+                Trace.TraceWarning($"The clash search handler is not available: {ex.Message}");
+            }
+            else
+            {
+                Trace.TraceError(ex.ToString());
+            }
+
+            return outcome;
         }
     }
 
@@ -383,24 +408,37 @@ if (ExternalSearchRaiser is { } raiser)
     // Busy from the moment of the raise: the handler runs later, and a second click
     // in between must not queue a second concurrent search.
     IsBusy = true;
-    bool accepted;
+    RaiseOutcome outcome;
     try
     {
-        accepted = raiser(this, input);
+        outcome = raiser(this, input);
     }
     catch (Exception ex)
     {
-        System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted: {ex.Message}");
-        accepted = false;
+        outcome = RaiseFailureClassifier.Classify(ex);
+        System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted ({outcome}): {ex.Message}");
     }
 
-    if (!accepted)
+    if (outcome != RaiseOutcome.Accepted)
     {
-        // Denied (an event is already pending): say so instead of running outside
-        // the API context on a direct fallback.
         IsBusy = false;
-        Status = "Revit is busy right now";
-        MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
+        if (outcome == RaiseOutcome.Unavailable)
+        {
+            Status = "Search handler is not available";
+            MessageQueue.Enqueue("The clash search handler is not available (the plugin may have stopped). Restart the plugin in Revit, then run the search again.", SnackbarKind.Error);
+        }
+        else if (outcome == RaiseOutcome.Faulted)
+        {
+            Status = "Clash search failed";
+            MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
+        }
+        else
+        {
+            // Denied (an event is already pending): say so instead of running outside
+            // the API context on a direct fallback.
+            Status = "Revit is busy right now";
+            MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
+        }
     }
 
     return;
@@ -518,12 +556,15 @@ fixes):
    flipped from `net8.0-windows` to `net10.0-windows` in 1.19.0, so a pre-1.19 project
    generated with no flags needs `--net8` now to stay a Revit 2025/2026 (.NET 8) plugin.
 2. Diff the template files against your project. The files that carry template behaviour are
-   `ClashPaneViewModel.cs`, `ClashSearchHandler.cs`, `PendingRaiseQueue.cs`,
-   `ClashPaneView.xaml` / `.xaml.cs`, `ClashResultsWindow.xaml` / `.xaml.cs`,
-   `PluginApplication.cs`, `ClashScanService.cs`, `ToleranceValidation.cs`,
-   `ClashCsvExport.cs`, `NetFrameworkShims.cs`, `RevitThemeSync.cs`, `UiTheme.cs`,
-   `WindowPlacement.cs`, the `*.addin` manifests, the generated `README.md` (which
-   carries the current prerequisites) and the csproj.
+   `ClashPaneViewModel.cs`, `ClashPaneView.xaml` / `.xaml.cs`,
+   `ClashResultsWindow.xaml` / `.xaml.cs`, `ClashPaneProvider.cs`,
+   `ShowClashPaneCommand.cs`, `PaneIds.cs`, `ClashSearchHandler.cs`,
+   `PendingRaiseQueue.cs`, `RaiseOutcome.cs`, `PluginApplication.cs`,
+   `ClashScanService.cs`, `ToleranceValidation.cs`, `ClashCsvExport.cs`,
+   `NetFrameworkShims.cs` (net48 variant only — it does not exist in net8/net10
+   outputs), `RevitThemeSync.cs`, `UiTheme.cs`, `WindowPlacement.cs`, the `*.addin`
+   manifests, the generated `README.md` (which carries the current prerequisites)
+   and the csproj.
    Keep your own edits: the pane GUID and manifest `ClientId`, the `.addin` assembly name,
    your `LocalFeed`/`nuget.config` wiring and your real collect/compute code in
    `ClashScanService` (and its phase-1 home in the handler for real plugins).
@@ -559,7 +600,8 @@ so the generated plugin builds with zero extra setup. To ship a localized plugin
    `CultureInfo.InvariantCulture` by design, so a search never silently runs with a different
    tolerance than the one shown. If your users type comma decimals, accept both separators
    explicitly at the parse site and reformat the displayed value — never parse with the ambient
-   culture and hope.
+   culture and hope. Set names are captured trimmed and Unicode-normalized (FormC) and
+matched exactly on that normalized form (round-15 F15-CON-10).
 3. Select plural forms per culture: the shipped completion sentence uses the binary English
    `clash`/`clashes` rule. Russian/Polish/Arabic need the CLDR category (one/few/many/other) —
    e.g. for Russian, `count % 10 == 1 && count % 100 != 11` is "one", `count % 10` in 2..4 with

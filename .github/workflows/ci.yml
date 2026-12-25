@@ -86,7 +86,7 @@ jobs:
       - name: Upload package lock files (regeneration source)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: package-locks
+          name: committed-locks-audit
           path: |
             **/packages.lock.json
           if-no-files-found: warn
@@ -96,7 +96,7 @@ jobs:
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: >-
-          dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release
+          dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release --no-restore
           --logger "trx;LogFileName=test-results-logic.trx"
           --results-directory TestResults
 
@@ -161,9 +161,11 @@ jobs:
               $vulnerable = $true
             }
           }
+          if ($projects.Count -eq 0) { throw 'vulnerability scan found no projects - the csproj glob drifted (round-15 F15-OPS-10)' }
           if ($vulnerable) {
             throw 'Vulnerable NuGet packages found.'
           }
+          Write-Host 'known-safe: no vulnerable packages found in any scanned project (round-15 F15-OPS-10)'
 
   # Plain-net8.0 LogicTests on Linux (round-12 F12-QA-05): the suite is designed to run on
   # any OS, so CI actually runs it off Windows — a Windows-ism creeping into the linked
@@ -249,7 +251,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
@@ -270,7 +271,7 @@ jobs:
 
       - name: Test (${{ matrix.tfm }})
         run: >
-          dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj
+          dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj --no-restore
           -c Release -f ${{ matrix.tfm }}
           --collect:"XPlat Code Coverage"
           --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
@@ -305,7 +306,7 @@ jobs:
             $i++
           }
           if ($i -eq 0) { Write-Host 'No coverage.cobertura.xml found in this leg (the gates job will fail closed).' }
-          $actual = 'tests/Crystal.UI.Tests/PublicApi.snapshot.actual.txt'
+          $actual = 'TestResults/PublicApi.snapshot.actual.txt'
           if (Test-Path $actual) { Copy-Item $actual (Join-Path 'TestResults' "PublicApi.snapshot.actual-${{ matrix.short }}.txt") -Force }
 
       - name: Upload test results (${{ matrix.tfm }})
@@ -327,7 +328,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       # The test legs upload a single TestResults path, so the artifact root holds the files
@@ -490,7 +490,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
@@ -516,7 +515,7 @@ jobs:
             throw "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj pins BIMSoftwareDev.Crystal.UI $template but src/Crystal.UI/Crystal.UI.csproj is $library - update the template's PackageReference"
           }
 
-      - name: Template smoke (dotnet new + build, Revit 2025, 2024, 2027 and the .NET 10 variant)
+      - name: Template smoke (dotnet new + build, Revit 2025, 2024, 2027 and the .NET 8/.NET 10 variants)
         shell: pwsh
         run: |
           # Install the template from the packed NuGet template package (the way a plugin author gets it),
@@ -551,6 +550,16 @@ jobs:
           $dirNet10 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet10'
           Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10 }
           Invoke-Checked { dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
+          $dirNet8 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet8'
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet8 -o $dirNet8 --net8 }
+          Invoke-Checked { dotnet build (Join-Path $dirNet8 'ClashCheckNet8.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
+          # The --net8 variant is generated and asserted end-to-end (round-15 F15-CON-06):
+          # framework, Revit API pin, net48-shim absence and the default .addin manifest.
+          if (Test-Path (Join-Path $dirNet8 'NetFrameworkShims.cs')) { throw 'the --net8 template output must not contain NetFrameworkShims.cs (net48-only)' }
+          $net8Csproj = Get-Content (Join-Path $dirNet8 'ClashCheckNet8.csproj') -Raw
+          if ($net8Csproj -notmatch 'net8\.0-windows') { throw 'the --net8 template output must target net8.0-windows' }
+          if ($net8Csproj -notmatch '2025\.4\.60') { throw 'the --net8 template output must pin Revit API 2025.4.60' }
+          if (-not (Get-ChildItem $dirNet8 -Filter '*.addin' | Select-Object -First 1)) { throw 'the --net8 template output must contain its default .addin manifest' }
 
       - name: Template smoke — package path (the default build a plugin author gets)
         shell: pwsh
@@ -582,7 +591,7 @@ jobs:
             '  </packageSources>'
             '</configuration>'
           ) -join "`n"
-          foreach ($variant in @('25', '24', '27', 'net10')) {
+          foreach ($variant in @('25', '24', '27', 'net10', 'net8')) {
             $name = "ClashCheckPkg$variant"
             $dir = Join-Path $env:RUNNER_TEMP $name
             if ($variant -eq '24') {
@@ -591,6 +600,8 @@ jobs:
               Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --revit2027 }
             } elseif ($variant -eq 'net10') {
               Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --net10 }
+            } elseif ($variant -eq 'net8') {
+              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --net8 }
             } else {
               Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir }
             }
@@ -648,11 +659,11 @@ jobs:
       # Tag-only release steps (SBOM generation, release creation, publish verification) never
       # execute on branch/PR CI, so their PowerShell was only ever parsed by a tag run - the
       # round-13 ParserError shipped exactly that way (F14-OPS-01). Parse every pwsh run block
-      # of both workflows here so a syntax error fails the PR that introduces it.
+      # of all three workflows here so a syntax error fails the PR that introduces it.
       - name: Extract pwsh run blocks from the workflows
         shell: pwsh
         run: |
-          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml
+          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml
 
       - name: Parse every extracted pwsh block
         shell: pwsh
@@ -660,6 +671,9 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'pwsh-blocks'
           $files = @(Get-ChildItem $dir -Filter '*.ps1' -File)
           if ($files.Count -eq 0) { throw 'no pwsh run blocks extracted - the extractor or the workflows drifted' }
+          # Pinned count across all three workflows (round-15 F15-OPS-06): a silently
+          # unextracted workflow (rename, drift) drops blocks and must fail here.
+          if ($files.Count -ne 38) { throw "expected 38 pwsh run blocks across ci/publish/gen-locks, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
             $tokens = $null
@@ -765,6 +779,7 @@ jobs:
           }
           # The release commit must be on main: fast-forward main to it before tagging.
           git fetch origin main --quiet
+          if ($LASTEXITCODE -ne 0) { throw "git fetch origin main failed (exit ${LASTEXITCODE})" }
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) {
             throw "HEAD is not on main - fast-forward main to this commit before tagging $tag (git push origin develop:main)"
@@ -773,6 +788,7 @@ jobs:
           # ref that can point straight at the commit, so ask the remote for the exact refs: the peeled ref
           # (refs/tags/v1.2.0^{}) exists only for an annotated tag.
           $tagRefs = @(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
+          if ($LASTEXITCODE -ne 0) { throw "git ls-remote for tag $tag failed (exit ${LASTEXITCODE})" }
           $exact = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag" })
           $peeled = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag^{}" })
           if ($exact.Count -eq 0) {
@@ -783,6 +799,7 @@ jobs:
           }
           $peeledSha = ($peeled[0] -split '\s+')[0]
           $headSha = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git rev-parse HEAD failed (exit ${LASTEXITCODE})" }
           if ($peeledSha -ne $headSha) {
             throw "peeled tag SHA $peeledSha != HEAD $headSha - the tag must point at the checked-out release commit"
           }
@@ -949,7 +966,10 @@ jobs:
                       }
                     } catch {
                       if ($_.Exception.Message -like 'SBOM:*') { throw }
-                      Write-Warning "SBOM licence lookup failed for $depId; the entry ships without a licence."
+                      # Exact-version dependencies must carry a licence (round-15 F15-OPS-07):
+                      # a failed lookup fails the step instead of shipping licence-less.
+                      # Ranged versions keep the warn + step-summary note above.
+                      throw "SBOM: licence lookup failed for exact-version dependency $depId $depVersion - refusing to ship it licence-less: $($_.Exception.Message)"
                     }
                     $components += $entry
                   }
@@ -1001,6 +1021,8 @@ jobs:
           if (-not $interVersion -or -not $comfortaaVersion -or -not $geistVersion) { throw 'SBOM: a font name-ID 5 version could not be parsed' }
           if ($interVersion -notmatch '^\d+\.\d+' -or $comfortaaVersion -notmatch '^\d+\.\d+' -or $geistVersion -notmatch '^\d+\.\d+') { throw 'SBOM: a parsed font version has an unexpected shape' }
           # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02):
+          # one TFM assembly is hashed (net8.0-windows); the embedded bytes are identical
+          # across TFMs, and pack-publish re-verifies from the downloaded package (F15-UP-03).
           # WPF compiles loose resources into the .g.resources manifest stream, so read the
           # entry back out of the packed dll instead of trusting the source tree.
           $iconsHash = $null
@@ -1066,7 +1088,7 @@ jobs:
           # Content-hash snapshot identifier, not an upstream Lucide release tag (none is recorded in-repo).
           $lucideVersion = 'snapshot-' + $iconsHash.Substring(0, 12)
           $components += @(
-            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }, @{ license = @{ id = 'MIT' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev; Feather-derived icon paths Copyright Cole Bemis (MIT) (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://lucide.dev' }, @{ type = 'website'; url = 'https://feathericons.com' }) },
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }, @{ license = @{ id = 'MIT' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; copyright = 'Copyright Lucide Contributors'; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev; Feather-derived icon paths Copyright Cole Bemis (MIT) (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://lucide.dev' }, @{ type = 'website'; url = 'https://feathericons.com' }) },
             @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = "pkg:generic/inter@$([System.Uri]::EscapeDataString($interVersion))"; version = $interVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt). SHA-256 of the source TTF (embedded via .g.resources)' },
             @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = "pkg:generic/comfortaa@$([System.Uri]::EscapeDataString($comfortaaVersion))"; version = $comfortaaVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". SHA-256 of the source TTF (embedded via .g.resources)' },
             @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = "pkg:generic/geist-mono@$([System.Uri]::EscapeDataString($geistVersion))"; version = $geistVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git). SHA-256 of the source TTF (embedded via .g.resources)' }
@@ -1313,6 +1335,12 @@ jobs:
           & gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.nupkg' --pattern '*.snupkg' --pattern 'Crystal.UI-*-sbom.cdx.json' --dir release-check
           if ($LASTEXITCODE -ne 0) { throw 'downloading the release assets for digest comparison failed' }
           $releaseNames = @(Get-ChildItem release-check -File | ForEach-Object { $_.Name })
+          # Release identity (round-15 F15-OPS-08): published (not draft), on this tag,
+          # targeting main or exactly the checked-out release commit.
+          $releaseInfo = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --json isDraft,targetCommitish,tagName | ConvertFrom-Json
+          if ($releaseInfo.isDraft) { throw 'the GitHub Release is a draft - a shipped release must be published, not drafted' }
+          if ($releaseInfo.tagName -ne $env:GITHUB_REF_NAME) { throw "release tagName $($releaseInfo.tagName) does not match $env:GITHUB_REF_NAME" }
+          if ($releaseInfo.targetCommitish -ne 'main' -and $releaseInfo.targetCommitish -ne $env:GITHUB_SHA) { throw "release targetCommitish '$($releaseInfo.targetCommitish)' is neither main nor the checked-out commit $env:GITHUB_SHA" }
           if ($releaseNames.Count -ne $expected.Count -or (Compare-Object $releaseNames $expected -CaseSensitive).Count -gt 0) {
             throw "release asset set is not exactly the expected four files: present=[$($releaseNames -join ', ')] expected=[$($expected -join ', ')] (F13-OPS-03)"
           }
@@ -1332,7 +1360,11 @@ jobs:
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
+          # Reason output (round-15 F15-OPS-04): Confirm forgives only missing-key;
+          # a push that actually failed is never forgiven.
+          "reason=push-failed" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           if (-not $env:NUGET_API_KEY) {
+            "reason=missing-key" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             Write-Host '::error::NUGET_API_KEY is not set - the packages were NOT published to nuget.org (the GitHub Release has them).'
             exit 1
           }
@@ -1342,11 +1374,13 @@ jobs:
           dotnet nuget push artifacts/*.snupkg --api-key $env:NUGET_API_KEY `
             --source https://api.nuget.org/v3/index.json --skip-duplicate
           if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed for the .snupkg symbol packages (exit ${LASTEXITCODE})" }
+          "reason=published" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Confirm the release is complete
         shell: pwsh
         env:
           PUBLISH: ${{ steps.nuget.outcome }}
+          REASON: ${{ steps.nuget.outputs.reason }}
           ALLOW_UNPUBLISHED: ${{ vars.ALLOW_UNPUBLISHED_RELEASE }}
         run: |
           if ($env:PUBLISH -ne 'success' -and $env:ALLOW_UNPUBLISHED -ne 'true') {
@@ -1372,9 +1406,21 @@ jobs:
               if (-not $live) {
                 throw "nuget.org does not list $id $liveVersion in its flat-container index although the push reported success - the publication is not live (check nuget.org directly)."
               }
+              # Hash credibility beyond presence (round-15 F15-OPS-01): the served package
+              # bytes must match the flat-container .sha512 sidecar, not just the index.
+              $pkgUrl = "https://api.nuget.org/v3-flatcontainer/$id/$liveVersion/$id.$liveVersion.nupkg"
+              $tmpPkg = Join-Path $env:RUNNER_TEMP "$id.$liveVersion.nupkg"
+              Invoke-WebRequest -Uri $pkgUrl -OutFile $tmpPkg -TimeoutSec 120
+              $expected512 = (Invoke-RestMethod -Uri "$pkgUrl.sha512" -TimeoutSec 30).Trim()
+              $sha512 = [System.Security.Cryptography.SHA512]::Create()
+              try { $actual512 = [Convert]::ToBase64String($sha512.ComputeHash([System.IO.File]::ReadAllBytes($tmpPkg))) } finally { $sha512.Dispose() }
+              if ($actual512 -ne $expected512) { throw "nuget.org package hash mismatch for $id $liveVersion (flat-container .sha512 does not match the served package)" }
             }
             Write-Host "Release complete: GitHub Release created, both packages verified live on nuget.org."
           } else {
+            if ($env:REASON -eq 'push-failed') {
+              throw 'The nuget.org push failed with NUGET_API_KEY present - a failed push is never forgiven; fix the push and re-run (round-15 F15-OPS-04).'
+            }
             Write-Host "Release complete (forgiven): GitHub Release created, but the nuget.org push did not succeed and ALLOW_UNPUBLISHED_RELEASE=true let this job pass — the package is NOT live on nuget.org yet."
             Write-Host '::warning::forgiven release — nuget.org publication still pending; remove ALLOW_UNPUBLISHED_RELEASE once NUGET_API_KEY is set (F9-PM-02)'
           }

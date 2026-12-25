@@ -19,8 +19,7 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
 `Focusable`/`IsTabStop`, and the template draws the focus. That is how `CheckBox` (and `SwitchCheckBox`),
 `ComboBox`, `RadioButton`/`CardRadioButton`, `TreeViewItem`, `TextBox`, `PasswordBox`,
 `GridSplitter`, `DataGridCell`, `ComboBoxItem`/`MenuItem` (`IsHighlighted` highlight),
-`DialogHost`, `DrawerHost`, `CrystalWindowCommands`, `DialogHosts`, `Divider`, `PackIcon`,
-`ProgressBar`/`ProgressControl` work.
+`DialogHost`, `DrawerHost`, `CrystalWindowCommands`, `DialogHosts`, `Divider`, `PackIcon` work.
 
 ## Who draws the focus
 
@@ -44,6 +43,9 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
 | `Snackbar` action / close button | `Crystal.Snackbar.FocusVisual` |
 | `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | not in the tab order (`IsTabStop`/`Focusable` = False) — they need no focus |
 | Internal parts (`ComboBox.InnerTextBox`, `ComboBox.DropDownToggle`, `PasswordBox.InnerRevealTextBox`, `Tag.CloseButton`) | `Focusable`/`IsTabStop` = False — the owner draws the ring (ComboBox, PasswordBox, Tag) |
+
+BCL controls without a Crystal style (unstyled framework controls used as-is) are unsupported-by-theme:
+they keep the platform look and are not covered by the focus/contrast guards above (round-15 F15-A11Y-07).
 
 ## Audit and protection
 
@@ -92,8 +94,7 @@ not only `ToolTip`) or a control's own localized property (`{TemplateBinding Clo
 ## Windows High Contrast
 
 `CrystalThemeVariant.HighContrast` is the third theme variant: `Themes/Schemes/HighContrast.xaml` maps every
-`Crystal.Brush.*` of the Light and Dark schemes (223 keys per scheme = 212 semantic + 11 palette, the same
-set in all three schemes — `ThemeTokenParityTests` checks it) to a
+`Crystal.Brush.*` of the Light and Dark schemes (223 brush keys per scheme = 212 semantic + 11 palette, out of 228 scheme keys in total — the other five are `Crystal.Shadow.Color` and the four `Crystal.Shadow.*` effects; the same set in all three schemes — `ThemeTokenParityTests` checks it) to a
 `SystemColors` entry, so the UI follows the Windows High Contrast scheme the user picked:
 
 | Brushes | SystemColors |
@@ -116,7 +117,9 @@ The scheme is static: the brushes are read when the theme dictionary is created,
 while the application runs needs `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())` again (the
 `SystemParameters.StaticPropertyChanged` event is the place to listen). `docs/TOKENS.md` and
 `tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has no hex values of
-its own (`High_contrast_scheme_uses_only_system_colors`).
+its own (`High_contrast_scheme_uses_only_system_colors`). This check is structural: it pins the exact
+`SystemColors` mapping, not legibility in any real user scheme — muted text deliberately follows
+`GrayText`. Legibility in the user's own contrast theme stays a manual-pass item (step 3 below).
 
 ## Manual pass on Windows (checklist)
 
@@ -147,9 +150,10 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    - the `ComboBox` "no results" state and the `DataGrid` empty text cycle their live-region
      text across a dispatcher tick as they appear (round-13 F13-A11Y-02), so the empty and
      restored values are separate announcements; verify both with a screen reader in this pass.
-     The `Snackbar` message still arrives with the toast reveal (its live region is the
-     collapsed host grid), so confirm its announcement by ear here and record the outcome \u2014
-     until this pass records it, treat Snackbar announcement as unverified, not guaranteed.
+      The `Snackbar` message now cycles its text through empty on activation (round-15 F15-A11Y-02,
+      the ComboBox pattern) instead of relying on the reveal flip alone, but confirm its announcement
+      by ear here and record the outcome — until this pass records it, treat Snackbar announcement as
+      unverified, not guaranteed.
    - no element is read twice and no decorative icon is read at all.
 2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
    `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,
@@ -163,7 +167,10 @@ release that touches the chrome, the dialogs, the inputs or a theme:
 5. **Reduced motion**: Settings → Accessibility → Visual effects → Animation effects off (and a
    `SystemParameters.ClientAreaAnimation == false` check) — while the setting is off, the theme zeroes the
    finite `Crystal.Motion.*` duration tokens, so transitions complete instantly; the indeterminate progress
-   animation keeps its duration, because a progress indicator that does not move tells the user nothing.
+   animation keeps its duration, because a progress indicator that does not move tells the user nothing. The runtime switch reaches
+   storyboards created after it (templates are not re-applied retroactively): running animations finish
+   at their original duration — only `DialogHost`/`DrawerHost` storyboards pick the new durations up
+   live via `DynamicResource` (round-15 F15-A11Y-04).
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 

@@ -183,6 +183,15 @@ namespace Crystal.UI.Theming
             {
                 try
                 {
+                    var completed = 0;
+                    void CompleteOperation(bool ok)
+                    {
+                        if (Interlocked.CompareExchange(ref completed, 1, 0) == 0)
+                        {
+                            CompleteOne(ok);
+                        }
+                    }
+
                     var operation = dispatcher.BeginInvoke(new Action(() =>
                     {
                         var ok = true;
@@ -196,13 +205,20 @@ namespace Crystal.UI.Theming
                             Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
                         }
 
-                        CompleteOne(ok);
+                        CompleteOperation(ok);
                     }));
                     // An operation aborted by dispatcher teardown never runs its callback,
                     // so without this the pending count would never drain (round-14
                     // F14-ARCH-03): the aborted completion also marks the refresh failed,
                     // which deterministically suppresses the announcement.
-                    operation.Aborted += (_, _) => CompleteOne(false);
+                    operation.Aborted += (_, _) => CompleteOperation(false);
+                    // Subscribed after BeginInvoke: an operation aborted in between never
+                    // raises Aborted to this handler, so check the status explicitly
+                    // (round-15 F15-ARCH-05). The gate keeps completion exactly-once.
+                    if (operation.Status == System.Windows.Threading.DispatcherOperationStatus.Aborted)
+                    {
+                        CompleteOperation(false);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -390,6 +406,9 @@ namespace Crystal.UI.Theming
         /// <summary>
         /// The variant that follows the Windows settings: <see cref="CrystalThemeVariant.HighContrast"/> while
         /// <c>SystemParameters.HighContrast</c> is on, otherwise <see cref="CrystalThemeVariant.Light"/>.
+        /// The High Contrast variant is a static snapshot: it does not follow later
+        /// <c>SystemParameters.HighContrast</c> changes by itself — re-read the system
+        /// theme and call <see cref="SetTheme"/> again after a switch (round-15 F15-A11Y-11).
         /// </summary>
         /// <returns>The theme variant matching the current system settings.</returns>
         public static CrystalThemeVariant GetSystemTheme()

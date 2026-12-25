@@ -23,6 +23,7 @@ dotnet run --project src/Crystal.UI.Demo -c Release -f net8.0-windows
 
 The library is multi-target: `net48;net8.0-windows;net10.0-windows` — all three targets must build without errors.
 On Linux/macOS the WPF projects do not build: CI runs the build and the tests on `windows-latest`.
+CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per-event concurrency group, so scheduled analyses never queue behind or cancel push analyses (round-15 F15-OPS-14).
 
 ## Code rules
 

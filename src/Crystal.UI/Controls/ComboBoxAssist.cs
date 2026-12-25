@@ -72,6 +72,10 @@ namespace Crystal.UI.Controls
 
         private static readonly ConcurrentDictionary<(Type OwnerType, string PropertyPath), Func<object, object?>?> PropertyAccessorCache = new();
 
+        // Bounded accessor cache (round-15 F15-ARCH-07): past the cap an arbitrary
+        // entry is evicted instead of growing per distinct (type, path) pair.
+        private const int MaxPropertyAccessors = 256;
+
         private sealed class SearchSessionState
         {
             /// <summary>The selected item saved while the user searches in the drop-down, restored when the search ends without a choice.</summary>

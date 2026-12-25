@@ -222,7 +222,7 @@
 
         <Style.Triggers>
             <Trigger Property="controls:RadioButtonAssist.Size" Value="Sm">
-                <Setter Property="Padding" Value="12" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Md}" />
                 <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Caption}" />
                 <Setter Property="controls:RadioButtonAssist.IndicatorSize" Value="14" />
                 <Setter Property="controls:RadioButtonAssist.DotSize" Value="6" />

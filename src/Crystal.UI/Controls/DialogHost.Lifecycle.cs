@@ -55,6 +55,14 @@ namespace Crystal.UI.Controls
 
             VisualStateManager.GoToState(this, GetStateName(), useTransitions: false);
 
+            if (IsOpen)
+            {
+                // Template reapplied while open (round-15 F15-CMP-17): the pending focus
+                // move targeted the old popup parts, so schedule it for the new ones,
+                // mirroring HandleOpened.
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusPopup));
+            }
+
             base.OnApplyTemplate();
         }
 

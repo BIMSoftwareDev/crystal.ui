@@ -1,5 +1,7 @@
-# Directory.Build.props carries no package references (versions live in the csprojs),
-# so it has no entry of its own (F9-OPS-08).
+# NuGet updates run per project directory below. Directory.Build.props carries no package
+# references (versions live in the csprojs), so it has no entry of its own (F9-OPS-08);
+# the template projects' Revit API pins are covered by the /templates entries
+# (round-15 F15-OPS-13).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -64,6 +66,22 @@ updates:
       interval: weekly
     groups:
       template-host:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /templates
+    schedule:
+      interval: weekly
+    groups:
+      templates-pack:
+        patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /tests/Crystal.UI.LogicTests
+    schedule:
+      interval: weekly
+    groups:
+      logic-tests:
         patterns: [ '*' ]
 
   - package-ecosystem: nuget

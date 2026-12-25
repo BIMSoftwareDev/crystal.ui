@@ -44,3 +44,9 @@ review would be theatre (round-12 F12-OPS-01, accepted risk). Mitigations instea
 ruleset's strict required status checks, SHA-pinned actions, credential-split release jobs and
 attestation verification on publish. Revisit when a second maintainer joins: then require
 code-owner review for `.github/**` in the branch ruleset.
+
+Accepted residual (round-15 F15-OPS-02): commits, tags and the published packages are
+unsigned (no signing key/certificate is configured, and bus factor remains one). Packages
+leaving GitHub Release assets are therefore not Authenticode/code-signed; trust rests on
+the SBOM, build attestations and SHA-256 digests verified in the release pipeline until a
+signing identity exists.

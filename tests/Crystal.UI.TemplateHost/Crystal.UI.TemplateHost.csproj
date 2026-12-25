@@ -32,6 +32,7 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\ToleranceValidation.cs" Link="ToleranceValidation.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashCsvExport.cs" Link="ClashCsvExport.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\RaiseOutcome.cs" Link="RaiseOutcome.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />

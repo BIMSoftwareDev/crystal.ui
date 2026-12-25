@@ -244,6 +244,7 @@ namespace Crystal.UI.Controls
                 transformGroup.Children.Add(translateTransform);
 
                 uiElement.SetCurrentValue(RenderTransformOriginProperty, new Point(0.5, 0.5));
+                // The part's RenderTransform is owned by this control and replaces any template-authored transform (round-15 F15-CMP-18).
                 uiElement.RenderTransform = transformGroup;
 
                 var opacityAnimation = new DoubleAnimationUsingKeyFrames();

@@ -38,6 +38,7 @@
                             <VisualStateGroup x:Name="PopupStates">
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Closed" To="Open">
+                                        <!-- Motion durations in this template use DynamicResource (DialogHost/DrawerHost only) so the reduced-motion switch reaches these storyboards (round-15 F15-DSGN-05). -->
                                         <Storyboard>
                                             <BooleanAnimationUsingKeyFrames Storyboard.TargetName="PART_Popup"
                                                                             Storyboard.TargetProperty="IsOpen">

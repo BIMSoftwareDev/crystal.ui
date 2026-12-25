@@ -19,7 +19,7 @@
         <Setter Property="FocusVisualStyle" Value="{StaticResource Crystal.ListBox.FocusVisualStyle}" />
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Card}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
         <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.Foreground}" />
         <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Button.Xs}" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />

@@ -20,6 +20,12 @@ public class PublicApiSnapshotTests
     private static string SnapshotPath =>
         Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "PublicApi.snapshot.txt");
 
+    // TestResults area at the repository root: deterministic regardless of the
+    // test host's working directory, and the area CI uploads as an artifact. No
+    // artifact is ever written into the committed source tree (round-15 F15-ARCH-08).
+    private static string ActualSnapshotPath =>
+        Path.Combine(RepoPaths.Root, "TestResults", "PublicApi.snapshot.actual.txt");
+
     [Fact]
     public void Public_api_matches_committed_snapshot()
     {
@@ -27,10 +33,21 @@ public class PublicApiSnapshotTests
 
         if (!File.Exists(SnapshotPath))
         {
-            File.WriteAllText(SnapshotPath, actual, new UTF8Encoding(false));
+            // Missing-baseline creation is opt-in only (round-15 F15-ARCH-08): a plain
+            // test run must never write into the source tree. The actual snapshot goes
+            // to the TestResults area; set CRYSTAL_ALLOW_SNAPSHOT_CREATE=1 to recreate
+            // the baseline in-tree deliberately.
+            var missingActualPath = ActualSnapshotPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(missingActualPath)!);
+            File.WriteAllText(missingActualPath, actual, new UTF8Encoding(false));
+            if (System.Environment.GetEnvironmentVariable("CRYSTAL_ALLOW_SNAPSHOT_CREATE") == "1")
+            {
+                File.WriteAllText(SnapshotPath, actual, new UTF8Encoding(false));
+            }
+
             Assert.Fail(
-                "The public API snapshot was missing and has been created: " + SnapshotPath +
-                ". Commit it and re-run the tests.");
+                "The public API snapshot was missing. The actual snapshot was written to: " + missingActualPath +
+                ". Commit it as " + SnapshotPath + " (or set CRYSTAL_ALLOW_SNAPSHOT_CREATE=1 and re-run) and re-run the tests.");
         }
 
         var expected = File.ReadAllText(SnapshotPath).Replace("\r\n", "\n");
@@ -52,8 +69,10 @@ public class PublicApiSnapshotTests
                 diff.Add($"  - {e}\n  + {a}");
         }
 
-        // The actual snapshot is written next to it: CI uploads it as an artifact, so the baseline can be updated in one commit.
-        var actualPath = Path.Combine(Path.GetDirectoryName(SnapshotPath)!, "PublicApi.snapshot.actual.txt");
+        // The actual snapshot goes to the TestResults area (round-15 F15-ARCH-08),
+        // never into the source tree: CI uploads it as an artifact for the harvest.
+        var actualPath = ActualSnapshotPath;
+        Directory.CreateDirectory(Path.GetDirectoryName(actualPath)!);
         File.WriteAllText(actualPath, actual, new UTF8Encoding(false));
 
         Assert.Fail(

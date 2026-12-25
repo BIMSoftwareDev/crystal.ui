@@ -2,7 +2,7 @@ name: Regenerate package lock files (manual)
 
 # The committed packages.lock.json files are generated on windows-latest (the CI restore graph);
 # a lock generated on Linux does not match it (NU1004 under --locked-mode). Run this workflow,
-# download the package-locks artifact and commit the files over the existing ones.
+# download the committed-locks-audit artifact and commit the files over the existing ones.
 on:
   workflow_dispatch:
 
@@ -29,14 +29,21 @@ jobs:
       - name: Restore (writes packages.lock.json next to every project)
         shell: pwsh
         run: |
-          dotnet restore Crystal.UI.slnx
-          dotnet restore templates/Crystal.UI.Templates.csproj
+          # Invoke-Checked (round-15 F15-OPS-03): a pwsh step exit code is only the last
+          # command's, so a failed first restore would otherwise be masked.
+          function Invoke-Checked {
+            param([Parameter(Mandatory = $true)][scriptblock]$Body)
+            & $Body
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($Body.ToString().Trim())" }
+          }
+          Invoke-Checked { dotnet restore Crystal.UI.slnx }
+          Invoke-Checked { dotnet restore templates/Crystal.UI.Templates.csproj }
 
       - name: Upload the lock files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           retention-days: 14
-          name: package-locks
+          name: committed-locks-audit
           path: |
             **/packages.lock.json
           if-no-files-found: error

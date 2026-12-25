@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Xunit;
 
@@ -48,6 +49,7 @@ public sealed class TemplateHostCompletenessTests
     [
         "ClashCsvExport.cs",
         "PendingRaiseQueue.cs",
+        "RaiseOutcome.cs",
         "ToleranceValidation.cs",
     ];
 
@@ -202,5 +204,46 @@ public sealed class TemplateHostCompletenessTests
                 .ToArray();
             Assert.True(offenders.Length == 0, $"{Path.GetFileName(project)} carries conditional or removing Compile/Page items the inventories cannot see: {string.Join(", ", offenders)}");
         }
+    }
+
+    [Fact]
+    public void Template_pins_match_the_SBOM_dependency_list_in_ci_yml()
+    {
+        // Drift guard (round-15 F15-CON-07): the pack job hard-codes the generated
+        // project's dependency pins for the SBOM; this fact recomputes them from the
+        // template csproj on every branch push (LogicTests run in the Build job), so a
+        // pin bump that forgets the SBOM list fails before a tag is ever cut.
+        var root = RepoRoot();
+        var templateProject = XDocument.Load(Path.Combine(root, "templates", "crystal-revit-plugin", "CrystalRevitPlugin.csproj"));
+        var revitVersions = templateProject.Descendants()
+            .Where(element => element.Name.LocalName == "RevitApiVersion")
+            .Select(element => element.Value.Trim())
+            .ToArray();
+        Assert.True(revitVersions.Length >= 2, "template RevitApiVersion conditions must exist");
+        var jsonVersion = templateProject.Descendants()
+            .Where(element => element.Name.LocalName == "PackageReference"
+                              && element.Attribute("Include")?.Value == "System.Text.Json")
+            .Select(element => element.Attribute("Version")?.Value)
+            .Single();
+        Assert.False(string.IsNullOrWhiteSpace(jsonVersion));
+
+        var expected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var version in revitVersions)
+        {
+            expected.Add($"Nice3point.Revit.Api.RevitAPI@{version}");
+            expected.Add($"Nice3point.Revit.Api.RevitAPIUI@{version}");
+        }
+
+        expected.Add($"System.Text.Json@{jsonVersion}");
+
+        var ci = File.ReadAllText(Path.Combine(root, ".github", "workflows", "ci.yml"));
+        var actual = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(ci, "id = '(Nice3point\\.Revit\\.Api\\.RevitAPI(?:UI)?|System\\.Text\\.Json)'; version = '([^']+)'"))
+        {
+            actual.Add($"{match.Groups[1].Value}@{match.Groups[2].Value}");
+        }
+
+        Assert.True(expected.SetEquals(actual),
+            $"SBOM generated-dependency list drifted from the template pins. Expected (from template csproj): {string.Join(", ", expected.OrderBy(v => v, StringComparer.Ordinal))}. CI has: {string.Join(", ", actual.OrderBy(v => v, StringComparer.Ordinal))}.");
     }
 }

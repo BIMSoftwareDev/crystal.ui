@@ -15,10 +15,10 @@ namespace Crystal.UI.Converters
         public object Convert(object[]? values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values is not { Length: 4 } || values.Any(v => v == null)
-                                            || !double.TryParse(values[0].ToString(), out var min)
-                                            || !double.TryParse(values[1].ToString(), out var max)
-                                            || !double.TryParse(values[2].ToString(), out var value)
-                                            || !double.TryParse(values[3].ToString(), out var containerLength))
+                                            || !TryConvertToDouble(values[0], culture, out var min)
+                                            || !TryConvertToDouble(values[1], culture, out var max)
+                                            || !TryConvertToDouble(values[2], culture, out var value)
+                                            || !TryConvertToDouble(values[3], culture, out var containerLength))
             {
                 return Binding.DoNothing;
             }
@@ -27,6 +27,34 @@ namespace Crystal.UI.Converters
             var length = percent * containerLength;
 
             return length > containerLength ? containerLength : length;
+        }
+
+        // Culture-correct numeric read (round-15 F15-I18N-03): numeric values convert
+        // directly with the binding culture; strings parse with that same culture
+        // instead of round-tripping through ambient-culture ToString()/TryParse().
+        private static bool TryConvertToDouble(object? value, CultureInfo culture, out double result)
+        {
+            if (value is string text)
+            {
+                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out result);
+            }
+
+            if (value is null || value is bool)
+            {
+                result = 0.0;
+                return false;
+            }
+
+            try
+            {
+                result = System.Convert.ToDouble(value, culture);
+                return true;
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+            {
+                result = 0.0;
+                return false;
+            }
         }
 
         /// <summary>Not supported; the conversion works in one direction only.</summary>

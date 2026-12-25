@@ -29,6 +29,8 @@ public sealed class PluginApplication : IExternalApplication
 
     private static TraceListener? _traceListener;
 
+    private static string? _traceLogPath;
+
     // Trace.AutoFlush as found at registration, restored on stop (round-14 F14-CON-04):
     // setting it is process-global and must not outlive the plugin in the host process.
     private static bool? _priorTraceAutoFlush;
@@ -39,29 +41,19 @@ public sealed class PluginApplication : IExternalApplication
         // the Revit main window handle plays that role (centres dialogs over Revit).
         CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;
         UiTheme.MainWindowHandle = application.MainWindowHandle;
-        RegisterTraceListener();
+        var searchLogPath = RegisterTraceListener();
         InitializeSearchHandler();
         _ = SearchHandler.Event;
-        // Per-instance wiring (round-12 F12-ARCH-04): the hook runs from each ViewModel's
-        // constructor and captures this pane's delegates as instance state, so the pane
-        // code-behind (compiled Revit-less in TemplateHost) never references this type.
-        // Capture the handler instance (round-14 F14-CON-05): the delegates must not
-        // re-read the static SearchHandler getter per raise — after the plugin stops
-        // that getter throws "not initialized", which the ViewModel would otherwise fold
-        // into the misleading "Revit is busy" outcome. A disposed handler fails loudly.
-        var searchHandler = SearchHandler;
-        ClashPaneViewModel.SearchWiring = viewModel =>
-        {
-            viewModel.ExternalSearchRaiser = (vm, input) => searchHandler.TryRaiseFor(vm, input);
-            viewModel.PendingRemover = vm => searchHandler.RemovePending(vm);
-        };
 
         RevitThemeSync.Attach(application);
 
         application.RegisterDockablePane(
             PaneIds.ClashPane,
             ClashPaneTitle,
-            new ClashPaneProvider());
+            new ClashPaneProvider(
+                (vm, input) => searchHandler.TryRaiseFor(vm, input),
+                searchHandler.RemovePending,
+                searchLogPath));
 
         CreateRibbon(application);
 
@@ -74,10 +66,7 @@ public sealed class PluginApplication : IExternalApplication
         _searchHandler?.ClearPending();
         _searchHandler?.DisposeEvent();
         _searchHandler = null; // reset so a restarted session creates a fresh handler (F12-CON-10)
-        ClashPaneViewModel.SearchWiring = null;
-        // Stop promising log details nobody writes any more (round-14 F14-CON-04), and
-        // give the host process its Trace.AutoFlush back.
-        ClashPaneViewModel.SearchLogPath = null;
+        // Give the host process its Trace.AutoFlush back (round-14 F14-CON-04).
         if (_traceListener is not null)
         {
             Trace.Listeners.Remove(_traceListener);
@@ -94,11 +83,11 @@ public sealed class PluginApplication : IExternalApplication
         return Result.Succeeded;
     }
 
-    private static void RegisterTraceListener()
+    private static string? RegisterTraceListener()
     {
         if (_traceListener is not null)
         {
-            return;
+            return _traceLogPath;
         }
 
         // Template failures write to Trace; the Revit journal shows Trace output only when a
@@ -133,24 +122,33 @@ public sealed class PluginApplication : IExternalApplication
             _priorTraceAutoFlush = Trace.AutoFlush;
             Trace.AutoFlush = true;
 
-            // Only now may the failure sentences promise log details (and name the file).
-            ClashPaneViewModel.SearchLogPath = logPath;
+            // Only now may the failure sentences promise log details (and name the file):
+            // the path travels to each ViewModel by constructor injection (F15-ARCH-03).
+            _traceLogPath = logPath;
+            return logPath;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Logging must never break plugin startup. SearchLogPath stays null, so the
+            // Logging must never break plugin startup. The log path stays null, so the
             // failure sentences do not promise details that were never written.
+            Trace.TraceWarning($"Registering the clash search trace log failed: {ex.Message}");
         }
+
+        return _traceLogPath;
     }
 
     private static void CreateRibbon(UIControlledApplication application)
     {
         try
         {
-            var panel = application.CreateRibbonPanel("Crystal.UI");
+            // Shared tab, per-plugin panel/button identity (round-15 F15-CON-04):
+            // several template-based plugins in one Revit session must not collide
+            // on one button id (which would silently show the first plugin's pane).
+            var pluginName = typeof(PluginApplication).Assembly.GetName().Name ?? "Crystal.UI";
+            var panel = application.CreateRibbonPanel("Crystal.UI", pluginName);
 
             var button = new PushButtonData(
-                "ShowClashPane",
+                pluginName + ".ShowClashPane",
                 "Clash\nsearch",
                 typeof(PluginApplication).Assembly.Location,
                 typeof(ShowClashPaneCommand).FullName)
@@ -160,9 +158,9 @@ public sealed class PluginApplication : IExternalApplication
 
             panel.AddItem(button);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // The ribbon panel may have been created by another plugin of the package — the DockablePane is already registered.
+            Trace.TraceWarning($"Creating the clash ribbon failed: {ex.Message}");
         }
     }
 }

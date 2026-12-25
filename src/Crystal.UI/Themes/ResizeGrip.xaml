@@ -178,7 +178,7 @@
             <Trigger Property="controls:ResizeGripAssist.Size" Value="Lg">
                 <Setter Property="Width" Value="20" />
                 <Setter Property="Height" Value="20" />
-                <Setter Property="Padding" Value="4" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Popover.Menu}" />
             </Trigger>
 
             <Trigger Property="controls:ResizeGripAssist.Corner" Value="BottomLeft">

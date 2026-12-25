@@ -51,6 +51,10 @@ namespace Crystal.UI.Controls
         /// <summary>Drops every cached geometry: the test hook for cold-cache measurement (round-8 F8-PERF-03).</summary>
         internal static void ClearGeometryCache() => _geometryCache.Clear();
 
+        /// <summary>Current geometry-cache size (round-15 F15-PERF-06 observability:
+        /// mirrors the mask/clone counters so cache growth is measurable in tests).</summary>
+        internal static int CachedGeometryCount => _geometryCache.Count;
+
 
         /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()

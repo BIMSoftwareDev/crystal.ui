@@ -281,7 +281,7 @@
         <Setter Property="FontFamily" Value="{DynamicResource Crystal.FontFamily.Sans}" />
         <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Body}" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="Padding" Value="0,16,0,0" />
+        <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Top.Lg}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource Crystal.TabItem}" />
@@ -320,14 +320,14 @@
             </Trigger>
 
             <Trigger Property="TabStripPlacement" Value="Bottom">
-                <Setter Property="Padding" Value="0,0,0,16" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Bottom.Lg}" />
             </Trigger>
             <Trigger Property="TabStripPlacement" Value="Left">
-                <Setter Property="Padding" Value="16,0,0,0" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Left.Lg}" />
                 <Setter Property="controls:TabAssist.ItemSpacing" Value="2" />
             </Trigger>
             <Trigger Property="TabStripPlacement" Value="Right">
-                <Setter Property="Padding" Value="0,0,16,0" />
+                <Setter Property="Padding" Value="{DynamicResource Crystal.Margin.Right.Lg}" />
                 <Setter Property="controls:TabAssist.ItemSpacing" Value="2" />
             </Trigger>
 

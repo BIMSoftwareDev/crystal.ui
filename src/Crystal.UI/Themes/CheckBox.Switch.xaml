@@ -246,7 +246,7 @@
                             <Setter TargetName="PART_FocusRing" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="controls:CheckBoxAssist.IsInvalid" Value="True">
-                            <Setter TargetName="PART_Track" Property="BorderThickness" Value="1" />
+                            <Setter TargetName="PART_Track" Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />
                             <Setter TargetName="PART_FocusRing" Property="BorderBrush" Value="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
                         </Trigger>
                         <MultiTrigger>

@@ -76,16 +76,29 @@ internal sealed class RaiseQueue<TEntry, TOwner>
             }
             catch
             {
-                _entries.Remove(entry);
+                RemoveByReference(entry);
                 throw;
             }
 
             if (!accepted)
             {
-                _entries.Remove(entry);
+                RemoveByReference(entry);
             }
 
             return accepted;
+        }
+    }
+
+    /// <summary>Removes the first reference-identical entry. Caller must hold the lock
+    /// (<c>lock (_entries)</c>): AddAndRaise's rollback shares this helper with
+    /// <see cref="Remove"/> so denial/fault rollback and explicit removal can never
+    /// disagree on identity (round-15 F15-CON-09).</summary>
+    private void RemoveByReference(TEntry entry)
+    {
+        var index = _entries.FindIndex(candidate => ReferenceEquals(candidate, entry));
+        if (index >= 0)
+        {
+            _entries.RemoveAt(index);
         }
     }
 

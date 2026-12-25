@@ -14,12 +14,12 @@
 
   <div class="tabs">
     <span class="tab">General</span><span class="tab on">Clash rules</span>
-    <span style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:2px"><button class="btn primary xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add rule</button></span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:2px"><button disabled class="btn primary xs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add rule</button></span>
   </div>
 
   <div class="content">
     <div class="headrow">
-      <div><div class="h1">Clash rules</div><div class="sub">Crystal.UI dark theme · <span class="mono" style="color:var(--pale)">CrystalTheme Theme="Dark"</span> — the same markup, different Palette.Dark tokens</div></div>
+      <div><div class="h1">Clash rules</div><div class="sub">Configure the checks the next run applies.</div></div>
       <div class="sp"><span class="tag primary"><span class="dot"></span>Set: “Structure vs MEP”</span></div>
     </div>
 
@@ -29,16 +29,14 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Active rules</div><div class="d">5 rules · 1 disabled · top-to-bottom order</div></div><div class="sp"><button class="btn secondary xs">Reset to template</button></div></div>
-      <div style="overflow:hidden">
-      <table class="dgrid">
-        <tr><th style="width:30px"></th><th>Rule</th><th>Set A</th><th>Set B</th><th>Type</th><th class="r">Tolerance</th><th>Enabled</th></tr>
-        <tr><td><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="var(--pale)" stroke-width="2"><circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/></svg></td><td><b>Walls vs pipes</b><div style="font-size:12px;color:var(--muted)">cast-in-place concrete and drainage — the main source of C-012</div></td><td>Walls 200/300</td><td>Pipes Ø 40–Ø 160</td><td><span class="tag destructive"><span class="dot"></span>Hard</span></td><td class="r mono" style="color:var(--pale)">0 mm</td><td><span class="switch"></span></td></tr>
-        <tr><td></td><td><b>Beams vs ducts</b><div style="font-size:12px;color:var(--muted)">check the duct bottom elevation</div></td><td>Beams B-*</td><td>Ducts</td><td><span class="tag destructive"><span class="dot"></span>Hard</span></td><td class="r mono" style="color:var(--pale)">0 mm</td><td><span class="switch"></span></td></tr>
-        <tr><td></td><td><b>Floors vs trays</b><div style="font-size:12px;color:var(--muted)">cable runs under the ceiling</div></td><td>Floors S-*</td><td>Cable trays</td><td><span class="tag warning"><span class="dot"></span>Soft</span></td><td class="r mono">10 mm</td><td><span class="switch"></span></td></tr>
-        <tr><td></td><td><b>Columns vs heating</b><div style="font-size:12px;color:var(--muted)">risers must not pass through columns</div></td><td>Columns K-*</td><td>Heating pipes</td><td><span class="tag destructive"><span class="dot"></span>Hard</span></td><td class="r mono" style="color:var(--pale)">0 mm</td><td><span class="switch"></span></td></tr>
-        <tr style="opacity:.55"><td></td><td><b>Doors vs pipes</b><div style="font-size:12px;color:var(--muted)">disabled — there are no doors in the model yet</div></td><td>Doors</td><td>Pipes</td><td><span class="tag neutral"><span class="dot"></span>Soft</span></td><td class="r mono">5 mm</td><td><span class="switch off"></span></td></tr>
-      </table>
+      <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Active rules · 5 rules, 1 disabled</div></div><div class="sp"><button class="btn secondary xs">Reset to template</button></div></div>
+      <div class="card-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review.</div>
+        <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Walls vs pipes</div><div style="font-size:12px;color:var(--muted)">Walls 200/300 × Pipes Ø 40–Ø 160 · cast-in-place concrete and drainage — the main source of C-012</div></div><span class="tag destructive"><span class="dot"></span>Hard</span><span class="switch"></span></div>
+        <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Beams vs ducts</div><div style="font-size:12px;color:var(--muted)">Beams B-* × Ducts · check the duct bottom elevation</div></div><span class="tag destructive"><span class="dot"></span>Hard</span><span class="switch"></span></div>
+        <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Floors vs trays</div><div style="font-size:12px;color:var(--muted)">Floors S-* × Cable trays · cable runs under the ceiling</div></div><span class="tag warning"><span class="dot"></span>Soft · under 10 mm</span><span class="switch"></span></div>
+        <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Columns vs heating</div><div style="font-size:12px;color:var(--muted)">Columns K-* × Heating pipes · risers must not pass through columns</div></div><span class="tag destructive"><span class="dot"></span>Hard</span><span class="switch"></span></div>
+        <div class="listrow" style="opacity:.55"><div style="flex:1;min-width:0"><div style="font-weight:600">Doors vs pipes</div><div style="font-size:12px;color:var(--muted)">Doors × Pipes · disabled — there are no doors in the model yet</div></div><span class="tag neutral"><span class="dot"></span>Soft · under 5 mm</span><span class="switch off"></span></div>
       </div>
       <div class="card-foot"><span>Changes apply to the next run</span><span class="sp"><button class="btn secondary">Cancel</button><button class="btn primary" disabled>Save rules</button></span></div>
     </div>
@@ -47,9 +45,9 @@
       <div class="card grow">
         <div class="card-head"><div class="t">Ignored pairs</div><div class="sp"><span class="tag neutral">3 pairs</span></div></div>
         <div class="card-body" style="padding-top:6px;padding-bottom:6px">
-          <div class="listrow"><span class="mono" style="color:var(--muted)">Window embedding into a wall</span><span class="tag success" style="margin-left:auto">by the host rule</span><div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div>
-          <div class="listrow"><span class="mono" style="color:var(--muted)">Pipe → fitting of the same run</span><span class="tag success" style="margin-left:auto">one system</span><div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div>
-          <div class="listrow"><span class="mono" style="color:var(--muted)">Rebar in cast-in-place concrete</span><span class="tag success" style="margin-left:auto">inside the concrete</span><div class="iconbtn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div></div>
+          <div class="listrow"><span class="mono" style="color:var(--muted)">Window embedding into a wall</span><span class="tag success" style="margin-left:auto">by the host rule</span><button class="btn ghost xs" disabled title="Remove ignored pair (not wired in the demo)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div>
+          <div class="listrow"><span class="mono" style="color:var(--muted)">Pipe → fitting of the same run</span><span class="tag success" style="margin-left:auto">one system</span><button class="btn ghost xs" disabled title="Remove ignored pair (not wired in the demo)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div>
+          <div class="listrow"><span class="mono" style="color:var(--muted)">Rebar in cast-in-place concrete</span><span class="tag success" style="margin-left:auto">inside the concrete</span><button class="btn ghost xs" disabled title="Remove ignored pair (not wired in the demo)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div>
         </div>
       </div>
       <div class="card" style="width:360px;flex:none">
@@ -63,4 +61,5 @@
     </div>
   </div>
 </div>
+<!-- Dark theme preview: the same markup rendered with the dark palette. Documentation note, not window chrome (round-15 F15-UXW-04). -->
 </body></html>

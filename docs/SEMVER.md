@@ -91,6 +91,38 @@ unless it sets `CultureInfo.CurrentUICulture` to `ru-RU`. The change is marked `
 `1.2.0`. A consumer-facing default flip of this kind needs the same treatment (BREAKING entry, migration
 note, maintainer-approved MINOR) — and only this once; the next major stays reserved for API removal.
 
+## No-regression discipline
+
+A fix is not done when the code compiles or an inventory mentions it. It is done
+when all of the following hold — this is the standing definition of done for
+every slice from round 15 on (adopted after the round-14 → round-15 audit found
+guards that covered one spelling of a pattern while sibling spellings bypassed
+them, and inventories that measured name-mentions instead of execution):
+
+1. **Behavior-level evidence.** An executed test fails on the pre-fix code and
+   passes after it: plain-net8.0 LogicTests on Linux for pure logic, a realized
+   WPF test on `windows-latest` for UI behavior. Existence and mention checks
+   are inventories, not evidence, and are labeled as such wherever they appear.
+2. **Guard generalization.** When a guard is added or fixed, enumerate every
+   spelling of the pattern — attribute form vs setter form, code vs comments,
+   case variants, `StaticResource` vs `DynamicResource` — and cover each one or
+   exempt it explicitly with a reason. A guard covering one spelling is a
+   partial fix and must be labeled partial in the slice/commit message.
+3. **Adversarial self-review.** Before harvest, try to game each new or changed
+   guard (how would a future change pass it while breaking the rule?) and close
+   the cheapest hole found in the same slice.
+4. **No threshold relief.** Performance budgets, coverage floors and contrast
+   bars are never moved to make a flake pass. A flake gets one documented
+   isolated rerun; a repeat gets a methodology fix in its own slice (the
+   round-14 theme-switch precedent).
+5. **Harvested truth only.** Pinned test lists, the API snapshot, goldens and
+   PERF.md numbers come from CI actuals at the final source commit — never
+   hand-edited to match expectations.
+6. **Score honesty.** Audit score moves are reported with their cause split:
+   real regression vs deeper audit vs carried tail. A drop caused by auditing
+   the guards themselves is new knowledge, not new damage; a drop caused by a
+   shipped change is a regression and is fixed before new features.
+
 ## Deprecation procedure
 
 1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`.

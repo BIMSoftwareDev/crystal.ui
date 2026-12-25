@@ -5522,6 +5522,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String DialogCopyText { static get; }
   prop System.String DialogErrorTitle { static get; }
   prop System.String DialogReject { static get; }
+  prop System.String NavigationRailItem { static get; }
   prop System.String PasswordBoxHidePassword { static get; }
   prop System.String PasswordBoxShowPassword { static get; }
   prop System.String PopupBoxMoreActions { static get; }

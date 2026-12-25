@@ -338,7 +338,10 @@ namespace Crystal.UI.Controls
                         }
                         catch (InvalidOperationException)
                         {
-                            // The popup closed before the restore tick; the binding is detached.
+                            // The popup closed before the restore tick and the binding detached:
+                            // restore the text directly as a current value (a later binding
+                            // update on reopen still wins over it).
+                            emptyState.SetCurrentValue(TextBlock.TextProperty, GetNotFoundText(comboBox));
                         }
                     }));
             }

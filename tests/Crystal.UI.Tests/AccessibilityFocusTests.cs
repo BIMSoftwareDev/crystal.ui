@@ -755,6 +755,12 @@ public class AccessibilityFocusTests
             "System.Windows.Controls.TabControl",
             "System.Windows.Controls.ToolTip",
             "System.Windows.Controls.TreeView",
+            "System.Windows.Controls.DataGridRow",
+            "System.Windows.Controls.Primitives.DataGridColumnHeader",
+            "System.Windows.Controls.Primitives.DataGridRowHeader",
+            "System.Windows.Controls.Primitives.RepeatButton",
+            "System.Windows.Controls.Primitives.Thumb",
+            "System.Windows.Controls.Separator",
             "System.Windows.Controls.Primitives.ResizeGrip",
             "System.Windows.Controls.Primitives.ScrollBar"
         };

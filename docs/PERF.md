@@ -2,20 +2,20 @@
 
 Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025/2026; net10.0-windows = Revit 2027 and 2025.5/2026.5 hosts on .NET 10; net48 = Revit 2024). The runner is shared and the spread is wide, so read these as orders of magnitude. Every measurement warms up first (untimed) and then takes the minimum of three runs, under the CI coverage collector, which inflates them — read them as upper bounds. The 8 scene goldens run on all three targets and match their baselines everywhere; the 42 page, sample and template goldens stay on net8.0-windows alone because WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of the pixels), so the same baselines would report a diff on every page.
 
-The table below is transcribed from run `51733544227` (commit `60e4dc581cb0d8f78cb8df13c4a44751a4fa191d`, the slice 12-B develop CI run, 2026-12-25); the per-TFM `startup-perf-*.md` files ride in the per-leg `test-results-<tfm>` artifacts, and the `Test gates` job merges them into its step summary on runs where all test legs complete.
+The table below is transcribed from run `51739205376` (commit `50b0cf851278eb7d571c0d3b09e35cf04302dc14`, the slice 12-C develop CI run, 2026-12-25); the per-TFM `startup-perf-*.md` files ride in the per-leg `test-results-<tfm>` artifacts, and the `Test gates` job merges them into its step summary on runs where all test legs complete.
 
 
 | Measurement | net8.0-windows | net10.0-windows | net48 | Budget asserted in tests | Headroom |
 | --- | ---: | ---: | ---: | --- | ---: |
-| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 125.9 ms | 91.9 ms | 89.4 ms | 400 ms (+ index < 3.1M chars) | 3.2× |
-| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 152.4 ms | 111.3 ms | 97.2 ms | 200 ms net8/net48, 350 ms net10 | 1.3× |
-| A `CrystalWindow` created and templated on a shared theme, per window | 7.7 ms | 6.2 ms | 4.2 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 6.5× (theme/2 gate) |
-| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 179.9 ms | 139.3 ms | 168.1 ms | 600 ms | 3.3× |
-| 50 `Card`s resized (distinct size per card; drop-shadow effects are frozen and shared, only the per-size shadow masks are recreated) | 96.7 ms | 84.2 ms | 99.8 ms | 300 ms | 3.0× |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 180.9 ms | 140.1 ms | 115.1 ms | 400 ms (+ index < 3.1M chars) | 2.2× |
+| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 76.5 ms | 50.8 ms | 50.9 ms | 200 ms net8/net48, 350 ms net10 | 2.6× |
+| A `CrystalWindow` created and templated on a shared theme, per window | 6.6 ms | 3.2 ms | 2.1 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 7.6× (theme/2 gate) |
+| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 159.0 ms | 87.6 ms | 86.6 ms | 600 ms | 3.8× |
+| 50 `Card`s resized (distinct size per card; drop-shadow effects are frozen and shared, only the per-size shadow masks are recreated) | 96.5 ms | 60.5 ms | 63.6 ms | 300 ms | 3.1× |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced; kept for history) | 87 ms | 87 ms | 92 ms | — | — |
-| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 48.4 ms / 46.0 ms | 34.7 ms / 33.3 ms | 24.1 ms / 28.2 ms | 150 ms each direction | 3.1× |
-| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 2.7 ms | 1.5 ms | 0.8 ms | 25 ms | 9.3× |
-| `CrystalWindow` Show + render tick + close | 119.4 ms | 67.6 ms | 79.9 ms | 500 ms | 4.2× |
+| Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 38.3 ms / 41.6 ms | 19.1 ms / 20.9 ms | 15.5 ms / 15.9 ms | 150 ms each direction | 3.6× |
+| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 4.7 ms | 1.2 ms | 1.2 ms | 25 ms | 5.3× |
+| `CrystalWindow` Show + render tick + close | 72.1 ms | 57.6 ms | 48.6 ms | 500 ms | 6.9× |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly. The test legs collect the files into their
@@ -44,8 +44,8 @@ within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recor
 55.6 % (net8.0-windows), 49.8 % (net10.0-windows) and 49.8 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
 post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12). The recording run for the table above measured
-58.0 % (net8.0-windows), 52.9 % (net10.0-windows)
-and 53.5 % (net48).
+58.0 % (net8.0-windows), 52.8 % (net10.0-windows)
+and 53.4 % (net48).
 
 ## Virtualization
 

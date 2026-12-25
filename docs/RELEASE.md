@@ -60,8 +60,10 @@ The version is the single source of truth in the csprojs; the tag must match it.
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
    from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the
    `Test gates` totals in `ci.yml` if they moved, and `PublicApi.snapshot.txt` from the
-   net8 artifact's `TestResults/PublicApi.snapshot.actual-net8.txt` (CRLF normalized,
-   committed BOM presence kept) when the public API changed. The harvest commit touches
+   net8 artifact's `PublicApi.snapshot.actual-net8.txt` (CRLF normalized, committed BOM
+   presence kept) when the public API changed — the actual file exists only when the
+   snapshot test produced one, so on a green leg the committed snapshot already matches
+   and stands as-is. The harvest commit touches
    docs/lists/snapshot only — no `src/` or test-source change, or the currency guard
    fails again — then push and require a green aggregator (step 6). If a slice touched
    no perf inputs, say why no re-record was needed in the release commit message.

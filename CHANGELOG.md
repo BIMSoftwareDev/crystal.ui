@@ -4,6 +4,29 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.26.0] — 2026-12-25
+
+### Added
+
+- `ISnackbarMessageQueue.PauseScope()` (**Breaking** for custom implementations: add the member; the shipped sealed `SnackbarMessageQueue` already implements it) so interface-based consumers can pause the queue (F14-CMP-08).
+
+### Changed
+
+- DialogHost already-open contract unified (F14-CMP-01): `OpenDialogCommand` can execute only while no dialog is open (`CanExecute` false while open; executing it while a dialog is open throws the same `InvalidOperationException` as the async Show APIs) instead of silently swapping content under the live session.
+- TreeView pending programmatic selection (F14-CMP-05): retries are progress-driven (ancestor-path expansion, realized-frontier generation, container/collection/layout signals) instead of a fixed 25-pass expand-all give-up; an absent target stays armed and the bound value is no longer overwritten on give-up, so late-arriving data is picked up without re-setting `BindableSelectedItem`. Foreign-tree `TreeViewItem` targets are traced and ignored (F14-CMP-06); data-item matching remains equality-based first-match like `TreeView.SelectedItem`.
+- Navigation hosts (F14-CMP-03/F14-CMP-04): a `SelectedItem` assigned before `Items` is adopted by InitItems instead of being silently cleared, and re-templating fills the new items control immediately (NavigationRail re-hooks its container generator per control instance).
+- PopupBox toggle name (F14-CMP-07): re-evaluated on `ToggleContent`/`ToggleContentTemplate` changes, and visible text realized from a template (TextBlock content) outranks the localized default like string content does; clearing a code-applied name now uses ClearValue.
+- Elevation shadow reads (F14-ARCH-01/F14-ARCH-02): a failed marshal to the application dispatcher no longer reads the dispatcher-owned scheme dictionary on the calling thread (last cached shadows are served, else none), shadow preload runs before the theme commit point, and half-applied themes join SetTheme rollback.
+
+### Fixed
+
+- DialogHost vetoed close (F14-CMP-02): a cancelled close clears its pending parameter, so a later bypass close (IsOpen=false / host window closed) cannot complete the Show task with the vetoed result.
+- Snackbar pause race (F14-CMP-08): a PauseScope taken while waiting for a snackbar to pair now holds the next message, and disposing the queue while paused wakes and exits the processing loop.
+- ComboBox "no results" announcement (F14-CMP-09): typing a query that filters to zero items now cycles the empty-state live text like the dropdown-open path; the restore tick also tolerates a detached binding (popup closed first).
+- Focus guards (F14-A11Y-01/F14-A11Y-02/F14-A11Y-03): the built guard shares the string-keyed style enumeration with the delegating test, MultiTrigger focus credit requires every condition to be keyboard-satisfiable, and thickness/paint credit is scoped to the ring element (known positive tokens only; TemplateBinding thickness resolves through the style root).
+- Docs: the idle runtime culture-switch freeze is now an explicit accepted contract in `docs/LOCALIZATION.md` (coerced defaults, template x:Static names, code-applied names/texts, options-object captions), qualified on `CrystalStrings` and in the A11Y-FOCUS checklist (F14-CMP-10/F14-A11Y-04).
+- Visual goldens refreshed for the TreeView pending-selection behavior change (TreeView views, ModelBrowser view); gate totals 518/467/452, LogicTests 40. PERF re-recorded from run 51787318475 (coverage 60.3/55.7/55.4).
+
 ## [1.25.1] — 2026-12-25
 
 ### Fixed

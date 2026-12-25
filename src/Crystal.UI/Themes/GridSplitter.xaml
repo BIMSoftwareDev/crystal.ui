@@ -11,7 +11,7 @@
                 <ControlTemplate TargetType="{x:Type Control}">
                     <Border Background="{DynamicResource Crystal.Brush.FocusRing}"
                             BorderBrush="{DynamicResource Crystal.Brush.Primary}"
-                            BorderThickness="1"
+                            BorderThickness="{DynamicResource Crystal.BorderThickness}"
                             CornerRadius="2"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
@@ -150,7 +150,7 @@
                             Height="16"
                             Background="{DynamicResource Crystal.Brush.Card}"
                             BorderBrush="{DynamicResource Crystal.Brush.Border}"
-                            BorderThickness="1"
+                            BorderThickness="{DynamicResource Crystal.BorderThickness}"
                             CornerRadius="4"
                             SnapsToDevicePixels="True">
                         <controls:PackIcon x:Name="PART_Icon"

@@ -8,7 +8,7 @@ namespace Crystal.UI.Demo.ViewModels
     {
         public const string AsyncHostId = "DemoAsyncDialogHost";
 
-        private string _lastResultText = "The dialog has not been shown yet";
+        private string _lastResultText = "The dialog has not been shown yet.";
 
         public DialogHostViewModel()
         {
@@ -43,7 +43,7 @@ namespace Crystal.UI.Demo.ViewModels
             };
 
             var result = await DialogHost.Show(dialog, AsyncHostId);
-            LastResultText = $"DialogHost.Show result: {result ?? "Closed (null)"}";
+            LastResultText = result is null ? "The dialog was closed without a result." : $"The dialog returned {result}.";
         }
 
         private async Task ShowDestructiveDialogAsync()
@@ -65,7 +65,7 @@ namespace Crystal.UI.Demo.ViewModels
             };
 
             var result = await DialogHost.Show(dialog, AsyncHostId);
-            LastResultText = $"DialogHost.Show result: {result ?? "Closed (null)"}";
+            LastResultText = result is null ? "The dialog was closed without a result." : $"The dialog returned {result}.";
         }
     }
 }

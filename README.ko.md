@@ -285,7 +285,7 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ### 소스에서 리포지토리 빌드
 - **IDE:** Visual Studio 2022(**17.13+**, 또는 `.slnx` 지원을 켠 **17.10+**) 또는 JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (필수 — `global.json`이 10.0.100을 고정), `.NET 8 SDK` (net8.0-windows 테스트), `.NET Framework 4.8 Developer Pack` (net48 대상)
+- **SDK:** **.NET SDK 10.0.100+** (필수 — `global.json`이 10.0.100을 고정합니다. net48/net8.0-windows/net10.0-windows 빌드), `.NET Framework 4.8 Developer Pack`(net48 대상). 로컬에서 net8.0-windows 테스트를 실행하려면 .NET 8 런타임이 필요합니다
 
 명령줄에서 복제하고 데모 애플리케이션을 실행:
 

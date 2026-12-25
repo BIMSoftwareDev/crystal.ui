@@ -286,7 +286,7 @@ Die HTML-Vorschauen liegen in `docs/preview/composites`.
 
 ### Das Repository aus dem Quellcode bauen
 - **IDE:** Visual Studio 2022 (**17.13+** oder **17.10+** mit aktivierter `.slnx`-Unterstützung) oder JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (erforderlich — `global.json` pinnt 10.0.100), `.NET 8 SDK` (Tests für net8.0-windows), `.NET Framework 4.8 Developer Pack` (net48-Ziel)
+- **SDK:** **.NET SDK 10.0.100+** (erforderlich — `global.json` pinnt 10.0.100; baut net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (net48-Ziel). Für die lokalen net8.0-windows-Tests wird die .NET 8-Runtime benötigt
 
 Klonen und Starten der Demo-Anwendung über die Kommandozeile:
 

@@ -240,6 +240,7 @@
     <SolidColorBrush x:Key="Crystal.Brush.Palette.Neutral.11" Color="{x:Static SystemColors.WindowTextColor}" po:Freeze="True" />
 
     <!-- Elevation shadows (per theme) -->
+    <Color x:Key="Crystal.Shadow.Color">#000000</Color>
     <DropShadowEffect x:Key="Crystal.Shadow.Sm"
                       BlurRadius="4"
                       Direction="270"
@@ -272,5 +273,4 @@
                       ShadowDepth="10"
                       Color="{x:Static SystemColors.WindowTextColor}"
                       po:Freeze="True" />
-    <Color x:Key="Crystal.Shadow.Color">#000000</Color>
 </ResourceDictionary>

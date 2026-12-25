@@ -83,11 +83,14 @@ public static class CrystalStrings
     /// <summary>Cancel button in the progress indicator.</summary>
     public static string ProgressCancel => Get("Progress.Cancel");
 
-    /// <summary>Tooltip of the pin toggle in the window header while the window is not kept on top ("Keep the window on top").</summary>
+    /// <summary>Tooltip of the pin toggle in the window header while the window is not kept on top ("Keep on top").</summary>
     public static string WindowPinToolTip => Get("Window.PinToolTip");
 
-    /// <summary>Tooltip of the pin toggle in the window header while the window is kept on top ("Stop keeping the window on top").</summary>
+    /// <summary>Tooltip of the pin toggle in the window header while the window is kept on top ("Remove from top").</summary>
     public static string WindowUnpinToolTip => Get("Window.UnpinToolTip");
+
+    /// <summary>Stable screen-reader name of the pin toggle in the window header ("Pin window"), in both topmost states.</summary>
+    public static string WindowPinName => Get("Window.PinName");
 
     /// <summary>Screen-reader name of the clear button inside a text input ("Clear").</summary>
     public static string ControlClear => Get("Control.Clear");

@@ -280,7 +280,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path TestResults | Out-Null
-          Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue | Copy-Item -Destination TestResults -Force
+          # Leg-rename the copies (F14-OPS-02): in the merged gates artifact the same basenames
+          # from three legs used to overwrite each other; the leg prefix keeps them attributable.
+          Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue | ForEach-Object {
+            $rest = $_.Name -replace '^startup-perf-', ''
+            Copy-Item $_.FullName (Join-Path 'TestResults' "startup-perf-${{ matrix.short }}-$rest") -Force
+          }
 
       # Leg-named diagnostics (round-12 F12-QA-06/F12-QA-07): the merged gates artifact must
       # never present another leg's snapshot actual or unattributed coverage. Copies land in
@@ -619,9 +624,49 @@ jobs:
           $dll = Get-ChildItem (Join-Path $dir 'bin\Release') -Recurse -Filter 'Crystal.UI.dll' | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
 
+  pwsh-parse:
+    name: Workflow PowerShell parse
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Tag-only release steps (SBOM generation, release creation, publish verification) never
+      # execute on branch/PR CI, so their PowerShell was only ever parsed by a tag run - the
+      # round-13 ParserError shipped exactly that way (F14-OPS-01). Parse every pwsh run block
+      # of both workflows here so a syntax error fails the PR that introduces it.
+      - name: Extract pwsh run blocks from the workflows
+        shell: pwsh
+        run: |
+          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml
+
+      - name: Parse every extracted pwsh block
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'pwsh-blocks'
+          $files = @(Get-ChildItem $dir -Filter '*.ps1' -File)
+          if ($files.Count -eq 0) { throw 'no pwsh run blocks extracted - the extractor or the workflows drifted' }
+          $failed = 0
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseInput((Get-Content -Raw -LiteralPath $file.FullName), [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $failed++
+              Write-Host "PARSE FAIL $($file.Name)"
+              $errors | ForEach-Object { Write-Host "  line $($_.Extent.StartLineNumber): $($_.Message)" }
+            }
+          }
+          if ($failed -gt 0) { throw "$failed workflow pwsh block(s) failed to parse" }
+          Write-Host "parsed $($files.Count) pwsh run block(s) clean"
+
   build-test:
     name: Build and test (Windows)
-    needs: [build, logic, test, gates, smoke]
+    needs: [build, logic, test, gates, smoke, pwsh-parse]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -630,12 +675,12 @@ jobs:
     steps:
       - name: Require all upstream jobs green
         run: |
-          echo "build=${{ needs.build.result }} logic=${{ needs.logic.result }} test=${{ needs.test.result }} gates=${{ needs.gates.result }} smoke=${{ needs.smoke.result }}"
-          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.logic.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.gates.result }}" != "success" ] || [ "${{ needs.smoke.result }}" != "success" ]; then
+          echo "build=${{ needs.build.result }} logic=${{ needs.logic.result }} test=${{ needs.test.result }} gates=${{ needs.gates.result }} smoke=${{ needs.smoke.result }} pwsh-parse=${{ needs.pwsh-parse.result }}"
+          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.logic.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.gates.result }}" != "success" ] || [ "${{ needs.smoke.result }}" != "success" ] || [ "${{ needs.pwsh-parse.result }}" != "success" ]; then
             echo "an upstream job failed or was cancelled"
             exit 1
           fi
-          echo "build, logic tests, test legs, test gates and template smoke all succeeded"
+          echo "build, logic tests, test legs, test gates, template smoke and workflow pwsh parse all succeeded"
   pack-build:
     name: Pack and verify
     needs: build-test
@@ -804,12 +849,12 @@ jobs:
           # package itself and its declared dependencies. Generated from the artifacts, so it
           # cannot drift from what is uploaded (F6-OPS-05; package signing waits for a certificate).
           # Embedded third-party components carry purl/version/hashes/supplier/copyright. Font versions are
-          # upstream release versions; the Lucide version is a content-hash snapshot identifier
-          # (snapshot-<hash12>), not an upstream release tag - no Lucide release identifier is recorded in-repo.
-          # (dependencies deduplicated by purl, F11-OPS-05). The icons hash is taken from the
-          # Icons.json embedded in the BUILT assembly (round-12 F12-UP-02), so it cannot drift
-          # from the packed bytes even under -p:CrystalUI_IconsJson=<subset>; font hashes are
-          # source-provenance hashes (fonts compile into .resources and are not byte-extracted).
+          # parsed from each TTF name table (name-ID 5, incl. Inter git build suffix) and font hashes are
+          # asserted against the font streams embedded in the built assembly; the Lucide version is a
+          # content-hash snapshot identifier (snapshot-<hash12>), not an upstream release tag - no Lucide
+          # release identifier is recorded in-repo. (dependencies deduplicated by purl, F11-OPS-05).
+          # The icons hash is taken from the Icons.json embedded in the BUILT assembly (round-12 F12-UP-02),
+          # so it cannot drift from the packed bytes even under -p:CrystalUI_IconsJson=<subset>.
           # The dependencies graph is per component (round-12 F12-UP-03): library -> its nuspec
           # deps + embedded third-party; Templates -> the generated-project deps.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -837,12 +882,13 @@ jobs:
             $nuspecEntry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
             $reader = New-Object System.IO.StreamReader($nuspecEntry.Open())
             try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          $libraryLicences = @(@{ license = @{ id = 'MIT' } }, @{ license = @{ id = 'ISC' } }, @{ license = @{ id = 'OFL-1.1' } })
             $components += @{
               type = 'library'
               'bom-ref' = $libraryRef
               name = 'BIMSoftwareDev.Crystal.UI'
               version = $env:VERSION
-              licenses = @(@{ license = @{ id = 'MIT' } })
+              licenses = $libraryLicences
               purl = $libraryRef
             }
             $meta = $nuspec.package.metadata
@@ -893,10 +939,47 @@ jobs:
             }
           } finally { $zip.Dispose() }
           # Third-party components embedded in the packages (F9-UP-11; see LICENSE-THIRD-PARTY.txt).
-          # Font versions are the name-ID5 versions of the shipped files; font hashes are
-          # source-provenance hashes. The icons hash is extracted from the built assembly.
+          # Font versions come from the TTF name tables (name-ID 5, parsed below) and font hashes are
+          # asserted against the embedded streams. The icons hash is extracted from the built assembly.
           $resources = 'src/Crystal.UI/Themes/Resources'
           $hashOf = { param($relative) (Get-FileHash (Join-Path $resources $relative) -Algorithm SHA256).Hash.ToLowerInvariant() }
+          $u16be = { param($arr, $off) [int](($arr[$off] -shl 8) -bor $arr[$off + 1]) }
+          $u32be = { param($arr, $off) [long]((([long]$arr[$off] -shl 24) -bor ([long]$arr[$off + 1] -shl 16) -bor ([long]$arr[$off + 2] -shl 8) -bor $arr[$off + 3])) }
+          $getTtfName = { param($relative, $wantId)
+            $b = [System.IO.File]::ReadAllBytes((Join-Path $resources $relative))
+            $numTables = & $u16be $b 4
+            $nameOff = 0
+            for ($i = 0; $i -lt $numTables; $i++) {
+              $rec = 12 + $i * 16
+              if ([System.Text.Encoding]::ASCII.GetString($b, $rec, 4) -eq 'name') { $nameOff = & $u32be $b ($rec + 8); break }
+            }
+            if ($nameOff -eq 0) { throw "SBOM: no name table in $relative" }
+            $count = & $u16be $b $nameOff
+            $stringOff = $nameOff + (& $u16be $b ($nameOff + 2))
+            $best = $null
+            $bestRank = -1
+            for ($i = 0; $i -lt $count; $i++) {
+              $r = $nameOff + 6 + $i * 12
+              $platform = & $u16be $b $r
+              $nameId = & $u16be $b ($r + 6)
+              if ($nameId -ne $wantId) { continue }
+              $len = & $u16be $b ($r + 8)
+              $off = & $u16be $b ($r + 10)
+              $rank = if ($platform -eq 3) { 3 } elseif ($platform -eq 1) { 2 } else { 1 }
+              if ($rank -le $bestRank) { continue }
+              $raw = $b[($stringOff + $off)..($stringOff + $off + $len - 1)]
+              $best = if ($platform -eq 1) { [System.Text.Encoding]::ASCII.GetString($raw) } else { [System.Text.Encoding]::BigEndianUnicode.GetString($raw) }
+              $bestRank = $rank
+            }
+            if ($best) { $best.TrimEnd([char]0) } else { $null }
+          }
+          $interName5 = & $getTtfName 'Inter.ttf' 5
+          $comfortaaName5 = & $getTtfName 'Comfortaa.ttf' 5
+          $geistName5 = & $getTtfName 'GeistMono.ttf' 5
+          $interVersion = if ($interName5) { (($interName5 -replace '^Version\s+', '').Trim()) } else { '' }
+          $comfortaaVersion = if ($comfortaaName5) { (($comfortaaName5 -replace '^Version\s+', '').Trim()) } else { '' }
+          $geistVersion = if ($geistName5) { (($geistName5 -replace '^Version\s+', '').Trim()) } else { '' }
+          if (-not $interVersion -or -not $comfortaaVersion -or -not $geistVersion) { throw 'SBOM: a font name-ID 5 version could not be parsed' }
           # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02):
           # WPF compiles loose resources into the .g.resources manifest stream, so read the
           # entry back out of the packed dll instead of trusting the source tree.
@@ -933,13 +1016,40 @@ jobs:
             $sha = [System.Security.Cryptography.SHA256]::Create()
             try { $iconsHash = ([System.BitConverter]::ToString($sha.ComputeHash($iconsStream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
           } finally { $iconsStream.Dispose() }
+          # Fonts must hash identically embedded and in source (F14-UP-04): the SBOM carries the
+          # source hash, asserted here against the stream actually packed into the assembly.
+          $embeddedHashes = @{}
+          $gName = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
+          if (-not $gName) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
+          $fontReader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gName))
+          try {
+            foreach ($entry in $fontReader) {
+              $entryKey = [string]$entry.Key
+              foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
+                if ($entryKey -like "*$fontFile") {
+                  $fontStream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
+                  if ($fontStream) {
+                    try {
+                      $fontSha = [System.Security.Cryptography.SHA256]::Create()
+                      try { $embeddedHashes[$fontFile] = ([System.BitConverter]::ToString($fontSha.ComputeHash($fontStream)) -replace '-', '').ToLowerInvariant() } finally { $fontSha.Dispose() }
+                    } finally { $fontStream.Dispose() }
+                  }
+                }
+              }
+            }
+          } finally { $fontReader.Dispose() }
+          foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
+            if (-not $embeddedHashes.ContainsKey($fontFile)) { throw "SBOM: embedded font $fontFile not found in the built assembly" }
+            $sourceHash = & $hashOf $fontFile
+            if ($embeddedHashes[$fontFile] -ne $sourceHash) { throw "SBOM: embedded $fontFile hash $($embeddedHashes[$fontFile]) differs from the source hash $sourceHash" }
+          }
           # Content-hash snapshot identifier, not an upstream Lucide release tag (none is recorded in-repo).
           $lucideVersion = 'snapshot-' + $iconsHash.Substring(0, 12)
           $components += @(
-            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://lucide.dev' }) },
-            @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = 'pkg:generic/inter@3.019'; version = '3.019'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt)' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = 'pkg:generic/comfortaa@3.105'; version = '3.105'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
-            @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = 'pkg:generic/geist-mono@1.700'; version = '1.700'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }, @{ license = @{ id = 'MIT' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev; Feather-derived icon paths Copyright Cole Bemis (MIT) (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://lucide.dev' }, @{ type = 'website'; url = 'https://feathericons.com' }) },
+            @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = purl = "pkg:generic/inter@$([System.Uri]::EscapeDataString($interVersion))"; version = $interVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt). SHA-256 of the source TTF (embedded via .g.resources)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = purl = "pkg:generic/comfortaa@$([System.Uri]::EscapeDataString($comfortaaVersion))"; version = $comfortaaVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". SHA-256 of the source TTF (embedded via .g.resources)' },
+            @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = purl = "pkg:generic/geist-mono@$([System.Uri]::EscapeDataString($geistVersion))"; version = $geistVersion; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git). SHA-256 of the source TTF (embedded via .g.resources)' }
           )
           # Template-generated project dependencies (F11-UP-03): the Templates package is content
           # only; generated projects reference the library and these pinned packages per variant
@@ -1016,10 +1126,29 @@ jobs:
             metadata = @{
               timestamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
               tools = @(@{ vendor = 'BIMSoftwareDev'; name = 'Crystal.UI release pipeline'; version = $env:VERSION })
-              component = @{ type = 'library'; 'bom-ref' = $metadataRef; name = 'BIMSoftwareDev.Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev'; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $metadataRef }
+              component = @{ type = 'library'; 'bom-ref' = $metadataRef; name = 'BIMSoftwareDev.Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev'; licenses = $libraryLicences; purl = $metadataRef }
             }
             components = $components
             dependencies = $dependencies
+          }
+          # Self-validation (F14-OPS-01): the emitted graph must be internally consistent - the
+          # 1.25.0 concatenation bug (two purls joined into one dependsOn string) fails here on
+          # the tag run instead of shipping inside an attested asset.
+          if ($sbom.dependencies.Count -ne 2) { throw "SBOM self-validation: expected exactly 2 dependency entries, got $($sbom.dependencies.Count)" }
+          $componentRefs = @{}
+          foreach ($component in $sbom.components) {
+            $componentRef = [string]$component.'bom-ref'
+            if ($componentRefs.ContainsKey($componentRef)) { throw "SBOM self-validation: duplicate component bom-ref $componentRef" }
+            $componentRefs[$componentRef] = $true
+          }
+          $seenRefs = @{}
+          foreach ($dep in $sbom.dependencies) {
+            if ($seenRefs.ContainsKey($dep.ref)) { throw "SBOM self-validation: duplicate dependency ref $($dep.ref)" }
+            $seenRefs[$dep.ref] = $true
+            foreach ($target in @($dep.dependsOn)) {
+              if ([string]::IsNullOrWhiteSpace([string]$target) -or ([string]$target -match '\s')) { throw "SBOM self-validation: malformed dependsOn entry '$target' on $($dep.ref)" }
+              if (-not $componentRefs.ContainsKey([string]$target)) { throw "SBOM self-validation: dependsOn target $target of $($dep.ref) has no component" }
+            }
           }
           $path = Join-Path artifacts "Crystal.UI-$env:VERSION-sbom.cdx.json"
           $sbom | ConvertTo-Json -Depth 8 | Set-Content -Path $path -Encoding utf8
@@ -1087,14 +1216,31 @@ jobs:
           # The first-party gh CLI instead of a third-party action holding write credentials (F6-OPS-07).
           # Any new artifact type must also be added to publish.yml's expected set and download patterns (F9-OPS-04).
           $tag = $env:GITHUB_REF_NAME
-          $files = @(Get-ChildItem artifacts -File | ForEach-Object { $_.FullName })
-          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName *> $null
+          # Rerun-safe upload (F14-OPS-02): an asset the release already holds with the identical
+          # digest is skipped; a same-name asset with a different digest is replaced with --clobber
+          # (the bytes are the attested artifact bytes, and pack-publish re-verifies the
+          # artifact<->release digest equality before any push).
+          $existing = @{}
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets > release-assets.json
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag --repo $env:GITHUB_REPOSITORY $files
+            $release = Get-Content release-assets.json -Raw | ConvertFrom-Json
+            foreach ($asset in @($release.assets)) { $existing[[string]$asset.name] = [string]$asset.digest }
           } else {
-            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "Crystal.UI $env:VERSION" --notes-file release-body.md $files
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "Crystal.UI $env:VERSION" --notes-file release-body.md
+            if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation failed for $tag" }
           }
-          if ($LASTEXITCODE -ne 0) { throw "GitHub Release creation/upload failed for $tag" }
+          foreach ($file in @(Get-ChildItem artifacts -File)) {
+            $digest = 'sha256:' + (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($existing.ContainsKey($file.Name) -and $existing[$file.Name] -eq $digest) {
+              Write-Host "release already holds $($file.Name) with identical digest - skipping upload"
+            } elseif ($existing.ContainsKey($file.Name)) {
+              gh release upload $tag --repo $env:GITHUB_REPOSITORY --clobber $file.FullName
+              if ($LASTEXITCODE -ne 0) { throw "GitHub Release upload (--clobber) failed for $($file.Name)" }
+            } else {
+              gh release upload $tag --repo $env:GITHUB_REPOSITORY $file.FullName
+              if ($LASTEXITCODE -ne 0) { throw "GitHub Release upload failed for $($file.Name)" }
+            }
+          }
 
   pack-publish:
     name: Publish to NuGet

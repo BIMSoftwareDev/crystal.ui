@@ -127,7 +127,7 @@
                                    Text="ElementId 918207 · Pipes" />
                         <DockPanel Margin="0,4"><TextBlock Text="System" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="K1 — domestic drainage" FontWeight="SemiBold" /></DockPanel>
                         <DockPanel Margin="0,4"><TextBlock Text="Diameter" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Ø 110 mm" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Slope" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="0,02" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Slope" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="0.02" FontWeight="SemiBold" /></DockPanel>
                     </StackPanel>
                 </controls:Card>
 
@@ -145,7 +145,7 @@
                             <ComboBoxItem Content="Dmitry Orlov · Structure" />
                         </ComboBox>
                         <TextBlock Text="Due" Margin="0,0,0,6" />
-                        <TextBox Text="2026-06-19" />
+                        <TextBox Text="19 Jun 2026" />
                     </StackPanel>
                     <controls:Card.Footer>
                         <DockPanel LastChildFill="False">

@@ -307,7 +307,7 @@ HTML previews are in `docs/preview/composites`.
 
 ### Building the repository from source
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100), `.NET 8 SDK` (net8.0-windows tests), `.NET Framework 4.8 Developer Pack` (net48 target)
+- **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100; builds net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (net48 target). Running the net8.0-windows tests locally needs the .NET 8 runtime
 
 Cloning and running the demo application from the command line:
 

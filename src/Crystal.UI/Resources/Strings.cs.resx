@@ -101,10 +101,13 @@
     <value>Zrušit</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Udržovat okno navrchu</value>
+    <value>Vždy navrchu</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Přestat udržovat okno navrchu</value>
+    <value>Odebrat z popředí</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Připnout okno</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Vymazat</value>

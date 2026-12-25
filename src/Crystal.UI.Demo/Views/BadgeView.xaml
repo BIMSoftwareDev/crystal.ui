@@ -89,7 +89,7 @@
 
                 <StackPanel Style="{StaticResource DemoItemContainerStyle}">
                     <smtx:XamlDisplay UniqueKey="Badge_Variant_Done">
-                        <controls:Badge Value="v1.4" Variant="Done" />
+                        <controls:Badge Value="v1.4.0" Variant="Done" />
                     </smtx:XamlDisplay>
                     <TextBlock Text="Done" Style="{StaticResource DemoItemLabelStyle}" />
                 </StackPanel>

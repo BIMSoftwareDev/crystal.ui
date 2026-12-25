@@ -4,6 +4,7 @@
 Sources (the theme files are the single source of truth):
   - Themes/Schemes/Light.xaml, Schemes/Dark.xaml — semantic brushes Crystal.Brush.*
     (grouped by section comments, e.g. <!-- Surfaces -->);
+  - Themes/Schemes/HighContrast.xaml — the same semantic brushes mapped to SystemColors roles;
   - Themes/Palette/Palette.Light.xaml, Palette.Dark.xaml — the Crystal.Palette.* scales
     (used to show the resulting brush color in each theme);
   - Themes/Tokens/Metrics.xaml — sizes, spacing, typography, motion;
@@ -106,6 +107,11 @@ def parse_shadows(path: Path) -> list[tuple[str, dict[str, str]]]:
     return rows
 
 
+def parse_shadow_color(path: Path) -> str | None:
+    match = re.search(r'<Color\s+x:Key="Crystal\.Shadow\.Color">([^<]+)</Color>', path.read_text(encoding="utf-8-sig"))
+    return match.group(1).strip() if match else None
+
+
 def _eval_radius(expr: str, env: dict[str, float]) -> float:
     expr = expr.replace("Math.Min", "min").replace("Math.Max", "max")
     return float(eval(expr, {"__builtins__": {"min": min, "max": max}}, dict(env)))
@@ -158,7 +164,7 @@ def build() -> str:
         "",
         "| Family | Key count | File |",
         "| --- | ---: | --- |",
-        f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml` |",
+        f"| Brushes `Crystal.Brush.*` | {len(light_rows)} | `Themes/Schemes/Light.xaml`, `Dark.xaml`, `HighContrast.xaml` (system roles) |",
         f"| Metrics (sizes, spacing, fonts, motion) | {len(parse_metrics(_METRICS))} | `Themes/Tokens/Metrics.xaml` |",
         f"| Shadows `Crystal.Shadow.*` | {len(re.findall(r'x:Key="Crystal\.Shadow\.[^"]+"', _SHADOWS.read_text(encoding="utf-8-sig")))} | `Themes/Schemes/*.xaml` |",
         f"| Radius scale `Crystal.Radius.*` | {len(parse_radius_rows())} generated keys | `CrystalTheme.ApplyRadiusScale` |",
@@ -186,6 +192,24 @@ def build() -> str:
         dark_cell = format_brush_cell(dark[0], dark[1], palettes["Dark"]) if dark else "—"
         light_cell = format_brush_cell(color, opacity, palettes["Light"])
         lines.append(f"| `{name}` | {light_cell} | {dark_cell} |")
+    lines.append("")
+
+    hc_rows = parse_scheme(_SCHEME_FILES["HighContrast"])
+    lines += [
+        "## High Contrast brushes (`Crystal.Brush.*` by system role)",
+        "",
+        "High Contrast states no hex values: every brush maps to a Windows system color",
+        "(`Themes/Schemes/HighContrast.xaml`), so the rendered color follows the OS theme.",
+        "The `Crystal.Brush.Overlay` scrim is the one literal exception (composited pairs are",
+        "asserted in `tools/contrast_audit.py`).",
+        "",
+        "| Brush | System role |",
+        "| --- | --- |",
+    ]
+    for _hc_section, key, color, opacity in hc_rows:
+        role = color.removeprefix("{x:Static SystemColors.").rstrip("}")
+        cell = role if opacity is None else f"{role} (Opacity {opacity})"
+        lines.append(f"| `{key.removeprefix('Crystal.Brush.')}` | `{_escape_md(cell)}` |")
     lines.append("")
 
     alias_rows = [
@@ -221,7 +245,9 @@ def build() -> str:
         "## Radius scale (`Crystal.Radius.*`)",
         "",
         "Generated in code by `CrystalTheme.ApplyRadiusScale` from `BaseRadius` (default 6): change the base",
-        "radius and the whole scale follows. Values below are at the default base radius.",
+        "radius and the generated scale follows, except the capped keys (`Math.Min(md, 10)`, `Math.Min(md, 12)`,",
+        "`Math.Min(lg, 10) + 3`, `Math.Min(md, 8)`) and the optical sizes listed in `CrystalTheme.ApplyRadiusScale`.",
+        "Values below are at the default base radius.",
         "",
         "| Key | Formula | Value at base radius 6 |",
         "| --- | --- | ---: |",
@@ -246,6 +272,13 @@ def build() -> str:
             attrs = shadow_schemes[name].get(key, {})
             cells.append(f"{attrs.get('BlurRadius', '—')}/{attrs.get('ShadowDepth', '—')}/{attrs.get('Opacity', '—')}")
         lines.append(f"| `{key}` | {cells[0]} | {cells[1]} | {cells[2]} |")
+    _shadow_colors = {name: parse_shadow_color(path) for name, path in _SCHEME_FILES.items()}
+    lines += [
+        "",
+        f"The shared shadow tint `Crystal.Shadow.Color` is `{_shadow_colors['Light']}` in Light, "
+        f"`{_shadow_colors['Dark']}` in Dark and `{_shadow_colors['HighContrast']}` in High Contrast; the Light/Dark",
+        "effects reference it with `StaticResource`, so it is defined before them in each scheme file.",
+    ]
     lines += [
         "",
         "## Elevation and shadows by meaning",

@@ -15,8 +15,8 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 
 | Family | Key count | File |
 | --- | ---: | --- |
-| Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml` |
-| Metrics (sizes, spacing, fonts, motion) | 120 | `Themes/Tokens/Metrics.xaml` |
+| Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml`, `HighContrast.xaml` (system roles) |
+| Metrics (sizes, spacing, fonts, motion) | 124 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 5 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -398,6 +398,239 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Palette.Display.Blue.5` | #0969DA | #1F74E7 |
 | `Palette.Display.Blue.6` | #0451B0 | #4795FF |
 
+## High Contrast brushes (`Crystal.Brush.*` by system role)
+
+High Contrast states no hex values: every brush maps to a Windows system color
+(`Themes/Schemes/HighContrast.xaml`), so the rendered color follows the OS theme.
+The `Crystal.Brush.Overlay` scrim is the one literal exception (composited pairs are
+asserted in `tools/contrast_audit.py`).
+
+| Brush | System role |
+| --- | --- |
+| `Skeleton` | `ControlColor` |
+| `Background` | `WindowColor` |
+| `Background.Inset` | `WindowColor` |
+| `Foreground` | `WindowTextColor` |
+| `Card` | `WindowColor` |
+| `Card.Foreground` | `WindowTextColor` |
+| `Popover` | `WindowColor` |
+| `Popover.Foreground` | `WindowTextColor` |
+| `Overlay` | `#000000 (Opacity 0.5)` |
+| `Primary` | `HighlightColor` |
+| `Primary.Hover` | `HighlightColor` |
+| `Primary.Pressed` | `HighlightColor` |
+| `Primary.Foreground` | `HighlightTextColor` |
+| `Link` | `HotTrackColor` |
+| `Secondary` | `WindowColor` |
+| `Secondary.Hover` | `HighlightColor` |
+| `Secondary.Pressed` | `HighlightColor` |
+| `Secondary.Selected` | `HighlightColor` |
+| `Secondary.Foreground` | `WindowTextColor` |
+| `Destructive` | `HighlightColor` |
+| `Destructive.Hover` | `HighlightColor` |
+| `Destructive.Pressed` | `HighlightColor` |
+| `Destructive.Subtle` | `WindowColor` |
+| `Destructive.Foreground` | `HighlightTextColor` |
+| `Destructive.Text` | `HotTrackColor` |
+| `Muted` | `WindowColor` |
+| `Muted.Foreground` | `GrayTextColor` |
+| `Pale.Foreground` | `GrayTextColor` |
+| `Accent` | `HighlightColor` |
+| `Accent.Foreground` | `HighlightTextColor` |
+| `Success` | `HighlightColor` |
+| `Success.Hover` | `HighlightColor` |
+| `Success.Pressed` | `HighlightColor` |
+| `Success.Emphasis` | `HighlightColor` |
+| `Success.Emphasis.Border` | `WindowFrameColor` |
+| `Success.Subtle` | `WindowColor` |
+| `Success.Foreground` | `HighlightTextColor` |
+| `Warning` | `HighlightColor` |
+| `Warning.Emphasis` | `HighlightColor` |
+| `Warning.Subtle` | `WindowColor` |
+| `Warning.Foreground` | `HighlightTextColor` |
+| `Done` | `HighlightColor` |
+| `Done.Emphasis` | `HighlightColor` |
+| `Done.Subtle` | `WindowColor` |
+| `Done.Foreground` | `HighlightTextColor` |
+| `Border` | `WindowFrameColor` |
+| `Border.Primary` | `WindowFrameColor` |
+| `Border.Control` | `WindowFrameColor` |
+| `Border.Muted` | `GrayTextColor` |
+| `Accent.Border` | `WindowFrameColor` |
+| `Input` | `WindowFrameColor` |
+| `Ring` | `HighlightColor` |
+| `FocusRing` | `HighlightColor` |
+| `FocusRing.Success` | `HighlightColor` |
+| `FocusRing.Warning` | `HighlightColor` |
+| `FocusRing.Destructive` | `HighlightColor` |
+| `Banner` | `WindowColor` |
+| `Banner.Border` | `WindowFrameColor` |
+| `Banner.Foreground` | `WindowTextColor` |
+| `Banner.Description` | `GrayTextColor` |
+| `Banner.Icon` | `HighlightColor` |
+| `Banner.Outline` | `WindowColor` |
+| `Banner.Filled` | `HighlightColor` |
+| `Banner.Filled.Border` | `WindowFrameColor` |
+| `Banner.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Info.Subtle` | `WindowColor` |
+| `Banner.Info.Subtle.Border` | `WindowFrameColor` |
+| `Banner.Info.Icon` | `HighlightColor` |
+| `Banner.Info.Filled` | `HighlightColor` |
+| `Banner.Info.Filled.Border` | `WindowFrameColor` |
+| `Banner.Info.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Info.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Success.Subtle` | `WindowColor` |
+| `Banner.Success.Subtle.Border` | `WindowFrameColor` |
+| `Banner.Success.Icon` | `HighlightColor` |
+| `Banner.Success.Filled` | `HighlightColor` |
+| `Banner.Success.Filled.Border` | `WindowFrameColor` |
+| `Banner.Success.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Success.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Warning.Subtle` | `WindowColor` |
+| `Banner.Warning.Subtle.Border` | `WindowFrameColor` |
+| `Banner.Warning.Icon` | `HighlightColor` |
+| `Banner.Warning.Filled` | `HighlightColor` |
+| `Banner.Warning.Filled.Border` | `WindowFrameColor` |
+| `Banner.Warning.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Warning.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Error.Subtle` | `WindowColor` |
+| `Banner.Error.Subtle.Border` | `WindowFrameColor` |
+| `Banner.Error.Icon` | `HighlightColor` |
+| `Banner.Error.Filled` | `HighlightColor` |
+| `Banner.Error.Filled.Border` | `WindowFrameColor` |
+| `Banner.Error.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Error.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Done.Subtle` | `WindowColor` |
+| `Banner.Done.Subtle.Border` | `WindowFrameColor` |
+| `Banner.Done.Icon` | `HighlightColor` |
+| `Banner.Done.Filled` | `HighlightColor` |
+| `Banner.Done.Filled.Border` | `WindowFrameColor` |
+| `Banner.Done.Filled.Foreground` | `HighlightTextColor` |
+| `Banner.Done.Inverted.Icon` | `WindowTextColor` |
+| `Banner.Close.Hover` | `HighlightColor` |
+| `Banner.Close.Pressed` | `HighlightColor` |
+| `Banner.Close.Filled.Hover` | `HighlightColor` |
+| `Banner.Close.Filled.Pressed` | `HighlightColor` |
+| `Actionbar` | `WindowColor` |
+| `Actionbar.Border` | `WindowFrameColor` |
+| `Actionbar.Foreground` | `WindowTextColor` |
+| `Actionbar.MutedForeground` | `GrayTextColor` |
+| `Actionbar.Hover` | `HighlightColor` |
+| `Actionbar.Pressed` | `HighlightColor` |
+| `Actionbar.Destructive.Foreground` | `HotTrackColor` |
+| `Actionbar.Destructive.Hover` | `HighlightColor` |
+| `Actionbar.Destructive.Pressed` | `HighlightColor` |
+| `Hover` | `HighlightColor` |
+| `Selected` | `HighlightColor` |
+| `ScrollBar.Track` | `WindowColor` |
+| `ScrollBar.Thumb` | `GrayTextColor` |
+| `ScrollBar.Separator` | `GrayTextColor` |
+| `ToolTip` | `WindowColor` |
+| `ToolTip.Border` | `WindowFrameColor` |
+| `ToolTip.Foreground` | `WindowTextColor` |
+| `ToolTip.MutedForeground` | `GrayTextColor` |
+| `ToolTip.Kbd` | `WindowColor` |
+| `ToolTip.Kbd.Border` | `WindowFrameColor` |
+| `ToolTip.Kbd.Foreground` | `WindowTextColor` |
+| `Header` | `WindowColor` |
+| `Sidebar` | `WindowColor` |
+| `Sidebar.Foreground` | `WindowTextColor` |
+| `Sidebar.Primary` | `HighlightColor` |
+| `Sidebar.Primary.Foreground` | `HighlightTextColor` |
+| `Sidebar.Accent` | `HighlightColor` |
+| `Sidebar.Accent.Foreground` | `HighlightTextColor` |
+| `Sidebar.Border` | `WindowFrameColor` |
+| `Sidebar.Ring` | `HighlightColor` |
+| `Chart.1` | `HighlightColor` |
+| `Chart.2` | `HotTrackColor` |
+| `Chart.3` | `WindowTextColor` |
+| `Chart.4` | `GrayTextColor` |
+| `Chart.5` | `WindowFrameColor` |
+| `Tag.Outline` | `WindowColor` |
+| `Tag.Outline.Border` | `WindowFrameColor` |
+| `Tag.Outline.Foreground` | `WindowTextColor` |
+| `Tag.Subtle` | `WindowColor` |
+| `Tag.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Subtle.Foreground` | `WindowTextColor` |
+| `Tag.Dot` | `HighlightColor` |
+| `Tag.Filled` | `HighlightColor` |
+| `Tag.Filled.Border` | `WindowFrameColor` |
+| `Tag.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Hover` | `HighlightColor` |
+| `Tag.Pressed` | `HighlightColor` |
+| `Tag.Filled.Hover` | `HighlightColor` |
+| `Tag.Filled.Pressed` | `HighlightColor` |
+| `Tag.Primary.Subtle` | `WindowColor` |
+| `Tag.Primary.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Primary.Foreground` | `WindowTextColor` |
+| `Tag.Primary.Dot` | `HighlightColor` |
+| `Tag.Primary.Filled` | `HighlightColor` |
+| `Tag.Primary.Filled.Border` | `WindowFrameColor` |
+| `Tag.Primary.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Success.Subtle` | `WindowColor` |
+| `Tag.Success.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Success.Foreground` | `WindowTextColor` |
+| `Tag.Success.Dot` | `HighlightColor` |
+| `Tag.Success.Filled` | `HighlightColor` |
+| `Tag.Success.Filled.Border` | `WindowFrameColor` |
+| `Tag.Success.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Warning.Subtle` | `WindowColor` |
+| `Tag.Warning.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Warning.Foreground` | `WindowTextColor` |
+| `Tag.Warning.Dot` | `HighlightColor` |
+| `Tag.Warning.Filled` | `HighlightColor` |
+| `Tag.Warning.Filled.Border` | `WindowFrameColor` |
+| `Tag.Warning.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Destructive.Subtle` | `WindowColor` |
+| `Tag.Destructive.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Destructive.Foreground` | `WindowTextColor` |
+| `Tag.Destructive.Dot` | `HighlightColor` |
+| `Tag.Destructive.Filled` | `HighlightColor` |
+| `Tag.Destructive.Filled.Border` | `WindowFrameColor` |
+| `Tag.Destructive.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Done.Subtle` | `WindowColor` |
+| `Tag.Done.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Done.Foreground` | `WindowTextColor` |
+| `Tag.Done.Dot` | `HighlightColor` |
+| `Tag.Done.Filled` | `HighlightColor` |
+| `Tag.Done.Filled.Border` | `WindowFrameColor` |
+| `Tag.Done.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Orange.Subtle` | `WindowColor` |
+| `Tag.Orange.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Orange.Foreground` | `WindowTextColor` |
+| `Tag.Orange.Dot` | `HighlightColor` |
+| `Tag.Orange.Filled` | `HighlightColor` |
+| `Tag.Orange.Filled.Border` | `WindowFrameColor` |
+| `Tag.Orange.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Pink.Subtle` | `WindowColor` |
+| `Tag.Pink.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Pink.Foreground` | `WindowTextColor` |
+| `Tag.Pink.Dot` | `HighlightColor` |
+| `Tag.Pink.Filled` | `HighlightColor` |
+| `Tag.Pink.Filled.Border` | `WindowFrameColor` |
+| `Tag.Pink.Filled.Foreground` | `HighlightTextColor` |
+| `Tag.Coral.Subtle` | `WindowColor` |
+| `Tag.Coral.Subtle.Border` | `WindowFrameColor` |
+| `Tag.Coral.Foreground` | `WindowTextColor` |
+| `Tag.Coral.Dot` | `HighlightColor` |
+| `Tag.Coral.Filled` | `HighlightColor` |
+| `Tag.Coral.Filled.Border` | `WindowFrameColor` |
+| `Tag.Coral.Filled.Foreground` | `HighlightTextColor` |
+| `State.Foreground` | `HighlightTextColor` |
+| `Tab.Indicator` | `HighlightColor` |
+| `Palette.Display.Blue.2` | `HighlightColor` |
+| `Palette.Display.Blue.3` | `HighlightColor` |
+| `Palette.Display.Blue.4` | `HighlightColor` |
+| `Palette.Display.Blue.5` | `HighlightColor` |
+| `Palette.Display.Blue.6` | `HighlightColor` |
+| `Palette.Neutral.4` | `GrayTextColor` |
+| `Palette.Neutral.5` | `GrayTextColor` |
+| `Palette.Neutral.6` | `WindowTextColor` |
+| `Palette.Neutral.8` | `WindowTextColor` |
+| `Palette.Neutral.10` | `WindowTextColor` |
+| `Palette.Neutral.11` | `WindowTextColor` |
+
 ## Metrics (`Themes/Tokens/Metrics.xaml`)
 
 | Key | Value |
@@ -427,6 +660,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Margin.Xl` | 24 |
 | `Crystal.Margin.Left.Dp2` | 2,0,0,0 |
 | `Crystal.Margin.Left.Dp6` | 6,0,0,0 |
+| `Crystal.Margin.Left.Dp10` | 10,0,0,0 |
 | `Crystal.Margin.Left.Xs` | 4,0,0,0 |
 | `Crystal.Margin.Left.Sm` | 8,0,0,0 |
 | `Crystal.Margin.Left.Md` | 12,0,0,0 |
@@ -453,6 +687,7 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Margin.Bottom.Md` | 0,0,0,12 |
 | `Crystal.Margin.Bottom.Lg` | 0,0,0,16 |
 | `Crystal.Margin.Bottom.Xl` | 0,0,0,24 |
+| `Crystal.Margin.Horizontal.Dp2` | 2,0,2,0 |
 | `Crystal.Padding.Control` | 12,0,12,0 |
 | `Crystal.Padding.Card` | 16 |
 | `Crystal.Padding.Card.Header` | 16,16,16,0 |
@@ -476,6 +711,8 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 | `Crystal.Icon.Size.Xs` | 12 |
 | `Crystal.BorderThickness` | 1 |
 | `Crystal.FocusRing.Thickness` | 2 |
+| `Crystal.FocusVisual.FrameThickness` | 3 |
+| `Crystal.FocusVisual.Offset` | -3 |
 | `Crystal.Icon.StrokeThickness` | 1.5 |
 | `Crystal.Icon.StrokeThickness.Thin` | 1 |
 | `Crystal.Icon.StrokeThickness.Light` | 1.35 |
@@ -526,7 +763,9 @@ In the table the names carry no `Crystal.Brush.` prefix: the XAML key is `Crysta
 ## Radius scale (`Crystal.Radius.*`)
 
 Generated in code by `CrystalTheme.ApplyRadiusScale` from `BaseRadius` (default 6): change the base
-radius and the whole scale follows. Values below are at the default base radius.
+radius and the generated scale follows, except the capped keys (`Math.Min(md, 10)`, `Math.Min(md, 12)`,
+`Math.Min(lg, 10) + 3`, `Math.Min(md, 8)`) and the optical sizes listed in `CrystalTheme.ApplyRadiusScale`.
+Values below are at the default base radius.
 
 | Key | Formula | Value at base radius 6 |
 | --- | --- | ---: |
@@ -578,6 +817,9 @@ radius and the whole scale follows. Values below are at the default base radius.
 | `Crystal.Shadow.Md` | 10/3/0.07 | 10/3/0.14 | 10/3/0 |
 | `Crystal.Shadow.Lg` | 20/6/0.09 | 20/6/0.20 | 20/6/0 |
 | `Crystal.Shadow.Xl` | 32/10/0.14 | 32/10/0.26 | 32/10/0 |
+
+The shared shadow tint `Crystal.Shadow.Color` is `#000000` in Light, `#FFFFFF` in Dark and `#000000` in High Contrast; the Light/Dark
+effects reference it with `StaticResource`, so it is defined before them in each scheme file.
 
 ## Elevation and shadows by meaning
 

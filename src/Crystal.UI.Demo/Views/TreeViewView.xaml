@@ -200,7 +200,7 @@
                     <smtx:XamlDisplay UniqueKey="TreeView_Counters_And_Icons">
                         <TreeView Width="320"
                                   Style="{StaticResource Crystal.TreeView.Bordered}">
-                            <TreeViewItem Header="Release tasks v1.4"
+                            <TreeViewItem Header="Release tasks v1.4.0"
                                           IsExpanded="True"
                                           controls:TreeViewItemAssist.LeadingIcon="Folder"
                                           controls:TreeViewItemAssist.ExpandedLeadingIcon="FolderOpen"

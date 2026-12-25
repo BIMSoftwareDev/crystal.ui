@@ -116,13 +116,35 @@ public class LocalizationTests
     [Fact]
     public void Brazilian_portuguese_overrides_generic_portuguese()
     {
+        // All nine pt/pt-BR differing keys pinned both ways (round-14 F14-I18N-02); a pt-BR
+        // slide back to PT-PT wording (aba -> separador, senha -> palavra-passe, pin verbs)
+        // now fails here instead of passing the parity guards. DataGrid.EmptyText is the one
+        // deliberately shared sentence: both cultures are pinned to it with this comment.
         WriteCulture(() =>
         {
             CultureInfo.CurrentUICulture = new CultureInfo("pt-BR");
             Assert.Equal("Nenhum resultado encontrado.", CrystalStrings.ComboBoxNotFoundText);
+            Assert.Equal("Mostrar senha", CrystalStrings.PasswordBoxShowPassword);
+            Assert.Equal("Ocultar senha", CrystalStrings.PasswordBoxHidePassword);
+            Assert.Equal("Fechar aba", CrystalStrings.TabCloseTab);
+            Assert.Equal("Nova aba", CrystalStrings.TabNewTab);
+            Assert.Equal("Rolar abas para trás", CrystalStrings.TabScrollBackward);
+            Assert.Equal("Rolar abas para frente", CrystalStrings.TabScrollForward);
+            Assert.Equal("Manter sempre na frente", CrystalStrings.WindowPinToolTip);
+            Assert.Equal("Remover da frente", CrystalStrings.WindowUnpinToolTip);
+            Assert.Equal("Nenhum dado para exibir.", CrystalStrings.DataGridEmptyText);
 
             CultureInfo.CurrentUICulture = new CultureInfo("pt-PT");
             Assert.Equal("Não foram encontrados resultados.", CrystalStrings.ComboBoxNotFoundText);
+            Assert.Equal("Mostrar palavra-passe", CrystalStrings.PasswordBoxShowPassword);
+            Assert.Equal("Ocultar palavra-passe", CrystalStrings.PasswordBoxHidePassword);
+            Assert.Equal("Fechar separador", CrystalStrings.TabCloseTab);
+            Assert.Equal("Novo separador", CrystalStrings.TabNewTab);
+            Assert.Equal("Deslocar separadores para trás", CrystalStrings.TabScrollBackward);
+            Assert.Equal("Deslocar separadores para a frente", CrystalStrings.TabScrollForward);
+            Assert.Equal("Manter sempre à frente", CrystalStrings.WindowPinToolTip);
+            Assert.Equal("Remover da frente", CrystalStrings.WindowUnpinToolTip);
+            Assert.Equal("Nenhum dado para exibir.", CrystalStrings.DataGridEmptyText);
         });
     }
 
@@ -214,6 +236,11 @@ public class LocalizationTests
     [Fact]
     public void Satellite_placeholders_match_the_neutral_resource()
     {
+        // Placeholder guard (round-14 F14-I18N-09): positional reordering is legitimate for
+        // translators, but every index must keep the neutral format specifier - a satellite
+        // that swaps formats between indices (or drops/duplicates an index) corrupts numbers
+        // silently because both rail arguments are ints. Compare index->format maps and
+        // token counts, not bare index sets.
         var neutral = ReadResx("Strings.resx");
         var mismatches = new List<string>();
         foreach (var satellite in SatelliteFiles())
@@ -223,11 +250,15 @@ public class LocalizationTests
             {
                 var expected = Placeholders(pair.Value);
                 var actual = Placeholders(values[pair.Key]);
-                if (!expected.SetEquals(actual))
+                var expectedFormats = PlaceholderFormats(expected);
+                var actualFormats = PlaceholderFormats(actual);
+                var sameFormats = expectedFormats.Count == actualFormats.Count &&
+                    expectedFormats.All(kv => actualFormats.TryGetValue(kv.Key, out var format) && format == kv.Value);
+                if (!sameFormats || expected.Count != actual.Count)
                 {
                     mismatches.Add(
-                        satellite + " " + pair.Key + ": [" + string.Join(",", expected.OrderBy(x => x, StringComparer.Ordinal)) +
-                        "] != [" + string.Join(",", actual.OrderBy(x => x, StringComparer.Ordinal)) + "]");
+                        satellite + " " + pair.Key + ": [" + string.Join(",", expected.Select(t => t.Index + ":" + t.Format)) +
+                        "] != [" + string.Join(",", actual.Select(t => t.Index + ":" + t.Format)) + "]");
                 }
             }
         }
@@ -236,8 +267,56 @@ public class LocalizationTests
             "Placeholder mismatches:" + Environment.NewLine + string.Join(Environment.NewLine, mismatches));
     }
 
-    private static HashSet<string> Placeholders(string value) =>
-        new(Regex.Matches(value, @"\{(\d+)").Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.Ordinal);
+    private static List<(string Index, string Format)> Placeholders(string value) =>
+        Regex.Matches(value, @"\{(\d+)(?:\:([^{}]*))?\}")
+            .Cast<Match>()
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Success ? m.Groups[2].Value : string.Empty))
+            .ToList();
+
+    private static Dictionary<string, string> PlaceholderFormats(List<(string Index, string Format)> tokens)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (index, format) in tokens)
+        {
+            map[index] = format;
+        }
+
+        return map;
+    }
+
+
+    [Fact]
+    public void Rail_item_generic_name_uses_the_localized_positional_template()
+    {
+        // Wiring pin (round-14 F14-I18N-09): a rail item with no authored name falls back to
+        // the localized positional template; invoke the synthesis seam directly and compare
+        // against the neutral resource text (not the CrystalStrings accessor), so a wrong-key
+        // wiring cannot pass tautologically.
+        StaRunner.Run(() =>
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            var previousUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+                var template = ReadResx("Strings.resx")["Navigation.RailItem"];
+                var item = new FirstLevelNavigationItem();
+                var toggle = new System.Windows.Controls.Primitives.ToggleButton();
+                var method = typeof(NavigationRail).GetMethod(
+                    "SynthesizeRailItemName",
+                    BindingFlags.NonPublic | BindingFlags.Static);
+                Assert.NotNull(method);
+                var synthesized = (string)method!.Invoke(null, new object[] { item, toggle, 2, 7 })!;
+                Assert.Equal(string.Format(CultureInfo.CurrentCulture, template, 3, 7), synthesized);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUiCulture;
+            }
+        });
+    }
 
     [Fact]
     public void Satellites_do_not_copy_the_neutral_english_text()
@@ -314,8 +393,8 @@ public class LocalizationTests
                 Assert.Equal("Deslocar separadores para trás", CrystalStrings.TabScrollBackward);
                 Assert.Equal("Novo separador", CrystalStrings.TabNewTab);
                 Assert.Equal("Nenhum dado para exibir.", CrystalStrings.DataGridEmptyText);
-                Assert.Equal("Manter a janela sempre à frente", CrystalStrings.WindowPinToolTip);
-                Assert.Equal("Deixar de manter a janela à frente", CrystalStrings.WindowUnpinToolTip);
+                Assert.Equal("Manter sempre à frente", CrystalStrings.WindowPinToolTip);
+                Assert.Equal("Remover da frente", CrystalStrings.WindowUnpinToolTip);
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
                 Assert.Equal("Şifreyi göster", CrystalStrings.PasswordBoxShowPassword);

@@ -286,7 +286,7 @@ As prévias HTML estão em `docs/preview/composites`.
 
 ### Compilando o repositório a partir do código-fonte
 - **IDE:** Visual Studio 2022 (**17.13+** ou **17.10+** com o suporte a `.slnx` habilitado) ou JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (obrigatório — `global.json` fixa 10.0.100), `.NET 8 SDK` (testes net8.0-windows), `.NET Framework 4.8 Developer Pack` (destino net48)
+- **SDK:** **.NET SDK 10.0.100+** (obrigatório — `global.json` fixa 10.0.100; compila net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (destino net48). Executar os testes net8.0-windows localmente requer o runtime .NET 8
 
 Clonar e executar a aplicação de demonstração pela linha de comando:
 

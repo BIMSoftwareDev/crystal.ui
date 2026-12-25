@@ -101,10 +101,13 @@
     <value>Отменить</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Закрепить окно поверх других</value>
+    <value>Поверх всех окон</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Открепить окно</value>
+    <value>Убрать поверх всех окон</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Закрепить окно</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Очистить</value>

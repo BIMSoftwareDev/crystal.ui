@@ -101,10 +101,13 @@
     <value>Peruuta</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Pidä ikkuna päällimmäisenä</value>
+    <value>Pidä päällimmäisenä</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Lopeta ikkunan pitäminen päällimmäisenä</value>
+    <value>Poista päällimmäisyys</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Kiinnitä ikkuna</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Tyhjennä</value>

@@ -13,4 +13,4 @@ Variants: default .NET 10 (`net10.0-windows` with the Revit 2025 API packages â€
 
 The generated `ClashScanService` is a stub returning simulated pairs - replace it with a real collect (see the generated README and docs/REVIT-PLUGIN.md in the library repository) before relying on any result. Failures are traced to a per-plugin log under `%LOCALAPPDATA%\<PluginAssemblyName>\clash-search.log`.
 
-License: MIT (see LICENSE.txt in the package). The template package is not yet published to nuget.org; install from a source checkout of https://github.com/BIMSoftwareDev/crystal.ui until then.
+License: MIT (see LICENSE.txt in the package; the third-party texts `LICENSE-THIRD-PARTY.txt` and `NOTICE.md` ship in the referenced library package, since the template content embeds no third-party assets). The template package is not yet published to nuget.org; install from a source checkout of https://github.com/BIMSoftwareDev/crystal.ui until then.

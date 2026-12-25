@@ -96,7 +96,7 @@ namespace Crystal.UI.Demo.ViewModels
                     options.AlwaysShow = true;
                     options.WithAction("Cancel", () =>
                     {
-                        LastActionStatus = $"Action Undo completed at {DateTime.Now:HH:mm:ss}";
+                        LastActionStatus = $"Action Undo completed at {DateTime.Now:HH:mm:ss}.";
                     });
                 });
         }
@@ -106,8 +106,18 @@ namespace Crystal.UI.Demo.ViewModels
             var placement = placementArg ?? SnackbarPlacement.BottomCenter;
             SelectedPlacement = placement;
 
+            var placementText = placement switch
+            {
+                SnackbarPlacement.TopLeft => "Shown at the top left.",
+                SnackbarPlacement.TopCenter => "Shown at the top centre.",
+                SnackbarPlacement.TopRight => "Shown at the top right.",
+                SnackbarPlacement.BottomLeft => "Shown at the bottom left.",
+                SnackbarPlacement.BottomCenter => "Shown at the bottom centre.",
+                _ => "Shown at the bottom right.",
+            };
+
             MessageQueue.Enqueue(
-                $"Display position: {placement}",
+                placementText,
                 SnackbarKind.Info,
                 options =>
                 {

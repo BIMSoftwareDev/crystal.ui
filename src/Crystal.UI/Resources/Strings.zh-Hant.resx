@@ -101,10 +101,13 @@
     <value>取消</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>視窗置頂</value>
+    <value>置於頂層</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>取消視窗置頂</value>
+    <value>取消置頂</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>釘選視窗</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>清除</value>

@@ -286,7 +286,7 @@ Podglądy HTML są w `docs/preview/composites`.
 
 ### Budowa repozytorium ze źródeł
 - **IDE:** Visual Studio 2022 (**17.13+** lub **17.10+** z włączoną obsługą `.slnx`) lub JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (wymagane — `global.json` przypina 10.0.100), `.NET 8 SDK` (testy net8.0-windows), `.NET Framework 4.8 Developer Pack` (cel net48)
+- **SDK:** **.NET SDK 10.0.100+** (wymagany — `global.json` przypina 10.0.100; buduje net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (cel net48). Lokalne uruchomienie testów net8.0-windows wymaga środowiska uruchomieniowego .NET 8
 
 Klonowanie i uruchomienie aplikacji demonstracyjnej z wiersza poleceń:
 

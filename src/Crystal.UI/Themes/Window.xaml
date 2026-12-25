@@ -209,7 +209,7 @@
                                                 <Border x:Name="VersionBadge"
                                                         Grid.Column="1"
                                                         Height="{DynamicResource Crystal.Tag.Height.Sm}"
-                                                        Margin="10,0,0,0"
+                                                        Margin="{DynamicResource Crystal.Margin.Left.Dp10}"
                                                         Padding="{DynamicResource Crystal.Padding.Badge}"
                                                         VerticalAlignment="Center"
                                                         Background="{DynamicResource Crystal.Brush.Tag.Subtle}"
@@ -247,7 +247,7 @@
                                                                   Content="{TemplateBinding RightCommands}" />
 
                                                 <ToggleButton x:Name="PinButton"
-                                                              AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowPinToolTip}"
+                                                              AutomationProperties.Name="{x:Static loc:CrystalStrings.WindowPinName}"
                                                               ToolTip="{x:Static loc:CrystalStrings.WindowPinToolTip}"
                                                               Margin="{DynamicResource Crystal.Margin.Left.Dp6}"
                                                               IsChecked="{Binding Topmost, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
@@ -364,7 +364,7 @@
                                  Property="IsChecked"
                                  Value="True">
                             <Setter TargetName="PinButton" Property="ToolTip" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
-                            <Setter TargetName="PinButton" Property="AutomationProperties.Name" Value="{x:Static loc:CrystalStrings.WindowUnpinToolTip}" />
+                            <Setter TargetName="PinButton" Property="AutomationProperties.Name" Value="{x:Static loc:CrystalStrings.WindowPinName}" />
                         </Trigger>
                         <Trigger Property="IsActive" Value="False">
                             <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Crystal.Brush.Muted.Foreground}" />

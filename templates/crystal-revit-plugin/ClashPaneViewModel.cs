@@ -48,7 +48,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     internal static string? SearchLogPath { get; set; }
 
     /// <summary>Snackbar sentence for a cancelled search (the Status line stays the short fragment).</summary>
-    internal const string CancelledSnackbarText = "Clash search cancelled — nothing was searched. Run the search again when ready.";
+    internal const string CancelledSnackbarText = "Clash search cancelled — no results were updated. Run the search again when you need updated results.";
 
     /// <summary>Composition hook invoked from the constructor (round-12 F12-ARCH-04): set once
     /// by PluginApplication at startup inside Revit to wire each new ViewModel instance's

@@ -101,13 +101,13 @@ public class CrystalWindowHeaderTests
 
                 var toggle = window.Template?.FindName("PinButton", window) as ToggleButton;
                 Assert.NotNull(toggle);
-                Assert.Equal(CrystalStrings.WindowPinToolTip, AutomationProperties.GetName(toggle));
+                Assert.Equal(CrystalStrings.WindowPinName, AutomationProperties.GetName(toggle));
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
                 toggle!.IsChecked = true;
 
                 Assert.True(window.Topmost);
-                Assert.Equal(CrystalStrings.WindowUnpinToolTip, AutomationProperties.GetName(toggle));
+                Assert.Equal(CrystalStrings.WindowPinName, AutomationProperties.GetName(toggle));
             }
             finally
             {

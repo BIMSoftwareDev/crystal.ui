@@ -116,7 +116,7 @@
 
                                 <Grid x:Name="PART_LabelContainer"
                                       Grid.Column="1"
-                                      Margin="10,0,0,0"
+                                      Margin="{DynamicResource Crystal.Margin.Left.Dp10}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />

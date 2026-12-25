@@ -77,7 +77,7 @@ namespace Crystal.UI.Demo.ViewModels
         private bool _closeOnEscape = true;
         private bool _isAnimationEnabled = true;
         private bool _showCloseButton = true;
-        private string _lastActionStatus = "Select items in the list or click an action on the panel";
+        private string _lastActionStatus = "Select items in the list or click an action on the panel.";
         private bool _isListActionbarOpen;
         private int _selectedItemsCount;
         private bool _suppressSelectionSync;

@@ -1016,6 +1016,8 @@
             public const string Lg = "Crystal.Margin.Lg";
             /// <summary>Theme key of the <c>Crystal.Margin.Xl</c> margin metric.</summary>
             public const string Xl = "Crystal.Margin.Xl";
+            /// <summary>Theme key of the <c>Crystal.Margin.Horizontal.Dp2</c> margin metric.</summary>
+            public const string HorizontalDp2 = "Crystal.Margin.Horizontal.Dp2";
             /// <summary>Theme keys of the left margin metrics.</summary>
             public static class Left
             {
@@ -1023,6 +1025,8 @@
                 public const string Dp2 = "Crystal.Margin.Left.Dp2";
                 /// <summary>Theme key of the <c>Crystal.Margin.Left.Dp6</c> margin metric.</summary>
                 public const string Dp6 = "Crystal.Margin.Left.Dp6";
+                    /// <summary>Theme key of the <c>Crystal.Margin.Left.Dp10</c> margin metric.</summary>
+                public const string Dp10 = "Crystal.Margin.Left.Dp10";
             /// <summary>Theme key of the <c>Crystal.Margin.Left.Xs</c> margin metric.</summary>
                 public const string Xs = "Crystal.Margin.Left.Xs";
                 /// <summary>Theme key of the <c>Crystal.Margin.Left.Sm</c> margin metric.</summary>
@@ -1249,6 +1253,15 @@
             public const string IconStrokeThicknessThin = "Crystal.Icon.StrokeThickness.Thin";
             /// <summary>Theme key of the <c>Crystal.Badge.CutoutThickness</c> size metric.</summary>
             public const string BadgeCutoutThickness = "Crystal.Badge.CutoutThickness";
+        }
+
+        /// <summary>Theme keys of the focus-visual frame metrics.</summary>
+        public static class FocusVisual
+        {
+            /// <summary>Theme key of the <c>Crystal.FocusVisual.FrameThickness</c> thickness metric.</summary>
+            public const string FrameThickness = "Crystal.FocusVisual.FrameThickness";
+            /// <summary>Theme key of the <c>Crystal.FocusVisual.Offset</c> thickness metric.</summary>
+            public const string Offset = "Crystal.FocusVisual.Offset";
         }
 
         /// <summary>Theme keys of the opacity metrics.</summary>

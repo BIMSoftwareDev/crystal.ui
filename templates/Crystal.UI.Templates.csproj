@@ -37,9 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\LICENSE-THIRD-PARTY.txt" Pack="true" PackagePath="LICENSE-THIRD-PARTY.txt" />
     <None Include="..\LICENSE.txt" Pack="true" PackagePath="LICENSE.txt" />
-    <None Include="..\NOTICE.md" Pack="true" PackagePath="NOTICE.md" />
     <None Include="README.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 

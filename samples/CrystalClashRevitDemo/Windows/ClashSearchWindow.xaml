@@ -50,6 +50,7 @@
                         controls:ButtonAssist.HasLeadingIcon="True"
                         controls:ButtonAssist.LeadingIcon="Play"
                         Click="OnRunClick" />
+                <TextBlock Text="Demo only — opens sample results; no search is run." Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" FontSize="{DynamicResource Crystal.FontSize.Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </DockPanel>
 

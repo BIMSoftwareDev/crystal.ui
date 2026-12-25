@@ -84,7 +84,7 @@ namespace Crystal.UI.Demo.ViewModels
                     opts.ShowCancelButton = true;
                 });
 
-            LastResultText = $"ShowCrystalDialog -> DialogResult: {result?.ToString() ?? "null"}";
+            LastResultText = $"The dialog closed with result {result?.ToString() ?? "none"}.";
         }
 
         private void ExecuteShowThreeButtonsDialog()
@@ -103,7 +103,7 @@ namespace Crystal.UI.Demo.ViewModels
                     opts.CancelButtonLabel = "Cancel";
                 });
 
-            LastResultText = $"ShowCrystalDialogResult -> Result: {result}";
+            LastResultText = $"The dialog returned {result}.";
         }
 
         private void ExecuteShowDestructiveDialog()
@@ -120,7 +120,7 @@ namespace Crystal.UI.Demo.ViewModels
                     opts.ShowCancelButton = true;
                 });
 
-            LastResultText = $"Destructive Dialog -> DialogResult: {result?.ToString() ?? "null"}";
+            LastResultText = $"The confirmation dialog closed with result {result?.ToString() ?? "none"}.";
         }
 
         private void ExecuteShowErrorDialog()
@@ -137,7 +137,7 @@ namespace Crystal.UI.Demo.ViewModels
                     title: "Data synchronization error",
                     exception: ex);
 
-                LastResultText = $"ShowCrystalErrorDialog -> closed ({result?.ToString() ?? "null"})";
+                LastResultText = $"The error dialog was closed (result: {result?.ToString() ?? "none"}).";
             }
         }
 
@@ -192,7 +192,7 @@ namespace Crystal.UI.Demo.ViewModels
             cardContent.Children.Add(buttonsPanel);
 
             var dialogResult = await DialogHost.Show(cardContent, identifier);
-            LastResultText = $"DialogHost.Show -> close parameter: {dialogResult ?? "null"}";
+            LastResultText = dialogResult is null ? "The dialog closed without a result." : $"The dialog returned {dialogResult}.";
         }
 
         private void ExecuteShowBanner(BannerColor color, BannerVariant variant)
@@ -215,14 +215,14 @@ namespace Crystal.UI.Demo.ViewModels
                 opts.OnClosed = () => LastResultText = "The window banner was closed by the user.";
             });
 
-            LastResultText = $"Window banner opened: {color} ({variant})";
+            LastResultText = "The window banner was opened.";
         }
 
         private void ExecuteCloseBanner()
         {
             var window = GetActiveCrystalWindow();
             window?.CloseBanner();
-            LastResultText = "CrystalWindow.CloseBanner() was called";
+            LastResultText = "The window banner was closed.";
         }
 
         private void ExecuteShowSnackbar()
@@ -234,15 +234,15 @@ namespace Crystal.UI.Demo.ViewModels
                 return;
             }
 
-            window.ShowSnackbar($"Notification in the queue ({DateTime.Now:HH:mm:ss})");
-            LastResultText = "Message added to CrystalWindow.SnackbarQueue";
+            window.ShowSnackbar($"Notification added to the queue at {DateTime.Now:HH:mm:ss}.");
+            LastResultText = "The message was added to the notification queue.";
         }
 
         private void ExecuteClearSnackbars()
         {
             var window = GetActiveCrystalWindow();
             window?.CloseAllSnackbars();
-            LastResultText = "Snackbar queue cleared (CloseAllSnackbars)";
+            LastResultText = "All notifications were cleared.";
         }
 
         private async Task ExecutePreviewModalDimmingAsync()

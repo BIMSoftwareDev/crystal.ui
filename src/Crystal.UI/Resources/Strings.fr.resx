@@ -101,10 +101,13 @@
     <value>Annuler</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Garder la fenêtre au premier plan</value>
+    <value>Garder au premier plan</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Ne plus garder la fenêtre au premier plan</value>
+    <value>Retirer du premier plan</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Épingler la fenêtre</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Effacer</value>

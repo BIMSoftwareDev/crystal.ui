@@ -101,10 +101,13 @@
     <value>취소</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>창을 항상 맨 위에 유지</value>
+    <value>맨 위에 표시</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>창을 맨 위에 유지 해제</value>
+    <value>맨 위 표시 해제</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>창 고정</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>지우기</value>

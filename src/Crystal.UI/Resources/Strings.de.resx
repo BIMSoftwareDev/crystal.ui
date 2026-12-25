@@ -101,10 +101,13 @@
     <value>Abbrechen</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Fenster im Vordergrund halten</value>
+    <value>Im Vordergrund halten</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Fenster nicht mehr im Vordergrund halten</value>
+    <value>Vordergrund aufheben</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Fenster anheften</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Leeren</value>

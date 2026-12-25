@@ -129,7 +129,7 @@
                               Margin="{TemplateBinding Padding}"
                               MinWidth="4">
                             <controls:SmartHint x:Name="PART_Hint"
-                                                Margin="2,0,2,0"
+                                                Margin="{DynamicResource Crystal.Margin.Horizontal.Dp2}"
                                                 Target="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                                 Hint="{TemplateBinding controls:ComboBoxAssist.Hint}"
                                                 HintTemplate="{TemplateBinding controls:ComboBoxAssist.HintTemplate}"
@@ -146,7 +146,7 @@
                                                 TextTrimming="CharacterEllipsis" />
 
                             <ContentPresenter x:Name="PART_SelectionPresenter"
-                                              Margin="2,0,2,0"
+                                              Margin="{DynamicResource Crystal.Margin.Horizontal.Dp2}"
                                               Content="{TemplateBinding SelectionBoxItem}"
                                               ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
@@ -185,7 +185,7 @@
                                     VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ContentToElementVerticalAlignmentConverter.Instance}}">
                             <Button x:Name="PART_ClearButton"
                                     AutomationProperties.Name="{x:Static loc:CrystalStrings.ControlClear}"
-                                    Margin="2,0,2,0"
+                                    Margin="{DynamicResource Crystal.Margin.Horizontal.Dp2}"
                                     VerticalAlignment="Center"
                                     Command="{x:Static controls:ComboBoxAssist.ClearCommand}"
                                     CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
@@ -195,7 +195,7 @@
                             <controls:PackIcon x:Name="PART_ValidationIcon"
                                                Width="{TemplateBinding controls:ComboBoxAssist.ChevronIconSize}"
                                                Height="{TemplateBinding controls:ComboBoxAssist.ChevronIconSize}"
-                                               Margin="2,0,2,0"
+                                               Margin="{DynamicResource Crystal.Margin.Horizontal.Dp2}"
                                                VerticalAlignment="Center"
                                                IsHitTestVisible="False"
                                                Foreground="{DynamicResource Crystal.Brush.Destructive.Text}"

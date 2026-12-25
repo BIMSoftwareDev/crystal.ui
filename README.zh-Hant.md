@@ -284,7 +284,7 @@ HTML 預覽位於 `docs/preview/composites`。
 
 ### 從原始碼建置儲存庫
 - **IDE：** Visual Studio 2022（**17.13+**，或啟用 `.slnx` 支援的 **17.10+**）或 JetBrains Rider **2024.2+**
-- **SDK：****.NET SDK 10.0.100+**（必需——`global.json` 固定為 10.0.100）、`.NET 8 SDK`（net8.0-windows 測試）、`.NET Framework 4.8 Developer Pack`（net48 目標）
+- **SDK:** **.NET SDK 10.0.100+**（必要 — `global.json` 固定為 10.0.100；建置 net48/net8.0-windows/net10.0-windows），`.NET Framework 4.8 Developer Pack`（net48 目標）。在本機執行 net8.0-windows 測試需要 .NET 8 執行階段
 
 從命令列複製並啟動示範應用程式：
 

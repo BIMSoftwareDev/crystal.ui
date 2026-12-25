@@ -32,6 +32,12 @@
       one-sided 2dp/6dp steps, which are tokens (Crystal.Margin.*.Dp2/Dp6, round-12
       F12-DSGN-02); tokenize a literal only when it recurs with one meaning.
       Spacing.Lg/Xxl are consumer/demo scale steps kept as public keys.
+      Margin.Lg and Margin.Right.Lg are likewise consumer scale steps (round-14 F14-DSGN-04):
+      no template consumes them today, they are kept public for consumers.
+      Recurring symmetric/10dp insets are tokens too (round-14 F14-DSGN-02):
+      Crystal.Margin.Horizontal.Dp2 (2,0,2,0) and Crystal.Margin.Left.Dp10 (10,0,0,0).
+      The guard in DirectionalMarginTokenCompletenessTests fails when a template literal
+      again equals a margin/padding token value.
     -->
     <Thickness x:Key="Crystal.Margin.Xs">4</Thickness>
     <Thickness x:Key="Crystal.Margin.Sm">8</Thickness>
@@ -40,6 +46,7 @@
     <Thickness x:Key="Crystal.Margin.Xl">24</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Dp2">2,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Dp6">6,0,0,0</Thickness>
+    <Thickness x:Key="Crystal.Margin.Left.Dp10">10,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Xs">4,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Sm">8,0,0,0</Thickness>
     <Thickness x:Key="Crystal.Margin.Left.Md">12,0,0,0</Thickness>
@@ -66,6 +73,7 @@
     <Thickness x:Key="Crystal.Margin.Bottom.Md">0,0,0,12</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Lg">0,0,0,16</Thickness>
     <Thickness x:Key="Crystal.Margin.Bottom.Xl">0,0,0,24</Thickness>
+    <Thickness x:Key="Crystal.Margin.Horizontal.Dp2">2,0,2,0</Thickness>
 
     <Thickness x:Key="Crystal.Padding.Control">12,0,12,0</Thickness>
     <Thickness x:Key="Crystal.Padding.Card">16</Thickness>
@@ -100,6 +108,8 @@
     <!-- Thicknesses -->
     <Thickness x:Key="Crystal.BorderThickness">1</Thickness>
     <Thickness x:Key="Crystal.FocusRing.Thickness">2</Thickness>
+    <Thickness x:Key="Crystal.FocusVisual.FrameThickness">3</Thickness>
+    <Thickness x:Key="Crystal.FocusVisual.Offset">-3</Thickness>
     <sys:Double x:Key="Crystal.Icon.StrokeThickness">1.5</sys:Double>
     <!-- Named icon weights beside the default above: per-site optical weights, tokenized
          so the scale, not the literal, is the source of truth (round-8 F8-DSGN-05).

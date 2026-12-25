@@ -96,6 +96,11 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 - **Header actions (HeaderAction)** — The GroupBoxAssist.HeaderAction property places buttons, badges or toggles on the right side of the header.
 - **Rounding, the compact mode without content and the states** — UniformCornerRadius settings, showing a GroupBox without a body (HasContent = False) and the IsEnabled = False state.
 
+## Home
+
+- **Quick start (App.xaml)** — Include the root CrystalTheme dictionary with a single line — it loads metrics, shadows, the corner radius scale, the theme palette and the control styles.
+- **How to use the catalogue** — An interactive playground for exploring visual states and copying markup.
+
 ## Input
 
 - **Surface variants (Variants)** — Four base field styles: Outline (default), Inset, Filled and Ghost, plus the ReadOnly and Disabled states.
@@ -145,7 +150,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 ## RulesEditor
 
-- **Validation rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button.
+- **Clash rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Critical = bodies intersect; Needs review = soft clash (clearance under tolerance).
 
 ## Scroller
 
@@ -193,6 +198,8 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 - **Typography** — Font families (#Inter for the interface and #Comfortaa for headings) and the font size scale from Metrics.xaml.
 - **Radius scale** — Computed dynamically in CrystalTheme from BaseRadius (6 by default): Sm (0.6x), Md (0.8x), Lg (1.0x), Xl (1.4x), Xl2 (1.8x), Xl3 (2.2x), Xl4 (2.6x).
+- **Spacing scale** — Crystal.Spacing.* tokens (4, 8, 12, 16, 24, 32 px).
+- **Control heights (ControlHeight)** — Standard heights of interactive elements (24, 28, 32, 36 px).
 
 ## ToolTip
 

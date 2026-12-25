@@ -284,7 +284,7 @@ HTML 预览位于 `docs/preview/composites`。
 
 ### 从源码构建仓库
 - **IDE：** Visual Studio 2022（**17.13+**，或启用 `.slnx` 支持的 **17.10+**）或 JetBrains Rider **2024.2+**
-- **SDK：****.NET SDK 10.0.100+**（必需——`global.json` 固定为 10.0.100）、`.NET 8 SDK`（net8.0-windows 测试）、`.NET Framework 4.8 Developer Pack`（net48 目标）
+- **SDK:** **.NET SDK 10.0.100+**（必需 — `global.json` 固定为 10.0.100；构建 net48/net8.0-windows/net10.0-windows），`.NET Framework 4.8 Developer Pack`（net48 目标）。在本地运行 net8.0-windows 测试需要 .NET 8 运行时
 
 从命令行克隆并运行演示应用：
 

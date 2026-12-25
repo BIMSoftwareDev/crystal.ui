@@ -12,8 +12,8 @@ The project references the library sources: `..\..\src\Crystal.UI\Crystal.UI.csp
 | File | What it shows | Crystal.UI components |
 | --- | --- | --- |
 | `Windows/ClashSearchWindow.xaml` | Clash search: scope, A/B sets, tolerances, rules | `CrystalWindow`, `Card` (+Footer), `Tag`, Primary/Secondary/Outline/Link buttons, `ButtonAssist` (icons, Lg size) |
-| `Windows/ClashResultsWindow.xaml` | Results: summary 47 / 12 critical / 35 needs review, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
-| `Windows/ClashDetailWindow.xaml` | Clash card C-012: wall × pipe Ø110, intersection point, resolution | `Card`, `Tag` (Destructive/Warning), Eye/Focus/History/Check icons |
+| `Windows/ClashResultsWindow.xaml` | Results: summary 47 / 12 Critical / 35 Needs review, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
+| `Windows/ClashDetailWindow.xaml` | Clash card C-012: wall × pipe Ø 110, intersection point, resolution | `Card`, `Tag` (Destructive/Warning), Eye/Focus/History/Check icons |
 | `Windows/ClashRulesWindow.xaml` | Clash rules, ignored pairs, run history (tabs) | `TabControl`, `Tag`, Plus/Trash2/Download icons |
 
 The table data is `Models/DemoClashData.cs` (the same rows as in the screenshots).

@@ -129,7 +129,7 @@
                                   controls:ListViewItemAssist.SelectedForeground="{DynamicResource Crystal.Brush.Tag.Done.Foreground}"
                                   controls:ListViewItemAssist.SelectedFontWeight="{DynamicResource Crystal.FontWeight.SemiBold}">
                             <ListViewItem Content="Architecture committee" />
-                            <ListViewItem Content="Design system release v1.4" />
+                            <ListViewItem Content="Design system release v1.4.0" />
                             <ListViewItem Content="API security review" />
                         </ListView>
                     </smtx:XamlDisplay>

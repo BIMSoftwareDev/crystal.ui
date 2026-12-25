@@ -285,7 +285,7 @@ HTML-превью — в `docs/preview/composites`.
 
 ### Сборка репозитория из исходников
 - **IDE:** Visual Studio 2022 (**17.13+** или **17.10+** с включённой поддержкой `.slnx`) или JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (обязательно — `global.json` фиксирует 10.0.100), `.NET 8 SDK` (тесты net8.0-windows), `.NET Framework 4.8 Developer Pack` (цель net48)
+- **SDK:** **.NET SDK 10.0.100+** (обязательно — `global.json` фиксирует 10.0.100; собирает net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (цель net48). Для локального запуска тестов net8.0-windows нужна среда выполнения .NET 8
 
 Клонирование и запуск демо-приложения из командной строки:
 

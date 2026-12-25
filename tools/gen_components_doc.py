@@ -15,10 +15,27 @@ ROOT = Path(__file__).resolve().parents[1]
 VIEWS = ROOT / "src" / "Crystal.UI.Demo" / "Views"
 OUT = ROOT / "docs" / "COMPONENTS.md"
 
-_SECTION = re.compile(
-    r'<localcontrols:DemoSection\s+Title="([^"]*)"\s*\n?\s*Description="([^"]*)"',
-    re.S,
-)
+_SECTION_TAG = re.compile(r'<localcontrols:DemoSection(?:\s[^>]*)?>', re.S)
+_TITLE = re.compile(r'\bTitle="([^"]*)"', re.S)
+_DESCRIPTION = re.compile(r'\bDescription="([^"]*)"', re.S)
+
+
+def _sections(text: str, view_name: str) -> list[tuple[str, str]]:
+    # Tolerant tag parse (F14-DOCS-01): attributes may precede Title (e.g. Grid.Column)
+    # and Title/Description order may vary. A DemoSection without both attributes fails
+    # loudly here instead of silently vanishing from the index while --check stays green.
+    out: list[tuple[str, str]] = []
+    for match in _SECTION_TAG.finditer(text):
+        tag = match.group(0)
+        title = _TITLE.search(tag)
+        description = _DESCRIPTION.search(tag)
+        if title is None or description is None:
+            raise SystemExit(
+                f"{view_name}: a DemoSection without Title/Description would be silently "
+                f"omitted from docs/COMPONENTS.md: {tag[:200]!r}"
+            )
+        out.append((title.group(1), description.group(1)))
+    return out
 
 
 def build() -> str:
@@ -32,7 +49,7 @@ def build() -> str:
     total_sections = 0
     for view in sorted(VIEWS.glob("*.xaml")):
         text = view.read_text(encoding="utf-8-sig")
-        sections = _SECTION.findall(text)
+        sections = _sections(text, view.name)
         if not sections:
             continue
         name = view.stem.replace("View", "")

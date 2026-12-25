@@ -14,7 +14,7 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Grid SnapsToDevicePixels="True">
-                        <Border Margin="-3" BorderThickness="3"
+                        <Border Margin="{DynamicResource Crystal.FocusVisual.Offset}" BorderThickness="{DynamicResource Crystal.FocusVisual.FrameThickness}"
                                 CornerRadius="{DynamicResource Crystal.Radius.Button.Ring}"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
                     </Grid>
@@ -28,7 +28,7 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Grid SnapsToDevicePixels="True">
-                        <Border Margin="-3" BorderThickness="3"
+                        <Border Margin="{DynamicResource Crystal.FocusVisual.Offset}" BorderThickness="{DynamicResource Crystal.FocusVisual.FrameThickness}"
                                 CornerRadius="{DynamicResource Crystal.Radius.Button.Ring.Compact}"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing}" />
                     </Grid>
@@ -42,7 +42,7 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Grid SnapsToDevicePixels="True">
-                        <Border Margin="-3" BorderThickness="3"
+                        <Border Margin="{DynamicResource Crystal.FocusVisual.Offset}" BorderThickness="{DynamicResource Crystal.FocusVisual.FrameThickness}"
                                 CornerRadius="{DynamicResource Crystal.Radius.Button.Ring}"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
                     </Grid>
@@ -56,7 +56,7 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Grid SnapsToDevicePixels="True">
-                        <Border Margin="-3" BorderThickness="3"
+                        <Border Margin="{DynamicResource Crystal.FocusVisual.Offset}" BorderThickness="{DynamicResource Crystal.FocusVisual.FrameThickness}"
                                 CornerRadius="{DynamicResource Crystal.Radius.Button.Ring.Compact}"
                                 BorderBrush="{DynamicResource Crystal.Brush.FocusRing.Destructive}" />
                     </Grid>

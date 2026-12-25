@@ -147,6 +147,62 @@ jobs:
           # before anything is pushed (the digest loop above covers only the packages).
           test -f "artifacts/Crystal.UI-${TAG#v}-sbom.cdx.json"
 
+      - name: Verify embedded third-party hashes against the SBOM
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          # Independent publisher check (F14-UP-01): recompute the embedded-component hashes
+          # from the downloaded library package itself and compare them with the SBOM, so a
+          # stale or wrong embedded hash cannot publish green.
+          $version = $env:TAG.TrimStart('v')
+          $sbom = Get-Content "artifacts/Crystal.UI-$version-sbom.cdx.json" -Raw | ConvertFrom-Json
+          $expected = @{}
+          foreach ($c in @($sbom.components)) {
+            if ($c.'bom-ref' -like 'third-party/*') {
+              $h = @($c.hashes | Where-Object { $_.alg -eq 'SHA-256' })[0]
+              if (-not $h) { throw "SBOM component $($c.'bom-ref') has no SHA-256 hash" }
+              $expected[$c.'bom-ref'] = [string]$h.content
+            }
+          }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $lib = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } | Select-Object -First 1
+          if (-not $lib) { throw 'library package not found in artifacts' }
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
+          try {
+            $dllEntry = $zip.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' } | Select-Object -First 1
+            if (-not $dllEntry) { throw 'Crystal.UI.dll not found in the library package' }
+            $tmpDll = Join-Path $env:RUNNER_TEMP 'publish-verify-Crystal.UI.dll'
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($dllEntry, $tmpDll, $true)
+          } finally { $zip.Dispose() }
+          $asm = [System.Reflection.Assembly]::LoadFrom($tmpDll)
+          $found = @{}
+          foreach ($name in $asm.GetManifestResourceNames()) {
+            if ($name -like '*.g.resources') {
+              $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($name))
+              try {
+                foreach ($entry in $reader) {
+                  $key = [string]$entry.Key
+                  $stream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
+                  if (-not $stream) { continue }
+                  try {
+                    $sha = [System.Security.Cryptography.SHA256]::Create()
+                    try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+                  } finally { $stream.Dispose() }
+                  if ($key -like '*icons.json') { $found['third-party/lucide-icons'] = $hash }
+                  foreach ($pair in @(@('Inter.ttf', 'third-party/inter-font'), @('Comfortaa.ttf', 'third-party/comfortaa-font'), @('GeistMono.ttf', 'third-party/geist-mono-font'))) {
+                    if ($key -like "*$($pair[0])") { $found[$pair[1]] = $hash }
+                  }
+                }
+              } finally { $reader.Dispose() }
+            }
+          }
+          foreach ($ref in $expected.Keys) {
+            if (-not $found.ContainsKey($ref)) { throw "embedded resource for $ref not found in the downloaded library package" }
+            if ($found[$ref] -ne $expected[$ref]) { throw "embedded hash mismatch for $ref (SBOM $($expected[$ref]), package $($found[$ref]))" }
+          }
+          Write-Host "embedded third-party hashes verified against the SBOM ($($expected.Count) components)"
+
       - name: Push to nuget.org
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

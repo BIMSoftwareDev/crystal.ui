@@ -60,7 +60,7 @@ the letter of the rules above and stands as errata (`CHANGELOG.md` 1.18.0; `docs
 1.22.0). The narrow exception going forward: a *XAML resource key* may be removed in a MINOR
 only when (a) no shipped XAML, code or test references it (other than the paired
 `CrystalThemeKeys` constant definition), (b) the removal is listed under `### Removed` with a
-`Breaking` marker in that same release's CHANGELOG section before the tag, (c) MIGRATION.md
+`### Breaking (errata)` heading in that same release's CHANGELOG section before the tag, (c) MIGRATION.md
 names the keys, and (d) the release notes state the fail-fast consequence for external XAML
 that references the key. The paired `CrystalThemeKeys` constant is a CLR member and is never
 removed under this exception: it is marked `[Obsolete]` (naming the key's removal) and kept
@@ -74,6 +74,14 @@ pattern first, or waits for 2.0. The 1.21.0 sealing was deliberate and labelled
 (`### Breaking changes` in CHANGELOG.md, migration note in MIGRATION.md) with composition as
 the migration path; it stands as errata, not as a standing exception, and is not a precedent
 by analogy.
+
+**Snapshot classification gate.** `tools/bump_version.py --check` diffs the public-API snapshot
+against the previous release tag (multiset per owning type, so duplicated member lines cannot
+hide a removal). In 1.x a sealed or removed member fails the check outright — only a deliberate
+`### Breaking (errata)` CHANGELOG heading may label such a diff, and a plain mention of the word
+does not pass. A MAJOR release must carry a `### Breaking` heading for the same diff. When no
+previous tag/snapshot is reachable the check fails instead of skipping, unless
+`CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1` waives it explicitly.
 
 **One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
 major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are

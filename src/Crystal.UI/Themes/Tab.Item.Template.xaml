@@ -62,7 +62,7 @@
                             IsHitTestVisible="False"
                             Background="{DynamicResource Crystal.Brush.Card}"
                             BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
-                            BorderThickness="1"
+                            BorderThickness="{DynamicResource Crystal.BorderThickness}"
                             CornerRadius="{Binding CornerRadius, ElementName=PART_BaseLayer}" />
 
                     <Grid Margin="{TemplateBinding Padding}">

@@ -246,6 +246,10 @@ Showing the pane from a command: `commandData.Application.GetDockablePane(PaneId
 → `if (!pane.IsShown()) pane.Show();` (`IsShown` is a method, not a property). Revit calls `SetupDockablePane`
 on the UI thread at the first show.
 
+On unload the pane tears down dead-first (`ClashPaneViewModel.Teardown`); on the next show it
+re-arms a fresh ViewModel that inherits the previous sets, tolerance, status and results
+(`RestoreStateFrom`) instead of resetting to defaults.
+
 ## 5. A long-running operation: Snackbar + progress
 
 `CrystalWindow.ShowSnackbar(...)` is available on a window only; inside a `UserControl` (a pane) there is
@@ -438,6 +442,17 @@ and raise events from there.
 
 `Idling` is the lighter alternative for periodic polls ("do a little work when Revit is idle"); for a
 user-triggered operation, `ExternalEvent` is the recipe.
+
+### Busy state, observed launches and the dispatcher hop
+
+While a search runs, the pane inputs are disabled (`ClashPaneViewModel.CanEditInputs`, bound in
+`ClashPaneView.xaml`); the busy flag is released on every completion path, including a pane
+closed without a dispatcher. Launches go through the observed helper (`RunScanObservedAsync` in
+`ClashPaneViewModel.cs`): a faulted launch is reported through the same status/snackbar outcomes
+instead of vanishing as an unobserved task exception. Completion and faults marshal back through
+the dispatcher captured at handler construction (`ClashSearchHandler`), never through an ambient
+`Application.Current` lookup, so a modeless pane without a WPF Application still updates its
+ViewModel on the right thread.
 
 ## 6. Window position between runs
 

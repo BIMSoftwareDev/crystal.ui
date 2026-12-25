@@ -13,7 +13,7 @@
 	  <Title>Crystal.UI</Title>
 	  <Company>BIMSoftwareDev</Company>
 	  <Product>Crystal.UI</Product>
-	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
+	  <PackageLicenseExpression>MIT AND ISC AND OFL-1.1</PackageLicenseExpression>
 	  <Authors>andreev777; BIMSoftwareDev</Authors>
 	  <Description>Modern Design System and XAML Component Library for WPF (BIMSoftwareDev fork)</Description>
 	  <PackageProjectUrl>https://github.com/BIMSoftwareDev/crystal.ui</PackageProjectUrl>

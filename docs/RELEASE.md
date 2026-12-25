@@ -91,6 +91,18 @@ The version is the single source of truth in the csprojs; the tag must match it.
     tag) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
     (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
 
+**Moving a tag (round-14 F14-PM-05):** a release tag may move only after a failed tag run and
+before any GitHub Release has been created for it — never after publication, because the release
+assets and attestations bind to the tag target. Record every move (old -> new target, failed run
+id) in the round progress entry and the version's CHANGELOG entry.
+
+**Recovering a failed tag run (round-14 F14-OPS-02):** use a FULL rerun, never a `--failed`-only
+rerun across the pack-build -> pack-release artifact boundary (attempt-scoped artifacts would
+mix). The release upload is digest-aware and rerun-safe: an asset already on the release with an
+identical digest is skipped, a changed one is replaced with `--clobber`. If a partial release
+exists that the workflow cannot recover, delete the stale assets by hand
+(`gh release delete-asset <tag> <name>`), confirm the exact four-asset set, then full-rerun.
+
 ## NuGet
 
 The `pack-publish` job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the
@@ -108,9 +120,9 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **1.19.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.20.0. Recorded retroactively 2026-12-25; the 1.19.0 train shipped unstamped.
 - **1.20.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.21.0. Recorded retroactively 2026-12-25; the 1.20.0 train shipped unstamped. (The one-forgiven-MINOR limit from the 1.16.0 review was breached by 1.18.0–1.21.0 and is superseded by this stamped record.)
 - **1.21.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.22.0. Recorded retroactively 2026-12-25; the 1.21.0 train shipped unstamped.
-- **1.22.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.23.0.
-- **1.23.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.24.0.
-- **1.24.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.25.0.
+- **1.22.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.23.0. (expiry added retroactively in 1.25.0; the at-tag stamp carried no expiry).
+- **1.23.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.24.0. (expiry added retroactively in 1.25.0; the at-tag stamp carried no expiry).
+- **1.24.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.25.0. (expiry added retroactively in 1.25.0; the at-tag stamp carried no expiry).
 - **1.25.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.26.0.
 - **1.26.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.27.0.
 - **1.27.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.28.0.
@@ -121,6 +133,13 @@ created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) fo
 and verify liveness manually on nuget.org (the confirm step now probes the flat-container index on a reported-success push, F13-OPS-02; verify manually anyway until the first real push has happened). Until then every tag run
 stays green only by forgiveness — the confirm step logs forgiven releases distinctly and warns; review
 the variable at each release and remove it as soon as the secret lands.
+
+**Publish-or-pause decision (round-14 F14-PM-03):** consecutive re-forgiven MINOR trains are
+counted in the stamp lines (mechanically checked from 1.29.0). The count stands at 11 through
+1.29.0 (trains 1.19.0–1.29.0). At 12 consecutive re-forgiven trains (1.30.0 if the pattern holds)
+the maintainer must either publish (create `NUGET_API_KEY` and run Publish) or pause new MINOR
+trains — PATCH-only releases — until the key lands. Rolling past the decision point on form
+alone is what the counter exists to prevent.
 
 **Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
 exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).

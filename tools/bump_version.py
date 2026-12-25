@@ -22,10 +22,12 @@ version's CHANGELOG section is already dated — those notes belong to a version
 from __future__ import annotations
 
 import datetime
+import os
 import pathlib
 import re
 import subprocess
 import sys
+from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIBRARY_CSPROJ = ROOT / "src" / "Crystal.UI" / "Crystal.UI.csproj"
@@ -169,10 +171,12 @@ def check() -> int:
     if distinct:
         _cur = tuple(int(part) for part in distinct[0].split("."))
         _release_md = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8-sig")
-        # Stamp contract (round-13 F13-PM-02): "- **X.Y.0** — reviewed YYYY-MM-DD:
-        # (published|re-forgiven) ... until <next MINOR or date>", with a re-forgiven stamp
-        # naming NUGET_API_KEY. Validated for EVERY MINOR train from 1.19.0 to the current
-        # one (a stamp for a future train, written ahead of its release, must match too).
+        # Stamp contract (round-13 F13-PM-02, expiry/count semantics round-14 F14-PM-03):
+        # "- **X.Y.0** — reviewed YYYY-MM-DD: (published|re-forgiven) ... until <next MINOR
+        # or a date not before the review>", with a re-forgiven stamp naming NUGET_API_KEY,
+        # no duplicate stamp per train, and - from train 1.29.0 - the consecutive
+        # re-forgiven count in the line. Validated for EVERY MINOR train from 1.19.0 to the
+        # current one (a stamp for a future train, written ahead of its release, must match too).
         import datetime as _dt
 
         def _stamp_valid(_name, _m):
@@ -181,24 +185,51 @@ def check() -> int:
                 _date = _dt.date.fromisoformat(_date_s)
             except ValueError:
                 _date = None
-            if _date is None or _date > _dt.date.today() + _dt.timedelta(days=1):
-                print(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F13-PM-02)")
+            if _date is None or _date > _dt.date.today():
+                print(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F14-PM-03)")
                 return False
-            if not re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest):
-                print(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F13-PM-02)")
+            _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest)
+            if not _exp:
+                print(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F14-PM-03)")
+                return False
+            _expiry = _exp.group(1)
+            if re.fullmatch(r"\d+\.\d+\.0", _expiry):
+                _parts = [int(x) for x in _name.split(".")]
+                _next = f"{_parts[0]}.{_parts[1] + 1}.0"
+                if _expiry != _next:
+                    print(f"docs/RELEASE.md stamp for {_name} expires at {_expiry}, not the next MINOR {_next} (F14-PM-03): a stamp expiring at its own train is a rubber stamp")
+                    return False
+            elif _dt.date.fromisoformat(_expiry) < _date:
+                print(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)")
                 return False
             if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
-                print(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F13-PM-02)")
+                print(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)")
                 return False
             return True
 
         _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
         _found = {}
+        _verbs = {}
         for _m in _stamp_re.finditer(_release_md):
-            _found[(int(_m.group(1)), int(_m.group(2)))] = _m
+            _k = (int(_m.group(1)), int(_m.group(2)))
+            if _k in _found:
+                print(f"docs/RELEASE.md carries duplicate forgiven-gate stamps for {_k[0]}.{_k[1]}.0 (F14-PM-03)")
+                ok = False
+                continue
+            _found[_k] = _m
+            _verbs[_k] = _m.group(4)
         for _t, _m in sorted(_found.items()):
             if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
                 ok = False
+            elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
+                _count = 0
+                _walk = _t
+                while _verbs.get(_walk) == "re-forgiven":
+                    _count += 1
+                    _walk = (_walk[0], _walk[1] - 1) if _walk[1] > 0 else (_walk[0] - 1, 99)
+                if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
+                    print(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
+                    ok = False
         _t = (1, 19)
         while _t <= (_cur[0], _cur[1]):
             if _t not in _found:
@@ -231,18 +262,23 @@ def check() -> int:
             print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
             ok = False
 
-    # Breaking-change classification (round-13 F13-PM-01/F13-PM-03): in 1.x, a MINOR/PATCH
-    # whose public snapshot removes a line or seals a type, or whose CHANGELOG section uses
-    # ### Removed, must carry a Breaking marker in that section. The previous release's
-    # snapshot comes from the highest reachable vX.Y.Z tag (full-history checkout); when no
-    # such tag/snapshot is available the classification check is skipped with a note.
+    # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14
+    # F14-PM-01/F14-PM-02): in 1.x a MINOR/PATCH whose public snapshot seals a type or
+    # removes a member (multiset diff per owning type header, so duplicated member lines
+    # cannot hide a removal), or whose CHANGELOG section uses ### Removed, FAILS - a
+    # plain "Breaking" word no longer labels it through. The only deliberate exception is
+    # a "### Breaking (errata)" heading (recorded errata); a >=2.0 MAJOR must carry a
+    # "### Breaking" heading for the same diff. When no previous tag/snapshot is reachable
+    # the check FAILS instead of skipping, unless CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1
+    # waives it explicitly (shallow/tagless clones); full-history checkouts (CI fetch-depth: 0) need no waiver.
     if distinct:
         _cur_t = tuple(int(p) for p in distinct[0].split("."))
         _section_m = re.search(rf"^## \[{re.escape(distinct[0])}\].*?(?=^## \[|\Z)", changelog, re.M | re.S)
         _section = _section_m.group(0) if _section_m else ""
-        _has_breaking = "Breaking" in _section
+        _has_breaking = bool(re.search(r"^###\s+Breaking\b", _section, re.M))
+        _has_errata = bool(re.search(r"^###\s+Breaking\s*\(errata\)", _section, re.M))
         if "### Removed" in _section and not _has_breaking:
-            print(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a Breaking marker (F13-PM-03): dead-token removals in a MINOR must be labelled Breaking in the same release")
+            print(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a ### Breaking heading (F14-PM-02): removals must be labelled with the heading, and in 1.x only a deliberate ### Breaking (errata) heading may carry them")
             ok = False
         _prev_tag = None
         _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True)
@@ -252,37 +288,58 @@ def check() -> int:
                 _vm = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", _tag.strip())
                 if _vm:
                     _vt = tuple(int(x) for x in _vm.groups())
-                    if _vt < _cur_t and _vt[0] == _cur_t[0]:
+                    if _vt < _cur_t and (_cur_t[0] > 1 or _vt[0] == _cur_t[0]):
                         _cands.append((_vt, _tag.strip()))
             if _cands:
                 _prev_tag = max(_cands)[1]
-        if _prev_tag:
-            _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
-            _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True)
-            if _show.returncode == 0:
-                _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
-                _old_lines = _old_text.splitlines()
-                _new_lines = (ROOT / _snap_path).read_text(encoding="utf-8-sig").splitlines()
-                _new_set = set(_new_lines)
+        _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
+        _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True) if _prev_tag else None
+        if _prev_tag and _show is not None and _show.returncode == 0:
+            _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
+            _old_lines = _old_text.splitlines()
+            _new_lines = (ROOT / _snap_path).read_text(encoding="utf-8-sig").splitlines()
 
-                def _headers(lines):
-                    out = {}
-                    for _l in lines:
-                        if _l.startswith("type ") and " :: " in _l:
-                            _lhs, _rhs = _l.split(" :: ", 1)
-                            out[_lhs.strip()] = _rhs
-                    return out
+            def _headers(lines):
+                out = {}
+                for _l in lines:
+                    if _l.startswith("type ") and " :: " in _l:
+                        _lhs, _rhs = _l.split(" :: ", 1)
+                        out[_lhs.strip()] = _rhs
+                return out
 
-                _old_h, _new_h = _headers(_old_lines), _headers(_new_lines)
-                _sealed = [k for k in _new_h if k in _old_h and "sealed" in _new_h[k] and "sealed" not in _old_h[k]]
-                _removed = [l for l in _old_lines if l and l not in _new_set]
-                if (_sealed or _removed) and not _has_breaking:
-                    print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed lines={len(_removed)} (first: {_removed[:3]}) — a MINOR/PATCH with this diff must carry a Breaking marker in its CHANGELOG section (F13-PM-01)")
+            def _by_type(lines):
+                out = {}
+                cur = None
+                for _l in lines:
+                    if _l.startswith("type ") and " :: " in _l:
+                        cur = _l.split(" :: ", 1)[0].strip()
+                        out.setdefault(cur, [])
+                    elif cur is not None and _l.strip():
+                        out[cur].append(_l)
+                return out
+
+            _old_h, _new_h = _headers(_old_lines), _headers(_new_lines)
+            _sealed = [k for k in _new_h if k in _old_h and "sealed" in _new_h[k] and "sealed" not in _old_h[k]]
+            _old_by, _new_by = _by_type(_old_lines), _by_type(_new_lines)
+            _removed = []
+            for _lhs, _olines in _old_by.items():
+                if _lhs not in _new_by:
+                    _removed.extend(_olines)
+                else:
+                    _removed.extend((Counter(_olines) - Counter(_new_by[_lhs])).elements())
+            _breaking_diff = bool(_sealed or _removed)
+            if _cur_t[0] == 1:
+                if _breaking_diff and not _has_errata:
+                    print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed members={len(_removed)} (first: {_removed[:3]}) - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
                     ok = False
-            else:
-                print(f"note: {_snap_path} not found at {_prev_tag}; snapshot classification check skipped")
+            elif _breaking_diff and not _has_breaking:
+                print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed members={len(_removed)} (first: {_removed[:3]}) - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
+                ok = False
+        elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
+            print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:
-            print("note: no previous vX.Y.Z tag reachable; snapshot classification check skipped (full-history checkout with tags required)")
+            print(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
+            ok = False
 
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
     # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):

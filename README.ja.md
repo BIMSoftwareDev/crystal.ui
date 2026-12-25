@@ -285,7 +285,7 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 ### ソースからリポジトリをビルドする
 - **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**
-- **SDK：****.NET SDK 10.0.100+**（必須 — `global.json` が 10.0.100 を固定）、`.NET 8 SDK`（net8.0-windows テスト）、`.NET Framework 4.8 Developer Pack`（net48 ターゲット）
+- **SDK:** **.NET SDK 10.0.100+** (必須 — `global.json` が 10.0.100 を固定します。net48/net8.0-windows/net10.0-windows をビルド)。`.NET Framework 4.8 Developer Pack` (net48 ターゲット)。net8.0-windows テストをローカルで実行するには .NET 8 ランタイムが必要です
 
 コマンドラインからクローンしてデモアプリケーションを起動する:
 

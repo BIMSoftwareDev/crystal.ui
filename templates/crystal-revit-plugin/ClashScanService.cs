@@ -19,9 +19,9 @@ public sealed class ClashScanService
 {
     private static readonly (string Severity, string A, string B)[] _demo =
     [
-        ("Critical", "Pipe Ø110", "Wall 220 mm"),
-        ("Critical", "Duct 400×200", "Beam B2"),
-        ("Needs review", "Cable tray 200", "Floor +3.600"),
+        ("Critical", "Pipe Ø 110", "Wall 220 mm"),
+        ("Critical", "Duct 400 × 200", "Beam B2"),
+        ("Needs review", "Cable tray 200", "Floor +3.600 m"),
         ("Needs review", "Column K1", "Partition 120 mm"),
         ("Needs review", "Window W-3", "Storefront"),
     ];

@@ -11,14 +11,21 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   self-contained.
 - **The fork ships as `BIMSoftwareDev.Crystal.UI`.** The name `Crystal.UI` on nuget.org is the
   upstream package; the fork never publishes under it.
-- **Credit stays.** `LICENSE.txt` keeps the original MIT notice; `NOTICE.md` lists the third-party
+- **Credit stays.** `LICENSE.txt` carries the upstream author's MIT notice completed with the fork contributors; `NOTICE.md` lists the third-party
   assets (fonts, Lucide icons).
+- **Last checked 2026-12-25:** upstream `HEAD`/`main` still at `db199fa` (the `upstream-v1.0.0`
+  baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream
+  1.0.0 was found.
+- **Tiny-fix offers (round-14 F14-UP-10):** two upstream-worthy fixes have been carried in audit
+  notes since round 12 without ever being identified in this repository; upstream remains
+  byte-static at the baseline, so the carry is dropped with this recorded rationale. Any future
+  tiny-fix offer is recorded here with its commit hash and date before it is made.
 
 ## If upstream revives
 
 1. Fetch it (`git remote add upstream https://github.com/andreev777/Crystal.UI` if the remote is
    missing) and diff against the baseline tag:
-   `git diff upstream-v1.0.0..upstream/main --stat`.
+   `git diff upstream-v1.0.0..upstream/main --stat`. Also check upstream tags/releases and the `Crystal.UI` nuget package versions for anything the branch diff would miss.
 2. Cherry-pick only isolated fixes, one at a time, with the usual guards (public-API snapshot diff
    review, goldens, CI green). Never merge upstream wholesale — the fork's token system, tests and
    release pipeline assume the fork's layout.

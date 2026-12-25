@@ -171,7 +171,7 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="12 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="12 Critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
                                             <TextBlock Text="12 Jun · 09:41" FontWeight="SemiBold" />
                                             <TextBlock Text="47 clashes · 2 min 08 s"
@@ -186,7 +186,7 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="15 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="15 Critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
                                             <TextBlock Text="5 Jun · 17:20" FontWeight="SemiBold" />
                                             <TextBlock Text="55 clashes · 1 min 54 s"
@@ -201,7 +201,7 @@
                                                 controls:ButtonAssist.Size="IconSm"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Download" />
-                                        <controls:Tag Content="18 critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
+                                        <controls:Tag Content="18 Critical" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />
                                         <StackPanel>
                                             <TextBlock Text="29 May · 11:03" FontWeight="SemiBold" />
                                             <TextBlock Text="61 clashes · 2 min 31 s"

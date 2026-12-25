@@ -68,7 +68,7 @@
                                                        VerticalAlignment="Top"
                                                        Background="{DynamicResource Crystal.Brush.Card}"
                                                        BorderBrush="{DynamicResource Crystal.Brush.Border}"
-                                                       BorderThickness="1"
+                                                       BorderThickness="{DynamicResource Crystal.BorderThickness}"
                                                        Visibility="{TemplateBinding ShowIcon, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                        UniformCornerRadius="{DynamicResource Crystal.Radius.Lg.Value}"
                                                        controls:ElevationAssist.Elevation="Small">
@@ -147,7 +147,7 @@
                                             MinHeight="64"
                                             Background="{DynamicResource Crystal.Brush.Background.Inset}"
                                             BorderBrush="{DynamicResource Crystal.Brush.Border.Muted}"
-                                            BorderThickness="1"
+                                            BorderThickness="{DynamicResource Crystal.BorderThickness}"
                                             CornerRadius="{DynamicResource Crystal.Radius.Control}"
                                             Visibility="Collapsed">
                                         <TextBox x:Name="AdditionalMessage"

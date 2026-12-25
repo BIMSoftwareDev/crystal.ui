@@ -101,10 +101,13 @@
     <value>Cancelar</value>
   </data>
   <data name="Window.PinToolTip" xml:space="preserve">
-    <value>Manter a janela sempre à frente</value>
+    <value>Manter sempre à frente</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Deixar de manter a janela à frente</value>
+    <value>Remover da frente</value>
+  </data>
+  <data name="Window.PinName" xml:space="preserve">
+    <value>Fixar janela</value>
   </data>
   <data name="Control.Clear" xml:space="preserve">
     <value>Limpar</value>

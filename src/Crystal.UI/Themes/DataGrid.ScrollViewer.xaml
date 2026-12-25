@@ -112,7 +112,7 @@
                                         </Path.RenderTransform>
                                     </Path>
 
-                                    <TextBlock Margin="10,0,0,0"
+                                    <TextBlock Margin="{DynamicResource Crystal.Margin.Left.Dp10}"
                                                VerticalAlignment="Center"
                                                FontSize="{DynamicResource Crystal.FontSize.Body}"
                                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"

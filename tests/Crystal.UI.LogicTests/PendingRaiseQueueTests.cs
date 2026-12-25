@@ -23,6 +23,18 @@ public sealed class PendingRaiseQueueTests
 
     private static RaiseQueue<Entry, object> NewQueue() => new(entry => entry.Owner);
 
+    private sealed class EquatableEntry(object owner, int id)
+    {
+        public object Owner { get; } = owner;
+
+        public int Id { get; } = id;
+
+        public override bool Equals(object? obj) =>
+            obj is EquatableEntry other && other.Id == Id && ReferenceEquals(other.Owner, Owner);
+
+        public override int GetHashCode() => Id;
+    }
+
     [Fact]
     public void TakeNext_is_fifo_and_reports_empty()
     {
@@ -56,6 +68,24 @@ public sealed class PendingRaiseQueueTests
         Assert.Equal(1, queue.Count);
         Assert.True(queue.TryTakeNext(out var taken));
         Assert.Same(accepted, taken);
+    }
+
+    [Fact]
+    public void Remove_drops_by_reference_not_by_equality()
+    {
+        var queue = new RaiseQueue<EquatableEntry, object>(entry => entry.Owner);
+        var owner = new object();
+        var queued = new EquatableEntry(owner, 7);
+        var twin = new EquatableEntry(owner, 7);
+        Assert.True(queued.Equals(twin));
+
+        queue.Add(queued);
+        queue.Add(twin);
+        queue.Remove(twin);
+
+        Assert.Equal(1, queue.Count);
+        Assert.True(queue.TryTakeNext(out var taken));
+        Assert.Same(queued, taken);
     }
 
     [Fact]

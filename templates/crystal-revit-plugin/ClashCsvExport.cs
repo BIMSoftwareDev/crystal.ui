@@ -21,12 +21,20 @@ internal static class ClashCsvExport
 
     /// <summary>Quotes one field for CSV (every field is quoted; embedded quotes double),
     /// with the formula-injection guard applied first.</summary>
-    internal static string Escape(string value)
+    internal static string Escape(string? value)
     {
-        // Formula-injection guard: a value opening with =, +, - or @ (element names are
-        // model-controlled) would execute as a formula when the CSV opens in a spreadsheet;
-        // a leading apostrophe forces text interpretation.
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+        // Null fields (unset record members) export as empty fields, never as a crash
+        // halfway through the report (round-14 F14-QA-07).
+        value ??= string.Empty;
+
+        // Formula-injection guard: a value whose first significant character is =, +, - or @
+        // (element names are model-controlled) would execute as a formula when the CSV opens
+        // in a spreadsheet; a leading apostrophe forces text interpretation. Leading spaces
+        // and tabs are skipped for the detection (spreadsheet parsers skip them too), so a
+        // marker hiding behind blanks cannot sneak past; a leading carriage return also
+        // triggers the guard.
+        var trimmed = value.TrimStart(' ', '\t');
+        if (value.Length > 0 && (value[0] == '\r' || (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@')))
         {
             value = "'" + value;
         }

@@ -1,5 +1,7 @@
-﻿using System.Windows.Data;
+﻿using System.Collections.ObjectModel;
+using System.Windows.Data;
 using System.Collections.Generic;
+using System.Windows.Threading;
 using System.Diagnostics;
 using System.Windows.Media;
 using System.Windows.Controls;
@@ -7,6 +9,7 @@ using System.Windows;
 using System.IO;
 using System.Runtime.InteropServices;
 using Crystal.UI.Controls;
+using Crystal.UI.Converters;
 using Crystal.UI.Theming;
 using Crystal.UI.Tests.Visual;
 using Xunit;
@@ -26,7 +29,9 @@ namespace Crystal.UI.Tests;
 /// current budgets (docs/PERF.md is the source of truth): Icons.json parse 400 ms (+ index under
 /// 3.1M chars); theme build 200 ms on net8/net48 and 350 ms on net10; 50 Cards creation 600 ms /
 /// resize 300 ms; theme switch 150 ms per direction; cache-cleared geometry re-parse 25 ms;
-/// window Show 500 ms.
+/// window Show 500 ms; theme switch 150 ms pumped per direction plus an 80 ms
+/// SetTheme-only sub-budget; allocation budgets (net8/net10) icons 48 MB, theme 16 MB,
+/// cards 24 MB, theme switch 2 MB; TreeView absent-pending settle charter 750 ms.
 /// The window budget is relative with an absolute cap (round-6 F6-QA-03, F6-PERF-02, retuned
 /// round-9 F9-PERF-01): a window must cost less than half of the theme build measured in the same
 /// run AND less than ThemeBudget/4 (50/87/50 ms), so a window that secretly rebuilt the theme
@@ -73,6 +78,26 @@ public class StartupPerformanceTests
 
     private const long CardResizeBudgetMs = 300;
 
+    /// <summary>SetTheme-only sub-budget (round-14 F14-PERF-01): the dictionary swap itself,
+    /// pump excluded, so a slow composition thread on a shared runner cannot flake the
+    /// library-cost half of the theme-switch measurement. The pumped total stays 150 ms.</summary>
+    private const long ThemeSwitchSetThemeBudgetMs = 80;
+
+    /// <summary>Allocation budgets in MB (round-14 F14-PERF-04): GC.GetTotalAllocatedBytes delta
+    /// around one warm call on net8/net10; net48 has no such API and reports n/a instead.</summary>
+    private const long IconAllocBudgetMb = 48;
+
+    private const long ThemeAllocBudgetMb = 16;
+
+    private const long CardsAllocBudgetMb = 24;
+
+    private const long ThemeSwitchAllocBudgetMb = 2;
+
+    /// <summary>Charter ceiling for the absent-target pending-selection settle (round-14
+    /// F14-PERF-02): a hard ceiling for slow pools; docs/PERF.md records the best-of-3 against
+    /// a 250 ms charter target.</summary>
+    private const long TreeViewAbsentBudgetMs = 750;
+
     private readonly ITestOutputHelper _output;
 
     public StartupPerformanceTests(ITestOutputHelper output) => _output = output;
@@ -95,6 +120,22 @@ public class StartupPerformanceTests
         {
         }
     }
+
+    /// <summary>Allocated MB of one call (net8/net10); -1 where the API is unavailable (net48).</summary>
+    private static double MeasuredAllocMb(Action action)
+    {
+#if NET48
+        action();
+        return -1;
+#else
+        var before = GC.GetTotalAllocatedBytes(true);
+        action();
+        return (GC.GetTotalAllocatedBytes(true) - before) / (1024.0 * 1024.0);
+#endif
+    }
+
+    private static string AllocText(double allocMb, long budgetMb)
+        => allocMb < 0 ? "allocated n/a (net48)" : $"allocated {allocMb:F1} MB (budget {budgetMb} MB)";
 
     /// <summary>Warms up, then builds the theme three times with a cleared cache; the minimum is the measurement.</summary>
     private static (double BestMs, CrystalTheme Theme) MeasureTheme()
@@ -133,19 +174,22 @@ public class StartupPerformanceTests
         foreach (var value in data.Values)
             chars += value.Length;
 
-        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms)";
+        var allocMb = MeasuredAllocMb(() => PackIconDataFactory.CreateIcons());
+        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms; {AllocText(allocMb, IconAllocBudgetMb)})";
         _output.WriteLine(iconsLine);
         WriteSummary("icons", iconsLine);
 
         Assert.NotEmpty(data);
         Assert.True(chars < IconCharsBudget, $"The icon index grew to {chars} chars (budget {IconCharsBudget}) — it is kept for the process lifetime (docs/PERF.md)");
         Assert.True(best < IconBudgetMs, $"Parsing Icons.json took {best:F1} ms (budget {IconBudgetMs} ms)");
+        Assert.True(allocMb < 0 || allocMb < IconAllocBudgetMb, $"Parsing Icons.json allocated {allocMb:F1} MB (budget {IconAllocBudgetMb} MB)");
     }
 
     [Fact]
     public void Theme_creation_fits_budget()
     {
         var elapsed = 0.0;
+        var allocMb = -1.0;
 
         StaRunner.Run(() =>
         {
@@ -153,6 +197,11 @@ public class StartupPerformanceTests
             try
             {
                 (elapsed, _) = MeasureTheme();
+                allocMb = MeasuredAllocMb(() =>
+                {
+                    SharedResourceDictionary.ClearCache();
+                    _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                });
             }
             finally
             {
@@ -160,11 +209,12 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: created in {elapsed:F1} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms)";
+        var themeLine = $"CrystalTheme + controls: created in {elapsed:F1} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms; {AllocText(allocMb, ThemeAllocBudgetMb)})";
         _output.WriteLine(themeLine);
         WriteSummary("theme", themeLine);
 
         Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed:F1} ms (budget {ThemeBudgetMs} ms)");
+        Assert.True(allocMb < 0 || allocMb < ThemeAllocBudgetMb, $"Theme creation allocated {allocMb:F1} MB (budget {ThemeAllocBudgetMb} MB)");
     }
 
     [Fact]
@@ -225,6 +275,8 @@ public class StartupPerformanceTests
     {
         var creationMs = 0.0;
         var resizeMs = 0.0;
+        var coldCreationMs = 0.0;
+        var cardsAllocMb = -1.0;
 
         StaRunner.Run(() =>
         {
@@ -266,34 +318,59 @@ public class StartupPerformanceTests
                     host = MakeHost();
                     VisualTestHost.Render(host, 96);
                     sw.Stop();
+                    if (i == 0)
+                    {
+                        coldCreationMs = sw.Elapsed.TotalMilliseconds;
+                    }
+
                     bestCreation = Math.Min(bestCreation, sw.Elapsed.TotalMilliseconds);
                 }
 
                 creationMs = bestCreation;
 
-                // Resize: every card's elevation bitmap is recreated (round-8 F8-PERF-01) — the
-                // same-size re-render this test used to measure never paid that cost. Sizes are
-                // distinct per card (round-12 F12-PERF-06): drop-shadow effects are frozen and
-                // shared, so only the per-size shadow masks are recreated — a homogeneous resize
-                // would pay for exactly one mask and understate a real drag-resize.
+                // Resize (round-14 F14-PERF-03 honesty): every card gets a genuinely distinct,
+                // non-round size (50 distinct pairs per rep, asserted below) and the shadow-mask
+                // cache is cleared before each timed rep, so every rep pays 50 mask builds the
+                // way a real drag-resize through fractional sizes does. Drop-shadow effects stay
+                // frozen and shared; only the per-size masks are recreated.
                 var bestResize = double.MaxValue;
                 for (var i = 0; i < 3; i++)
                 {
+                    ShadowOpacityMaskConverter.ClearMaskCache();
                     var sw = Stopwatch.StartNew();
                     var cardIndex = 0;
+                    var sizes = new HashSet<(double, double)>();
                     foreach (Card card in host.Children)
                     {
-                        card.Width = 150 + ((i + 1) * 10) + (cardIndex % 10) * 4;
-                        card.Height = 90 + ((i + 1) * 10) + (cardIndex % 10) * 3;
+                        var index = (i * 50) + cardIndex;
+                        card.Width = 150 + (index * 3.7);
+                        card.Height = 90 + (index * 1.31);
+                        sizes.Add((card.Width, card.Height));
                         cardIndex++;
                     }
 
+                    Assert.Equal(50, sizes.Count);
                     VisualTestHost.Render(host, 96);
                     sw.Stop();
                     bestResize = Math.Min(bestResize, sw.Elapsed.TotalMilliseconds);
                 }
 
                 resizeMs = bestResize;
+
+                cardsAllocMb = MeasuredAllocMb(() =>
+                {
+                    var allocHost = MakeHost();
+                    VisualTestHost.Render(allocHost, 96);
+                    var allocIndex = 0;
+                    foreach (Card card in allocHost.Children)
+                    {
+                        card.Width = 150 + ((1000 + allocIndex) * 3.7);
+                        card.Height = 90 + ((1000 + allocIndex) * 1.31);
+                        allocIndex++;
+                    }
+
+                    VisualTestHost.Render(allocHost, 96);
+                });
             }
             finally
             {
@@ -301,11 +378,13 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms)";
+        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (cold first creation rep {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocText(cardsAllocMb, CardsAllocBudgetMb)})";
         _output.WriteLine(line);
         WriteSummary("cards", line);
 
         Assert.True(creationMs < CardCreationBudgetMs, $"Creating/rendering 50 default-elevation Cards took {creationMs:F1} ms (budget {CardCreationBudgetMs} ms)");
+        Assert.True(coldCreationMs < CardCreationBudgetMs, $"Cold first creation of 50 Cards took {coldCreationMs:F1} ms (budget {CardCreationBudgetMs} ms)");
+        Assert.True(cardsAllocMb < 0 || cardsAllocMb < CardsAllocBudgetMb, $"50 Cards create+resize allocated {cardsAllocMb:F1} MB (budget {CardsAllocBudgetMb} MB)");
         Assert.True(resizeMs < CardResizeBudgetMs, $"Resizing 50 default-elevation Cards took {resizeMs:F1} ms (budget {CardResizeBudgetMs} ms)");
     }
 
@@ -316,6 +395,9 @@ public class StartupPerformanceTests
     {
         var bestToDark = double.MaxValue;
         var bestToLight = double.MaxValue;
+        var bestSetToDark = double.MaxValue;
+        var bestSetToLight = double.MaxValue;
+        var switchAllocMb = -1.0;
 
         StaRunner.Run(() =>
         {
@@ -367,26 +449,47 @@ public class StartupPerformanceTests
                 window.Show();
 
                 // Warm up both directions: the first switch to a variant pays its scheme parse.
+                // Then pump once (round-14 F14-PERF-01): the first timed rep must not inherit
+                // queued render work draining from warmup.
                 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
                 ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
 
-                // Per-direction bests with a render pump after each switch (round-9 F9-PERF-04):
-                // the stopwatch now covers the invalidation actually rendering, and neither
-                // direction can hide behind the other in a shared minimum.
-                for (var i = 0; i < 3; i++)
+                // Per-direction bests with a render pump after each switch (round-9 F9-PERF-04).
+                // Round-14 F14-PERF-01 methodology: rep 0 is a settle rep whose timings are
+                // discarded (composition after warmup is still draining); reps 1-3 take the
+                // minima. The SetTheme-only duration is timed separately (pump excluded) and
+                // asserted against its own sub-budget, so a slow composition thread on a shared
+                // runner can flake the pumped total without masking the library-cost half.
+                for (var i = 0; i < 4; i++)
                 {
-                    var sw = Stopwatch.StartNew();
+                    var swSet = Stopwatch.StartNew();
+                    var swTotal = Stopwatch.StartNew();
                     ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                    swSet.Stop();
                     window!.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
-                    sw.Stop();
-                    bestToDark = Math.Min(bestToDark, sw.Elapsed.TotalMilliseconds);
+                    swTotal.Stop();
+                    if (i > 0)
+                    {
+                        bestToDark = Math.Min(bestToDark, swTotal.Elapsed.TotalMilliseconds);
+                        bestSetToDark = Math.Min(bestSetToDark, swSet.Elapsed.TotalMilliseconds);
+                    }
 
-                    sw.Restart();
+                    swSet.Restart();
+                    swTotal.Restart();
                     ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                    swSet.Stop();
                     window!.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
-                    sw.Stop();
-                    bestToLight = Math.Min(bestToLight, sw.Elapsed.TotalMilliseconds);
+                    swTotal.Stop();
+                    if (i > 0)
+                    {
+                        bestToLight = Math.Min(bestToLight, swTotal.Elapsed.TotalMilliseconds);
+                        bestSetToLight = Math.Min(bestSetToLight, swSet.Elapsed.TotalMilliseconds);
+                    }
                 }
+
+                switchAllocMb = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
             }
             finally
             {
@@ -395,12 +498,144 @@ public class StartupPerformanceTests
             }
         });
 
-        var switchLine = $"Theme switch (populated window, pumped): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each)";
+        var switchLine = $"Theme switch (populated window, pumped): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)})";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
         Assert.True(bestToDark < ThemeSwitchBudgetMs, $"Switching Light->Dark over a populated window took {bestToDark:F1} ms (budget {ThemeSwitchBudgetMs} ms)");
         Assert.True(bestToLight < ThemeSwitchBudgetMs, $"Switching Dark->Light over a populated window took {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms)");
+        Assert.True(bestSetToDark < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Light->Dark took {bestSetToDark:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
+        Assert.True(bestSetToLight < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Dark->Light took {bestSetToLight:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
+        Assert.True(switchAllocMb < 0 || switchAllocMb < ThemeSwitchAllocBudgetMb, $"Theme switch allocated {switchAllocMb:F1} MB (budget {ThemeSwitchAllocBudgetMb} MB)");
+    }
+
+    /// <summary>Absent-target pending selection settle charter (round-14 F14-PERF-02, carried
+    /// F13-PERF-09): the progress-driven frontier retry (round-14 F14-CMP-05) must reach its
+    /// armed/quiescent state quickly on a tree whose target does not exist, instead of spinning
+    /// passes; the bound value stays armed for late-arriving data (asserted in the functional
+    /// suite), so this measures time-to-quiet only.</summary>
+    [Fact]
+    public void TreeView_absent_pending_selection_settles_fits_budget()
+    {
+        var bestMs = double.MaxValue;
+        var nodes = 0;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            CrystalTreeView? tree = null;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
+                var roots = new ObservableCollection<AbsentNode>();
+                for (var r = 0; r < 10; r++)
+                {
+                    var root = new AbsentNode($"root{r}");
+                    for (var c = 0; c < 10; c++)
+                    {
+                        var child = new AbsentNode($"child{r}-{c}");
+                        for (var l = 0; l < 5; l++)
+                        {
+                            child.Children.Add(new AbsentNode($"leaf{r}-{c}-{l}"));
+                        }
+
+                        root.Children.Add(child);
+                    }
+
+                    roots.Add(root);
+                }
+
+                nodes = roots.Sum(root => 1 + root.Children.Sum(child => 1 + child.Children.Count));
+
+                var template = new DataTemplate(typeof(AbsentNode));
+                var factory = new FrameworkElementFactory(typeof(TextBlock));
+                factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(AbsentNode.Name)));
+                template.VisualTree = factory;
+                var style = new Style(typeof(TreeViewItem));
+                style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+                style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(AbsentNode.Children))));
+
+                tree = new CrystalTreeView { ItemsSource = roots, ItemContainerStyle = style };
+                var host = new Border { Width = 900, Height = 600, Child = tree };
+                host.Measure(new Size(900, 600));
+                host.Arrange(new Rect(0, 0, 900, 600));
+                tree.ApplyTemplate();
+                if (tree.Template is null)
+                {
+                    tree.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + tree.GetType().Name);
+                    tree.ApplyTemplate();
+                }
+
+                host.UpdateLayout();
+
+                var layoutEvents = 0;
+                tree.LayoutUpdated += (_, _) => layoutEvents++;
+                var absent = new AbsentNode("absent-target");
+
+                void SettleOnce(bool timed)
+                {
+                    tree!.BindableSelectedItem = null;
+                    var sw = timed ? Stopwatch.StartNew() : null;
+                    tree.BindableSelectedItem = absent;
+                    var quietPasses = 0;
+                    var deadline = Stopwatch.StartNew();
+                    for (var pass = 0; pass < 200 && quietPasses < 3 && deadline.ElapsedMilliseconds < 10000; pass++)
+                    {
+                        var before = layoutEvents;
+                        PumpBackgroundOnce();
+                        quietPasses = layoutEvents == before ? quietPasses + 1 : 0;
+                    }
+
+                    sw?.Stop();
+                    Assert.True(quietPasses >= 3, "the absent-target pending selection never settled (layout kept updating)");
+                    Assert.Null(tree.SelectedItem);
+                    if (sw is not null)
+                    {
+                        bestMs = Math.Min(bestMs, sw.Elapsed.TotalMilliseconds);
+                    }
+                }
+
+                SettleOnce(timed: false);
+                for (var i = 0; i < 3; i++)
+                {
+                    SettleOnce(timed: true);
+                }
+            }
+            finally
+            {
+                if (tree is not null)
+                {
+                    tree.BindableSelectedItem = null;
+                }
+
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var line = $"TreeView absent pending selection settle ({nodes} data nodes, armed/quiescent): best {bestMs:F1} ms (budget {TreeViewAbsentBudgetMs} ms; charter target 250 ms on the recorded run)";
+        _output.WriteLine(line);
+        WriteSummary("treeview-pending", line);
+
+        Assert.True(bestMs < TreeViewAbsentBudgetMs, $"Absent-target pending selection took {bestMs:F1} ms to settle on a {nodes}-node tree (budget {TreeViewAbsentBudgetMs} ms)");
+    }
+
+    private sealed class AbsentNode(string name)
+    {
+        public string Name { get; } = name;
+
+        public ObservableCollection<AbsentNode> Children { get; } = [];
+
+        public override string ToString() => Name;
+    }
+
+    private static void PumpBackgroundOnce()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            () => frame.Continue = false);
+        Dispatcher.PushFrame(frame);
     }
 
     /// <summary>Cache-cleared PackIcon geometry re-parse (round-9 F9-PERF-05): sampled kinds pay the

@@ -15,6 +15,10 @@ internal static class VisualBaseline
     /// on the TreeView demo page across windows-latest images, 2026-12-25): trailing-height
     /// drift alone is not a visual regression, so renders within this drift are compared at
     /// their best vertical alignment (width is still exact, aligned pixels still strict).
+    /// The alignment search is allowlisted to the cases with observed runner drift
+    /// (HeightDriftAllowedFor, round-14 F14-QA-02): every other case compares strictly at
+    /// shift 0 even when heights differ, so a trailing-edge regression cannot hide behind
+    /// self-alignment derived from the actual render.
     /// </summary>
     public const int HeightDrift = 16;
 
@@ -67,8 +71,8 @@ internal static class VisualBaseline
         }
 
         var width = expected.Width;
-        var (diffPixels, maxDelta) = CompareWithTrailingShift(
-            expected.Pixels, width, expected.Height,
+        var (diffPixels, maxDelta, alignment) = CompareFor(
+            name, expected.Pixels, width, expected.Height,
             actual.Pixels, actual.Height);
 
         var total = (long)width * Math.Min(expected.Height, actual.Height);
@@ -81,29 +85,40 @@ internal static class VisualBaseline
 
             Assert.Fail(
                 $"The visual image '{name}' differs from the baseline: {diffPixels} pixels out of {total} " +
-                $"differ (allowed {allowed}), maximum channel deviation {maxDelta}. " +
+                $"differ (allowed {allowed}), maximum channel deviation {maxDelta}; alignment: {alignment}. " +
                 $"If the change is intentional, replace {Path.GetFileName(baselinePath)} with {Path.GetFileName(actualPath)} " +
                 $"and describe the change in CHANGELOG.");
         }
     }
 
-    // Pixel comparison with a bounded vertical alignment search (round-13 follow-up): when the
+    /// <summary>Whether the bounded vertical alignment search may run for this case
+    /// (round-14 F14-QA-02): only the TreeView demo pages have observed runner-image height
+    /// drift (8px on 2026-12-25); every other case compares strictly top-aligned.</summary>
+    internal static bool HeightDriftAllowedFor(string name)
+        => name.IndexOf("treeview", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    // Pixel comparison with a bounded vertical alignment search (round-13 follow-up,
+    // allowlisted since round-14 F14-QA-02): when the
     // heights differ within HeightDrift, accumulated layout rounding can shift trailing content
     // (e.g. a card's bottom border) by the drift amount, so a naive top-aligned compare reports
     // the shifted edges as differences. Equal-height renders always compare strictly at shift 0;
     // only drifted renders search shifts, and a genuine content change matches at no shift.
-    private static (long DiffPixels, int MaxDelta) CompareWithTrailingShift(
-        byte[] expected, int width, int expectedHeight,
+    internal static (long DiffPixels, int MaxDelta, string Alignment) CompareFor(
+        string name, byte[] expected, int width, int expectedHeight,
         byte[] actual, int actualHeight)
     {
         var baseHeight = Math.Min(expectedHeight, actualHeight);
-        if (expectedHeight == actualHeight)
+        if (expectedHeight == actualHeight || !HeightDriftAllowedFor(name))
         {
-            return VisualTestHost.Compare(expected, width, baseHeight, actual, width, baseHeight);
+            var (diff, delta) = VisualTestHost.Compare(expected, width, baseHeight, actual, width, baseHeight);
+            return (diff, delta, expectedHeight == actualHeight
+                ? "strict (equal heights)"
+                : "strict top-aligned (height drift not allowlisted for this case)");
         }
 
         var bestDiff = long.MaxValue;
         var bestDelta = int.MaxValue;
+        var bestMode = "none";
 
         // Trailing-growth candidate: the content is top-aligned and identical, only the bottom
         // edge moved (extra whitespace inside the enclosing card), so no global shift aligns
@@ -122,6 +137,7 @@ internal static class VisualBaseline
             {
                 bestDiff = diff;
                 bestDelta = delta;
+                bestMode = $"trailing-crop (bottom {2 * HeightDrift} rows excluded from both)";
             }
         }
         for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
@@ -142,6 +158,7 @@ internal static class VisualBaseline
             {
                 bestDiff = diff;
                 bestDelta = delta;
+                bestMode = $"shift {shift} px";
                 if (diff == 0)
                 {
                     break;
@@ -149,6 +166,6 @@ internal static class VisualBaseline
             }
         }
 
-        return (bestDiff, bestDelta);
+        return (bestDiff, bestDelta, bestMode);
     }
 }

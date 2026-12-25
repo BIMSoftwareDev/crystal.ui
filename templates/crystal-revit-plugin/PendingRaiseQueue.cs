@@ -90,8 +90,9 @@ internal sealed class RaiseQueue<TEntry, TOwner>
     }
 
     /// <summary>Drops exactly this entry (a denied or faulted raise must not delete an
-    /// earlier accepted entry for the same owner). Matching is the default equality —
-    /// reference equality for handler entries, which do not override Equals.</summary>
+    /// earlier accepted entry for the same owner). Matching is by reference
+    /// (round-14 F14-QA-07): an equal-but-distinct entry is never dropped in place of
+    /// the caller's own queued entry.</summary>
     internal void Remove(TEntry entry)
     {
         if (entry is null)
@@ -101,7 +102,11 @@ internal sealed class RaiseQueue<TEntry, TOwner>
 
         lock (_entries)
         {
-            _entries.Remove(entry);
+            var index = _entries.FindIndex(candidate => ReferenceEquals(candidate, entry));
+            if (index >= 0)
+            {
+                _entries.RemoveAt(index);
+            }
         }
     }
 

@@ -2,17 +2,21 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Xunit;
 
 namespace Crystal.UI.LogicTests;
 
 /// <summary>
-/// Completeness guard for the TemplateHost compile graph (round-12 F12-ARCH-04): every
-/// template source file is either linked into tests/Crystal.UI.TemplateHost or named in
-/// the explicit Revit-only exclusion list below - a new template file silently missing
-/// from the host (and therefore from every golden/ViewModel guard) fails here instead.
-/// Pure filesystem/string checks, so the guard runs on any OS.
+/// Completeness guards for the compile graphs (round-12 F12-ARCH-04, hardened round-14
+/// F14-QA-01/F14-QA-06): every template source file is either linked into
+/// tests/Crystal.UI.TemplateHost or named in the explicit Revit-only exclusion list;
+/// every source file physically inside LogicTests or TemplateHost is included by its own
+/// project (EnableDefaultItems=false would otherwise make a new file silently invisible);
+/// and the template helpers linked into LogicTests are exactly the pinned pure set.
+/// Inventories are recursive relative paths parsed from the project XML, so subfolders,
+/// same-basename files and wildcard includes cannot hide. Pure filesystem/string checks,
+/// so the guard runs on any OS.
 /// </summary>
 public sealed class TemplateHostCompletenessTests
 {
@@ -25,6 +29,7 @@ public sealed class TemplateHostCompletenessTests
 
     // Template files deliberately NOT compiled by TemplateHost: Revit-API-bound sources
     // (the host references no Autodesk.Revit.* assembly) plus the net48-only shims.
+    // Relative to the template root.
     private static readonly string[] RevitOnlyFiles =
     [
         "ClashPaneProvider.cs",
@@ -34,6 +39,16 @@ public sealed class TemplateHostCompletenessTests
         "PluginApplication.cs",
         "RevitThemeSync.cs",
         "ShowClashPaneCommand.cs",
+    ];
+
+    // Template helpers linked into LogicTests for plain-net8.0 execution: exactly these,
+    // pinned (round-14 F14-QA-01). A new pure helper joins the Linux suite only by being
+    // added here deliberately; each pinned helper must also be accounted for in TemplateHost.
+    private static readonly string[] PureTemplateHelpers =
+    [
+        "ClashCsvExport.cs",
+        "PendingRaiseQueue.cs",
+        "ToleranceValidation.cs",
     ];
 
     private static string RepoRoot()
@@ -51,21 +66,52 @@ public sealed class TemplateHostCompletenessTests
         throw new InvalidOperationException($"Repo root not found walking up from {AppContext.BaseDirectory}");
     }
 
+    private static string[] ProjectIncludes(string projectPath, string elementName) =>
+        XDocument.Load(projectPath).Descendants()
+            .Where(element => element.Name.LocalName == elementName)
+            .Select(element => element.Attribute("Include")?.Value)
+            .Where(value => value is not null)
+            .Select(value => value!)
+            .ToArray();
+
+    private static string RelativeTo(string dir, string include, string projectDir)
+    {
+        var fullPath = Path.GetFullPath(Path.Combine(projectDir, include.Replace('\\', '/')));
+        return Path.GetRelativePath(dir, fullPath).Replace('\\', '/');
+    }
+
+    private static HashSet<string> OnDiskRelative(string dir, string pattern) =>
+        Directory.EnumerateFiles(dir, pattern, SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(dir, file).Replace('\\', '/'))
+            .Where(relative => !relative.Split('/').Any(segment => segment is "bin" or "obj"))
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> IncludesUnder(string projectPath, string elementName, string dir)
+    {
+        var projectDir = Path.GetDirectoryName(projectPath)!;
+        return ProjectIncludes(projectPath, elementName)
+            .Select(include => RelativeTo(dir, include, projectDir))
+            .Where(relative => !relative.StartsWith("..", StringComparison.Ordinal))
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static void AssertSetsEqual(string what, HashSet<string> onDisk, HashSet<string> included)
+    {
+        var unaccounted = onDisk.Except(included).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.True(unaccounted.Length == 0, $"{what} files on disk but not included in their project: {string.Join(", ", unaccounted)}");
+        var missing = included.Except(onDisk).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.True(missing.Length == 0, $"{what} includes pointing at files that do not exist: {string.Join(", ", missing)}");
+    }
+
     [Fact]
     public void Every_template_source_is_linked_into_TemplateHost_or_explicitly_excluded()
     {
         var root = RepoRoot();
         var templateDir = Path.Combine(root, "templates", "crystal-revit-plugin");
         var hostProject = Path.Combine(root, "tests", "Crystal.UI.TemplateHost", "Crystal.UI.TemplateHost.csproj");
-        var project = File.ReadAllText(hostProject);
 
-        var linked = Regex.Matches(project, "<Compile Include=\"([^\"]+)\"")
-            .Select(m => Path.GetFileName(m.Groups[1].Value.Replace('\\', '/')))
-            .ToHashSet(StringComparer.Ordinal);
-
-        var onDisk = Directory.EnumerateFiles(templateDir, "*.cs")
-            .Select(Path.GetFileName)
-            .ToHashSet(StringComparer.Ordinal)!;
+        var linked = IncludesUnder(hostProject, "Compile", templateDir);
+        var onDisk = OnDiskRelative(templateDir, "*.cs");
 
         var unaccounted = onDisk.Except(linked).Except(RevitOnlyFiles).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(unaccounted.Length == 0, $"Template files neither linked into TemplateHost nor excluded: {string.Join(", ", unaccounted)}");
@@ -73,19 +119,14 @@ public sealed class TemplateHostCompletenessTests
         var staleExclusions = RevitOnlyFiles.Where(n => !onDisk.Contains(n)).ToArray();
         Assert.True(staleExclusions.Length == 0, $"Exclusions no longer on disk: {string.Join(", ", staleExclusions)}");
 
-        var missingLinks = linked.Where(n => !onDisk.Contains(n)).ToArray();
+        var missingLinks = linked.Except(onDisk).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(missingLinks.Length == 0, $"TemplateHost links missing template files: {string.Join(", ", missingLinks)}");
 
         // XAML inventory (round-12 F12-QA-03): the derivation in TemplateViewGoldenTests reads
         // the TemplateHost assembly, so a template .xaml that is not Page-linked into the host
         // is invisible to every golden guard. Pin the markup set exactly, like the .cs set.
-        var linkedXaml = Regex.Matches(project, "<Page Include=\"([^\"]+)\"")
-            .Select(m => Path.GetFileName(m.Groups[1].Value.Replace('\\', '/')))
-            .ToHashSet(StringComparer.Ordinal);
-
-        var xamlOnDisk = Directory.EnumerateFiles(templateDir, "*.xaml")
-            .Select(Path.GetFileName)
-            .ToHashSet(StringComparer.Ordinal)!;
+        var linkedXaml = IncludesUnder(hostProject, "Page", templateDir);
+        var xamlOnDisk = OnDiskRelative(templateDir, "*.xaml");
 
         var unaccountedXaml = xamlOnDisk.Except(linkedXaml).Except(XamlExclusions).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(unaccountedXaml.Length == 0, $"Template markup neither Page-linked into TemplateHost nor excluded: {string.Join(", ", unaccountedXaml)}");
@@ -93,15 +134,49 @@ public sealed class TemplateHostCompletenessTests
         var staleXamlExclusions = XamlExclusions.Where(n => !xamlOnDisk.Contains(n)).ToArray();
         Assert.True(staleXamlExclusions.Length == 0, $"XAML exclusions no longer on disk: {string.Join(", ", staleXamlExclusions)}");
 
-        var missingXamlLinks = linkedXaml.Where(n => !xamlOnDisk.Contains(n)).ToArray();
+        var missingXamlLinks = linkedXaml.Except(xamlOnDisk).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(missingXamlLinks.Length == 0, $"TemplateHost Page-links missing markup files: {string.Join(", ", missingXamlLinks)}");
 
-        // Paired code-behind: every Page-linked view has its .xaml.cs on disk and accounted
-        // by the .cs inventory above (linked or Revit-only).
+        // Paired code-behind in both directions (round-14 F14-QA-06): every Page-linked view
+        // has its .xaml.cs on disk, and every .xaml.cs on disk has its markup on disk.
         var orphanMarkup = linkedXaml
             .Where(x => !onDisk.Contains(x + ".cs"))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
         Assert.True(orphanMarkup.Length == 0, $"Page-linked markup without paired code-behind on disk: {string.Join(", ", orphanMarkup)}");
+
+        var orphanCodeBehind = onDisk
+            .Where(c => c.EndsWith(".xaml.cs", StringComparison.Ordinal) && !xamlOnDisk.Contains(c.Substring(0, c.Length - 3)))
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+        Assert.True(orphanCodeBehind.Length == 0, $"Code-behind without its markup on disk: {string.Join(", ", orphanCodeBehind)}");
+    }
+
+    [Fact]
+    public void Every_test_project_source_is_included_in_its_own_project_and_pure_helpers_are_pinned()
+    {
+        var root = RepoRoot();
+        var templateDir = Path.Combine(root, "templates", "crystal-revit-plugin");
+        var logicDir = Path.Combine(root, "tests", "Crystal.UI.LogicTests");
+        var logicProject = Path.Combine(logicDir, "Crystal.UI.LogicTests.csproj");
+        var hostDir = Path.Combine(root, "tests", "Crystal.UI.TemplateHost");
+        var hostProject = Path.Combine(hostDir, "Crystal.UI.TemplateHost.csproj");
+
+        // Self-inclusion (round-14 F14-QA-01): both test projects set EnableDefaultItems=false,
+        // so a new .cs file in either folder is invisible to every guard unless included.
+        AssertSetsEqual("LogicTests", OnDiskRelative(logicDir, "*.cs"), IncludesUnder(logicProject, "Compile", logicDir));
+        AssertSetsEqual("TemplateHost (sources)", OnDiskRelative(hostDir, "*.cs"), IncludesUnder(hostProject, "Compile", hostDir));
+        AssertSetsEqual("TemplateHost (markup)", OnDiskRelative(hostDir, "*.xaml"), IncludesUnder(hostProject, "Page", hostDir));
+
+        // Pure-helper pin: the template files LogicTests executes are exactly the pinned set,
+        // and each is accounted for in TemplateHost (linked or Revit-only), never invisible.
+        var logicTemplateLinks = IncludesUnder(logicProject, "Compile", templateDir);
+        Assert.True(logicTemplateLinks.SetEquals(PureTemplateHelpers),
+            $"LogicTests template links differ from the pinned pure-helper set. Linked: [{string.Join(", ", logicTemplateLinks.OrderBy(n => n, StringComparer.Ordinal))}]; pinned: [{string.Join(", ", PureTemplateHelpers)}]");
+
+        var hostAccounted = IncludesUnder(hostProject, "Compile", templateDir);
+        hostAccounted.UnionWith(RevitOnlyFiles);
+        var unaccountedHelpers = PureTemplateHelpers.Where(n => !hostAccounted.Contains(n)).ToArray();
+        Assert.True(unaccountedHelpers.Length == 0, $"Pinned pure helpers not accounted for in TemplateHost: {string.Join(", ", unaccountedHelpers)}");
     }
 }

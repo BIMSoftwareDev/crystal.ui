@@ -48,7 +48,11 @@ The version is the single source of truth in the csprojs; the tag must match it.
    If the slice touched PERF measurement inputs (library sources, perf test sources, the
    CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
    currency guard in `--check` while the test legs still produce numbers — that is step
-   7's cue, not a stop sign. Require a fully green aggregator again after the step-7
+   7's cue, not a stop sign. A `Theme_switch_fits_budget` failure on its own (pumped total
+   over 150 ms while the SetTheme-only sub-budget passes) is a known slow-pool shape
+   (round-14 F14-PERF-01): rerun that single test once in isolation; only a repeated
+   failure blocks. Never use `gh run rerun --failed` on gate-bearing runs — full reruns
+   only. Require a fully green aggregator again after the step-7
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup

@@ -34,6 +34,21 @@ public sealed class ClashCsvExportTests
         Assert.Equal("\"'" + value + "\"", ClashCsvExport.Escape(value));
 
     [Fact]
+    public void Escape_null_is_an_empty_quoted_field() =>
+        Assert.Equal("\"\"", ClashCsvExport.Escape(null));
+
+    [Theory]
+    [InlineData(" =1+1")]
+    [InlineData("  -2+3")]
+    [InlineData("\t@SUM(A1)")]
+    public void Escape_formula_marker_after_leading_blanks_still_gets_the_guard(string value) =>
+        Assert.Equal("\"'" + value + "\"", ClashCsvExport.Escape(value));
+
+    [Fact]
+    public void Escape_leading_blank_text_without_a_formula_marker_is_verbatim() =>
+        Assert.Equal("\" hello\"", ClashCsvExport.Escape(" hello"));
+
+    [Fact]
     public void EscapeRow_joins_the_four_escaped_fields() =>
         Assert.Equal(
             "\"C-007\",\"Critical\",\"Beam B-3 · 300×600\",\"Duct 400×200\"",

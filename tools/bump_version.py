@@ -389,6 +389,23 @@ def check() -> int:
             print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
             ok = False
 
+    # Round-14 additions (F14-PERF-01/F14-PERF-04): the SetTheme-only sub-budget and the
+    # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
+    _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
+    if _sub_budget is None or "SetTheme-only" not in perf or f"{_sub_budget} ms" not in perf:
+        print(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget \u2014 keep the table and the test constants in sync")
+        ok = False
+    for _alloc_label, _alloc_const in [
+        ("icons", "IconAllocBudgetMb"),
+        ("theme", "ThemeAllocBudgetMb"),
+        ("cards", "CardsAllocBudgetMb"),
+        ("theme switch", "ThemeSwitchAllocBudgetMb"),
+    ]:
+        _alloc = _budget_const(_alloc_const)
+        if _alloc is None or f"{_alloc} MB" not in perf:
+            print(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF.md lacks '{_alloc} MB' \u2014 keep the table and the test constants in sync")
+            ok = False
+
     _theme_m = re.search(r"ThemeBudgetMs => IsNetFramework \? (\d+) : Environment\.Version\.Major >= 10 \? (\d+) : (\d+)", _perf_tests)
     _theme_row = next((line for line in perf.splitlines()
                        if line.strip().startswith("|") and "control styles built" in line), "")

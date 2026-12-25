@@ -115,7 +115,10 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 40
+          if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
+            throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected $expectedTotal/$expectedTotal: a counters/results disagreement must not pass the gate (F14-QA-11)"
+          }
+          $expectedTotal = 57
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
           $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
@@ -206,9 +209,11 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 40
+          expected_total = 57
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
+          if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
+              raise SystemExit(f"LogicTests trx counters total={counters.get('total')} passed={counters.get('passed')}, expected {expected_total}/{expected_total} (F14-QA-11)")
           expected = [line for line in names_path.read_text(encoding='utf-8-sig').splitlines() if line]
           if len(expected) != expected_total:
               raise SystemExit(f'Pinned LogicTests list has {len(expected)} names, expected {expected_total}')

@@ -877,8 +877,6 @@ jobs:
                       elseif ($lic) {
                         throw "SBOM: dependency $depId has a '$($lic.type)' licence in its nuspec that this step cannot map to an SPDX id - pin a licence mapping instead of shipping licence-less"
                       }
-                        }
-                      }
                     } catch {
                       if ($_.Exception.Message -like 'SBOM:*') { throw }
                       Write-Warning "SBOM licence lookup failed for $depId; the entry ships without a licence."

@@ -5536,6 +5536,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String TabScrollBackward { static get; }
   prop System.String TabScrollForward { static get; }
   prop System.String TagRemove { static get; }
+  prop System.String TextBoxCharacterCounterFormat { static get; }
   prop System.String WindowClose { static get; }
   prop System.String WindowMaximize { static get; }
   prop System.String WindowMinimize { static get; }

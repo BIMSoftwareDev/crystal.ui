@@ -116,7 +116,7 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 58
+          $expectedTotal = 66
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected ${expectedTotal}/${expectedTotal}: a counters/results disagreement must not pass the gate (F14-QA-11)"
@@ -213,7 +213,7 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 58
+          expected_total = 66
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
@@ -350,9 +350,9 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 569
-            'test-results-net10' = 518
-            'test-results-net48' = 500
+            'test-results-net8'  = 589
+            'test-results-net10' = 538
+            'test-results-net48' = 515
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {

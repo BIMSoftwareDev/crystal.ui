@@ -739,10 +739,7 @@ def check() -> int:
                 cells = line.split("|")
                 if len(cells) <= 5:
                     return []
-                values = [int(x) for x in re.findall(r"\d+", cells[5])]
-                if len(values) != 3:
-                    print(f"docs/PERF.md Budgets row '{marker}': expected 3 leg values (net8/net10/net48), found {len(values)} (F15-PERF-04)")
-                return values
+                return [int(x) for x in re.findall(r"\d+", cells[5])]
         return []
 
     for _label, _const_name, _marker in [

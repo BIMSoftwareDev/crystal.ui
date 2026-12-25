@@ -112,10 +112,14 @@ namespace Crystal.UI.Controls
                 }
 
                 // The Label binding can re-push (null) after generation-time application;
-                // re-apply on Loaded, when bindings have settled.
+                // re-apply on Loaded and once more at Background priority, when bindings
+                // have settled (Loaded may never fire for a detached toggle).
                 if (_railNameHookedToggles.Add(toggle))
                 {
                     toggle.Loaded += OnRailToggleLoaded;
+                    toggle.Dispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        new Action(ApplySynthesizedRailNames));
                 }
 
                 if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(toggle)))

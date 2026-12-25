@@ -108,6 +108,7 @@ public class DialogHostSlice12BTests
 
             host.CurrentSession!.Close("done");
             PumpUntil(() => !host.IsOpen, "the dialog closes despite the throwing closing handler");
+            PumpUntil(() => showTask.IsCompleted, "the show task completes after the close");
 
             Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
             Assert.Equal("done", showTask.Result);

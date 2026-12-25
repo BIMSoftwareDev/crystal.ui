@@ -430,7 +430,7 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            ExpandPathToItem(treeView, targetItem);
+            ExpandRealizedAncestors(treeView, targetItem);
 
             var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
             if (attempts < 25)
@@ -447,52 +447,29 @@ namespace Crystal.UI.Controls
             }
         }
 
-        // Expands realized ancestors of the target (data-level search, so collapsed levels are
-        // found before their containers exist); each expansion generates the next level for the
-        // retry loop in TryApplyPendingSelection.
-        private static bool ExpandPathToItem(ItemsControl parent, object targetItem)
+        // Progressively expands realized ancestors (round-12 F12-CMP-07): each pass expands
+        // every generated parent, so the next container level generates for the retry loop in
+        // TryApplyPendingSelection. Data-level walks cannot cross unrealized levels (their
+        // ItemsSource lives on the not-yet-generated container), so level-by-level expansion
+        // of the realized frontier is the reliable path.
+        private static bool ExpandRealizedAncestors(ItemsControl parent, object targetItem)
         {
+            if (parent.ItemContainerGenerator.ContainerFromItem(targetItem) is TreeViewItem)
+            {
+                return true;
+            }
+
             var count = parent.Items.Count;
             for (var i = 0; i < count; i++)
             {
-                var rawItem = parent.Items[i];
-                if (Equals(rawItem, targetItem))
-                {
-                    return true;
-                }
-
                 if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    (childContainer.HasItems || childContainer.ItemsSource is not null) &&
-                    ContainsItemDeep(childContainer, targetItem))
+                    (childContainer.HasItems || childContainer.ItemsSource is not null))
                 {
                     childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
-                    childContainer.UpdateLayout();
-                    return ExpandPathToItem(childContainer, targetItem);
                 }
             }
 
-            return false;
-        }
-
-        private static bool ContainsItemDeep(ItemsControl parent, object targetItem)
-        {
-            var count = parent.Items.Count;
-            for (var i = 0; i < count; i++)
-            {
-                var rawItem = parent.Items[i];
-                if (Equals(rawItem, targetItem))
-                {
-                    return true;
-                }
-
-                if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
-                    (childContainer.HasItems || childContainer.ItemsSource is not null) &&
-                    ContainsItemDeep(childContainer, targetItem))
-                {
-                    return true;
-                }
-            }
-
+            parent.UpdateLayout();
             return false;
         }
 

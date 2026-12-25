@@ -265,8 +265,8 @@ As prévias HTML estão em `docs/preview/composites`.
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # testes de lógica sem WPF (qualquer SO)
-├── tests/Crystal.UI.TemplateHost/  # arquivos do modelo compilados sem a API do Revit
+├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots
 ├── Crystal.UI.slnx            # Solution file (XML Solution format)

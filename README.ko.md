@@ -264,8 +264,8 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # WPF 없는 로직 테스트(모든 OS)
-├── tests/Crystal.UI.TemplateHost/  # Revit API 없이 컴파일되는 템플릿 파일
+├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots
 ├── Crystal.UI.slnx            # Solution file (XML Solution format)

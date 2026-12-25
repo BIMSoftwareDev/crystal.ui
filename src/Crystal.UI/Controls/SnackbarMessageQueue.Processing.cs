@@ -5,7 +5,7 @@ using System.Windows.Threading;
 namespace Crystal.UI.Controls
 {
     /// <summary>Queue of messages shown one after another in a <c>Snackbar</c>; this part runs the dispatcher loop that pops and displays them.</summary>
-    public partial class SnackbarMessageQueue : ISnackbarMessageQueue
+    public sealed partial class SnackbarMessageQueue : ISnackbarMessageQueue
     {
         private void ScheduleProcessing()
         {
@@ -33,12 +33,38 @@ namespace Crystal.UI.Controls
             _ = ProcessQueueLoopAsync();
         }
 
+        // Pauses the queue while a PauseScope is alive (round-12 F12-CMP-10): the loop waits
+        // here instead of showing the next message; ReleasePause signals the waiters.
+        private async Task WaitWhilePausedAsync()
+        {
+            while (!_isDisposed && System.Threading.Volatile.Read(ref _pauseCounter) > 0)
+            {
+                Task waitTask;
+                lock (_syncRoot)
+                {
+                    if (_pauseCounter <= 0)
+                    {
+                        break;
+                    }
+
+                    _pauseReleasedSignal ??= new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    waitTask = _pauseReleasedSignal.Task;
+                }
+
+                await waitTask;
+            }
+        }
+
         private async Task ProcessQueueLoopAsync()
         {
             try
             {
                 while (!_isDisposed && !_dispatcher.HasShutdownStarted)
                 {
+                    await WaitWhilePausedAsync();
+                    if (_isDisposed)
+                        break;
+
                     SnackbarMessageQueueItem? nextItem;
                     lock (_syncRoot)
                     {

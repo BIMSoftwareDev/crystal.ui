@@ -78,6 +78,20 @@ namespace Crystal.UI.Controls
             element.SetValue(IsCheckedProperty, TreeViewAssist.BooleanBoxes.BoxNullable(value));
         }
 
+        internal static readonly DependencyProperty _pendingDescendantCheckStateProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingDescendantCheckState",
+                typeof(bool?),
+                typeof(TreeViewItemAssist),
+                new PropertyMetadata(null));
+
+        internal static readonly DependencyProperty _cascadeHookedProperty =
+            DependencyProperty.RegisterAttached(
+                "CascadeHooked",
+                typeof(bool),
+                typeof(TreeViewItemAssist),
+                new PropertyMetadata(TreeViewAssist.BooleanBoxes.FalseBox));
+
         private static void OnIsCheckedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is TreeViewItem treeViewItem)

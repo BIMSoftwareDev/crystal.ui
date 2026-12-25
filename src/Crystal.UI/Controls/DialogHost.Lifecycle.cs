@@ -73,6 +73,32 @@ namespace Crystal.UI.Controls
             }
         }
 
+        // Invokes each opened handler under its own guard: one throwing handler neither
+        // skips the remaining handlers nor escapes as an unhandled DP-callback crash.
+        // Returns the first failure, already traced.
+        private Exception? InvokeOpenedHandlers(DialogOpenedEventArgs openedArgs)
+        {
+            Exception? failure = null;
+            void Guard(Action invoke)
+            {
+                try
+                {
+                    invoke();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError(ex.ToString());
+                    failure ??= ex;
+                }
+            }
+
+            Guard(() => OnDialogOpened(openedArgs));
+            Guard(() => _attachedDialogOpenedEventHandler?.Invoke(this, openedArgs));
+            Guard(() => DialogOpenedCallback?.Invoke(this, openedArgs));
+            Guard(() => _asyncShowOpenedEventHandler?.Invoke(this, openedArgs));
+            return failure;
+        }
+
         private void HandleOpened()
         {
             CurrentSession = new DialogSession(this);
@@ -91,10 +117,20 @@ namespace Crystal.UI.Controls
             }
 
             var openedArgs = new DialogOpenedEventArgs(CurrentSession, DialogOpenedEvent, this);
-            OnDialogOpened(openedArgs);
-            _attachedDialogOpenedEventHandler?.Invoke(this, openedArgs);
-            DialogOpenedCallback?.Invoke(this, openedArgs);
-            _asyncShowOpenedEventHandler?.Invoke(this, openedArgs);
+            var openedFailure = InvokeOpenedHandlers(openedArgs);
+            if (openedFailure is not null)
+            {
+                // A throwing opened handler must not strand a half-open dialog (round-12
+                // F12-CMP-09): fault the Show task with the handler exception, then close
+                // through the normal path so session/focus cleanup runs exactly once.
+                _dialogTaskCompletionSource?.TrySetException(openedFailure);
+                if (IsOpen)
+                {
+                    SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
+                }
+
+                return;
+            }
 
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusPopup));
         }
@@ -235,10 +271,27 @@ namespace Crystal.UI.Controls
             currentSession.IsEnded = true;
 
             var closingArgs = new DialogClosingEventArgs(currentSession, DialogClosingEvent, this);
-            OnDialogClosing(closingArgs);
-            _attachedDialogClosingEventHandler?.Invoke(this, closingArgs);
-            DialogClosingCallback?.Invoke(this, closingArgs);
-            _asyncShowClosingEventHandler?.Invoke(this, closingArgs);
+
+            // Each handler is isolated (round-12 F12-CMP-09): a throwing closing handler is
+            // traced and cannot veto by exception or strand an ended-but-open session; the
+            // remaining handlers still run, and an explicit IsCancelled from any of them
+            // still keeps the dialog open.
+            void Guard(Action invoke)
+            {
+                try
+                {
+                    invoke();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError(ex.ToString());
+                }
+            }
+
+            Guard(() => OnDialogClosing(closingArgs));
+            Guard(() => _attachedDialogClosingEventHandler?.Invoke(this, closingArgs));
+            Guard(() => DialogClosingCallback?.Invoke(this, closingArgs));
+            Guard(() => _asyncShowClosingEventHandler?.Invoke(this, closingArgs));
 
             if (closingArgs.IsCancelled)
             {

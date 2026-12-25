@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Automation;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -215,18 +217,21 @@ public class NavigationFunnelTests
     }
 
     [Fact]
-    public void Rail_item_with_a_framework_element_icon_gets_a_synthesized_name()
+    public void Rail_item_with_a_pack_icon_gets_a_synthesized_toggle_name_without_mutating_label()
     {
         StaRunner.Run(() =>
         {
-            var item = new FirstLevelNavigationItem { Icon = new Border() };
+            var item = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
             var rail = new NavigationRail { Items = new[] { item } };
 
             var (host, _) = Host(rail);
             try
             {
-                PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
-                Assert.Equal("Border", item.Label);
+                var toggle = FindToggle(host, item);
+                PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Accessibility",
+                    "the rail toggle name is synthesized from the realized pack icon");
+                Assert.Null(item.Label);
             }
             finally
             {
@@ -236,18 +241,23 @@ public class NavigationFunnelTests
     }
 
     [Fact]
-    public void Rail_item_with_an_image_icon_gets_a_synthesized_name()
+    public void Rail_item_with_an_unnamed_framework_element_icon_stays_unnamed_and_label_untouched()
     {
         StaRunner.Run(() =>
         {
-            var item = new FirstLevelNavigationItem { Icon = new BitmapImage() };
+            var item = new FirstLevelNavigationItem { Icon = new Border() };
             var rail = new NavigationRail { Items = new[] { item } };
 
             var (host, _) = Host(rail);
             try
             {
-                PumpUntil(() => item.Label != null, "the rail item name is synthesized on realization");
-                Assert.Equal("Image", item.Label);
+                var toggle = FindToggle(host, item);
+                Pump();
+
+                // No meaningful name exists (type names are not synthesized - round-12
+                // F12-A11Y-01): the toggle stays unnamed and the model is not mutated.
+                Assert.Null(item.Label);
+                Assert.True(string.IsNullOrEmpty(AutomationProperties.GetName(toggle)));
             }
             finally
             {
@@ -333,6 +343,141 @@ public class NavigationFunnelTests
 
                 Assert.Same(first, navigation.SelectedItem);
                 Assert.Equal(0, willSelectCount);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_direct_IsSelected_writes_are_reconciled_into_SelectedItem()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var rail = new NavigationRail { Items = new[] { first, second } };
+            var (host, _) = Host(rail);
+            try
+            {
+                Assert.Same(first, rail.SelectedItem);
+
+                second.IsSelected = true;
+                PumpUntil(
+                    () => ReferenceEquals(rail.SelectedItem, second) && !first.IsSelected,
+                    "a direct IsSelected write on the rail adopts the item and unselects the previous one");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_skips_null_and_wrong_type_entries_instead_of_throwing()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var rail = new NavigationRail { Items = new object[] { null!, "not-an-item", first } };
+            var (host, _) = Host(rail);
+            try
+            {
+                Assert.Same(first, rail.SelectedItem);
+                Assert.NotNull(FindToggle(host, first));
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Non_selectable_items_cannot_become_the_selection_from_any_entry_point()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var header = new FirstLevelNavigationItem { Label = "Header", IsSelectable = false };
+            var navigation = new SideNavigation { Items = new INavigationItem[] { first, header } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                Assert.Same(first, navigation.SelectedItem);
+
+                header.IsSelected = true;
+                PumpUntil(() => !header.IsSelected, "the stray IsSelected write on a non-selectable item is cleared");
+                Assert.Same(first, navigation.SelectedItem);
+
+                navigation.SelectedItem = header;
+                Pump();
+                Assert.Same(first, navigation.SelectedItem);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Command_path_selection_is_serialized_latest_wins()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var third = new FirstLevelNavigationItem { Label = "Third" };
+            var navigation = new SideNavigation { Items = new[] { first, second, third } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                var gate = new TaskCompletionSource<bool>();
+                navigation.WillSelectNavigationItemCallbackAsync = (_, next) =>
+                    ReferenceEquals(next, second) ? gate.Task : Task.FromResult(true);
+
+                SideNavigationCommands.SelectNavigationItemCommand.Execute(second, navigation);
+                Pump();
+                Assert.Same(first, navigation.SelectedItem);
+
+                // Latched behind the in-flight veto check: must not apply immediately
+                // (the pre-fix command path applied it, then the slow first click won last).
+                SideNavigationCommands.SelectNavigationItemCommand.Execute(third, navigation);
+                Pump();
+                Assert.Same(first, navigation.SelectedItem);
+
+                gate.SetResult(true);
+                PumpUntil(
+                    () => ReferenceEquals(navigation.SelectedItem, third),
+                    "the latched latest request applies after the in-flight one settles");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void IsSelectable_runtime_change_reaches_the_realized_toggle()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                var toggle = FindToggle(host, second);
+                Assert.True(toggle.IsEnabled);
+
+                second.IsSelectable = false;
+                PumpUntil(() => !toggle.IsEnabled, "the toggle follows the IsSelectable change");
             }
             finally
             {

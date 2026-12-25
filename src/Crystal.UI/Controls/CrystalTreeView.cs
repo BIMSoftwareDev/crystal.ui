@@ -75,6 +75,9 @@ namespace Crystal.UI.Controls
             if (_isSyncingBindableSelectedItem)
                 return;
 
+            // A user selection supersedes a pending programmatic one (round-12 F12-CMP-07).
+            TreeViewAssist.ClearPendingSelection(this);
+
             try
             {
                 _isSyncingBindableSelectedItem = true;

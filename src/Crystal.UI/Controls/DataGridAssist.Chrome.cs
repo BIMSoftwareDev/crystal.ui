@@ -1,4 +1,4 @@
-﻿using System.Collections.Specialized;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
@@ -367,6 +367,34 @@ namespace Crystal.UI.Controls
             element.SetValue(LoadingTextProperty, value);
         }
 
+        // The empty state is a Collapsed->Visible flip with unchanged text, which screen
+        // readers do not reliably announce (round-12 F12-A11Y-03): raise a notification on
+        // the visible presenter (custom content when set, else the localized empty text).
+        private static void OnIsEmptyStateVisibleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not DataGrid dataGrid || !(bool)e.NewValue)
+            {
+                return;
+            }
+
+            // Live-region re-announce (round-12 F12-A11Y-03): cycle the presenter's text/content
+            // through empty so the Polite live region raises a change instead of relying on the
+            // Collapsed->Visible flip being announced.
+            var partName = GetEmptyContent(dataGrid) is not null ? "PART_EmptyCustomPresenter" : "PART_EmptyText";
+            if (dataGrid.Template?.FindName(partName, dataGrid) is TextBlock textBlock &&
+                textBlock.GetBindingExpression(TextBlock.TextProperty) is { } binding)
+            {
+                textBlock.Text = string.Empty;
+                binding.UpdateTarget();
+            }
+            else if (dataGrid.Template?.FindName(partName, dataGrid) is ContentPresenter presenter)
+            {
+                var content = presenter.Content;
+                presenter.Content = null;
+                presenter.Content = content;
+            }
+        }
+
         /// <summary>
         /// Internal flag that tells the drop-down part of the table whether the empty state is currently visible.
         /// </summary>
@@ -376,7 +404,7 @@ namespace Crystal.UI.Controls
                 "IsEmptyStateVisible",
                 typeof(bool),
                 typeof(DataGridAssist),
-                new PropertyMetadata(false));
+                new PropertyMetadata(false, OnIsEmptyStateVisibleChanged));
 
         /// <summary>
         /// Gets the value of the <c>IsEmptyStateVisible</c> attached property for the specified element.

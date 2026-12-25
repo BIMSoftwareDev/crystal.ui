@@ -225,6 +225,9 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Navigation item that is currently selected, or <c>null</c> when nothing is selected.
+        /// Programmatic assignment applies directly (it bypasses the WillSelect veto chain),
+        /// but a non-selectable item can never become the selection: assigning one is
+        /// rejected and the previous selection is kept (round-12 F12-CMP-04).
         /// </summary>
         public INavigationItem? SelectedItem
         {
@@ -406,11 +409,18 @@ namespace Crystal.UI.Controls
 
         private static void SelectedItemChangedHandler(DependencyObject obj, DependencyPropertyChangedEventArgs args)
         {
-            (obj as SideNavigation)?.SelectedItemChangedHandler(args.NewValue as INavigationItem);
+            (obj as SideNavigation)?.SelectedItemChangedHandler(args.NewValue as INavigationItem, args.OldValue as INavigationItem);
         }
 
-        private void SelectedItemChangedHandler(INavigationItem? navigationItem)
+        private void SelectedItemChangedHandler(INavigationItem? navigationItem, INavigationItem? previousItem)
         {
+            if (navigationItem is { } rejected && !rejected.IsSelectable)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: ignoring the selection of the non-selectable navigation item '{rejected.GetType().Name}'.");
+                SelectedItem = previousItem;
+                return;
+            }
+
             if (NavigationItemsControl is { ItemsSource: not null })
             {
                 // Binding pushes from these assignments raise Checked/Unchecked on the item
@@ -449,7 +459,7 @@ namespace Crystal.UI.Controls
         {
             try
             {
-                await SelectNavigationItemAsync(args.Parameter as INavigationItem);
+                await RequestSelectionAsync(args.Parameter as INavigationItem, null);
             }
             catch (Exception ex)
             {
@@ -489,11 +499,33 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            // Selection is serialized: a toggle arriving while an async WillSelect callback is
-            // in flight is latched (latest request wins) and processed right after, so the
-            // earliest click cannot finish last and overwrite a newer selection (round-11 CMP-02).
+            // Selection is serialized through one pump for both entry points (toggle funnel
+            // and the SelectNavigationItem command - round-12 F12-CMP-02): a request arriving
+            // while an async WillSelect callback is in flight is latched (latest wins) and
+            // processed right after, so the earliest click cannot finish last.
+            await RequestSelectionAsync(navigationItem, toggleButton);
+        }
+
+        /// <summary>The one serialized selection pump behind the toggle funnel and the
+        /// <c>SelectNavigationItem</c> command (round-12 F12-CMP-02/F12-A11Y-02). A latched
+        /// request replaces the pending one; the overwritten toggle is re-asserted at once so
+        /// it cannot strand a stale checked state, and every toggle is re-asserted when its
+        /// request starts processing so UIA never exposes a checked state the veto has not
+        /// (yet) granted.</summary>
+        private async Task RequestSelectionAsync(INavigationItem? navigationItem, ToggleButton? toggleButton)
+        {
+            if (toggleButton is not null)
+            {
+                ReassertToggle(toggleButton, navigationItem);
+            }
+
             if (_isSelectingNavigationItem)
             {
+                if (_hasPendingNavigationRequest && _pendingToggleButton is not null && !ReferenceEquals(_pendingToggleButton, toggleButton))
+                {
+                    ReassertToggle(_pendingToggleButton, _pendingNavigationItem);
+                }
+
                 _pendingNavigationItem = navigationItem;
                 _pendingToggleButton = toggleButton;
                 _hasPendingNavigationRequest = true;
@@ -513,7 +545,6 @@ namespace Crystal.UI.Controls
                     }
                     catch (Exception ex)
                     {
-                        // async void: an exception in the routed handler would otherwise crash the whole process.
                         System.Diagnostics.Trace.TraceError(ex.ToString());
                     }
                     finally
@@ -531,6 +562,11 @@ namespace Crystal.UI.Controls
                     _pendingNavigationItem = null;
                     _pendingToggleButton = null;
                     _hasPendingNavigationRequest = false;
+
+                    if (currentToggle is not null)
+                    {
+                        ReassertToggle(currentToggle, currentItem);
+                    }
                 }
             }
             finally
@@ -589,7 +625,10 @@ namespace Crystal.UI.Controls
             return false;
         }
 
-        private void TrackItems(IList<INavigationItem> items)
+        /// <summary>Subscribes the host to each item's <c>PropertyChanged</c> so direct
+        /// <c>IsSelected</c> writes reconcile into <see cref="SelectedItem"/>; also used by
+        /// <see cref="NavigationRail"/> so both hosts share the reconciliation contract.</summary>
+        protected void TrackItems(IList<INavigationItem> items)
         {
             UntrackItems();
             foreach (var item in items)
@@ -623,8 +662,10 @@ namespace Crystal.UI.Controls
         // application of a selection, not consumer input, and are ignored here.
         private void OnNavigationItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            // PropertyChanged(null)/("") is the INPC "everything changed" signal (round-12
+            // F12-CMP-06): treat it as an IsSelected notification and re-read the item state.
             if (_isApplyingSelection ||
-                e.PropertyName != nameof(INavigationItem.IsSelected) ||
+                !(string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(INavigationItem.IsSelected)) ||
                 sender is not INavigationItem item)
             {
                 return;
@@ -632,6 +673,25 @@ namespace Crystal.UI.Controls
 
             if (item.IsSelected)
             {
+                if (!item.IsSelectable)
+                {
+                    // A non-selectable item (section header) can never become the selection
+                    // (round-12 F12-CMP-04): clear the stray IsSelected write instead of
+                    // adopting it.
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: ignoring the selection of the non-selectable navigation item '{item.GetType().Name}'.");
+                    _isApplyingSelection = true;
+                    try
+                    {
+                        item.IsSelected = false;
+                    }
+                    finally
+                    {
+                        _isApplyingSelection = false;
+                    }
+
+                    return;
+                }
+
                 if (!ReferenceEquals(SelectedItem, item))
                 {
                     SelectedItem = item;
@@ -695,7 +755,17 @@ namespace Crystal.UI.Controls
             NavigationItemsControl.ItemsSource = navigationItems;
             TrackItems(navigationItems);
 
-            var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelected);
+            // Non-selectable items cannot hold the initial selection (round-12 F12-CMP-04):
+            // clear a stray IsSelected on them and adopt the first selectable selected item.
+            foreach (var item in navigationItems)
+            {
+                if (!item.IsSelectable && item.IsSelected)
+                {
+                    item.IsSelected = false;
+                }
+            }
+
+            var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
 
             if (selectedItem != null)
             {

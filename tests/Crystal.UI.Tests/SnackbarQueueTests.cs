@@ -1,5 +1,10 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Crystal.UI.Controls;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -208,6 +213,88 @@ public class SnackbarQueueTests
         Assert.False(normal.IsDuplicate(always));
         Assert.True(normal.IsDuplicate(new SnackbarMessageQueueItem("hello", TimeSpan.FromSeconds(1))));
         Assert.Throws<ArgumentNullException>(() => normal.IsDuplicate(null!));
+    }
+
+    private static void PumpFrames(int count)
+    {
+        var frame = new DispatcherFrame();
+        var remaining = count;
+        void Tick()
+        {
+            if (--remaining <= 0)
+            {
+                frame.Continue = false;
+                return;
+            }
+
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+        }
+
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+        Dispatcher.PushFrame(frame);
+    }
+
+    private static void PumpUntil(Func<bool> condition, string because)
+    {
+        var frame = new DispatcherFrame();
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+        }
+
+        Assert.True(condition(), because);
+    }
+
+    private static bool HasText(DependencyObject root, string text)
+    {
+        var found = false;
+        void Walk(DependencyObject node)
+        {
+            if (node is TextBlock { Text: var t } && t == text)
+            {
+                found = true;
+            }
+
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(node);
+            for (var i = 0; i < count; i++)
+            {
+                Walk(System.Windows.Media.VisualTreeHelper.GetChild(node, i));
+            }
+        }
+
+        Walk(root);
+        return found;
+    }
+
+    [Fact]
+    public void Pause_scope_holds_messages_until_released()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            using var queue = NewQueue(TimeSpan.FromSeconds(30));
+            var snackbar = new Snackbar { MessageQueue = queue };
+            var host = new Border { Width = 600, Height = 400, Child = snackbar };
+            host.Measure(new Size(600, 400));
+            host.Arrange(new Rect(0, 0, 600, 400));
+            snackbar.ApplyTemplate();
+            host.UpdateLayout();
+
+            using (queue.PauseScope())
+            {
+                queue.Enqueue("held");
+                PumpFrames(40);
+
+                Assert.Single(queue.QueuedMessages);
+                Assert.False(HasText(snackbar, "held"));
+            }
+
+            PumpUntil(() => HasText(snackbar, "held"), "the held message shows once the pause scope is released");
+        });
     }
 
     [Fact]

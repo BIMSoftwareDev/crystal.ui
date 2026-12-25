@@ -431,8 +431,11 @@ namespace Crystal.UI.Controls
                            {
                                if (ReferenceEquals(owner._dialogTaskCompletionSource, tcs) && owner.IsOpen)
                                {
-                                   owner.SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
+                                   // Cancel FIRST (round-12 F12-CMP-03): closing runs
+                                   // HandleClosed synchronously, which would otherwise complete
+                                   // the task with a null result and swallow the cancellation.
                                    tcs.TrySetCanceled(cancellationToken);
+                                   owner.SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
                                }
                            }));
                        },

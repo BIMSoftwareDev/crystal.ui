@@ -304,7 +304,31 @@ namespace Crystal.UI.Controls
                 "ShowNotFoundText",
                 typeof(bool),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(false));
+                new PropertyMetadata(false, OnShowNotFoundTextChanged));
+
+        private static void OnShowNotFoundTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ComboBox comboBox && (bool)e.NewValue)
+            {
+                AnnounceNotFound(comboBox);
+            }
+        }
+
+        // The not-found state is a Collapsed->Visible flip with unchanged text, which screen
+        // readers do not reliably announce (round-12 F12-A11Y-03): raise a notification
+        // explicitly when it shows.
+        internal static void AnnounceNotFound(ComboBox comboBox)
+        {
+            // Live-region re-announce (round-12 F12-A11Y-03): cycle the bound text through
+            // empty and let the binding restore it, so the Polite live region raises a change
+            // instead of relying on the Collapsed->Visible flip being announced.
+            if (comboBox.Template?.FindName("PART_EmptyState", comboBox) is TextBlock emptyState &&
+                emptyState.GetBindingExpression(TextBlock.TextProperty) is { } binding)
+            {
+                emptyState.Text = string.Empty;
+                binding.UpdateTarget();
+            }
+        }
 
         /// <summary>
         /// Sets the value of the <c>ShowNotFoundText</c> attached property.

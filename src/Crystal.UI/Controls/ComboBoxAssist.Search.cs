@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
@@ -150,6 +150,11 @@ namespace Crystal.UI.Controls
             state.HasSavedSelection = comboBox.SelectedItem is not null;
             state.UserCommittedSelection = false;
             state.AllowItemKeyboardFocus = false;
+
+            if (!comboBox.HasItems && GetShowNotFoundWhenEmpty(comboBox))
+            {
+                AnnounceNotFound(comboBox);
+            }
 
             if (!comboBox.IsEditable)
             {

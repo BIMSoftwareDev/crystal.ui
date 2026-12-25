@@ -237,9 +237,21 @@ namespace Crystal.UI.Controls
                 {
                     comboBox.Focus();
                     comboBox.SetCurrentValue(ComboBox.IsDropDownOpenProperty, true);
+                    e.Handled = true;
                 }
-
-                e.Handled = true;
+                else if (cell.Content is System.Windows.Controls.TextBox textBox)
+                {
+                    // The keystroke that opened the editor never reaches it (the editor is
+                    // created after PreviewKeyDown has passed): insert the space at the caret,
+                    // replacing the selection like a typed key, instead of swallowing it
+                    // (round-12 F12-CMP-16).
+                    var text = textBox.Text ?? string.Empty;
+                    var selectionStart = Math.Min(textBox.SelectionStart, text.Length);
+                    var selectionLength = Math.Min(textBox.SelectionLength, text.Length - selectionStart);
+                    textBox.Text = text.Remove(selectionStart, selectionLength).Insert(selectionStart, " ");
+                    textBox.CaretIndex = selectionStart + 1;
+                    e.Handled = true;
+                }
             }
         }
 

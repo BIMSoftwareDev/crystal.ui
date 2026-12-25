@@ -175,12 +175,67 @@ namespace Crystal.UI.Controls
             for (var i = 0; i < count; i++)
             {
                 if (GetContainerAtIndex(parent, i) is not TreeViewItem child)
+                {
+                    // Unrealized child (round-12 F12-CMP-08): remember the cascade intent on
+                    // the parent and apply it when the container generates, instead of
+                    // silently dropping this subtree from the cascade.
+                    SetPendingDescendantCheckState(parent, isChecked);
                     continue;
+                }
 
                 child.SetCurrentValue(TreeViewItemAssist.IsCheckedProperty, boxed);
 
                 if (child.HasItems)
                     SetDescendantsCheckedRecursive(child, isChecked);
+            }
+        }
+
+        private static bool? GetPendingDescendantCheckState(DependencyObject element)
+            => (bool?)element.GetValue(TreeViewItemAssist._pendingDescendantCheckStateProperty);
+
+        private static void SetPendingDescendantCheckState(DependencyObject element, bool? value)
+        {
+            element.SetValue(TreeViewItemAssist._pendingDescendantCheckStateProperty, value);
+
+            if (value is not null && element is ItemsControl parent && !(bool)parent.GetValue(TreeViewItemAssist._cascadeHookedProperty))
+            {
+                parent.SetValue(TreeViewItemAssist._cascadeHookedProperty, BooleanBoxes.TrueBox);
+                parent.ItemContainerGenerator.StatusChanged += (_, _) => ApplyPendingDescendantCheckState(parent);
+            }
+        }
+
+        private static void ApplyPendingDescendantCheckState(ItemsControl parent)
+        {
+            var pending = GetPendingDescendantCheckState(parent);
+            if (pending is null || parent.ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
+            {
+                return;
+            }
+
+            var allApplied = true;
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                if (GetContainerAtIndex(parent, i) is not TreeViewItem child)
+                {
+                    allApplied = false;
+                    continue;
+                }
+
+                if (TreeViewItemAssist.GetIsChecked(child) != pending)
+                {
+                    child.SetCurrentValue(TreeViewItemAssist.IsCheckedProperty, BooleanBoxes.BoxNullable(pending));
+                }
+
+                if (child.HasItems && GetPendingDescendantCheckState(child) is not null)
+                {
+                    ApplyPendingDescendantCheckState(child);
+                }
+            }
+
+            if (allApplied)
+            {
+                SetPendingDescendantCheckState(parent, null);
             }
         }
 
@@ -196,11 +251,22 @@ namespace Crystal.UI.Controls
 
                 for (var i = 0; i < count; i++)
                 {
-                    if (GetContainerAtIndex(parent, i) is not TreeViewItem sibling)
-                        continue;
+                    // Effective state of a sibling: its container's check state, or - for a
+                    // not-yet-generated container - the cascade intent recorded on this parent
+                    // (round-12 F12-CMP-08). Without an intent the sibling is unknown, which
+                    // correctly yields an indeterminate parent instead of a confident state
+                    // computed from the realized subset alone.
+                    bool? state;
+                    if (GetContainerAtIndex(parent, i) is TreeViewItem sibling)
+                    {
+                        anyRealized = true;
+                        state = TreeViewItemAssist.GetIsChecked(sibling);
+                    }
+                    else
+                    {
+                        state = GetPendingDescendantCheckState(parent);
+                    }
 
-                    anyRealized = true;
-                    var state = TreeViewItemAssist.GetIsChecked(sibling);
                     if (state != true)
                         allTrue = false;
                     if (state != false)

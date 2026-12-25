@@ -8,7 +8,7 @@ namespace Crystal.UI.Controls
     /// Queue of toast messages shown one after another in the snackbars paired with it; supports pausing while the
     /// pointer is over a message, dropping duplicates and promoting urgent messages to the front.
     /// </summary>
-    public partial class SnackbarMessageQueue : ISnackbarMessageQueue
+    public sealed partial class SnackbarMessageQueue : ISnackbarMessageQueue
     {
         private static readonly TimeSpan _defaultDuration = TimeSpan.FromSeconds(3.5);
         private static readonly TimeSpan _timerTickInterval = TimeSpan.FromMilliseconds(50);
@@ -25,6 +25,7 @@ namespace Crystal.UI.Controls
         private TaskCompletionSource<bool>? _snackbarAvailableSignal;
         private bool _isProcessing;
         private int _pauseCounter;
+        private TaskCompletionSource<bool>? _pauseReleasedSignal;
         private volatile bool _isDisposed;
 
         /// <summary>Initializes a new instance of the <c>SnackbarMessageQueue</c> class with the default message duration of 3.5 seconds.</summary>
@@ -109,8 +110,19 @@ namespace Crystal.UI.Controls
 
         private void ReleasePause()
         {
-            if (Interlocked.Decrement(ref _pauseCounter) < 0)
-                Interlocked.Exchange(ref _pauseCounter, 0);
+            if (Interlocked.Decrement(ref _pauseCounter) > 0)
+                return;
+
+            Interlocked.Exchange(ref _pauseCounter, 0);
+
+            TaskCompletionSource<bool>? released;
+            lock (_syncRoot)
+            {
+                released = _pauseReleasedSignal;
+                _pauseReleasedSignal = null;
+            }
+
+            released?.TrySetResult(true);
         }
 
         /// <summary>Adds a message with the given content and kind; the optional callback adjusts the options before the message is queued.</summary>

@@ -13,8 +13,12 @@ namespace Crystal.UI.Controls
             get => _icon;
             set
             {
-                _icon = value;
+                if (Equals(_icon, value))
+                {
+                    return;
+                }
 
+                _icon = value;
                 OnPropertyChanged(nameof(Icon));
             }
         }
@@ -27,8 +31,12 @@ namespace Crystal.UI.Controls
             get => _iconTemplate;
             set
             {
-                _iconTemplate = value;
+                if (EqualityComparer<System.Windows.DataTemplate>.Default.Equals(_iconTemplate, value))
+                {
+                    return;
+                }
 
+                _iconTemplate = value;
                 OnPropertyChanged(nameof(IconTemplate));
             }
         }
@@ -41,8 +49,12 @@ namespace Crystal.UI.Controls
             get => _label;
             set
             {
-                _label = value;
+                if (string.Equals(_label, value, System.StringComparison.Ordinal))
+                {
+                    return;
+                }
 
+                _label = value;
                 OnPropertyChanged(nameof(Label));
             }
         }

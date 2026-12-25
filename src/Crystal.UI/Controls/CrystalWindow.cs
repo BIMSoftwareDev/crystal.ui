@@ -111,7 +111,10 @@ namespace Crystal.UI.Controls
 
             var text = (_pinButton.IsChecked ?? Topmost) ? CrystalStrings.WindowUnpinToolTip : CrystalStrings.WindowPinToolTip;
             AutomationProperties.SetName(_pinButton, text);
-            _pinButton.ToolTip = text;
+
+            // No local ToolTip write (round-12 F12-CMP-12): the style trigger owns the
+            // tooltip, so a template re-apply refreshes it instead of a stale local value
+            // from a previous culture winning forever.
         }
 
         private void OnPinToggleChecked(object sender, RoutedEventArgs e) => ApplyPinAutomationName();
@@ -126,6 +129,12 @@ namespace Crystal.UI.Controls
 
             if (e.Property == ResizeModeProperty)
                 SyncWindowChrome();
+
+            // Re-read the pin name on the Topmost flip itself (round-12 F12-CMP-12): the
+            // pin/unpin wording follows the flip immediately, culture-fresh, instead of
+            // waiting for the next toggle or template apply.
+            if (e.Property == TopmostProperty)
+                ApplyPinAutomationName();
         }
 
         /// <summary>Detaches the template parts, ends any modal state, disposes the snackbar queue and clears the pending banner callback.</summary>

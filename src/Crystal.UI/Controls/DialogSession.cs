@@ -3,7 +3,7 @@ using System.Windows.Threading;
 namespace Crystal.UI.Controls
 {
     /// <summary>Handle of a dialog that can be shown: lets the dialog content be swapped and closes the dialog with a result.</summary>
-    public class DialogSession
+    public sealed class DialogSession
     {
         internal DialogSession(DialogHost owner)
         {

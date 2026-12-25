@@ -7,10 +7,27 @@ namespace Crystal.UI.Controls
     /// </summary>
     public abstract class BaseNavigationItem : INavigationItem
     {
+        private bool _isSelectable = true;
+
         /// <summary>
-        /// Whether the item can be selected by the user.
+        /// Whether the item can be selected by the user. Changes notify the template
+        /// (the toggle's <c>IsEnabled</c> binds this): toggling it at runtime enables or
+        /// disables the item immediately (round-12 F12-CMP-05).
         /// </summary>
-        public virtual bool IsSelectable { get; set; } = true;
+        public virtual bool IsSelectable
+        {
+            get => _isSelectable;
+            set
+            {
+                if (_isSelectable == value)
+                {
+                    return;
+                }
+
+                _isSelectable = value;
+                OnPropertyChanged(nameof(IsSelectable));
+            }
+        }
 
         private bool _isSelected;
 
@@ -23,8 +40,12 @@ namespace Crystal.UI.Controls
             get => _isSelected;
             set
             {
-                _isSelected = value;
+                if (_isSelected == value)
+                {
+                    return;
+                }
 
+                _isSelected = value;
                 OnPropertyChanged(nameof(IsSelected));
             }
         }
@@ -39,8 +60,12 @@ namespace Crystal.UI.Controls
             get => _navigationItemSelectedCallback;
             set
             {
-                _navigationItemSelectedCallback = value;
+                if (EqualityComparer<NavigationItemSelectedCallback>.Default.Equals(_navigationItemSelectedCallback, value))
+                {
+                    return;
+                }
 
+                _navigationItemSelectedCallback = value;
                 OnPropertyChanged(nameof(NavigationItemSelectedCallback));
             }
         }

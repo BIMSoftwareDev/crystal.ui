@@ -139,6 +139,7 @@ namespace Crystal.UI.Controls
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(typeof(PopupBox)));
             ToolTipService.IsEnabledProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, CoerceToolTipIsEnabled));
+            ContentProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, OnPopupBoxContentChanged));
 
             CommandManager.RegisterClassCommandBinding(
                 typeof(PopupBox),
@@ -208,6 +209,12 @@ namespace Crystal.UI.Controls
         private void PopupOnOpened(object? sender, EventArgs e) => ApplyToggleAutomationName();
 
         private static void OnToggleAutomationNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => (d as PopupBox)?.ApplyToggleAutomationName();
+
+        // Visible text content outranks the localized default name (Label-in-Name): a Content
+        // change re-evaluates the precedence immediately instead of leaving the previous name
+        // until the next popup open (round-12 F12-A11Y-08).
+        private static void OnPopupBoxContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => (d as PopupBox)?.ApplyToggleAutomationName();
 
         /// <summary>

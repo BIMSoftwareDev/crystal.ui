@@ -1,13 +1,29 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
     /// <summary>Vertical navigation rail: a narrow <c>SideNavigation</c> whose items are <c>FirstLevelNavigationItem</c> entries shown as icons.</summary>
     public class NavigationRail : SideNavigation
     {
+        private bool _railContainerHooked;
+
+        // Items already traced as unnameable, so container regeneration does not spam the trace.
+        private readonly HashSet<INavigationItem> _unnamedRailItems = [];
+
         /// <summary>
-        /// Fills the items control with the given first level navigation items and restores the selection,
-        /// throwing a <c>NotSupportedException</c> for any other item type.
+        /// Fills the items control with the given first level navigation items, tracks their
+        /// <c>IsSelected</c> writes like <c>SideNavigation</c> does (round-12 F12-CMP-01) and
+        /// restores the selection. Entries that are not <c>FirstLevelNavigationItem</c>
+        /// (including <c>null</c>) are skipped with a trace warning instead of throwing
+        /// (round-12 F12-CMP-14): a shared items list with a stray header must degrade, not
+        /// crash on load.
         /// </summary>
         /// <param name="values">The first level navigation items to fill the control with.</param>
         protected override void InitItems(IList? values)
@@ -27,68 +43,168 @@ namespace Crystal.UI.Controls
                     }
                     else
                     {
-                        throw new NotSupportedException($"Not supported item type {item?.GetType().FullName ?? "null"}");
+                        System.Diagnostics.Trace.TraceWarning(
+                            $"Crystal.UI: NavigationRail skipped an item that is not a FirstLevelNavigationItem ({item?.GetType().FullName ?? "null"}).");
                     }
                 }
             }
 
+            NavigationItemsControl.ItemsSource = navigationItems;
+            TrackItems(new List<INavigationItem>(navigationItems));
+
             foreach (var navigationItem in navigationItems)
             {
-                EnsureRailItemName(navigationItem);
-            }
-
-            NavigationItemsControl.ItemsSource = navigationItems;
-
-            var selectedItem = navigationItems.FirstOrDefault(item => item.IsSelected);
-            if (selectedItem != null)
-            {
-                if (SelectedItem != selectedItem)
+                if (!navigationItem.IsSelectable && navigationItem.IsSelected)
                 {
-                    SelectedItem = selectedItem;
+                    navigationItem.IsSelected = false;
                 }
             }
-            else
-            {
-                SelectedItem = null;
-            }
+
+            SelectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+
+            HookRailContainers();
+            ApplySynthesizedRailNames();
         }
 
-        /// <summary>
-        /// Names a rail item for accessibility when it has no label: rail items show only their
-        /// icon, so an empty <c>Label</c> would surface as an unnamed toggle button. The name is
-        /// synthesized from the icon (kind name, element automation name or type name) and stored as the label (rail items render no label
-        /// text), with a trace warning so consumers still set an explicit label.
-        /// </summary>
-        private static void EnsureRailItemName(FirstLevelNavigationItem item)
+        private void HookRailContainers()
         {
-            if (!string.IsNullOrWhiteSpace(item.Label))
+            if (_railContainerHooked || NavigationItemsControl is null)
             {
                 return;
             }
 
-            string? synthesizedName = item.Icon switch
+            _railContainerHooked = true;
+            NavigationItemsControl.ItemContainerGenerator.StatusChanged += OnRailContainersStatusChanged;
+        }
+
+        private void OnRailContainersStatusChanged(object? sender, EventArgs e)
+        {
+            if (NavigationItemsControl?.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
+            {
+                ApplySynthesizedRailNames();
+            }
+        }
+
+        // Names a rail toggle that has no Label without mutating the item (round-12
+        // F12-A11Y-01/F12-CMP-14): the synthesized name is applied to the realized toggle's
+        // automation name only when the toggle would otherwise be unnamed (empty Label
+        // binding result), so the same item instance keeps its real Label for other hosts.
+        private void ApplySynthesizedRailNames()
+        {
+            if (NavigationItemsControl is null)
+            {
+                return;
+            }
+
+            foreach (var item in NavigationItemsControl.Items)
+            {
+                if (item is not FirstLevelNavigationItem navigationItem)
+                {
+                    continue;
+                }
+
+                var toggle = FindRailToggle(navigationItem);
+                if (toggle is null)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(toggle)))
+                {
+                    continue;
+                }
+
+                var synthesizedName = SynthesizeRailItemName(navigationItem, toggle);
+                if (synthesizedName is not null)
+                {
+                    AutomationProperties.SetName(toggle, synthesizedName);
+                }
+                else if (_unnamedRailItems.Add(navigationItem))
+                {
+                    System.Diagnostics.Trace.TraceWarning(
+                        $"Crystal.UI: Navigation rail item '{navigationItem.GetType().Name}' has no Label and no icon to synthesize an automation name from; the rail toggle will be unnamed. Set Label explicitly.");
+                }
+            }
+        }
+
+        private ToggleButton? FindRailToggle(FirstLevelNavigationItem item)
+        {
+            if (NavigationItemsControl?.ItemContainerGenerator.ContainerFromItem(item) is not DependencyObject container)
+            {
+                return null;
+            }
+
+            return container as ToggleButton ?? FindDescendant<ToggleButton>(container);
+        }
+
+        /// <summary>
+        /// Synthesized rail name precedence: a realized pack icon's kind (covers
+        /// IconTemplate-only items), then any realized descendant's own automation name, then
+        /// the item <c>Icon</c> shapes that carry a real name. Meaningless fallbacks (type
+        /// names, a literal "Image") are deliberately NOT used: an unnameable item returns
+        /// <c>null</c> and stays unnamed (traced once by the caller).
+        /// </summary>
+        private static string? SynthesizeRailItemName(FirstLevelNavigationItem item, ToggleButton toggle)
+        {
+            if (FindDescendant<PackIcon>(toggle) is { Kind: not PackIconKind.None } packIcon)
+            {
+                return packIcon.Kind.ToString();
+            }
+
+            if (FindNamedDescendant(toggle) is { } elementName)
+            {
+                return elementName;
+            }
+
+            return item.Icon switch
             {
                 PackIconKind kind when kind != PackIconKind.None => kind.ToString(),
-                PackIcon packIcon when packIcon.Kind != PackIconKind.None => packIcon.Kind.ToString(),
+                PackIcon icon when icon.Kind != PackIconKind.None => icon.Kind.ToString(),
                 string text when !string.IsNullOrWhiteSpace(text) => text,
-                System.Windows.FrameworkElement element => System.Windows.Automation.AutomationProperties.GetName(element) is { } elementName && !string.IsNullOrWhiteSpace(elementName)
-                    ? elementName
-                    : element.GetType().Name,
-                System.Windows.Media.ImageSource => "Image",
+                FrameworkElement element when !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) => AutomationProperties.GetName(element),
                 _ => null,
             };
+        }
 
-            if (synthesizedName != null)
+        private static string? FindNamedDescendant(DependencyObject root)
+        {
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
             {
-                System.Diagnostics.Trace.TraceWarning(
-                    $"Navigation rail item '{item.GetType().Name}' has no Label; its automation name was synthesized from its icon ('{synthesizedName}'). Set Label explicitly for a stable user-facing name.");
-                item.Label = synthesizedName;
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is FrameworkElement element && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)))
+                {
+                    return AutomationProperties.GetName(element);
+                }
+
+                if (FindNamedDescendant(child) is { } nested)
+                {
+                    return nested;
+                }
             }
-            else
+
+            return null;
+        }
+
+        private static T? FindDescendant<T>(DependencyObject root)
+            where T : DependencyObject
+        {
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
             {
-                System.Diagnostics.Trace.TraceWarning(
-                    $"Navigation rail item '{item.GetType().Name}' has no Label and no icon to synthesize an automation name from; the rail toggle will be unnamed. Set Label explicitly.");
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is T match)
+                {
+                    return match;
+                }
+
+                if (FindDescendant<T>(child) is { } nested)
+                {
+                    return nested;
+                }
             }
+
+            return null;
         }
     }
 }

@@ -1,0 +1,132 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Threading;
+using Crystal.UI.Controls;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Round-12 TreeView facts for unrealized subtrees (F12-CMP-07/F12-CMP-08): a programmatic
+/// BindableSelectedItem under collapsed parents expands its path and selects; a cascading
+/// check applied while children are unrealized reaches them once they generate.
+/// </summary>
+public class TreeViewSelectionTests
+{
+    private sealed class Node
+    {
+        public Node(string name, params Node[] children)
+        {
+            Name = name;
+            Children = children;
+        }
+
+        public string Name { get; }
+
+        public Node[] Children { get; }
+
+        public override string ToString() => Name;
+    }
+
+    private static void PumpUntil(Func<bool> condition, string because)
+    {
+        var frame = new DispatcherFrame();
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+        }
+
+        Assert.True(condition(), because);
+    }
+
+    private static CrystalTreeView Realize(CrystalTreeView tree)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var host = new Border { Width = 900, Height = 600, Child = tree };
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        tree.ApplyTemplate();
+        if (tree.Template is null)
+        {
+            tree.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + tree.GetType().Name);
+            tree.ApplyTemplate();
+        }
+
+        host.UpdateLayout();
+        return tree;
+    }
+
+    private static CrystalTreeView NewTree(out Node root, out Node child, out Node leaf, bool checkboxes)
+    {
+        leaf = new Node("leaf");
+        child = new Node("child", leaf);
+        root = new Node("root", child, new Node("other"));
+
+        var template = new DataTemplate(typeof(Node));
+        var factory = new FrameworkElementFactory(typeof(TextBlock));
+        factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(Node.Name)));
+        template.VisualTree = factory;
+
+        var style = new Style(typeof(TreeViewItem));
+        style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+        style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(Node.Children))));
+        if (checkboxes)
+        {
+            style.Setters.Add(new Setter(TreeViewItemAssist.IsCheckBoxVisibleProperty, true));
+        }
+
+        return new CrystalTreeView
+        {
+            ItemsSource = new[] { root },
+            ItemContainerStyle = style,
+        };
+    }
+
+    [Fact]
+    public void BindableSelectedItem_selects_a_deep_item_under_collapsed_parents()
+    {
+        StaRunner.Run(() =>
+        {
+            var tree = NewTree(out _, out _, out var leaf, checkboxes: false);
+            Realize(tree);
+
+            tree.BindableSelectedItem = leaf;
+
+            PumpUntil(
+                () => ReferenceEquals(tree.SelectedItem, leaf),
+                "the deep item becomes selected after its collapsed ancestors expand");
+        });
+    }
+
+    [Fact]
+    public void Cascading_check_reaches_children_generated_after_the_check()
+    {
+        StaRunner.Run(() =>
+        {
+            var tree = NewTree(out var root, out var child, out _, checkboxes: true);
+            TreeViewAssist.SetIsCheckBoxCascading(tree, true);
+            Realize(tree);
+
+            TreeViewItem? rootContainer = null;
+            PumpUntil(
+                () => (rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem) is not null,
+                "the root container is realized");
+
+            TreeViewItemAssist.SetIsChecked(rootContainer!, true);
+            rootContainer!.IsExpanded = true;
+
+            PumpUntil(
+                () => rootContainer.ItemContainerGenerator.ContainerFromItem(child) is TreeViewItem childContainer &&
+                      TreeViewItemAssist.GetIsChecked(childContainer) == true,
+                "the pending cascade reaches the child once its container generates");
+        });
+    }
+}

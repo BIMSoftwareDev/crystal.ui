@@ -284,6 +284,20 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        private static readonly DependencyProperty _pendingSelectedItemProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingBindableSelectedItem",
+                typeof(object),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(null));
+
+        private static readonly DependencyProperty _pendingSelectionAttemptsProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingBindableSelectionAttempts",
+                typeof(int),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(0));
+
         /// <summary>
         /// Two-way binding of the selected item for the standard <see cref="TreeView"/>.
         /// </summary>
@@ -341,6 +355,12 @@ namespace Crystal.UI.Controls
             if (sender is not TreeView treeView || (bool)treeView.GetValue(_isSyncingSelectionProperty))
                 return;
 
+            // A user selection supersedes a pending programmatic one (round-12 F12-CMP-07).
+            if (treeView.GetValue(_pendingSelectedItemProperty) is { } pending && !Equals(pending, e.NewValue))
+            {
+                ClearPendingSelection(treeView);
+            }
+
             try
             {
                 treeView.SetValue(_isSyncingSelectionProperty, BooleanBoxes.TrueBox);
@@ -355,33 +375,125 @@ namespace Crystal.UI.Controls
         internal static void SelectItemInTree(TreeView treeView, object? targetItem)
         {
             if (Equals(treeView.SelectedItem, targetItem))
+            {
+                ClearPendingSelection(treeView);
                 return;
+            }
 
             if (targetItem is null)
             {
                 ClearTreeSelection(treeView);
+                ClearPendingSelection(treeView);
                 return;
             }
 
             if (targetItem is TreeViewItem directContainer)
             {
                 directContainer.SetCurrentValue(TreeViewItem.IsSelectedProperty, BooleanBoxes.TrueBox);
+                ClearPendingSelection(treeView);
                 return;
             }
 
-            if (treeView.ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
+            // Pending selection (round-12 F12-CMP-07): the target may sit under collapsed or
+            // not-yet-generated containers, where ContainerFromItem cannot reach it. Remember
+            // the target, expand its ancestor path and retry as containers generate; give up
+            // (traced) after a bounded number of Loaded passes instead of silently desyncing
+            // BindableSelectedItem from SelectedItem.
+            treeView.SetValue(_pendingSelectedItemProperty, targetItem);
+            treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+            TryApplyPendingSelection(treeView);
+        }
+
+        internal static void ClearPendingSelection(TreeView treeView)
+        {
+            treeView.SetValue(_pendingSelectedItemProperty, null);
+            treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+        }
+
+        private static void TryApplyPendingSelection(TreeView treeView)
+        {
+            var targetItem = treeView.GetValue(_pendingSelectedItemProperty);
+            if (targetItem is null)
             {
+                return;
+            }
+
+            if (Equals(treeView.SelectedItem, targetItem))
+            {
+                ClearPendingSelection(treeView);
+                return;
+            }
+
+            if (TrySelectGeneratedContainerRecursive(treeView, targetItem))
+            {
+                ClearPendingSelection(treeView);
+                return;
+            }
+
+            ExpandPathToItem(treeView, targetItem);
+
+            var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
+            if (attempts < 10)
+            {
+                treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
                 treeView.Dispatcher.BeginInvoke(
                     DispatcherPriority.Loaded,
-                    new Action(() =>
-                    {
-                        if (!Equals(treeView.SelectedItem, targetItem))
-                            TrySelectGeneratedContainerRecursive(treeView, targetItem);
-                    }));
-                return;
+                    new Action(() => TryApplyPendingSelection(treeView)));
+            }
+            else
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: BindableSelectedItem '{targetItem}' was not found in the tree; the selection is unchanged.");
+                ClearPendingSelection(treeView);
+            }
+        }
+
+        // Expands realized ancestors of the target (data-level search, so collapsed levels are
+        // found before their containers exist); each expansion generates the next level for the
+        // retry loop in TryApplyPendingSelection.
+        private static bool ExpandPathToItem(ItemsControl parent, object targetItem)
+        {
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var rawItem = parent.Items[i];
+                if (Equals(rawItem, targetItem))
+                {
+                    return true;
+                }
+
+                if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
+                    childContainer.HasItems &&
+                    ContainsItemDeep(childContainer, targetItem))
+                {
+                    childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                    childContainer.UpdateLayout();
+                    return ExpandPathToItem(childContainer, targetItem);
+                }
             }
 
-            TrySelectGeneratedContainerRecursive(treeView, targetItem);
+            return false;
+        }
+
+        private static bool ContainsItemDeep(ItemsControl parent, object targetItem)
+        {
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var rawItem = parent.Items[i];
+                if (Equals(rawItem, targetItem))
+                {
+                    return true;
+                }
+
+                if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
+                    childContainer.HasItems &&
+                    ContainsItemDeep(childContainer, targetItem))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void ClearTreeSelection(ItemsControl parent)

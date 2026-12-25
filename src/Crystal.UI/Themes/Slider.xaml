@@ -81,8 +81,25 @@
                             <Setter TargetName="PART_TrackBackground" Property="Width" Value="4" />
                             <Setter TargetName="PART_TrackBackground" Property="Height" Value="Auto" />
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
-                            <Setter TargetName="PART_TickBar" Property="Visibility" Value="Collapsed" />
+                            <!-- Vertical ticks (round-12 F12-CMP-11): the tick bar runs along
+                                 the track (right side for BottomRight) instead of being
+                                 collapsed for vertical sliders. -->
+                            <Setter TargetName="PART_TickBar" Property="Placement" Value="Right" />
+                            <Setter TargetName="PART_TickBar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_TickBar" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_TickBar" Property="Width" Value="6" />
+                            <Setter TargetName="PART_TickBar" Property="Height" Value="Auto" />
+                            <Setter TargetName="PART_TickBar" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="PART_TickBar" Property="VerticalAlignment" Value="Stretch" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Orientation" Value="Vertical" />
+                                <Condition Property="TickPlacement" Value="TopLeft" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_TickBar" Property="HorizontalAlignment" Value="Left" />
+                            <Setter TargetName="PART_TickBar" Property="Placement" Value="Left" />
+                        </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="Orientation" Value="Horizontal" />

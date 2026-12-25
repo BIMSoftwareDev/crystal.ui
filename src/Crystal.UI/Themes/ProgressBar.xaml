@@ -85,7 +85,7 @@
                                 Grid.Row="3"
                                 Margin="{DynamicResource Crystal.Margin.Top.Md}"
                                 HorizontalAlignment="Right"
-                                Content="{TemplateBinding CancelButtonContent}"
+                                
                                 Command="{TemplateBinding CancelCommand}"
                                 CommandParameter="{TemplateBinding CancelCommandParameter}"
                                 controls:ButtonAssist.Size="Sm"

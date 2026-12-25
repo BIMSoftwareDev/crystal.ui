@@ -17,6 +17,12 @@ namespace Crystal.UI.Controls
         /// <summary>Name of the template part that is the inner progress bar.</summary>
         public const string PartProgressBarName = "PART_ProgressBar";
 
+        private const string PartCancelButtonName = "PART_CancelButton";
+
+        private string? _badPercentageFormat;
+
+        private Button? _cancelButton;
+
         /// <summary>Gets the inner progress bar taken from the template, if the template provides one.</summary>
         public ProgressBar? ProgressBar { get; private set; }
 
@@ -283,9 +289,9 @@ namespace Crystal.UI.Controls
                 nameof(CancelButtonContent),
                 typeof(object),
                 typeof(ProgressControl),
-                new PropertyMetadata(null, null, CoerceCancelButtonContent));
+                new PropertyMetadata(null, OnCancelButtonContentChanged));
 
-        /// <summary>Gets or sets the content of the cancel button; the localized cancel caption by default.</summary>
+        /// <summary>Gets or sets the content of the cancel button; <c>null</c> (the default) shows the localized cancel caption, resolved at the template part so a runtime culture switch is picked up (round-12 F12-CMP-13).</summary>
         public object? CancelButtonContent
         {
             get => GetValue(CancelButtonContentProperty);
@@ -346,18 +352,38 @@ namespace Crystal.UI.Controls
         /// <summary>Initializes a new instance of the <c>ProgressControl</c> class.</summary>
         public ProgressControl()
         {
-            CoerceValue(CancelButtonContentProperty);
             UpdatePercentageState();
         }
 
-        private static object? CoerceCancelButtonContent(DependencyObject d, object? baseValue)
-            => baseValue ?? CrystalStrings.ProgressCancel;
+        private static void OnCancelButtonContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ProgressControl control)
+            {
+                control.RefreshCancelButtonContent();
+            }
+        }
+
+        // The cancel caption is resolved at the template part, not coerced into the DP value
+        // (round-12 F12-CMP-13): null means "the localized default", an explicit empty content
+        // stays empty, and the caption is re-read on DP change / template apply / progress
+        // updates so a runtime culture switch is picked up instead of freezing the
+        // construction-time caption.
+        private void RefreshCancelButtonContent()
+        {
+            _cancelButton ??= GetTemplateChild(PartCancelButtonName) as Button;
+            if (_cancelButton is not null)
+            {
+                _cancelButton.Content = CancelButtonContent ?? CrystalStrings.ProgressCancel;
+            }
+        }
 
         /// <summary>Applies the template and takes the inner progress bar part.</summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
             ProgressBar = GetTemplateChild(PartProgressBarName) as ProgressBar;
+            _cancelButton = GetTemplateChild(PartCancelButtonName) as Button;
+            RefreshCancelButtonContent();
         }
 
         /// <summary>Updates the computed percentage after the minimum changed.</summary>
@@ -404,6 +430,7 @@ namespace Crystal.UI.Controls
                 : 0.0;
 
             ComputedPercentage = percent;
+            RefreshCancelButtonContent();
 
             if (Percentage is not null)
             {
@@ -415,11 +442,32 @@ namespace Crystal.UI.Controls
                 // so tr-TR renders %50 rather than a literal trailing %.
                 DisplayPercentage = string.IsNullOrEmpty(PercentageStringFormat)
                     ? (percent / 100.0).ToString("P0", CultureInfo.CurrentCulture)
-                    : string.Format(CultureInfo.CurrentCulture, PercentageStringFormat, percent);
+                    : FormatPercentage(percent);
             }
             else
             {
                 DisplayPercentage = null;
+            }
+        }
+
+        // A malformed PercentageStringFormat must not throw out of every Value setter
+        // (round-12 F12-CMP-15): fall back to the culture percent pattern and trace once
+        // per distinct bad format.
+        private string FormatPercentage(double percent)
+        {
+            try
+            {
+                return string.Format(CultureInfo.CurrentCulture, PercentageStringFormat, percent);
+            }
+            catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException)
+            {
+                if (!string.Equals(_badPercentageFormat, PercentageStringFormat, StringComparison.Ordinal))
+                {
+                    _badPercentageFormat = PercentageStringFormat;
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: PercentageStringFormat '{PercentageStringFormat}' is invalid ({ex.Message}); falling back to the culture percent pattern.");
+                }
+
+                return (percent / 100.0).ToString("P0", CultureInfo.CurrentCulture);
             }
         }
 

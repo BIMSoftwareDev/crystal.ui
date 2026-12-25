@@ -4,6 +4,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.24.0] — 2026-12-25
+
+### Changed
+
+- Template pane lifecycle (template-only; the library API and visuals are unchanged): the pane re-arms a fresh ViewModel after an unload/load cycle instead of staying torn down with a disposed snackbar queue; phase-2 entry from a background thread hops to the construction-captured dispatcher, a dispatcher-less entry releases the busy flag with a failure outcome instead of stranding it, and a faulted finish clears busy too; both search launches go through one observed helper so capture/validation faults announce outcomes instead of becoming discarded faulted tasks; and the pane inputs disable while a search is queued or running (`CanEditInputs`), so the pane cannot show different sets than the ones being searched (round-13 F13-CON-02/F13-CON-04/F13-CON-05/F13-CON-09).
+- Docs: `docs/REVIT-PLUGIN.md` section-5 snippets are synced verbatim with the shipped template (the `ClaashScanInput` typo fixed, click-time `CaptureInput()` snapshot restored) and pinned by a LogicTests guide test; prerequisites (.NET 10 SDK / .NET 9+ compiler for `LangVersion` 13 / .NET Framework 4.8 Developer Pack) are documented in section 1 and the template README; and an "Upgrading a generated plugin" procedure (regenerate-scratch, diff, port) now states explicitly that a package bump alone never updates copied template sources (round-13 F13-CON-01/F13-CON-03/F13-CON-06/F13-DOCS-01).
+
 ## [1.23.0] — 2026-12-25
 
 ### Added

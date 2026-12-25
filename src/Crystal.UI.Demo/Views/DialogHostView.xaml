@@ -48,7 +48,7 @@
                                         Command="{x:Static controls:DialogHost.OpenDialogCommand}">
                                     <Button.CommandParameter>
                                         <controls:DialogHostControl Title="Update available"
-                                                                    Message="A new version of the Crystal.UI component library 1.23.0 with DialogHost support is out."
+                                                                    Message="A new version of the Crystal.UI component library 1.24.0 with DialogHost support is out."
                                                                     DialogLevelType="Info"
                                                                     AcceptButtonLabel="Got it"
                                                                     ShowCancelButton="False"

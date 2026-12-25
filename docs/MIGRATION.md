@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.23.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.24.0" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -67,6 +67,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.24.0** — template-only behaviour fixes; the library API and visuals are unchanged. Regenerated projects pick up the pane re-arm after unload/load, the dispatcher hop for off-thread phase-2 entry, observed search launches, and inputs disabled while busy. **Already-generated projects do not pick these up by bumping the package pin** \u2014 the template sources are copied into your project; port them deliberately (regenerate-scratch/diff/port per "Upgrading a generated plugin" in [REVIT-PLUGIN.md](REVIT-PLUGIN.md)). No library migration is required.
 - **1.23.0** — no breaking API change, but two observable behaviours changed. Rail toggles no longer announce raw icon-kind identifiers (e.g. "Accessibility") and are never unnamed: items without a label or an authored icon name now announce the localized generic "Navigation item {0} of {1}" (new `CrystalStrings.NavigationRailItem`, all 21 languages) \u2014 set `Label` for a meaningful name. A selected navigation item that becomes non-selectable at runtime now clears the selection instead of staying selected-but-disabled. Everything else needs no action: DialogHost closed-handler isolation, TreeView ancestor-only expansion with rollback on give-up, cross-tick empty-state announcements, INotifyCollectionChanged item observation, and motion-refresh notification after completion.
 - **1.22.0** — additive only, no breaking surface change: new `CrystalThemeKeys` constants (Tag/Banner brushes, display palette shades, `Dp2`/`Dp6` margins) need no action. Two observable texts changed: routed command texts now come from `CrystalStrings` at first use (set the culture before touching the command; a later switch does not re-read them — bind `MenuItem.Header` explicitly in that case), and the ComboBox/DataGrid empty defaults are now sentences ("No results found." / "No data to display.") in every language. Errata: the 1.18.0 dead-token removals (six keys/constants) are recorded in the 1.18.0 CHANGELOG section and the narrow dead-token exception in `docs/SEMVER.md`; they stay removed.
 - **1.21.1** — no consumer-facing API or behavior change and no action required when upgrading: the icon index parser is now buffered internally with identical results, and the remaining changes are test/CI gates, PERF recording and documentation.

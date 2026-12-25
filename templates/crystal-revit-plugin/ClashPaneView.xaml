@@ -30,14 +30,17 @@
             <TextBox controls:TextBoxAssist.Label="Set A"
                      controls:TextBoxAssist.Hint="Walls and floors"
                      Text="{Binding SetA, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanEditInputs}"
                      Margin="0,0,0,8" />
             <TextBox controls:TextBoxAssist.Label="Set B"
                      controls:TextBoxAssist.Hint="Pipes and ducts"
                      Text="{Binding SetB, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanEditInputs}"
                      Margin="0,0,0,8" />
             <TextBox controls:TextBoxAssist.Label="Tolerance, mm"
                      controls:TextBoxAssist.Hint="10"
-                     Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}" />
+                     Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanEditInputs}" />
         </StackPanel>
 
         <!-- Buttons and progress -->

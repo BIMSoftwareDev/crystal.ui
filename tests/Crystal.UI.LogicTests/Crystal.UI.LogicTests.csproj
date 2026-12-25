@@ -30,6 +30,7 @@
     <Compile Include="ClashCsvExportTests.cs" />
     <Compile Include="PendingRaiseQueueTests.cs" />
     <Compile Include="TemplateHostCompletenessTests.cs" />
+    <Compile Include="RevitPluginGuideTests.cs" />
   </ItemGroup>
 
 </Project>

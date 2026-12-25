@@ -9,7 +9,7 @@ namespace CrystalRevitPlugin;
 /// </summary>
 public partial class ClashPaneView : UserControl
 {
-    private readonly ClashPaneViewModel _viewModel = new();
+    private ClashPaneViewModel _viewModel = new();
 
     public ClashPaneView()
     {
@@ -18,7 +18,21 @@ public partial class ClashPaneView : UserControl
         Resources.MergedDictionaries.Add(UiTheme.Shared);
         InitializeComponent();
         DataContext = _viewModel;
+        Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        // Re-arm (round-13 F13-CON-02): hide/show or dock/float reparenting fires
+        // Unloaded/Loaded on this same instance; the torn-down ViewModel (and its disposed
+        // snackbar queue) must be replaced or Run would stay dead until Revit restarts.
+        // The fresh instance re-wires itself through SearchWiring in its constructor.
+        if (_viewModel.IsTornDown)
+        {
+            _viewModel = new ClashPaneViewModel();
+            DataContext = _viewModel;
+        }
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)

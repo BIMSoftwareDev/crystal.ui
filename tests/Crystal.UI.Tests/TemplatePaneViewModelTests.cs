@@ -1,5 +1,7 @@
 #if CRYSTAL_VMTESTS // TemplateHost is referenced on the net8 and net10 legs; the goldens stay net8-only
 using System;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using CrystalRevitPlugin;
 using Xunit;
@@ -132,6 +134,108 @@ public class TemplatePaneViewModelTests
             PumpUntil(() => running.IsCompleted, "the torn-down search finishes");
             Assert.False(viewModel.IsBusy);
             Assert.Empty(viewModel.Results);
+        });
+    }
+
+    [Fact]
+    public void Phase2_entered_off_the_ui_thread_hops_to_the_captured_dispatcher()
+    {
+        StaRunner.Run(() =>
+        {
+            var viewModel = new ClashPaneViewModel();
+
+            // Entered from a threadpool thread: the construction-captured STA dispatcher
+            // is used instead of touching UI-bound state here or stranding busy.
+            var running = System.Threading.Tasks.Task.Run(() => viewModel.ExecuteSearchAsync(viewModel.CaptureInput()));
+            PumpUntil(
+                () => running.IsCompleted && !viewModel.IsBusy && viewModel.Status.Contains("complete"),
+                "the off-thread entry completes on the captured dispatcher");
+        });
+    }
+
+    [Fact]
+    public void Dispatcher_less_phase2_entry_releases_busy_with_a_failure_outcome()
+    {
+        StaRunner.Run(() =>
+        {
+            // Created and entered with no dispatcher anywhere (round-13 F13-CON-04).
+            var viewModel = System.Threading.Tasks.Task.Run(() => new ClashPaneViewModel()).Result;
+            System.Threading.Tasks.Task.Run(() => viewModel.ScanCommand.Execute(null)).Wait();
+
+            Assert.False(viewModel.IsBusy);
+            Assert.Equal("Clash search failed", viewModel.Status);
+        });
+    }
+
+    [Fact]
+    public void Scan_launch_fault_is_observed_with_a_failure_outcome()
+    {
+        StaRunner.Run(() =>
+        {
+            // The disposed queue makes the validation snackbar enqueue fault inside the
+            // launch: the outcome must still land (observed), never a discarded faulted task.
+            var viewModel = new ClashPaneViewModel { Tolerance = "not-a-number" };
+            viewModel.MessageQueue.Dispose();
+
+            viewModel.ScanCommand.Execute(null);
+            PumpUntil(() => viewModel.Status == "Clash search failed", "the launch fault announces a failure outcome");
+            Assert.False(viewModel.IsBusy);
+        });
+    }
+
+    [Fact]
+    public void Pane_inputs_disable_while_busy_and_reenable_after()
+    {
+        StaRunner.Run(() =>
+        {
+            var viewModel = new ClashPaneViewModel();
+            Assert.True(viewModel.CanEditInputs);
+
+            var canEditNotifications = 0;
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ClashPaneViewModel.CanEditInputs))
+                {
+                    canEditNotifications++;
+                }
+            };
+
+            var running = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
+            PumpUntil(() => viewModel.IsBusy, "the search owns the busy state");
+            Assert.False(viewModel.CanEditInputs);
+
+            viewModel.CancelSearch();
+            PumpUntil(() => running.IsCompleted && !viewModel.IsBusy, "the cancelled search releases busy");
+            Assert.True(viewModel.CanEditInputs);
+            Assert.True(canEditNotifications >= 2);
+        });
+    }
+
+    [Fact]
+    public void Pane_rearms_a_fresh_viewmodel_after_unload_load_cycle()
+    {
+        StaRunner.Run(() =>
+        {
+            var view = new ClashPaneView();
+            var host = new Border { Width = 900, Height = 600, Child = view };
+            host.Measure(new Size(900, 600));
+            host.Arrange(new Rect(0, 0, 900, 600));
+            view.ApplyTemplate();
+            host.UpdateLayout();
+
+            var first = Assert.IsType<ClashPaneViewModel>(view.DataContext);
+            view.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+            Assert.True(first.IsTornDown);
+
+            view.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+            var second = Assert.IsType<ClashPaneViewModel>(view.DataContext);
+            Assert.NotSame(first, second);
+            Assert.False(second.IsTornDown);
+
+            second.ScanCommand.Execute(null);
+            PumpUntil(
+                () => !second.IsBusy && second.Status.Contains("complete"),
+                "the re-armed pane runs a search again");
         });
     }
 

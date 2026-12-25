@@ -29,9 +29,21 @@ dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 > (`dotnet new install .\templates\crystal-revit-plugin`), from the `.nupkg` of the latest GitHub Release, or from
 > the built package (`dotnet new install .\artifacts\BIMSoftwareDev.Crystal.UI.Templates.<version>.nupkg`).
 
+**Prerequisites (round-13 F13-CON-06).** Windows (x64) plus the .NET SDK matching the variant:
+the default / `--net10` / `--revit2027` variants target `net10.0-windows` with `LangVersion` 13,
+so they need the **.NET 10 SDK**; `--net8` and `--revit2024` also carry `LangVersion` 13.0, so
+they need at least the **.NET 9 SDK** compiler (the .NET 8 SDK cannot compile C# 13);
+`--revit2024` (`net48`) additionally needs the **.NET Framework 4.8 Developer Pack** targeting
+pack installed. The repository `global.json` SDK pin does not travel into a generated project \u2014
+install the SDK above on the build machine. CI runners mask all three gaps (current SDK and
+targeting pack preinstalled), so a first-build failure on a clean machine is almost always
+one of these.
+
 The generated project references the library by its pinned NuGet version (`BIMSoftwareDev.Crystal.UI`);
 CI checks that the version in `templates/crystal-revit-plugin/CrystalRevitPlugin.csproj` equals the
-`<Version>` of `src/Crystal.UI/Crystal.UI.csproj`, so a release must bump both.
+`<Version>` of `src/Crystal.UI/Crystal.UI.csproj`, so a release must bump both. Bumping the pin
+alone never updates the copied template sources in your project \u2014 see
+[Upgrading a generated plugin](#upgrading-a-generated-plugin) below.
 
 The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
 (DockablePane), `RevitThemeSync` (theme ↔ Revit), `ClashPaneViewModel` + `ClashScanService`
@@ -273,10 +285,10 @@ and executed by Revit on the UI thread inside an API context. The template ships
 ```csharp
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private sealed class PendingRaise(ClashPaneViewModel viewModel, ClaashScanInput input)
+    private sealed class PendingRaise(ClashPaneViewModel viewModel, ClashScanInput input)
     {
         internal ClashPaneViewModel ViewModel { get; } = viewModel;
-        internal ClaashScanInput Input { get; } = input;
+        internal ClashScanInput Input { get; } = input;
     }
 
     // Enqueue->Raise stays atomic under the queue lock (slice 12-A): a denied raise rolls
@@ -300,7 +312,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public string GetName() => "Crystal.UI clash search";
 
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClaashScanInput input) =>
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClashScanInput input) =>
         _pending.AddAndRaise(new PendingRaise(viewModel, input), () => Event.Raise() == ExternalEventRequest.Accepted);
 
     // + RemovePending(viewModel) / ClearPending() for pane teardown — see the template.
@@ -329,23 +341,45 @@ if (!TryValidateInput())
 
 if (ExternalSearchRaiser is { } raiser)
 {
+    // Snapshot the validated input at click time, not when the handler eventually
+    // runs: edits made while the raise sits in the Revit queue must not change (or
+    // silently un-validate) the search the user asked for (round-12 F12-CON-02).
+    ClashScanInput input;
+    try
+    {
+        input = CaptureInput();
+    }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Trace.TraceError(ex.ToString());
+        Status = "Clash search failed";
+        MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
+        return;
+    }
+
     _cancelRequested = false;
-    IsBusy = true; // before the raise: no second click can queue a concurrent search
+
+    // Busy from the moment of the raise: the handler runs later, and a second click
+    // in between must not queue a second concurrent search.
+    IsBusy = true;
     bool accepted;
     try
     {
-        accepted = raiser(this);
+        accepted = raiser(this, input);
     }
-    catch (Exception)
+    catch (Exception ex)
     {
+        System.Diagnostics.Trace.TraceWarning($"The clash search raise faulted: {ex.Message}");
         accepted = false;
     }
 
     if (!accepted)
     {
-        IsBusy = false; // denied: say so, never run outside the API context
+        // Denied (an event is already pending): say so instead of running outside
+        // the API context on a direct fallback.
+        IsBusy = false;
         Status = "Revit is busy right now";
-        MessageQueue.Enqueue("Revit is busy right now — try the search again in a moment.", SnackbarKind.Warning);
+        MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
     }
 
     return;
@@ -425,6 +459,40 @@ resources and, when used, the icon and font resources go together.
   no exit-handler unregistration; the registration lives and dies with the plugin deployment.
 - The window positions live in `%LOCALAPPDATA%\<ProjectName>\window-state.json` (the template);
   the folder is per user and needs no admin rights.
+
+## Upgrading a generated plugin
+
+The template ships as **copied source files** in the generated project. Bumping the
+`BIMSoftwareDev.Crystal.UI` package pin therefore updates only the library \u2014 it never
+replaces the copied ViewModel, handler, pane view or results window in an already-generated
+project. A project generated at 1.19.x still contains the pre-1.20 template defects
+(duplicate-raise abort, live-field snapshot taken when the handler eventually runs,
+cancel-after-compute resurrection, off-thread fault paths) until its sources are ported;
+"nothing to migrate" in a release note means the *library API* needs no migration, not that
+the copied template updated itself.
+
+Port procedure (the 1.20 changes are mechanical and the same shapes apply to later template
+fixes):
+
+1. Regenerate the **same variant** (same flags) from the current template into a scratch
+   folder: `dotnet new crystal-revit-plugin -n ClashCheck -o C:\\src\\ClashCheck-next --net8`
+   (adjust the flag to your variant).
+2. Diff the template files against your project. The files that carry template behaviour are
+   `ClashPaneViewModel.cs`, `ClashSearchHandler.cs`, `PendingRaiseQueue.cs`,
+   `ClashPaneView.xaml` / `.xaml.cs`, `ClashResultsWindow.xaml` / `.xaml.cs`,
+   `PluginApplication.cs`, `ClashScanService.cs`, `ToleranceValidation.cs` and the csproj.
+   Keep your own edits: the pane GUID and manifest `ClientId`, the `.addin` assembly name,
+   your `LocalFeed`/`nuget.config` wiring and your real collect/compute code in
+   `ClashScanService` (and its phase-1 home in the handler for real plugins).
+3. Port deliberately. For 1.20 the recipe is: `PendingRaise` carries the validated
+   click-time `ClashScanInput`; the handler enqueues and raises atomically
+   (`RaiseQueue.AddAndRaise(entry, () => Event.Raise() == ExternalEventRequest.Accepted)`);
+   phase 2 is single-flight (`Interlocked` gate, duplicates ignored); the pane's
+   `Teardown()` runs dead-first on unload and `PluginApplication` wires each ViewModel
+   instance through `SearchWiring` at startup. Later template fixes follow the same
+   diff-and-port shapes; release notes name the files each version touches.
+4. Rebuild, then smoke the result in Revit: open/hide/show the pane, run a search, cancel
+   one, resolve the ExternalEvent queue, and check the theme follows Revit.
 
 ## Localizing the template
 

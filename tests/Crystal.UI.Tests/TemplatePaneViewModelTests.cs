@@ -172,13 +172,26 @@ public class TemplatePaneViewModelTests
     {
         StaRunner.Run(() =>
         {
-            // The disposed queue makes the validation snackbar enqueue fault inside the
-            // launch: the outcome must still land (observed), never a discarded faulted task.
-            var viewModel = new ClashPaneViewModel { Tolerance = "not-a-number" };
-            viewModel.MessageQueue.Dispose();
+            // Deterministic fault injection (round-13 F13-CON-05): validation normalizes
+            // "10.50" -> "10.5" through the Tolerance setter; the handler corrupts the value
+            // at exactly that notification, so the direct path's CaptureInput() argument
+            // throws after validation has passed \u2014 inside the launch, before
+            // ExecuteSearchAsync's own try block. The observed helper must turn it into a
+            // failure outcome instead of a discarded faulted task.
+            var viewModel = new ClashPaneViewModel { Tolerance = "10.50" };
+            var mutated = false;
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (!mutated && e.PropertyName == nameof(ClashPaneViewModel.Tolerance))
+                {
+                    mutated = true;
+                    viewModel.Tolerance = "abc";
+                }
+            };
 
             viewModel.ScanCommand.Execute(null);
             PumpUntil(() => viewModel.Status == "Clash search failed", "the launch fault announces a failure outcome");
+            Assert.True(mutated);
             Assert.False(viewModel.IsBusy);
         });
     }
@@ -242,9 +255,12 @@ public class TemplatePaneViewModelTests
     private static void PumpUntil(Func<bool> condition, string because)
     {
         // A real frame pump (like NavigationFunnelTests): same-thread Invoke would run
-        // inline and never drain the queue the async continuations land on.
+        // inline and never drain the queue the async continuations land on. The budget is
+        // time-based, not frame-count-based: the simulated service takes ~2.15 s of real
+        // Task.Delay time, which a few hundred instantly-pumped frames elapse far under.
         var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(15);
+        for (var i = 0; !condition() && DateTime.UtcNow < deadline; i++)
         {
             Dispatcher.CurrentDispatcher.BeginInvoke(
                 DispatcherPriority.Background,

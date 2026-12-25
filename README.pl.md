@@ -23,6 +23,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 > **Fork.** To jest fork repozytorium [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Pakiet forka to `BIMSoftwareDev.Crystal.UI` (NuGet), repozytorium to [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4) i [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (runda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(runda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(runda 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (runda 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (runda 9) i [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (runda 10), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
+> Audyty trwają w [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Dokumentacja
 
@@ -47,6 +48,8 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Audyt rundy 9: średnia 6,69, 164 ustaleń (P0 0 · P1 8 · P2 54 · P3 102) oraz plan dalszych prac (slice 9-A do 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Audyt rundy 10: średnia 6,85, 133 ustalenia (P0 0 · P1 10 · P2 54 · P3 69) oraz plan dalszych prac (slices 10-A do 10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — Audyt rundy 11: średnia 6,54, 157 ustaleń (P0 1 · P1 11 · P2 55 · P3 90) i plan dalszych prac (slicey 11-A do 11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — Audyt rundy 12: średnia 6,77, 155 ustaleń (P0 0 · P1 17 · P2 64 · P3 74) i plan dalszych prac (slice 12-A do 12-D, wydane w 1.20.0–1.22.0).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — Audyt rundy 13: średnia 7,62, 134 ustalenia (P0 0 · P1 6 · P2 32 · P3 96) i plan dalszych prac (slice 13-A do 13-D).
 
 ## O projekcie
 

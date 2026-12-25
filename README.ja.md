@@ -23,6 +23,7 @@
 > **Fork。** これは [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) の fork です。
 > fork のパッケージは `BIMSoftwareDev.Crystal.UI`（NuGet）、リポジトリは [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui) です。
 > fork の変更は [CHANGELOG.md](CHANGELOG.md)、監査は [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md)（第 1 回）と [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md)（第 2 回）と [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md)（第 4 回）と [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md)（第 5 回）と[docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)（第 6 回）と[docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)（第 7 回）、[docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md)（第 8 回）、[docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md)（第 9 回）と[docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md)（第 10 回）、参加ルールは [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
+> 監査は [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md)(round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md)(round 12), [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md)(round 13).
 
 ## ドキュメント
 
@@ -47,6 +48,8 @@
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — ラウンド9監査：平均6.69、164件の指摘（P0 0 · P1 8 · P2 54 · P3 102）とフォローアップ計画（スライス9-A〜9-D）。
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — 第 10 回監査：平均 6.85、133 件の指摘（P0 0 · P1 10 · P2 54 · P3 69）とフォローアップ計画（slices 10-A～10-D）
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — ラウンド11監査: 平均6.54、157件の指摘(P0 1 · P1 11 · P2 55 · P3 90)とフォローアップ計画(slice 11-A〜11-D)。
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — ラウン12監査：平均6.77、155件の指搃（P0 0 · P1 17 · P2 64 · P3 74）とフォローアップ計画（スライス12-A〜12-D、1.20.0〜1.22.0で出荷）。
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — ラウン13監査：平均6.77、134件の指搃（P0 0 · P1 6 · P2 32 · P3 96）とフォローアップ計画（スライス13-A〜13-D）。
 
 ## プロジェクトについて
 

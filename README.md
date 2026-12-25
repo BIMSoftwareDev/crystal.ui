@@ -25,6 +25,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 > **Fork.** This is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > The fork's package is `BIMSoftwareDev.Crystal.UI` (NuGet), the repository is [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Fork changes are in [CHANGELOG.md](CHANGELOG.md), the audits are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (round 1) and [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (round 2), and [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (round 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (round 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (round 6) and [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (round 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (round 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (round 9) and [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (round 10), the rules of participation are in [CONTRIBUTING.md](CONTRIBUTING.md).
+> The audits continue in [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Documentation
 
@@ -54,6 +55,8 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — The round-9 audit: average 6.69, 164 findings (P0 0 · P1 8 · P2 54 · P3 102) and the follow-up plan (slices 9-A to 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — The round-10 audit: average 6.85, 133 findings (P0 0 · P1 10 · P2 54 · P3 69) and the follow-up plan (slices 10-A to 10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — The round-11 audit: average 6.54, 157 findings (P0 1 · P1 11 · P2 55 · P3 90) and the follow-up plan (slices 11-A to 11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — The round-12 audit: average 6.77, 155 findings (P0 0 · P1 17 · P2 64 · P3 74) and the follow-up plan (slices 12-A to 12-D, shipped in 1.20.0–1.22.0).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — The round-13 audit: average 7.62, 134 findings (P0 0 · P1 6 · P2 32 · P3 96) and the follow-up plan (slices 13-A to 13-D).
 
 ## About the project
 

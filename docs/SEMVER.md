@@ -33,6 +33,13 @@ and `docs/ROADMAP.md`): only the newest `1.x` release is supported, with no cale
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
 how long a release is maintained.
 
+**One version train for library + templates.** The library package and the `Crystal.UI.Templates`
+package share a single version: the tag, both csproj `<Version>` values and the template's library
+pin always move together (`docs/RELEASE.md`). A consumer-observable template change (flags, defaults,
+precedence, generated-project shape) is therefore a MINOR trigger for the whole train, and a
+library-only consumer may see MINORs (or PATCHes) that change nothing in the library. A bug report
+naming only the version does not disambiguate library vs template experience — name the package.
+
 **Labeling lesson (round-9 F9-PM-03):** judge a release by what *consumers observe*, not by diff size or
 file type. Theme XAML and test-only diffs that change rendered visuals are behavior changes — 1.8.1
 shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as a PATCH under a
@@ -51,10 +58,22 @@ aliases in 1.6.0. From now on removals always go through the deprecation procedu
 2.0 — were removed directly in the 1.18.0 MINOR instead of waiting for a MAJOR. That broke
 the letter of the rules above and stands as errata (`CHANGELOG.md` 1.18.0; `docs/MIGRATION.md`
 1.22.0). The narrow exception going forward: a *XAML resource key* may be removed in a MINOR
-only when (a) no shipped XAML, code or test references it, (b) the removal is listed under
-`### Removed` at the next release, and (c) MIGRATION.md names the keys. `[Obsolete]` CLR
-members keep the removal-in-MAJOR promise without exception; the 1.18.0 alias removals are
-the recorded breach, not a precedent.
+only when (a) no shipped XAML, code or test references it (other than the paired
+`CrystalThemeKeys` constant definition), (b) the removal is listed under `### Removed` with a
+`Breaking` marker in that same release's CHANGELOG section before the tag, (c) MIGRATION.md
+names the keys, and (d) the release notes state the fail-fast consequence for external XAML
+that references the key. The paired `CrystalThemeKeys` constant is a CLR member and is never
+removed under this exception: it is marked `[Obsolete]` (naming the key's removal) and kept
+until 2.0. All other `[Obsolete]` CLR members keep the removal-in-MAJOR promise without
+exception; the 1.18.0 alias removals are the recorded breach, not a precedent.
+
+**Sealing errata (1.21.0).** 1.21.0 sealed `SnackbarMessageQueue` and `DialogSession` in a
+MINOR — a labelled breaking change against the 1.x rule above. Sealing (removing
+subclassability) is a MAJOR trigger from now on: it needs `[Obsolete]` on the subclassing
+pattern first, or waits for 2.0. The 1.21.0 sealing was deliberate and labelled
+(`### Breaking changes` in CHANGELOG.md, migration note in MIGRATION.md) with composition as
+the migration path; it stands as errata, not as a standing exception, and is not a precedent
+by analogy.
 
 **One deliberate exception (1.2.0).** The default UI language switched from Russian to English while the
 major version stays `1.x`. No public type, member, key or signature changed — the string *defaults* are
@@ -68,13 +87,16 @@ note, maintainer-approved MINOR) — and only this once; the next major stays re
 
 1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`.
 2. No `Crystal.Brush.Deprecated`-style markers exist: keep the old theme key in place.
-3. Keep it for at least two MINOR releases (at least 3 months).
+3. Keep it for at least two MINOR releases; the deprecation entry records the earliest version
+   it may be removed in (the removal-version promise replaces any calendar term, which release
+   cadence cannot honour).
 4. Remove it in the next MAJOR, marking `BREAKING` in `CHANGELOG.md`.
 
 ## API change checklist
 
 - [ ] `dotnet test` is green; if the API change is intentional, update `PublicApi.snapshot.txt`.
-- [ ] An entry in `CHANGELOG.md` (`[Unreleased]`): `Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`.
+- [ ] Release notes in the release commit per `docs/RELEASE.md` step 1 (do not write slice commits
+  under `[Unreleased]`; it stays empty on `develop`): `Added` / `Changed` / `Deprecated` / `Removed` / `Fixed`.
 - [ ] Theme keys added/changed synchronously in `Schemes/Light.xaml`, `Schemes/Dark.xaml` and `Schemes/HighContrast.xaml` (parity is checked by a test).
 - [ ] When colors change — `python tools/contrast_audit.py` passes (WCAG AA).
 - [ ] A link to the PR explaining "why" (an issue or an ADR note in the description).

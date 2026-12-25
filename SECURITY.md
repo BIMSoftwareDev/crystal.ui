@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are made on the latest released version of the library (`main`, whose tag is the newest release; day-to-day work happens on `develop`).
+Security fixes are made on the latest released version of the library (`main`, whose tag is the newest release ('latest release' = newest GitHub Release assets; the package is not yet published to nuget.org — F13-PM-05); day-to-day work happens on `develop`).
 
 | Version | Supported |
 | --- | --- |

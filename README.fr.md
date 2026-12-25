@@ -23,6 +23,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 > **Fork.** Ce dépôt est un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Le package du fork est `BIMSoftwareDev.Crystal.UI` (NuGet), le dépôt est [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Les changements du fork sont dans [CHANGELOG.md](CHANGELOG.md), les audits dans [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (tour 1) et [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (tour 2), et [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (tour 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (tour 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (tour 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (tour 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (tour 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (tour 9) et [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (tour 10), les règles de participation dans [CONTRIBUTING.md](CONTRIBUTING.md).
+> Les audits se poursuivent dans [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Documentation
 
@@ -47,6 +48,8 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit de la ronde 9 : moyenne 6,69, 164 constats (P0 0 · P1 8 · P2 54 · P3 102) et le plan de suivi (tranches 9-A à 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — L'audit de la ronde 10 : moyenne 6,85, 133 constatations (P0 0 · P1 10 · P2 54 · P3 69) et le plan de suivi (slices 10-A à 10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — L'audit du round 11 : moyenne 6,54, 157 constats (P0 1 · P1 11 · P2 55 · P3 90) et le plan de suivi (slices 11-A à 11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — L'audit du round 12 : moyenne 6,77, 155 constats (P0 0 · P1 17 · P2 64 · P3 74) et le plan de suivi (slices 12-A à 12-D, livrées en 1.20.0–1.22.0).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — L'audit du round 13 : moyenne 7,62, 134 constats (P0 0 · P1 6 · P2 32 · P3 96) et le plan de suivi (slices 13-A à 13-D).
 
 ## À propos du projet
 

@@ -225,6 +225,35 @@ public class ThemeTokenParityTests
     }
 
     [Fact]
+    public void Every_light_scheme_brush_key_has_a_theme_key_constant()
+    {
+        // Reverse direction of Every_crystal_theme_key_constant_resolves_in_the_light_theme
+        // (F13-DSGN-01): a brush added to the schemes without a CrystalThemeKeys constant
+        // passes every parity check while code consumers have no typed key to use.
+        // Crystal.Brush.Palette.* is runtime-generated (CrystalTheme.EnsurePaletteBrushes),
+        // not defined in scheme XAML, and stays exempt by prefix.
+        var constants = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var type in new[] { typeof(CrystalThemeKeys) }.Concat(typeof(CrystalThemeKeys).GetNestedTypes(BindingFlags.Public)))
+        {
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (field.IsLiteral && field.GetRawConstantValue() is string key)
+                    constants.Add(key);
+            }
+        }
+
+        var missing = Keys("Schemes/Light.xaml")
+            .Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal)
+                        && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal)
+                        && !constants.Contains(k))
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToList();
+
+        Assert.True(missing.Count == 0,
+            "Light-scheme brush keys without a CrystalThemeKeys constant:\n" + string.Join("\n", missing));
+    }
+
+    [Fact]
     public void Every_brush_the_theme_xaml_references_is_defined_in_high_contrast()
     {
         var highContrast = Keys("Schemes/HighContrast.xaml");

@@ -21,7 +21,7 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [.github/SUPPORT.md](../.github/SUPPORT.md) | Support and release cadence. |
 | [PERF.md](PERF.md) | Startup and per-window cost: the recorded CI numbers, the budgets, one theme per process, the assembly size. |
 | [A11Y-FOCUS.md](A11Y-FOCUS.md) | Keyboard focus, the contrast tokens, Windows High Contrast and the manual Windows checklist. |
-| [releases/](releases/) | Per-version human release summaries (`<version>.md`), prepended to the GitHub Release body by the pack job. |
+| [releases/](releases/) | Per-version human release summaries (`<version>.md`), prepended to the GitHub Release body by the pack job. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only. |
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | The first round of the audit: the architecture, consumer, QA, docs and security findings. |
 | [AUDIT-2026-12-round2.md](AUDIT-2026-12-round2.md) | The second round of the audit: what was still open after the first one. |
 | [AUDIT-2026-12-round4.md](AUDIT-2026-12-round4.md) | The round-4 by-role audit: the register (P0–P3), the plan and its closure in 1.2.0. |
@@ -32,6 +32,8 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [AUDIT-2026-12-round9.md](AUDIT-2026-12-round9.md) | The round-9 audit: average 6.69, 164 findings (P0 0 · P1 8 · P2 54 · P3 102) and the follow-up plan (slices 9-A to 9-D). |
 | [AUDIT-2026-12-round10.md](AUDIT-2026-12-round10.md) | The round-10 audit: average 6.85, 133 findings (P0 0 · P1 10 · P2 54 · P3 69) and the follow-up plan (slices 10-A to 10-D). |
 | [AUDIT-2026-12-round11.md](AUDIT-2026-12-round11.md) | The round-11 audit: average 6.54, 157 findings (P0 1 · P1 11 · P2 55 · P3 90) and the follow-up plan (slices 11-A to 11-D). |
+| [AUDIT-2026-12-round12.md](AUDIT-2026-12-round12.md) | The round-12 audit: average 6.77, 155 findings (P0 0 · P1 17 · P2 64 · P3 74) and the follow-up plan (slices 12-A to 12-D, shipped in 1.20.0–1.22.0). |
+| [AUDIT-2026-12-round13.md](AUDIT-2026-12-round13.md) | The round-13 audit: average 7.62, 134 findings (P0 0 · P1 6 · P2 32 · P3 96) and the follow-up plan (slices 13-A to 13-D). |
 
 ## Other things in this folder
 

@@ -141,6 +141,10 @@ def check() -> int:
     # Versions below 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
     bullet_versions = [tuple(int(p) for p in t.split(".")) for t in re.findall(r"^- \*\*(\d+\.\d+\.\d+)\*\*", MIGRATION.read_text(encoding="utf-8-sig"), re.M)]
+    if len(bullet_versions) != len(set(bullet_versions)):
+        _dupes = sorted({v for v in bullet_versions if bullet_versions.count(v) > 1})
+        print(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {", ".join(".".join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
+        ok = False
     if distinct and not bullet_versions:
         print("docs/MIGRATION.md has no walkthrough bullets (- **X.Y.Z**) at or above the pinned 1.3.0 floor")
         ok = False
@@ -164,11 +168,44 @@ def check() -> int:
     # check fails, so the train cannot silently ship another forgiven MINOR.
     if distinct:
         _cur = tuple(int(part) for part in distinct[0].split("."))
-        _need = ".".join(str(part) for part in (_cur[0], _cur[1], 0))
         _release_md = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8-sig")
-        if not re.search(rf"^- \*\*{re.escape(_need)}\*\* \u2014 reviewed ", _release_md, re.M):
-            print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_need} (round-12 F12-PM-01): record the publish-or-re-forgive decision for the {_need} train before releasing")
-            ok = False
+        # Stamp contract (round-13 F13-PM-02): "- **X.Y.0** — reviewed YYYY-MM-DD:
+        # (published|re-forgiven) ... until <next MINOR or date>", with a re-forgiven stamp
+        # naming NUGET_API_KEY. Validated for EVERY MINOR train from 1.19.0 to the current
+        # one (a stamp for a future train, written ahead of its release, must match too).
+        import datetime as _dt
+
+        def _stamp_valid(_name, _m):
+            _date_s, _verb, _rest = _m.group(3), _m.group(4), _m.group(5)
+            try:
+                _date = _dt.date.fromisoformat(_date_s)
+            except ValueError:
+                _date = None
+            if _date is None or _date > _dt.date.today() + _dt.timedelta(days=1):
+                print(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F13-PM-02)")
+                return False
+            if not re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest):
+                print(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F13-PM-02)")
+                return False
+            if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
+                print(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F13-PM-02)")
+                return False
+            return True
+
+        _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
+        _found = {}
+        for _m in _stamp_re.finditer(_release_md):
+            _found[(int(_m.group(1)), int(_m.group(2)))] = _m
+        for _t, _m in sorted(_found.items()):
+            if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
+                ok = False
+        _t = (1, 19)
+        while _t <= (_cur[0], _cur[1]):
+            if _t not in _found:
+                _name = f"{_t[0]}.{_t[1]}.0"
+                print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
+                ok = False
+            _t = (_t[0], _t[1] + 1) if _t[1] < 99 else (_t[0] + 1, 0)
 
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")
@@ -193,6 +230,59 @@ def check() -> int:
         if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
             print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
             ok = False
+
+    # Breaking-change classification (round-13 F13-PM-01/F13-PM-03): in 1.x, a MINOR/PATCH
+    # whose public snapshot removes a line or seals a type, or whose CHANGELOG section uses
+    # ### Removed, must carry a Breaking marker in that section. The previous release's
+    # snapshot comes from the highest reachable vX.Y.Z tag (full-history checkout); when no
+    # such tag/snapshot is available the classification check is skipped with a note.
+    if distinct:
+        _cur_t = tuple(int(p) for p in distinct[0].split("."))
+        _section_m = re.search(rf"^## \[{re.escape(distinct[0])}\].*?(?=^## \[|\Z)", changelog, re.M | re.S)
+        _section = _section_m.group(0) if _section_m else ""
+        _has_breaking = "Breaking" in _section
+        if "### Removed" in _section and not _has_breaking:
+            print(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a Breaking marker (F13-PM-03): dead-token removals in a MINOR must be labelled Breaking in the same release")
+            ok = False
+        _prev_tag = None
+        _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True)
+        if _tags_run.returncode == 0:
+            _cands = []
+            for _tag in _tags_run.stdout.splitlines():
+                _vm = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", _tag.strip())
+                if _vm:
+                    _vt = tuple(int(x) for x in _vm.groups())
+                    if _vt < _cur_t and _vt[0] == _cur_t[0]:
+                        _cands.append((_vt, _tag.strip()))
+            if _cands:
+                _prev_tag = max(_cands)[1]
+        if _prev_tag:
+            _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
+            _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True)
+            if _show.returncode == 0:
+                _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
+                _old_lines = _old_text.splitlines()
+                _new_lines = (ROOT / _snap_path).read_text(encoding="utf-8-sig").splitlines()
+                _new_set = set(_new_lines)
+
+                def _headers(lines):
+                    out = {}
+                    for _l in lines:
+                        if _l.startswith("type ") and " :: " in _l:
+                            _lhs, _rhs = _l.split(" :: ", 1)
+                            out[_lhs.strip()] = _rhs
+                    return out
+
+                _old_h, _new_h = _headers(_old_lines), _headers(_new_lines)
+                _sealed = [k for k in _new_h if k in _old_h and "sealed" in _new_h[k] and "sealed" not in _old_h[k]]
+                _removed = [l for l in _old_lines if l and l not in _new_set]
+                if (_sealed or _removed) and not _has_breaking:
+                    print(f"public API snapshot vs {_prev_tag}: sealed={_sealed or None}, removed lines={len(_removed)} (first: {_removed[:3]}) — a MINOR/PATCH with this diff must carry a Breaking marker in its CHANGELOG section (F13-PM-01)")
+                    ok = False
+            else:
+                print(f"note: {_snap_path} not found at {_prev_tag}; snapshot classification check skipped")
+        else:
+            print("note: no previous vX.Y.Z tag reachable; snapshot classification check skipped (full-history checkout with tags required)")
 
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
     # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):

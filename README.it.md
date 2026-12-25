@@ -23,6 +23,7 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 > **Fork.** Questo è un fork di [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Il pacchetto del fork è `BIMSoftwareDev.Crystal.UI` (NuGet), il repository è [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Le modifiche del fork sono in [CHANGELOG.md](CHANGELOG.md), le revisioni in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (giro 1) e [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (giro 2), e [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (giro 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (giro 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (giro 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (giro 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (giro 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (giro 9) e [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (giro 10), le regole di partecipazione in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Gli audit proseguono in [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Documentazione
 
@@ -47,6 +48,8 @@ L'espressività e i pattern pratici di **Material Design**, uniti all'estetica e
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — L’audit del round 9: media 6,69, 164 rilievi (P0 0 · P1 8 · P2 54 · P3 102) e il piano di follow-up (slice 9-A–9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — L'audit del giro 10: media 6,85, 133 rilievi (P0 0 · P1 10 · P2 54 · P3 69) e il piano di follow-up (slices 10-A-10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — L'audit del round 11: media 6,54, 157 rilievi (P0 1 · P1 11 · P2 55 · P3 90) e il piano di follow-up (slice 11-A–11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — L'audit del round 12: media 6,77, 155 rilievi (P0 0 · P1 17 · P2 64 · P3 74) e il piano di follow-up (slice 12-A–12-D, rilasciate in 1.20.0–1.22.0).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — L'audit del round 13: media 7,62, 134 rilievi (P0 0 · P1 6 · P2 32 · P3 96) e il piano di follow-up (slice 13-A–13-D).
 
 ## Informazioni sul progetto
 

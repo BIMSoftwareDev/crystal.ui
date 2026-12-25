@@ -23,6 +23,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 > **Fork.** Dies ist ein Fork von [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Das Paket des Forks ist `BIMSoftwareDev.Crystal.UI` (NuGet), das Repository ist [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Die Änderungen des Forks stehen in [CHANGELOG.md](CHANGELOG.md), die Audits in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (Runde 1) und [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (Runde 2), und [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (Runde 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (Runde 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (Runde 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (Runde 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (Runde 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (Runde 9) und [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (Runde 10), die Teilnahmeregeln in [CONTRIBUTING.md](CONTRIBUTING.md).
+> Die Audits werden fortgesetzt in [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Dokumentation
 
@@ -47,6 +48,8 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — Die Audit-Runde 9: Durchschnitt 6,69, 164 Befunde (P0 0 · P1 8 · P2 54 · P3 102) und der Folgeplan (Slices 9-A bis 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — Das Audit der Runde 10: Durchschnitt 6,85, 133 Befunde (P0 0 · P1 10 · P2 54 · P3 69) und der Folgeplan (slices 10-A bis 10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — Das Audit der Runde 11: Durchschnitt 6,54, 157 Befunde (P0 1 · P1 11 · P2 55 · P3 90) und der Folgeplan (Slices 11-A bis 11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — Das Audit der Runde 12: Durchschnitt 6,77, 155 Befunde (P0 0 · P1 17 · P2 64 · P3 74) und der Folgeplan (Slices 12-A bis 12-D, in 1.20.0–1.22.0 veröffentlicht).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — Das Audit der Runde 13: Durchschnitt 7,62, 134 Befunde (P0 0 · P1 6 · P2 32 · P3 96) und der Folgeplan (Slices 13-A bis 13-D).
 
 ## Über das Projekt
 

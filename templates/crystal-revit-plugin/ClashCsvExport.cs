@@ -10,7 +10,7 @@ internal static class ClashCsvExport
 {
     /// <summary>First line of every export: the simulated-results disclosure travels with
     /// the CSV itself, so nobody mistakes the rows for a real collect.</summary>
-    internal const string SimulatedHeaderLine = "# Simulated results \u2014 replace ClashScanService with a real collect";
+    internal const string SimulatedHeaderLine = "# Simulated results from the template stub — not a model collect.";
 
     /// <summary>The column header line of every export.</summary>
     internal const string ColumnHeaderLine = "ID,Severity,ElementA,ElementB";

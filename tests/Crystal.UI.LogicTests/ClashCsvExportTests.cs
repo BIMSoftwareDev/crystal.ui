@@ -42,7 +42,7 @@ public sealed class ClashCsvExportTests
     [Fact]
     public void Header_lines_travel_with_every_export() =>
         Assert.Equal(
-            "# Simulated results \u2014 replace ClashScanService with a real collect",
+            "\u0023 Simulated results from the template stub — not a model collect.",
             ClashCsvExport.SimulatedHeaderLine);
 
     [Fact]

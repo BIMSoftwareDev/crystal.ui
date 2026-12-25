@@ -32,10 +32,10 @@ The version is the single source of truth in the csprojs; the tag must match it.
    project pinned to the previous version must know). Re-run `python3 tools/bump_version.py --check`
    now and require it green — it fails a dated release whose version (or any earlier released
    version from 1.3.0 upward) has no bullet; versions before 1.3.0 predate the walkthrough
-   and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file.
+   and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file. Draft the bullet from the release's CHANGELOG `### Breaking` / `### Changed` / `### Removed` headings explicitly, so consumer-visible items are not undercounted (F13-PM-07).
 5. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
    it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
-   release whose summary file is missing, so there is no fallback body.
+   release whose summary file is missing, so there is no fallback body. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only (F13-DOCS-06).
 6. Commit on `develop`, push, and watch the `Build and test (Windows)` aggregator. Green
    means: the `Build` job (contrast/icons/tokens/components/NuGet-readme checks,
    `bump_version.py --check`, locked restore, the plain-net8.0 LogicTests with their
@@ -44,7 +44,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    counters, per-TFM test totals, pinned test-name lists, per-leg line coverage floors)
    and template smoke. LogicTests also run locally on any OS:
    `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
-   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed).
+   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07).
    If the slice touched PERF measurement inputs (library sources, perf test sources, the
    CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
    currency guard in `--check` while the test legs still produce numbers — that is step
@@ -100,13 +100,14 @@ it manually after the first real publish. The fork's current
 state: packages are GitHub Release assets only, because `Crystal.UI` on nuget.org is the upstream
 package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 
-**Review rule for the forgiven gate (F11-PM-02, mechanized in round 12 F12-PM-01):** owner: the `BIMSoftwareDev` account owner. Re-decide at every MINOR release, before tagging: either publish (unset `ALLOW_UNPUBLISHED_RELEASE`, create `NUGET_API_KEY`, push, verify liveness) or explicitly re-forgive with a stamped review below. `tools/bump_version.py --check` fails any release whose MINOR train has no stamp, so a forgiven MINOR can no longer ship silently.
-- **1.19.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only).
-- **1.20.0** — reviewed 2026-12-25: re-forgiven, same reason. (The one-forgiven-MINOR limit from the 1.16.0 review was breached by 1.18.0–1.21.0 and is superseded by this stamped record.)
-- **1.21.0** — reviewed 2026-12-25: re-forgiven, same reason.
-- **1.22.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only).
-- **1.23.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only).
-- **1.24.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only).
+**Review rule for the forgiven gate (F11-PM-02, mechanized in round 12 F12-PM-01, contract tightened in round 13 F13-PM-02):** owner: the `BIMSoftwareDev` account owner. Re-decide at every MINOR release, before tagging: either publish (unset `ALLOW_UNPUBLISHED_RELEASE`, create `NUGET_API_KEY`, push, verify liveness) or explicitly re-forgive with a stamped review below. Stamp contract: `- **X.Y.0** — reviewed YYYY-MM-DD: published ... until <next MINOR or date>` or `- **X.Y.0** — reviewed YYYY-MM-DD: re-forgiven (`NUGET_API_KEY` ...) until <next MINOR or date>`. `tools/bump_version.py --check` validates the contract (real, not future date; verb; `until` expiry; `NUGET_API_KEY` named on re-forgiveness) for EVERY MINOR train from 1.19.0 to the current one, so a forgiven MINOR can no longer ship silently or rubber-stamped.
+- **1.19.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.20.0. Recorded retroactively 2026-12-25; the 1.19.0 train shipped unstamped.
+- **1.20.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.21.0. Recorded retroactively 2026-12-25; the 1.20.0 train shipped unstamped. (The one-forgiven-MINOR limit from the 1.16.0 review was breached by 1.18.0–1.21.0 and is superseded by this stamped record.)
+- **1.21.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.22.0. Recorded retroactively 2026-12-25; the 1.21.0 train shipped unstamped.
+- **1.22.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.23.0.
+- **1.23.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.24.0.
+- **1.24.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.25.0.
+- **1.25.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only) until 1.26.0.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,
@@ -137,9 +138,9 @@ tag as above. `docs/SEMVER.md` describes the compatibility promises.
 - `python3 tools/gen_nuget_readme.py` when `README.md` changes (CI runs it with `--check`).
 - `python3 tools/gen_tokens_doc.py` when a theme brush or metric changes (CI: `--check`).
 - `python3 tools/gen_components_doc.py` when demo sections change (CI: `--check`).
-- `docs/MIGRATION.md` — the per-version bullet (checklist step 4; `--check` requires one for every released version).
+- `docs/MIGRATION.md` — the per-version bullet (checklist step 4; `--check` requires one for every released version from 1.3.0 upward (older versions predate the walkthrough)).
 - `docs/PERF.md` — when the slice re-records the performance numbers (checklist step 7).
-- `docs/AUDIT-*.md` and the READMEs need no per-release edits beyond the above.
+- `docs/AUDIT-*.md` needs no per-release edits. The READMEs need none either, EXCEPT the audit-round index (the Documentation list in `README.md`): it gains one line per audit round shipped, so it never freezes behind the rounds (F13-PM-08).
 
 ## Human-written release summaries
 

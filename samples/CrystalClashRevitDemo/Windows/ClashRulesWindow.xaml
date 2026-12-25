@@ -31,7 +31,7 @@
                 BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
                 <Run FontWeight="SemiBold" Text="The rule fires when solid bodies " />
-                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “needs review”." />
+                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “Needs review”." />
             </TextBlock>
         </Border>
 
@@ -213,18 +213,6 @@
                         </Grid>
                     </StackPanel>
                 </DockPanel>
-            </TabItem>
-
-            <TabItem Header="Ignored pairs">
-                <TextBlock Margin="16"
-                           Text="The list of ignored pairs is the bottom card on the “Clash rules” tab. In the plugin this is its own page with search and add-from-selected-Revit-elements."
-                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-            </TabItem>
-
-            <TabItem Header="Run history">
-                <TextBlock Margin="16"
-                           Text="The run log is the “Run history” card on the “Clash rules” tab: date, duration, number of clashes and a report download button."
-                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </TabItem>
         </TabControl>
     </DockPanel>

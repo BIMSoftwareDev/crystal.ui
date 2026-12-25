@@ -533,7 +533,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 // F12-I18N-02): localized builds must select the plural form for their
                 // culture — see "Localizing the template" in docs/REVIT-PLUGIN.md.
                 var completeStatus = $"Clash search complete: {found!.Count.ToString(CultureInfo.CurrentCulture)} {(found.Count == 1 ? "clash" : "clashes")}";
-                Status = completeStatus;
+                Status = completeStatus + ".";
 
                 // Show the modeless results window owned by the Revit main window (so it stays above
                 // Revit and closes with it); recreated after the user closes it (Closed clears the field).
@@ -554,7 +554,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                     _resultsWindow.Show();
 
                 MessageQueue.DismissCurrent();
-                MessageQueue.Enqueue(completeStatus + " (simulated results \u2014 replace ClashScanService with a real collect)", SnackbarKind.Success);
+                MessageQueue.Enqueue(completeStatus + " (simulated results).", SnackbarKind.Success);
             }
 
             if (dispatcher is not null && !dispatcher.CheckAccess())

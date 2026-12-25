@@ -23,6 +23,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 > **Fork.** Este repositorio es un fork de [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > El paquete del fork es `BIMSoftwareDev.Crystal.UI` (NuGet), el repositorio es [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Los cambios del fork están en [CHANGELOG.md](CHANGELOG.md), las auditorías en [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (ronda 1) y [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (ronda 2), y [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (ronda 4), [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (ronda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md) (ronda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md) (ronda 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (ronda 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (ronda 9) y [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (ronda 10), las reglas de participación en [CONTRIBUTING.md](CONTRIBUTING.md).
+> Las auditorías continúan en [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Documentación
 
@@ -47,6 +48,8 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) — La auditoría de la ronda 9: media 6,69, 164 hallazgos (P0 0 · P1 8 · P2 54 · P3 102) y el plan de seguimiento (bloques 9-A a 9-D).
 - [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) — La auditoría de la ronda 10: media 6,85, 133 hallazgos (P0 0 · P1 10 · P2 54 · P3 69) y el plan de seguimiento (slices 10-A a 10-D).
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — La auditoría de la ronda 11: media 6,54, 157 hallazgos (P0 1 · P1 11 · P2 55 · P3 90) y el plan de seguimiento (slices 11-A a 11-D).
+- [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — La auditoría de la ronda 12: media 6,77, 155 hallazgos (P0 0 · P1 17 · P2 64 · P3 74) y el plan de seguimiento (slices 12-A a 12-D, publicadas en 1.20.0–1.22.0).
+- [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — La auditoría de la ronda 13: media 7,62, 134 hallazgos (P0 0 · P1 6 · P2 32 · P3 96) y el plan de seguimiento (slices 13-A a 13-D).
 
 ## Acerca del proyecto
 

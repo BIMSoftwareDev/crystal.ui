@@ -3,7 +3,7 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="ClashCheck · Clash search results"
+                        Title="ClashCheck · Clash search results (demo data)"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
                         WindowStartupLocation="CenterScreen">
@@ -82,6 +82,11 @@
         </Border>
 
         <!-- Table (Crystal.DataGrid) -->
+        <TextBlock x:Name="EmptyFilterText" DockPanel.Dock="Top" Margin="0,0,0,12"
+                   Visibility="Collapsed"
+                   Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                   Text="No clashes match — clear the search or choose another status." />
+
         <DataGrid x:Name="ResultsGrid"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
@@ -92,15 +97,15 @@
 
             <controls:DataGridAssist.ToolbarContent>
                 <StackPanel Orientation="Horizontal">
-                    <TextBox Width="210" Margin="0,0,8,0"
+                    <TextBox x:Name="SearchBox" Width="210" Margin="0,0,8,0" TextChanged="OnFilterChanged"
                              controls:TextBoxAssist.Label="Search elements" />
-                    <ComboBox Width="150" SelectedIndex="0" Margin="0,0,8,0">
+                    <ComboBox x:Name="StatusFilter" Width="150" SelectedIndex="0" Margin="0,0,8,0" SelectionChanged="OnFilterChanged">
                         <ComboBoxItem Content="All statuses" />
                         <ComboBoxItem Content="New" />
                         <ComboBoxItem Content="In progress" />
                         <ComboBoxItem Content="Resolved" />
                     </ComboBox>
-                    <ComboBox Width="140" SelectedIndex="0">
+                    <ComboBox x:Name="GroupingFilter" Width="140" SelectedIndex="0" SelectionChanged="OnFilterChanged">
                         <ComboBoxItem Content="No grouping" />
                         <ComboBoxItem Content="By level" />
                         <ComboBoxItem Content="By severity" />
@@ -110,7 +115,7 @@
 
             <controls:DataGridAssist.FooterContent>
                 <DockPanel>
-                    <TextBlock VerticalAlignment="Center" Text="Showing 7 of 47" />
+                    <TextBlock x:Name="ShowingText" VerticalAlignment="Center" Text="Showing 7 of 47" />
                     <Button Content="Open card" DockPanel.Dock="Right"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             controls:ButtonAssist.Size="Sm"

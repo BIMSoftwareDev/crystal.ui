@@ -798,8 +798,9 @@ jobs:
           # A CycloneDX inventory of what ships: every artifact with its SHA-256, the library
           # package itself and its declared dependencies. Generated from the artifacts, so it
           # cannot drift from what is uploaded (F6-OPS-05; package signing waits for a certificate).
-          # Embedded third-party components carry purl/version/hashes/supplier/copyright so a
-          # scanner can match them to an upstream release (F11-UP-02/03); bom-refs are unique
+          # Embedded third-party components carry purl/version/hashes/supplier/copyright. Font versions are
+          # upstream release versions; the Lucide version is a content-hash snapshot identifier
+          # (snapshot-<hash12>), not an upstream release tag - no Lucide release identifier is recorded in-repo.
           # (dependencies deduplicated by purl, F11-OPS-05). The icons hash is taken from the
           # Icons.json embedded in the BUILT assembly (round-12 F12-UP-02), so it cannot drift
           # from the packed bytes even under -p:CrystalUI_IconsJson=<subset>; font hashes are
@@ -866,14 +867,22 @@ jobs:
                     try {
                       [xml]$depDoc = Get-Content $depNuspec
                       $lic = $depDoc.package.metadata.license
-                      if ($lic) {
-                        if ($lic.expression) { $entry.licenses = @(@{ license = @{ id = [string]$lic.expression } }) }
-                        elseif ($lic.url) {
-                          Write-Warning "SBOM: dependency $depId licence is URL-only ($($lic.url)); recording it as licence name and url"
-                          $entry.licenses = @(@{ license = @{ name = [string]$lic.url; url = [string]$lic.url } })
+                      # Nuspec schema (F13-UP-02): the licence kind is the type ATTRIBUTE and the id
+                      # is the element text (<license type="expression">MIT</license>) - there is
+                      # no expression/url member on the element. An unmappable licence fails the
+                      # step instead of shipping licence-less (no pinned table on this branch).
+                      if ($lic -and $lic.type -eq 'expression' -and $lic.InnerText) {
+                        $entry.licenses = @(@{ license = @{ id = $lic.InnerText.Trim() } })
+                      }
+                      elseif ($lic) {
+                        throw "SBOM: dependency $depId has a '$($lic.type)' licence in its nuspec that this step cannot map to an SPDX id - pin a licence mapping instead of shipping licence-less"
+                      }
                         }
                       }
-                    } catch { Write-Warning "SBOM licence lookup failed for $depId; the entry ships without a licence." }
+                    } catch {
+                      if ($_.Exception.Message -like 'SBOM:*') { throw }
+                      Write-Warning "SBOM licence lookup failed for $depId; the entry ships without a licence."
+                    }
                     $components += $entry
                   }
                 }
@@ -921,9 +930,10 @@ jobs:
             $sha = [System.Security.Cryptography.SHA256]::Create()
             try { $iconsHash = ([System.BitConverter]::ToString($sha.ComputeHash($iconsStream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
           } finally { $iconsStream.Dispose() }
+          # Content-hash snapshot identifier, not an upstream Lucide release tag (none is recorded in-repo).
           $lucideVersion = 'snapshot-' + $iconsHash.Substring(0, 12)
           $components += @(
-            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://feathericons.com' }) },
+            @{ type = 'library'; 'bom-ref' = 'third-party/lucide-icons'; name = 'Lucide icons (embedded vector path data)'; purl = "pkg:generic/lucide-icons@$lucideVersion"; version = $lucideVersion; licenses = @(@{ license = @{ id = 'ISC' } }); supplier = @{ type = 'organization'; name = 'Lucide Contributors' }; hashes = @(@{ alg = 'SHA-256'; content = $iconsHash }); description = 'Copyright Lucide Contributors - https://lucide.dev (see LICENSE-THIRD-PARTY.txt)'; externalReferences = @(@{ type = 'website'; url = 'https://lucide.dev' }) },
             @{ type = 'library'; 'bom-ref' = 'third-party/inter-font'; name = 'Inter font (embedded)'; purl = 'pkg:generic/inter@3.019'; version = '3.019'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Inter Project Authors' }; copyright = 'Copyright © 2020 The Inter Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Inter.ttf') }); description = 'Copyright © 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt)' },
             @{ type = 'library'; 'bom-ref' = 'third-party/comfortaa-font'; name = 'Comfortaa font (embedded)'; purl = 'pkg:generic/comfortaa@3.105'; version = '3.105'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Comfortaa Project Authors' }; copyright = 'Copyright 2011 The Comfortaa Project Authors, with Reserved Font Name "Comfortaa"'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'Comfortaa.ttf') }); description = 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa"' },
             @{ type = 'library'; 'bom-ref' = 'third-party/geist-mono-font'; name = 'Geist Mono font (embedded)'; purl = 'pkg:generic/geist-mono@1.700'; version = '1.700'; licenses = @(@{ license = @{ id = 'OFL-1.1' } }); supplier = @{ type = 'organization'; name = 'The Geist Project Authors' }; copyright = 'Copyright 2024 The Geist Project Authors'; hashes = @(@{ alg = 'SHA-256'; content = (& $hashOf 'GeistMono.ttf') }); description = 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)' }
@@ -934,14 +944,14 @@ jobs:
           $templatesRef = "pkg:nuget/bimsoftwaredev.crystal.ui.templates@$env:VERSION"
           $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
           if (-not $templatesPkg) { throw 'no Templates package in artifacts' }
-          $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): generated projects reference BIMSoftwareDev.Crystal.UI plus the Nice3point.Revit.Api.* packages below (pinned per Revit variant) and, on net48, System.Text.Json 8.0.6' }
+          $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): a generated project references BIMSoftwareDev.Crystal.UI plus exactly one Nice3point.Revit.Api pair (pinned per Revit variant - the graph below lists every variant this train can generate) and, on net48, System.Text.Json (pinned in the template csproj)' }
           $generatedRefs = @()
           $generatedLicences = @{
             'nice3point.revit.api.revitapi' = @{ id = 'MIT' }
             'nice3point.revit.api.revitapiui' = @{ id = 'MIT' }
             'system.text.json' = @{ id = 'MIT' }
           }
-          foreach ($generated in @(
+          $generatedList = @(
             @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2024.3.60' },
             @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2025.4.60' },
             @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2027.4.0' },
@@ -949,7 +959,8 @@ jobs:
             @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2025.4.60' },
             @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2027.4.0' },
             @{ id = 'System.Text.Json'; version = '8.0.6' }
-          )) {
+          )
+          foreach ($generated in $generatedList) {
             $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
             $generatedRefs += $generatedPurl
             $entry = @{ type = 'library'; 'bom-ref' = $generatedPurl; name = [string]$generated.id; version = [string]$generated.version; purl = $generatedPurl }
@@ -962,19 +973,38 @@ jobs:
               try {
                 [xml]$genDoc = Get-Content $genNuspec
                 $lic = $genDoc.package.metadata.license
-                if ($lic -and $lic.expression) { $licence = @{ license = @{ id = [string]$lic.expression } } }
-                elseif ($lic -and $lic.url) { $licence = @{ license = @{ name = [string]$lic.url; url = [string]$lic.url } } }
+                # Same nuspec schema fix as the library branch (F13-UP-02): type attribute + InnerText;
+                # a file licence maps through the pinned table explicitly below.
+                if ($lic -and $lic.type -eq 'expression' -and $lic.InnerText) { $licence = @{ license = @{ id = $lic.InnerText.Trim() } } }
+                elseif ($lic) { Write-Warning "SBOM: generated dependency $($generated.id) licence is type '$($lic.type)' in its nuspec; using the pinned table." }
               } catch { Write-Warning "SBOM: generated dependency $($generated.id) licence lookup failed; using the pinned table." }
             }
-            if (-not $licence) { $licence = @{ license = $generatedLicences[([string]$generated.id).ToLowerInvariant()] } }
+            if (-not $licence) {
+              if (-not (Test-Path $genNuspec)) { Write-Warning "SBOM: no restored nuspec for generated dependency $($generated.id) $($generated.version); using the pinned licence table." }
+              $licence = @{ license = $generatedLicences[([string]$generated.id).ToLowerInvariant()] }
+            }
             if ($licence) { $entry.licenses = @($licence) }
             $components += $entry
+          }
+          # Sync guard (F13-OPS-05): the hard-coded generated list must equal the versions the
+          # template csproj actually pins - parse them out and throw on drift.
+          $templateCsproj = Get-Content 'templates/crystal-revit-plugin/CrystalRevitPlugin.csproj' -Raw
+          $revitVersions = @([regex]::Matches($templateCsproj, '<RevitApiVersion>([^<]+)</RevitApiVersion>') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+          $stjVersion = [regex]::Match($templateCsproj, 'Include="System\.Text\.Json" Version="([^"]+)"').Groups[1].Value
+          if (-not $stjVersion) { throw 'SBOM: System.Text.Json pin not found in the template csproj' }
+          $expectedGenerated = @(
+            foreach ($v in $revitVersions) { "Nice3point.Revit.Api.RevitAPI@$v"; "Nice3point.Revit.Api.RevitAPIUI@$v" }
+            "System.Text.Json@$stjVersion"
+          )
+          $actualGenerated = @($generatedList | ForEach-Object { "$($_.id)@$($_.version)" })
+          if ((Compare-Object $actualGenerated $expectedGenerated -CaseSensitive).Count -gt 0) {
+            throw "SBOM: generated-dependency list drifts from the template csproj pins (expected [$($expectedGenerated -join ', ')], listed [$($actualGenerated -join ', ')]) - update the list in this step"
           }
           $metadataRef = $libraryRef
           $embeddedRefs = @('third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font')
           $dependencies = @(
             @{ ref = $libraryRef; dependsOn = @($dependencyRefs + $embeddedRefs) }
-            @{ ref = $templatesRef; dependsOn = $generatedRefs }
+            @{ ref = $templatesRef; dependsOn = @($libraryRef + $generatedRefs) }
           )
           $sbom = @{
             bomFormat = 'CycloneDX'

@@ -4,6 +4,27 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.27.0] — 2026-12-25
+
+### Added
+
+- Executed-coverage inventory (`docs/EXECUTED-COVERAGE.md`): every top-level public type of the library is classified as named by a test source or snapshot-only (200 names pinned), and `ExecutedCoverageInventoryTests` fails when the set drifts, so new public types must be executed or pinned deliberately (F14-QA-03).
+
+### Changed
+
+- Template CSV export hardening (template-only): a null field now exports as an empty quoted field instead of crashing the export, and the formula-injection guard also triggers for `=`, `+`, `-`, `@` markers hiding behind leading spaces/tabs, not only at the very first character (F14-QA-07). Generated plugins that copied the old helper should take the new `ClashCsvExport.cs` on their next template refresh.
+- Template raise queue (template-only): `PendingRaiseQueue.Remove` now matches by reference instead of default equality, so an equal-but-distinct entry can no longer be dropped in place of the caller's own queued entry (F14-QA-07).
+- Perf measurement methodology (no consumer-facing API or behavior change in the library): the theme-switch measurement pumps once after warmup, discards a settle rep, takes minima over the next three pumped pairs and asserts the SetTheme-only duration under a new 80 ms sub-budget while the pumped total stays 150 ms (F14-PERF-01); allocation budgets are now asserted (Icons parse 48 MB, theme build 24 MB, 50-Card create+resize 24 MB, one warm theme switch 6 MB; net48 reports n/a) (F14-PERF-04); the Cards resize measurement now uses 50 genuinely distinct fractional sizes with the shadow-mask cache cleared per repetition, and the cold first creation rep is reported in the summary line (F14-PERF-03); a TreeView absent-target pending-selection settle charter fact asserts the armed/quiescent state is reached under 750 ms on a 610-node tree (recorded best 4.7/7.3/10.4 ms against a 250 ms charter target) (F14-PERF-02).
+
+### Fixed
+
+- Golden drift honesty (tests): the bounded vertical alignment search is allowlisted to the TreeView demo pages with observed runner-image drift; every other golden compares strictly top-aligned even when heights differ, and failure messages report the alignment mode used (F14-QA-02).
+- Test-project self-inclusion inventories (tests): `TemplateHostCompletenessTests` now uses recursive relative-path inventories parsed from the project XML for the template, LogicTests and TemplateHost folders (subfolders, same-basename files and wildcard includes can no longer hide), pairs markup/code-behind in both directions, and pins the exact pure-template-helper set LogicTests executes (F14-QA-01/F14-QA-06).
+- LogicTests gates (CI): both the Windows pwsh gate and the Linux leg now assert trx `counters.total`/`passed` equal the pinned total, not only the bad counters and names (F14-QA-11). LogicTests grew 40 to 57 cases with the edge contracts for CSV null/leading-blank fields, queue reference removal and tolerance rounding/whitespace forms (F14-QA-07).
+- Docs: `docs/RELEASE.md` records the sanctioned response to a lone `Theme_switch_fits_budget` failure on `windows-latest` (one isolated rerun; only a repeated failure blocks; the 150 ms budget is not raised for slow pools) (F14-PERF-01).
+
+Gate totals 522/471/456, LogicTests 57. PERF re-recorded from run 51790946677 (coverage 60.2/55.7/55.3).
+
 ## [1.26.0] — 2026-12-25
 
 ### Added

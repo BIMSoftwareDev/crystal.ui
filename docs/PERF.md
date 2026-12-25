@@ -56,8 +56,8 @@ within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recor
 55.6 % (net8.0-windows), 49.8 % (net10.0-windows) and 49.8 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
 post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12). The recording run for the table above measured
-60.2 % (net55.7-windows), 55.4 % (net10.0-windows)
-and 55.4 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (522 net8.0-windows / 471 net10.0-windows / 456 net48 at the 1.27.0 recording, plus the plain-net8.0 LogicTests suite of 57 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens stay net8-only behind `CRYSTAL_GOLDENS`.
+60.2 % (net8.0-windows), 55.7 % (net10.0-windows)
+and 55.3 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (522 net8.0-windows / 471 net10.0-windows / 456 net48 at the 1.27.0 recording, plus the plain-net8.0 LogicTests suite of 57 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens stay net8-only behind `CRYSTAL_GOLDENS`.
 
 ## Virtualization
 

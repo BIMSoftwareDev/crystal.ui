@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.26.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.27.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.27.0** — template users: if you copied `ClashCsvExport.cs` into a generated plugin, a null field previously crashed the CSV export and now exports as an empty field; the formula-injection guard also catches `=`/`+`/`-`/`@` markers behind leading blanks. `PendingRaiseQueue.Remove` now matches by reference. Library consumers: no API, XAML or resource-key changes; a package bump is optional unless you regenerate or refresh the template sources.
 - **1.26.0** — DialogHost users: `OpenDialogCommand` no longer swaps content under an open dialog (CanExecute false while open; direct execution throws InvalidOperationException like Show). Custom `ISnackbarMessageQueue` implementations must add `PauseScope()`. TreeView pending selection now stays armed for late-arriving data instead of rolling back after a fixed pass budget; PopupBox toggle names follow ToggleContent changes; a Snackbar PauseScope taken during snackbar pairing now holds. No XAML/resource-key changes.
 - **1.25.1** — no consumer action: SBOM-only correction (the Templates dependency-graph entry in the 1.25.0 SBOM concatenated two purls into one string; fixed). Library, templates and API are unchanged from 1.25.0; a package bump is optional.
 - **1.25.0** — governance/docs release with one consumer-visible template text change. Template-generated projects: the completion Snackbar and CSV disclosure wording changed (see CHANGELOG) — port the `ClashPaneViewModel.cs` / `ClashCsvExport.cs` lines deliberately; a package bump alone does not update copied template sources. Library API and visuals are unchanged; the SBOM's Lucide attribution is corrected. No migration action for library consumers.

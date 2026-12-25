@@ -4,6 +4,27 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.30.1] — 2026-12-25
+
+### Fixed
+
+- Golden height-drift comparison now examines the bottom band (round-15 F15-QA-01): the diff allowance is computed from the compared area of the winning candidate instead of the full shared height, rows beyond the shared area count as differing on the strict path, the treeview trailing crop excludes only the observed height delta (not a fixed 32 rows), and the drift allowlist is the exact baseline name `treeview` instead of a substring.
+- The coverage inventory is honestly renamed `NameReferencedCoverageInventoryTests` (round-15 F15-QA-02): the corpus is comment/string-stripped test source, so a type named only in a comment or literal no longer counts as referenced; `docs/EXECUTED-COVERAGE.md` (206 pinned names) states the scan's limits instead of claiming execution.
+- CI gates assert per-TFM trx counters/results agreement (`passed == total`, error/inconclusive/notRunnable/disconnected zero, result count == counters.total, round-15 F15-QA-03) and distinct actual names in the Windows LogicTests gate (F15-QA-10); template golden derivation fails when a CrystalRevitPlugin type fails to load instead of silently dropping it (F15-QA-04).
+- Every-control smoke now also renders every public control in the Dark scheme (round-15 F15-QA-05); `TemplateHostCompletenessTests` fails on conditional/removing Compile/Page items and pins `EnableDefaultItems=false` in both guarded projects (F15-QA-06).
+- Text-scan guards strip comments before matching (round-15 F15-QA-07): XAML comments no longer define resource keys, and margin-token liveness requires a real `{DynamicResource}`/`{StaticResource}` or C# reference with a stale-allowlist check.
+- Icon subset detection is separator-insensitive and requires the metadata to exist (round-15 F15-QA-08), so a forward-slash default cannot flip the full-set icon checks to vacuous passes; golden folder counts are pinned independently of the case lists (F15-QA-09).
+- The public-API snapshot test asserts the committed snapshot carries no UTF-8 BOM (round-15 F15-QA-11), and the English-only guard also scans `.xml`/`.ps1`/`.sh`/`.bat`/`.cmd` files (F15-QA-12).
+
+### Changed
+
+- Theme performance measurement covers every variant (round-15 F15-PERF-01): Dark and HighContrast builds are timed against the same theme budget as Light (recorded Dark 70.5/70.4/51.6 ms, HighContrast 68.3/57.0/42.9 ms on net8/net10/net48). Allocation probes now include a Dark theme build and both theme-switch directions, budgets unchanged, with a headroom column in the allocation table (F15-PERF-02).
+- The PERF currency guard covers all of `Themes/Resources/` (fonts included), nested `.props`/`.targets`, and the checkout/cache/concurrency lines of `ci.yml` (round-15 F15-PERF-03); the `windows-latest` image residual is documented in PERF.md.
+- `gen_tokens_doc.py` fails loud when a token element's spelling is invisible to its parsers (round-15 F15-DSGN-07). Theme parity tests are duplicate-key checked over comment-stripped text, include `Crystal.Shadow.*` in HighContrast parity, scope the literal-black exemption to `Crystal.Brush.Overlay`/`Crystal.Shadow.Color`, and verify HighContrast palette-brush generation for every Light palette suffix (F15-DSGN-08).
+- The directional margin completeness test parses Thickness values and pins the full side-by-step matrix, `Left.Dp10`/`Horizontal.Dp2`, and the 36-key count (round-15 F15-DSGN-03). The PackIconContainer size ladder is documented in place as the scale definition it is (F15-DSGN-09; literal tokenization deferred to slice 15-D).
+
+Gate totals 568/517/499, LogicTests 58. PERF re-recorded from run 51820323996 (coverage 62.3/58.0/57.7).
+
 ## [1.30.0] — 2026-12-25
 
 ### Changed

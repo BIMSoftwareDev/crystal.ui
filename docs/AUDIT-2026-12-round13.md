@@ -327,3 +327,29 @@ Not started: slices 13-A…13-D await the owner's go-ahead.
   needed two full reruns for the pre-existing Theme_switch budget flake (156.7/164.1 ms vs the
   150 ms budget); the new pack asserts and the SBOM attestation verify passed on the green attempt.
   The liveness probes themselves remain unexercised until NUGET_API_KEY lands (forgiven path).
+
+- **Slice 13-D shipped as 1.25.0** (release commit `f14adb4`, final tag target `b574e8d` after the
+  pre-publication tag move below, tag run 51778812675; exactly 4 release assets): governance, docs
+  and supply-chain fidelity \u2014 the 1.21.0 sealing errata recorded in SEMVER.md with sealing as a
+  MAJOR trigger, the one-train library+templates coupling documented, the dead-token exception
+  tightened (same-release Breaking labelling, paired constant kept [Obsolete] until 2.0, fail-fast
+  consequence stated), the deprecation calendar term replaced by a removal-version promise, and
+  `bump_version.py --check` mechanizing snapshot classification (sealed/removed-line diffs and
+  `### Removed` require a Breaking marker), the forgiven-stamp contract (real date, verb, `until`
+  expiry, `NUGET_API_KEY` named; every train from 1.19.0 validated, retroactive stamps relabelled)
+  and MIGRATION bullet uniqueness (F13-PM-01..05/07/08); MIGRATION completeness (1.22.0 Banner/
+  elevation/threading/SnackbarCloseCommand/template items, 1.21.0 break count, 1.19.0 errata,
+  nuget.org feed note at the pin, merged duplicate 1.3.4 bullets) and RELEASE/PERF/README
+  qualifications with the audit index through round 13 in all twelve READMEs (F13-DOCS-02..08);
+  SBOM Lucide attribution corrected (supplier/URL, honest snapshot version), nuspec licence lookup
+  on the real schema in both branches (library branch fails loudly), generated-pin sync guard,
+  nuspec-miss warnings and the Templates -> library graph edge (F13-UP-01/02, F13-OPS-04/05);
+  sample/preview/composite alignment with a wired results filter and demo-data labelling, template
+  reader wording in the completion Snackbar/CSV/Status (F13-UXW-01..04); and the reverse
+  scheme-to-constant pin test (F13-DSGN-01). Gate totals 507/456/441, LogicTests 40; PERF
+  re-recorded (58.9/54.3/53.9). The first tag attempt failed in pack-build on a PowerShell ParserError
+  (two stray closing braces left by the licence-branch rewrite) before any release was created, so
+  the v1.25.0 tag was moved `f14adb4` \u2192 `b574e8d` pre-publication; the retargeted run is green
+  including the corrected SBOM step and a spot-checked Lucide component. **Round 13 is fully closed:**
+  slices 13-A (1.23.0), 13-B (1.24.0), 13-C (1.24.1) and 13-D (1.25.0) all shipped; the carried P3
+  tails roll to round 14 as backlog.

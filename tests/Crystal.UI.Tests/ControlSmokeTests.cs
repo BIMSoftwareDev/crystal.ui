@@ -29,7 +29,11 @@ public class ControlSmokeTests
             var initial = ThemeManager.Theme;
             try
             {
-                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                // Light and Dark (round-15 F15-QA-05): every public control renders in both
+                // schemes here; HighContrast has its own fact below.
+                foreach (var variant in new[] { CrystalThemeVariant.Light, CrystalThemeVariant.Dark })
+                {
+                var theme = new CrystalTheme(variant, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
                 var host = new Border
@@ -58,16 +62,17 @@ public class ControlSmokeTests
                     }
                     catch (TargetInvocationException ex) when (ex.InnerException is not null)
                     {
-                        failures.Add($"{type.Name}: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
+                        failures.Add($"{variant}/{type.Name}: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
                     }
                     catch (Exception ex)
                     {
-                        failures.Add($"{type.Name}: {ex.GetType().Name}: {ex.Message}");
+                        failures.Add($"{variant}/{type.Name}: {ex.GetType().Name}: {ex.Message}");
                     }
                     finally
                     {
                         host.Child = null;
                     }
+                }
                 }
             }
             finally

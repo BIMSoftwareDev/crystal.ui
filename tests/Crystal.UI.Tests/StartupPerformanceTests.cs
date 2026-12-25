@@ -137,10 +137,13 @@ public class StartupPerformanceTests
     private static string AllocText(double allocMb, long budgetMb)
         => allocMb < 0 ? "allocated n/a (net48)" : $"allocated {allocMb:F1} MB (budget {budgetMb} MB)";
 
-    /// <summary>Warms up, then builds the theme three times with a cleared cache; the minimum is the measurement.</summary>
-    private static (double BestMs, CrystalTheme Theme) MeasureTheme()
+    /// <summary>Warms up, then builds the given variant three times with a cleared cache; the
+    /// minimum is the measurement. Every variant is timed against the same budget since
+    /// round-15 F15-PERF-01 (a Dark first theme / first HighContrast apply pays palette
+    /// synthesis the Light build never sees).</summary>
+    private static (double BestMs, CrystalTheme Theme) MeasureTheme(CrystalThemeVariant variant)
     {
-        _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+        _ = new CrystalTheme(variant, includeControls: true);
 
         CrystalTheme? first = null;
         var best = double.MaxValue;
@@ -148,7 +151,7 @@ public class StartupPerformanceTests
         {
             SharedResourceDictionary.ClearCache();
             var sw = Stopwatch.StartNew();
-            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            var theme = new CrystalTheme(variant, includeControls: true);
             sw.Stop();
             first ??= theme;
             best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
@@ -188,19 +191,32 @@ public class StartupPerformanceTests
     [Fact]
     public void Theme_creation_fits_budget()
     {
-        var elapsed = 0.0;
-        var allocMb = -1.0;
+        var lightMs = 0.0;
+        var darkMs = 0.0;
+        var highContrastMs = 0.0;
+        var lightAllocMb = -1.0;
+        var darkAllocMb = -1.0;
 
         StaRunner.Run(() =>
         {
             var initial = ThemeManager.Theme;
             try
             {
-                (elapsed, _) = MeasureTheme();
-                allocMb = MeasuredAllocMb(() =>
+                // Every variant timed (round-15 F15-PERF-01): a Dark first theme or a first
+                // HighContrast apply pays scheme parse + palette synthesis + shadow preload
+                // that a Light-only budget never saw. Same budget for each variant.
+                (lightMs, _) = MeasureTheme(CrystalThemeVariant.Light);
+                (darkMs, _) = MeasureTheme(CrystalThemeVariant.Dark);
+                (highContrastMs, _) = MeasureTheme(CrystalThemeVariant.HighContrast);
+                lightAllocMb = MeasuredAllocMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
                     _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                });
+                darkAllocMb = MeasuredAllocMb(() =>
+                {
+                    SharedResourceDictionary.ClearCache();
+                    _ = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
                 });
             }
             finally
@@ -209,12 +225,15 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: created in {elapsed:F1} ms (min of 3, cache cleared; budget {ThemeBudgetMs} ms; {AllocText(allocMb, ThemeAllocBudgetMb)})";
+        var themeLine = $"CrystalTheme + controls: Light created in {lightMs:F1} ms, Dark {darkMs:F1} ms, HighContrast {highContrastMs:F1} ms (min of 3 each, cache cleared; budget {ThemeBudgetMs} ms each; Light {AllocText(lightAllocMb, ThemeAllocBudgetMb)}, Dark {AllocText(darkAllocMb, ThemeAllocBudgetMb)})";
         _output.WriteLine(themeLine);
         WriteSummary("theme", themeLine);
 
-        Assert.True(elapsed < ThemeBudgetMs, $"Theme creation took {elapsed:F1} ms (budget {ThemeBudgetMs} ms)");
-        Assert.True(allocMb < 0 || allocMb < ThemeAllocBudgetMb, $"Theme creation allocated {allocMb:F1} MB (budget {ThemeAllocBudgetMb} MB)");
+        Assert.True(lightMs < ThemeBudgetMs, $"Light theme creation took {lightMs:F1} ms (budget {ThemeBudgetMs} ms)");
+        Assert.True(darkMs < ThemeBudgetMs, $"Dark theme creation took {darkMs:F1} ms (budget {ThemeBudgetMs} ms)");
+        Assert.True(highContrastMs < ThemeBudgetMs, $"HighContrast theme creation took {highContrastMs:F1} ms (budget {ThemeBudgetMs} ms)");
+        Assert.True(lightAllocMb < 0 || lightAllocMb < ThemeAllocBudgetMb, $"Light theme creation allocated {lightAllocMb:F1} MB (budget {ThemeAllocBudgetMb} MB)");
+        Assert.True(darkAllocMb < 0 || darkAllocMb < ThemeAllocBudgetMb, $"Dark theme creation allocated {darkAllocMb:F1} MB (budget {ThemeAllocBudgetMb} MB)");
     }
 
     [Fact]
@@ -230,7 +249,7 @@ public class StartupPerformanceTests
             {
                 // One theme shared by the windows: the way a plugin keeps it (docs/PERF.md). Its build time is
                 // the scale of the window budget of this run.
-                var measured = MeasureTheme();
+                var measured = MeasureTheme(CrystalThemeVariant.Light);
                 themeElapsed = measured.BestMs;
                 VisualTestHost.UseTheme(measured.Theme);
 
@@ -397,6 +416,7 @@ public class StartupPerformanceTests
         var bestSetToDark = double.MaxValue;
         var bestSetToLight = double.MaxValue;
         var switchAllocMb = -1.0;
+        var switchAllocLightMb = -1.0;
 
         StaRunner.Run(() =>
         {
@@ -487,8 +507,10 @@ public class StartupPerformanceTests
                     }
                 }
 
+                // Both directions probed (round-15 F15-PERF-02): the budget binds per
+                // direction, not only the warmed Dark switch.
                 switchAllocMb = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
-                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                switchAllocLightMb = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));
             }
             finally
             {
@@ -497,7 +519,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var switchLine = $"Theme switch (populated window, pumped): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)})";
+        var switchLine = $"Theme switch (populated window, pumped): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocText(switchAllocLightMb, ThemeSwitchAllocBudgetMb)})";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
@@ -506,6 +528,7 @@ public class StartupPerformanceTests
         Assert.True(bestSetToDark < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Light->Dark took {bestSetToDark:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
         Assert.True(bestSetToLight < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Dark->Light took {bestSetToLight:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
         Assert.True(switchAllocMb < 0 || switchAllocMb < ThemeSwitchAllocBudgetMb, $"Theme switch allocated {switchAllocMb:F1} MB (budget {ThemeSwitchAllocBudgetMb} MB)");
+        Assert.True(switchAllocLightMb < 0 || switchAllocLightMb < ThemeSwitchAllocBudgetMb, $"Theme switch (reversed) allocated {switchAllocLightMb:F1} MB (budget {ThemeSwitchAllocBudgetMb} MB)");
     }
 
     /// <summary>Absent-target pending selection settle charter (round-14 F14-PERF-02, carried

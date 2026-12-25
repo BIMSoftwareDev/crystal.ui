@@ -20,9 +20,19 @@ public class ThemeTokenParityTests
 
     private static HashSet<string> Keys(string relativePath)
     {
-        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
-        return _keyRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        // Comment-stripped and duplicate-checked (round-15 F15-DSGN-08): a duplicated x:Key
+        // breaks dictionary load at runtime, so the raw occurrence count must equal the
+        // distinct count instead of collapsing silently into the set.
+        var text = StripXamlComments(File.ReadAllText(RepoPaths.ThemesFile(relativePath)));
+        var all = _keyRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).ToList();
+        var keys = all.ToHashSet(StringComparer.Ordinal);
+        var duplicates = all.GroupBy(k => k, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        Assert.True(duplicates.Count == 0, $"{relativePath} declares duplicate x:Key entries: {string.Join(", ", duplicates)}");
+        return keys;
     }
+
+    private static string StripXamlComments(string text)
+        => Regex.Replace(text, "<!--[\\s\\S]*?-->", m => new string('\n', m.Value.Count(c => c == '\n')));
 
     private static IEnumerable<string> Refs(string relativePath)
     {
@@ -44,9 +54,10 @@ public class ThemeTokenParityTests
     public void High_contrast_scheme_has_the_same_keys_as_light()
     {
         // The High Contrast scheme also carries the logo palette colours; the parity that matters is the
-        // semantic brushes every theme must define.
-        var light = Keys("Schemes/Light.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal));
-        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal));
+        // semantic brushes every theme must define. Crystal.Shadow.* is included since round-15
+        // F15-DSGN-08 so HC cannot silently drop a shadow effect or its tint.
+        var light = Keys("Schemes/Light.xaml").Where(k => (k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal)) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
+        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => (k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal)) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
 
         Assert.NotEmpty(highContrast);
         Assert.Equal(light.OrderBy(x => x), highContrast.OrderBy(x => x));
@@ -62,8 +73,14 @@ public class ThemeTokenParityTests
             .Distinct()
             .ToList();
 
-        var foreign = colors
-            .Where(c => !c.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal) && c != "#000000")
+        // Literal black is exempt only for the two keys that legitimately carry it
+        // (round-15 F15-DSGN-08): any other brush silently turning literal black fails here.
+        var literalBlackKeys = new HashSet<string>(StringComparer.Ordinal) { "Crystal.Brush.Overlay", "Crystal.Shadow.Color" };
+        var foreign = _colorRegex.Matches(text).Cast<Match>()
+            .Where(m => !(m.Groups[2].Value.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal)
+                          || (m.Groups[2].Value == "#000000" && literalBlackKeys.Contains(m.Groups[1].Value))))
+            .Select(m => m.Groups[1].Value + " = " + m.Groups[2].Value)
+            .Distinct()
             .ToList();
         Assert.True(foreign.Count == 0, "High Contrast scheme colors outside SystemColors: " + string.Join(", ", foreign));
 
@@ -196,6 +213,17 @@ public class ThemeTokenParityTests
 
             var neutral = Assert.IsType<SolidColorBrush>(theme["Crystal.Brush.Palette.Neutral.9"]);
             Assert.Equal(SystemColors.WindowTextColor, neutral.Color);
+
+            // Every Light palette color must generate its HC palette brush (round-15
+            // F15-DSGN-08): the generation loop keys off Crystal.Palette.* names, so check
+            // the whole suffix set, not one representative key.
+            var paletteKeys = Keys("Palette/Palette.Light.xaml");
+            Assert.NotEmpty(paletteKeys);
+            foreach (var paletteKey in paletteKeys)
+            {
+                var brushKey = "Crystal.Brush.Palette." + paletteKey.Substring("Crystal.Palette.".Length);
+                Assert.IsType<SolidColorBrush>(theme[brushKey]);
+            }
         });
     }
 

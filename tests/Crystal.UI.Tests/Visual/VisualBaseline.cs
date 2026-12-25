@@ -71,11 +71,14 @@ internal static class VisualBaseline
         }
 
         var width = expected.Width;
-        var (diffPixels, maxDelta, alignment) = CompareFor(
+        var (diffPixels, maxDelta, alignment, comparedPixels) = CompareFor(
             name, expected.Pixels, width, expected.Height,
             actual.Pixels, actual.Height);
 
-        var total = (long)width * Math.Min(expected.Height, actual.Height);
+        // The allowance is computed from the compared area of the winning candidate, not
+        // from the full shared height (round-15 F15-QA-01): rows a candidate does not compare
+        // must not inflate the allowance for the pixels it does.
+        var total = comparedPixels;
         var allowed = (long)(total * VisualTestHost.AllowedDiffFraction);
 
         if (diffPixels < 0 || diffPixels > allowed)
@@ -84,7 +87,7 @@ internal static class VisualBaseline
             File.WriteAllBytes(actualPath, actualPng);
 
             Assert.Fail(
-                $"The visual image '{name}' differs from the baseline: {diffPixels} pixels out of {total} " +
+                $"The visual image '{name}' differs from the baseline: {diffPixels} pixels out of {total} compared " +
                 $"differ (allowed {allowed}), maximum channel deviation {maxDelta}; alignment: {alignment}. " +
                 $"If the change is intentional, replace {Path.GetFileName(baselinePath)} with {Path.GetFileName(actualPath)} " +
                 $"and describe the change in CHANGELOG.");
@@ -92,10 +95,12 @@ internal static class VisualBaseline
     }
 
     /// <summary>Whether the bounded vertical alignment search may run for this case
-    /// (round-14 F14-QA-02): only the TreeView demo pages have observed runner-image height
-    /// drift (8px on 2026-12-25); every other case compares strictly top-aligned.</summary>
+    /// (round-14 F14-QA-02, exact-set since round-15 F15-QA-01): only the TreeView demo pages
+    /// (baseline name "treeview" in the views and views-dark folders) have observed runner-image height
+    /// drift (8px on 2026-12-25); every other case compares strictly top-aligned, and a name that
+    /// merely contains "treeview" no longer inherits the search.</summary>
     internal static bool HeightDriftAllowedFor(string name)
-        => name.IndexOf("treeview", StringComparison.OrdinalIgnoreCase) >= 0;
+        => string.Equals(name, "treeview", StringComparison.Ordinal);
 
     // Pixel comparison with a bounded vertical alignment search (round-13 follow-up,
     // allowlisted since round-14 F14-QA-02): when the
@@ -103,7 +108,7 @@ internal static class VisualBaseline
     // (e.g. a card's bottom border) by the drift amount, so a naive top-aligned compare reports
     // the shifted edges as differences. Equal-height renders always compare strictly at shift 0;
     // only drifted renders search shifts, and a genuine content change matches at no shift.
-    internal static (long DiffPixels, int MaxDelta, string Alignment) CompareFor(
+    internal static (long DiffPixels, int MaxDelta, string Alignment, long ComparedPixels) CompareFor(
         string name, byte[] expected, int width, int expectedHeight,
         byte[] actual, int actualHeight)
     {
@@ -119,20 +124,30 @@ internal static class VisualBaseline
             Buffer.BlockCopy(expected, 0, expectedStrict, 0, strictLength);
             Buffer.BlockCopy(actual, 0, actualStrict, 0, strictLength);
             var (diff, delta) = VisualTestHost.Compare(expectedStrict, width, baseHeight, actualStrict, width, baseHeight);
+            // Rows beyond the shared area are examined too (round-15 F15-QA-01): every pixel of
+            // the taller image's trailing band counts as differing, so a regression confined to
+            // the added/removed bottom rows cannot hide in the trimmed area.
+            if (expectedHeight != actualHeight)
+                diff += (long)Math.Abs(expectedHeight - actualHeight) * width;
             return (diff, delta, expectedHeight == actualHeight
                 ? "strict (equal heights)"
-                : "strict top-aligned (height drift not allowlisted for this case)");
+                : "strict top-aligned (height drift not allowlisted for this case; trailing rows counted as differing)",
+                (long)width * baseHeight);
         }
 
         var bestDiff = long.MaxValue;
         var bestDelta = int.MaxValue;
         var bestMode = "none";
+        var bestCompared = 0L;
+        var observedDelta = Math.Abs(expectedHeight - actualHeight);
 
         // Trailing-growth candidate: the content is top-aligned and identical, only the bottom
         // edge moved (extra whitespace inside the enclosing card), so no global shift aligns
         // both edges. Compare the shared top area without the bottom drift band(s) where the
         // shifted edge lives; equal-height renders never take this path.
-        var croppedHeight = baseHeight - (2 * HeightDrift);
+        // The exclusion scales with the observed drift (round-15 F15-QA-01), not a fixed
+        // 2*HeightDrift band: a 1px drift must not exempt the bottom 32 rows from comparison.
+        var croppedHeight = baseHeight - observedDelta;
         if (croppedHeight > 0)
         {
             var length = croppedHeight * width * 4;
@@ -145,7 +160,8 @@ internal static class VisualBaseline
             {
                 bestDiff = diff;
                 bestDelta = delta;
-                bestMode = $"trailing-crop (bottom {2 * HeightDrift} rows excluded from both)";
+                bestMode = $"trailing-crop (bottom {observedDelta} rows excluded, the observed drift)";
+                bestCompared = (long)width * croppedHeight;
             }
         }
         for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
@@ -167,6 +183,7 @@ internal static class VisualBaseline
                 bestDiff = diff;
                 bestDelta = delta;
                 bestMode = $"shift {shift} px";
+                bestCompared = (long)width * cmpHeight;
                 if (diff == 0)
                 {
                     break;
@@ -174,6 +191,6 @@ internal static class VisualBaseline
             }
         }
 
-        return (bestDiff, bestDelta, bestMode);
+        return (bestDiff, bestDelta, bestMode, bestCompared);
     }
 }

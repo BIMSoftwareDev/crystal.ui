@@ -36,6 +36,15 @@ public class TemplateViewGoldenTests
         }
         catch (System.Reflection.ReflectionTypeLoadException ex)
         {
+            // A template type that fails to load must not silently drop out of the derivation
+            // (round-15 F15-QA-04): any loader failure mentioning a CrystalRevitPlugin type
+            // fails here instead of shrinking the derived set behind the pinned baselines.
+            var templateFailures = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
+                .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
+                .Select(e => e!.GetType().Name + ": " + e!.Message)
+                .ToArray();
+            Assert.True(templateFailures.Length == 0,
+                "Template types failed to load and would be invisible to the golden derivation: " + string.Join(" | ", templateFailures));
             types = ex.Types.Where(t => t is not null).ToArray()!;
         }
 

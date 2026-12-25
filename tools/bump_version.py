@@ -395,7 +395,8 @@ def check() -> int:
                 elif name.startswith(("src/Crystal.UI/", "tests/Crystal.UI.Tests/",
                                        "tests/Crystal.UI.TemplateHost/")):
                     if (name.endswith((".cs", ".xaml", ".resx"))
-                            or name.endswith("Themes/Resources/Icons.json")):
+                            or "/Themes/Resources/" in name
+                            or name.endswith((".props", ".targets"))):
                         changed.append(name)
                     elif name.endswith(".csproj") and _csproj_content_changed(name):
                         changed.append(name)
@@ -406,7 +407,7 @@ def check() -> int:
             _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
                             "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
                             "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
-                            "matrix", "fail-fast")
+                            "matrix", "fail-fast", "actions/checkout", "cache:", "concurrency")
             if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
                    for pattern in _ci_patterns):
                 changed.append(".github/workflows/ci.yml (test/coverage step lines)")

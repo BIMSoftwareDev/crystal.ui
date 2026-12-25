@@ -18,6 +18,7 @@ public class EnglishOnlyTests
         ".cs", ".xaml", ".md", ".py", ".json", ".csproj", ".props", ".targets",
         ".yml", ".yaml", ".html", ".css", ".svg", ".txt", ".addin", ".slnx", ".resx",
         ".config", ".editorconfig", ".gitignore", ".gitattributes",
+        ".xml", ".ps1", ".sh", ".bat", ".cmd",
     };
 
     /// <summary>The only files that may carry Russian text: the localization resources.</summary>

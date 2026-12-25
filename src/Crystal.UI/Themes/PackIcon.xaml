@@ -67,6 +67,12 @@
         <Setter Property="Size" Value="24" />
     </Style>
 
+    <!--
+      The Width/Height ladder below (24/28/32/36/44) IS the PackIconContainer size scale
+      definition, like Metrics.xaml itself; the per-size IconSize steps (12/16/24) are its
+      optical counterparts and stay literal by design (round-15 F15-DSGN-09). Tokenizing
+      them is deferred with the setter-form literal migration (round-15 slice 15-D).
+    -->
     <Style TargetType="{x:Type controls:PackIcon}" BasedOn="{StaticResource Crystal.PackIcon}" />
 
     <ControlTemplate x:Key="Crystal.PackIconContainer.Template" TargetType="{x:Type controls:PackIconContainer}">

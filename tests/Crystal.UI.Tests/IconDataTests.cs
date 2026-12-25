@@ -15,7 +15,9 @@ public class IconDataTests
     private static readonly Regex _fractionDigits = new(@"\.\d{2,}", RegexOptions.Compiled);
 
     // A build with -p:CrystalUI_IconsJson=<subset> embeds fewer icons on purpose; the full-set checks
-    // are about the repository's own Icons.json, so they return early for such a build.
+    // are about the repository's own Icons.json, so they return early for such a build. The
+    // comparison is separator-insensitive and the metadata must exist (round-15 F15-QA-08):
+    // a forward-slash default must not flip the full-set checks to vacuous passes.
     private static bool IsIconSubset()
     {
         var metadata = typeof(PackIconDataFactory).Assembly
@@ -23,8 +25,11 @@ public class IconDataTests
             .Cast<System.Reflection.AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "CrystalUI.IconsJson");
 
-        return metadata is not null
-            && !string.Equals(metadata.Value, @"Themes\Resources\Icons.json", StringComparison.OrdinalIgnoreCase);
+        Assert.NotNull(metadata);
+        var value = metadata!.Value.Replace('\\', '/').Trim();
+        while (value.StartsWith("./", StringComparison.Ordinal))
+            value = value.Substring(2);
+        return !string.Equals(value, "Themes/Resources/Icons.json", StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

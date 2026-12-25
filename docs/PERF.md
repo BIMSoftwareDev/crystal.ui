@@ -20,12 +20,12 @@ The table below is transcribed from run `51815331323` (commit `4571f02b92a98b3f4
 
 Allocation budgets (round-14 F14-PERF-04; one warm call each, net48 has no `GC.GetTotalAllocatedBytes` and reports n/a):
 
-| Allocation | net8.0-windows | net10.0-windows | net48 | Budget asserted |
+| Allocation | net8.0-windows | net10.0-windows | net48 | Budget asserted | Headroom (worst leg) |
 | --- | ---: | ---: | ---: | --- |
-| Icons parse | 17.0 MB | 26.6 MB | n/a | 48 MB |
-| Theme build (cache cleared) | 18.7 MB | 18.5 MB | n/a | 24 MB |
-| 50 Cards create+resize | 3.6 MB | 3.6 MB | n/a | 24 MB |
-| Theme switch (one warm SetTheme) | 0.5 MB | 0.6 MB | n/a | 6 MB |
+| Icons parse | 17.0 MB | 26.6 MB | n/a | 48 MB | 1.8× |
+| Theme build (cache cleared) | 18.7 MB | 18.5 MB | n/a | 24 MB | 1.3× |
+| 50 Cards create+resize | 3.6 MB | 3.6 MB | n/a | 24 MB | 6.7× |
+| Theme switch (one warm SetTheme) | 0.5 MB | 0.6 MB | n/a | 6 MB | 10× |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
 `startup-perf-*.md` file next to the test assembly. The test legs collect the files into their
@@ -38,11 +38,12 @@ leg there is no summary — read the artifacts instead).
 Every measurement warms up first (untimed) and then takes the minimum of three runs; timings are fractional milliseconds (`Elapsed.TotalMilliseconds`) so sub-millisecond costs stay visible. The theme measurement clears the per-thread shared-dictionary cache before each timed build, so it times the parse the first theme in a process pays, regardless of test order (round-5/6 lineage). The icon-index memory is asserted too: under 3.1M chars of path data (the roughly 2.89M chars are kept for the process lifetime, about 5.8 MB as UTF-16).
 
 - `Icons.json` parses in under 400 ms.
-- The theme builds in under 200 ms on net8/net48 and 350 ms on net10, cache cleared per timed build.
+- Each theme variant builds in under 200 ms on net8/net48 and 350 ms on net10, cache cleared per timed build (Light, Dark and HighContrast timed separately since round-15 F15-PERF-01; the table quotes Light, the startup-perf theme summary quotes all three).
 - A `CrystalWindow` costs less than half of the theme build measured by the same run — with a **1 ms floor** — and under an absolute ceiling of a quarter of the theme budget (50 ms net8/net48, 87 ms net10), so a window regressing toward a full theme build fails even if the theme build also regressed. The window test also asserts its own theme measurement against the theme budget. The window timing is ApplyTemplate plus a Measure/Arrange pass on a shared theme, not a real Show (round-8 F8-PERF-02).
 - 50 default-elevation `Card`s: construction + first render (fresh cards each repetition, construction timed — round-9 F9-PERF-03; one shared size, so shadow masks are warm after the first repetition; the cold first repetition is reported in the summary line but not hard-asserted (first-render JIT on a shared runner is not a library budget)) is asserted under 600 ms, and a subsequent resize to 50 distinct fractional sizes per card (round-14 F14-PERF-03: non-round sizes asserted distinct in the test, shadow-mask cache cleared before each timed repetition so each rep pays 50 mask builds) is asserted under 300 ms.
 - Theme switching (Light↔Dark) is measured over a shown, populated window (cards, a list box and a data grid) with a render pump after each switch, per direction (round-9 F9-PERF-04), asserted under 150 ms each. Round-14 F14-PERF-01 methodology: warmup switches are pumped once, the first timed pair is a discarded settle rep, minima come from the next three pairs, and the SetTheme-only duration (pump excluded) is asserted under its own 80 ms sub-budget. If only the pumped total fails on `windows-latest` while the SetTheme-only sub-budget passes comfortably, the sanctioned response is one isolated rerun of that single test; a failure that repeats on the rerun blocks merge — the 150 ms budget is not raised for slow pools.
-- Allocation budgets (round-14 F14-PERF-04; net8/net10 via `GC.GetTotalAllocatedBytes`, net48 reports n/a because the API does not exist there): one warm Icons.json parse under 48 MB, one cache-cleared theme build under 24 MB, 50-Card create+resize under 24 MB, one warm theme switch under 6 MB.
+- Allocation budgets (round-14 F14-PERF-04; net8/net10 via `GC.GetTotalAllocatedBytes`, net48 reports n/a because the API does not exist there): one warm Icons.json parse under 48 MB, one cache-cleared Light/Dark theme build under 24 MB each, 50-Card create+resize under 24 MB, one warm theme switch under 6 MB per direction (round-15 F15-PERF-02: both directions probed; budgets unchanged, headroom recorded in the allocation table).
+- The currency guard cannot see the `windows-latest` runner image changing behind its label (round-15 F15-PERF-03): a sudden across-the-board shift at a constant diff is an image change; re-record before trusting the table.
 - TreeView absent pending selection (round-14 F14-PERF-02): settling an absent `BindableSelectedItem` on a 610-node tree to its armed/quiescent state is asserted under 750 ms (hard ceiling for slow pools; the recorded best-of-3 is read against a 250 ms charter target).
 - Cache-cleared `PackIcon` geometry re-parses (the 18 longest path-data kinds, `None` excluded, index warm — round-9 F9-PERF-05, de-biased in round 12) are asserted under 25 ms.
 - Showing a `CrystalWindow` — layered-window creation, a render tick and an offscreen render, close — is asserted under 500 ms.

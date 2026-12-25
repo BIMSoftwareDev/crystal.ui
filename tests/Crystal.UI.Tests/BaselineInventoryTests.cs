@@ -42,6 +42,14 @@ public class BaselineInventoryTests
         "", "views", "views-dark", "samples", "template"
     }.Select(f => new object[] { f });
 
+    // Independent size pins (round-15 F15-QA-09): expected names are derived from the case
+    // lists, so deleting a case together with its PNG kept this inventory green. The counts
+    // are pinned here separately; growing a folder is a deliberate edit to this table.
+    private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)
+    {
+        [""] = 8, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2,
+    };
+
     [Fact]
     public void No_golden_folder_is_left_out()
     {
@@ -74,6 +82,7 @@ public class BaselineInventoryTests
     public void Golden_folder_holds_exactly_the_baselines_of_the_test_cases(string folder)
     {
         var expected = ExpectedFor(folder);
+        Assert.Equal(PinnedCounts[folder], expected.Length);
         var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
         Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
 

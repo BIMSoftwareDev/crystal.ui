@@ -179,4 +179,28 @@ public sealed class TemplateHostCompletenessTests
         var unaccountedHelpers = PureTemplateHelpers.Where(n => !hostAccounted.Contains(n)).ToArray();
         Assert.True(unaccountedHelpers.Length == 0, $"Pinned pure helpers not accounted for in TemplateHost: {string.Join(", ", unaccountedHelpers)}");
     }
+
+    [Fact]
+    public void Project_includes_are_unconditional_and_default_items_stay_opted_out()
+    {
+        // Round-15 F15-QA-06: the include inventories read only Include attributes, so a
+        // Condition, Remove or Update on a Compile/Page item (or re-enabling default items)
+        // would silently shrink what Release CI compiles while every inventory stays green.
+        var root = RepoRoot();
+        foreach (var project in new[]
+                 {
+                     Path.Combine(root, "tests", "Crystal.UI.LogicTests", "Crystal.UI.LogicTests.csproj"),
+                     Path.Combine(root, "tests", "Crystal.UI.TemplateHost", "Crystal.UI.TemplateHost.csproj"),
+                 })
+        {
+            var doc = XDocument.Load(project);
+            Assert.Equal("false", doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "EnableDefaultItems")?.Value);
+            var offenders = doc.Descendants()
+                .Where(e => e.Name.LocalName is "Compile" or "Page")
+                .Where(e => e.Attribute("Condition") is not null || e.Attribute("Remove") is not null || e.Attribute("Update") is not null)
+                .Select(e => e.Name.LocalName + " " + (e.Attribute("Include")?.Value ?? e.Attribute("Remove")?.Value ?? e.Attribute("Update")?.Value ?? "?"))
+                .ToArray();
+            Assert.True(offenders.Length == 0, $"{Path.GetFileName(project)} carries conditional or removing Compile/Page items the inventories cannot see: {string.Join(", ", offenders)}");
+        }
+    }
 }

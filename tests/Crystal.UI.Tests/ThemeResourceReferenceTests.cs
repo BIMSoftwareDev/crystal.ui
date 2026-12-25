@@ -28,7 +28,7 @@ public class ThemeResourceReferenceTests
         var keys = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var file in XamlFiles())
-            foreach (Match m in _keyRegex.Matches(File.ReadAllText(file)))
+            foreach (Match m in _keyRegex.Matches(StripXamlComments(File.ReadAllText(file))))
                 keys.Add(m.Groups[1].Value);
 
         var themingDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Theming");
@@ -55,7 +55,7 @@ public class ThemeResourceReferenceTests
 
         foreach (var file in XamlFiles())
         {
-            foreach (Match m in _refRegex.Matches(File.ReadAllText(file)))
+            foreach (Match m in _refRegex.Matches(StripXamlComments(File.ReadAllText(file))))
             {
                 var key = m.Groups[1].Value;
 
@@ -81,7 +81,7 @@ public class ThemeResourceReferenceTests
                 rel.StartsWith("Tokens/", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            var lines = File.ReadAllLines(file);
+            var lines = StripXamlComments(File.ReadAllText(file)).Split('\n');
             for (var i = 0; i < lines.Length; i++)
             {
                 if (_hexRegex.IsMatch(lines[i]))
@@ -125,7 +125,7 @@ public class ThemeResourceReferenceTests
                 var rx = new Regex(attribute + "=\"\\{DynamicResource ([A-Za-z0-9_.]+)\\}\"");
                 foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
                 {
-                    foreach (Match match in rx.Matches(File.ReadAllText(file)))
+                    foreach (Match match in rx.Matches(StripXamlComments(File.ReadAllText(file))))
                     {
                         var key = match.Groups[1].Value;
                         var value = Application.Current.TryFindResource(key);
@@ -153,9 +153,14 @@ public class ThemeResourceReferenceTests
     [Fact]
     public void Banner_metric_tokens_use_dynamic_resource()
     {
-        var xaml = File.ReadAllText(Path.Combine(RepoPaths.ThemesDir, "Banner.xaml"));
+        var xaml = StripXamlComments(File.ReadAllText(Path.Combine(RepoPaths.ThemesDir, "Banner.xaml")));
         var rx = new Regex(@"{StaticResource\s+Crystal\.(ControlHeight|FontFamily|FontSize|FontWeight|Icon\.|Opacity\.|BorderThickness|Margin\.|Padding\.|Spacing\.)");
         Assert.DoesNotMatch(rx, xaml);
     }
 
+
+    // XAML comments are not definitions or references (round-15 F15-QA-07): strip them
+    // (preserving newlines for line numbers) before every regex scan in this file.
+    private static string StripXamlComments(string text)
+        => Regex.Replace(text, "<!--[\\s\\S]*?-->", m => new string('\n', m.Value.Count(c => c == '\n')));
 }

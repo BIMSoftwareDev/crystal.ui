@@ -34,6 +34,9 @@ public class PublicApiSnapshotTests
         }
 
         var expected = File.ReadAllText(SnapshotPath).Replace("\r\n", "\n");
+        var snapshotBytes = File.ReadAllBytes(SnapshotPath);
+        Assert.True(snapshotBytes.Length < 3 || !(snapshotBytes[0] == 0xEF && snapshotBytes[1] == 0xBB && snapshotBytes[2] == 0xBF),
+            "PublicApi.snapshot.txt must not carry a UTF-8 BOM (the committed form is BOM-less; round-15 F15-QA-11)");
         if (expected == actual)
             return;
 

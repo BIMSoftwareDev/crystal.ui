@@ -115,12 +115,13 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 57
+          $expectedTotal = 58
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected ${expectedTotal}/${expectedTotal}: a counters/results disagreement must not pass the gate (F14-QA-11)"
           }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
+          if (@([Linq.Enumerable]::Distinct([string[]]$actual, [StringComparer]::Ordinal)).Count -ne $actual.Count) { throw "LogicTests trx contains duplicate test names (F15-QA-10)" }
           $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
           if ($expectedNames.Count -ne $expectedTotal) { throw "Pinned LogicTests list has $($expectedNames.Count) names, expected $expectedTotal" }
           $sortedPins = @($expectedNames)
@@ -209,7 +210,7 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 57
+          expected_total = 58
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
@@ -362,6 +363,10 @@ jobs:
               $failed = $true
             }
             $seen[$file.BaseName] = [int]$c.total
+            if ([int]$c.passed -ne [int]$c.total -or [int]$c.error -ne 0 -or [int]$c.inconclusive -ne 0 -or [int]$c.notRunnable -ne 0 -or [int]$c.disconnected -ne 0) {
+              $summary += ("{0}: counters passed={1} total={2} error={3} inconclusive={4} notRunnable={5} disconnected={6} disagree with the results (F15-QA-03)" -f $file.BaseName, $c.passed, $c.total, $c.error, $c.inconclusive, $c.notRunnable, $c.disconnected)
+              $failed = $true
+            }
             $namesFile = ".github/test-names/$($file.BaseName).txt"
             if (-not (Test-Path $namesFile)) {
               # Fail closed: a missing pin list must never skip the name check (round-11 F11-QA-01).
@@ -376,6 +381,10 @@ jobs:
               $distinctNames = @([Linq.Enumerable]::Distinct([string[]]$actualNames, [StringComparer]::Ordinal))
               if ($distinctNames.Count -ne $actualNames.Count) {
                 $summary += ("{0}: duplicate test names in trx ({1} names, {2} distinct)" -f $file.BaseName, $actualNames.Count, $distinctNames.Count)
+                $failed = $true
+              }
+              if ($actualNames.Count -ne [int]$c.total) {
+                $summary += ("{0}: trx result count {1} does not match counters.total {2} (F15-QA-03)" -f $file.BaseName, $actualNames.Count, $c.total)
                 $failed = $true
               }
               $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })

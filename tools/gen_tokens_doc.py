@@ -139,7 +139,43 @@ def parse_radius_rows() -> list[tuple[str, str, float]]:
     return rows
 
 
+
+def _xml_keys(path: Path) -> list[str]:
+    import xml.etree.ElementTree as ET
+
+    root = ET.parse(path).getroot()
+    keys = []
+    for element in root.iter():
+        key = element.attrib.get("{http://www.w3.org/2006/xaml}Key")
+        if key:
+            keys.append(key)
+    return keys
+
+
+def _assert_parser_covers_xml() -> None:
+    """Fail loud when a token element's spelling is invisible to the regex parsers
+    (round-15 F15-DSGN-07): every x:Key in the scheme/palette/metrics files must be
+    represented in the parsed rows, or the generated glossary silently drops it."""
+    checks = []
+    for name in ("Light", "Dark", "HighContrast"):
+        parsed = {key for _, key, _, _ in parse_scheme(_SCHEME_FILES[name])}
+        xml_keys = {k for k in _xml_keys(_SCHEME_FILES[name]) if k.startswith("Crystal.Brush.")}
+        checks.append((f"Schemes/{name}.xaml brushes", xml_keys, parsed))
+    for name in ("Light", "Dark"):
+        parsed = set(parse_palette(_PALETTE_FILE[name]))
+        xml_keys = {k for k in _xml_keys(_PALETTE_FILE[name]) if k.startswith("Crystal.Palette.")}
+        checks.append((f"Palette/{name}", xml_keys, parsed))
+    checks.append(("Metrics.xaml", set(_xml_keys(_METRICS)), {key for _, key, _ in parse_metrics(_METRICS)}))
+    for label, xml_keys, parsed in checks:
+        missing = sorted(xml_keys - parsed)
+        if missing:
+            raise SystemExit(
+                f"gen_tokens_doc: {missing} in {label} are not recognized by the regex parsers; "
+                "extend the parsers so the glossary cannot silently drop tokens (round-15 F15-DSGN-07)"
+            )
+
 def build() -> str:
+    _assert_parser_covers_xml()
     palettes = {name: parse_palette(path) for name, path in _PALETTE_FILE.items()}
     schemes = {name: parse_scheme(path) for name, path in _SCHEME_FILE.items()}
 

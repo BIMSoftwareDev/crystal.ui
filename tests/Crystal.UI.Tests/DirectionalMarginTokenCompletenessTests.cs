@@ -57,6 +57,36 @@ public class DirectionalMarginTokenCompletenessTests
                 Assert.Equal(key, field!.GetRawConstantValue());
             }
         }
+
+        // Value pinning (round-15 F15-DSGN-03): presence alone let a transposed side or a
+        // typoed step pass. Parse the Thickness values and assert the full side x step matrix,
+        // the two non-matrix tokens, and the total Crystal.Margin.* key count.
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(metrics, "<Thickness\\s+x:Key=\"(Crystal\\.Margin\\.[^\"]+)\">\\s*([^<]+?)\\s*</Thickness>"))
+            values[match.Groups[1].Value] = match.Groups[2].Value.Trim();
+        Assert.Equal(36, values.Count);
+        var stepValues = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Dp2"] = 2, ["Dp6"] = 6, ["Xs"] = 4, ["Sm"] = 8, ["Md"] = 12, ["Lg"] = 16, ["Xl"] = 24,
+        };
+        foreach (var side in Sides)
+        {
+            foreach (var step in Steps)
+            {
+                var v = stepValues[step];
+                var expected = side switch
+                {
+                    "Left" => $"{v},0,0,0",
+                    "Top" => $"0,{v},0,0",
+                    "Right" => $"0,0,{v},0",
+                    _ => $"0,0,0,{v}",
+                };
+                Assert.Equal(expected, values[$"Crystal.Margin.{side}.{step}"]);
+            }
+        }
+
+        Assert.Equal("10,0,0,0", values["Crystal.Margin.Left.Dp10"]);
+        Assert.Equal("2,0,2,0", values["Crystal.Margin.Horizontal.Dp2"]);
     }
 
     private static IEnumerable<string> ThemeFilesExceptSchemes(string root)
@@ -83,7 +113,13 @@ public class DirectionalMarginTokenCompletenessTests
         // round 14 (Top.Xl, Right.Xl, Bottom.Dp6/Md/Xl) kept for parity.
         var root = RepoRoot();
         var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
-        var corpus = new StringBuilder();
+        // Real references only (round-15 F15-QA-07 + F15-DSGN-03): comments are stripped from
+        // both corpora, XAML consumption must be an actual {Dynamic|Static}Resource reference,
+        // and CS consumption a string literal or CrystalThemeKeys reference to the key. A key
+        // named only in a comment no longer counts as consumed; an allowlisted key that gained
+        // a consumer is flagged stale instead of silently staying pinned.
+        var xamlCorpus = new StringBuilder();
+        var csCorpus = new StringBuilder();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.xaml", SearchOption.AllDirectories)
                      .Concat(Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)))
         {
@@ -93,8 +129,16 @@ public class DirectionalMarginTokenCompletenessTests
                 continue;
             }
 
-            corpus.Append(File.ReadAllText(file));
-            corpus.Append('\n');
+            if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+            {
+                xamlCorpus.Append(StripXamlComments(File.ReadAllText(file)));
+                xamlCorpus.Append('\n');
+            }
+            else
+            {
+                csCorpus.Append(StripCsLineAndBlockComments(File.ReadAllText(file)));
+                csCorpus.Append('\n');
+            }
         }
 
         var allowList = new HashSet<string>(StringComparer.Ordinal)
@@ -107,12 +151,23 @@ public class DirectionalMarginTokenCompletenessTests
             "Crystal.Margin.Bottom.Md",
             "Crystal.Margin.Bottom.Xl",
         };
+        var xamlText = xamlCorpus.ToString();
+        var csText = csCorpus.ToString();
+        bool Consumed(string key) =>
+            xamlText.IndexOf("{DynamicResource " + key + "}", StringComparison.Ordinal) >= 0
+            || xamlText.IndexOf("{StaticResource " + key + "}", StringComparison.Ordinal) >= 0
+            || csText.IndexOf("\"" + key + "\"", StringComparison.Ordinal) >= 0
+            || csText.IndexOf(key.Replace("Crystal.Margin.", "Margins."), StringComparison.Ordinal) >= 0;
         foreach (Match match in Regex.Matches(metrics, "x:Key=\"(Crystal\\.Margin\\.[^\"]+)\""))
         {
             var key = match.Groups[1].Value;
-            if (!allowList.Contains(key))
+            if (allowList.Contains(key))
             {
-                Assert.Contains(key, corpus.ToString());
+                Assert.False(Consumed(key), $"Allowlisted margin token {key} now has a consumer; remove it from the allowlist (stale pin)");
+            }
+            else
+            {
+                Assert.True(Consumed(key), $"Margin token {key} has no consumer outside comments and is not on the documented allowlist");
             }
         }
 
@@ -193,4 +248,44 @@ public class DirectionalMarginTokenCompletenessTests
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
 
+
+    private static string StripXamlComments(string text)
+        => Regex.Replace(text, "<!--[\\s\\S]*?-->", m => new string('\n', m.Value.Count(c => c == '\n')));
+
+    private static string StripCsLineAndBlockComments(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] == '/' && i + 1 < text.Length && (text[i + 1] == '/' || text[i + 1] == '*'))
+            {
+                if (text[i + 1] == '/')
+                {
+                    while (i < text.Length && text[i] != '\n')
+                        i++;
+                }
+                else
+                {
+                    i += 2;
+                    while (i + 1 < text.Length && !(text[i] == '*' && text[i + 1] == '/'))
+                    {
+                        if (text[i] == '\n')
+                            result.Append('\n');
+                        i++;
+                    }
+
+                    i = Math.Min(i + 2, text.Length);
+                }
+
+                result.Append(' ');
+                continue;
+            }
+
+            result.Append(text[i]);
+            i++;
+        }
+
+        return result.ToString();
+    }
 }

@@ -71,6 +71,7 @@ Crystal.UI.Tests.DialogHostSlice12BTests.Throwing_closing_handler_cannot_block_t
 Crystal.UI.Tests.DialogHostSlice12BTests.Throwing_opened_handler_faults_the_show_and_closes_the_dialog
 Crystal.UI.Tests.DialogHostSlice12BTests.Vetoed_close_parameter_does_not_leak_into_a_later_bypass_close
 Crystal.UI.Tests.EnglishOnlyTests.No_cyrillic_text_outside_the_localization_files
+Crystal.UI.Tests.ExecutedCoverageInventoryTests.Snapshot_only_public_types_match_the_checked_in_inventory
 Crystal.UI.Tests.IconDataTests.Every_PackIconKind_except_None_has_path_data
 Crystal.UI.Tests.IconDataTests.Every_icon_path_parses_into_geometry
 Crystal.UI.Tests.IconDataTests.Icons_json_coordinates_have_at_most_one_decimal_digit
@@ -185,6 +186,7 @@ Crystal.UI.Tests.StartupPerformanceTests.Icon_data_parse_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Showing_a_crystal_window_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Theme_creation_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Theme_switch_fits_budget
+Crystal.UI.Tests.StartupPerformanceTests.TreeView_absent_pending_selection_settles_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Window_creation_fits_budget
 Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_merged_dictionary_source_resolves_to_a_theme_file
 Crystal.UI.Tests.ThemeDictionaryStructureTests.Every_static_resource_in_a_theme_dictionary_is_reachable_from_that_dictionary
@@ -450,3 +452,5 @@ Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "sho
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 96)
+Crystal.UI.Tests.VisualBaselineDriftTests.Drift_search_is_allowlisted_to_treeview_cases
+Crystal.UI.Tests.VisualBaselineDriftTests.Equal_heights_compare_strictly_even_for_allowlisted_cases

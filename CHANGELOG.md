@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.23.0] — 2026-12-25
+
+### Added
+
+- `CrystalStrings.NavigationRailItem` ("Navigation item {0} of {1}") in all 21 languages: the localized positional fallback automation name for rail toggles that have no label or meaningful icon name (round-13 F13-A11Y-01).
+
+### Changed
+
+- Navigation selection is runtime-safe: a selected item that becomes non-selectable clears the selection, a rejected programmatic assignment restores only a selectable previous item (or clears) without ping-pong recursion or re-firing `NavigationItemSelected`, and item collections are observed through `INotifyCollectionChanged` so concrete `ObservableCollection<NavigationItem>` / `ObservableCollection<FirstLevelNavigationItem>` no longer freeze (F13-CMP-01/F13-CMP-06).
+- Rail toggle names re-synthesize when `Label`/`Icon`/`IconTemplate` change and renumber when the item set changes; enum/PackIcon kind identifiers are no longer announced verbatim \u2014 authored string/named icons win and everything else gets the generic localized name, so a rail toggle is never unnamed (F13-CMP-07/F13-A11Y-01).
+- `DialogHost` closed handlers are isolated like the opened/closing ones: a throwing `DialogClosed` handler is traced and cannot strand the session or the Show task, whose completion is now unconditional (F13-CMP-02).
+- TreeView pending programmatic selection expands only the ancestor path when the data walk can see it, restores every unrelated branch it expanded on completion, and rolls `BindableSelectedItem` back to the actual selection when it gives up (F13-CMP-03). Vertical Slider ticks are verified placement-derived (TickBar has no `Orientation` property) with a height-tracking realized fact (F13-CMP-04).
+- ComboBox/DataGrid empty states re-announce across a dispatcher tick so UIA does not coalesce them into a net-zero change; the DataGrid handler now runs from `PART_ScrollViewer` (it was unreachable) and the dead empty template trigger is removed. The Snackbar reveal announcement stays checklist-verified in `docs/A11Y-FOCUS.md` (F13-CMP-05/F13-A11Y-02).
+- Theming affinity completed: reduced-motion subscribers are notified only after every queued refresh completes, from a captured dispatcher; elevation snapshots are single-flight per variant and shadow reads marshal to the application dispatcher; the fallback theme is held weakly and its insertion off the application dispatcher is declined with a trace (F13-ARCH-01/F13-ARCH-02/F13-ARCH-03).
+
 ## [1.22.0] — 2026-12-25
 
 ### Added

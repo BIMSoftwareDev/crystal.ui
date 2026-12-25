@@ -946,32 +946,32 @@ jobs:
           # asserted against the embedded streams. The icons hash is extracted from the built assembly.
           $resources = 'src/Crystal.UI/Themes/Resources'
           $hashOf = { param($relative) (Get-FileHash (Join-Path $resources $relative) -Algorithm SHA256).Hash.ToLowerInvariant() }
-          $u16be = { param($arr, $off) [int](($arr[$off] -shl 8) -bor $arr[$off + 1]) }
-          $u32be = { param($arr, $off) [long]((([long]$arr[$off] -shl 24) -bor ([long]$arr[$off + 1] -shl 16) -bor ([long]$arr[$off + 2] -shl 8) -bor $arr[$off + 3])) }
           $getTtfName = { param($relative, $wantId)
             $b = [System.IO.File]::ReadAllBytes((Join-Path $resources $relative))
-            $numTables = & $u16be $b 4
-            $nameOff = 0
+            $u16 = { param($o) [int]$b[$o] * 256 + [int]$b[$o + 1] }
+            $numTables = & $u16 4
+            $nameOff = [long]0
             for ($i = 0; $i -lt $numTables; $i++) {
               $rec = 12 + $i * 16
-              if ([System.Text.Encoding]::ASCII.GetString($b, $rec, 4) -eq 'name') { $nameOff = & $u32be $b ($rec + 8); break }
+              if ([System.Text.Encoding]::ASCII.GetString($b, $rec, 4) -eq 'name') {
+                $nameOff = ([long]$b[$rec + 8] -shl 24) -bor ([long]$b[$rec + 9] -shl 16) -bor ([long]$b[$rec + 10] -shl 8) -bor [long]$b[$rec + 11]
+                break
+              }
             }
             if ($nameOff -eq 0) { throw "SBOM: no name table in $relative" }
-            $count = & $u16be $b ($nameOff + 2)
-            $stringOff = $nameOff + (& $u16be $b ($nameOff + 4))
+            $count = & $u16 ($nameOff + 2)
+            $stringOff = $nameOff + (& $u16 ($nameOff + 4))
             $best = $null
             $bestRank = -1
             for ($i = 0; $i -lt $count; $i++) {
               $r = $nameOff + 6 + $i * 12
-              $platform = & $u16be $b $r
-              $nameId = & $u16be $b ($r + 6)
-              if ($nameId -ne $wantId) { continue }
-              $len = & $u16be $b ($r + 8)
-              $off = & $u16be $b ($r + 10)
+              $platform = & $u16 $r
+              if ((& $u16 ($r + 6)) -ne $wantId) { continue }
+              $len = & $u16 ($r + 8)
+              $start = $stringOff + (& $u16 ($r + 10))
               $rank = if ($platform -eq 3) { 3 } elseif ($platform -eq 1) { 2 } else { 1 }
               if ($rank -le $bestRank) { continue }
-              $rawBytes = [byte[]]($b[($stringOff + $off)..($stringOff + $off + $len - 1)])
-              $best = if ($platform -eq 1) { [System.Text.Encoding]::ASCII.GetString($rawBytes) } else { [System.Text.Encoding]::BigEndianUnicode.GetString($rawBytes) }
+              $best = if ($platform -eq 1) { [System.Text.Encoding]::ASCII.GetString($b, [int]$start, $len) } else { [System.Text.Encoding]::BigEndianUnicode.GetString($b, [int]$start, $len) }
               $bestRank = $rank
             }
             if ($best) { $best.TrimEnd([char]0) } else { $null }

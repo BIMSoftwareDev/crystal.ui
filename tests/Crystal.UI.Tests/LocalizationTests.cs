@@ -357,6 +357,28 @@ public class LocalizationTests
             "es:Dialog.Reject",
             "es:Dialog.ErrorTitle",
             "it:Dialog.Reject",
+            // Language-invariant numeric format pattern "{0} / {1}" (round-15 F15-I18N-04):
+            // identical in every satellite by design, not an untranslated copy.
+            "cs:TextBox.CharacterCounterFormat",
+            "da:TextBox.CharacterCounterFormat",
+            "de:TextBox.CharacterCounterFormat",
+            "es:TextBox.CharacterCounterFormat",
+            "fi:TextBox.CharacterCounterFormat",
+            "fr:TextBox.CharacterCounterFormat",
+            "hu:TextBox.CharacterCounterFormat",
+            "it:TextBox.CharacterCounterFormat",
+            "ja:TextBox.CharacterCounterFormat",
+            "ko:TextBox.CharacterCounterFormat",
+            "nb:TextBox.CharacterCounterFormat",
+            "nl:TextBox.CharacterCounterFormat",
+            "pl:TextBox.CharacterCounterFormat",
+            "pt:TextBox.CharacterCounterFormat",
+            "pt-BR:TextBox.CharacterCounterFormat",
+            "ru:TextBox.CharacterCounterFormat",
+            "sv:TextBox.CharacterCounterFormat",
+            "tr:TextBox.CharacterCounterFormat",
+            "zh-Hans:TextBox.CharacterCounterFormat",
+            "zh-Hant:TextBox.CharacterCounterFormat",
         };
         var neutral = ReadResx("Strings.resx");
         var copies = new List<string>();

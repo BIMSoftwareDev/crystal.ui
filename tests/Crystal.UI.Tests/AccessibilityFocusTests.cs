@@ -1352,7 +1352,12 @@ public class AccessibilityFocusTests
             return key == "Crystal.BorderThickness" || key == "Crystal.FocusVisual.FrameThickness";
         }
 
-        return false;
+        // Deferred/unresolved forms (markup-extension instances, deferred references):
+        // their text form still names the token.
+        var text = value?.ToString();
+        return text is not null
+               && (text.IndexOf("Crystal.BorderThickness", StringComparison.Ordinal) >= 0
+                   || text.IndexOf("Crystal.FocusVisual.FrameThickness", StringComparison.Ordinal) >= 0);
     }
 
 

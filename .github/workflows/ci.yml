@@ -957,8 +957,8 @@ jobs:
               if ([System.Text.Encoding]::ASCII.GetString($b, $rec, 4) -eq 'name') { $nameOff = & $u32be $b ($rec + 8); break }
             }
             if ($nameOff -eq 0) { throw "SBOM: no name table in $relative" }
-            $count = & $u16be $b $nameOff
-            $stringOff = $nameOff + (& $u16be $b ($nameOff + 2))
+            $count = & $u16be $b ($nameOff + 2)
+            $stringOff = $nameOff + (& $u16be $b ($nameOff + 4))
             $best = $null
             $bestRank = -1
             for ($i = 0; $i -lt $count; $i++) {

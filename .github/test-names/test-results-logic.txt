@@ -27,6 +27,7 @@ Crystal.UI.LogicTests.PendingRaiseQueueTests.TakeNext_is_fifo_and_reports_empty
 Crystal.UI.LogicTests.RevitPluginGuideTests.Revit_plugin_guide_snippets_match_the_shipped_template_shape
 Crystal.UI.LogicTests.TemplateHostCompletenessTests.Every_template_source_is_linked_into_TemplateHost_or_explicitly_excluded
 Crystal.UI.LogicTests.TemplateHostCompletenessTests.Every_test_project_source_is_included_in_its_own_project_and_pure_helpers_are_pinned
+Crystal.UI.LogicTests.TemplateHostCompletenessTests.Project_includes_are_unconditional_and_default_items_stay_opted_out
 Crystal.UI.LogicTests.ToleranceValidationTests.Finite_non_negative_values_are_accepted(text: " 10 ", expected: 10)
 Crystal.UI.LogicTests.ToleranceValidationTests.Finite_non_negative_values_are_accepted(text: "+3.25", expected: 3.25)
 Crystal.UI.LogicTests.ToleranceValidationTests.Finite_non_negative_values_are_accepted(text: "0", expected: 0)

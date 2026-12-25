@@ -1,12 +1,14 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -15,12 +17,12 @@ namespace Crystal.UI.Controls
     {
         private bool _railContainerHooked;
 
-        // Items already traced as unnameable, so container regeneration does not spam the trace.
-        private readonly HashSet<INavigationItem> _unnamedRailItems = [];
-
         private readonly HashSet<INavigationItem> _railObservedItems = [];
 
-        private readonly HashSet<ToggleButton> _railSynthesizedToggles = [];
+        // Items whose toggle currently carries a rail-synthesized automation name, keyed by
+        // item (round-13 F13-CMP-07/F13-A11Y-01): keying by toggle stranded stale names when
+        // containers recycled or icons changed underneath a toggle.
+        private readonly HashSet<INavigationItem> _railSynthesizedItems = [];
 
         private bool _railRetryScheduled;
 
@@ -57,6 +59,28 @@ namespace Crystal.UI.Controls
             }
 
             NavigationItemsControl.ItemsSource = navigationItems;
+
+            // Prune rail subscriptions/names for items the replacement dropped (round-13
+            // F13-CMP-07): removed items must not stay subscribed (or referenced) for the
+            // control's lifetime.
+            var currentItems = new HashSet<INavigationItem>(navigationItems);
+            foreach (var observed in _railObservedItems.ToList())
+            {
+                if (!currentItems.Contains(observed))
+                {
+                    if (observed is INotifyPropertyChanged notifyingItem)
+                    {
+                        notifyingItem.PropertyChanged -= OnRailItemPropertyChanged;
+                    }
+
+                    _railObservedItems.Remove(observed);
+                }
+            }
+
+            // Positional generic names embed the item count, so a changed set re-synthesizes
+            // every name on the apply pass below instead of keeping stale numbering.
+            _railSynthesizedItems.Clear();
+
             TrackItems(new List<INavigationItem>(navigationItems));
 
             foreach (var navigationItem in navigationItems)
@@ -103,9 +127,10 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            foreach (var item in NavigationItemsControl.Items)
+            var items = NavigationItemsControl.Items;
+            for (var i = 0; i < items.Count; i++)
             {
-                if (item is not FirstLevelNavigationItem navigationItem)
+                if (items[i] is not FirstLevelNavigationItem navigationItem)
                 {
                     continue;
                 }
@@ -139,6 +164,9 @@ namespace Crystal.UI.Controls
 
                 if (!string.IsNullOrWhiteSpace(navigationItem.Label))
                 {
+                    // A real label supersedes any synthesized name (round-13 F13-CMP-07):
+                    // forget the synthesis so clearing the label later re-synthesizes.
+                    _railSynthesizedItems.Remove(navigationItem);
                     if (AutomationProperties.GetName(toggle) != navigationItem.Label)
                     {
                         AutomationProperties.SetName(toggle, navigationItem.Label);
@@ -147,27 +175,22 @@ namespace Crystal.UI.Controls
                     continue;
                 }
 
-                if (_railSynthesizedToggles.Contains(toggle))
+                if (_railSynthesizedItems.Contains(navigationItem))
                 {
                     continue;
                 }
 
-                var synthesizedName = SynthesizeRailItemName(navigationItem, toggle);
-                if (synthesizedName is not null)
-                {
-                    // Deterministic against binding timing (round-12 F12-CMP-12 follow-up):
-                    // the template's {Binding Label} would re-push its null over a plain
-                    // SetName whenever it (re)evaluates, so the synthesized name replaces the
-                    // binding; later Label changes re-apply through OnRailItemPropertyChanged.
-                    System.Windows.Data.BindingOperations.ClearBinding(toggle, AutomationProperties.NameProperty);
-                    AutomationProperties.SetName(toggle, synthesizedName);
-                    _railSynthesizedToggles.Add(toggle);
-                }
-                else if (_unnamedRailItems.Add(navigationItem))
-                {
-                    System.Diagnostics.Trace.TraceWarning(
-                        $"Crystal.UI: Navigation rail item '{navigationItem.GetType().Name}' has no Label and no icon to synthesize an automation name from; the rail toggle will be unnamed. Set Label explicitly.");
-                }
+                // Always yields a name (round-13 F13-A11Y-01): an authored shape (string icon,
+                // named element/descendant) wins, otherwise the localized positional generic
+                // name \u2014 a rail toggle is never left unnamed.
+                var synthesizedName = SynthesizeRailItemName(navigationItem, toggle, i, items.Count);
+                // Deterministic against binding timing (round-12 F12-CMP-12 follow-up):
+                // the template's {Binding Label} would re-push its null over a plain
+                // SetName whenever it (re)evaluates, so the synthesized name replaces the
+                // binding; later Label/Icon changes re-apply through OnRailItemPropertyChanged.
+                System.Windows.Data.BindingOperations.ClearBinding(toggle, AutomationProperties.NameProperty);
+                AutomationProperties.SetName(toggle, synthesizedName);
+                _railSynthesizedItems.Add(navigationItem);
             }
         }
 
@@ -176,6 +199,30 @@ namespace Crystal.UI.Controls
             if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(NavigationItem.Label))
             {
                 ApplySynthesizedRailNames();
+            }
+            else if (e.PropertyName == nameof(NavigationItem.Icon) || e.PropertyName == nameof(NavigationItem.IconTemplate))
+            {
+                // An icon swap must re-synthesize (round-13 F13-CMP-07/F13-A11Y-01): forget the
+                // previous synthesized name first, otherwise the pass skips this item as done.
+                // The realized toggle content can lag the model change by a layout pass, so a
+                // second pass on Background re-synthesizes once the new content is in place.
+                if (sender is INavigationItem changedItem)
+                {
+                    _railSynthesizedItems.Remove(changedItem);
+                    ApplySynthesizedRailNames();
+                    var itemToResynthesize = changedItem;
+                    Dispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        new Action(() =>
+                        {
+                            _railSynthesizedItems.Remove(itemToResynthesize);
+                            ApplySynthesizedRailNames();
+                        }));
+                }
+                else
+                {
+                    ApplySynthesizedRailNames();
+                }
             }
         }
 
@@ -196,8 +243,7 @@ namespace Crystal.UI.Controls
             }
 
             _railObservedItems.Clear();
-            _railSynthesizedToggles.Clear();
-            _unnamedRailItems.Clear();
+            _railSynthesizedItems.Clear();
         }
 
         private ToggleButton? FindRailToggle(FirstLevelNavigationItem item)
@@ -211,21 +257,19 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Synthesized rail name precedence: a realized pack icon's kind (covers
-        /// IconTemplate-only items), then any realized descendant's own automation name, then
-        /// the item <c>Icon</c> shapes that carry a real name. Meaningless fallbacks (type
-        /// names, a literal "Image") are deliberately NOT used: an unnameable item returns
-        /// <c>null</c> and stays unnamed (traced once by the caller).
+        /// Synthesized rail name precedence: an authored string icon or a named icon element,
+        /// then any realized descendant's own automation name, otherwise the localized
+        /// positional generic name ("Navigation item {0} of {1}", round-13 F13-A11Y-01).
+        /// Enum/PackIcon kind identifiers are CLR names, not localized text, so they
+        /// deliberately fall through to the generic name instead of being announced verbatim.
         /// </summary>
-        private static string? SynthesizeRailItemName(FirstLevelNavigationItem item, ToggleButton toggle)
+        private static string SynthesizeRailItemName(FirstLevelNavigationItem item, ToggleButton toggle, int index, int count)
         {
-            // Model-icon shapes first (deterministic, independent of how fully the toggle
+            // Authored model shapes first (deterministic, independent of how fully the toggle
             // template has realized its icon presenter yet), then the realized descendants
             // (which cover the IconTemplate-only shape).
             var fromModel = item.Icon switch
             {
-                PackIconKind kind when kind != PackIconKind.None => kind.ToString(),
-                PackIcon icon when icon.Kind != PackIconKind.None => icon.Kind.ToString(),
                 string text when !string.IsNullOrWhiteSpace(text) => text,
                 FrameworkElement element when !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) => AutomationProperties.GetName(element),
                 _ => null,
@@ -235,12 +279,12 @@ namespace Crystal.UI.Controls
                 return fromModel;
             }
 
-            if (FindDescendant<PackIcon>(toggle) is { Kind: not PackIconKind.None } packIcon)
+            if (FindNamedDescendant(toggle) is { } namedDescendant)
             {
-                return packIcon.Kind.ToString();
+                return namedDescendant;
             }
 
-            return FindNamedDescendant(toggle);
+            return string.Format(CultureInfo.CurrentCulture, CrystalStrings.NavigationRailItem, index + 1, count);
         }
 
         private static string? FindNamedDescendant(DependencyObject root)

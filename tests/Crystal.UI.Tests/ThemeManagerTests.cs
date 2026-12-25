@@ -367,4 +367,68 @@ public class ThemeManagerTests
         });
     }
 
+
+    private static void PumpUntil(System.Func<bool> condition, string because)
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                () => frame.Continue = false);
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+        }
+
+        Assert.True(condition(), because);
+    }
+
+    [Fact]
+    public void Motion_refresh_announces_inline_immediately_and_queued_only_after_completion()
+    {
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            Crystal.UI.Tests.Visual.VisualTestHost.UseTheme(theme);
+
+            var notified = 0;
+            System.Action handler = () => notified++;
+            MotionDurations.ReducedMotionRefreshed += handler;
+            try
+            {
+                // Inline path: raised on the registering dispatcher, announced synchronously.
+                ThemeManager.RefreshAllMotionDurations();
+                Assert.Equal(1, notified);
+
+                // Queued path: raised off that dispatcher, the refresh queues and the
+                // announcement must not fire until the queued work has completed
+                // (round-13 F13-ARCH-01) \u2014 the STA thread is blocked in Wait below, so
+                // nothing queued can run yet.
+                notified = 0;
+                System.Threading.Tasks.Task.Run(() => ThemeManager.RefreshAllMotionDurations()).Wait();
+                Assert.Equal(0, notified);
+
+                PumpUntil(() => notified == 1, "the announcement fires after the queued refresh completes");
+            }
+            finally
+            {
+                MotionDurations.ReducedMotionRefreshed -= handler;
+            }
+        });
+    }
+
+    [Fact]
+    public void Elevation_shadow_read_from_a_background_thread_returns_the_cached_effect()
+    {
+        StaRunner.Run(() =>
+        {
+            Crystal.UI.Tests.Visual.VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
+            var expected = ElevationInfo.GetDropShadow(2);
+            var actual = System.Threading.Tasks.Task.Run(() => ElevationInfo.GetDropShadow(2)).Result;
+
+            Assert.NotNull(expected);
+            Assert.Same(expected, actual);
+        });
+    }
 }

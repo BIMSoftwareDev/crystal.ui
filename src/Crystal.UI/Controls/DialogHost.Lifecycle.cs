@@ -155,21 +155,42 @@ namespace Crystal.UI.Controls
             _attachedDialogClosingEventHandler = null;
             _attachedDialogClosedEventHandler = null;
 
-            object? closeParameter = null;
-            if (CurrentSession is { } session)
+            // Each closed handler is isolated (round-13 F13-CMP-02, the F12-CMP-09 residual):
+            // a throwing closed handler is traced and cannot strand the session clearing or
+            // the Show-task completion below, which run unconditionally in the finally.
+            void Guard(Action invoke)
             {
-                if (!session.IsEnded)
+                try
                 {
-                    session.IsEnded = true;
+                    invoke();
                 }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError(ex.ToString());
+                }
+            }
 
-                var closedArgs = new DialogClosedEventArgs(session, DialogClosedEvent, this);
-                OnDialogClosed(closedArgs);
-                attachedClosedHandler?.Invoke(this, closedArgs);
-                DialogClosedCallback?.Invoke(this, closedArgs);
-                asyncClosedHandler?.Invoke(this, closedArgs);
+            object? closeParameter = null;
+            try
+            {
+                if (CurrentSession is { } session)
+                {
+                    if (!session.IsEnded)
+                    {
+                        session.IsEnded = true;
+                    }
 
-                closeParameter = session.CloseParameter;
+                    var closedArgs = new DialogClosedEventArgs(session, DialogClosedEvent, this);
+                    Guard(() => OnDialogClosed(closedArgs));
+                    Guard(() => attachedClosedHandler?.Invoke(this, closedArgs));
+                    Guard(() => DialogClosedCallback?.Invoke(this, closedArgs));
+                    Guard(() => asyncClosedHandler?.Invoke(this, closedArgs));
+
+                    closeParameter = session.CloseParameter;
+                }
+            }
+            finally
+            {
                 CurrentSession = null;
             }
 

@@ -155,4 +155,5 @@
     <value>Rechercher</value>
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Fermer la notification</value></data>
+  <data name="Navigation.RailItem" xml:space="preserve"><value>Élément de navigation {0} sur {1}</value></data>
 </root>

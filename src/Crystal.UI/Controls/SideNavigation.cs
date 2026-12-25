@@ -325,6 +325,11 @@ namespace Crystal.UI.Controls
 
         private bool _isApplyingSelection;
 
+        // True while a rejected SelectedItem assignment restores the previous selection inside
+        // SelectedItemChangedHandler (round-13 F13-CMP-01): the restore re-enters the handler
+        // synchronously and must sync item toggles without re-firing the selection event/command.
+        private bool _isRestoringSelection;
+
         private bool _isReassertingToggle;
         private bool _isSelectingNavigationItem;
         private bool _hasPendingNavigationRequest;
@@ -363,7 +368,11 @@ namespace Crystal.UI.Controls
 
         private void LoadedHandler(object sender, RoutedEventArgs args)
         {
-            if (Items is ObservableCollection<INavigationItem> items)
+            // Subscribe through INotifyCollectionChanged, not the exact generic instantiation
+            // (round-13 F13-CMP-06): an ObservableCollection<FirstLevelNavigationItem> (the rail's
+            // natural shape) must re-run InitItems on Add/Remove just like
+            // ObservableCollection<INavigationItem> does.
+            if (Items is INotifyCollectionChanged items)
             {
                 items.CollectionChanged -= ItemsCollectionChanged;
                 items.CollectionChanged += ItemsCollectionChanged;
@@ -374,7 +383,7 @@ namespace Crystal.UI.Controls
 
         private void UnloadedHandler(object sender, RoutedEventArgs args)
         {
-            if (Items is ObservableCollection<INavigationItem> items)
+            if (Items is INotifyCollectionChanged items)
             {
                 items.CollectionChanged -= ItemsCollectionChanged;
             }
@@ -389,12 +398,12 @@ namespace Crystal.UI.Controls
 
         private void ItemsChangedHandler(object oldValue, object newValue)
         {
-            if (oldValue is ObservableCollection<INavigationItem> oldItems)
+            if (oldValue is INotifyCollectionChanged oldItems)
             {
                 oldItems.CollectionChanged -= ItemsCollectionChanged;
             }
 
-            if (newValue is ObservableCollection<INavigationItem> newItems)
+            if (newValue is INotifyCollectionChanged newItems)
             {
                 newItems.CollectionChanged += ItemsCollectionChanged;
             }
@@ -417,7 +426,24 @@ namespace Crystal.UI.Controls
             if (navigationItem is { } rejected && !rejected.IsSelectable)
             {
                 System.Diagnostics.Trace.TraceWarning($"Crystal.UI: ignoring the selection of the non-selectable navigation item '{rejected.GetType().Name}'.");
-                SelectedItem = previousItem;
+                // Round-13 F13-CMP-01: the previous item may itself have become non-selectable
+                // at runtime (its flip is reconciled by OnNavigationItemPropertyChanged, but a
+                // programmatic assignment can land in between). Restoring it unconditionally
+                // ping-ponged between two non-selectable items until the stack overflowed.
+                // Restore only a selectable previous item (or clear); the restore is the
+                // application of the kept selection, not a fresh one, so it must not re-fire
+                // NavigationItemSelected / the command.
+                var restored = previousItem is { IsSelectable: true } selectablePrevious ? selectablePrevious : null;
+                _isRestoringSelection = true;
+                try
+                {
+                    SelectedItem = restored;
+                }
+                finally
+                {
+                    _isRestoringSelection = false;
+                }
+
                 return;
             }
 
@@ -437,6 +463,11 @@ namespace Crystal.UI.Controls
                 {
                     _isApplyingSelection = false;
                 }
+            }
+
+            if (_isRestoringSelection)
+            {
+                return;
             }
 
             if (navigationItem != null)
@@ -673,10 +704,45 @@ namespace Crystal.UI.Controls
         private void OnNavigationItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // PropertyChanged(null)/("") is the INPC "everything changed" signal (round-12
-            // F12-CMP-06): treat it as an IsSelected notification and re-read the item state.
-            if (_isApplyingSelection ||
-                !(string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(INavigationItem.IsSelected)) ||
-                sender is not INavigationItem item)
+            // F12-CMP-06): treat it as an IsSelected and IsSelectable notification and re-read
+            // the item state (round-13 F13-CMP-01).
+            if (_isApplyingSelection || sender is not INavigationItem item)
+            {
+                return;
+            }
+
+            var isAllProperties = string.IsNullOrEmpty(e.PropertyName);
+            var isSelectedNotification = isAllProperties || e.PropertyName == nameof(INavigationItem.IsSelected);
+            var isSelectableNotification = isAllProperties || e.PropertyName == nameof(INavigationItem.IsSelectable);
+            if (!isSelectedNotification && !isSelectableNotification)
+            {
+                return;
+            }
+
+            // The selected item became non-selectable at runtime ("disable the current
+            // destination", round-13 F13-CMP-01): clear the selection instead of holding a
+            // disabled-but-selected item the F12-CMP-04 guards assumed impossible.
+            if (isSelectableNotification && ReferenceEquals(SelectedItem, item) && !item.IsSelectable)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: clearing the selection because the selected navigation item '{item.GetType().Name}' is no longer selectable.");
+                SelectedItem = null;
+                if (item.IsSelected)
+                {
+                    _isApplyingSelection = true;
+                    try
+                    {
+                        item.IsSelected = false;
+                    }
+                    finally
+                    {
+                        _isApplyingSelection = false;
+                    }
+                }
+
+                return;
+            }
+
+            if (!isSelectedNotification)
             {
                 return;
             }

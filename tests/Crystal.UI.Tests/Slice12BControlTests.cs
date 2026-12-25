@@ -96,6 +96,33 @@ public class Slice12BControlTests
             Assert.NotNull(tickBar);
             Assert.Equal(Visibility.Visible, tickBar!.Visibility);
             Assert.Equal("Right", tickBar.Placement.ToString());
+            // Round-13 F13-CMP-04: TickBar has no Orientation property \u2014 Left/Right placement
+            // is what makes it draw along the height, so the bar must stretch the track row.
+            Assert.True(tickBar.ActualHeight > 100, $"vertical tick bar height={tickBar.ActualHeight}");
+            Assert.Equal(6, tickBar.ActualWidth);
+        });
+    }
+
+    [Fact]
+    public void Empty_DataGrid_announces_its_empty_text_across_a_tick_and_restores_it()
+    {
+        StaRunner.Run(() =>
+        {
+            var grid = new DataGrid();
+            DataGridAssist.SetShowEmptyWhenNoItems(grid, true);
+            Realize(grid);
+            Pump();
+
+            var scrollViewer = grid.Template?.FindName("PART_ScrollViewer", grid) as ScrollViewer;
+            Assert.NotNull(scrollViewer);
+            Assert.True(DataGridAssist.GetIsEmptyStateVisible(scrollViewer!));
+
+            var emptyText = scrollViewer!.FindName("PART_EmptyText") as TextBlock;
+            Assert.NotNull(emptyText);
+            Assert.Equal(Visibility.Visible, emptyText!.Visibility);
+            // The handler emptied the text on show; the Background-tick restore must have
+            // landed by the time the dispatcher drains (round-13 F13-CMP-05/F13-A11Y-02).
+            Assert.Equal(CrystalStrings.DataGridEmptyText, emptyText.Text);
         });
     }
 }

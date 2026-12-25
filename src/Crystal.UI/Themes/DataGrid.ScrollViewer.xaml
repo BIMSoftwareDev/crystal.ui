@@ -179,8 +179,6 @@
                             <Setter TargetName="PART_EmptyCustomPresenter" Property="Visibility" Value="Collapsed" />
                         </MultiTrigger>
 
-                        <Trigger SourceName="PART_EmptyCustomPresenter" Property="Content" Value="{x:Null}" />
-
                         <DataTrigger Binding="{Binding Path=(controls:DataGridAssist.EmptyContent), RelativeSource={RelativeSource Self}, Converter={x:Static controls:DataGridValueToVisibilityConverter.Instance}}"
                                      Value="Visible">
                             <Setter TargetName="PART_EmptyText" Property="Visibility" Value="Collapsed" />

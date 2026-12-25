@@ -155,4 +155,5 @@
     <value>Sök</value>
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Stäng meddelande</value></data>
+  <data name="Navigation.RailItem" xml:space="preserve"><value>Navigationsobjekt {0} av {1}</value></data>
 </root>

@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using System.Windows.Threading;
 using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
@@ -368,32 +369,64 @@ namespace Crystal.UI.Controls
         }
 
         // The empty state is a Collapsed->Visible flip with unchanged text, which screen
-        // readers do not reliably announce (round-12 F12-A11Y-03): raise a notification on
-        // the visible presenter (custom content when set, else the localized empty text).
+        // readers do not reliably announce (round-12 F12-A11Y-03): re-announce on the visible
+        // presenter (custom content when set, else the localized empty text). Round-13
+        // F13-CMP-05/F13-A11Y-02: the only setter of this flag is the DataGrid template trigger
+        // targeting PART_ScrollViewer, and the presenters live in that ScrollViewer's template
+        // namescope, so the receiver handling below works from the ScrollViewer (finding the
+        // ancestor DataGrid for the empty-content choice); the empty->restore cycle is split
+        // across a Background dispatcher tick so UIA does not coalesce the two text changes
+        // into a net-zero event.
         private static void OnIsEmptyStateVisibleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is not DataGrid dataGrid || !(bool)e.NewValue)
+            if (!(bool)e.NewValue)
             {
                 return;
             }
 
-            // Live-region re-announce (round-12 F12-A11Y-03): cycle the presenter's text/content
-            // through empty so the Polite live region raises a change instead of relying on the
-            // Collapsed->Visible flip being announced.
-            var partName = GetEmptyContent(dataGrid) is not null ? "PART_EmptyCustomPresenter" : "PART_EmptyText";
-            if (dataGrid.Template?.FindName(partName, dataGrid) is TextBlock textBlock &&
-                textBlock.GetBindingExpression(TextBlock.TextProperty) is { } binding)
+            var dataGrid = d as DataGrid ?? FindAncestor<DataGrid>(d);
+            var namescope = d as FrameworkElement;
+            if (d is DataGrid ownerGrid &&
+                ownerGrid.Template?.FindName("PART_ScrollViewer", ownerGrid) is FrameworkElement scrollViewerPart)
             {
-                textBlock.Text = string.Empty;
-                binding.UpdateTarget();
+                namescope = scrollViewerPart;
             }
-            else if (dataGrid.Template?.FindName(partName, dataGrid) is ContentPresenter presenter)
+
+            if (namescope is null)
+            {
+                return;
+            }
+
+            if (dataGrid is not null && GetEmptyContent(dataGrid) is not null &&
+                namescope.FindName("PART_EmptyCustomPresenter") is ContentPresenter presenter)
             {
                 var content = presenter.Content;
+                if (content is null)
+                {
+                    return;
+                }
+
                 presenter.Content = null;
-                presenter.Content = content;
+                presenter.Dispatcher.BeginInvoke(
+                    DispatcherPriority.Background,
+                    new Action(() =>
+                    {
+                        if (presenter.Content is null)
+                        {
+                            presenter.Content = content;
+                        }
+                    }));
+            }
+            else if (namescope.FindName("PART_EmptyText") is TextBlock textBlock &&
+                     textBlock.GetBindingExpression(TextBlock.TextProperty) is { } binding)
+            {
+                textBlock.Text = string.Empty;
+                textBlock.Dispatcher.BeginInvoke(
+                    DispatcherPriority.Background,
+                    new Action(() => binding.UpdateTarget()));
             }
         }
+
 
         /// <summary>
         /// Internal flag that tells the drop-down part of the table whether the empty state is currently visible.

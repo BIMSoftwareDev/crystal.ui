@@ -217,7 +217,7 @@ public class NavigationFunnelTests
     }
 
     [Fact]
-    public void Rail_item_with_a_pack_icon_gets_a_synthesized_toggle_name_without_mutating_label()
+    public void Rail_item_with_a_pack_icon_gets_the_generic_toggle_name_without_mutating_label()
     {
         StaRunner.Run(() =>
         {
@@ -229,8 +229,8 @@ public class NavigationFunnelTests
             {
                 var toggle = FindToggle(host, item);
                 PumpUntil(
-                    () => AutomationProperties.GetName(toggle) == "Accessibility",
-                    "the rail toggle name is synthesized from the realized pack icon",
+                    () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
+                    "the rail toggle name is the localized generic name, not the raw enum identifier",
                     () => $"name='{AutomationProperties.GetName(toggle)}' label='{item.Label}'");
                 Assert.Null(item.Label);
             }
@@ -242,7 +242,7 @@ public class NavigationFunnelTests
     }
 
     [Fact]
-    public void Rail_item_with_an_unnamed_framework_element_icon_stays_unnamed_and_label_untouched()
+    public void Rail_item_with_an_unnamed_framework_element_icon_gets_the_generic_toggle_name()
     {
         StaRunner.Run(() =>
         {
@@ -255,10 +255,10 @@ public class NavigationFunnelTests
                 var toggle = FindToggle(host, item);
                 Pump();
 
-                // No meaningful name exists (type names are not synthesized - round-12
-                // F12-A11Y-01): the toggle stays unnamed and the model is not mutated.
+                // No meaningful name exists: the toggle falls back to the localized generic
+                // positional name (round-13 F13-A11Y-01) and the model is not mutated.
                 Assert.Null(item.Label);
-                Assert.True(string.IsNullOrEmpty(AutomationProperties.GetName(toggle)));
+                Assert.Equal("Navigation item 1 of 1", AutomationProperties.GetName(toggle));
             }
             finally
             {
@@ -487,4 +487,215 @@ public class NavigationFunnelTests
         });
     }
 
+
+    [Fact]
+    public void Selected_item_becoming_non_selectable_clears_the_selection()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                Assert.Same(first, navigation.SelectedItem);
+
+                first.IsSelectable = false;
+                PumpUntil(
+                    () => navigation.SelectedItem is null && !first.IsSelected,
+                    "disabling the selected item clears the selection instead of holding a disabled selected item");
+                Assert.NotEqual(true, FindToggle(host, first).IsChecked);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rejected_programmatic_selection_after_runtime_disable_neither_recurses_nor_refires()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var header = new FirstLevelNavigationItem { Label = "Header", IsSelectable = false };
+            var navigation = new SideNavigation { Items = new INavigationItem[] { first, header } };
+            var (host, _) = Host(navigation);
+            try
+            {
+                var selections = 0;
+                navigation.NavigationItemSelected += (_, _) => selections++;
+                Assert.Same(first, navigation.SelectedItem);
+
+                // Benign restore: assigning the header keeps the selection and must not
+                // re-fire NavigationItemSelected for the restored previous item.
+                navigation.SelectedItem = header;
+                Pump();
+                Assert.Same(first, navigation.SelectedItem);
+                Assert.Equal(0, selections);
+
+                // Runtime-disable the selected item (selection clears), then assign the
+                // header again: the previous value is now non-selectable too, so the restore
+                // must clear instead of ping-ponging between the two (round-13 F13-CMP-01).
+                first.IsSelectable = false;
+                PumpUntil(() => navigation.SelectedItem is null, "the runtime-disabled selection clears");
+                navigation.SelectedItem = header;
+                Pump();
+                Assert.Null(navigation.SelectedItem);
+                Assert.False(header.IsSelected);
+                Assert.Equal(0, selections);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Observable_collections_of_concrete_items_react_to_add_and_remove()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new NavigationItem { Label = "First", IsSelected = true };
+            var second = new NavigationItem { Label = "Second" };
+            var items = new System.Collections.ObjectModel.ObservableCollection<NavigationItem> { first };
+            var navigation = new SideNavigation { Items = items };
+            var (host, _) = Host(navigation);
+            try
+            {
+                // Host() reassigns a realized copy; put the live collection back so the
+                // INotifyCollectionChanged subscription path is the one under test.
+                navigation.Items = items;
+                Pump();
+                Assert.Same(first, navigation.SelectedItem);
+                Assert.NotNull(TryFindToggle(host, first));
+
+                items.Add(second);
+                PumpUntil(() => TryFindToggle(host, second) is not null, "the added concrete-type item appears without rebuilding the host");
+                Assert.Same(first, navigation.SelectedItem);
+
+                items.Remove(first);
+                PumpUntil(
+                    () => navigation.SelectedItem is null && TryFindToggle(host, first) is null,
+                    "removing the selected item clears the selection and the toggle");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_observable_collection_reacts_to_add_and_remove_with_renumbered_names()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var second = new FirstLevelNavigationItem { Icon = PackIconKind.Settings };
+            var items = new System.Collections.ObjectModel.ObservableCollection<FirstLevelNavigationItem> { first };
+            var rail = new NavigationRail { Items = items };
+            var (host, _) = Host(rail);
+            try
+            {
+                rail.Items = items;
+                Pump();
+                PumpUntil(
+                    () => AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 1",
+                    "initial generic name");
+
+                items.Add(second);
+                PumpUntil(
+                    () => TryFindToggle(host, second) is not null
+                        && AutomationProperties.GetName(TryFindToggle(host, second)!) == "Navigation item 2 of 2"
+                        && AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 2",
+                    "add re-runs InitItems and renumbers the positional names");
+
+                items.Remove(second);
+                PumpUntil(
+                    () => AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 1",
+                    "remove renumbers back");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_synthesized_name_follows_label_and_icon_changes()
+    {
+        StaRunner.Run(() =>
+        {
+            var item = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var rail = new NavigationRail { Items = new[] { item } };
+            var (host, _) = Host(rail);
+            try
+            {
+                var toggle = FindToggle(host, item);
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "initial generic name for the enum icon");
+
+                item.Label = "Home page";
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Home page", "a real label supersedes the synthesized name");
+
+                item.Label = null;
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "clearing the label re-synthesizes the generic name");
+
+                item.Icon = "Dashboard";
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Dashboard", "an icon change re-synthesizes (authored string icon wins)");
+
+                var namedIcon = new Border();
+                AutomationProperties.SetName(namedIcon, "Cases");
+                item.Icon = namedIcon;
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Cases", "a named element icon wins after the swap");
+
+                item.Icon = null;
+                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "removing the icon falls back to the generic name");
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Rail_item_shapes_without_meaningful_names_get_the_generic_toggle_name()
+    {
+        StaRunner.Run(() =>
+        {
+            var templateFactory = new FrameworkElementFactory(typeof(Border));
+            var imageItem = new FirstLevelNavigationItem { Icon = new BitmapImage() };
+            var noneItem = new FirstLevelNavigationItem { Icon = PackIconKind.None };
+            var missingItem = new FirstLevelNavigationItem();
+            var templateItem = new FirstLevelNavigationItem
+            {
+                IconTemplate = new DataTemplate { VisualTree = templateFactory },
+            };
+            var rail = new NavigationRail { Items = new[] { imageItem, noneItem, missingItem, templateItem } };
+            var (host, _) = Host(rail);
+            try
+            {
+                var items = new[] { imageItem, noneItem, missingItem, templateItem };
+                for (var i = 0; i < items.Length; i++)
+                {
+                    var toggle = FindToggle(host, items[i]);
+                    var expected = $"Navigation item {i + 1} of 4";
+                    PumpUntil(
+                        () => AutomationProperties.GetName(toggle) == expected,
+                        $"shape {i} falls back to the generic positional name");
+                }
+
+                Assert.All(items, item => Assert.Null(item.Label));
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
 }

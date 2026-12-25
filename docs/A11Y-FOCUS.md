@@ -143,8 +143,12 @@ release that touches the chrome, the dialogs, the inputs or a theme:
      culture;
    - the `PopupBox` toggle reads its visible text when it has one, and its localized name after
      the popup reopens in a new culture;
-   - the `Snackbar` message, the `ComboBox` "no results" state and the `DataGrid` empty text
-     are announced through live regions as they appear (not only read on navigation).
+   - the `ComboBox` "no results" state and the `DataGrid` empty text cycle their live-region
+     text across a dispatcher tick as they appear (round-13 F13-A11Y-02), so the empty and
+     restored values are separate announcements; verify both with a screen reader in this pass.
+     The `Snackbar` message still arrives with the toast reveal (its live region is the
+     collapsed host grid), so confirm its announcement by ear here and record the outcome \u2014
+     until this pass records it, treat Snackbar announcement as unverified, not guaranteed.
    - no element is read twice and no decorative icon is read at all.
 2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
    `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,

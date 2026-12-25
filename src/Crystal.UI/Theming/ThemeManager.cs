@@ -64,51 +64,118 @@ namespace Crystal.UI.Theming
             // no longer subscribes itself, and no per-instance slot can steal the refresh.
             SystemParameters.StaticPropertyChanged += (_, e) =>
             {
-                if (e.PropertyName != nameof(SystemParameters.ClientAreaAnimation))
-                    return;
-
-                // Marshal per target to the dispatcher captured at registration
-                // (round-12 F12-ARCH-02): the OS-settings event may be raised off the
-                // UI thread, and RefreshMotionDurations touches theme dictionaries.
-                // The refresh is announced only when every target refreshed (or queued
-                // successfully) — subscribers must not hear about a refresh that
-                // silently degraded to trace lines.
-                var refreshed = true;
-                foreach (var entry in SnapshotEntries())
+                if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation))
                 {
-                    if (!entry.Theme.TryGetTarget(out var theme))
-                        continue;
+                    RefreshAllMotionDurations();
+                }
+            };
+        }
 
-                    var dispatcher = entry.Dispatcher;
-                    if (dispatcher is null || dispatcher.CheckAccess())
+        /// <summary>
+        /// Refreshes motion durations on every registered theme after the OS reduced-motion
+        /// setting changed (round-12 F12-ARCH-02 marshaling, round-13 F13-ARCH-01 completion):
+        /// targets with a captured dispatcher are queued onto it, and subscribers are notified
+        /// only after every inline and queued refresh has completed \u2014 from a captured
+        /// dispatcher when one was queued to, never merely because queueing succeeded.
+        /// </summary>
+        internal static void RefreshAllMotionDurations()
+        {
+            var refreshed = true;
+            var queued = new List<(CrystalTheme Theme, System.Windows.Threading.Dispatcher Dispatcher)>();
+
+            foreach (var entry in SnapshotEntries())
+            {
+                if (!entry.Theme.TryGetTarget(out var theme))
+                    continue;
+
+                var dispatcher = entry.Dispatcher;
+                if (dispatcher is null || dispatcher.CheckAccess())
+                {
+                    try
                     {
+                        theme.RefreshMotionDurations();
+                    }
+                    catch (Exception ex)
+                    {
+                        refreshed = false;
+                        Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                    }
+                }
+                else
+                {
+                    queued.Add((theme, dispatcher));
+                }
+            }
+
+            if (queued.Count == 0)
+            {
+                if (refreshed)
+                {
+                    MotionDurations.NotifyReducedMotionRefreshed();
+                }
+
+                return;
+            }
+
+            var announceDispatcher = queued[0].Dispatcher;
+            var pending = queued.Count;
+            var failed = refreshed ? 0 : 1;
+
+            void CompleteOne(bool ok)
+            {
+                if (!ok)
+                {
+                    Interlocked.Exchange(ref failed, 1);
+                }
+
+                if (Interlocked.Decrement(ref pending) != 0 || failed != 0)
+                {
+                    return;
+                }
+
+                try
+                {
+                    if (!announceDispatcher.CheckAccess())
+                    {
+                        announceDispatcher.BeginInvoke(new Action(MotionDurations.NotifyReducedMotionRefreshed));
+                    }
+                    else
+                    {
+                        MotionDurations.NotifyReducedMotionRefreshed();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: announcing the reduced-motion refresh failed: {ex}");
+                }
+            }
+
+            foreach (var (theme, dispatcher) in queued)
+            {
+                try
+                {
+                    dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        var ok = true;
                         try
                         {
                             theme.RefreshMotionDurations();
                         }
                         catch (Exception ex)
                         {
-                            refreshed = false;
+                            ok = false;
                             Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
                         }
-                    }
-                    else
-                    {
-                        try
-                        {
-                            dispatcher.BeginInvoke(new Action(theme.RefreshMotionDurations));
-                        }
-                        catch (Exception ex)
-                        {
-                            refreshed = false;
-                            Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
-                        }
-                    }
-                }
 
-                if (refreshed)
-                    MotionDurations.NotifyReducedMotionRefreshed();
-            };
+                        CompleteOne(ok);
+                    }));
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: refreshing motion durations failed: {ex}");
+                    CompleteOne(false);
+                }
+            }
         }
 
         /// <summary>

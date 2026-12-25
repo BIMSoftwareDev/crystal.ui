@@ -51,6 +51,9 @@ public static class CrystalStrings
     /// <summary>Text of the snackbar close command ("Close Snackbar").</summary>
     public static string SnackbarCloseCommand => Get("Snackbar.CloseCommand");
 
+    /// <summary>Fallback automation name for a rail item without a label or a meaningful icon name: <c>Navigation item {0} of {1}</c> (round-13 F13-A11Y-01).</summary>
+    public static string NavigationRailItem => Get("Navigation.RailItem");
+
     /// <summary>Title of the error dialog ("Error").</summary>
     public static string DialogErrorTitle => Get("Dialog.ErrorTitle");
 

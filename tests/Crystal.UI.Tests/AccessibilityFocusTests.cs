@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections;
+using System.IO;
 using System.Reflection;
 using System.Xml.Linq;
 using Crystal.UI.Tests.Visual;
@@ -20,6 +21,8 @@ namespace Crystal.UI.Tests;
 /// </summary>
 public class AccessibilityFocusTests
 {
+    private static readonly XNamespace _xamlNs = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+
     private static readonly Regex _styleBlock =
         new(@"<Style\b[^>]*>.*?</Style>", RegexOptions.Singleline | RegexOptions.Compiled);
 
@@ -268,85 +271,6 @@ public class AccessibilityFocusTests
             return null;
         }
 
-        // IsFocusVisible / IsKeyboardFocusVisible are assist-property translations of keyboard
-        // focus: the check-box, switch and tree-view templates drive PART_FocusRing from them
-        // instead of IsKeyboardFocused directly. Exact names only (plus assist-qualified
-        // forms), so a property that merely contains the substring does not qualify.
-        bool MentionsKeyboardFocus(string? value) =>
-            value is not null && (value is "IsKeyboardFocused" or "IsKeyboardFocusWithin" or "IsFocusVisible" or "IsKeyboardFocusVisible"
-                || value.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
-                || value.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal));
-
-        bool ConditionMentionsFocus(XElement trigger)
-        {
-            if (trigger.Name.LocalName == "Trigger"
-                && MentionsKeyboardFocus((string?)trigger.Attribute("Property")))
-            {
-                return true;
-            }
-
-            if (trigger.Name.LocalName == "MultiTrigger"
-                && trigger.Descendants().Any(e => e.Name.LocalName == "Condition"
-                    && MentionsKeyboardFocus((string?)e.Attribute("Property"))))
-            {
-                return true;
-            }
-
-            if (trigger.Name.LocalName == "DataTrigger")
-            {
-                if (MentionsKeyboardFocus((string?)trigger.Attribute("Binding")))
-                {
-                    return true;
-                }
-
-                if (trigger.Descendants().Any(e => e.Name.LocalName == "Binding"
-                    && MentionsKeyboardFocus((string?)e.Attribute("Path"))))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        IEnumerable<XElement> SettersOf(XElement trigger) =>
-            trigger.Descendants().Where(e => e.Name.LocalName == "Setter");
-
-        bool ShowsValue(string? prop, string? value) => prop switch
-        {
-            "Visibility" => string.Equals(value, "Visible", StringComparison.OrdinalIgnoreCase),
-            "Opacity" => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity) && opacity > 0,
-            "BorderBrush" => value is null || (!string.Equals(value, "Transparent", StringComparison.OrdinalIgnoreCase) && value != "{x:Null}"),
-            _ => false,
-        };
-
-        bool RingSetter(XElement trigger, string? targetName)
-        {
-            foreach (var setter in SettersOf(trigger))
-            {
-                var prop = (string?)setter.Attribute("Property");
-                if (prop is not ("Visibility" or "Opacity" or "BorderBrush"))
-                {
-                    continue;
-                }
-
-                // A ring setter must name its element: a setter without TargetName targets the
-                // templated control itself and cannot show a child ring. For the named-element
-                // pass (targetName null) an absent TargetName is the root-level restyle.
-                var setterTarget = (string?)setter.Attribute("TargetName");
-                if (targetName is not null ? setterTarget != targetName : setterTarget is not null)
-                {
-                    continue;
-                }
-
-                if (ShowsValue(prop, (string?)setter.Attribute("Value")))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
 
         bool HasOwnRing(List<XElement> chain)
         {
@@ -379,12 +303,12 @@ public class AccessibilityFocusTests
                 {
                     foreach (var trigger in container.Elements())
                     {
-                        if (!ConditionMentionsFocus(trigger))
+                        if (!ConditionShowsKeyboardFocus(trigger))
                         {
                             continue;
                         }
 
-                        if (RingSetter(trigger, "PART_FocusRing"))
+                        if (RingSetter(trigger, "PART_FocusRing", template, style))
                         {
                             return true;
                         }
@@ -397,6 +321,7 @@ public class AccessibilityFocusTests
                             var prop = (string?)setter.Attribute("Property");
                             if (target is not null && namedElements.Contains(target)
                                 && (prop == "Visibility" || prop == "Opacity" || prop == "BorderBrush")
+                                && (prop != "BorderBrush" || HasPositiveThickness(trigger, template, target, style))
                                 && ShowsValue(prop, (string?)setter.Attribute("Value")))
                             {
                                 return true;
@@ -417,7 +342,7 @@ public class AccessibilityFocusTests
 
                         foreach (var trigger in triggers.Elements())
                         {
-                            if (ConditionMentionsFocus(trigger) && RingSetter(trigger, null))
+                            if (ConditionShowsKeyboardFocus(trigger) && RingSetter(trigger, null, template, style))
                             {
                                 return true;
                             }
@@ -695,6 +620,45 @@ public class AccessibilityFocusTests
         Assert.True(missing.Length == 0, "Composite exemptions that no longer exist: " + string.Join(", ", missing));
     }
 
+    /// <summary>Per-type pin for composite focus exemptions (round-13 F13-A11Y-04): every
+    /// exemption above carries its own case, so adding one cannot hide inside the set diff.</summary>
+    [Theory]
+    [InlineData("Crystal.UI.Controls.Badge")]
+    [InlineData("Crystal.UI.Controls.Badged")]
+    [InlineData("Crystal.UI.Controls.Banner")]
+    [InlineData("Crystal.UI.Controls.Card")]
+    [InlineData("Crystal.UI.Controls.CrystalDialog")]
+    [InlineData("Crystal.UI.Controls.CrystalErrorDialog")]
+    [InlineData("Crystal.UI.Controls.CrystalTabControl")]
+    [InlineData("Crystal.UI.Controls.CrystalTreeView")]
+    [InlineData("Crystal.UI.Controls.CrystalWindow")]
+    [InlineData("Crystal.UI.Controls.CrystalWindowCommands")]
+    [InlineData("Crystal.UI.Controls.CrystalWindowCommandsItem")]
+    [InlineData("Crystal.UI.Controls.DialogHost")]
+    [InlineData("Crystal.UI.Controls.DialogHostControl")]
+    [InlineData("Crystal.UI.Controls.DialogHosts")]
+    [InlineData("Crystal.UI.Controls.Divider")]
+    [InlineData("Crystal.UI.Controls.DrawerHost")]
+    [InlineData("Crystal.UI.Controls.ExpanderHeaderToggleButton")]
+    [InlineData("Crystal.UI.Controls.ListSortDirectionIndicator")]
+    [InlineData("Crystal.UI.Controls.Logo")]
+    [InlineData("Crystal.UI.Controls.NavigationRail")]
+    [InlineData("Crystal.UI.Controls.PackIcon")]
+    [InlineData("Crystal.UI.Controls.PackIconContainer")]
+    [InlineData("Crystal.UI.Controls.PopupBox")]
+    [InlineData("Crystal.UI.Controls.ProgressControl")]
+    [InlineData("Crystal.UI.Controls.SideNavigation")]
+    [InlineData("Crystal.UI.Controls.SmartHint")]
+    [InlineData("Crystal.UI.Controls.Snackbar")]
+    [InlineData("Crystal.UI.Controls.SnackbarMessage")]
+    [InlineData("Crystal.UI.Controls.Snackbars")]
+    [InlineData("Crystal.UI.Controls.Tag")]
+    public void Composite_focus_exemption_type_exists(string fullName)
+    {
+        Assert.Contains(fullName, _compositeExemptions);
+        Assert.NotNull(typeof(Crystal.UI.Controls.CrystalWindow).Assembly.GetType(fullName));
+    }
+
     // Framework containers and display-only controls whose keyboard focus is rendered by their
     // items or content (a cell, an item, a header toggle, a menu highlight), or that draw no focus
     // ring in a stock WPF theme either. Exempting is a reviewed decision, pinned by the fact below.
@@ -936,6 +900,187 @@ public class AccessibilityFocusTests
         return null;
     }
 
+    /// <summary>Negative self-tests for the focus-guard helpers (round-13 F13-A11Y-03): an
+    /// inverted focus value, a thickness-less BorderBrush ring and a setter-less focus
+    /// trigger must not count as focus treatment.</summary>
+    [Fact]
+    public void Focus_guard_helpers_reject_inverted_values_and_thicknessless_rings()
+    {
+        const string ns = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"";
+        var inverted = XElement.Parse($"<Trigger {ns} Property=\"IsKeyboardFocused\" Value=\"False\"><Setter Property=\"Visibility\" Value=\"Visible\" TargetName=\"PART_FocusRing\" /></Trigger>");
+        Assert.False(ConditionShowsKeyboardFocus(inverted));
+
+        var upright = XElement.Parse($"<Trigger {ns} Property=\"IsKeyboardFocused\" Value=\"True\"><Setter Property=\"Visibility\" Value=\"Visible\" TargetName=\"PART_FocusRing\" /></Trigger>");
+        Assert.True(ConditionShowsKeyboardFocus(upright));
+
+        var multiInverted = XElement.Parse($"<MultiTrigger {ns}><MultiTrigger.Conditions><Condition Property=\"IsKeyboardFocused\" Value=\"False\" /><Condition Property=\"IsMouseOver\" Value=\"True\" /></MultiTrigger.Conditions><Setter Property=\"Opacity\" Value=\"1\" TargetName=\"PART_FocusRing\" /></MultiTrigger>");
+        Assert.False(ConditionShowsKeyboardFocus(multiInverted));
+
+        var setterless = XElement.Parse($"<Trigger {ns} Property=\"IsKeyboardFocused\" Value=\"True\" />");
+        Assert.False(RingSetter(setterless, "PART_FocusRing"));
+
+        var templateZero = XElement.Parse($"<ControlTemplate {ns}><Border x:Name=\"PART_FocusRing\" BorderThickness=\"0\" /></ControlTemplate>");
+        var brushOnly = XElement.Parse($"<Trigger {ns} Property=\"IsKeyboardFocused\" Value=\"True\"><Setter Property=\"BorderBrush\" Value=\"Red\" TargetName=\"PART_FocusRing\" /></Trigger>");
+        Assert.False(RingSetter(brushOnly, "PART_FocusRing", templateZero));
+
+        var templateOne = XElement.Parse($"<ControlTemplate {ns}><Border x:Name=\"PART_FocusRing\" BorderThickness=\"1.5\" /></ControlTemplate>");
+        Assert.True(RingSetter(brushOnly, "PART_FocusRing", templateOne));
+
+        var triggerThickness = XElement.Parse($"<Trigger {ns} Property=\"IsKeyboardFocused\" Value=\"True\"><Setter Property=\"BorderBrush\" Value=\"Red\" TargetName=\"PART_FocusRing\" /><Setter Property=\"BorderThickness\" Value=\"2\" TargetName=\"PART_FocusRing\" /></Trigger>");
+        Assert.True(RingSetter(triggerThickness, "PART_FocusRing", templateZero));
+    }
+
+    // IsFocusVisible / IsKeyboardFocusVisible are assist-property translations of keyboard
+    // focus: the check-box, switch and tree-view templates drive PART_FocusRing from them
+    // instead of IsKeyboardFocused directly. Exact names only (plus assist-qualified
+    // forms), so a property that merely contains the substring does not qualify.
+    private static bool MentionsKeyboardFocus(string? value) =>
+        value is not null && (value is "IsKeyboardFocused" or "IsKeyboardFocusWithin" or "IsFocusVisible" or "IsKeyboardFocusVisible"
+            || value.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
+            || value.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal));
+
+    private static bool IsTrueString(string? value) =>
+        string.Equals(value, "True", StringComparison.OrdinalIgnoreCase);
+
+    // Round-13 F13-A11Y-03: a focus condition counts only with the correctly-valued (True)
+    // form — IsKeyboardFocused="False" showing a ring is an inverted trigger, not evidence.
+    // For MultiTrigger, Any is kept only in that correctly-valued sense: a correctly-valued
+    // focus condition must be present among its conditions.
+    private static bool ConditionShowsKeyboardFocus(XElement trigger)
+    {
+        if (trigger.Name.LocalName == "MultiTrigger")
+        {
+            return trigger.Descendants().Any(e => e.Name.LocalName == "Condition"
+                && MentionsKeyboardFocus((string?)e.Attribute("Property"))
+                && IsTrueString((string?)e.Attribute("Value")));
+        }
+
+        if (!IsTrueString((string?)trigger.Attribute("Value")))
+        {
+            return false;
+        }
+
+        if (trigger.Name.LocalName == "Trigger"
+            && MentionsKeyboardFocus((string?)trigger.Attribute("Property")))
+        {
+            return true;
+        }
+
+        if (trigger.Name.LocalName == "DataTrigger")
+        {
+            if (MentionsKeyboardFocus((string?)trigger.Attribute("Binding")))
+            {
+                return true;
+            }
+
+            if (trigger.Descendants().Any(e => e.Name.LocalName == "Binding"
+                && MentionsKeyboardFocus((string?)e.Attribute("Path"))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<XElement> SettersOf(XElement trigger) =>
+        trigger.Descendants().Where(e => e.Name.LocalName == "Setter");
+
+    private static bool ShowsValue(string? prop, string? value) => prop switch
+    {
+        "Visibility" => string.Equals(value, "Visible", StringComparison.OrdinalIgnoreCase),
+        "Opacity" => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity) && opacity > 0,
+        "BorderBrush" => value is null || (!string.Equals(value, "Transparent", StringComparison.OrdinalIgnoreCase) && value != "{x:Null}"),
+        _ => false,
+    };
+
+    private static bool IsPositiveThicknessValue(string? value)
+    {
+        if (value is null)
+        {
+            return false;
+        }
+
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("{", StringComparison.Ordinal))
+        {
+            // Markup extension (resource/template-bound thickness): not a literal 0.
+            return true;
+        }
+
+        return trimmed.Split(',').Any(part =>
+            double.TryParse(part.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var thickness) && thickness > 0);
+    }
+
+    // Round-13 F13-A11Y-03: a BorderBrush only draws a ring with a positive thickness
+    // somewhere it can take effect — the trigger itself, the style chain, or the named
+    // template element's own BorderThickness.
+    private static bool HasPositiveThickness(XElement trigger, XElement? template, string? targetName, XElement? style)
+    {
+        foreach (var setter in SettersOf(trigger))
+        {
+            if ((string?)setter.Attribute("Property") == "BorderThickness"
+                && IsPositiveThicknessValue((string?)setter.Attribute("Value")))
+            {
+                return true;
+            }
+        }
+
+        if (style is not null)
+        {
+            foreach (var setter in style.Descendants().Where(e => e.Name.LocalName == "Setter" && (string?)e.Attribute("Property") == "BorderThickness"))
+            {
+                if (IsPositiveThicknessValue((string?)setter.Attribute("Value")))
+                {
+                    return true;
+                }
+            }
+        }
+
+        if (template is not null && targetName is not null)
+        {
+            var element = template.Descendants().FirstOrDefault(e => (string?)e.Attribute(_xamlNs + "Name") == targetName);
+            if (IsPositiveThicknessValue((string?)element?.Attribute("BorderThickness")))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool RingSetter(XElement trigger, string? targetName, XElement? template = null, XElement? style = null)
+    {
+        foreach (var setter in SettersOf(trigger))
+        {
+            var prop = (string?)setter.Attribute("Property");
+            if (prop is not ("Visibility" or "Opacity" or "BorderBrush"))
+            {
+                continue;
+            }
+
+            // A ring setter must name its element: a setter without TargetName targets the
+            // templated control itself and cannot show a child ring. For the named-element
+            // pass (targetName null) an absent TargetName is the root-level restyle.
+            var setterTarget = (string?)setter.Attribute("TargetName");
+            if (targetName is not null ? setterTarget != targetName : setterTarget is not null)
+            {
+                continue;
+            }
+
+            // BorderBrush credit additionally requires a positive thickness (round-13
+            // F13-A11Y-03); Visibility/Opacity reveal an element whose ring is defined on it.
+            if (prop == "BorderBrush"
+                ? ShowsValue(prop, (string?)setter.Attribute("Value")) && HasPositiveThickness(trigger, template, setterTarget, style)
+                : ShowsValue(prop, (string?)setter.Attribute("Value")))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsFocusTriggerProperty(DependencyProperty property) =>
         property == UIElement.IsKeyboardFocusedProperty
         || property == UIElement.IsKeyboardFocusWithinProperty
@@ -962,19 +1107,25 @@ public class AccessibilityFocusTests
         return null;
     }
 
-    // Setter evidence for a trigger (round-11 F11-QA-09): the trigger must match the caller's
-    // condition predicate over ALL its conditions (MultiTrigger included, DataTrigger paths
-    // mapped), and a setter must actually draw the treatment — Visibility/Opacity/BorderBrush/
-    // Background on a named element (the PART_FocusRing / GridSplitter pattern), or, when
-    // allowSelfSetter is set (item styles), on the element itself.
+    // Setter evidence for a trigger (round-11 F11-QA-09, round-13 F13-A11Y-03): the trigger
+    // must match the caller's condition predicate with a correctly-valued (True) condition
+    // present \u2014 for MultiTrigger that means a correctly-valued matching condition among its
+    // conditions (Any in that sense only, DataTrigger paths mapped) \u2014 and a setter must
+    // actually draw the treatment: Visibility/Opacity on a named element (the PART_FocusRing /
+    // GridSplitter pattern), a Background fill, or a BorderBrush together with a positive
+    // BorderThickness setter in the same trigger; or, when allowSelfSetter is set (item
+    // styles), on the element itself.
+    private static bool IsTrueValue(object? value) =>
+        value is true || string.Equals(value?.ToString(), "True", StringComparison.OrdinalIgnoreCase);
+
     private static bool TriggerShowsTreatment(TriggerBase trigger, Func<DependencyProperty, bool> conditionMatches, bool allowSelfSetter)
     {
         var matched = trigger switch
         {
-            Trigger t => conditionMatches(t.Property),
-            MultiTrigger mt => mt.Conditions.Any(c => conditionMatches(c.Property)),
+            Trigger t => conditionMatches(t.Property) && IsTrueValue(t.Value),
+            MultiTrigger mt => mt.Conditions.Any(c => conditionMatches(c.Property) && IsTrueValue(c.Value)),
             DataTrigger dt => dt.Binding is System.Windows.Data.Binding binding && binding.Path?.Path is { } path
-                && DataTriggerProperty(path) is { } property && conditionMatches(property),
+                && DataTriggerProperty(path) is { } property && conditionMatches(property) && IsTrueValue(dt.Value),
             _ => false,
         };
         if (!matched)
@@ -989,6 +1140,13 @@ public class AccessibilityFocusTests
         };
         if (setters is null)
             return false;
+
+        // Round-13 F13-A11Y-03: BorderBrush credit requires a positive BorderThickness
+        // setter in the same trigger (a ring collapsed to thickness 0 draws nothing).
+        var hasPositiveThickness = setters.OfType<Setter>().Any(s =>
+            s.Property.Name == "BorderThickness" &&
+            s.Value is Thickness thickness &&
+            (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0));
 
         foreach (var setter in setters)
         {
@@ -1007,7 +1165,8 @@ public class AccessibilityFocusTests
                     return true;
                 }
 
-                if ((s.Property.Name == "BorderBrush" || s.Property.Name == "Background")
+                if ((s.Property.Name == "Background"
+                        || (s.Property.Name == "BorderBrush" && hasPositiveThickness))
                     && s.Value is not null
                     && !string.Equals(s.Value.ToString(), "Transparent", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1203,16 +1362,64 @@ public class AccessibilityFocusTests
                 Type? Resolve(string fullName) =>
                     typeof(System.Windows.Controls.Button).Assembly.GetType(fullName) ?? assembly.GetType(fullName);
 
-                Style? ThemeStyleOf(Type type) => theme[type] as Style ?? theme[type.Name] as Style;
+                Style? ThemeStyleOf(Type type)
+                {
+                    // Round-13 F13-A11Y-04: probe the theme's actual entries (including string
+                    // keys), not only theme[type] / theme[type.Name] \u2014 a BCL type styled only
+                    // under a custom string key must not classify as "no style".
+                    Style? FindIn(ResourceDictionary dictionary, HashSet<ResourceDictionary> visited)
+                    {
+                        if (!visited.Add(dictionary))
+                        {
+                            return null;
+                        }
+
+                        if (dictionary[type] as Style is { } byType)
+                        {
+                            return byType;
+                        }
+
+                        if (dictionary[type.Name] as Style is { } byName)
+                        {
+                            return byName;
+                        }
+
+                        foreach (DictionaryEntry entry in dictionary)
+                        {
+                            if (entry.Value is Style styled && styled.TargetType == type)
+                            {
+                                return styled;
+                            }
+                        }
+
+                        foreach (ResourceDictionary merged in dictionary.MergedDictionaries)
+                        {
+                            if (FindIn(merged, visited) is { } found)
+                            {
+                                return found;
+                            }
+                        }
+
+                        return null;
+                    }
+
+                    return FindIn(theme, new HashSet<ResourceDictionary>());
+                }
 
                 bool StyleSets(Style? style, DependencyProperty property, object? value)
                 {
+                    // Effective value (round-13 F13-A11Y-04): walk derived-first and take the
+                    // first setter for the property (last setter wins within a style) \u2014 a base
+                    // IsTabStop=False overridden to True derived-side no longer exempts the host.
                     for (var current = style; current is not null; current = current.BasedOn)
                     {
-                        foreach (var setter in current.Setters)
+                        var setters = current.Setters;
+                        for (var j = setters.Count - 1; j >= 0; j--)
                         {
-                            if (setter is Setter s && s.Property == property && Equals(s.Value, value))
-                                return true;
+                            if (setters[j] is Setter s && s.Property == property)
+                            {
+                                return Equals(s.Value, value);
+                            }
                         }
                     }
 
@@ -1265,6 +1472,10 @@ public class AccessibilityFocusTests
                     }
 
                     var style = ThemeStyleOf(type);
+                    // Effective-value justification (round-13 F13-A11Y-04): StyleSets reads the
+                    // derived-first effective value and ItemDrawsFocus requires the
+                    // value-checked treatment, so no base-setter or inverted-trigger residue
+                    // can satisfy this disjunction anymore.
                     var delegates =
                         StyleHidesFocusVisual(style)
                         || StyleSets(style, Control.IsTabStopProperty, false)

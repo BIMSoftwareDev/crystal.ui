@@ -65,6 +65,27 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
+        /// Rolls <see cref="BindableSelectedItem"/> back to the tree's actual selection after a
+        /// pending programmatic selection gave up (round-13 F13-CMP-03), without re-entering
+        /// the selection pipeline for the value being restored.
+        /// </summary>
+        internal void RollbackBindableSelectedItem(object? actualSelectedItem)
+        {
+            if (_isSyncingBindableSelectedItem)
+                return;
+
+            try
+            {
+                _isSyncingBindableSelectedItem = true;
+                SetCurrentValue(BindableSelectedItemProperty, actualSelectedItem);
+            }
+            finally
+            {
+                _isSyncingBindableSelectedItem = false;
+            }
+        }
+
+        /// <summary>
         /// Synchronizes <c>BindableSelectedItem</c> with the item the user has selected in the tree.
         /// </summary>
         /// <param name="e">The event data that carries the previously and currently selected items.</param>

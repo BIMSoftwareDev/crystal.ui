@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media.Effects;
@@ -15,17 +16,23 @@ namespace Crystal.UI.Theming
     /// already-parsed scheme is preferred over re-parsing the scheme file (F8-PERF-05).
     /// Elevation is addressed by ordinal (the <c>Crystal.UI.Controls.Elevation</c> values) so this
     /// Theming type does not reference Controls (round-11 F11-ARCH-04); the public façade is
-    /// <c>ElevationAssist.GetDropShadow</c>. Snapshot affinity (round-12 F12-ARCH-03): scheme
-    /// snapshots are created on the application dispatcher when one exists (never under the
-    /// cache lock); in dispatcher-less hosts the creating thread owns the snapshot and reads
-    /// stay serialized by the cache locks below.
+    /// <c>ElevationAssist.GetDropShadow</c>. Snapshot affinity (round-12 F12-ARCH-03,
+    /// round-13 F13-ARCH-02/03): scheme snapshots are single-flight per variant and created on
+    /// the application dispatcher when one exists (never under a cache lock), and shadow reads
+    /// are marshaled to that dispatcher for the same reason; in dispatcher-less hosts
+    /// (Revit/test harness) the creating thread owns the snapshot and reads stay serialized
+    /// by the cache lock.
     /// </summary>
     internal static class ElevationInfo
     {
         private static readonly Dictionary<CrystalThemeVariant, (ResourceDictionary Source, IDictionary<int, DropShadowEffect?> Shadows)> _byVariant = new();
-        private static readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _schemeSnapshots = new();
+
+        // Single-flight snapshot creation per variant (round-13 F13-ARCH-03): the Lazy is
+        // stored without evaluating it, so a first-call race creates (and parses) exactly one
+        // snapshot instead of discarding losers created outside the lock.
+        private static readonly ConcurrentDictionary<CrystalThemeVariant, Lazy<ResourceDictionary>> _snapshotFactories = new();
+
         private static readonly object _sync = new();
-        private static readonly object _snapshotSync = new();
 
         /// <summary>Returns the shadow effect of the CURRENT theme variant for the elevation ordinal
         /// (<c>Crystal.UI.Controls.Elevation</c> value; 0 is <c>None</c> and returns <c>null</c>).</summary>
@@ -43,13 +50,26 @@ namespace Crystal.UI.Theming
 
             lock (_sync)
             {
-                if (!_byVariant.TryGetValue(variant, out var cached) || !ReferenceEquals(cached.Source, source))
+                if (_byVariant.TryGetValue(variant, out var cached) && ReferenceEquals(cached.Source, source))
                 {
-                    cached = (source, ShadowsFrom(source));
-                    _byVariant[variant] = cached;
+                    return cached.Shadows.TryGetValue(elevationOrdinal, out var hit) ? hit : null;
+                }
+            }
+
+            // Computed outside _sync (round-13 F13-ARCH-02): the read may marshal to the
+            // application dispatcher, and holding _sync across that Invoke could deadlock
+            // against a UI thread waiting for _sync.
+            var shadows = ShadowsFromSource(source);
+
+            lock (_sync)
+            {
+                if (!_byVariant.TryGetValue(variant, out var current) || !ReferenceEquals(current.Source, source))
+                {
+                    current = (source, shadows);
+                    _byVariant[variant] = current;
                 }
 
-                return cached.Shadows.TryGetValue(elevationOrdinal, out var effect) ? effect : null;
+                return current.Shadows.TryGetValue(elevationOrdinal, out var effect) ? effect : null;
             }
         }
 
@@ -59,9 +79,11 @@ namespace Crystal.UI.Theming
         /// dictionary is cached as the source, not the theme root (F11-PERF-02).</summary>
         internal static void Preload(CrystalThemeVariant variant, ResourceDictionary scheme)
         {
+            // Computed outside _sync for the same marshaling reason as GetDropShadow.
+            var shadows = ShadowsFromSource(scheme);
             lock (_sync)
             {
-                _byVariant[variant] = (scheme, ShadowsFrom(scheme));
+                _byVariant[variant] = (scheme, shadows);
             }
         }
 
@@ -77,29 +99,17 @@ namespace Crystal.UI.Theming
             if (active is not null && variant == ThemeManager.Theme && active.AppliedVariant == variant && active.CurrentScheme is { } current)
                 return current;
 
-            lock (_snapshotSync)
-            {
-                if (_schemeSnapshots.TryGetValue(variant, out var existing))
-                    return existing;
-            }
-
-            // Create outside _snapshotSync (round-12 F12-ARCH-03): when an application
-            // dispatcher exists, the snapshot dictionary is created on it — ResourceDictionary
-            // is thread-affine, and first-caller-wins creation on a background thread would pin
-            // the snapshot (and its scheme load) to that thread. Creating outside the lock
-            // keeps a dispatcher Invoke from deadlocking against a UI thread waiting for
-            // _snapshotSync. In dispatcher-less hosts (Revit/test harness) the calling thread
-            // creates it; reads stay serialized by _sync (ShadowsFrom runs under it).
-            var created = CreateSnapshot(variant);
-
-            lock (_snapshotSync)
-            {
-                if (_schemeSnapshots.TryGetValue(variant, out var winner))
-                    return winner;
-
-                _schemeSnapshots[variant] = created;
-                return created;
-            }
+            // Single-flight per variant (round-13 F13-ARCH-03): GetOrAdd only stores the Lazy;
+            // evaluating it (on the creating thread, lock-free) is single-flight, so a
+            // first-call race parses the scheme once instead of discarding loser snapshots.
+            // Creation itself marshals to the application dispatcher (round-12 F12-ARCH-03):
+            // ResourceDictionary is thread-affine, and first-caller-wins creation on a
+            // background thread would pin the snapshot (and its scheme load) to that thread.
+            // In dispatcher-less hosts (Revit/test harness) the calling thread creates it.
+            var factory = _snapshotFactories.GetOrAdd(
+                variant,
+                v => new Lazy<ResourceDictionary>(() => CreateSnapshot(v), LazyThreadSafetyMode.ExecutionAndPublication));
+            return factory.Value;
         }
 
         private static ResourceDictionary CreateSnapshot(CrystalThemeVariant variant)
@@ -113,6 +123,31 @@ namespace Crystal.UI.Theming
             return dispatcher is not null && !dispatcher.CheckAccess()
                 ? dispatcher.Invoke(Create)
                 : Create();
+        }
+
+        // Shadow reads follow the same affinity contract as creation (round-13 F13-ARCH-02):
+        // when an application dispatcher exists, a caller without access marshals the read to
+        // it instead of touching a dispatcher-owned dictionary cross-thread. Dispatcher-less
+        // hosts fall back to the creating-thread-owned snapshot read under _sync.
+        private static IDictionary<int, DropShadowEffect?> ShadowsFromSource(ResourceDictionary source)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+            {
+                try
+                {
+                    return dispatcher.Invoke(() => ShadowsFrom(source));
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: marshaling the elevation shadow read to the application dispatcher failed ({ex.Message}); reading the snapshot on the calling thread under the cache lock.");
+                }
+            }
+
+            lock (_sync)
+            {
+                return ShadowsFrom(source);
+            }
         }
 
         private static string SchemeName(CrystalThemeVariant variant) => variant switch

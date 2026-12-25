@@ -114,4 +114,36 @@ public class DialogHostSlice12BTests
             Assert.Equal("done", showTask.Result);
         });
     }
+
+    [Fact]
+    public void Throwing_closed_handler_cannot_strand_the_show_task_or_session()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = Realize(new DialogHost());
+
+            var showTask = host.ShowInternalAsync(
+                "content",
+                null,
+                null,
+                (_, _) => throw new InvalidOperationException("closed-boom"),
+                CancellationToken.None);
+            PumpUntil(() => host.IsOpen, "the dialog opens");
+
+            host.CurrentSession!.Close("done");
+            PumpUntil(() => showTask.IsCompleted, "the show task completes despite the throwing closed handler");
+
+            Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
+            Assert.Equal("done", showTask.Result);
+            Assert.False(host.IsOpen);
+            Assert.Null(host.CurrentSession);
+
+            // The host stays reusable: the stranded TCS must not leak into the next show.
+            var secondTask = host.ShowInternalAsync("again", null, null, null, CancellationToken.None);
+            PumpUntil(() => host.IsOpen, "the dialog opens again");
+            host.CurrentSession!.Close("two");
+            PumpUntil(() => secondTask.IsCompleted, "the second show completes");
+            Assert.Equal("two", secondTask.Result);
+        });
+    }
 }

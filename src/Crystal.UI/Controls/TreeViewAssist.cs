@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -298,6 +299,16 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(0));
 
+        // Expanded state of every realized container when a pending programmatic selection
+        // starts (round-13 F13-CMP-03): ending the attempt restores it (see
+        // RestoreExpansionSnapshot) so unrelated branches do not stay unfolded.
+        private static readonly DependencyProperty _pendingExpansionSnapshotProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingExpansionSnapshot",
+                typeof(object),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(null));
+
         /// <summary>
         /// Two-way binding of the selected item for the standard <see cref="TreeView"/>.
         /// </summary>
@@ -399,15 +410,146 @@ namespace Crystal.UI.Controls
             // the target, expand its ancestor path and retry as containers generate; give up
             // (traced) after a bounded number of Loaded passes instead of silently desyncing
             // BindableSelectedItem from SelectedItem.
+            // A new target supersedes an in-flight pending attempt: undo the previous
+            // attempt's expansions before snapshotting for this one (round-13 F13-CMP-03).
+            if (treeView.GetValue(_pendingSelectedItemProperty) is not null)
+            {
+                ClearPendingSelection(treeView);
+            }
+
             treeView.SetValue(_pendingSelectedItemProperty, targetItem);
             treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+            CaptureExpansionSnapshot(treeView);
             TryApplyPendingSelection(treeView);
         }
 
         internal static void ClearPendingSelection(TreeView treeView)
         {
+            // Undo the pending attempt's expansions (round-13 F13-CMP-03): every realized
+            // container returns to its snapshot state except the ancestors of the item that
+            // is actually selected now (the pending target on success, a user selection on
+            // supersede, the previous selection on give-up), which must stay expanded.
+            RestoreExpansionSnapshot(treeView);
             treeView.SetValue(_pendingSelectedItemProperty, null);
             treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+        }
+
+        private static void CaptureExpansionSnapshot(TreeView treeView)
+        {
+            var snapshot = new Dictionary<TreeViewItem, bool>();
+            foreach (var container in EnumerateRealizedContainers(treeView))
+            {
+                snapshot[container] = container.IsExpanded;
+            }
+
+            treeView.SetValue(_pendingExpansionSnapshotProperty, snapshot);
+        }
+
+        private static void RestoreExpansionSnapshot(TreeView treeView)
+        {
+            if (treeView.GetValue(_pendingExpansionSnapshotProperty) is not Dictionary<TreeViewItem, bool> snapshot)
+            {
+                return;
+            }
+
+            treeView.SetValue(_pendingExpansionSnapshotProperty, null);
+
+            var keepExpanded = new HashSet<TreeViewItem>();
+            if (treeView.SelectedItem is not null &&
+                FindGeneratedContainer(treeView, treeView.SelectedItem) is { } selectedContainer)
+            {
+                for (var ancestor = selectedContainer; ancestor is not null; ancestor = FindParentTreeViewItem(ancestor))
+                {
+                    keepExpanded.Add(ancestor);
+                }
+            }
+
+            foreach (var container in EnumerateRealizedContainers(treeView))
+            {
+                if (keepExpanded.Contains(container))
+                {
+                    continue;
+                }
+
+                // Containers generated during the attempt were collapsed by default before
+                // the retry loop expanded them, so absence from the snapshot means collapsed.
+                var wasExpanded = snapshot.TryGetValue(container, out var expanded) && expanded;
+                container.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.Box(wasExpanded));
+            }
+        }
+
+        private static IEnumerable<TreeViewItem> EnumerateRealizedContainers(ItemsControl parent)
+        {
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                if (GetContainerAtIndex(parent, i) is TreeViewItem container)
+                {
+                    yield return container;
+                    if (container.HasItems)
+                    {
+                        foreach (var nested in EnumerateRealizedContainers(container))
+                        {
+                            yield return nested;
+                        }
+                    }
+                }
+            }
+        }
+
+        private static TreeViewItem? FindGeneratedContainer(ItemsControl parent, object targetItem)
+        {
+            if (parent.ItemContainerGenerator.ContainerFromItem(targetItem) is TreeViewItem direct)
+            {
+                return direct;
+            }
+
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                if (GetContainerAtIndex(parent, i) is TreeViewItem childContainer &&
+                    childContainer.HasItems &&
+                    FindGeneratedContainer(childContainer, targetItem) is { } nested)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
+        private static TreeViewItem? FindParentTreeViewItem(TreeViewItem item)
+        {
+            for (DependencyObject? current = VisualTreeHelper.GetParent(item);
+                 current is not null && current is not TreeView;
+                 current = VisualTreeHelper.GetParent(current))
+            {
+                if (current is TreeViewItem parent)
+                {
+                    return parent;
+                }
+            }
+
+            return null;
+        }
+
+        private static void RollbackBindableSelection(TreeView treeView)
+        {
+            if (treeView is CrystalTreeView crystalTreeView)
+            {
+                crystalTreeView.RollbackBindableSelectedItem(treeView.SelectedItem);
+                return;
+            }
+
+            try
+            {
+                treeView.SetValue(_isSyncingSelectionProperty, BooleanBoxes.TrueBox);
+                treeView.SetCurrentValue(SelectedItemProperty, treeView.SelectedItem);
+            }
+            finally
+            {
+                treeView.SetValue(_isSyncingSelectionProperty, BooleanBoxes.FalseBox);
+            }
         }
 
         private static void TryApplyPendingSelection(TreeView treeView)
@@ -430,7 +572,16 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            ExpandRealizedAncestors(treeView, targetItem);
+            // Expand only the ancestor path when the data walk can see it (round-13
+            // F13-CMP-03); levels the walk cannot cross (unrealized containers) fall back
+            // to expanding the realized frontier for this pass, and ClearPendingSelection
+            // restores every unrelated branch this attempt expanded.
+            if (!ExpandTowardsTarget(treeView, targetItem))
+            {
+                ExpandAllRealized(treeView);
+            }
+
+            treeView.UpdateLayout();
 
             var attempts = (int)treeView.GetValue(_pendingSelectionAttemptsProperty);
             if (attempts < 25)
@@ -443,24 +594,63 @@ namespace Crystal.UI.Controls
             else
             {
                 System.Diagnostics.Trace.TraceWarning($"Crystal.UI: BindableSelectedItem '{targetItem}' was not found in the tree; the selection is unchanged.");
+                // Round-13 F13-CMP-03: ending the pending attempt restores collapsed state
+                // (ClearPendingSelection) and rolls the bound value back to the actual
+                // selection, so the two-way property never keeps asserting a target the
+                // tree does not have selected.
                 ClearPendingSelection(treeView);
+                RollbackBindableSelection(treeView);
             }
         }
 
-        // Progressively expands realized ancestors (round-12 F12-CMP-07): each pass expands
-        // every generated parent, so the next container level generates for the retry loop in
-        // TryApplyPendingSelection. Data-level walks cannot cross unrealized levels (their
-        // ItemsSource lives on the not-yet-generated container), so level-by-level expansion
-        // of the realized frontier is the reliable path.
-        private static bool ExpandRealizedAncestors(ItemsControl parent, object targetItem)
+        // Expands the first realized container on the data path to the target (round-13
+        // F13-CMP-03): only ancestors of the target expand when the walk can see the path
+        // through realized containers' Items. Returns false when no realized container
+        // leads to the target (an unrealized level or an absent target); the caller then
+        // falls back to expanding the whole realized frontier for that pass.
+        private static bool ExpandTowardsTarget(ItemsControl parent, object targetItem)
         {
             if (parent.ItemContainerGenerator.ContainerFromItem(targetItem) is TreeViewItem)
             {
                 return true;
             }
 
-            ExpandAllRealized(parent);
-            parent.UpdateLayout();
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                if (GetContainerAtIndex(parent, i) is not TreeViewItem childContainer ||
+                    !DataSubtreeContains(childContainer, targetItem))
+                {
+                    continue;
+                }
+
+                childContainer.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                return ExpandTowardsTarget(childContainer, targetItem);
+            }
+
+            return false;
+        }
+
+        private static bool DataSubtreeContains(ItemsControl parent, object targetItem)
+        {
+            var count = parent.Items.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var item = parent.Items[i];
+                if (Equals(item, targetItem))
+                {
+                    return true;
+                }
+
+                var container = item as TreeViewItem ?? GetContainerAtIndex(parent, i);
+                if (container is TreeViewItem childContainer &&
+                    childContainer.HasItems &&
+                    DataSubtreeContains(childContainer, targetItem))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 

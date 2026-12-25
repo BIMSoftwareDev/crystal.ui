@@ -135,4 +135,59 @@ public class TreeViewSelectionTests
                 "the pending cascade reaches the child once its container generates");
         });
     }
+
+    [Fact]
+    public void Deep_selection_leaves_the_sibling_subtree_collapsed()
+    {
+        StaRunner.Run(() =>
+        {
+            var leaf = new Node("leaf");
+            var branch = new Node("branch", leaf);
+            var siblingLeaf = new Node("sibling-leaf");
+            var sibling = new Node("sibling", siblingLeaf);
+            var root = new Node("root", branch, sibling);
+
+            var template = new DataTemplate(typeof(Node));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(Node.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(Node.Children))));
+            var tree = new CrystalTreeView { ItemsSource = new[] { root }, ItemContainerStyle = style };
+            Realize(tree);
+
+            tree.BindableSelectedItem = leaf;
+            PumpUntil(() => ReferenceEquals(tree.SelectedItem, leaf), "the deep item becomes selected");
+
+            var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
+            Assert.True(rootContainer!.IsExpanded);
+            var branchContainer = rootContainer.ItemContainerGenerator.ContainerFromItem(branch) as TreeViewItem;
+            Assert.True(branchContainer!.IsExpanded);
+            var siblingContainer = rootContainer.ItemContainerGenerator.ContainerFromItem(sibling) as TreeViewItem;
+            Assert.NotNull(siblingContainer);
+            Assert.False(siblingContainer!.IsExpanded);
+        });
+    }
+
+    [Fact]
+    public void Absent_bindable_target_rolls_back_and_restores_collapsed_state()
+    {
+        StaRunner.Run(() =>
+        {
+            var tree = NewTree(out var root, out _, out _, checkboxes: false);
+            Realize(tree);
+
+            tree.BindableSelectedItem = new Node("absent");
+            PumpUntil(
+                () => tree.BindableSelectedItem is null,
+                "the give-up path rolls the bound value back to the actual (empty) selection",
+                () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
+
+            Assert.Null(tree.SelectedItem);
+            var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
+            Assert.NotNull(rootContainer);
+            Assert.False(rootContainer!.IsExpanded);
+        });
+    }
 }

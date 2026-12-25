@@ -155,4 +155,5 @@
     <value>Zoeken</value>
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Melding sluiten</value></data>
+  <data name="Navigation.RailItem" xml:space="preserve"><value>Navigatie-item {0} van {1}</value></data>
 </root>

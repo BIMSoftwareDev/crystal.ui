@@ -81,9 +81,10 @@
                             <Setter TargetName="PART_TrackBackground" Property="Width" Value="4" />
                             <Setter TargetName="PART_TrackBackground" Property="Height" Value="Auto" />
                             <Setter TargetName="PART_TrackBackground" Property="HorizontalAlignment" Value="Center" />
-                            <!-- Vertical ticks (round-12 F12-CMP-11): the tick bar runs along
-                                 the track (right side for BottomRight) instead of being
-                                 collapsed for vertical sliders. -->
+                            <!-- Vertical ticks (round-12 F12-CMP-11): TickBar has no Orientation
+                                 property (round-13 F13-CMP-04) \u2014 its layout follows Placement, so
+                                 Left/Right makes it draw ticks along the track height; the bar
+                                 stretches the track row at 6dp wide beside the thumb track. -->
                             <Setter TargetName="PART_TickBar" Property="Placement" Value="Right" />
                             <Setter TargetName="PART_TickBar" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_TickBar" Property="Grid.Row" Value="1" />

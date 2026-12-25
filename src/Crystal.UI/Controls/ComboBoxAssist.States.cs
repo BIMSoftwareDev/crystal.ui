@@ -321,12 +321,16 @@ namespace Crystal.UI.Controls
         {
             // Live-region re-announce (round-12 F12-A11Y-03): cycle the bound text through
             // empty and let the binding restore it, so the Polite live region raises a change
-            // instead of relying on the Collapsed->Visible flip being announced.
+            // instead of relying on the Collapsed->Visible flip being announced. The restore is
+            // deferred to a Background tick (round-13 F13-A11Y-02) so the empty and restored
+            // values are separate automation events instead of one coalesced net-zero change.
             if (comboBox.Template?.FindName("PART_EmptyState", comboBox) is TextBlock emptyState &&
                 emptyState.GetBindingExpression(TextBlock.TextProperty) is { } binding)
             {
                 emptyState.Text = string.Empty;
-                binding.UpdateTarget();
+                comboBox.Dispatcher.BeginInvoke(
+                    DispatcherPriority.Background,
+                    new Action(() => binding.UpdateTarget()));
             }
         }
 

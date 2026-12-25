@@ -970,8 +970,8 @@ jobs:
               $off = & $u16be $b ($r + 10)
               $rank = if ($platform -eq 3) { 3 } elseif ($platform -eq 1) { 2 } else { 1 }
               if ($rank -le $bestRank) { continue }
-              $raw = $b[($stringOff + $off)..($stringOff + $off + $len - 1)]
-              $best = if ($platform -eq 1) { [System.Text.Encoding]::ASCII.GetString($raw) } else { [System.Text.Encoding]::BigEndianUnicode.GetString($raw) }
+              $rawBytes = [byte[]]($b[($stringOff + $off)..($stringOff + $off + $len - 1)])
+              $best = if ($platform -eq 1) { [System.Text.Encoding]::ASCII.GetString($rawBytes) } else { [System.Text.Encoding]::BigEndianUnicode.GetString($rawBytes) }
               $bestRank = $rank
             }
             if ($best) { $best.TrimEnd([char]0) } else { $null }
@@ -983,6 +983,7 @@ jobs:
           $comfortaaVersion = if ($comfortaaName5) { (($comfortaaName5 -replace '^Version\s+', '').Trim()) } else { '' }
           $geistVersion = if ($geistName5) { (($geistName5 -replace '^Version\s+', '').Trim()) } else { '' }
           if (-not $interVersion -or -not $comfortaaVersion -or -not $geistVersion) { throw 'SBOM: a font name-ID 5 version could not be parsed' }
+          if ($interVersion -notmatch '^\d+\.\d+' -or $comfortaaVersion -notmatch '^\d+\.\d+' -or $geistVersion -notmatch '^\d+\.\d+') { throw 'SBOM: a parsed font version has an unexpected shape' }
           # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02):
           # WPF compiles loose resources into the .g.resources manifest stream, so read the
           # entry back out of the packed dll instead of trusting the source tree.

@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -323,6 +325,8 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(BooleanBoxes.FalseBox));
 
+        private static readonly ConditionalWeakTable<TreeView, PendingRetryHook> _pendingRetryHooks = new();
+
         /// <summary>
         /// Two-way binding of the selected item for the standard <see cref="TreeView"/>.
         /// Data-item matching is equality-based (first equal container wins), consistent with
@@ -570,6 +574,20 @@ namespace Crystal.UI.Controls
             return null;
         }
 
+        // Retry subscriptions for one armed pending selection (round-14 F14-CMP-05): late
+        // data arrives through an observable ItemsSource on some realized container, or
+        // through container generation — either signal re-runs the pending apply.
+        private sealed class PendingRetryHook(TreeView treeView)
+        {
+            public List<INotifyCollectionChanged> Sources { get; } = [];
+
+            public HashSet<ItemContainerGenerator> Generators { get; } = [];
+
+            public void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => TryApplyPendingSelection(treeView);
+
+            public void OnGeneratorStatusChanged(object? sender, EventArgs e) => TryApplyPendingSelection(treeView);
+        }
+
         private static bool IsContainerOfTree(DependencyObject container, TreeView treeView)
         {
             for (DependencyObject? current = container; current is not null; current = VisualTreeHelper.GetParent(current))
@@ -593,13 +611,41 @@ namespace Crystal.UI.Controls
 
         private static void HookPendingRetry(TreeView treeView)
         {
-            if ((bool)treeView.GetValue(_pendingRetryHookedProperty))
+            var hook = _pendingRetryHooks.GetValue(treeView, static t => new PendingRetryHook(t));
+
+            if (!(bool)treeView.GetValue(_pendingRetryHookedProperty))
             {
-                return;
+                treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.TrueBox);
+                treeView.LayoutUpdated += OnPendingRetryLayoutUpdated;
             }
 
-            treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.TrueBox);
-            treeView.LayoutUpdated += OnPendingRetryLayoutUpdated;
+            // (Re)subscribe sources of containers realized since the last arm: a
+            // late-arriving item surfaces through an observable ItemsSource or a generator
+            // status change, not only through layout (round-14 F14-CMP-05).
+            SubscribePendingRetrySources(treeView, hook);
+        }
+
+        private static void SubscribePendingRetrySources(TreeView treeView, PendingRetryHook hook)
+        {
+            void Subscribe(ItemsControl parent)
+            {
+                if (parent.ItemContainerGenerator is { } generator && hook.Generators.Add(generator))
+                {
+                    generator.StatusChanged += hook.OnGeneratorStatusChanged;
+                }
+
+                if (parent.ItemsSource is INotifyCollectionChanged observable && !hook.Sources.Contains(observable))
+                {
+                    observable.CollectionChanged += hook.OnCollectionChanged;
+                    hook.Sources.Add(observable);
+                }
+            }
+
+            Subscribe(treeView);
+            foreach (var container in EnumerateRealizedContainers(treeView))
+            {
+                Subscribe(container);
+            }
         }
 
         private static void UnhookPendingRetry(TreeView treeView)
@@ -611,6 +657,23 @@ namespace Crystal.UI.Controls
 
             treeView.LayoutUpdated -= OnPendingRetryLayoutUpdated;
             treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.FalseBox);
+
+            if (_pendingRetryHooks.TryGetValue(treeView, out var hook))
+            {
+                foreach (var source in hook.Sources)
+                {
+                    source.CollectionChanged -= hook.OnCollectionChanged;
+                }
+
+                hook.Sources.Clear();
+
+                foreach (var generator in hook.Generators)
+                {
+                    generator.StatusChanged -= hook.OnGeneratorStatusChanged;
+                }
+
+                hook.Generators.Clear();
+            }
         }
 
         private static void OnPendingRetryLayoutUpdated(object? sender, EventArgs e)

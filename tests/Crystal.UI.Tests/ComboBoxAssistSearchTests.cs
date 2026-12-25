@@ -33,21 +33,19 @@ public class ComboBoxAssistSearchTests
         return comboBox;
     }
 
-    private static ComboBox Realize(ComboBox comboBox)
+    private static void PumpUntil(System.Func<bool> condition, string because)
     {
-        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
-        var host = new Border { Width = 500, Height = 400, Child = comboBox };
-        host.Measure(new Size(500, 400));
-        host.Arrange(new Rect(0, 0, 500, 400));
-        comboBox.ApplyTemplate();
-        if (comboBox.Template is null)
+        var frame = new DispatcherFrame();
+        for (var i = 0; i < 250 && !condition(); i++)
         {
-            comboBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.ComboBox");
-            comboBox.ApplyTemplate();
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
         }
 
-        host.UpdateLayout();
-        return comboBox;
+        Assert.True(condition(), because);
     }
 
     private static void PumpBackground()
@@ -207,28 +205,39 @@ public class ComboBoxAssistSearchTests
     {
         StaRunner.Run(() =>
         {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             var comboBox = NewComboBox(new[] { "Alpha", "Beta", "Gamma" });
-            Realize(comboBox);
+            var window = new Window { Width = 500, Height = 400, Content = comboBox };
+            window.Show();
+            try
+            {
+                PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
 
-            comboBox.IsDropDownOpen = true;
-            comboBox.UpdateLayout();
-            PumpBackground();
-            PumpBackground();
+                comboBox.IsDropDownOpen = true;
 
-            var emptyState = FindEmptyState(comboBox);
-            Assert.NotNull(emptyState);
-            var notFoundText = Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText;
-            Assert.Equal(notFoundText, emptyState!.Text);
+                TextBlock? emptyState = null;
+                PumpUntil(
+                    () => (emptyState = FindEmptyState(comboBox)) is not null,
+                    "the empty state is realized in the open popup");
 
-            ComboBoxAssist.SetSearchText(comboBox, "zzz");
+                var notFoundText = Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText;
+                Assert.Equal(notFoundText, emptyState!.Text);
 
-            Assert.Equal(0, comboBox.Items.Count);
-            Assert.Equal(string.Empty, emptyState.Text);
+                ComboBoxAssist.SetSearchText(comboBox, "zzz");
 
-            PumpBackground();
+                Assert.Empty(comboBox.Items);
+                Assert.Equal(string.Empty, emptyState.Text);
 
-            Assert.Equal(Visibility.Visible, emptyState.Visibility);
-            Assert.Equal(notFoundText, emptyState.Text);
+                PumpBackground();
+                PumpBackground();
+
+                Assert.Equal(Visibility.Visible, emptyState.Visibility);
+                Assert.Equal(notFoundText, emptyState.Text);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 }

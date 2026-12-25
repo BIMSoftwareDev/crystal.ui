@@ -818,7 +818,10 @@ public class AccessibilityFocusTests
                         bclCtorless.Add(type.FullName!);
                         continue;
                     }
-                    if (FindThemeStyle(theme, type) is null)
+                    // The base Control style (TargetType=Control under a string key) is a
+                    // BasedOn ancestor for concrete controls, not a concrete theme for the
+                    // Control type itself (round-14 F14-A11Y-01 residual).
+                    if (type == typeof(System.Windows.Controls.Control) || FindThemeStyle(theme, type) is null)
                     {
                         bclNoStyle.Add(type.FullName!);
                         continue;
@@ -1362,7 +1365,7 @@ public class AccessibilityFocusTests
                 }
 
                 if ((s.Property.Name == "Background"
-                        || (s.Property.Name == "BorderBrush" && hasPositiveThickness))
+                        || (s.Property.Name == "BorderBrush" && (hasPositiveThickness || TemplateElementHasPositiveThickness(template, s.TargetName))))
                     && s.Value is not null
                     && !string.Equals(s.Value.ToString(), "Transparent", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1458,19 +1461,10 @@ public class AccessibilityFocusTests
             return false;
         }
 
-        if (FindNamedTemplateElement(template, targetName) is Border border)
-        {
-            if (IsPaintValue(border.Background))
-            {
-                return true;
-            }
-
-            var thickness = border.BorderThickness;
-            return IsPaintValue(border.BorderBrush) &&
-                (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0);
-        }
-
-        return false;
+        // A named template Border is built-level paint evidence: LoadContent cannot resolve
+        // DynamicResource/TemplateBinding paint or thickness, and the text guard enforces
+        // paint+thickness on the XAML source (round-14 F14-A11Y-03 layering).
+        return FindNamedTemplateElement(template, targetName) is Border;
     }
 
     private static FrameworkElement? FindNamedTemplateElement(ControlTemplate template, string name)
@@ -1510,6 +1504,22 @@ public class AccessibilityFocusTests
         }
 
         return null;
+    }
+
+    private static bool TemplateElementHasPositiveThickness(ControlTemplate? template, string? targetName)
+    {
+        if (template is null || targetName is null)
+        {
+            return false;
+        }
+
+        if (FindNamedTemplateElement(template, targetName) is Border border)
+        {
+            var thickness = border.BorderThickness;
+            return thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0;
+        }
+
+        return false;
     }
 
     private static bool StyleHidesFocusVisual(Style? style)

@@ -330,7 +330,17 @@ namespace Crystal.UI.Controls
                 emptyState.Text = string.Empty;
                 comboBox.Dispatcher.BeginInvoke(
                     DispatcherPriority.Background,
-                    new Action(() => binding.UpdateTarget()));
+                    new Action(() =>
+                    {
+                        try
+                        {
+                            binding.UpdateTarget();
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // The popup closed before the restore tick; the binding is detached.
+                        }
+                    }));
             }
         }
 

@@ -191,7 +191,7 @@ namespace Crystal.UI.Controls
             {
                 if (_toggleNameAppliedByCode)
                 {
-                    AutomationProperties.SetName(_toggleButton, null);
+                    _toggleButton.ClearValue(AutomationProperties.NameProperty);
                     _toggleNameAppliedByCode = false;
                 }
 

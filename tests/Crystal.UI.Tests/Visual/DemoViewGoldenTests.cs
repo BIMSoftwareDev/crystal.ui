@@ -1,4 +1,4 @@
-#if CRYSTAL_GOLDENS
+﻿#if CRYSTAL_GOLDENS
 using System.IO;
 using System.Windows;
 using Crystal.UI.Demo.Views;
@@ -84,8 +84,30 @@ public class DemoViewGoldenTests
     [Fact]
     public void Every_demo_view_has_a_scene()
     {
-        var views = typeof(HomeView).Assembly.GetTypes()
-            .Where(t => t.Namespace == "Crystal.UI.Demo.Views" && !t.IsAbstract && typeof(FrameworkElement).IsAssignableFrom(t))
+        // Widest-predicate enumeration with exclusion pins (round-12 F12-QA-02): a new demo
+        // page in a sub-namespace (Views.<Folder>) or any other FrameworkElement shape must
+        // fail here until it is pinned as an exclusion or added as a scene, instead of
+        // silently getting no golden (DemoSection below was exactly that blind spot).
+        var all = typeof(HomeView).Assembly.GetTypes()
+            .Where(t => (t.Namespace == "Crystal.UI.Demo.Views"
+                         || (t.Namespace?.StartsWith("Crystal.UI.Demo.Views.", StringComparison.Ordinal) ?? false))
+                        && !t.IsAbstract && typeof(FrameworkElement).IsAssignableFrom(t))
+            .ToArray();
+
+        string[] Names(Func<Type, bool> predicate) => all
+            .Where(predicate)
+            .Select(t => t.FullName!)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        // The one helper under Views that is not a page: the section wrapper in Views.Controls.
+        Assert.Equal(
+            new[] { "Crystal.UI.Demo.Views.Controls.DemoSection" },
+            Names(t => (t.Namespace?.StartsWith("Crystal.UI.Demo.Views.", StringComparison.Ordinal) ?? false)));
+        Assert.Equal(new string[0], Names(t => t.IsGenericTypeDefinition));
+
+        var views = all
+            .Where(t => t.Namespace == "Crystal.UI.Demo.Views")
             .Select(t => t.Name.EndsWith("View", StringComparison.Ordinal) ? t.Name[..^4] : t.Name)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();

@@ -272,15 +272,20 @@ public class StartupPerformanceTests
                 creationMs = bestCreation;
 
                 // Resize: every card's elevation bitmap is recreated (round-8 F8-PERF-01) — the
-                // same-size re-render this test used to measure never paid that cost.
+                // same-size re-render this test used to measure never paid that cost. Sizes are
+                // distinct per card (round-12 F12-PERF-06): drop-shadow effects are frozen and
+                // shared, so only the per-size shadow masks are recreated — a homogeneous resize
+                // would pay for exactly one mask and understate a real drag-resize.
                 var bestResize = double.MaxValue;
                 for (var i = 0; i < 3; i++)
                 {
                     var sw = Stopwatch.StartNew();
+                    var cardIndex = 0;
                     foreach (Card card in host.Children)
                     {
-                        card.Width = 150 + ((i + 1) * 10);
-                        card.Height = 90 + ((i + 1) * 10);
+                        card.Width = 150 + ((i + 1) * 10) + (cardIndex % 10) * 4;
+                        card.Height = 90 + ((i + 1) * 10) + (cardIndex % 10) * 3;
+                        cardIndex++;
                     }
 
                     VisualTestHost.Render(host, 96);
@@ -399,8 +404,10 @@ public class StartupPerformanceTests
     }
 
     /// <summary>Cache-cleared PackIcon geometry re-parse (round-9 F9-PERF-05): sampled kinds pay the
-    /// StreamGeometry parse again after ClearGeometryCache. The JSON index itself stays warm, so
-    /// this measures geometry parsing (~16 kinds across the enum), not a cold index.</summary>
+    /// StreamGeometry parse again after ClearGeometryCache. The sample is the 18 kinds with the
+    /// longest path data, `None` excluded (round-12 F12-PERF-04 de-bias: a fixed enum stride
+    /// over-sampled short paths and never touched the long tail). The JSON index itself stays
+    /// warm, so this measures geometry parsing, not a cold index.</summary>
     [Fact]
     public void Cache_cleared_pack_icon_geometries_reparse_fits_budget()
     {
@@ -414,19 +421,12 @@ public class StartupPerformanceTests
             {
                 VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
 
-                var all = Enum.GetValues(typeof(PackIconKind));
-                var step = Math.Max(1, all.Length / 16);
-                var kinds = new List<PackIconKind>();
-                for (var i = 0; i < all.Length; i += step)
-                {
-                    kinds.Add((PackIconKind)all.GetValue(i)!);
-                }
-
-                var lastKind = (PackIconKind)all.GetValue(all.Length - 1)!;
-                if (kinds.Count == 0 || kinds[kinds.Count - 1] != lastKind)
-                {
-                    kinds.Add(lastKind);
-                }
+                var kinds = PackIconDataFactory.Icons
+                    .Where(kv => kv.Key != PackIconKind.None && kv.Value.Length > 0)
+                    .OrderByDescending(kv => kv.Value.Length)
+                    .Take(18)
+                    .Select(kv => kv.Key)
+                    .ToList();
 
                 PackIconDataFactory.ClearGeometryCache();
                 foreach (var kind in kinds) // warm-up rep (untimed): JIT and first-touch paths
@@ -457,7 +457,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var geometryLine = $"Cache-cleared PackIcon geometry re-parse (index warm): {parsed} sampled kinds in {elapsed:F1} ms (budget {FirstGeometryBudgetMs} ms)";
+        var geometryLine = $"Cache-cleared PackIcon geometry re-parse (index warm, longest-path kinds): {parsed} sampled kinds in {elapsed:F1} ms (budget {FirstGeometryBudgetMs} ms)";
         _output.WriteLine(geometryLine);
         WriteSummary("first-geometry", geometryLine);
 

@@ -251,9 +251,9 @@ MessageQueue.Enqueue($"Clash search complete: {found.Count} {(found.Count == 1 ?
 `SnackbarKind.Loading` is indefinite (`Duration = Infinite`), so it is closed by hand
 (`DismissCurrent()`), and the `catch` block uses `SnackbarKind.Error` / `Warning`.
 Keep the pure computation (no Revit API calls) inside the service you await: offload it with
-`Task.Run` there (the awaited service owns the thread switch and reports through
+`Task.Run` there — and only for pure computation on snapshots you already read: the awaited service owns the thread switch and reports through
 `IProgress<double>` marshaled back to the UI thread), while the ViewModel awaits the service
-directly. Cancellation flows through a `CancellationTokenSource` and a "Cancel" button. Revit API work itself belongs in an `ExternalEvent` handler — next subsection.
+directly. Cancellation flows through a `CancellationTokenSource` and a "Cancel" button. Never `Task.Run` a Revit API call or a UI-object touch: those stay on the Revit UI thread (API calls only inside an `ExternalEvent` handler, next subsection), whatever the thread pool makes tempting. Revit API work itself belongs in an `ExternalEvent` handler — next subsection.
 
 ```xml
 <controls:Snackbar MessageQueue="{Binding MessageQueue}"
@@ -273,17 +273,22 @@ and executed by Revit on the UI thread inside an API context. The template ships
 ```csharp
 internal sealed class ClashSearchHandler : IExternalEventHandler
 {
-    private sealed class PendingRaise(ClashPaneViewModel viewModel)
+    private sealed class PendingRaise(ClashPaneViewModel viewModel, ClaashScanInput input)
     {
         internal ClashPaneViewModel ViewModel { get; } = viewModel;
+        internal ClaashScanInput Input { get; } = input;
     }
 
-    private readonly List<PendingRaise> _pending = [];
+    // Enqueue->Raise stays atomic under the queue lock (slice 12-A): a denied raise rolls
+    // back only its own entry, and FIFO hands the accepted raise to the caller that queued
+    // it — never to a later ViewModel. The validated click-time input rides with the entry;
+    // Execute never re-reads live ViewModel fields.
+    private readonly RaiseQueue<PendingRaise, ClashPaneViewModel> _pending = new(raise => raise.ViewModel);
     private readonly Dispatcher _dispatcher;
 
     internal ClashSearchHandler()
     {
-        // Captured on the creating thread \u2014 PluginApplication.OnStartup (the Revit UI
+        // Captured on the creating thread — PluginApplication.OnStartup (the Revit UI
         // thread) calls InitializeSearchHandler() before any use. A dispatcher-less
         // thread is a programming error, never "already on the UI thread".
         _dispatcher = Dispatcher.FromThread(Thread.CurrentThread)
@@ -295,124 +300,15 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     public string GetName() => "Crystal.UI clash search";
 
-    // Captures the target ViewModel for this raise (a queue consumed by Execute), so a
-    // denied second raise cannot overwrite the queued first caller's slot.
-    internal bool TryRaiseFor(ClashPaneViewModel viewModel)
-    {
-        var raise = new PendingRaise(viewModel);
-        lock (_pending)
-        {
-            _pending.Add(raise);
-        }
-
-        bool accepted;
-        try
-        {
-            accepted = Event.Raise() == ExternalEventRequest.Accepted;
-        }
-        catch (Exception ex)
-        {
-            Trace.TraceError(ex.ToString());
-            RemoveRaise(raise);
-            return false;
-        }
-
-        if (!accepted)
-        {
-            RemoveRaise(raise);
-        }
-
-        return accepted;
-    }
+    internal bool TryRaiseFor(ClashPaneViewModel viewModel, ClaashScanInput input) =>
+        _pending.AddAndRaise(new PendingRaise(viewModel, input), () => Event.Raise() == ExternalEventRequest.Accepted);
 
     // + RemovePending(viewModel) / ClearPending() for pane teardown — see the template.
-
-    public void Execute(UIApplication application)
-    {
-        ClashPaneViewModel? viewModel;
-        lock (_pending)
-        {
-            viewModel = _pending.Count > 0 ? _pending[0] : null;
-            if (viewModel is not null)
-            {
-                _pending.RemoveAt(0);
-            }
-        }
-
-        if (viewModel is null)
-            return;
-
-        try
-        {
-            if (viewModel.ConsumeCancelRequested())
-            {
-                viewModel.AbortSearch("Clash search cancelled", SnackbarKind.Warning, ClashPaneViewModel.CancelledSnackbarText);
-                return;
-            }
-
-            if (application.ActiveUIDocument?.Document is null)
-            {
-                viewModel.AbortSearch("Open a model first", SnackbarKind.Error, "Open a model first, then run the clash search again.");
-                return;
-            }
-
-            // Phase 1 — API context, synchronous: collect the snapshot the async
-            // phase works from. Reads need no transaction; if a future collect
-            // step writes, open and commit the transaction HERE, in this phase.
-            var input = viewModel.CaptureInput();
-
-            // Phase 2 — async compute on the snapshot. No Revit API calls past this line:
-            // the continuation runs off the Revit UI thread. Observed so a faulted task
-            // cannot strand the pane busy (phase 2 also handles its own errors).
-            var task = viewModel.ExecuteSearchAsync(input);
-            ObserveSearchAsync(viewModel, task);
-        }
-        catch (Exception ex)
-        {
-            Trace.TraceError(ex.ToString());
-            viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
-        }
-    }
-
-    // The shipped handler captures the startup thread's Dispatcher at construction and
-    // marshals the abort through it (AbortOnUiThread); never TaskScheduler.FromCurrentSynchronizationContext(),
-    // which throws when the host thread has no ambient SynchronizationContext.
-    private async void ObserveSearchAsync(ClashPaneViewModel viewModel, Task task)
-    {
-        try
-        {
-            await task.ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            Trace.TraceError(ex.ToString());
-            AbortOnUiThread(viewModel);
-        }
-    }
-
-    private void AbortOnUiThread(ClashPaneViewModel viewModel)
-    {
-        void Abort() => viewModel.AbortSearch("Clash search failed", SnackbarKind.Error, ClashPaneViewModel.ScanFailedStatus);
-        try
-        {
-            if (!_dispatcher.CheckAccess())
-            {
-                _ = _dispatcher.InvokeAsync(Abort);
-            }
-            else
-            {
-                Abort();
-            }
-        }
-        catch (Exception ex)
-        {
-            Trace.TraceError(ex.ToString());
-        }
-    }
 }
+
 ```
 
-Created once in `PluginApplication.OnStartup`: `InitializeSearchHandler()` runs there first (the Revit UI thread \u2014 the handler captures its `Dispatcher`), then `SearchHandler.Event` is forced so the event stays alive for the session.
+Created once in `PluginApplication.OnStartup`: `InitializeSearchHandler()` runs there first (the Revit UI thread — the handler captures its `Dispatcher`), then `SearchHandler.Event` is forced so the event stays alive for the session.
 From the pane, the button only registers itself and raises. The ViewModel marks itself busy **before**
 raising, so a second click cannot queue a concurrent search, and clears busy when Revit denies the
 raise; the direct run happens only when there is no Revit at all (`ExternalSearchRaiser is null` —
@@ -422,7 +318,7 @@ tests, design time):
 if (IsBusy)
 {
     Status = "A clash search is already running";
-    MessageQueue.Enqueue("A clash search is already running \u2014 wait for it to finish or cancel it first.", SnackbarKind.Warning);
+    MessageQueue.Enqueue("A clash search is already running — wait for it to finish or cancel it first.", SnackbarKind.Warning);
     return;
 }
 
@@ -466,7 +362,9 @@ and touches no Revit API. If phase 2 produces model writes, raise the event agai
 phase 3, whose handler opens its own transaction around the synchronous mutation. An `ExternalEvent`
 does **not** start a transaction for you (that belongs to `IExternalCommand`); writes without
 `Transaction.Start()` throw "no active transaction". Pure computation between API calls may go to
-`Task.Run`, but every API call stays on the Revit UI thread inside an event handler.
+`Task.Run` (on the immutable snapshots read in phase 1); every API call stays on the Revit
+UI thread inside an event handler, and `Task.Run` must never call the Revit API or touch
+UI objects — a background thread has no API context and no dispatcher affinity.
 Ownership: set a modeless window's `Owner` to the Revit main window handle so it stays above Revit
 and closes with it — the template keeps the handle from `OnStartup`
 (`UiTheme.MainWindowHandle`) and sets it when the results window is created:

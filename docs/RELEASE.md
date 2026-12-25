@@ -1,4 +1,4 @@
-# Releasing
+﻿# Releasing
 
 The version is the single source of truth in the csprojs; the tag must match it. The tag jobs `pack-build`, `pack-release` and `pack-publish` run on every `v*` tag and refuse to continue unless:
 
@@ -11,9 +11,15 @@ The version is the single source of truth in the csprojs; the tag must match it.
 
 ## Checklist
 
-1. Write the user-facing notes under `## [Unreleased]` in `CHANGELOG.md` (one `### Added` /
-   `### Changed` / `### Fixed` per version, plain backticks — an escaped backtick renders literally
-   in the GitHub release body, which is this section verbatim).
+1. Do NOT write CHANGELOG notes in slice commits: on `develop`, `## [Unreleased]` stays empty
+   (`bump_version.py --check` fails a dated current version with pending notes, and CI runs it
+   on every push). Author the release notes in the release commit, directly under
+   `## [Unreleased]`, in the same commit that bumps (step 3 moves them under the dated
+   heading): one `### Added` / `### Changed` / `### Fixed` set per version, plain backticks
+   (an escaped backtick renders literally in the GitHub release body, which is this section
+   verbatim). Include internal changes — CI shape, gate totals, coverage floors, test
+   projects — in the bullets: gate/CI changes that ship unrecorded are how they later
+   become folklore (the post-1.19.0 testing pass nearly shipped that way).
 2. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
    visuals, defaults, state, announced text — is a MINOR even for XAML/test-only diffs; PATCH is
    for changes no consumer can observe. Removals go through `[Obsolete]` first.
@@ -25,20 +31,41 @@ The version is the single source of truth in the csprojs; the tag must match it.
    "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
    project pinned to the previous version must know). Re-run `python3 tools/bump_version.py --check`
    now and require it green — it fails a dated release whose version (or any earlier released
-   version) has no bullet.
+   version from 1.3.0 upward) has no bullet; versions before 1.3.0 predate the walkthrough
+   and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file.
 5. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
    it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
    release whose summary file is missing, so there is no fallback body.
-6. Commit on `develop`, push, and wait for a green `build-test` run (contrast/icons/tokens checks,
-   all three target frameworks, tests with the per-TFM totals, pinned test-name lists and coverage
-   floors, template smoke).
-7. PERF re-record decision (after the green run): if the slice touched perf-relevant library
-   code, re-record `docs/PERF.md` from this run — take the numbers from the run's Startup
-   performance summary output (`gh run view <id>` job log) and the `test-results` artifact,
-   update the table together with the run/commit citation and the budget constants in
-   `StartupPerformanceTests`, commit (docs/tests only — no `src/Crystal.UI` change, or the
-   currency guard in `--check` fails again), push and wait for green again. If the slice touched
-   no perf-relevant code, say why not in the release commit message.
+6. Commit on `develop`, push, and watch the `Build and test (Windows)` aggregator. Green
+   means: the `Build` job (contrast/icons/tokens/components/NuGet-readme checks,
+   `bump_version.py --check`, locked restore, the plain-net8.0 LogicTests with their
+   pinned-name gate, full build, vulnerability scan), the `Logic tests (Linux)` job (the
+   same LogicTests on ubuntu-latest), all three per-TFM test legs (`Test gates`: trx
+   counters, per-TFM test totals, pinned test-name lists, per-leg line coverage floors)
+   and template smoke. LogicTests also run locally on any OS:
+   `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
+   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed).
+   If the slice touched PERF measurement inputs (library sources, perf test sources, the
+   CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
+   currency guard in `--check` while the test legs still produce numbers — that is step
+   7's cue, not a stop sign. Require a fully green aggregator again after the step-7
+   harvest commit before step 8.
+7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
+   take the numbers from a CI run at the final commit — the `Test gates` job's Startup
+   performance summary and the per-leg `test-results-net8` / `test-results-net10` /
+   `test-results-net48` artifacts (each carries `TestResults/startup-perf-*.md`; the net48
+   values are also in its trx output). Coverage comes from each artifact's
+   `TestResults/coverage-<leg>.xml` (duplicates must agree, minimum counts). Refresh in
+   the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
+   paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
+   from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the
+   `Test gates` totals in `ci.yml` if they moved, and `PublicApi.snapshot.txt` from the
+   net8 artifact's `TestResults/PublicApi.snapshot.actual-net8.txt` (CRLF normalized,
+   committed BOM presence kept) when the public API changed. The harvest commit touches
+   docs/lists/snapshot only — no `src/` or test-source change, or the currency guard
+   fails again — then push and require a green aggregator (step 6). If a slice touched
+   no perf inputs, say why no re-record was needed in the release commit message.
+
 8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
    then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
    CHANGELOG section agree.

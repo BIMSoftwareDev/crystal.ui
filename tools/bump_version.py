@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Bump the version of the fork's packages and open the CHANGELOG section for it.
 
     python3 tools/bump_version.py 1.2.0     # set the version everywhere, date the CHANGELOG section
@@ -133,14 +133,16 @@ def check() -> int:
         ok = False
 
     # The MIGRATION walkthrough must carry an entry for every released version from the
-    # walkthrough's first bullet onward (round-11 F11-PM-03): the old check verified only the
-    # current version as a bare substring anywhere in the file, so historical gaps (the
-    # missing 1.10.4 entry) were grandfathered forever. The floor is the oldest bullet already
-    # present; versions below it predate the walkthrough and stay out of scope.
+    # pinned floor onward (round-11 F11-PM-03, floor pinned in round 12 F12-DOCS-06): the
+    # old check verified only the current version as a bare substring anywhere in the file,
+    # so historical gaps (the missing 1.10.4 entry) were grandfathered forever. The floor is
+    # the constant 1.3.0 (the first walkthrough bullet), NOT derived from the file itself:
+    # deleting the oldest bullet must not silently lower the floor and grandfather it too.
+    # Versions below 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
     bullet_versions = [tuple(int(p) for p in t.split(".")) for t in re.findall(r"^- \*\*(\d+\.\d+\.\d+)\*\*", MIGRATION.read_text(encoding="utf-8-sig"), re.M)]
     if distinct and not bullet_versions:
-        print("docs/MIGRATION.md has no walkthrough bullets (- **X.Y.Z**) to derive the covered range from")
+        print("docs/MIGRATION.md has no walkthrough bullets (- **X.Y.Z**) at or above the pinned 1.3.0 floor")
         ok = False
     elif distinct:
         def vkey(text: str) -> tuple[int, ...]:
@@ -148,7 +150,7 @@ def check() -> int:
 
         bullet_set = set(bullet_versions)
         released = [vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)]
-        missing = [v for v in released if v >= min(bullet_versions) and v not in bullet_set]
+        missing = [v for v in released if v >= (1, 3, 0) and v not in bullet_set]
         current = vkey(distinct[0])
         if current not in bullet_set and current not in missing:
             missing.append(current)
@@ -181,11 +183,13 @@ def check() -> int:
             ok = False
 
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
-    # and the citation must be current (round-11 F11-PERF-01): if any library source under
-    # src/Crystal.UI (*.cs, *.xaml, the icon index) changed since the recording commit, the
-    # recorded numbers describe a library that no longer exists — re-record from the latest
-    # CI run's summaries. Requires a full-history checkout (CI uses fetch-depth: 0 at both
-    # --check call sites).
+    # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
+    # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
+    # projects compiling into the measured legs, csprojs beyond the <Version> line, or the CI
+    # test/coverage step lines — the recorded numbers describe a measurement system that no
+    # longer exists, even when src/Crystal.UI itself is untouched. The Budgets column must
+    # also agree with the test constants. Requires a full-history checkout (CI uses
+    # fetch-depth: 0 at both --check call sites).
     perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
     if not re.search(r"run `\d{6,}`", perf[:4000]):
         print("docs/PERF.md does not cite the CI run its performance table was recorded from")
@@ -202,16 +206,83 @@ def check() -> int:
             print(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
             ok = False
         else:
-            diff = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", "src/Crystal.UI"],
-                                  cwd=ROOT, capture_output=True, text=True)
-            changed = [line for line in diff.stdout.splitlines()
-                       if line.endswith((".cs", ".xaml")) or line.endswith("Themes/Resources/Icons.json")]
+            def _diff_names(*paths):
+                run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
+                                     cwd=ROOT, capture_output=True, text=True)
+                return [line for line in run.stdout.splitlines() if line]
+
+            def _diff_lines(path):
+                run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
+                                     cwd=ROOT, capture_output=True, text=True)
+                return [line for line in run.stdout.splitlines()
+                        if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+
+            def _csproj_content_changed(path):
+                # A pure <Version> bump (the release commit) must not force a re-record;
+                # anything else in a csproj (defines, references, packages) changes what
+                # is measured.
+                return any("<Version>" not in line and "<VersionPrefix>" not in line
+                           and "<VersionSuffix>" not in line for line in _diff_lines(path))
+
+            changed = []
+            for name in _diff_names("src/Crystal.UI", "tests/Crystal.UI.Tests",
+                                    "tests/Crystal.UI.TemplateHost"):
+                if name.endswith((".cs", ".xaml")) or name.endswith("Themes/Resources/Icons.json"):
+                    changed.append(name)
+                elif name.endswith(".csproj") and _csproj_content_changed(name):
+                    changed.append(name)
+            # ci.yml counts only through its measurement lines: totals/floors edits in the
+            # harvest commit must not invalidate the recording they describe.
+            _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
+                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-")
+            if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
+                   for pattern in _ci_patterns):
+                changed.append(".github/workflows/ci.yml (test/coverage step lines)")
             if changed:
-                print("docs/PERF.md performance table predates library changes since the recording commit:")
+                print("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
                 for line in changed[:10]:
                     print(f"  {line}")
-                print("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md)")
+                print("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
                 ok = False
+
+    # The Budgets column must agree with the constants the tests assert (round-12
+    # F12-PERF-02): nothing previously checked the two sides against each other.
+    _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
+
+    def _budget_const(name):
+        found = re.search(rf"{name} = ([\d_]+)", _perf_tests)
+        return int(found.group(1).replace("_", "")) if found else None
+
+    def _perf_cell_ints(marker):
+        for line in perf.splitlines():
+            if line.strip().startswith("|") and marker in line:
+                cells = line.split("|")
+                return [int(x) for x in re.findall(r"\d+", cells[5])] if len(cells) > 5 else []
+        return []
+
+    for _label, _const_name, _marker in [
+        ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
+        ("card creation budget", "CardCreationBudgetMs", "constructed + first rendered"),
+        ("card resize budget", "CardResizeBudgetMs", "50 `Card`s resized"),
+        ("theme switch budget", "ThemeSwitchBudgetMs", "Theme switch Light"),
+        ("geometry re-parse budget", "FirstGeometryBudgetMs", "geometry re-parse,"),
+        ("show-window budget", "ShowWindowBudgetMs", "Show + render tick"),
+    ]:
+        _expected = _budget_const(_const_name)
+        _cell = _perf_cell_ints(_marker)
+        if _expected is None or not _cell or _cell[0] != _expected:
+            print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
+            ok = False
+
+    _theme_m = re.search(r"ThemeBudgetMs => IsNetFramework \? (\d+) : Environment\.Version\.Major >= 10 \? (\d+) : (\d+)", _perf_tests)
+    _theme_row = next((line for line in perf.splitlines()
+                       if line.strip().startswith("|") and "control styles built" in line), "")
+    _theme_cell_m = re.search(r"\| (\d+) ms net8/net48, (\d+) ms net10 \|", _theme_row)
+    _theme_perf = [int(_theme_cell_m.group(1)), int(_theme_cell_m.group(2))] if _theme_cell_m else []
+    if (not _theme_m or len(_theme_perf) < 2 or _theme_perf[0] != int(_theme_m.group(1))
+            or _theme_perf[0] != int(_theme_m.group(3)) or _theme_perf[1] != int(_theme_m.group(2))):
+        print(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
+        ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

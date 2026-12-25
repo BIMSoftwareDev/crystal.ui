@@ -1,4 +1,4 @@
-#if CRYSTAL_GOLDENS
+﻿#if CRYSTAL_GOLDENS
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -42,10 +42,25 @@ public class SampleWindowGoldenTests
     {
         // Derived from the sample assembly (mirrors Every_demo_view_has_a_scene): a new
         // sample window without a golden entry fails here instead of shipping untested (F9-QA-01).
-        var derived = typeof(ClashSearchWindow).Assembly.GetTypes()
-            .Where(t => t.Namespace == "CrystalClashRevitDemo.Windows" && !t.IsAbstract
-                        && typeof(Window).IsAssignableFrom(t)
-                        && t.GetConstructor(Type.EmptyTypes) is not null)
+        // Widest-predicate enumeration with exclusion pins (round-12 F12-QA-02): a window in a
+        // sub-namespace, a generic window, or a window without a public parameterless
+        // constructor fails here until it is pinned/reviewed and wired into Create + Windows.
+        var all = typeof(ClashSearchWindow).Assembly.GetTypes()
+            .Where(t => (t.Namespace == "CrystalClashRevitDemo.Windows"
+                         || (t.Namespace?.StartsWith("CrystalClashRevitDemo.Windows.", StringComparison.Ordinal) ?? false))
+                        && !t.IsAbstract && typeof(Window).IsAssignableFrom(t))
+            .ToArray();
+
+        string[] Names(Func<Type, bool> predicate) => all
+            .Where(predicate)
+            .Select(t => t.FullName!)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new string[0], Names(t => t.IsGenericTypeDefinition));
+        Assert.Equal(new string[0], Names(t => t.GetConstructor(Type.EmptyTypes) is null));
+
+        var derived = all
             .Select(t => t.Name)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();

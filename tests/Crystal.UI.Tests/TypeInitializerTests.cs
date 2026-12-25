@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -19,15 +19,28 @@ public class TypeInitializerTests
             .Where(t => !t.IsGenericTypeDefinition && (t.IsClass || (t.IsValueType && !t.IsEnum)))
             .Where(t => !typeof(Delegate).IsAssignableFrom(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
-            .Select(t => new object[] { t.FullName! });
+            // Unqualified name on purpose (round-12 F12-QA-01): the full name pushes long type
+            // names past xUnit's display truncation in the pinned test-name list, and a rename
+            // beyond the cut would stay byte-identical there. The method name is short for the
+            // same reason — the display budget is the whole fully-qualified test name.
+            .Select(t => new object[] { t.Name });
     }
 
     [Theory]
     [MemberData(nameof(Types))]
-    public void Static_constructor_does_not_throw(string typeName)
+    public void Static_ctor_ok(string typeName)
     {
-        var type = typeof(Crystal.UI.Controls.Tag).Assembly.GetType(typeName, throwOnError: true)!;
+        // Lookup by simple name runs every match: a simple-name collision fails the pinned
+        // list's distinctness gate loudly instead of silently skipping one of the types.
+        var matches = typeof(Crystal.UI.Controls.Tag).Assembly.GetExportedTypes()
+            .Where(t => t.Name == typeName)
+            .ToArray();
+        Assert.True(matches.Length > 0, $"No exported type named {typeName}.");
 
-        StaRunner.Run(() => RuntimeHelpers.RunClassConstructor(type.TypeHandle));
+        StaRunner.Run(() =>
+        {
+            foreach (var type in matches)
+                RuntimeHelpers.RunClassConstructor(type.TypeHandle);
+        });
     }
 }

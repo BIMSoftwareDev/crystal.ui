@@ -65,3 +65,11 @@ updates:
     groups:
       template-host:
         patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /tests/Crystal.UI.LogicTests
+    schedule:
+      interval: weekly
+    groups:
+      logic-tests:
+        patterns: [ '*' ]

@@ -2,7 +2,7 @@
 
 Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025/2026; net10.0-windows = Revit 2027 and 2025.5/2026.5 hosts on .NET 10; net48 = Revit 2024). The runner is shared and the spread is wide, so read these as orders of magnitude. Every measurement warms up first (untimed) and then takes the minimum of three runs, under the CI coverage collector, which inflates them — read them as upper bounds. The 8 scene goldens run on all three targets and match their baselines everywhere; the 42 page, sample and template goldens stay on net8.0-windows alone because WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of the pixels), so the same baselines would report a diff on every page.
 
-The table below is transcribed from run `51733544227` (commit `60e4dc581cb0d8f78cb8df13c4a44751a4fa191d`, the slice 12-B develop CI run, 2026-12-25); every run re-measures and appends the new `startup-perf-*.md` summaries to its job summary (the same numbers are in the run's trx test output). `tools/bump_version.py --check` enforces currency (round-11 F11-PERF-01): it fails when any `src/Crystal.UI` source (`*.cs`, `*.xaml`, `Themes/Resources/Icons.json`) changed since the recording commit, so re-record the table from the latest CI run whenever a perf-relevant library change lands. Rows whose measurement was replaced in round 8 (slice 8-B) keep their historical values and say so in the row label. Headroom is the tightest budget/recorded ratio across the three TFMs of the recording run.
+The table below is transcribed from run `51733544227` (commit `60e4dc581cb0d8f78cb8df13c4a44751a4fa191d`, the slice 12-B develop CI run, 2026-12-25); the per-TFM `startup-perf-*.md` files ride in the per-leg `test-results-<tfm>` artifacts, and the `Test gates` job merges them into its step summary on runs where all test legs complete.
 
 
 | Measurement | net8.0-windows | net10.0-windows | net48 | Budget asserted in tests | Headroom |
@@ -10,16 +10,18 @@ The table below is transcribed from run `51733544227` (commit `60e4dc581cb0d8f78
 | `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 125.9 ms | 91.9 ms | 89.4 ms | 400 ms (+ index < 3.1M chars) | 3.2× |
 | `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 152.4 ms | 111.3 ms | 97.2 ms | 200 ms net8/net48, 350 ms net10 | 1.3× |
 | A `CrystalWindow` created and templated on a shared theme, per window | 7.7 ms | 6.2 ms | 4.2 ms | < theme/2 (same run, no floor) and < ThemeBudget/4 absolute (50/87/50 ms) | 6.5× (theme/2 gate) |
-| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9) | 179.9 ms | 139.3 ms | 168.1 ms | 600 ms | 3.3× |
-| 50 `Card`s resized (every elevation shadow mask/effect recreated; frozen masks/effects shared from round 9) | 96.7 ms | 84.2 ms | 99.8 ms | 300 ms | 3.0× |
+| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 179.9 ms | 139.3 ms | 168.1 ms | 600 ms | 3.3× |
+| 50 `Card`s resized (distinct size per card; drop-shadow effects are frozen and shared, only the per-size shadow masks are recreated) | 96.7 ms | 84.2 ms | 99.8 ms | 300 ms | 3.0× |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced; kept for history) | 87 ms | 87 ms | 92 ms | — | — |
 | Theme switch Light→Dark / Dark→Light over a shown, populated window (pumped, per direction from round 9) | 48.4 ms / 46.0 ms | 34.7 ms / 33.3 ms | 24.1 ms / 28.2 ms | 150 ms each direction | 3.1× |
-| Cache-cleared `PackIcon` geometry re-parse, 18 sampled kinds across the enum (index warm; from round 9) | 2.7 ms | 1.5 ms | 0.8 ms | 25 ms | 9.3× |
+| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 2.7 ms | 1.5 ms | 0.8 ms | 25 ms | 9.3× |
 | `CrystalWindow` Show + render tick + close | 119.4 ms | 67.6 ms | 79.9 ms | 500 ms | 4.2× |
 
 Where the numbers come from: `tests/Crystal.UI.Tests/StartupPerformanceTests` writes them into a
-`startup-perf-*.md` file next to the test assembly, and the CI step `Startup performance summary` appends
-the file to the job summary of every run.
+`startup-perf-*.md` file next to the test assembly. The test legs collect the files into their
+per-leg `test-results-<tfm>` artifacts; the `Test gates` job's `Startup performance summary`
+step merges them into its own job summary on runs where all test legs complete (on a failed
+leg there is no summary — read the artifacts instead).
 
 ## Budgets
 
@@ -28,9 +30,9 @@ Every measurement warms up first (untimed) and then takes the minimum of three r
 - `Icons.json` parses in under 400 ms.
 - The theme builds in under 200 ms on net8/net48 and 350 ms on net10, cache cleared per timed build.
 - A `CrystalWindow` costs less than half of the theme build measured by the same run — with **no floor** — and under an absolute ceiling of a quarter of the theme budget (50 ms net8/net48, 87 ms net10), so a window regressing toward a full theme build fails even if the theme build also regressed. The window test also asserts its own theme measurement against the theme budget. The window timing is ApplyTemplate plus a Measure/Arrange pass on a shared theme, not a real Show (round-8 F8-PERF-02).
-- 50 default-elevation `Card`s: construction + first render (fresh cards each repetition, construction timed — round-9 F9-PERF-03) is asserted under 600 ms, and a subsequent resize of every card (each resize recreates the card's elevation shadow mask/effect; frozen masks and effects are cached and shared) under 300 ms. The previous same-size re-render measurement never paid the recreation (round-8 F8-PERF-01).
+- 50 default-elevation `Card`s: construction + first render (fresh cards each repetition, construction timed — round-9 F9-PERF-03; one shared size, so shadow masks are warm after the first repetition) is asserted under 600 ms, and a subsequent resize to distinct per-card sizes (drop-shadow effects are frozen and shared; only the per-size shadow masks are recreated — round-12 F12-PERF-06) is asserted under 300 ms.
 - Theme switching (Light↔Dark) is measured over a shown, populated window (cards, a list box and a data grid) with a render pump after each switch, per direction (round-9 F9-PERF-04), and asserted under 150 ms each.
-- Cache-cleared `PackIcon` geometry re-parses (18 sampled kinds across the enum, index warm — round-9 F9-PERF-05) are asserted under 25 ms.
+- Cache-cleared `PackIcon` geometry re-parses (the 18 longest path-data kinds, `None` excluded, index warm — round-9 F9-PERF-05, de-biased in round 12) are asserted under 25 ms.
 - Showing a `CrystalWindow` — layered-window creation, a render tick and an offscreen render, close — is asserted under 500 ms.
 
 When the recorded baseline moves, update the table above and the constants in the test together.
@@ -41,7 +43,7 @@ The `Test gates` CI step asserts per-TFM line coverage (duplicate reports for a 
 within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recorded
 55.6 % (net8.0-windows), 49.8 % (net10.0-windows) and 49.8 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
-post-round-11 testing pass. The recording run for the table above measured
+post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12). The recording run for the table above measured
 58.0 % (net8.0-windows), 52.9 % (net10.0-windows)
 and 53.5 % (net48).
 

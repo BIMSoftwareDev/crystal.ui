@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 <img src="docs/logo.svg" width="84" height="84" alt="Crystal UI Logo" />
 
@@ -265,6 +265,8 @@ Podglądy HTML są w `docs/preview/composites`.
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
+├── tests/Crystal.UI.LogicTests/    # testy logiki bez WPF (dowolny OS)
+├── tests/Crystal.UI.TemplateHost/  # pliki szablonu kompilowane bez API Revit
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots
 ├── Crystal.UI.slnx            # Solution file (XML Solution format)

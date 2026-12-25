@@ -1,4 +1,4 @@
-#if CRYSTAL_GOLDENS
+﻿#if CRYSTAL_GOLDENS
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,35 +20,33 @@ public class BaselineInventoryTests
     private static string BaselinesDir =>
         Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
 
-    /// <summary>The golden folders with the baseline names they are expected to hold (without the extension).</summary>
-    public static IEnumerable<object[]> Folders => new[]
+    /// <summary>The baseline names a golden folder is expected to hold (without the extension),
+    /// derived from the same code the golden cases use (never from the folder itself).</summary>
+    private static string[] ExpectedFor(string folder) => folder switch
     {
-        new object[]
-        {
-            string.Empty,
-            VisualRegressionTests.Scenes
-                .Select(c => VisualRegressionTests.CaseName((string)c[0], (CrystalThemeVariant)c[1], (int)c[2]))
-                .ToArray()
-        },
-        new object[]
-        {
-            "views",
-            DemoViewGoldenTests.Views.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray()
-        },
-        new object[]
-        {
-            "views-dark",
-            DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray()
-        },
-        new object[] { "samples", SampleWindowGoldenTests.BaselineNames },
-        new object[] { "template", TemplateViewGoldenTests.Baselines },
+        "" => VisualRegressionTests.Scenes
+            .Select(c => VisualRegressionTests.CaseName((string)c[0], (CrystalThemeVariant)c[1], (int)c[2]))
+            .ToArray(),
+        "views" => DemoViewGoldenTests.Views.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
+        "views-dark" => DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
+        "samples" => SampleWindowGoldenTests.BaselineNames,
+        "template" => TemplateViewGoldenTests.Baselines,
+        _ => throw new ArgumentOutOfRangeException(nameof(folder), folder, "Unknown golden folder."),
     };
+
+    // The theory passes only the folder key (round-12 F12-QA-01): passing the whole expected
+    // array as an argument made xUnit truncate the display name, so changes beyond the cut
+    // stayed invisible to the pinned test-name gate. The key is short and stable.
+    public static IEnumerable<object[]> FolderKeys => new[]
+    {
+        "", "views", "views-dark", "samples", "template"
+    }.Select(f => new object[] { f });
 
     [Fact]
     public void No_golden_folder_is_left_out()
     {
         // The empty name is the VisualBaselines folder itself — it holds the scene goldens, not a sub-folder.
-        var known = Folders
+        var known = FolderKeys
             .Select(f => (string)f[0])
             .Where(n => n.Length > 0)
             .OrderBy(n => n, StringComparer.Ordinal)
@@ -72,9 +70,10 @@ public class BaselineInventoryTests
     }
 
     [Theory]
-    [MemberData(nameof(Folders))]
-    public void Golden_folder_holds_exactly_the_baselines_of_the_test_cases(string folder, string[] expected)
+    [MemberData(nameof(FolderKeys))]
+    public void Golden_folder_holds_exactly_the_baselines_of_the_test_cases(string folder)
     {
+        var expected = ExpectedFor(folder);
         var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
         Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
 

@@ -37,8 +37,11 @@ namespace Crystal.UI.Controls
             if (stream is null)
                 return new Dictionary<PackIconKind, string>(EqualityComparer<PackIconKind>.Default);
 
-            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 4096);
-            return ParseIconsJson(reader);
+            // Buffered read (round-12 F12-PERF-05): the previous char-at-a-time TextReader
+            // scan over 2.9 MB carried the thinnest icon-budget headroom; the parser below
+            // slices one buffered string instead.
+            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 65536);
+            return ParseIconsJson(reader.ReadToEnd());
         }
 
         /// <summary>Tries to get the path data of the given icon kind; returns <c>false</c> for <c>None</c> and for icons without path data.</summary>
@@ -163,26 +166,46 @@ namespace Crystal.UI.Controls
             return transform;
         }
 
-        #region Lightweight Streaming JSON Object Parser (Zero-Dependency for net48 + net8.0)
+        #region Lightweight JSON Object Parser over the buffered resource text (Zero-Dependency for net48 + net8.0)
 
-        private static Dictionary<PackIconKind, string> ParseIconsJson(TextReader reader)
+        // Case-insensitive name -> kind map (round-12 F12-PERF-05): the index keys are enum
+        // names, so a dictionary lookup replaces a per-key Enum.TryParse over ~1500 entries.
+        // The Enum.TryParse fallback in TryParseKind keeps the old semantics for any key that
+        // is not a plain enum name (numeric or comma-list keys).
+        private static readonly Dictionary<string, PackIconKind> _kindByName = BuildKindByName();
+
+        private static Dictionary<string, PackIconKind> BuildKindByName()
+        {
+            var map = new Dictionary<string, PackIconKind>(1600, StringComparer.OrdinalIgnoreCase);
+            foreach (PackIconKind kind in Enum.GetValues(typeof(PackIconKind)))
+            {
+                var name = Enum.GetName(typeof(PackIconKind), kind);
+                if (name is not null)
+                    map[name] = kind;
+            }
+
+            return map;
+        }
+
+        private static Dictionary<PackIconKind, string> ParseIconsJson(string json)
         {
             var result = new Dictionary<PackIconKind, string>(1600, EqualityComparer<PackIconKind>.Default);
             var sb = new StringBuilder(512);
+            var pos = 0;
 
-            var ch = SkipWhitespaceAndComments(reader);
+            var ch = SkipWhitespaceAndComments(json, ref pos);
             if (ch != '{')
                 return result;
 
             while (true)
             {
-                ch = SkipWhitespaceAndComments(reader);
+                ch = SkipWhitespaceAndComments(json, ref pos);
                 if (ch == -1 || ch == '}')
                     break;
 
                 if (ch == ',')
                 {
-                    ch = SkipWhitespaceAndComments(reader);
+                    ch = SkipWhitespaceAndComments(json, ref pos);
                     if (ch == -1 || ch == '}')
                         break;
                 }
@@ -190,28 +213,28 @@ namespace Crystal.UI.Controls
                 if (ch != '"')
                     break;
 
-                var key = ReadJsonString(reader, sb);
+                var key = ReadJsonString(json, ref pos, sb);
 
-                ch = SkipWhitespaceAndComments(reader);
+                ch = SkipWhitespaceAndComments(json, ref pos);
                 if (ch != ':')
                     break;
 
-                ch = SkipWhitespaceAndComments(reader);
+                ch = SkipWhitespaceAndComments(json, ref pos);
                 if (ch == -1)
                     break;
 
                 string? value = null;
                 if (ch == '"')
                 {
-                    value = ReadJsonString(reader, sb);
+                    value = ReadJsonString(json, ref pos, sb);
                 }
                 else
                 {
-                    SkipNonStringJsonValue(reader, ch);
+                    SkipNonStringJsonValue(json, ref pos, ch);
                 }
 
                 if (!string.IsNullOrEmpty(value) &&
-                    Enum.TryParse(key, ignoreCase: true, out PackIconKind kind) &&
+                    TryParseKind(key, out var kind) &&
                     kind != PackIconKind.None)
                 {
                     result[kind] = value!;
@@ -221,61 +244,96 @@ namespace Crystal.UI.Controls
             return result;
         }
 
-        private static int SkipWhitespaceAndComments(TextReader reader)
-        {
-            while (true)
-            {
-                var ch = reader.Read();
-                if (ch == -1)
-                    return -1;
+        private static bool TryParseKind(string key, out PackIconKind kind) =>
+            _kindByName.TryGetValue(key, out kind) || Enum.TryParse(key, ignoreCase: true, out kind);
 
-                if (char.IsWhiteSpace((char)ch))
+        private static int SkipWhitespaceAndComments(string json, ref int pos)
+        {
+            while (pos < json.Length)
+            {
+                var ch = json[pos++];
+
+                if (char.IsWhiteSpace(ch))
                     continue;
 
                 if (ch == '/')
                 {
-                    var next = reader.Peek();
-                    if (next == '/')
+                    if (pos < json.Length && json[pos] == '/')
                     {
-                        reader.Read();
-                        while ((ch = reader.Read()) != -1 && ch != '\n') { }
+                        pos++;
+                        while (pos < json.Length && json[pos++] != '\n') { }
                         continue;
                     }
 
-                    if (next == '*')
+                    if (pos < json.Length && json[pos] == '*')
                     {
-                        reader.Read();
-                        while ((ch = reader.Read()) != -1)
+                        pos++;
+                        while (pos < json.Length)
                         {
-                            if (ch == '*' && reader.Peek() == '/')
+                            if (json[pos] == '*' && pos + 1 < json.Length && json[pos + 1] == '/')
                             {
-                                reader.Read();
+                                pos += 2;
                                 break;
                             }
+
+                            pos++;
                         }
+
                         continue;
                     }
                 }
 
                 return ch;
             }
+
+            return -1;
         }
 
-        private static string ReadJsonString(TextReader reader, StringBuilder sb)
+        private static string ReadJsonString(string json, ref int pos, StringBuilder sb)
         {
-            sb.Clear();
-            while (true)
+            // Fast path: no escapes — slice the substring instead of appending char by char
+            // (round-12 F12-PERF-05). The opening quote has already been consumed.
+            var start = pos;
+            var i = pos;
+            while (i < json.Length)
             {
-                var ch = reader.Read();
-                if (ch == -1 || ch == '"')
+                var c = json[i];
+                if (c == '"')
+                {
+                    pos = i + 1;
+                    return json.Substring(start, i - start);
+                }
+
+                if (c == '\\')
+                {
+                    sb.Clear();
+                    sb.Append(json.Substring(start, i - start));
+                    pos = i;
+                    break;
+                }
+
+                i++;
+            }
+
+            if (i >= json.Length)
+            {
+                pos = json.Length;
+                return json.Substring(start);
+            }
+
+            // Slow path: process escapes (mirrors the previous TextReader parser).
+            while (pos < json.Length)
+            {
+                var ch = json[pos++];
+                if (ch == '"')
                     break;
 
                 if (ch == '\\')
                 {
-                    var escaped = reader.Read();
-                    if (escaped == -1)
+                    if (pos >= json.Length)
                         break;
 
+                    var escaped = json[pos++];
                     switch (escaped)
                     {
                         case '"': sb.Append('"'); break;
@@ -287,35 +345,31 @@ namespace Crystal.UI.Controls
                         case 'r': sb.Append('\r'); break;
                         case 't': sb.Append('\t'); break;
                         case 'u':
-                            SpanOrCharsUnicode(reader, sb);
+                            var available = Math.Min(4, json.Length - pos);
+                            if (available == 4 &&
+                                ushort.TryParse(json.Substring(pos, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code))
+                            {
+                                sb.Append((char)code);
+                            }
+
+                            pos += available;
                             break;
 
                         default:
-                            sb.Append((char)escaped);
+                            sb.Append(escaped);
                             break;
                     }
                 }
                 else
                 {
-                    sb.Append((char)ch);
+                    sb.Append(ch);
                 }
             }
 
             return sb.ToString();
         }
 
-        private static void SpanOrCharsUnicode(TextReader reader, StringBuilder sb)
-        {
-            var hex = new char[4];
-            var read = reader.ReadBlock(hex, 0, 4);
-            if (read == 4 &&
-                ushort.TryParse(new string(hex), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code))
-            {
-                sb.Append((char)code);
-            }
-        }
-
-        private static void SkipNonStringJsonValue(TextReader reader, int firstChar)
+        private static void SkipNonStringJsonValue(string json, ref int pos, int firstChar)
         {
             if (firstChar == '{' || firstChar == '[')
             {
@@ -324,18 +378,21 @@ namespace Crystal.UI.Controls
                 var depth = 1;
                 var inString = false;
 
-                while (depth > 0)
+                while (depth > 0 && pos < json.Length)
                 {
-                    var ch = reader.Read();
-                    if (ch == -1)
-                        break;
+                    var ch = json[pos++];
 
                     if (inString)
                     {
                         if (ch == '\\')
-                            reader.Read();
+                        {
+                            if (pos < json.Length)
+                                pos++;
+                        }
                         else if (ch == '"')
+                        {
                             inString = false;
+                        }
                     }
                     else if (ch == '"')
                     {
@@ -354,12 +411,12 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            while (true)
+            while (pos < json.Length)
             {
-                var peek = reader.Peek();
-                if (peek == -1 || peek == ',' || peek == '}' || char.IsWhiteSpace((char)peek))
+                var peek = json[pos];
+                if (peek == ',' || peek == '}' || char.IsWhiteSpace(peek))
                     break;
-                reader.Read();
+                pos++;
             }
         }
 

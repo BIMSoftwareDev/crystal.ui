@@ -3,7 +3,8 @@
   <!-- Plain-net8.0 logic tests: pure helpers with no WPF/Revit types, linked from the template,
        so they run on any OS (Linux included) without a Windows runner. WPF behaviour stays in
        Crystal.UI.Tests on windows-latest. This suite is deliberately outside the per-TFM totals
-       gate (405/416-style counters cover Crystal.UI.Tests only). -->
+       gate (those counters cover Crystal.UI.Tests only) but pinned by its own total + name
+       list (.github/test-names/test-results-logic.txt, round-12 F12-QA-04). -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>

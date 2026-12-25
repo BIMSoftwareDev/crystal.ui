@@ -1,4 +1,4 @@
-#if CRYSTAL_GOLDENS
+﻿#if CRYSTAL_GOLDENS
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -39,10 +39,28 @@ public class TemplateViewGoldenTests
             types = ex.Types.Where(t => t is not null).ToArray()!;
         }
 
-        var derived = types
-            .Where(t => t.Namespace == "CrystalRevitPlugin" && !t.IsAbstract
-                        && t.GetConstructor(Type.EmptyTypes) is not null
-                        && (typeof(UserControl).IsAssignableFrom(t) || typeof(Window).IsAssignableFrom(t)))
+        // Widest-predicate enumeration with exclusion pins (round-12 F12-QA-02): a template
+        // view in a sub-namespace, without a public parameterless constructor, or deriving a
+        // bare FrameworkElement fails here until it is pinned/reviewed, not silently skipped.
+        // (A view TemplateHost does not compile at all is caught by the LogicTests completeness
+        // inventory instead — round-12 F12-QA-03.)
+        var all = types
+            .Where(t => (t.Namespace == "CrystalRevitPlugin"
+                         || (t.Namespace?.StartsWith("CrystalRevitPlugin.", StringComparison.Ordinal) ?? false))
+                        && !t.IsAbstract && typeof(FrameworkElement).IsAssignableFrom(t))
+            .ToArray();
+
+        string[] Names(Func<Type, bool> predicate) => all
+            .Where(predicate)
+            .Select(t => t.FullName!)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new string[0], Names(t => t.IsGenericTypeDefinition));
+        Assert.Equal(new string[0], Names(t => t.GetConstructor(Type.EmptyTypes) is null));
+        Assert.Equal(new string[0], Names(t => !typeof(UserControl).IsAssignableFrom(t) && !typeof(Window).IsAssignableFrom(t)));
+
+        var derived = all
             .Select(ToBaselineName)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();

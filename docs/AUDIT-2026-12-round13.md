@@ -268,3 +268,22 @@ and round 14 should re-verify them rather than re-derive them.
 ## 5. Progress
 
 Not started: slices 13-A…13-D await the owner's go-ahead.
+
+- **Slice 13-A shipped as 1.23.0** (release commit `4e5e986`, tag run 51750358038; exactly 4 release
+  assets): the 12-B residuals \u2014 runtime-disable selection reconcile with hardened restore
+  (F13-CMP-01), DialogHost closed-handler isolation with unconditional cleanup (F13-CMP-02), TreeView
+  ancestor-path expansion with snapshot/restore and give-up rollback (F13-CMP-03), verified
+  placement-derived vertical Slider ticks with a height-tracking fact (F13-CMP-04; TickBar has no
+  Orientation property, so the auditor's suggested binding is impossible \u2014 MC3072), DataGrid
+  empty-state handler rebuilt on PART_ScrollViewer with cross-tick re-announce plus the ComboBox
+  cross-tick cycle (F13-CMP-05/F13-A11Y-02; the Snackbar reveal part remains checklist-documented
+  in docs/A11Y-FOCUS.md), INotifyCollectionChanged item observation (F13-CMP-06), rail name
+  re-synthesis on label/icon changes with renumbering (F13-CMP-07), rail toggles never unnamed via
+  the localized positional fallback and no raw enum identifiers (F13-A11Y-01), focus guards
+  requiring True-valued conditions and positive thickness with negative self-tests (F13-A11Y-03),
+  effective-value StyleSets, string-keyed style probing, per-type composite pins (F13-A11Y-04),
+  motion-refresh announcement only after queued completions on a captured dispatcher
+  (F13-ARCH-01), single-flight elevation snapshots with marshaled shadow reads and a weak
+  off-dispatcher-declined fallback theme (F13-ARCH-02/F13-ARCH-03). Gate totals 501/450/440,
+  LogicTests 39; PERF re-recorded (58.5/53.4/53.6 \u2192 58.5/53.4/53.9). F13-CMP-08 (P3 culture-switch
+  freeze) was not in this slice's scope and carries forward with the other P3 tails.

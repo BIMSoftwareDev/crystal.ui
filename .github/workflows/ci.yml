@@ -506,29 +506,31 @@ jobs:
           # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          # The command runs as a scriptblock so its switches (-o, -c) bind to the native exe,
+          # never to this function's parameters (where -o would hit -OutVariable/-OutBuffer).
           function Invoke-Checked {
-            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
-            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
-            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+            param([Parameter(Mandatory = $true)][scriptblock]$Body)
+            & $Body
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($Body.ToString().Trim())" }
           }
-          Invoke-Checked dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true
+          Invoke-Checked { dotnet pack templates/Crystal.UI.Templates.csproj -c Release -o $tplFeed -p:RestoreLockedMode=true }
           $tplPackage = Get-ChildItem $tplFeed -Filter '*.Templates.*.nupkg' | Select-Object -First 1
           if (-not $tplPackage) { throw "dotnet pack templates/Crystal.UI.Templates.csproj produced no nupkg in $tplFeed" }
-          Invoke-Checked dotnet new install $tplPackage.FullName
+          Invoke-Checked { dotnet new install $tplPackage.FullName }
           $dir = Join-Path $env:RUNNER_TEMP 'ClashCheck'
-          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck -o $dir
-          Invoke-Checked dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck -o $dir }
+          Invoke-Checked { dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
           if (Test-Path (Join-Path $dir 'NetFrameworkShims.cs')) { throw 'the default template output must not contain NetFrameworkShims.cs (net48-only)' }
           $dir2024 = Join-Path $env:RUNNER_TEMP 'ClashCheck2024'
-          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024
-          Invoke-Checked dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024 }
+          Invoke-Checked { dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
           if (-not (Test-Path (Join-Path $dir2024 'NetFrameworkShims.cs'))) { throw 'the --revit2024 template output must contain NetFrameworkShims.cs' }
           $dir2027 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027'
-          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027
-          Invoke-Checked dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027 }
+          Invoke-Checked { dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
           $dirNet10 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet10'
-          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10
-          Invoke-Checked dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj"
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10 }
+          Invoke-Checked { dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
 
       - name: Template smoke — package path (the default build a plugin author gets)
         shell: pwsh
@@ -542,12 +544,14 @@ jobs:
           # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          # The command runs as a scriptblock so its switches (-o, -c) bind to the native exe,
+          # never to this function's parameters (where -o would hit -OutVariable/-OutBuffer).
           function Invoke-Checked {
-            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
-            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
-            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+            param([Parameter(Mandatory = $true)][scriptblock]$Body)
+            & $Body
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($Body.ToString().Trim())" }
           }
-          Invoke-Checked dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true
+          Invoke-Checked { dotnet pack src/Crystal.UI/Crystal.UI.csproj -c Release -o $feed -p:RestoreLockedMode=true }
           $nugetConfig = @(
             '<?xml version="1.0" encoding="utf-8"?>'
             '<configuration>'
@@ -562,16 +566,16 @@ jobs:
             $name = "ClashCheckPkg$variant"
             $dir = Join-Path $env:RUNNER_TEMP $name
             if ($variant -eq '24') {
-              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --revit2024
+              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --revit2024 }
             } elseif ($variant -eq '27') {
-              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --revit2027
+              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --revit2027 }
             } elseif ($variant -eq 'net10') {
-              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir --net10
+              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --net10 }
             } else {
-              Invoke-Checked dotnet new crystal-revit-plugin -n $name -o $dir
+              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir }
             }
             Set-Content -Path (Join-Path $dir 'nuget.config') -Value $nugetConfig -Encoding utf8
-            Invoke-Checked dotnet build (Join-Path $dir "$name.csproj") -c Release
+            Invoke-Checked { dotnet build (Join-Path $dir "$name.csproj") -c Release }
             $out = Join-Path $dir 'bin\Release'
             $required = @('Crystal.UI.dll', 'cs\Crystal.UI.resources.dll', 'da\Crystal.UI.resources.dll', 'de\Crystal.UI.resources.dll', 'es\Crystal.UI.resources.dll', 'fi\Crystal.UI.resources.dll', 'fr\Crystal.UI.resources.dll', 'hu\Crystal.UI.resources.dll', 'it\Crystal.UI.resources.dll', 'ja\Crystal.UI.resources.dll', 'ko\Crystal.UI.resources.dll', 'nb\Crystal.UI.resources.dll', 'nl\Crystal.UI.resources.dll', 'pl\Crystal.UI.resources.dll', 'pt\Crystal.UI.resources.dll', 'pt-BR\Crystal.UI.resources.dll', 'ru\Crystal.UI.resources.dll', 'sv\Crystal.UI.resources.dll', 'tr\Crystal.UI.resources.dll', 'zh-Hans\Crystal.UI.resources.dll', 'zh-Hant\Crystal.UI.resources.dll')
             if ($variant -eq '24') { $required += @('System.Text.Json.dll', 'System.Buffers.dll', 'System.ValueTuple.dll', 'System.Text.Encodings.Web.dll', 'Microsoft.Bcl.AsyncInterfaces.dll', 'System.Memory.dll', 'System.Runtime.CompilerServices.Unsafe.dll', 'System.Threading.Tasks.Extensions.dll') }
@@ -590,12 +594,14 @@ jobs:
           # Every native command goes through Invoke-Checked: a pwsh step exit code is only the
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
+          # The command runs as a scriptblock so its switches (-o, -c) bind to the native exe,
+          # never to this function's parameters (where -o would hit -OutVariable/-OutBuffer).
           function Invoke-Checked {
-            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
-            & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
-            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
+            param([Parameter(Mandatory = $true)][scriptblock]$Body)
+            & $Body
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($Body.ToString().Trim())" }
           }
-          Invoke-Checked dotnet new crystal-revit-plugin -n ClashCheckShip -o $dir --force
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckShip -o $dir --force }
           # The shipped config resolves the relative LocalFeed source: populate it from the
           # packed library instead of rewriting the config (F9-QA-02) - this proves the
           # shipped file restores as generated, with no clear override.
@@ -604,7 +610,7 @@ jobs:
           $shippedHash = (Get-FileHash 'templates/crystal-revit-plugin/nuget.config').Hash
           $generatedHash = (Get-FileHash (Join-Path $dir 'nuget.config')).Hash
           if ($shippedHash -ne $generatedHash) { throw 'generated nuget.config differs from the shipped template file' }
-          Invoke-Checked dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release
+          Invoke-Checked { dotnet build (Join-Path $dir 'ClashCheckShip.csproj') -c Release }
           $dll = Get-ChildItem (Join-Path $dir 'bin\Release') -Recurse -Filter 'Crystal.UI.dll' | Select-Object -First 1
           if (-not $dll) { throw 'shipped-config build produced no Crystal.UI.dll' }
 

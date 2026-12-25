@@ -8,7 +8,7 @@
        by the CI step "Check the template pins the library version". -->
   <PropertyGroup>
     <PackageId>BIMSoftwareDev.Crystal.UI.Templates</PackageId>
-    <Version>1.24.1</Version>
+    <Version>1.25.0</Version>
     <Title>Crystal.UI templates</Title>
     <Authors>andreev777; BIMSoftwareDev</Authors>
     <PackageProjectUrl>https://github.com/BIMSoftwareDev/crystal.ui</PackageProjectUrl>

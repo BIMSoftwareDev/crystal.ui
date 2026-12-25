@@ -4,6 +4,22 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.25.0] — 2026-12-25
+
+### Changed
+
+- Template reader wording (template-only): the completion Snackbar now ends "(simulated results)." and the exported CSV's first line is "# Simulated results from the template stub — not a model collect."; the completion Status ends with a period (F13-UXW-04). Already-generated projects port the two lines deliberately — a package bump does not update copied template sources.
+- Sample clash windows (sample-only): the results toolbar (search / status / grouping) now actually filters and groups the demo rows, with an empty-filter line and "(demo data)" in the results title; the placeholder "Ignored pairs" / "Run history" tabs are removed (their content is the cards on the Clash rules tab); previews, composites and screenshots match the live windows (spaced dimensions, "Solid" badge, short dates, full "critical" counts) (F13-UXW-01..03).
+- Governance: `docs/SEMVER.md` records the 1.21.0 sealing errata (sealing is a MAJOR trigger now), documents the single library+templates version train, tightens the dead-token exception (same-release `Breaking` labelling; the paired `CrystalThemeKeys` constant is kept `[Obsolete]` until 2.0), replaces the deprecation calendar term with a removal-version promise, and aligns the API-change checklist with release-commit notes (F13-PM-01/03/04/05, F13-DOCS-02/03).
+
+### Fixed
+
+- Release gates in `bump_version.py --check`: the snapshot classification now fails a 1.x MINOR/PATCH whose diff removes a public line or seals a type without a `Breaking` marker (and any `### Removed` without one); forgiven-gate stamps are contract-validated (real date, verb, `until` expiry, `NUGET_API_KEY` named) for every MINOR train from 1.19.0, with the 1.19.0–1.21.0 stamps relabelled retroactive; the MIGRATION walkthrough asserts one bullet per version (F13-PM-01/02/03, F13-DOCS-05).
+- MIGRATION walkthrough completed: the 1.22.0 bullet now names Banner `DynamicResource` resolution, the weak elevation hint / motion marshaling, `CrystalStrings.SnackbarCloseCommand` and the template formatting/empty-state changes; the 1.21.0 bullet counts its two further breaking-shaped changes; the 1.19.0 bullet gains the CSV/raise-queue extraction errata; the install pin carries the not-yet-on-nuget.org feed note (F13-PM-05/07/08, F13-DOCS-08).
+- SBOM fidelity: the Lucide component's supplier and URL are corrected (Lucide Contributors, lucide.dev; its version stays a content-hash snapshot id, now stated honestly), licence lookup reads the real nuspec schema (type attribute + element text) on both branches with the library branch failing loudly instead of shipping licence-less, the generated-dependency list is sync-guarded against the template csproj pins, nuspec misses warn instead of falling back silently, and the Templates graph gains the library edge (F13-UP-01/02, F13-OPS-04/05).
+- Docs: `docs/RELEASE.md` qualifies the MIGRATION gate floor, summary availability (from 1.6.0), pin locations and the README audit-index duty; `docs/PERF.md` states the pinned test totals, the LogicTests count and the VM/golden split; the README audit index (all languages) now lists rounds 12 and 13 (F13-DOCS-04/06/07, F13-PM-08).
+- Test guard: `ThemeTokenParityTests` now also pins the reverse direction — every Light-scheme `Crystal.Brush.*` key has a `CrystalThemeKeys` constant (`Palette.*` exempt as runtime-generated) (F13-DSGN-01). Gate totals 507/456/441, LogicTests 40.
+
 ## [1.24.1] — 2026-12-25
 
 ### Fixed

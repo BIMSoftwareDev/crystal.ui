@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.24.1" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.25.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.25.0** — governance/docs release with one consumer-visible template text change. Template-generated projects: the completion Snackbar and CSV disclosure wording changed (see CHANGELOG) — port the `ClashPaneViewModel.cs` / `ClashCsvExport.cs` lines deliberately; a package bump alone does not update copied template sources. Library API and visuals are unchanged; the SBOM's Lucide attribution is corrected. No migration action for library consumers.
 - **1.24.1** — no consumer action: no public API, XAML or behaviour change; CI/release pipeline hardening only (checked template-smoke commands, exact release asset-set asserts and live-push probes in the tag flow, LogicTests trx-counter gates on Windows and Linux, wider PERF currency/budget guards). A package bump is optional.
 - **1.24.0** — template-only behaviour fixes; the library API and visuals are unchanged. Regenerated projects pick up the pane re-arm after unload/load, the dispatcher hop for off-thread phase-2 entry, observed search launches, and inputs disabled while busy. **Already-generated projects do not pick these up by bumping the package pin** \u2014 the template sources are copied into your project; port them deliberately (regenerate-scratch/diff/port per "Upgrading a generated plugin" in [REVIT-PLUGIN.md](REVIT-PLUGIN.md)). No library migration is required.
 - **1.23.0** — no breaking API change, but two observable behaviours changed. Rail toggles no longer announce raw icon-kind identifiers (e.g. "Accessibility") and are never unnamed: items without a label or an authored icon name now announce the localized generic "Navigation item {0} of {1}" (new `CrystalStrings.NavigationRailItem`, all 21 languages) \u2014 set `Label` for a meaningful name. A selected navigation item that becomes non-selectable at runtime now clears the selection instead of staying selected-but-disabled. Everything else needs no action: DialogHost closed-handler isolation, TreeView ancestor-only expansion with rollback on give-up, cross-tick empty-state announcements, INotifyCollectionChanged item observation, and motion-refresh notification after completion.

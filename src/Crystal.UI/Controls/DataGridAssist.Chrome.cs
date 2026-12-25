@@ -397,8 +397,12 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // The presenters live in the ScrollViewer's own template namescope, which only
+            // Template.FindName reaches (round-13 F13-CMP-05, found by the realized fact).
+            object? FindPart(string name) => namescope.Template?.FindName(name, namescope) ?? namescope.FindName(name);
+
             if (dataGrid is not null && GetEmptyContent(dataGrid) is not null &&
-                namescope.FindName("PART_EmptyCustomPresenter") is ContentPresenter presenter)
+                FindPart("PART_EmptyCustomPresenter") is ContentPresenter presenter)
             {
                 var content = presenter.Content;
                 if (content is null)
@@ -417,7 +421,7 @@ namespace Crystal.UI.Controls
                         }
                     }));
             }
-            else if (namescope.FindName("PART_EmptyText") is TextBlock textBlock &&
+            else if (FindPart("PART_EmptyText") is TextBlock textBlock &&
                      textBlock.GetBindingExpression(TextBlock.TextProperty) is { } binding)
             {
                 textBlock.Text = string.Empty;

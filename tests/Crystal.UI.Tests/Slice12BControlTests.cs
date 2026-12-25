@@ -117,7 +117,7 @@ public class Slice12BControlTests
             Assert.NotNull(scrollViewer);
             Assert.True(DataGridAssist.GetIsEmptyStateVisible(scrollViewer!));
 
-            var emptyText = scrollViewer!.FindName("PART_EmptyText") as TextBlock;
+            var emptyText = scrollViewer!.Template?.FindName("PART_EmptyText", scrollViewer!) as TextBlock;
             Assert.NotNull(emptyText);
             Assert.Equal(Visibility.Visible, emptyText!.Visibility);
             // The handler emptied the text on show; the Background-tick restore must have

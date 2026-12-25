@@ -1279,7 +1279,7 @@ type Crystal.UI.Controls.DialogOpenedEventHandler :: delegate sealed | base Syst
   method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
   method virtual System.Void EndInvoke(System.IAsyncResult result)
   method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogOpenedEventArgs eventArgs)
-type Crystal.UI.Controls.DialogSession :: class
+type Crystal.UI.Controls.DialogSession :: class sealed
   method System.Void Close()
   method System.Void Close(System.Object parameter)
   method System.Void UpdateContent(System.Object content)
@@ -4160,6 +4160,7 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   prop [obsolete: Not consumed by the item template (the selected background is the opaque SelectionBackground brush). Scheduled for removal in 2.0.] System.Double SelectionBackgroundOpacity { get; set; }
   prop [obsolete: Not consumed by the item template since 1.4.0 (icons inherit the item Foreground, including the selected state). Scheduled for removal in 2.0.] System.Windows.Media.Brush IconForeground { get; set; }
   protected field System.Windows.Controls.ItemsControl NavigationItemsControl
+  protected method System.Void TrackItems(System.Collections.Generic.IList<Crystal.UI.Controls.INavigationItem> items)
   protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.SideNavigationCommands :: class
   field static readonly System.Windows.Input.RoutedCommand SelectNavigationItemCommand
@@ -4342,7 +4343,7 @@ type Crystal.UI.Controls.SnackbarMessageEventHandler :: delegate sealed | base S
   method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e, System.AsyncCallback callback, System.Object object)
   method virtual System.Void EndInvoke(System.IAsyncResult result)
   method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.SnackbarMessageEventArgs e)
-type Crystal.UI.Controls.SnackbarMessageQueue :: class | implements Crystal.UI.Controls.ISnackbarMessageQueue
+type Crystal.UI.Controls.SnackbarMessageQueue :: class sealed | implements Crystal.UI.Controls.ISnackbarMessageQueue
   ctor ()
   ctor (System.TimeSpan messageDuration)
   ctor (System.TimeSpan messageDuration, System.Windows.Threading.Dispatcher dispatcher)

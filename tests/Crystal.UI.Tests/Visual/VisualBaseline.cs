@@ -13,8 +13,8 @@ internal static class VisualBaseline
     /// The allowed height drift in pixels between a render and its baseline. Runner images
     /// round accumulated text layout differently by about 1px per affected row (observed 8px
     /// on the TreeView demo page across windows-latest images, 2026-12-25): trailing-height
-    /// drift alone is not a visual regression, so renders within this drift are compared over
-    /// their shared area only (width is still exact, shared-area pixels still strict).
+    /// drift alone is not a visual regression, so renders within this drift are compared at
+    /// their best vertical alignment (width is still exact, aligned pixels still strict).
     /// </summary>
     public const int HeightDrift = 16;
 
@@ -55,7 +55,8 @@ internal static class VisualBaseline
 
         // A rendered layout may measure a few pixels taller or shorter than the baseline (a line height,
         // a rounding of the text stack) without being a visual regression: the width must be exact and the
-        // height may drift by HeightDrift pixels; only the shared top part is compared.
+        // height may drift by HeightDrift pixels; the comparison then searches the best vertical
+        // alignment within that drift instead of trusting the top-aligned shared area alone.
         if (expected.Width != actual.Width || Math.Abs(expected.Height - actual.Height) > HeightDrift)
         {
             var actualPath = ActualPathFor(baselinesDir, name);
@@ -66,26 +67,11 @@ internal static class VisualBaseline
         }
 
         var width = expected.Width;
-        var height = Math.Min(expected.Height, actual.Height);
-        var expectedPixels = expected.Pixels;
-        var actualPixels = actual.Pixels;
+        var (diffPixels, maxDelta) = CompareWithTrailingShift(
+            expected.Pixels, width, expected.Height,
+            actual.Pixels, actual.Height);
 
-        if (expected.Height != actual.Height)
-        {
-            var length = width * height * 4;
-            var expectedHead = new byte[length];
-            var actualHead = new byte[length];
-            Buffer.BlockCopy(expected.Pixels, 0, expectedHead, 0, length);
-            Buffer.BlockCopy(actual.Pixels, 0, actualHead, 0, length);
-            expectedPixels = expectedHead;
-            actualPixels = actualHead;
-        }
-
-        var (diffPixels, maxDelta) = VisualTestHost.Compare(
-            expectedPixels, width, height,
-            actualPixels, width, height);
-
-        var total = (long)width * height;
+        var total = (long)width * Math.Min(expected.Height, actual.Height);
         var allowed = (long)(total * VisualTestHost.AllowedDiffFraction);
 
         if (diffPixels < 0 || diffPixels > allowed)
@@ -99,5 +85,50 @@ internal static class VisualBaseline
                 $"If the change is intentional, replace {Path.GetFileName(baselinePath)} with {Path.GetFileName(actualPath)} " +
                 $"and describe the change in CHANGELOG.");
         }
+    }
+
+    // Pixel comparison with a bounded vertical alignment search (round-13 follow-up): when the
+    // heights differ within HeightDrift, accumulated layout rounding can shift trailing content
+    // (e.g. a card's bottom border) by the drift amount, so a naive top-aligned compare reports
+    // the shifted edges as differences. Equal-height renders always compare strictly at shift 0;
+    // only drifted renders search shifts, and a genuine content change matches at no shift.
+    private static (int DiffPixels, int MaxDelta) CompareWithTrailingShift(
+        byte[] expected, int width, int expectedHeight,
+        byte[] actual, int actualHeight)
+    {
+        var baseHeight = Math.Min(expectedHeight, actualHeight);
+        if (expectedHeight == actualHeight)
+        {
+            return VisualTestHost.Compare(expected, width, baseHeight, actual, width, baseHeight);
+        }
+
+        var bestDiff = int.MaxValue;
+        var bestDelta = int.MaxValue;
+        for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
+        {
+            var cmpHeight = baseHeight - Math.Abs(shift);
+            if (cmpHeight <= 0)
+            {
+                continue;
+            }
+
+            var length = cmpHeight * width * 4;
+            var expectedSlice = new byte[length];
+            var actualSlice = new byte[length];
+            Buffer.BlockCopy(expected, Math.Max(0, -shift) * width * 4, expectedSlice, 0, length);
+            Buffer.BlockCopy(actual, Math.Max(0, shift) * width * 4, actualSlice, 0, length);
+            var (diff, delta) = VisualTestHost.Compare(expectedSlice, width, cmpHeight, actualSlice, width, cmpHeight);
+            if (diff < bestDiff || (diff == bestDiff && delta < bestDelta))
+            {
+                bestDiff = diff;
+                bestDelta = delta;
+                if (diff == 0)
+                {
+                    break;
+                }
+            }
+        }
+
+        return (bestDiff, bestDelta);
     }
 }

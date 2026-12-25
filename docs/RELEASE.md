@@ -53,9 +53,9 @@ The version is the single source of truth in the csprojs; the tag must match it.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup
    performance summary and the per-leg `test-results-net8` / `test-results-net10` /
-   `test-results-net48` artifacts (each carries `TestResults/startup-perf-*.md`; the net48
+   `test-results-net48` artifacts (each carries `startup-perf-*.md` at the artifact root; the net48
    values are also in its trx output). Coverage comes from each artifact's
-   `TestResults/coverage-<leg>.xml` (duplicates must agree, minimum counts). Refresh in
+   `coverage-<leg>.xml` at the artifact root (duplicates must agree, minimum counts). Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
    from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the

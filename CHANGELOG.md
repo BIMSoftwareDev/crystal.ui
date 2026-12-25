@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.21.1] — 2026-12-25
+
+### Changed
+
+- Icon index parsing now reads the embedded resource as one buffered block and resolves iconkind names through a dictionary instead of a per-key `Enum.TryParse`, with identical results.
+- Coverage floors raised to 57.0/52.0/52.5 % (net8/net10/net48) against the re-recorded 58.0/52.8/53.4 %; the geometry re-parse sample now measures the 18 longest path-data kinds (`None` excluded) instead of a fixed enum stride, and the Cards measurements state honestly what is warm/shared.
+- The PERF currency guard now covers the whole measurement system — test sources, csprojs beyond the `<Version>` line and the CI test/coverage step lines — and checks the PERF Budgets column against the test constants. The MIGRATION walkthrough floor is pinned at 1.3.0 in the tool instead of being derived from the file it guards.
+- The plain-net8.0 `Crystal.UI.LogicTests` suite is pinned by total and name list and now also runs on a Linux CI leg. Per-leg test artifacts carry leg-named coverage and snapshot-actual files, and the gates job attributes coverage by leg filename and rejects truncated pinned test names.
+
 ## [1.21.0] — 2026-12-25
 
 ### Changed

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.21.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.21.1" />
 ```
 
 2. If the project uses the library from source (for example, a Revit plugin next to
@@ -67,6 +67,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.21.1** — no consumer-facing API or behavior change and no action required when upgrading: the icon index parser is now buffered internally with identical results, and the remaining changes are test/CI gates, PERF recording and documentation.
 - **1.21.0** — behavior changes, plus one breaking change: `SnackbarMessageQueue` and `DialogSession` are now sealed (subclassing them no longer compiles; `DialogSession` already had only an internal constructor). Also note: `DialogHost.Show` cancellation now throws `OperationCanceledException` instead of completing with null; `ProgressControl.CancelButtonContent` defaults to null (the localized caption is resolved at the template part — code reading the property for the caption string now gets null); `NavigationRail` skips invalid items with a trace warning instead of throwing, and no longer writes a synthesized name into `Label`.
 - **1.20.0** — template-only behavior fixes; the library API and visuals are unchanged and there is nothing to migrate. Regenerated projects pick up the click-time input snapshot, duplicate-entry ignore and dead-first teardown. One note: tolerance text that the display format would change (e.g. 10.00004) is now kept as typed and searched as typed.
 - **1.19.1** — test-infrastructure and docs release: no library API or visual change and nothing to migrate; carries the parallel-CI testing pass (template ViewModel tests on the net10 leg, raised coverage floors) after 1.19.0 and ships the round-12 audit report.

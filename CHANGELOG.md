@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.29.1] — 2026-12-25
+
+### Fixed
+
+- SBOM font component versions in the 1.29.0 asset were mojibake: the pack step sliced TTF name bytes into an untyped array before decoding them. The sliced bytes are now cast to `byte[]` before decoding and the parsed versions are shape-validated at pack time, so a garbled version fails the tag run instead of shipping inside an attested asset (correction of the F14-UP-03 change in 1.29.0).
+
 ## [1.29.0] — 2026-12-25
 
 ### Added

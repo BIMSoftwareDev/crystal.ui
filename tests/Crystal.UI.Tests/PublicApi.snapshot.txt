@@ -673,6 +673,7 @@ type Crystal.UI.Controls.CrystalDialogBase :: class abstract | base System.Windo
   protected method System.Void ApplyOptions(Crystal.UI.Windows.Options.CrystalDialogOptions options)
   protected method System.Void CloseWithResult(Crystal.UI.Windows.CrystalDialogResult result, System.Nullable<System.Boolean> dialogResult)
   protected method override System.Void OnClosed(System.EventArgs e)
+  protected method override System.Void OnClosing(System.ComponentModel.CancelEventArgs e)
   protected method override System.Void OnContentRendered(System.EventArgs e)
   protected method override System.Void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
   protected method override System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)

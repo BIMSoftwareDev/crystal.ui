@@ -1002,7 +1002,7 @@ jobs:
           $embeddedRefs = @('third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font')
           $dependencies = @(
             @{ ref = $libraryRef; dependsOn = @($dependencyRefs + $embeddedRefs) }
-            @{ ref = $templatesRef; dependsOn = @($libraryRef + $generatedRefs) }
+            @{ ref = $templatesRef; dependsOn = @($libraryRef) + $generatedRefs }
           )
           $sbom = @{
             bomFormat = 'CycloneDX'

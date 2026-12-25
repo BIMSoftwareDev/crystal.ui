@@ -61,11 +61,32 @@ namespace Crystal.UI.Controls
         private static void OnIsOpenPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var host = (DialogHost)d;
+            if (host._suppressIsOpenCallback)
+                return;
+
             VisualStateManager.GoToState(host, host.GetStateName(), host.AreTransitionsEnabled);
 
             if (host.IsOpen)
             {
                 host.HandleOpened();
+            }
+            else if (host._isInternalCloseDispatching)
+            {
+                // Reentrant IsOpen=false while InternalClose is dispatching the closing
+                // handlers (round-15 F15-CMP-10): ignore the set (revert under the
+                // suppression flag so no new session is created) and let the outer
+                // dispatch decide by veto; HandleClosed must not complete the Show
+                // task with a parameter from an undecided close.
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: IsOpen=false was set while DialogHost was dispatching DialogClosing; the set is ignored so the veto stays authoritative.");
+                host._suppressIsOpenCallback = true;
+                try
+                {
+                    host.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
+                }
+                finally
+                {
+                    host._suppressIsOpenCallback = false;
+                }
             }
             else
             {
@@ -285,11 +306,23 @@ namespace Crystal.UI.Controls
 
         internal void InternalClose(object? parameter)
         {
+            // Reentrant close while a close is already being dispatched (round-15
+            // F15-CMP-10, e.g. a closing handler calling session.Close() to
+            // cooperate): the outer dispatch owns the outcome, so this is a no-op.
+            if (_isInternalCloseDispatching)
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: a reentrant DialogHost close was ignored while DialogClosing was being dispatched.");
+                return;
+            }
+
             var currentSession = CurrentSession
                 ?? throw new InvalidOperationException($"{nameof(DialogHost)} does not have an active session.");
 
             currentSession.CloseParameter = parameter;
-            currentSession.IsEnded = true;
+            // IsEnded stays false while the closing handlers run (F15-CMP-10): a handler
+            // must still be able to call session.Close()/UpdateContent() to cooperate,
+            // and the session reports ended only once the close is committed below.
+            _isInternalCloseDispatching = true;
 
             var closingArgs = new DialogClosingEventArgs(currentSession, DialogClosingEvent, this);
 
@@ -309,22 +342,30 @@ namespace Crystal.UI.Controls
                 }
             }
 
-            Guard(() => OnDialogClosing(closingArgs));
-            Guard(() => _attachedDialogClosingEventHandler?.Invoke(this, closingArgs));
-            Guard(() => DialogClosingCallback?.Invoke(this, closingArgs));
-            Guard(() => _asyncShowClosingEventHandler?.Invoke(this, closingArgs));
+            try
+            {
+                Guard(() => OnDialogClosing(closingArgs));
+                Guard(() => _attachedDialogClosingEventHandler?.Invoke(this, closingArgs));
+                Guard(() => DialogClosingCallback?.Invoke(this, closingArgs));
+                Guard(() => _asyncShowClosingEventHandler?.Invoke(this, closingArgs));
+            }
+            finally
+            {
+                _isInternalCloseDispatching = false;
+            }
 
             if (closingArgs.IsCancelled)
             {
-                currentSession.IsEnded = false;
                 // The pending parameter belonged to this cancelled close only (round-14
                 // F14-CMP-02): clear it so a later close that bypasses InternalClose
                 // (IsOpen=false, host window closed) cannot complete the Show task with
-                // a result from a close that never happened.
+                // a result from a close that never happened. IsEnded was never set.
                 currentSession.CloseParameter = null;
                 return;
             }
 
+            // The close is committed: only now does the session report ended.
+            currentSession.IsEnded = true;
             SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
         }
 

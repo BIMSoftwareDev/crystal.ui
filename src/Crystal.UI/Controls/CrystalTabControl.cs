@@ -239,6 +239,15 @@ namespace Crystal.UI.Controls
             if (selectedTab is null && SelectedItem is not null && ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
             {
                 _waitingForContainers = true;
+
+                // Waiting state (round-15 F15-CMP-06): no realized selection yet, so no
+                // cached presenter may stay visible showing stale content.
+                foreach (var pair in _cachedPresenters)
+                {
+                    if (pair.Value.Visibility != Visibility.Collapsed)
+                        pair.Value.Visibility = Visibility.Collapsed;
+                }
+
                 return;
             }
 
@@ -314,6 +323,14 @@ namespace Crystal.UI.Controls
         private void PruneOrphanedPresenters()
         {
             if (_cachedPresenters.Count == 0)
+                return;
+
+            // Liveness is keyed on realized containers below, so pruning is only sound
+            // once generation has completed (round-15 F15-CMP-06): until then a tab that
+            // exists in Items but is not generated yet would lose its cached presenter
+            // and its kept-without-unloading content state. Pruning resumes on the next
+            // generation-completed pass.
+            if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated)
                 return;
 
             var liveTabs = new HashSet<TabItem>();

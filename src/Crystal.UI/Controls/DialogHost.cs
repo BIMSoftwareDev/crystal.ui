@@ -95,6 +95,11 @@ namespace Crystal.UI.Controls
         private bool _clearDynamicContentOnPopupClosed;
         private bool _clearCommandDataContextOnPopupClosed;
         private bool _isCoverMouseDown;
+        // Round-15 F15-CMP-10: InternalClose is dispatching DialogClosing handlers;
+        // reentrant closes and direct IsOpen=false sets are ignored while it runs so
+        // the veto stays authoritative. _suppressIsOpenCallback guards the revert.
+        private bool _isInternalCloseDispatching;
+        private bool _suppressIsOpenCallback;
 
         /// <summary>
         /// Routed command that opens the dialog configured in its command parameter in the nearest <c>DialogHost</c>;

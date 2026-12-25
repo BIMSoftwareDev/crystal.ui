@@ -484,16 +484,36 @@ namespace Crystal.UI.Controls
 
             if (navigationItem != null)
             {
-                NavigationItemSelectedEventArgs eventArgs = new(NavigationItemSelectedEvent, this, navigationItem);
-                RaiseEvent(eventArgs);
+                // Fault isolation (round-15 F15-CMP-13): a throwing event handler is
+                // traced at the raise level and must not suppress the selected command
+                // below, nor escape the DP callback after the selection was applied.
+                try
+                {
+                    NavigationItemSelectedEventArgs eventArgs = new(NavigationItemSelectedEvent, this, navigationItem);
+                    RaiseEvent(eventArgs);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a NavigationItemSelected handler threw: {ex}");
+                }
             }
 
             // The command DP defaults to null: dereferencing it crashed every
             // programmatic selection in consumers that never set the command
             // (found by the round-11 realized funnel tests).
-            if (NavigationItemSelectedCommand is { } selectedCommand && selectedCommand.CanExecute(navigationItem))
+            if (NavigationItemSelectedCommand is { } selectedCommand)
             {
-                selectedCommand.Execute(navigationItem);
+                // Isolated like the raise above (F15-CMP-13): a faulting command is
+                // traced instead of escaping the DP callback with state applied.
+                try
+                {
+                    if (selectedCommand.CanExecute(navigationItem))
+                        selectedCommand.Execute(navigationItem);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: NavigationItemSelectedCommand threw: {ex}");
+                }
             }
         }
 

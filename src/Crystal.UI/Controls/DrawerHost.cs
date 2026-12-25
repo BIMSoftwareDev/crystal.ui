@@ -135,6 +135,11 @@ namespace Crystal.UI.Controls
         private readonly Dock[] _dockOrder = [Dock.Right, Dock.Left, Dock.Bottom, Dock.Top];
         private readonly int[] _drawerAnimationTokens = new int[4];
         private readonly bool[] _isDrawerAnimating = new bool[4];
+        // Completion bookkeeping for the routed events (round-15 F15-CMP-01): an event is
+        // raised only when its transition actually completes, exactly once per transition.
+        private readonly bool[] _drawerOpenPending = new bool[4];
+        private readonly bool[] _drawerClosePending = new bool[4];
+        private bool _syncingDrawersImmediate;
         private readonly double[] _lastMeasuredAxisSizes = new double[4];
 
         private bool _lockZIndexes;

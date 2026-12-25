@@ -195,6 +195,10 @@
                             <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
                         </MultiTrigger>
 
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_HeaderBorder" Property="Background" Value="{DynamicResource Crystal.Brush.Selected}" />
+                        </Trigger>
+
                         <Trigger Property="SortDirection" Value="Ascending">
                             <Setter Property="Foreground" Value="{DynamicResource Crystal.Brush.State.Foreground}" />
                             <Setter TargetName="PART_SortIcon" Property="Visibility" Value="Visible" />

@@ -86,7 +86,8 @@ namespace Crystal.UI.Controls
         private ButtonBase? _copyTextButton;
 
         private DispatcherTimer? _copyFeedbackTimer;
-        private bool _isClosingWithExplicitResult;
+        private bool _hasPendingResult;
+        private CrystalDialogResult _pendingResult;
 
         /// <summary>
         /// Gets the result the dialog was closed with. It is <c>CrystalDialogResult.Canceled</c> when the dialog is closed without an explicit result.
@@ -163,13 +164,30 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Falls back to the canceled result when the dialog was closed without an explicit result, resets the copy feedback and detaches the template button handlers.
+        /// Clears the pending explicit result when a closing handler cancels the close,
+        /// so <see cref="Result" /> is never published for a close that did not happen
+        /// (round-15 F15-CMP-04).
+        /// </summary>
+        /// <param name="e">The event data for the closing event.</param>
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+
+            if (e.Cancel)
+                _hasPendingResult = false;
+        }
+
+        /// <summary>
+        /// Applies the pending explicit result (or falls back to Canceled when the dialog was closed without one), resets the copy feedback and detaches the template button handlers.
         /// </summary>
         /// <param name="e">The event data for the closed event.</param>
         protected override void OnClosed(EventArgs e)
         {
-            if (!_isClosingWithExplicitResult)
-                Result = CrystalDialogResult.Canceled;
+            // The pending result is applied only here (round-15 F15-CMP-04): a close
+            // cancelled in OnClosing cleared it, so a later system close reports
+            // Canceled instead of a stale result from the cancelled attempt.
+            Result = _hasPendingResult ? _pendingResult : CrystalDialogResult.Canceled;
+            _hasPendingResult = false;
 
             ResetCopyButtonFeedback();
 
@@ -230,8 +248,10 @@ namespace Crystal.UI.Controls
         /// <param name="dialogResult">The value assigned to <c>DialogResult</c> when the dialog runs in a modal loop.</param>
         protected void CloseWithResult(CrystalDialogResult result, bool? dialogResult)
         {
-            _isClosingWithExplicitResult = true;
-            Result = result;
+            // Pending only (round-15 F15-CMP-04): Result is published in OnClosed, so a
+            // vetoed close cannot leave a stale explicit result behind.
+            _pendingResult = result;
+            _hasPendingResult = true;
 
             if (ComponentDispatcher.IsThreadModal)
             {

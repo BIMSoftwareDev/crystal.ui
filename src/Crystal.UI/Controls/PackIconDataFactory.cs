@@ -13,8 +13,29 @@ namespace Crystal.UI.Controls
     /// <summary>Lookup of the SVG path data of every <c>PackIconKind</c>, loaded from the embedded icon resource.</summary>
     public static class PackIconDataFactory
     {
-        private static readonly Lazy<Dictionary<PackIconKind, string>> _dataIndex =
+        private static volatile Lazy<Dictionary<PackIconKind, string>> _dataIndex =
             new(CreateIcons, LazyThreadSafetyMode.ExecutionAndPublication);
+
+        private static Dictionary<PackIconKind, string> GetDataIndex()
+        {
+            var index = _dataIndex;
+            try
+            {
+                return index.Value;
+            }
+            catch
+            {
+                // Evict only the exact Lazy that failed (round-15 F15-ARCH-02,
+                // identity-checked replace): a retry that already installed a
+                // healthy replacement is never evicted by a delayed waiter, and a
+                // transient failure no longer poisons every lookup for the process.
+                Interlocked.CompareExchange(
+                    ref _dataIndex,
+                    new Lazy<Dictionary<PackIconKind, string>>(CreateIcons, LazyThreadSafetyMode.ExecutionAndPublication),
+                    index);
+                throw;
+            }
+        }
 
         private static readonly ConcurrentDictionary<PackIconKind, Geometry?> _geometryCache =
             new(EqualityComparer<PackIconKind>.Default);
@@ -24,7 +45,8 @@ namespace Crystal.UI.Controls
         private static Lazy<KeyValuePair<PackIconKind, string>[]>? _searchIndex;
 
         /// <summary>Path data of every icon, keyed by icon kind; the index is loaded on first use.</summary>
-        public static IReadOnlyDictionary<PackIconKind, string> Icons => _dataIndex.Value;
+        public static IReadOnlyDictionary<PackIconKind, string> Icons =>
+            new System.Collections.ObjectModel.ReadOnlyDictionary<PackIconKind, string>(GetDataIndex());
 
         /// <summary>Drops every cached geometry: the test hook for cold-cache measurement (round-8 F8-PERF-03).</summary>
         internal static void ClearGeometryCache() => _geometryCache.Clear();
@@ -33,7 +55,7 @@ namespace Crystal.UI.Controls
         /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()
         {
-            using var stream = typeof(PackIconDataFactory).Assembly.OpenResourceStream("Icons.json");
+            using var stream = TryOpenIconsStream();
             if (stream is null)
                 return new Dictionary<PackIconKind, string>(EqualityComparer<PackIconKind>.Default);
 
@@ -42,6 +64,21 @@ namespace Crystal.UI.Controls
             // slices one buffered string instead.
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 65536);
             return ParseIconsJson(reader.ReadToEnd());
+        }
+
+        private static Stream? TryOpenIconsStream()
+        {
+            try
+            {
+                return typeof(PackIconDataFactory).Assembly.OpenResourceStream("Icons.json");
+            }
+            catch (FileNotFoundException)
+            {
+                // Missing-resource contract (round-15 F15-ARCH-02): the reader throws
+                // when no manifest resource matches, so the documented empty index
+                // is produced by returning null here instead of poisoning the Lazy.
+                return null;
+            }
         }
 
         /// <summary>Tries to get the path data of the given icon kind; returns <c>false</c> for <c>None</c> and for icons without path data.</summary>
@@ -55,7 +92,7 @@ namespace Crystal.UI.Controls
                 return false;
             }
 
-            return _dataIndex.Value.TryGetValue(kind, out pathData) && !string.IsNullOrEmpty(pathData);
+            return GetDataIndex().TryGetValue(kind, out pathData) && !string.IsNullOrEmpty(pathData);
         }
 
         /// <summary>

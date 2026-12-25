@@ -423,9 +423,15 @@ namespace Crystal.UI.Theming
             // when an application dispatcher exists); FromThread never creates one.
             _ = theme;
             var dispatcher = System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
-            if (dispatcher is not null)
+            if (dispatcher is not null &&
+                Interlocked.CompareExchange(ref _registrationDispatcher, dispatcher, null) == null)
             {
-                Interlocked.CompareExchange(ref _registrationDispatcher, dispatcher, null);
+                // A shut-down first dispatcher must not pin the affinity check for the
+                // process lifetime (round-15 F15-ARCH-01): clear the capture on shutdown
+                // so the next registration re-captures the then-current dispatcher.
+                var captured = dispatcher;
+                captured.ShutdownStarted += (_, _) =>
+                    Interlocked.CompareExchange(ref _registrationDispatcher, null, captured);
             }
 
             return dispatcher;
@@ -502,6 +508,23 @@ namespace Crystal.UI.Theming
             return targets.Count > 0 ? targets[targets.Count - 1] : null;
         }
 
+        /// <summary>
+        /// A live theme registered on the given dispatcher, if one exists.
+        /// <see cref="CrystalThemeFallback" /> reuses only such a theme, so a theme graph
+        /// created on another thread is never handed across threads (round-15 F15-ARCH-01).
+        /// </summary>
+        internal static CrystalTheme? FindCurrentInstanceOnDispatcher(System.Windows.Threading.Dispatcher dispatcher)
+        {
+            var entries = SnapshotEntries();
+            for (var i = entries.Count - 1; i >= 0; i--)
+            {
+                if (entries[i].Dispatcher == dispatcher && entries[i].Theme.TryGetTarget(out var theme))
+                    return theme;
+            }
+
+            return null;
+        }
+
         private static void VerifyAccess()
         {
             if (Application.Current?.Dispatcher is { } appDispatcher)
@@ -510,14 +533,16 @@ namespace Crystal.UI.Theming
                 return;
             }
 
-            // Dispatcher-less host (round-14 F14-ARCH-05): no application dispatcher exists
-            // to assert against, so check against the dispatcher captured at first
-            // registration and trace (never throw) on mismatch — Revit hosting shapes must
-            // keep working while still surfacing wrong-thread theme calls.
+            // Dispatcher-less host (round-14 F14-ARCH-05, hardened round-15 F15-ARCH-01):
+            // no application dispatcher exists to assert against, so check against the
+            // dispatcher captured at first registration. Once captured, a mismatch
+            // throws: silently mutating thread-affine theme state from a wrong thread
+            // surfaces later as corruption. Before any capture there is nothing to
+            // assert against and the call defines the affinity by registering.
             var captured = Volatile.Read(ref _registrationDispatcher);
             if (captured is not null && !captured.CheckAccess())
             {
-                Trace.TraceWarning("Crystal.UI: theme API called from a thread other than the registered dispatcher thread (dispatcher-less host: call SetTheme/Register from the UI thread).");
+                throw new InvalidOperationException("Crystal.UI: theme API called from a thread other than the registered dispatcher thread (dispatcher-less host: call SetTheme/Register from the UI thread).");
             }
         }
 

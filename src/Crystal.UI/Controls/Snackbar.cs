@@ -162,9 +162,15 @@ namespace Crystal.UI.Controls
 
             if (snackbar.CloseButtonCommand is { } cmd)
             {
-                if (cmd.CanExecute(snackbar.CloseButtonCommandParameter))
-                    cmd.Execute(snackbar.CloseButtonCommandParameter);
-                return;
+                // Refusal keeps the snackbar shown (round-15 F15-CMP-12, aligned with
+                // Banner/Tag): a close command that cannot execute vetoes the close.
+                if (!cmd.CanExecute(snackbar.CloseButtonCommandParameter))
+                    return;
+
+                cmd.Execute(snackbar.CloseButtonCommandParameter);
+                // Executing the close-button command no longer owns dismissal: fall
+                // through so the snackbar actually closes, as its CloseCommand
+                // documentation promises (F15-CMP-12).
             }
 
             if (snackbar.MessageQueue is { } queue && queue.IsShowingOn(snackbar))

@@ -349,9 +349,16 @@ namespace Crystal.UI.Controls
             VerifyAccess();
 
             if (_banner is { IsOpen: true })
+            {
                 _banner.Close();
+            }
             else
+            {
+                // No open banner part (round-15 F15-CMP-11): still complete an armed
+                // callback exactly once instead of leaving it armed for the next banner.
+                Interlocked.Exchange(ref _bannerClosedCallback, null)?.Invoke();
                 SetCurrentValue(IsBannerOpenProperty, BooleanBoxes.FalseBox);
+            }
         }
 
         private void ShowBannerCore(
@@ -374,7 +381,10 @@ namespace Crystal.UI.Controls
 
             configure?.Invoke(options);
 
-            _bannerClosedCallback = options.OnClosed;
+            // Exactly-once completion (round-15 F15-CMP-11): replacing a banner whose
+            // callback is still armed completes that previous callback instead of
+            // silently dropping it (Exchange returns the previous value).
+            Interlocked.Exchange(ref _bannerClosedCallback, options.OnClosed)?.Invoke();
 
             SetCurrentValue(BannerHeaderProperty, options.Header);
             SetCurrentValue(BannerContentProperty, options.Content);

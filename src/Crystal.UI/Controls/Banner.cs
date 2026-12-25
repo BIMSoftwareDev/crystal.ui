@@ -501,8 +501,13 @@ namespace Crystal.UI.Controls
                 new CommandBinding(DismissCommand, OnDismissExecuted, OnDismissCanExecute));
         }
 
+        // True while Close() itself is raising Closing / setting IsOpen, so the DP
+        // callback can tell a Close()-driven close from a binding-driven one and run
+        // the vetoable Closing check only for the latter (round-15 F15-CMP-08).
+        private bool _closingViaClose;
+
         /// <summary>
-        /// Closes the banner: raises <c>Closing</c>, executes <c>CloseCommand</c> and sets <c>IsOpen</c> to <c>false</c>. Nothing happens when the banner is already closed or when a closing handler cancels the close.
+        /// Closes the banner: executes <c>CloseCommand</c> when one is set and sets <c>IsOpen</c> to <c>false</c>, raising <c>Closing</c> on the way. Nothing happens when the banner is already closed, when the close command cannot execute, or when a closing handler cancels the close. Setting <c>IsOpen</c> to <c>false</c> directly runs the same vetoable <c>Closing</c> check (round-15 F15-CMP-08).
         /// </summary>
         public void Close()
         {
@@ -511,22 +516,34 @@ namespace Crystal.UI.Controls
                 return;
             }
 
-            var closingArgs = new BannerClosingEventArgs(ClosingEvent, this);
-            RaiseEvent(closingArgs);
+            var command = CloseCommand;
+            var parameter = CloseCommandParameter;
 
-            if (closingArgs.Cancel)
+            // Refusal vetoes the close (round-15 F15-CMP-08): a CloseCommand that
+            // cannot execute keeps the banner open and raises no Closing at all.
+            if (command is not null && !command.CanExecute(parameter))
             {
                 return;
             }
 
-            var command = CloseCommand;
-            var parameter = CloseCommandParameter;
-            if (command is not null && command.CanExecute(parameter))
+            _closingViaClose = true;
+            try
             {
-                command.Execute(parameter);
-            }
+                var closingArgs = new BannerClosingEventArgs(ClosingEvent, this);
+                RaiseEvent(closingArgs);
 
-            SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
+                if (closingArgs.Cancel)
+                {
+                    return;
+                }
+
+                command?.Execute(parameter);
+                SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
+            }
+            finally
+            {
+                _closingViaClose = false;
+            }
         }
 
         private static void OnDismissCanExecute(object sender, CanExecuteRoutedEventArgs e)
@@ -546,10 +563,23 @@ namespace Crystal.UI.Controls
 
         private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is Banner banner && e.NewValue is false)
+            if (d is not Banner banner || e.NewValue is not false)
+                return;
+
+            if (!banner._closingViaClose)
             {
-                banner.RaiseEvent(new RoutedEventArgs(ClosedEvent, banner));
+                // A DP/binding-driven close runs the same vetoable Closing check as
+                // Close() (round-15 F15-CMP-08); a cancelled close reverts IsOpen.
+                var closingArgs = new BannerClosingEventArgs(ClosingEvent, banner);
+                banner.RaiseEvent(closingArgs);
+                if (closingArgs.Cancel)
+                {
+                    banner.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
+                    return;
+                }
             }
+
+            banner.RaiseEvent(new RoutedEventArgs(ClosedEvent, banner));
         }
 
         /// <summary>

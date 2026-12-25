@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using System.Reflection;
-using System.Text;
 
 namespace Crystal.UI.Internal
 {
@@ -17,15 +16,6 @@ namespace Crystal.UI.Internal
             return assembly.GetManifestResourceStream(resourceName);
         }
 
-        internal static string? ReadFile(this Assembly assembly, string fileName)
-        {
-            using var stream = assembly.OpenResourceStream(fileName);
-            if (stream is null)
-                return null;
-
-            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-            return reader.ReadToEnd();
-        }
 
         private static string GetManifestResourceName(this Assembly assembly, string fileName)
         {

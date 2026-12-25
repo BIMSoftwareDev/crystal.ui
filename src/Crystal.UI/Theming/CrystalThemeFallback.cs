@@ -15,8 +15,9 @@ namespace Crystal.UI.Theming
         /// Makes sure the element has a Crystal theme: when neither the application nor the element carries one, a shared theme with the current theme of the theme manager is added to it.
         /// Affinity (round-12 F12-ARCH-03, round-13 F13-ARCH-02): the shared fallback is
         /// [ThreadStatic] by design \u2014 each thread owns its fallback theme and it is never handed
-        /// across threads; the slot holds it weakly, and insertion is declined off the
-        /// application dispatcher instead of crossing thread ownership silently.
+        /// across threads; the slot holds it weakly, insertion is declined unless the
+        /// calling thread owns the element's dispatcher (round-15 F15-ARCH-01), and a
+        /// registered theme is reused only when it lives on that same dispatcher.
         /// </summary>
         /// <param name="element">The element that receives a Crystal theme when it has none.</param>
         public static void EnsureTheme(FrameworkElement? element)
@@ -27,16 +28,17 @@ namespace Crystal.UI.Theming
             if (HasCrystalTheme(Application.Current?.Resources) || HasCrystalTheme(element.Resources))
                 return;
 
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher is not null && !dispatcher.CheckAccess())
+            var dispatcher = element.Dispatcher;
+            if (!dispatcher.CheckAccess())
             {
-                System.Diagnostics.Trace.TraceWarning("Crystal.UI: skipping the fallback theme insertion from a non-UI thread; the application dispatcher owns the element.");
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: skipping the fallback theme insertion from a thread that does not own the element's dispatcher.");
                 return;
             }
 
             if (_sharedFallbackTheme is null || !_sharedFallbackTheme.TryGetTarget(out var fallbackTheme))
             {
-                fallbackTheme = ThemeManager.FindCurrentInstance() ?? new CrystalTheme(ThemeManager.Theme);
+                fallbackTheme = ThemeManager.FindCurrentInstanceOnDispatcher(dispatcher)
+                    ?? new CrystalTheme(ThemeManager.Theme);
                 _sharedFallbackTheme = new WeakReference<CrystalTheme>(fallbackTheme);
             }
 

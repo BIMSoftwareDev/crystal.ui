@@ -16,11 +16,27 @@ namespace Crystal.UI.Controls
     {
         #region Input & Action Handling
 
-        /// <summary>Closes the tag: raises the <c>Closing</c> event, executes the close command and collapses the tag when it should collapse on close.</summary>
+        /// <summary>Closes the tag: when the close command can execute, raises the <c>Closing</c> event, executes the close command and collapses the tag when it should collapse on close.</summary>
+        /// <remarks>The <c>Closed</c> event is raised only when the close took effect (the command executed or the tag collapsed); a no-op close raises nothing (round-15 F15-CMP-07). Programmatic <c>Close()</c> is intentionally not gated by <c>ShowCloseButton</c>: that flag governs the visible affordance and the keyboard/command path, while <c>Close()</c> is the programmatic dismissal API.</remarks>
         public void Close()
         {
             if (!IsEnabled)
                 return;
+
+            var command = CloseButtonCommand;
+            var parameter = CloseButtonCommandParameter;
+
+            // The refusal pre-check runs before Closing (round-15 F15-CMP-07, aligned
+            // with TabAssist): a command that cannot execute means no close is in
+            // progress, so Closing handlers must not observe one.
+            if (command is not null)
+            {
+                var canExecute = command is RoutedCommand routedCommand
+                    ? routedCommand.CanExecute(parameter, this)
+                    : command.CanExecute(parameter);
+                if (!canExecute)
+                    return;
+            }
 
             var closingArgs = new TagClosingEventArgs(ClosingEvent, this);
             RaiseEvent(closingArgs);
@@ -28,30 +44,28 @@ namespace Crystal.UI.Controls
             if (closingArgs.Cancel)
                 return;
 
-            var command = CloseButtonCommand;
-            var parameter = CloseButtonCommandParameter;
+            var commandExecuted = false;
             if (command is not null)
             {
                 if (command is RoutedCommand routed)
-                {
-                    if (!routed.CanExecute(parameter, this))
-                        return;
-
                     routed.Execute(parameter, this);
-                }
                 else
-                {
-                    if (!command.CanExecute(parameter))
-                        return;
-
                     command.Execute(parameter);
-                }
+
+                commandExecuted = true;
             }
 
+            var collapsed = false;
             if (AutoCollapseOnClose)
+            {
                 SetCurrentValue(VisibilityProperty, Visibility.Collapsed);
+                collapsed = true;
+            }
 
-            RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
+            // Closed means closed (F15-CMP-07): with neither a command nor a collapse,
+            // Close() changes nothing and must not report a dismissal that never happened.
+            if (commandExecuted || collapsed)
+                RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
         }
 
         /// <summary>Raises the <c>Click</c> event, toggles the selected state of a checkable tag and executes the command of the tag.</summary>

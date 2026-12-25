@@ -49,8 +49,11 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Requests closing of the tab: raises the closing event and, unless a handler cancels it, runs the close command
-        /// or removes the tab when automatic removal is enabled. Returns whether the tab was closed.
+        /// Requests closing of the tab: unless the close command cannot execute or the closing event is
+        /// cancelled, runs the close command or removes the tab when automatic removal is enabled.
+        /// Returns whether the tab was actually closed: <c>true</c> (and the closed event) only when the
+        /// tab is gone afterwards, so a close command has to remove the tab itself to count as a close
+        /// (round-15 F15-CMP-05).
         /// </summary>
         /// <param name="tabItem">The tab item to close.</param>
         public static bool RequestCloseTab(TabItem tabItem)
@@ -60,6 +63,13 @@ namespace Crystal.UI.Controls
 
             var parentTabControl = ItemsControl.ItemsControlFromItemContainer(tabItem) as TabControl;
             var dataItem = ResolveDataItem(parentTabControl, tabItem);
+            var (command, parameter) = ResolveCloseCommand(parentTabControl, tabItem, dataItem);
+
+            // The refusal pre-check runs before Closing (round-15 F15-CMP-05): a command
+            // that cannot execute means no close is in progress, so Closing handlers,
+            // confirmation prompts included, must not observe one.
+            if (command is not null && !command.CanExecute(parameter))
+                return false;
 
             var closingArgs = new TabItemClosingEventArgs(
                 TabItemClosingEvent,
@@ -71,17 +81,25 @@ namespace Crystal.UI.Controls
             if (closingArgs.Cancel)
                 return false;
 
-            var (command, parameter) = ResolveCloseCommand(parentTabControl, tabItem, dataItem);
+            bool closed;
             if (command is not null)
             {
-                if (!command.CanExecute(parameter))
-                    return false;
-
                 command.Execute(parameter);
+                closed = !IsTabStillPresent(parentTabControl, tabItem, dataItem);
             }
             else if (parentTabControl is not null && GetAutoRemoveOnClose(parentTabControl))
             {
-                RemoveTabFromControl(parentTabControl, tabItem, dataItem);
+                closed = RemoveTabFromControl(parentTabControl, tabItem, dataItem);
+            }
+            else
+            {
+                closed = false;
+            }
+
+            if (!closed)
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: TabAssist close completed without removing the tab; TabItemClosed is not raised.");
+                return false;
             }
 
             var closedArgs = new TabItemClosedEventArgs(
@@ -93,10 +111,22 @@ namespace Crystal.UI.Controls
             return true;
         }
 
-        private static void RemoveTabFromControl(TabControl tabControl, TabItem closingTabItem, object? dataItem)
+        private static bool IsTabStillPresent(TabControl? tabControl, TabItem tabItem, object? dataItem)
+        {
+            if (tabControl is null)
+                return true;
+
+            return tabControl.Items.Contains(tabItem)
+                || (dataItem is not null && tabControl.Items.Contains(dataItem));
+        }
+
+        private static bool RemoveTabFromControl(TabControl tabControl, TabItem closingTabItem, object? dataItem)
         {
             if (dataItem is null)
-                return;
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: TabAssist could not remove the tab because its data item is null.");
+                return false;
+            }
 
             if (closingTabItem.IsSelected && tabControl.Items.Count > 1)
                 SelectAdjacentEnabledTab(tabControl, dataItem);
@@ -104,12 +134,23 @@ namespace Crystal.UI.Controls
             if (tabControl.ItemsSource is null)
             {
                 if (tabControl.Items.Contains(dataItem))
+                {
                     tabControl.Items.Remove(dataItem);
+                    return true;
+                }
+
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: TabAssist could not remove the tab because the control no longer contains its data item.");
+                return false;
             }
-            else if (tabControl.ItemsSource is IList { IsReadOnly: false, IsFixedSize: false } list && list.Contains(dataItem))
+
+            if (tabControl.ItemsSource is IList { IsReadOnly: false, IsFixedSize: false } list && list.Contains(dataItem))
             {
                 list.Remove(dataItem);
+                return true;
             }
+
+            System.Diagnostics.Trace.TraceWarning("Crystal.UI: TabAssist could not remove the tab because its ItemsSource is read-only, fixed-size, or not an IList.");
+            return false;
         }
 
         private static void SelectAdjacentEnabledTab(TabControl tabControl, object closingDataItem)

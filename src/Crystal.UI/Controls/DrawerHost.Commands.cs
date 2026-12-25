@@ -20,11 +20,19 @@ namespace Crystal.UI.Controls
                 return;
 
             if (TryResolveDock(e.Parameter, out var dock))
+            {
                 SetDrawerOpen(dock, true);
+                e.Handled = true;
+            }
             else if (e.Parameter is null)
+            {
                 SetAllDrawersOpen(true);
-
-            e.Handled = true;
+                e.Handled = true;
+            }
+            else
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: DrawerHost open command ignored the unrecognized dock parameter '{e.Parameter}'.");
+            }
         }
 
         private void CloseDrawerHandler(object sender, ExecutedRoutedEventArgs e)
@@ -33,11 +41,19 @@ namespace Crystal.UI.Controls
                 return;
 
             if (TryResolveDock(e.Parameter, out var dock))
+            {
                 SetDrawerOpen(dock, false);
+                e.Handled = true;
+            }
             else if (e.Parameter is null)
+            {
                 SetAllDrawersOpen(false);
-
-            e.Handled = true;
+                e.Handled = true;
+            }
+            else
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: DrawerHost close command ignored the unrecognized dock parameter '{e.Parameter}'.");
+            }
         }
 
         private void ToggleDrawerHandler(object sender, ExecutedRoutedEventArgs e)
@@ -46,11 +62,19 @@ namespace Crystal.UI.Controls
                 return;
 
             if (TryResolveDock(e.Parameter, out var dock))
+            {
                 SetDrawerOpen(dock, !IsDrawerOpen(dock));
+                e.Handled = true;
+            }
             else if (e.Parameter is null)
+            {
                 SetAllDrawersOpen(!IsAnyDrawerOpen);
-
-            e.Handled = true;
+                e.Handled = true;
+            }
+            else
+            {
+                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: DrawerHost toggle command ignored the unrecognized dock parameter '{e.Parameter}'.");
+            }
         }
 
         private void SetDrawerOpen(Dock dock, bool value)
@@ -87,14 +111,28 @@ namespace Crystal.UI.Controls
 
         private static bool TryResolveDock(object? parameter, out Dock dock)
         {
-            if (parameter is Dock directDock)
+            // Defined values only (round-15 F15-CMP-09): an arbitrary cast such as
+            // (Dock)999 used to flow into SetDrawerOpen and throw out of the command.
+            if (parameter is Dock directDock && Enum.IsDefined(typeof(Dock), directDock))
             {
                 dock = directDock;
                 return true;
             }
 
-            if (parameter is string dockText && Enum.TryParse(dockText, ignoreCase: true, out dock))
-                return true;
+            // Names only: numeric text ("999", "0") and flags combinations
+            // ("Left,Top") parse through Enum.TryParse into undefined or unintended
+            // Dock values, so match against the declared names instead.
+            if (parameter is string dockText)
+            {
+                foreach (var name in Enum.GetNames(typeof(Dock)))
+                {
+                    if (string.Equals(dockText.Trim(), name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        dock = (Dock)Enum.Parse(typeof(Dock), name);
+                        return true;
+                    }
+                }
+            }
 
             dock = default;
             return false;

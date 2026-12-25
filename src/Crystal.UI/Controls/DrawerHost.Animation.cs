@@ -18,24 +18,32 @@ namespace Crystal.UI.Controls
 
         private void SyncAllDrawersImmediate()
         {
-            var anyOpen = IsLeftDrawerOpen || IsTopDrawerOpen || IsRightDrawerOpen || IsBottomDrawerOpen;
-            var anyModalOpen =
-                (IsLeftDrawerOpen && ActualLeftDrawerOpenMode == DrawerHostOpenMode.Modal) ||
-                (IsTopDrawerOpen && ActualTopDrawerOpenMode == DrawerHostOpenMode.Modal) ||
-                (IsRightDrawerOpen && ActualRightDrawerOpenMode == DrawerHostOpenMode.Modal) ||
-                (IsBottomDrawerOpen && ActualBottomDrawerOpenMode == DrawerHostOpenMode.Modal);
+            _syncingDrawersImmediate = true;
+            try
+            {
+                var anyOpen = IsLeftDrawerOpen || IsTopDrawerOpen || IsRightDrawerOpen || IsBottomDrawerOpen;
+                var anyModalOpen =
+                    (IsLeftDrawerOpen && ActualLeftDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                    (IsTopDrawerOpen && ActualTopDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                    (IsRightDrawerOpen && ActualRightDrawerOpenMode == DrawerHostOpenMode.Modal) ||
+                    (IsBottomDrawerOpen && ActualBottomDrawerOpenMode == DrawerHostOpenMode.Modal);
 
-            IsAnyDrawerOpen = anyOpen;
-            IsAnyModalDrawerOpen = anyModalOpen;
+                IsAnyDrawerOpen = anyOpen;
+                IsAnyModalDrawerOpen = anyModalOpen;
 
-            ApplyKeyboardIsolation(anyModalOpen);
+                ApplyKeyboardIsolation(anyModalOpen);
 
-            AnimateOrSyncDrawer(Dock.Left, IsLeftDrawerOpen, useTransitions: false);
-            AnimateOrSyncDrawer(Dock.Top, IsTopDrawerOpen, useTransitions: false);
-            AnimateOrSyncDrawer(Dock.Right, IsRightDrawerOpen, useTransitions: false);
-            AnimateOrSyncDrawer(Dock.Bottom, IsBottomDrawerOpen, useTransitions: false);
-            SyncOverlay();
-            UpdateVisualStates(useTransitions: false);
+                AnimateOrSyncDrawer(Dock.Left, IsLeftDrawerOpen, useTransitions: false);
+                AnimateOrSyncDrawer(Dock.Top, IsTopDrawerOpen, useTransitions: false);
+                AnimateOrSyncDrawer(Dock.Right, IsRightDrawerOpen, useTransitions: false);
+                AnimateOrSyncDrawer(Dock.Bottom, IsBottomDrawerOpen, useTransitions: false);
+                SyncOverlay();
+                UpdateVisualStates(useTransitions: false);
+            }
+            finally
+            {
+                _syncingDrawersImmediate = false;
+            }
         }
 
         private void SyncOverlay()
@@ -59,7 +67,11 @@ namespace Crystal.UI.Controls
             var surface = GetDrawerSurfaceElement(dock);
 
             if (drawer is null || transform is null)
+            {
+                _drawerOpenPending[(int)dock] = false;
+                _drawerClosePending[(int)dock] = false;
                 return;
+            }
 
             var dockIndex = (int)dock;
             var token = ++_drawerAnimationTokens[dockIndex];
@@ -80,15 +92,11 @@ namespace Crystal.UI.Controls
                         surface.Visibility = Visibility.Visible;
                     if (shadow is not null)
                         shadow.Opacity = mode == DrawerHostOpenMode.Modal ? 1d : 0d;
+                    RaiseDrawerOpenedIfPending(dock);
                 }
                 else
                 {
-                    var currentSize = GetDrawerAxisSize(drawer, dock);
-                    ParkDrawerClosedImmediate(dock, currentSize);
-                    if (surface is not null)
-                        surface.Visibility = Visibility.Hidden;
-                    if (shadow is not null)
-                        shadow.Opacity = 0d;
+                    FinalizeDrawerClosed(dock, drawer, transform, shadow, surface);
                 }
 
                 return;
@@ -110,6 +118,7 @@ namespace Crystal.UI.Controls
                     if (shadow is not null)
                         shadow.Opacity = mode == DrawerHostOpenMode.Modal ? 1d : 0d;
                     CompleteDrawerOpenFocus(dock);
+                    RaiseDrawerOpenedIfPending(dock);
                     return;
                 }
 
@@ -130,6 +139,7 @@ namespace Crystal.UI.Controls
                     if (shadow is not null)
                         shadow.Opacity = mode == DrawerHostOpenMode.Modal ? 1d : 0d;
                     CompleteDrawerOpenFocus(dock);
+                    RaiseDrawerOpenedIfPending(dock);
                     return;
                 }
 
@@ -165,6 +175,7 @@ namespace Crystal.UI.Controls
                         SetTransformOffset(transform, dock, 0d);
                         transform.BeginAnimation(axisProp, null);
                         CompleteDrawerOpenFocus(dock);
+                        RaiseDrawerOpenedIfPending(dock);
                     };
                     transform.BeginAnimation(axisProp, slideOpen);
 
@@ -234,6 +245,7 @@ namespace Crystal.UI.Controls
                         _isDrawerAnimating[dockIndex] = false;
                         drawer.Margin = new Thickness(0);
                         drawer.BeginAnimation(MarginProperty, null);
+                        RaiseDrawerOpenedIfPending(dock);
                     };
                     drawer.BeginAnimation(MarginProperty, marginOpen);
                 }
@@ -348,7 +360,53 @@ namespace Crystal.UI.Controls
                 shadow.BeginAnimation(OpacityProperty, null);
             }
 
-            OnDrawerClosed(new DrawerClosedEventArgs(dock, DrawerClosedEvent));
+            RaiseDrawerClosedIfPending(dock);
+        }
+
+        // Raises DrawerOpened/DrawerClosed exactly once per completed transition
+        // (round-15 F15-CMP-01): the DP callback records the pending flag, the completion
+        // points raise it, and the immediate re-sync on template apply / open-mode change
+        // (SyncAllDrawersImmediate) consumes the flag without raising, so re-syncs never
+        // fabricate transitions that did not happen. A superseded animation never reaches
+        // a completion point (token check), so it fires neither event.
+        private void RaiseDrawerOpenedIfPending(Dock dock)
+        {
+            var dockIndex = (int)dock;
+            if (!_drawerOpenPending[dockIndex])
+                return;
+
+            _drawerOpenPending[dockIndex] = false;
+            if (_syncingDrawersImmediate)
+                return;
+
+            GuardDrawerEventRaise(() => OnDrawerOpened(new DrawerOpenedEventArgs(dock, DrawerOpenedEvent)));
+        }
+
+        private void RaiseDrawerClosedIfPending(Dock dock)
+        {
+            var dockIndex = (int)dock;
+            if (!_drawerClosePending[dockIndex])
+                return;
+
+            _drawerClosePending[dockIndex] = false;
+            if (_syncingDrawersImmediate)
+                return;
+
+            GuardDrawerEventRaise(() => OnDrawerClosed(new DrawerClosedEventArgs(dock, DrawerClosedEvent)));
+        }
+
+        // Fault isolation (round-15 F15-CMP-02), mirroring DialogHost: a throwing
+        // Opened/Closed handler is traced and cannot strand the host state.
+        private static void GuardDrawerEventRaise(Action raise)
+        {
+            try
+            {
+                raise();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a DrawerHost event handler threw: {ex}");
+            }
         }
 
         private void ParkDrawerClosedImmediate(Dock dock, double size)

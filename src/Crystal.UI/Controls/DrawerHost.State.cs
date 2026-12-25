@@ -62,7 +62,17 @@ namespace Crystal.UI.Controls
             if (!isOpening)
             {
                 var closingArgs = new DrawerClosingEventArgs(dock, DrawerClosingEvent);
-                host.OnDrawerClosing(closingArgs);
+                // Fault isolation (round-15 F15-CMP-02): a throwing closing handler is
+                // traced and cannot veto by exception or strand the aggregate/visual
+                // sync below (the WPF DP value is already committed at this point).
+                try
+                {
+                    host.OnDrawerClosing(closingArgs);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a DrawerClosing handler threw: {ex}");
+                }
 
                 if (closingArgs.IsCancelled)
                 {
@@ -84,13 +94,17 @@ namespace Crystal.UI.Controls
 
             var useTransitions = host.ShouldUseTransitions();
 
+            // F15-CMP-01: record the pending transition before animating so the completion
+            // points inside AnimateOrSyncDrawer raise Opened/Closed exactly once when the
+            // transition finishes (immediately or at animation end), never synchronously here.
+            var dockIndex = (int)dock;
+            host._drawerOpenPending[dockIndex] = isOpening;
+            host._drawerClosePending[dockIndex] = !isOpening;
+
             host.UpdateAggregateFlagsAndModalIsolation(wasModalOpenBefore, isOpening ? dock : null, useTransitions);
             host.AnimateOrSyncDrawer(dock, isOpening, useTransitions);
             host.SyncOverlay();
             host.UpdateVisualStates(useTransitions);
-
-            if (isOpening)
-                host.OnDrawerOpened(new DrawerOpenedEventArgs(dock, DrawerOpenedEvent));
         }
 
         private void UpdateAggregateFlagsAndModalIsolation(bool wasModalOpenBefore, Dock? newlyOpenedDock, bool useTransitions)

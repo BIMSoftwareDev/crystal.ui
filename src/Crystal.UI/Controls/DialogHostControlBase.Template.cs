@@ -90,26 +90,44 @@ namespace Crystal.UI.Controls
             _copyResetTimer.Start();
         }
 
-        /// <summary>Runs the accept command, if any, and closes the owning dialog with a <c>true</c> result.</summary>
+        /// <summary>Runs the accept command, if any, and closes the owning dialog with a <c>true</c> result. A command that cannot execute vetoes the close; the command runs before the host's vetoable closing handlers, so its effects stand even if the close is then vetoed (round-15 F15-CMP-03).</summary>
         /// <param name="sender">The source of the click event.</param>
         /// <param name="args">The routed event data of the click.</param>
         protected virtual void AcceptButtonClick(object sender, RoutedEventArgs args)
         {
-            if (AcceptCommand is { } command && command.CanExecute(null))
+            if (AcceptCommand is { } command)
             {
+                // Refusal vetoes the close (round-15 F15-CMP-03): closing with a success
+                // result the command never agreed to would lie to the awaiter, and the
+                // template buttons carry no Command binding that would disable them.
+                if (!command.CanExecute(null))
+                    return;
+
+                // Ordering contract (F15-CMP-03): the command runs BEFORE the host's
+                // vetoable DialogClosing, so AcceptCommand is a pre-close notification
+                // whose effects survive a veto (pressing Accept again re-executes it).
+                // Commands that must run only on a committed close belong in the
+                // DialogClosing/closed handlers or the Show continuation.
                 command.Execute(null);
             }
 
             CloseOwningDialog(true);
         }
 
-        /// <summary>Runs the reject command, if any, and closes the owning dialog with a <c>false</c> result.</summary>
+        /// <summary>Runs the reject command, if any, and closes the owning dialog with a <c>false</c> result. A command that cannot execute vetoes the close; the command runs before the host's vetoable closing handlers, so its effects stand even if the close is then vetoed (round-15 F15-CMP-03).</summary>
         /// <param name="sender">The source of the click event.</param>
         /// <param name="args">The routed event data of the click.</param>
         protected virtual void RejectButtonClick(object sender, RoutedEventArgs args)
         {
-            if (RejectCommand is { } command && command.CanExecute(null))
+            if (RejectCommand is { } command)
             {
+                // Refusal vetoes the close (round-15 F15-CMP-03), as in AcceptButtonClick.
+                if (!command.CanExecute(null))
+                    return;
+
+                // Ordering contract (F15-CMP-03): pre-close notification, executed before
+                // the host's vetoable DialogClosing; a veto leaves the dialog open with
+                // the command's effects standing.
                 command.Execute(null);
             }
 

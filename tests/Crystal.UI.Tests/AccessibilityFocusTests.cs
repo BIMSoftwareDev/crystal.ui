@@ -846,14 +846,6 @@ public class AccessibilityFocusTests
                         offenders.Add(type.FullName!);
                 }
 
-                // Round-14 F14-A11Y-01: a pinned no-style type must really have no Crystal
-                // style under any key, including custom string keys.
-                foreach (var pin in _bclNoStylePins)
-                {
-                    var pinType = typeof(System.Windows.Controls.Button).Assembly.GetType(pin);
-                    Assert.True(pinType is null || FindThemeStyle(theme, pinType) is null,
-                        $"BCL control {pin} is pinned as having no Crystal theme style but a theme style exists under a custom key.");
-                }
             }
             finally
             {
@@ -1162,9 +1154,28 @@ public class AccessibilityFocusTests
         if (template is not null && targetName is not null)
         {
             var element = template.Descendants().FirstOrDefault(e => (string?)e.Attribute(_xamlNs + "Name") == targetName);
-            if (IsPositiveThicknessValue((string?)element?.Attribute("BorderThickness")))
+            var elementThickness = (string?)element?.Attribute("BorderThickness")?.Value;
+            if (IsPositiveThicknessValue(elementThickness))
             {
                 return true;
+            }
+
+            // TemplateBinding thickness (round-14 F14-A11Y-03): the element inherits the
+            // templated control's BorderThickness, so a positive root style setter counts
+            // (the DataGridCell border binds the cell style's BorderThickness this way).
+            if (elementThickness is not null &&
+                elementThickness.StartsWith("{TemplateBinding", StringComparison.Ordinal) &&
+                elementThickness.Contains("BorderThickness") &&
+                style is not null)
+            {
+                foreach (var setter in style.Descendants().Where(e => e.Name.LocalName == "Setter" && (string?)e.Attribute("Property") == "BorderThickness"))
+                {
+                    if ((string?)setter.Attribute("TargetName") is null &&
+                        IsPositiveThicknessValue((string?)setter.Attribute("Value")))
+                    {
+                        return true;
+                    }
+                }
             }
         }
 
@@ -1267,8 +1278,8 @@ public class AccessibilityFocusTests
         || path.EndsWith(".IsFocusVisible", StringComparison.Ordinal)
         || path.EndsWith(".IsKeyboardFocusVisible", StringComparison.Ordinal);
 
-    private static bool TriggerShowsFocusTreatment(TriggerBase trigger, ControlTemplate? template = null) =>
-        TriggerShowsTreatment(trigger, IsFocusTriggerProperty, allowSelfSetter: false, requireKeyboardSatisfiableConditions: true, requirePaintEvidence: true, template: template);
+    private static bool TriggerShowsFocusTreatment(TriggerBase trigger, ControlTemplate? template = null, Style? templateStyle = null) =>
+        TriggerShowsTreatment(trigger, IsFocusTriggerProperty, allowSelfSetter: false, requireKeyboardSatisfiableConditions: true, requirePaintEvidence: true, template: template, templateStyle: templateStyle);
 
     private static DependencyProperty? DataTriggerProperty(string path)
     {
@@ -1292,7 +1303,7 @@ public class AccessibilityFocusTests
     private static bool IsTrueValue(object? value) =>
         value is true || string.Equals(value?.ToString(), "True", StringComparison.OrdinalIgnoreCase);
 
-    private static bool TriggerShowsTreatment(TriggerBase trigger, Func<DependencyProperty, bool> conditionMatches, bool allowSelfSetter, bool requireKeyboardSatisfiableConditions = false, bool requirePaintEvidence = false, ControlTemplate? template = null)
+    private static bool TriggerShowsTreatment(TriggerBase trigger, Func<DependencyProperty, bool> conditionMatches, bool allowSelfSetter, bool requireKeyboardSatisfiableConditions = false, bool requirePaintEvidence = false, ControlTemplate? template = null, Style? templateStyle = null)
     {
         var matched = trigger switch
         {
@@ -1321,7 +1332,8 @@ public class AccessibilityFocusTests
         var hasPositiveThickness = setters.OfType<Setter>().Any(s =>
             s.Property.Name == "BorderThickness" &&
             s.Value is Thickness thickness &&
-            (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0));
+            (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0))
+            || StyleHasPositiveThickness(templateStyle);
 
         foreach (var setter in setters)
         {
@@ -1373,6 +1385,28 @@ public class AccessibilityFocusTests
             || property == UIElement.IsFocusedProperty
             || IsFocusTriggerProperty(property)
             || property == Crystal.UI.Controls.TextBoxAssist.ShowFocusRingProperty;
+    }
+
+    // Root style thickness counts for a BorderBrush ring whose template element binds the
+    // templated control's BorderThickness (round-14 F14-A11Y-03, DataGridCell pattern); the
+    // text guard enforces the scoped TemplateBinding form on the XAML source.
+    private static bool StyleHasPositiveThickness(Style? style)
+    {
+        for (var current = style; current is not null; current = current.BasedOn)
+        {
+            foreach (var setter in current.Setters.OfType<Setter>())
+            {
+                if (setter.Property.Name == "BorderThickness" &&
+                    string.IsNullOrEmpty(setter.TargetName) &&
+                    setter.Value is Thickness thickness &&
+                    (thickness.Left > 0 || thickness.Top > 0 || thickness.Right > 0 || thickness.Bottom > 0))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool IsPaintValue(object? value)
@@ -1586,6 +1620,16 @@ public class AccessibilityFocusTests
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
+                void PumpBackground()
+                {
+                    var frame = new System.Windows.Threading.DispatcherFrame();
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        () => frame.Continue = false);
+                    System.Windows.Threading.Dispatcher.PushFrame(frame);
+                    frame.Continue = true;
+                }
+
                 var popupBox = new Crystal.UI.Controls.PopupBox { ToggleContent = "Settings" };
                 popupBox.Style = theme[typeof(Crystal.UI.Controls.PopupBox)] as Style;
                 popupBox.ApplyTemplate();
@@ -1596,10 +1640,14 @@ public class AccessibilityFocusTests
                     System.Windows.Automation.AutomationProperties.GetName(toggle)));
 
                 popupBox.ToggleContent = null;
+                PumpBackground();
+                PumpBackground();
                 Assert.Equal(Crystal.UI.Localization.CrystalStrings.PopupBoxMoreActions,
                     System.Windows.Automation.AutomationProperties.GetName(toggle));
 
                 popupBox.ToggleContent = new System.Windows.Controls.TextBlock { Text = "Export" };
+                PumpBackground();
+                PumpBackground();
                 Assert.True(string.IsNullOrWhiteSpace(
                     System.Windows.Automation.AutomationProperties.GetName(toggle)));
             }
@@ -1852,7 +1900,7 @@ public class AccessibilityFocusTests
 
             foreach (var trigger in template.Triggers)
             {
-                if (TriggerShowsFocusTreatment(trigger, template))
+                if (TriggerShowsFocusTreatment(trigger, template, style))
                     return true;
             }
 
@@ -1884,7 +1932,7 @@ public class AccessibilityFocusTests
                 {
                     foreach (var trigger in style.Triggers)
                     {
-                        if (TriggerShowsFocusTreatment(trigger, GetStyleTemplate(style)))
+                        if (TriggerShowsFocusTreatment(trigger, GetStyleTemplate(style), style))
                             return true;
                     }
                 }

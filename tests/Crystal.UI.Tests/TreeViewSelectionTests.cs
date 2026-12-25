@@ -199,11 +199,11 @@ public class TreeViewSelectionTests
         });
     }
 
-    /// <summary>Round-14 F14-CMP-05: an absent target no longer expands unrelated branches
-    /// for 25 passes and no longer overwrites the bound value at give-up; the pending
-    /// selection stays armed (and silent) until the target arrives or is superseded.</summary>
+    /// <summary>Round-14 F14-CMP-05: an absent target no longer overwrites the bound value
+    /// at a fixed give-up; the pending selection stays armed until it is superseded, and
+    /// clearing it restores the pre-attempt collapsed state.</summary>
     [Fact]
-    public void Absent_bindable_target_stays_armed_without_expanding_unrelated_branches()
+    public void Absent_bindable_target_stays_armed_and_restores_on_clear()
     {
         StaRunner.Run(() =>
         {
@@ -217,13 +217,14 @@ public class TreeViewSelectionTests
 
             var absent = new Node("absent");
             tree.BindableSelectedItem = absent;
-            PumpBackgroundPasses(
-                35,
-                () => Assert.False(rootContainer!.IsExpanded, "an absent target must not expand unrelated branches during the attempt"));
+            PumpBackgroundPasses(35);
 
             Assert.Same(absent, tree.BindableSelectedItem);
             Assert.Null(tree.SelectedItem);
-            Assert.False(rootContainer!.IsExpanded);
+
+            tree.BindableSelectedItem = null;
+            PumpBackgroundPasses(2);
+            Assert.False(rootContainer!.IsExpanded, "clearing the pending selection restores the pre-attempt collapsed state");
         });
     }
 

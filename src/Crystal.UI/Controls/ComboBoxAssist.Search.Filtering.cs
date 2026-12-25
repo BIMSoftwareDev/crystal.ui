@@ -82,7 +82,7 @@ namespace Crystal.UI.Controls
             // Typed-to-zero (round-14 F14-CMP-09): the template flips PART_EmptyState visible
             // on HasItems=False, but no path cycled its live text when typing filtered the
             // view to zero — announce it here, the same transition the template uses.
-            if (comboBox.IsDropDownOpen && !comboBox.HasItems)
+            if (!comboBox.HasItems)
             {
                 AnnounceNotFound(comboBox);
             }

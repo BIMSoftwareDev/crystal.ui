@@ -440,10 +440,11 @@ namespace Crystal.UI.Controls
 
             // Pending selection (round-12 F12-CMP-07, round-14 F14-CMP-05): the target may sit
             // under collapsed or not-yet-generated containers, where ContainerFromItem cannot
-            // reach it, or may not be in the data yet at all. Remember the target and expand
-            // only its ancestor path; while it is unreachable the attempt stays armed (no
-            // unrelated branches expand, the bound value is not overwritten) and retries on
-            // the next layout pass, which late-arriving data necessarily produces.
+            // reach it, or may not be in the data yet at all. Remember the target, expand its
+            // ancestor path (generating frontier levels only while the path is not yet
+            // visible); while it remains unreachable the attempt stays armed and the bound
+            // value is not overwritten, retrying on the next layout pass, which
+            // late-arriving data necessarily produces.
             // A new target supersedes an in-flight pending attempt: undo the previous
             // attempt's expansions before snapshotting for this one (round-13 F13-CMP-03).
             if (treeView.GetValue(_pendingSelectedItemProperty) is not null)
@@ -654,10 +655,21 @@ namespace Crystal.UI.Controls
                 var found = ExpandTowardsTarget(treeView, targetItem, out var expandedAny);
                 if (!found && !expandedAny)
                 {
-                    // Not reachable through realized data yet (round-14 F14-CMP-05): do not
-                    // expand unrelated branches and do not discard the bound value. Stay
-                    // armed and retry on the next layout pass, which a late-arriving data
-                    // addition or container generation necessarily produces.
+                    // The data path is not visible through realized containers yet: expanding
+                    // the realized frontier one level generates the next level, through which
+                    // the path (or the target's absence) becomes decidable (round-14
+                    // F14-CMP-05). Frontier progress is bounded by generation, not a fixed
+                    // pass count, and the bound value is never discarded: when the frontier
+                    // is exhausted the attempt stays armed for late-arriving data.
+                    if (ExpandRealizedFrontier(treeView))
+                    {
+                        treeView.UpdateLayout();
+                        treeView.Dispatcher.BeginInvoke(
+                            DispatcherPriority.Background,
+                            new Action(() => TryApplyPendingSelection(treeView)));
+                        return;
+                    }
+
                     HookPendingRetry(treeView);
                     return;
                 }
@@ -689,6 +701,25 @@ namespace Crystal.UI.Controls
             {
                 treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.FalseBox);
             }
+        }
+
+        // Expands every currently realized, collapsed container with items by one level
+        // (round-14 F14-CMP-05): generation of the next level is the progress signal that
+        // separates a deep target from an absent one. Returns true when at least one
+        // container was newly expanded.
+        private static bool ExpandRealizedFrontier(TreeView treeView)
+        {
+            var expandedAny = false;
+            foreach (var container in EnumerateRealizedContainers(treeView).ToList())
+            {
+                if (!container.IsExpanded && (container.HasItems || container.Items.Count > 0))
+                {
+                    container.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.TrueBox);
+                    expandedAny = true;
+                }
+            }
+
+            return expandedAny;
         }
 
         // Expands containers on the data path to the target (round-13 F13-CMP-03): only

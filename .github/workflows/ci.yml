@@ -115,11 +115,11 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
+          $expectedTotal = 57
+          if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected $expectedTotal/$expectedTotal: a counters/results disagreement must not pass the gate (F14-QA-11)"
           }
-          $expectedTotal = 57
-          if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
           $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
           if ($expectedNames.Count -ne $expectedTotal) { throw "Pinned LogicTests list has $($expectedNames.Count) names, expected $expectedTotal" }

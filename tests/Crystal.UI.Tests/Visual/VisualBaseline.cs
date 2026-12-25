@@ -92,7 +92,7 @@ internal static class VisualBaseline
     // (e.g. a card's bottom border) by the drift amount, so a naive top-aligned compare reports
     // the shifted edges as differences. Equal-height renders always compare strictly at shift 0;
     // only drifted renders search shifts, and a genuine content change matches at no shift.
-    private static (int DiffPixels, int MaxDelta) CompareWithTrailingShift(
+    private static (long DiffPixels, int MaxDelta) CompareWithTrailingShift(
         byte[] expected, int width, int expectedHeight,
         byte[] actual, int actualHeight)
     {
@@ -102,7 +102,7 @@ internal static class VisualBaseline
             return VisualTestHost.Compare(expected, width, baseHeight, actual, width, baseHeight);
         }
 
-        var bestDiff = int.MaxValue;
+        var bestDiff = long.MaxValue;
         var bestDelta = int.MaxValue;
         for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
         {

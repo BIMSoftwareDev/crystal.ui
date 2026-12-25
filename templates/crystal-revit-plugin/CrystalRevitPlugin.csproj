@@ -54,7 +54,7 @@
   <!-- Crystal.UI: the fork's package from the local feed (see the template README), or a ProjectReference to the sources:
        dotnet build -p:CrystalUIProject=C:\src\Crystal.UI-fork\src\Crystal.UI\Crystal.UI.csproj -->
   <ItemGroup Condition="'$(CrystalUIProject)' == ''">
-    <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.24.0" />
+    <PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.24.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(CrystalUIProject)' != ''">
     <ProjectReference Include="$(CrystalUIProject)" />

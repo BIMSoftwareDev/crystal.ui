@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.24.1] — 2026-12-25
+
+### Fixed
+
+- CI template smoke: every native command in the three smoke steps is now exit-code checked (scriptblock wrapper), so a failing variant build can no longer be masked by a later success (F13-OPS-01).
+- Release pipeline integrity: pack-build asserts the exact four-file release asset set before upload; pack-publish asserts the same set on both the artifact and the release side and attestation-verifies every expected asset including the SBOM; the NuGet push checks each invocation's exit code and the confirm step probes nuget.org's flat-container index for both package ids on a reported-success push (the manual Publish workflow mirrors the probe) (F13-OPS-02/03).
+- Test gates: the LogicTests gate (Windows Build job and the Linux leg, now with locked restore and a pinned trx gate of its own) reads trx outcome counters, so a skipped case fails instead of passing on names alone; pin-list hygiene (ordinal order, distinctness, count) is asserted on the raw lines before any sort, and the main gates assert the exact trx set (F13-QA-01/02, F13-OPS-06).
+- PERF governance: the recording-currency guard now also trips on runner/SDK/matrix/topology CI lines and on Directory.Build.props/global.json/packages.lock.json/xunit.runner.json/.resx inputs; the budgets check is completed (icon-index chars, window share/ceiling, coverage-floor agreement with ci.yml, recomputation of every Headroom cell), the PERF window headroom is corrected to the binding-gate figure, and the "no floor" wording is corrected to the asserted 1 ms floor (F13-PERF-01/02).
+
 ## [1.24.0] — 2026-12-25
 
 ### Changed

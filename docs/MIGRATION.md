@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.29.1" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.30.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.30.0** — behavior corrections around closing (no API removals; one additive protected override `CrystalDialogBase.OnClosing`): `DrawerOpened` now means "opening finished" and `DrawerClosed` also fires on transitions-disabled closes, so code sequencing on these events should expect the later, complete timing; `Tag.Close()` and `TabAssist.RequestCloseTab` no longer report a close that did not happen (a TabAssist close command must remove the tab itself to count as closed; `AutoRemoveOnClose` defaults to true); a refusing close command now vetoes Banner/Tag/Snackbar/DialogHostControl closes, and Banner `IsOpen=false` is vetoable via `Closing`; DialogHost sessions report `IsEnded` only after the close commits; `CrystalDialogBase.Result` after a vetoed close stays `Canceled`; sortable column headers show a keyboard-focus cue; in dispatcher-less (e.g. Revit) hosts, wrong-thread `SetTheme`/`Register` calls now throw instead of only tracing.
 - **1.29.1** — SBOM-only correction: the 1.29.0 SBOM font component versions/purls were garbled by a decoding bug in the pack step; the corrected asset parses them from the TTF name tables (Inter keeps its git build suffix). No API, behaviour or resource changes.
 - **1.29.0** — template users: the cancelled-search message and simulated stub names are reworded (no results are claimed searched when cancelled; dimensions are spaced with units). Library consumers: pin tooltips are shortened to a parallel pair and the pin toggle gained the stable name `CrystalStrings.WindowPinName`; new `Crystal.Margin.Horizontal.Dp2`, `Crystal.Margin.Left.Dp10` and `Crystal.FocusVisual.*` tokens exist (template literals now follow them); the Templates package no longer packs the third-party texts and the library nuspec licence expression is composite `MIT AND ISC AND OFL-1.1`. No resource-key removals or API breaks.
 - **1.28.0** — template users: the pane now keeps your sets/tolerance/results across hide-show and dock-float cycles, and a stopped plugin's handler is disposed and reported as unavailable instead of "Revit is busy". Library consumers: five new directional margin tokens (`Bottom.Dp6/Md/Xl`, `Top.Xl`, `Right.Xl`) with `CrystalThemeKeys` constants, and the `crystal:` prefix now resolves `Crystal.UI.Windows.Options`. A cyclic merged-dictionary graph inside a theme snapshot now fails with rollback instead of crashing the process. No resource-key removals or API breaks.

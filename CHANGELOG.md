@@ -4,6 +4,27 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.30.0] — 2026-12-25
+
+### Changed
+
+- DrawerHost completion events (round-15 F15-CMP-01/02): `DrawerOpened` now fires when opening finishes (animation end or immediate sync), not at transition start, and `DrawerClosed` fires exactly once per completed close on every path, including transitions-disabled closes and template re-syncs. Throwing closing/opened handlers are traced and can neither veto by exception nor strand aggregate state.
+- Close means closed, library-wide (F15-CMP-03/05/07/08/12): a close command that cannot execute vetoes the close before any Closing event (DialogHostControlBase Accept/Reject, Tag, Banner, TabAssist, Snackbar close button), and `Closed` is raised only when the close took effect. Banner `IsOpen=false` runs the same vetoable `Closing` check as `Close()`. DialogHostControl Accept/Reject commands run before the host's vetoable DialogClosing (documented pre-close notification; a veto leaves the command's effects standing).
+- DialogHost closing dispatch (F15-CMP-10): the session no longer reports `IsEnded` while DialogClosing handlers run, so handlers can still `UpdateContent`/`Close` to cooperate (reentrant closes are ignored), and a reentrant `IsOpen=false` during dispatch is ignored so it cannot defeat a veto.
+- CrystalDialogBase result publication (F15-CMP-04): `Result` is applied in `OnClosed` from a pending value that a cancelling `OnClosing` clears, so a vetoed close never leaves a stale explicit result for a later system close. Adds the protected `OnClosing` override (one additive snapshot line).
+- Sortable `DataGridColumnHeader` gained a keyboard-focus cue (`IsKeyboardFocused` highlights the header background); the built focus guard no longer exempts the type (F15-A11Y-01).
+- ThemeManager dispatcher-less contract hardened (F15-ARCH-01): once a registration dispatcher is captured, wrong-thread theme calls throw `InvalidOperationException` instead of only tracing; the capture is cleared when that dispatcher shuts down; `CrystalThemeFallback` reuses a registered theme only on its own dispatcher and declines insertion off the element's dispatcher.
+
+### Fixed
+
+- DrawerHost commands ignore undefined dock parameters (`(Dock)999`, `"999"`, `"Left,Top"`) with a trace instead of throwing out of the routed command; `Handled` is set only when an action ran (F15-CMP-09).
+- CrystalTabControl presenter pruning is deferred until container generation completes, so unrealized tabs keep their cached content state; the waiting-for-containers state now collapses all presenters instead of leaving stale content visible (F15-CMP-06).
+- CrystalWindow banner `OnClosed` completes exactly once when a banner is replaced by a new `ShowBanner` (instead of being dropped) and when dismissed with no banner part (instead of staying armed) (F15-CMP-11).
+- SideNavigation `NavigationItemSelected` handlers and the selected command are fault-isolated in the `SelectedItem` callback (trace-and-continue per raise/execute) (F15-CMP-13).
+- PackIconDataFactory (F15-ARCH-02): a failed index build evicts only the exact failed Lazy (no process-lifetime poisoning), a missing embedded `Icons.json` yields the documented empty index, `Icons` returns a read-only view, and the dead `AssemblyTextFileReader.ReadFile` is removed.
+
+Gate totals 566/515/497, LogicTests 57. PERF re-recorded from run 51815331323 (coverage 62.3/58.0/57.8).
+
 ## [1.29.1] — 2026-12-25
 
 ### Fixed

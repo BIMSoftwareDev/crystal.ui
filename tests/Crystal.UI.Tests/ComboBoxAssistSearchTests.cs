@@ -209,9 +209,11 @@ public class ComboBoxAssistSearchTests
             var comboBox = NewComboBox(new[] { "Alpha", "Beta", "Gamma" });
             var window = new Window { Width = 500, Height = 400, Content = comboBox };
             window.Show();
+            window.Activate();
             try
             {
                 PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
+                comboBox.Focus();
 
                 comboBox.IsDropDownOpen = true;
 
@@ -221,18 +223,16 @@ public class ComboBoxAssistSearchTests
                     "the empty state is realized in the open popup");
 
                 var notFoundText = Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText;
-                Assert.Equal(notFoundText, emptyState!.Text);
+                PumpUntil(() => emptyState!.Text == notFoundText, "the empty state text is bound before typing");
 
                 ComboBoxAssist.SetSearchText(comboBox, "zzz");
 
                 Assert.Empty(comboBox.Items);
                 Assert.Equal(string.Empty, emptyState.Text);
 
-                PumpBackground();
-                PumpBackground();
-
-                Assert.Equal(Visibility.Visible, emptyState.Visibility);
-                Assert.Equal(notFoundText, emptyState.Text);
+                PumpUntil(
+                    () => emptyState.Visibility == Visibility.Visible && emptyState.Text == notFoundText,
+                    "the empty state text is restored on the Background tick");
             }
             finally
             {

@@ -664,6 +664,10 @@ public class AccessibilityFocusTests
     // Framework containers and display-only controls whose keyboard focus is rendered by their
     // items or content (a cell, an item, a header toggle, a menu highlight), or that draw no focus
     // ring in a stock WPF theme either. Exempting is a reviewed decision, pinned by the fact below.
+    // Round-14: the six custom-key BCL styles added below (DataGridRow, the column/row headers,
+    // RepeatButton, Thumb, Separator) are evaluated by the text guard over the theme XAML; the
+    // built guard cannot resolve their DynamicResource paint/thickness in an unconnected
+    // LoadContent tree, so it delegates those types to the text guard instead of false-failing.
     private static readonly HashSet<string> _bclDelegatingExemptions = new(StringComparer.Ordinal)
     {
         "System.Windows.Controls.ContextMenu", "System.Windows.Controls.DataGrid",
@@ -672,6 +676,12 @@ public class AccessibilityFocusTests
         "System.Windows.Controls.ProgressBar", "System.Windows.Controls.ScrollViewer",
         "System.Windows.Controls.TabControl", "System.Windows.Controls.ToolTip",
         "System.Windows.Controls.TreeView",
+        "System.Windows.Controls.DataGridRow",
+        "System.Windows.Controls.Primitives.DataGridColumnHeader",
+        "System.Windows.Controls.Primitives.DataGridRowHeader",
+        "System.Windows.Controls.Primitives.RepeatButton",
+        "System.Windows.Controls.Primitives.Thumb",
+        "System.Windows.Controls.Separator",
         "System.Windows.Controls.Primitives.ResizeGrip", "System.Windows.Controls.Primitives.ScrollBar",
     };
 

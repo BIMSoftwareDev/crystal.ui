@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.22.0] — 2026-12-25
+
+### Added
+
+- `CrystalThemeKeys` coverage completed: constants for every Tag/Banner brush family (plus `Border.Control` and `Link`), the `Palette.Display.Blue` shades 2–6, one-sided `Dp2`/`Dp6` directional margin tokens (and `CrystalStrings.SnackbarCloseCommand`).
+
+### Changed
+
+- Banner metric tokens resolve through `DynamicResource` like every other control; routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from `CrystalStrings` at first use; the ComboBox/DataGrid empty-state defaults are now sentences in all 21 languages.
+- The elevation hint is held weakly, automatic motion refresh marshals to each theme's registered dispatcher and announces only on success, and elevation snapshots are created on the application dispatcher when one exists.
+- The demo clash-rules page uses the unified `Critical`/`Needs review` axis; sample windows no longer ship silent dead actions or free-text Version badges (dead actions disabled with tooltips or wired), the template pane has an empty state, and the sample previews/docs composites match the live windows again.
+- Release SBOM: the icons hash is taken from the built assembly's embedded resource, generated-project dependencies carry licence data, the dependency graph is per-component, and `pack-publish` verifies attestations and release digests before pushing.
+
 ## [1.21.1] — 2026-12-25
 
 ### Changed

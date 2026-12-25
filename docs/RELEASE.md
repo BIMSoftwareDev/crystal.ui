@@ -103,6 +103,7 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **1.19.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` not yet created; packages remain GitHub Release assets only).
 - **1.20.0** — reviewed 2026-12-25: re-forgiven, same reason. (The one-forgiven-MINOR limit from the 1.16.0 review was breached by 1.18.0–1.21.0 and is superseded by this stamped record.)
 - **1.21.0** — reviewed 2026-12-25: re-forgiven, same reason.
+- **1.22.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only).
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

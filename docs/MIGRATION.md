@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.28.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.29.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.29.0** — template users: the cancelled-search message and simulated stub names are reworded (no results are claimed searched when cancelled; dimensions are spaced with units). Library consumers: pin tooltips are shortened to a parallel pair and the pin toggle gained the stable name `CrystalStrings.WindowPinName`; new `Crystal.Margin.Horizontal.Dp2`, `Crystal.Margin.Left.Dp10` and `Crystal.FocusVisual.*` tokens exist (template literals now follow them); the Templates package no longer packs the third-party texts and the library nuspec licence expression is composite `MIT AND ISC AND OFL-1.1`. No resource-key removals or API breaks.
 - **1.28.0** — template users: the pane now keeps your sets/tolerance/results across hide-show and dock-float cycles, and a stopped plugin's handler is disposed and reported as unavailable instead of "Revit is busy". Library consumers: five new directional margin tokens (`Bottom.Dp6/Md/Xl`, `Top.Xl`, `Right.Xl`) with `CrystalThemeKeys` constants, and the `crystal:` prefix now resolves `Crystal.UI.Windows.Options`. A cyclic merged-dictionary graph inside a theme snapshot now fails with rollback instead of crashing the process. No resource-key removals or API breaks.
 - **1.27.0** — template users: if you copied `ClashCsvExport.cs` into a generated plugin, a null field previously crashed the CSV export and now exports as an empty field; the formula-injection guard also catches `=`/`+`/`-`/`@` markers behind leading blanks. `PendingRaiseQueue.Remove` now matches by reference. Library consumers: no API, XAML or resource-key changes; a package bump is optional unless you regenerate or refresh the template sources.
 - **1.26.0** — DialogHost users: `OpenDialogCommand` no longer swaps content under an open dialog (CanExecute false while open; direct execution throws InvalidOperationException like Show). Custom `ISnackbarMessageQueue` implementations must add `PauseScope()`. TreeView pending selection now stays armed for late-arriving data instead of rolling back after a fixed pass budget; PopupBox toggle names follow ToggleContent changes; a Snackbar PauseScope taken during snackbar pairing now holds. No XAML/resource-key changes.

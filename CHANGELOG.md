@@ -4,6 +4,30 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.29.0] — 2026-12-25
+
+### Added
+
+- Directional margin tokens `Crystal.Margin.Horizontal.Dp2` (2,0,2,0) and `Crystal.Margin.Left.Dp10` (10,0,0,0) with matching `CrystalThemeKeys` constants, and focus-visual frame tokens `Crystal.FocusVisual.FrameThickness` / `Crystal.FocusVisual.Offset` with constants (F14-DSGN-02/05).
+- `CrystalStrings.WindowPinName` (`Window.PinName` in all 21 languages): a stable screen-reader name for the pin toggle in both topmost states (F13-UXW-06).
+
+### Changed
+
+- Template spacing literals migrated to tokens with identical default values: the ComboBox symmetric 2dp insets, the 10dp left insets, the password/text-box left padding, the seven verbatim focus-visual frames and five `BorderThickness="1"` sites now follow token overrides (F14-DSGN-02/05).
+- Pin-toggle tooltips shortened to a parallel pair in all 21 languages (English: "Keep on top" / "Remove from top"); the demo pin toggle label now flips with its checked state (F13-UXW-06).
+- Template-only wording: the cancelled-search message no longer overstates ("no results were updated"), and the simulated stub element names are spaced and unit-corrected (F13-UXW-05/09).
+- The Templates package no longer packs `LICENSE-THIRD-PARTY.txt`/`NOTICE.md` (the library package carries them), and the library nuspec licence expression is now the composite `MIT AND ISC AND OFL-1.1` (F14-UP-05).
+
+### Fixed
+
+- Release pipeline: a new Workflow PowerShell parse CI job parse-checks every pwsh run block in `ci.yml`/`publish.yml` before any tag exists, the SBOM step self-validates its dependency graph, the release upload is digest-aware and rerun-safe, and startup-perf copies are leg-renamed in the merged gates artifact (F14-OPS-01/02).
+- SBOM precision: Feather-derived icons carry MIT alongside Lucide ISC plus a feathericons.com reference; font versions are parsed from the TTF name tables (Inter keeps its git build suffix in version and purl), font descriptions state the source-hash provenance with hashes asserted against the embedded streams, and manual Publish now verifies the embedded third-party hashes from the downloaded package (F14-UP-01..04).
+- Versioning gates: the snapshot classification gate now blocks 1.x breaks outright (only a deliberate `### Breaking (errata)` heading may label one), diffs the snapshot as a multiset per owning type so duplicated lines cannot hide removals, and fails closed without a reachable previous tag; the forgiven-stamp contract validates expiry semantics, duplicate stamps and the consecutive re-forgiven count (F14-PM-01..03).
+- Generators and docs: the COMPONENTS generator parses tolerantly and fails loudly instead of silently omitting sections (Home and two Tokens sections are back; 133 items); TOKENS.md gains the High Contrast brush section by system role and the `Crystal.Shadow.Color` row, with the radius prose qualified for capped and optical sizes; REVIT-PLUGIN.md gains the busy-state/observed-launch/dispatcher-hop guidance and the pane re-arm note; README Requirements no longer overstate the .NET 8 SDK in all 12 READMEs (F14-DOCS-01/03/04/05, F14-DSGN-03 prose).
+- Sample/demo coherence: preview HTMLs and re-rendered PNGs aligned to the live windows (canonical "Clash rules", comma thousands separators, live dates, no pager, no v0.9 badge, spaced dimension forms), severity casing unified, the sample search window carries its demo caption, demo status lines are complete sentences, fictional demo version labels unified at v1.4.0, and the demo rules editor states its severity legend (F14-UXW-01..05, F13-UXW-07/08/10).
+
+Gate totals 539/488/470, LogicTests 57. PERF re-recorded from run 51799541594 (coverage 61.1/56.6/56.2).
+
 ## [1.28.0] — 2026-12-25
 
 ### Added

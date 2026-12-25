@@ -507,7 +507,7 @@ jobs:
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
           function Invoke-Checked {
-            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
             & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
             if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
           }
@@ -543,7 +543,7 @@ jobs:
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
           function Invoke-Checked {
-            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
             & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
             if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
           }
@@ -591,7 +591,7 @@ jobs:
           # last command's, so a failing build in the middle would otherwise be masked by a
           # later success and the required gate would go green on a broken variant (F13-OPS-01).
           function Invoke-Checked {
-            param([Parameter(Mandatory = $true)][string[]]$CommandLine)
+            param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CommandLine)
             & $CommandLine[0] $CommandLine[1..($CommandLine.Count - 1)]
             if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($CommandLine -join ' ')" }
           }

@@ -4,6 +4,24 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.21.0] — 2026-12-25
+
+### Changed
+
+- Navigation selection runs through one serialized pump for the toggle funnel and the SelectNavigationItem command (latest request wins; toggles are re-asserted at latch time so UIA never shows an ungranted checked state), and NavigationRail now tracks IsSelected writes, skips invalid entries instead of throwing on load, and synthesizes icon-only toggle names without mutating Label.
+- Non-selectable navigation items can no longer become the selection from any entry point, IsSelectable changes notify realized toggles immediately, and PropertyChanged(null) reconciles like an IsSelected change.
+- DialogHost.Show cancellation now completes the task as cancelled (it previously completed with a null result); throwing opened handlers fault the Show task and close the dialog, and throwing closing handlers can no longer strand or block the close.
+- TreeView BindableSelectedItem reaches items under collapsed parents (ancestors expand, with a traced give-up after bounded retries), the checkbox cascade reaches children generated after the check, and ancestors go indeterminate instead of computing state from a realized subset.
+- SnackbarMessageQueue.PauseScope now actually pauses processing, vertical Sliders show their ticks, ProgressControl resolves its cancel caption at the template part (null content means the localized default) and falls back instead of throwing on an invalid PercentageStringFormat, and pressing Space to edit a DataGrid text cell inserts the space into the editor.
+
+### Breaking changes
+
+- SnackbarMessageQueue and DialogSession are sealed; subclassing them no longer compiles.
+
+### Added
+
+- Executed regression facts for the behaviors above (gate totals 457/406/396, logic suite still 39 cases).
+
 ## [1.20.0] — 2026-12-24
 
 ### Changed

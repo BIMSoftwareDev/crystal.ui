@@ -437,3 +437,22 @@ owner (F12-OPS P3s).
   re-announces (F12-A11Y-03), vertical Slider ticks (F12-CMP-11), ProgressControl caption/format
   (F12-CMP-13/15), DataGrid space delivery (F12-CMP-16). Executed facts for all of the above; gate
   totals 457/406/396, LogicTests 39; PERF.md re-recorded from run 51733544227 at `60e4dc5`.
+
+- **Slice 12-C shipped as 1.21.1** (release commit `729ad44`, tag run 51740966289; exactly 4 release
+  assets): measurement governance — untruncated pinned test identities (short theory arguments;
+  the gate now rejects `···` pins, non-sorted and duplicate pins) (F12-QA-01/08), golden
+  derivation widest predicates with exclusion pins incl. the DemoSection blind spot (F12-QA-02),
+  TemplateHost XAML completeness inventory (F12-QA-03), LogicTests pinned total/name gate plus a
+  Linux CI leg (F12-QA-04/05, F12-OPS-03), per-leg snapshot-actual/coverage naming with gates
+  attribution by leg filename (F12-QA-06/07), PERF currency guard widened to all measurement
+  inputs plus a PERF-budgets-vs-test-constants check (F12-PERF-01/02), coverage floors raised to
+  57.0/52.0/52.5 % with the paragraph re-recorded (58.0/52.8/53.4) (F12-PERF-03/DOCS-02),
+  longest-path geometry sample (F12-PERF-04), buffered icon parser with kind dictionary
+  (F12-PERF-05), honest Cards warmth labeling + distinct-size resize (F12-PERF-06),
+  RELEASE.md steps 6-7 rewritten for the parallel shape + [Unreleased]/harness discipline +
+  pinned MIGRATION floor 1.3.0 (F12-DOCS-01/03/06), PERF provenance rewritten (F12-DOCS-04),
+  LogicTests/TemplateHost documented incl. all README trees (F12-DOCS-05), dependabot
+  LogicTests entry (F12-OPS-04), aggregator lists logic+test in needs directly (F12-OPS-10),
+  REVIT-PLUGIN snippet synced to RaiseQueue/AddAndRaise + Task.Run qualified (F12-CON-16).
+  Gate totals unchanged 457/406/396, LogicTests 39; PERF.md re-recorded from run 51739205376
+  at `50b0cf8`. No consumer-facing API/behavior change (PATCH).

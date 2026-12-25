@@ -399,7 +399,7 @@ namespace Crystal.UI.Controls
 
             // The presenters live in the ScrollViewer's own template namescope, which only
             // Template.FindName reaches (round-13 F13-CMP-05, found by the realized fact).
-            object? FindPart(string name) => namescope.Template?.FindName(name, namescope) ?? namescope.FindName(name);
+            object? FindPart(string name) => (namescope as Control)?.Template?.FindName(name, namescope) ?? namescope.FindName(name);
 
             if (dataGrid is not null && GetEmptyContent(dataGrid) is not null &&
                 FindPart("PART_EmptyCustomPresenter") is ContentPresenter presenter)

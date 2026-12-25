@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.25.1] — 2026-12-25
+
+### Fixed
+
+- SBOM dependency graph: in the 1.25.0 SBOM the Templates node's `dependsOn` concatenated the library purl into the first generated purl as one string (PowerShell scalar-plus-array concatenation); fixed to a proper array concat (`@($libraryRef) + $generatedRefs`), verified in the 1.25.1 SBOM (F13-OPS-05 follow-up).
+
 ## [1.25.0] — 2026-12-25
 
 ### Changed

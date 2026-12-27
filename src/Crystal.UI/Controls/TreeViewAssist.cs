@@ -531,7 +531,10 @@ namespace Crystal.UI.Controls
                 // Containers generated during the attempt were collapsed by default before
                 // the retry loop expanded them, so absence from the snapshot means collapsed.
                 var wasExpanded = snapshot.TryGetValue(container, out var expanded) && expanded;
-                container.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.Box(wasExpanded));
+                if (container.IsExpanded != wasExpanded)
+                {
+                    container.SetCurrentValue(TreeViewItem.IsExpandedProperty, BooleanBoxes.Box(wasExpanded));
+                }
             }
         }
 

@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.35.2] — 2026-12-27
+
+### Changed
+
+- README demo screenshots (`docs/1.png`..`docs/6.png`) regenerated from the current demo goldens behind a byte-parity guard (`ReadmeScreenshotParityTests`), so the hero picture shows the fork package id `BIMSoftwareDev.Crystal.UI`, the fork repository and the three target frameworks instead of the stale upstream render (round-17 F17-UXW-01/F17-UXW-02).
+- Sample HTML previews and screenshots corrected to mirror the live windows: invented theme swatches and gear buttons removed from windows without right commands (the search window's gear is titled "Rule settings" as in XAML), the results grid is back to seven plain-text severity columns, the rules preview docks its banner at the bottom with Add rule in the header row and title-case run-history tags without invented avatars, and the detail pair cards use the live `A · Cast-in-place wall 300` / `B · Drainage pipe Ø 110` headers with the ElementId line in the body and a flat rectangle schematic (round-17 F17-UXW-03..07); the sample README fidelity sentence now enumerates the mirrored chrome, columns and ordering (F17-UXW-06).
+- Docs index links the round-16 and round-17 audit reports behind an every-root-document guard (`DocsIndexTests`); the localization recipe's add-a-language step now names the copy-guard `allowList` entry a new satellite needs (round-17 F17-DOCS-01/F17-I18N-03).
+
+### Fixed
+
+- Demo Input hint shortened so it renders in full instead of clipping mid-word, and the DialogHost demo hint gains its final period (round-17 F17-UXW-08).
+- Translation defects fixed: Polish `Window.UnpinToolTip` spelling, the Japanese README round averages and spellings, and the English "and" left in seven translated READMEs (round-17 F17-I18N-04).
+- Guide and template corrections: one consistent `CrystalTheme` cost wording (tens of milliseconds on every leg, see PERF.md), `System.Numerics.Vectors.dll` added to the net48 copy list in the template README and the CI required list, the porting recipe extended with the 1.34.0 seams and files, the busy-state paragraph now attributes phase-2 completion to the view model's dispatcher, and guide §1 states the unpublished library package and the `LocalFeed` step where a first-time reader needs them (round-17 F17-CON-02..06).
+
 ## [1.35.1] — 2026-12-27
 
 ### Changed

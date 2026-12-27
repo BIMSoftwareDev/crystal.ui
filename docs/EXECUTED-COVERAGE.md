@@ -97,7 +97,6 @@ ElevationRadiusConverter
 EmptyEnumerableToBoolConverter
 EmptyEnumerableVisibilityConverter
 EqualityToVisibilityConverter
-ExpanderAssist
 ExpanderHeaderCornerRadiusConverter
 ExpanderHeaderToggleButton
 ExpanderToggleKind

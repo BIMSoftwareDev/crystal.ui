@@ -900,7 +900,17 @@ public class Slice16ComponentTests
             {
                 VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
                 var banner = new Banner { IsOpen = true };
+                var host = new Border { Width = 800, Height = 600, Child = banner };
+                host.Measure(new Size(800, 600));
+                host.Arrange(new Rect(0, 0, 800, 600));
                 banner.ApplyTemplate();
+                if (banner.Template is null)
+                {
+                    banner.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.Banner");
+                    banner.ApplyTemplate();
+                }
+
+                host.UpdateLayout();
 
                 var root = banner.Template?.FindName("PART_Root", banner) as FrameworkElement;
                 var contentGrid = banner.Template?.FindName("PART_ContentGrid", banner) as FrameworkElement;
@@ -920,6 +930,13 @@ public class Slice16ComponentTests
         });
     }
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void RegisterAccordionProbe()
+    {
+        var expander = new Expander();
+        ExpanderAssist.SetGroupName(expander, "arch02-probe-group");
+    }
+
     [Fact]
     public void Accordion_groups_do_not_accumulate_dead_groups()
     {
@@ -930,14 +947,13 @@ public class Slice16ComponentTests
 
             System.Collections.IDictionary? Map() => field!.GetValue(null) as System.Collections.IDictionary;
 
-            var expander = new Expander();
-            ExpanderAssist.SetGroupName(expander, "arch02-probe-group");
+            RegisterAccordionProbe();
             Assert.NotNull(Map());
             Assert.True(Map()!.Contains("arch02-probe-group"));
 
-            expander = null!;
             GC.Collect();
             GC.WaitForPendingFinalizers();
+            GC.Collect();
 
             // Touch the map through a register/unregister cycle: the sweep prunes the dead
             // probe entry (round-17 F17-ARCH-02) instead of leaving it for the process life.

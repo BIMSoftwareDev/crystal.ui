@@ -452,5 +452,23 @@ class CheckEndToEndTests(unittest.TestCase):
         self.assertIn('has no date', result.stdout + result.stderr)
 
 
+class ThemeDiffSetTests(unittest.TestCase):
+    def test_collect_merges_scheme_variants(self):
+        values = {}
+        bv._collect_fingerprints(values, {"K": ("Brush", (("Color", "red"),), "", ())})
+        bv._collect_fingerprints(values, {"K": ("Brush", (("Color", "blue"),), "", ())})
+        self.assertEqual(len(values["K"]), 2)
+
+    def test_value_changes_ignore_traversal_order(self):
+        old = {"K": {("Brush", (("Color", "red"),), "", ()), ("Brush", (("Color", "blue"),), "", ())}}
+        new = {"K": {("Brush", (("Color", "blue"),), "", ()), ("Brush", (("Color", "red"),), "", ())}}
+        self.assertEqual(bv._theme_value_changes(old, new), [])
+
+    def test_value_changes_detect_real_change(self):
+        old = {"K": {("Brush", (("Color", "red"),), "", ())}}
+        new = {"K": {("Brush", (("Color", "green"),), "", ())}}
+        self.assertEqual(bv._theme_value_changes(old, new), ["K"])
+
+
 if __name__ == "__main__":
     unittest.main()

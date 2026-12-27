@@ -550,6 +550,21 @@ def _theme_key_fingerprints(text: str):
     return values
 
 
+def _collect_fingerprints(values: dict, fingerprints: dict) -> None:
+    """Merge one file's fingerprints into per-key sets (round-17 F17-PM-02 fix).
+
+    Scheme files (Light/Dark/HighContrast) redefine the same keys with
+    scheme-specific values, so a key maps to a SET of fingerprints and
+    comparison must never depend on file traversal order.
+    """
+    for key, fp in fingerprints.items():
+        values.setdefault(key, set()).add(fp)
+
+
+def _theme_value_changes(old_by_key: dict, new_by_key: dict) -> list:
+    return sorted(k for k in (set(old_by_key) & set(new_by_key)) if old_by_key[k] != new_by_key[k])
+
+
 def _theme_key_diff(prev_tag: str):
     """(removed, added, changed) x:Key diff vs prev_tag; None when the tag tree cannot
     be listed (caller fails closed). changed = keys present on both sides whose value
@@ -568,15 +583,14 @@ def _theme_key_diff(prev_tag: str):
         shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
         if shown.returncode == 0:
             old_keys |= _theme_keys_in(shown.stdout)
-            old_values.update(_theme_key_fingerprints(shown.stdout))
+            _collect_fingerprints(old_values, _theme_key_fingerprints(shown.stdout))
     new_keys = set()
     new_values = {}
-    for xaml in (ROOT / "src" / "Crystal.UI" / "Themes").rglob("*.xaml"):
+    for xaml in sorted((ROOT / "src" / "Crystal.UI" / "Themes").rglob("*.xaml")):
         text = xaml.read_text(encoding="utf-8-sig")
         new_keys |= _theme_keys_in(text)
-        new_values.update(_theme_key_fingerprints(text))
-    changed = sorted(k for k in (old_keys & new_keys)
-                     if k in old_values and k in new_values and old_values[k] != new_values[k])
+        _collect_fingerprints(new_values, _theme_key_fingerprints(text))
+    changed = _theme_value_changes(old_values, new_values)
     return sorted(old_keys - new_keys), sorted(new_keys - old_keys), changed
 
 

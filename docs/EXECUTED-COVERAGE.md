@@ -104,8 +104,8 @@ ExpanderHeaderToggleButton
 ExpanderToggleKind
 ExpanderTogglePlacement
 FirstValidationErrorConverter
+FocusVisual
 Fonts
-GeneratedInternalTypeHelper
 GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
 HeightToUniformCornerRadiusConverter

@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using Crystal.UI.Theming;
 using Crystal.UI.Tests.Visual;
 using System.Text.RegularExpressions;
@@ -192,10 +193,22 @@ public class ThemeTokenParityTests
             {
                 var key = pair.Key;
                 var colorName = pair.Value;
-                var brush = Assert.IsType<SolidColorBrush>(theme[key]);
+                var resource = theme[key];
                 var expectedColor = (Color)typeof(SystemColors).GetProperty(colorName)!.GetValue(null)!;
-                Assert.True(expectedColor == brush.Color,
-                    $"{key}: expected SystemColors.{colorName} ({expectedColor}), got {brush.Color}");
+                if (resource is SolidColorBrush brush)
+                {
+                    Assert.True(expectedColor == brush.Color,
+                        $"{key}: expected SystemColors.{colorName} ({expectedColor}), got {brush.Color}");
+                }
+                else if (resource is DropShadowEffect effect)
+                {
+                    Assert.True(expectedColor == effect.Color,
+                        $"{key}: expected SystemColors.{colorName} ({expectedColor}), got shadow {effect.Color}");
+                }
+                else
+                {
+                    Assert.Fail($"{key}: unexpected resource type {resource?.GetType().FullName ?? "null"}");
+                }
             }
         });
     }

@@ -34,7 +34,7 @@ public class NameReferencedCoverageInventoryTests
     // the doc plus any colliding types); today there are no collision groups, so the doc
     // list and the full count coincide.
     private const int ExpectedExportedTypeCount = 287;
-    private const int ExpectedNestedTypeCount = 20;
+    private const int ExpectedNestedTypeCount = 21;
     private const int ExpectedSnapshotOnlyTypeCount = 211;
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
@@ -62,7 +62,11 @@ public class NameReferencedCoverageInventoryTests
     {
         var root = RepoRoot();
 
-        var exportedTypes = typeof(CrystalTheme).Assembly.GetExportedTypes();
+        // The XAML-generated internal helper (XamlGeneratedNamespace) is compiler output,
+        // not public surface - the public-API snapshot carries no entry for it either
+        // (round-16 QA-01 fix after the first CI run: runtime universe 288 vs pinned 287).
+        var exportedTypes = typeof(CrystalTheme).Assembly.GetExportedTypes()
+            .Where(type => type.Namespace != "XamlGeneratedNamespace");
         var universe = exportedTypes.Select(NormalizeFullName).ToArray();
         var nestedCount = exportedTypes.Count(type => type.IsNested);
         Assert.True(universe.Length == ExpectedExportedTypeCount,

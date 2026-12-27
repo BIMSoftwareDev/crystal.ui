@@ -1,4 +1,4 @@
-﻿# Migrating to Crystal.UI (BIMSoftwareDev fork)
+# Migrating to Crystal.UI (BIMSoftwareDev fork)
 
 A guide for a project that already used upstream
 [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI) 1.0.0
@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.32.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.33.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.33.0** — MINOR release, additive only (two new padding tokens and their `CrystalThemeKeys.Paddings` constants; nothing removed, no behavior change beyond equal-value tokenization). New tokens: `Crystal.Padding.TextBox` (6,0) and `Crystal.Padding.TextBox.Textarea` (6,8) replace the space-form padding literals in the TextBox/PasswordBox styles, and the Window logo margin now uses `Crystal.Margin.Right.Sm`. If you copied the stock XAML styles, port those three setter/attribute lines deliberately; nothing else needs migration. The rest of this release hardens measurement guards (nested-complete coverage inventory, folder-qualified golden drift allowlist, row-anchored PERF checks) with no consumer action.
 - **1.32.0** — MINOR release: one additive protected override (`PopupBoxAutomationPeer.GetNameCore`, snapshot addition only, nothing removed). Behavior changes to port consciously: a PopupBox whose template lacks PART_Popup now reverts a programmatic IsPopupOpen=true instead of phantom-opening; a pending TreeView selection whose target is absent restores its frontier expansions on exhaustion (the tree settles collapsed, still armed for late data); close-path handlers and commands on Tag, Banner, TabAssist, DialogHostControlBase and Snackbar, CrystalWindow banner callbacks, SideNavigation item setters and spinning PackIcons are fault-isolated or correctly detached as described in the CHANGELOG; the Snackbar announcement cycle no longer breaks Title/Content bindings and the toast host no longer nests a second live region. Library consumers need no code migration steps beyond reviewing any handler that relied on throwing out of a close path.
 - **1.31.0** — MINOR release: one additive public property (`CrystalStrings.TextBoxCharacterCounterFormat`; snapshot addition only, nothing removed). Template consumers porting the generated files must update two internal seams: `ClashSearchHandler.TryRaiseFor` now returns `RaiseOutcome` instead of `bool`, and the `SearchWiring`/`SearchLogPath` statics are replaced by constructor injection (PluginApplication → provider → view → ViewModel) — regenerate the plugin project or port those wiring lines. Template window title/legend text and the unavailable-vs-busy reporting changed accordingly. Library consumers need no migration steps.
 - **1.30.2** — patch release with no consumer-facing API changes: release governance was hardened (the snapshot classifier now catches breaking additions and header changes, deprecations no longer false-fire as removals, breaking headings must name what was removed with bullets, removed theme keys are gated, MIGRATION bullets must be ordered and substantive, the publish-or-pause decision at 12 re-forgiven trains is enforced from the next MINOR train, and the 76 promised 2.0 removals are inventoried in `docs/2.0-REMOVALS.md`); a missing localization key now fails loud in debug builds. No migration steps are required for existing code.

@@ -1,8 +1,25 @@
-﻿# Changelog
+# Changelog
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.33.0] — 2026-12-27
+
+### Added
+
+- `Crystal.Padding.TextBox` (6,0) and `Crystal.Padding.TextBox.Textarea` (6,8) theme tokens with `CrystalThemeKeys.Paddings.TextBox` / `TextBoxTextarea` constants (round-16 F16-DSGN-01); the TextBox/PasswordBox padding setters now consume them. Snapshot addition only, nothing removed.
+
+### Changed
+
+- Measurement and QA guards hardened (round-16 F16-QA-01..06, F16-PERF-01..03, F16-DSGN-02): the name-reference inventory universe now includes nested types with pinned counts (287 exported, 21 nested, 211 snapshot-only, zero collision groups; the XAML-generated helper namespace excluded); the golden drift allowlist is folder-qualified (`views/treeview`, `views-dark/treeview`) and the trailing-crop candidate is gone so bottom-band pixels are always examined; the comment/string stripper tracks interpolation holes; the margin matrix asserts all 36 values on comment-stripped text with duplicate-key failure; TemplateHost guards reject ancestor-conditioned includes and require one unconditional `EnableDefaultItems=false`; theme color maps parse XML instead of order-coupled regexes.
+- PERF governance: `TreeViewCharterMs` (250) is the named charter const quoted as the PERF row budget (750 ms rerun ceiling); the bump checker anchors allocation budgets/headrooms, icon-chars and SetTheme-only checks to their PERF rows and parses the window ceiling divisor from the test source; theme-switch summaries record pumped max-of-reps beside the minima, and a sanctioned rerun is defined as SetTheme-only at or under 40 ms both directions.
+
+### Fixed
+
+- Thickness guards treat space-separated forms (`6 0`) and numeric spellings (`6.0`, `1,1`) as the same value (round-16 F16-DSGN-01/02); the Window logo margin (was `0 0 8 0`) now uses `Crystal.Margin.Right.Sm`. Margin/Padding setter, BorderThickness and Motion guards walk parsed XML (all attribute orders, Setter.Value form) instead of spelling-bound regexes.
+
+Gate totals 613/562/539, LogicTests 66. PERF re-recorded from run 52081491886 (coverage 63.1/59.1/58.7; headrooms icons 3.7×, theme 4.5×, window 8.5×, cards-create 3.7×, cards-resize 2.8×, theme-switch 1.6×, geometry 10.0×, show 8.6×, treeview-settle 13.2×).
 
 ## [1.32.0] — 2026-12-27
 

@@ -134,7 +134,9 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **1.30.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.31.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #12 (since 1.19.0).
 - **1.31.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.32.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #13 (since 1.19.0).
 - **1.32.0** — reviewed 2026-12-25: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.33.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #14 (since 1.19.0).
+- **1.33.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.34.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #15 (since 1.19.0).
 - **Waiver for 1.32.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and MINOR trains continue under this waiver until 1.33.0.
+- **Waiver for 1.33.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and MINOR trains continue under this waiver until 1.34.0.
 - **Waiver for 1.31.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and MINOR trains continue under this waiver until 1.32.0.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is

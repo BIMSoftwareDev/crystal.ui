@@ -397,7 +397,8 @@ class CheckEndToEndTests(unittest.TestCase):
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
         bullet = '- **1.36.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
-        midx = mtext.index('- **1.35.0**')
+        head_at = mtext.lower().index('what each release changed')
+        midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
         mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')

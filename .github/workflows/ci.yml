@@ -1138,12 +1138,29 @@ jobs:
           # in the template csproj (all conditional groups) enters the graph, so a future
           # generated-project dependency cannot be silently omitted from the SBOM.
           [xml]$templateDoc = Get-Content 'templates/crystal-revit-plugin/CrystalRevitPlugin.csproj'
+          # Read every PackageReference node directly (round-16 F16-OPS-03 tag-run fix):
+          # member enumeration over ItemGroup.PackageReference yields nulls for groups
+          # without package references (the Compile/Page groups), which produced empty
+          # generated ids and failed the tag pack. The Revit packages pin their version
+          # through $(RevitApiVersion), so expand that variable over every value the
+          # template defines (one SBOM entry per generated variant pin).
+          $revitVersions = @($templateDoc.SelectNodes("//*[local-name()='RevitApiVersion']") | ForEach-Object { $_.InnerText.Trim() } | Select-Object -Unique)
           $generatedList = @(
-            foreach ($pkgRef in @($templateDoc.Project.ItemGroup.PackageReference)) {
-              if ([string]$pkgRef.Include -eq 'BIMSoftwareDev.Crystal.UI') { continue }
-              @{ id = [string]$pkgRef.Include; version = [string]$pkgRef.Version }
+            foreach ($pkgRef in $templateDoc.SelectNodes("//*[local-name()='PackageReference']")) {
+              $pkgId = $pkgRef.GetAttribute('Include')
+              if ([string]::IsNullOrWhiteSpace($pkgId)) { throw 'SBOM: template csproj carries a PackageReference without an Include attribute' }
+              if ($pkgId -eq 'BIMSoftwareDev.Crystal.UI') { continue }
+              $pkgVersion = $pkgRef.GetAttribute('Version')
+              if ($pkgVersion -eq '$(RevitApiVersion)') {
+                foreach ($revitVersion in $revitVersions) {
+                  @{ id = $pkgId; version = $revitVersion }
+                }
+              }
+              elseif ($pkgVersion -match '^\$\(') { throw "SBOM: generated dependency $pkgId uses unsupported version variable '$pkgVersion' - pin an explicit version or extend this expansion" }
+              else { @{ id = $pkgId; version = $pkgVersion } }
             }
           )
+          $generatedList = @($generatedList | Group-Object { "$($_.id)@$($_.version)" } | ForEach-Object { $_.Group[0] })
           foreach ($generated in $generatedList) {
             $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
             $generatedRefs += $generatedPurl

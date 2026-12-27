@@ -270,8 +270,8 @@ public sealed class TemplateHostCompletenessTests
         foreach (var marker in new[]
                  {
                      "Derived, not hard-coded (round-16 F16-OPS-03)",
-                     "$templateDoc.Project.ItemGroup.PackageReference",
-                     "if ([string]$pkgRef.Include -eq 'BIMSoftwareDev.Crystal.UI') { continue }",
+                     "local-name()='PackageReference'",
+                     "$pkgRef.GetAttribute('Include')",
                      "has no pinned licence mapping",
                      "differs from the pinned table licence",
                      "nuspec carries no licence element",

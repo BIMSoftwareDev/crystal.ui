@@ -311,6 +311,17 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewAssist),
                 new PropertyMetadata(null));
 
+        // Frontier already exhausted for the current data state (round-16
+        // F16-CMP-05 loop fix): while set, retries must not re-expand the frontier —
+        // the restore collapse would retrigger LayoutUpdated retries forever and
+        // the tree would never settle. Collection/generator signals clear it.
+        private static readonly DependencyProperty _pendingFrontierExhaustedProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingFrontierExhausted",
+                typeof(bool),
+                typeof(TreeViewAssist),
+                new PropertyMetadata(BooleanBoxes.FalseBox));
+
         private static readonly DependencyProperty _pendingRetryHookedProperty =
             DependencyProperty.RegisterAttached(
                 "PendingSelectionRetryHooked",
@@ -458,6 +469,7 @@ namespace Crystal.UI.Controls
 
             treeView.SetValue(_pendingSelectedItemProperty, targetItem);
             treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+            treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
             CaptureExpansionSnapshot(treeView);
             TryApplyPendingSelection(treeView);
         }
@@ -473,6 +485,7 @@ namespace Crystal.UI.Controls
             RestoreExpansionSnapshot(treeView);
             treeView.SetValue(_pendingSelectedItemProperty, null);
             treeView.SetValue(_pendingSelectionAttemptsProperty, 0);
+            treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
         }
 
         private static void CaptureExpansionSnapshot(TreeView treeView)
@@ -586,9 +599,19 @@ namespace Crystal.UI.Controls
 
             public HashSet<ItemContainerGenerator> Generators { get; } = [];
 
-            public void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => TryApplyPendingSelection(treeView);
+            public void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+            {
+                // New data may make the target reachable: allow one fresh frontier
+                // pass (round-16 F16-CMP-05).
+                treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
+                TryApplyPendingSelection(treeView);
+            }
 
-            public void OnGeneratorStatusChanged(object? sender, EventArgs e) => TryApplyPendingSelection(treeView);
+            public void OnGeneratorStatusChanged(object? sender, EventArgs e)
+            {
+                treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
+                TryApplyPendingSelection(treeView);
+            }
         }
 
         private static bool IsContainerOfTree(DependencyObject container, TreeView treeView)
@@ -727,7 +750,7 @@ namespace Crystal.UI.Controls
                     // F14-CMP-05). Frontier progress is bounded by generation, not a fixed
                     // pass count, and the bound value is never discarded: when the frontier
                     // is exhausted the attempt stays armed for late-arriving data.
-                    if (ExpandRealizedFrontier(treeView))
+                    if (!(bool)treeView.GetValue(_pendingFrontierExhaustedProperty) && ExpandRealizedFrontier(treeView))
                     {
                         treeView.UpdateLayout();
                         treeView.Dispatcher.BeginInvoke(
@@ -740,7 +763,15 @@ namespace Crystal.UI.Controls
                     // F16-CMP-05): undo the frontier expansions while staying armed
                     // (the snapshot is kept, so the final clear restores again), so a
                     // selection-only request never leaves the tree bulk-expanded.
-                    RestoreExpansionSnapshot(treeView, clearSnapshot: false);
+                    // The exhausted flag then blocks LayoutUpdated retries from
+                    // re-expanding in a loop (the restore collapse itself raises
+                    // layout); collection/generator signals clear it for a fresh pass.
+                    if (!(bool)treeView.GetValue(_pendingFrontierExhaustedProperty))
+                    {
+                        treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.TrueBox);
+                        RestoreExpansionSnapshot(treeView, clearSnapshot: false);
+                    }
+
                     HookPendingRetry(treeView);
                     return;
                 }

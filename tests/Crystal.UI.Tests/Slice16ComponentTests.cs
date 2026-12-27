@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
-using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -509,7 +508,7 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             var visible = RealizePopupBox(new PopupBox { ToggleContent = "Visible caption" });
-            var visiblePeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(visible)!;
+            var visiblePeer = new PopupBoxAutomationPeer(visible);
             Assert.Equal("Visible caption", visiblePeer.GetName());
 
             var explicitBox = RealizePopupBox(new PopupBox
@@ -517,11 +516,11 @@ public class Slice16ComponentTests
                 ToggleContent = "Visible caption",
                 ToggleAutomationName = "Explicit name",
             });
-            var explicitPeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(explicitBox)!;
+            var explicitPeer = new PopupBoxAutomationPeer(explicitBox);
             Assert.Equal("Explicit name", explicitPeer.GetName());
 
             var defaultBox = RealizePopupBox(new PopupBox());
-            var defaultPeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(defaultBox)!;
+            var defaultPeer = new PopupBoxAutomationPeer(defaultBox);
             Assert.Equal(CrystalStrings.PopupBoxMoreActions, defaultPeer.GetName());
         });
     }

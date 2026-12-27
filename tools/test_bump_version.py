@@ -359,9 +359,26 @@ class CheckEndToEndTests(unittest.TestCase):
     def _git(cwd, *args):
         subprocess.run(['git', '-c', 'user.email=fixture@example.com', '-c', 'user.name=Fixture', *args], cwd=cwd, check=True, capture_output=True, text=True)
 
+    @staticmethod
+    def _clone_repo(dest):
+        attempts = [
+            ['git', 'clone', '--local', '--no-hardlinks', str(bv.ROOT), str(dest)],
+            ['git', 'clone', '--no-hardlinks', bv.ROOT.as_uri(), str(dest)],
+            ['git', 'clone', '--local', str(bv.ROOT), str(dest)],
+        ]
+        errors = []
+        for args in attempts:
+            if dest.exists():
+                shutil.rmtree(dest, ignore_errors=True)
+            run = subprocess.run(args, capture_output=True, text=True)
+            if run.returncode == 0:
+                return
+            errors.append(' '.join(args[1:]) + '\n' + (run.stderr or run.stdout))
+        raise AssertionError('git clone of the fixture source failed:\n' + '\n---\n'.join(errors))
+
     @classmethod
     def _make_valid_fixture(cls, dest):
-        subprocess.run(['git', 'clone', '--local', str(bv.ROOT), str(dest)], check=True, capture_output=True, text=True)
+        cls._clone_repo(dest)
         for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         release = dest / 'docs/RELEASE.md'

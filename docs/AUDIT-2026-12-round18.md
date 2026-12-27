@@ -1,0 +1,203 @@
+# Audit round 18 — 2026-12-27 (base `4dcc760`, post-1.36.0)
+
+Thirteen-role read-only audit at `develop` HEAD `4dcc760` (the slice 17-D ship-log
+commit), after the 1.36.0 release. Nine role papers were delegated (ARCH, DSGN,
+CMP, PERF, I18N, UXW, CON, PM, OPS); four were written by the main agent (A11Y,
+QA, DOCS, UP). All round-17 slices (17-A to 17-D) are shipped. Upstream was
+re-verified live by `git ls-remote`: HEAD/main still at `db199fad3ea3` — zero
+drift; fork divergence is 494 commits. One round-17 closure reopened
+(F17-UXW-08, as F18-UXW-01); two more are partial with the residual scope
+re-filed (F17-DSGN-01/02 via F18-DSGN-01, F17-ARCH-02/03 via F18-ARCH-01/02).
+No P0 or P1 findings.
+
+## 1. Scores (round 17 → round 18)
+
+| Role | Round 17 | Round 18 | Delta |
+| --- | ---: | ---: | ---: |
+| ARCH | 8 | 7 | -1 |
+| DSGN | 8 | 7 | -1 |
+| CMP | 6 | 6 | 0 |
+| A11Y | 7 | 7 | 0 |
+| QA | 8 | 7 | -1 |
+| PERF | 7 | 8 | +1 |
+| I18N | 6 | 7 | +1 |
+| UXW | 7 | 7 | 0 |
+| DOCS | 7 | 7 | 0 |
+| CON | 6 | 7 | +1 |
+| PM | 7 | 8 | +1 |
+| OPS | 7 | 8 | +1 |
+| UP | 8 | 8 | 0 |
+| Sum / average | 92 / 7.08 | 94 / 7.23 | +2 |
+
+## 2. Totals
+
+69 findings: P0 0 · P1 0 · P2 17 · P3 52. Per-role headline counts below are the
+new F18 findings; carried tails re-verified still-open live in the role papers
+(CON carries five further open P3 items: F16-CON-08/11/12/13/14).
+
+## 3. Findings by role
+
+### ARCH (7/10) — 0 P1 · 3 P2 · 4 P3
+
+Closures: F17-ARCH-01/04 verified-closed on the happy paths; F17-ARCH-02/03
+partial, residual below.
+
+- F18-ARCH-01 (P2) Fallback theme construction during a switch can clobber the coalesced pending request with the outgoing variant.
+- F18-ARCH-02 (P2) Repair failure leaves a mid-switch-registered theme permanently on the outgoing variant.
+- F18-ARCH-03 (P2) `HintProxyFabric.Get` propagates consumer callback exceptions into template code.
+- F18-ARCH-04 (P3) Pending-theme write side still races the in-flight release at the switch boundary.
+- F18-ARCH-05 (P3) A failed switch silently discards a coalesced pending request.
+- F18-ARCH-06 (P3) Accordion map still accumulates group names that are never touched again.
+- F18-ARCH-07 (P3) `CollapsePeers` iterates the live registry list while peer callbacks can mutate it.
+
+### DSGN (7/10) — 0 P1 · 1 P2 · 7 P3
+
+Closures: F17-DSGN-03 verified-closed; F17-DSGN-01/02 mechanism closed, file
+scope residual in F18-DSGN-01.
+
+- F18-DSGN-01 (P2) Icon-size guard scoped to PackIcon.xaml; live `Size="12"` in Menu.Submenu.xaml:199-203 and PackIcon Width/Height literals escape it.
+- F18-DSGN-02 (P3) Token-liveness guard covers only Margin+Spacing; 13 demo-only Metrics keys unguarded.
+- F18-DSGN-03 (P3) Radius StaticResource freeze unguarded (all 91 Radius refs Dynamic today).
+- F18-DSGN-04 (P3) CornerRadius/KeyTime inventories pin counts not sites; 60x `Duration="0"` unpinned.
+- F18-DSGN-05 (P3) CrystalThemeKeys (517 consts / 488 distinct, 29 obsolete) has no generated classification.
+- F18-DSGN-06 (P3) Contrast WARN headroom band ungated; 82/223 brushes exempt per scheme.
+- F18-DSGN-07 (P3) Typography two naming generations, duplicate values, no ordering contract.
+- F18-DSGN-08 (P3) RTL doc absolute vs partial RTL code + PackIcon forced LeftToRight.
+
+### CMP (6/10) — 0 P1 · 3 P2 · 6 P3
+
+Closures: F17-CMP-01/02/03/05 verified-closed; F17-CMP-04 partial. Enumeration:
+23 unguarded rows across 29 invocation sites versus 33 guarded rows.
+
+- F18-CMP-01 (P2) `CanExecute` halves unguarded while `Execute` halves are traced.
+- F18-CMP-02 (P2) PopupBox toggle/transition raises and command unguarded; a throw strands the popup open.
+- F18-CMP-03 (P2) SideNavigation WillSelect stage has no per-stage isolation; toggle funnel is unguarded `async void`.
+- F18-CMP-04 (P3) Remaining unguarded raises: Badge, SnackbarMessage, TreeViewAssist check, DataGridAssist synth events.
+- F18-CMP-05 (P3) PopupBox known-missing discriminator misclassifies the template-swap window.
+- F18-CMP-06 (P3) TreeViewAssist retry hook never unsubscribes replaced ItemsSources/generators.
+- F18-CMP-07 (P3) DialogHost reentrant `session.Close(result)` during Closing dispatch loses the handler's result.
+- F18-CMP-08 (P3) Banner `CloseCommand` does not run on the binding-driven close path.
+- F18-CMP-09 (P3) Automation-peer `GetNameCore` fallbacks are string-content-only.
+
+### A11Y (7/10) — 0 P1 · 1 P2 · 3 P3
+
+Closures: F17-A11Y-01/02/03 verified-closed (keyboard fact, HC wording, Banner
+live-region scope). All Themes automation names remain localized.
+
+- F18-A11Y-01 (P2) Snackbar polite live region wraps the whole template including the close button; scope it to the message text like Banner.
+- F18-A11Y-02 (P3) Banner close button reuses the DialogClose automation name for an inline region.
+- F18-A11Y-03 (P3) A11Y-FOCUS narrates pin tooltip strings as the spoken names; the UI speaks `WindowPinName` (same defect as F18-UXW-02).
+- F18-A11Y-04 (P3) PackIcon automation peers announce English enum names in every culture (same defect as F18-I18N-02).
+
+### QA (7/10) — 0 P1 · 1 P2 · 3 P3
+
+Closures: F17-QA-01/02 verified-closed. 50 committed baselines present.
+
+- F18-QA-01 (P2) The views/input golden is stale after the 17-C copy change: golden and `docs/4.png` still render the clipped old helper text while the gate stayed green (same defect as F18-UXW-01).
+- F18-QA-02 (P3) Accordion sweep fact is non-discriminating on the net48 leg (green pre-fix there in 17-D).
+- F18-QA-03 (P3) Coverage floors lag recorded coverage by roughly 7 points; ratchet at the next PERF re-record.
+- F18-QA-04 (P3) Banner realized fact exercises the style-fallback realization path, not a theme-realized template.
+
+### PERF (8/10) — 0 P1 · 0 P2 · 3 P3
+
+Closures: F17-PERF-01..05 all verified-closed. PERF currency verdict at base:
+CURRENT — run `52165466988` gh-verified, `--check` green, no measurement-input
+changes since the recording commit, no budget loosening since slice 14-B.
+
+- F18-PERF-01 (P3) PERF coverage paragraph states stale facts the checker does not bind (LogicTests 66 vs 68; "1.35.3 recording" label).
+- F18-PERF-02 (P3) Coverage floors lag recorded coverage by ~7 points; the checker binds ci<->PERF text, not recorded<->floor margin.
+- F18-PERF-03 (P3) Duplicate-row fail-closed hardening missed three `next()` budget-cell lookups in bump_version.py (backstopped by `_row`).
+
+### I18N (7/10) — 0 P1 · 2 P2 · 3 P3
+
+Resource parity is exact: 36 keys x 21 languages, 0 missing/extra/duplicate/
+empty/placeholder mismatches in every culture. F17-I18N-01/03/04
+verified-closed; F17-I18N-02 partial (residual F18-I18N-01).
+
+- F18-I18N-01 (P2) Primary language recipe omits the element `Language=` step for converter culture.
+- F18-I18N-02 (P2) PackIcon automation peers return English enum names vs the localized-names claim.
+- F18-I18N-03 (P3) 11 translated READMEs lag English prose (install sentence, 1.1.0 mention); the structural test is blind to it.
+- F18-I18N-04 (P3) Math/BrushOpacity converter failure edges unguarded/untested (overflow, bad/null parameter).
+- F18-I18N-05 (P3) RTL guide section overbroad vs partial RTL handling in code.
+
+### UXW (7/10) — 0 P1 · 2 P2 · 6 P3
+
+Closures: F17-UXW-01..07 verified-closed (all six `docs/N.png` byte-identical
+to goldens, parity test in tree); F17-UXW-08 REOPENED as F18-UXW-01.
+
+- F18-UXW-01 (P2) REOPENED F17-UXW-08: input golden and `docs/4.png` still clip the old helper mid-word; the shipped changelog claims it fixed.
+- F18-UXW-02 (P2) A11Y-FOCUS narrates pin names the UI never speaks.
+- F18-UXW-03 (P3) Template VM: one cancelled search, two Status texts; warning snackbars break the first-sentence pattern.
+- F18-UXW-04 (P3) Sample README components table invents a Warning tag in the detail window.
+- F18-UXW-05 (P3) Severity/status conflation: "Needs review" as a severity grade; "New" red in detail, neutral in results.
+- F18-UXW-06 (P3) Docs en-GB vs UI en-US ("minimise/behaviour" vs "Minimize/behavior").
+- F18-UXW-07 (P3) Demo Input hints end mid-phrase with literal ellipsis; Textarea/text box naming drift.
+- F18-UXW-08 (P3) Template results microcopy: tautological title, overpromising "Search again" button, coined verb "clashed".
+
+### DOCS (7/10) — 0 P1 · 0 P2 · 4 P3
+
+Closures: F17-DOCS-01 verified-closed (DocsIndexTests + index rows).
+
+- F18-DOCS-01 (P3) PERF.md coverage paragraph: stale "1.35.3 recording" label and LogicTests 66 (same defect as F18-PERF-01).
+- F18-DOCS-02 (P3) Release record hygiene: Waiver for 1.31.0 out of chronological order; v1.36.0 tag target `06003dc` not recorded in CHANGELOG [1.36.0] (same defects as F18-PM-03/04).
+- F18-DOCS-03 (P3) Docs index stops at round 17 at the audit base; the round-18 row is owed by this report commit.
+- F18-DOCS-04 (P3) A11Y-FOCUS pin narration names tooltip strings as spoken names (same defect as F18-A11Y-03).
+
+### CON (7/10) — 0 P1 · 1 P2 · 3 P3
+
+Closures: F17-CON-01/02/04/05/06/07 verified-closed; F17-CON-03 partial
+(mechanism residual F18-CON-04). Five carried P3 items remain open outside
+the headline count (F16-CON-08/11/12/13/14).
+
+- F18-CON-01 (P2) Default template claims Revit 2027 support while compiling against the Revit 2025.4.60 API.
+- F18-CON-02 (P3) Sample previews omit the by-default pin button shown by the live windows.
+- F18-CON-03 (P3) README quick-start leads with `dotnet add package` that cannot succeed yet.
+- F18-CON-04 (P3) CI net48 copy-list hand-mirrored and presence-only; no exact-set assert.
+
+### PM (8/10) — 0 P1 · 1 P2 · 3 P3
+
+Closures: F17-PM-01..06 plus the post-release checker fixes (per-key theme
+sets, utf-8-sig decoding) all verified-closed. `--check` verdict at base:
+PASS (version 1.36.0 agrees in library, template package and template pin);
+checker suite 57 tests green.
+
+- F18-PM-01 (P2) Checker E2E fixture hardcodes next train 1.37.0 / stamp #19; the update obligation is undocumented in the RELEASE checklist.
+- F18-PM-02 (P3) The 1.37.0 publish-or-pause re-decision lives only in NuGet prose, not in a numbered checklist.
+- F18-PM-03 (P3) Waiver for 1.31.0 out of chronological order (`docs/RELEASE.md:146`).
+- F18-PM-04 (P3) `v1.36.0` tag target `06003dc` (past the Release commit) not recorded in CHANGELOG [1.36.0].
+
+### OPS (8/10) — 0 P1 · 2 P2 · 5 P3
+
+Closures: F17-OPS-02/03 verified-closed; F17-OPS-01 partial (binding placement
+verified unconditional in publish.yml and ci.yml, but no committed replay
+test). Live-verified: rulesets as documented, pins 637/586/563/68 and
+extractor blocks 41/11 recount exactly, tag run `52166976417` green attempt 1
+with exactly 4 assets, live SBOM clean.
+
+- F18-OPS-01 (P2) Confirm forgives any non-`push-failed` reason, not `missing-key` only.
+- F18-OPS-02 (P2) No committed semantic replay test for either SHA-512 local binding.
+- F18-OPS-03 (P3) SBOM generated-deps floor `>=3` vs live derived set of 7.
+- F18-OPS-04 (P3) Manual publish does not attestation-verify the SBOM.
+- F18-OPS-05 (P3) `pack-publish` SDK floats; the "pack-release floating" premise is stale (no setup-dotnet there).
+- F18-OPS-06 (P3) Immutable releases still off live and undocumented; the rerun path assumes mutable.
+- F18-OPS-07 (P3) Workflow-parse gate enumerates 4 files explicitly; a 5th would be unscanned.
+
+### UP (8/10) — 0 P1 · 0 P2 · 2 P3
+
+Zero drift re-verified live (`db199fad3ea3`); only `develop`/`main` branches;
+NOTICE attribution complete including the byte-identical md5 note (F17-UP-01
+stays closed).
+
+- F18-UP-01 (P3) UPSTREAM.md last-checked date (2026-12-25) stale; re-verified 2026-12-27 in this audit.
+- F18-UP-02 (P3) NuGet name-collision disclosure carried until the fork id publishes; mitigation accurate and prominent.
+
+## 4. Proposed slices
+
+- 18-A tentative MINOR (behaviour correctness): CMP-01..04 (complete the fault-isolation enumeration: CanExecute halves, PopupBox raises/command, SideNavigation WillSelect funnel, remaining raises), CMP-07 (reentrant Close), ARCH-01/02 (pending clobber + repair permanence), A11Y-01 (Snackbar live-region scope), A11Y-02 (new Banner.Close key — a new public string key rides the MINOR). Ships as 1.37.0: stamp #19 plus waiver (the checker fixture is already pre-stamped) or a publish decision is required at release.
+- 18-B tentative PATCH (guards, measurement, goldens): QA-01 (harvest the input golden at current source, regenerate `docs/4.png`, probe compare tolerance), QA-02/03/04, PERF-01/02/03 (stale prose, floor ratchet, three missed fail-closed lookups), DSGN-01 (extend the icon-size guard to every Themes file incl. Menu.Submenu Size and PackIcon Width/Height), DSGN-02/03/04, OPS-02 (committed SHA-512 replay tests), OPS-07 (extractor file enumeration), CON-04 (net48 exact-set assert).
+- 18-C tentative PATCH (docs, UXW, I18N fidelity): UXW-01..08 (the `docs/4.png` regeneration rides the QA-01 harvest; pin narration with A11Y-03), I18N-01..05 (Language recipe step, PackIcon peer names with A11Y-04, README lag, converter edges, RTL wording), DOCS-01..04, CON-02/03, PM-01..04.
+- 18-D tentative PATCH (release integrity + polish): OPS-01 (forgiven-reason allowlist: missing-key only), OPS-03/04/05/06, ARCH-03/04/05/06/07, CMP-05/06/08/09, DSGN-05/06/07/08, CON-01 (template Revit 2027 claim), UP-01/02 (date line; collision disclosure closes on publish).
+
+## 5. Ship log
+
+Entries are appended when each slice ships.

@@ -266,7 +266,9 @@ public class TreeViewSelectionTests
 
     /// <summary>Round-17 F17-CMP-02: replacing ItemsSource while a pending selection is
     /// armed (frontier already exhausted) earns a fresh frontier pass over the new
-    /// source, like a collection change does, without re-setting the bound value.</summary>
+    /// source, like a collection change does, without re-setting the bound value.
+    /// The tree is shown: generation after the swap is driven by render layout,
+    /// as in a real consumer window.</summary>
     [Fact]
     public void Replaced_items_source_earns_fresh_pass_for_armed_target()
     {
@@ -287,22 +289,32 @@ public class TreeViewSelectionTests
             style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
             style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
             var tree = new CrystalTreeView { ItemsSource = new[] { root1 }, ItemContainerStyle = style };
-            Realize(tree);
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var window = new Window { Content = tree, Width = 900, Height = 600 };
+            try
+            {
+                window.Show();
+                window.Activate();
+                PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
 
-            tree.BindableSelectedItem = leaf;
-            PumpBackgroundPasses(35);
+                tree.BindableSelectedItem = leaf;
+                PumpBackgroundPasses(35);
 
-            Assert.Same(leaf, tree.BindableSelectedItem);
-            Assert.Null(tree.SelectedItem);
-            Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
+                Assert.Same(leaf, tree.BindableSelectedItem);
+                Assert.Null(tree.SelectedItem);
+                Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
 
-            tree.ItemsSource = new[] { root2 };
-            tree.UpdateLayout();
+                tree.ItemsSource = new[] { root2 };
 
-            PumpUntil(
-                () => ReferenceEquals(tree.SelectedItem, leaf),
-                "the armed pending selection expands the replacement source's frontier without re-setting the bound value",
-                () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
+                PumpUntil(
+                    () => ReferenceEquals(tree.SelectedItem, leaf),
+                    "the armed pending selection expands the replacement source's frontier without re-setting the bound value",
+                    () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem} exhausted={PendingFrontierExhausted(tree)}");
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 

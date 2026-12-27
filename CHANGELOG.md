@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.33.1] — 2026-12-27
+
+### Changed
+
+- Release checker hardened (round-16 F16-PM-01..10, F16-DOCS-06): `--check` now enforces the single-step rule against the previous release and requires stamps for every MINOR train 1.19.0..current; `published` stamps are probed (publish run at the train tag commit plus a live nuget.org flat-container) instead of substring-matched; current-train stamp/waiver date expiries must still be in the future; a PATCH carrying public-API or theme-key additions (or a MAJOR carrying no breaking substance) fails; newly deprecated members must be named under `### Deprecated` and 2.0-inventory lifts must be named, and removals must be named under the errata/Breaking subsection itself; dotted header gains are legal only as interface additions in the implements segment; theme-key diffs ignore commented-out keys and `{x:Static}` values; PERF run verification defaults to on whenever gh is available (loud named waivers otherwise); the MIGRATION walkthrough region ends at equal-or-higher headings, stray subsections fail, and the current bullet needs 120+ chars. The classifier and helper paths are pinned by 20 new unit tests (41 total). No public API change.
+
+### Fixed
+
+- Revit plugin guide re-synced with the shipped template (round-16 F16-DOCS-01..04, F16-CON-01/03/04/05): the DockablePane recipe now shows the constructor-injected provider/view/registration chain (the parameterless constructors delegate nulls for design-time/tests only), the handler `Event` getter shows both disposed checks plus `DisposeEvent`, `RevitThemeSync` shows the idempotence guard, and the upgrading recipe no longer names the deleted `SearchWiring` type (the 1.28/1.29/1.31 seams are named explicitly). The locked-down restore instructions now include the `RestorePackagesWithLockFile` enabling step in the guide and the template README; the template README year list gains 2026, its license sentence now correctly places `LICENSE-THIRD-PARTY.txt` in the library package, and the default `.addin` comment is year-generic. `docs/RELEASE.md` publish-or-pause prose is advanced to stamp #15 with single-train waivers, and `docs/LOCALIZATION.md` qualifies the `{x:Static}` capture-time claim for already-materialized templates (F16-I18N-02).
+
+Gate totals 613/562/539, LogicTests 66. PERF table unchanged (recorded run 52081491886 at `c02e8bf`; no measurement inputs changed).
+
 ## [1.33.0] — 2026-12-27
 
 ### Added

@@ -36,6 +36,18 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("effective variant", guide);
         Assert.Contains("same `-n` project name", guide);
 
+        // Round-16 DOCS/CON pins: the injected-construction chain, the disposed
+        // double-check + DisposeEvent, the theme-sync idempotence guard, the
+        // deleted SearchWiring type and the lock-file enabling step.
+        Assert.Contains("(vm, input) => searchHandler.TryRaiseFor(vm, input)", guide);
+        Assert.DoesNotContain("new ClashPaneProvider()", guide);
+        Assert.DoesNotContain("new ClashPaneView()", guide);
+        Assert.DoesNotContain("SearchWiring", guide);
+        Assert.Contains("Volatile.Write(ref _disposed, true)", guide);
+        Assert.Contains("void DisposeEvent()", guide);
+        Assert.Contains("_attached", guide);
+        Assert.Contains("RestorePackagesWithLockFile", guide);
+
         var templatesReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "README.md"));
         Assert.Contains("--revit2027` > `--revit2024` > `--net8` > `--net10`", templatesReadme);
         Assert.DoesNotContain("default Revit 2025/2026 (.NET 8)", templatesReadme);

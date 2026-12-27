@@ -129,7 +129,12 @@ next toggle or template re-apply, ProgressControl cancel caption and formatted p
 changes again or the template is re-applied) and `DialogHostControlOptions` captions captured when the
 options object was constructed. This is the documented contract, not an accident: set the culture before
 showing the window (the recipes above), or re-apply the template, recreate the options object, or reopen
-the popup after switching. New controls created after the switch always read the new culture.
+the popup after switching. New controls created after the switch read the new culture for
+per-instance values (coerced defaults and code-applied strings); template `{x:Static}` strings
+in a template already materialized under the old culture can still come from that cached
+template, so re-apply the template (or reopen the window after re-applying the theme) to
+refresh them. The executed suite pins the freshly-parsed-template behaviour and the XAML
+text; a materialized-window culture switch is process-order dependent and stays unpinned.
 
 Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
 (e.g. `Actionbar.SelectionFormat` = `Selected: {0}`), so pass a culture-aware string for the argument:

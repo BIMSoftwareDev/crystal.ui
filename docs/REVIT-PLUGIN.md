@@ -90,8 +90,10 @@ point a folder feed at copies of the same packages (`BIMSoftwareDev.Crystal.UI` 
 ```
 
 Copy the `.nupkg` files into `LocalFeed/` (from a connected machine or your internal feed),
-restore once, commit the generated `packages.lock.json`, and restore with `--locked-mode`
-afterwards.
+add `<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>` to the generated csproj
+(the template does not set it), restore once (this generates `packages.lock.json`), commit the
+lock file, and restore with `--locked-mode` afterwards. A pin change regenerates the lock on
+the next plain restore.
 
 **Template stub:** the generated `ClashScanService` returns five simulated pairs (prefixed
 with your set names), ignores the tolerance and never reads the Revit model; the pane labels
@@ -110,7 +112,7 @@ where `OverridesDefaultStyle` is not allowed, and the control fails during initi
 
 The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
 per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
-control styles (a few tens of milliseconds on the UI thread — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
+control styles (tens of milliseconds on the UI thread on .NET 8, around a hundred on the .NET 10 leg — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
 
 ```csharp
 internal static class UiTheme
@@ -126,13 +128,27 @@ internal static class UiTheme
 ```
 
 ```csharp
-public ClashPaneView()
+internal ClashPaneView(
+    Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? externalSearchRaiser,
+    Action<ClashPaneViewModel>? pendingRemover,
+    string? searchLogPath)
 {
+    _externalSearchRaiser = externalSearchRaiser;
+    _pendingRemover = pendingRemover;
+    _searchLogPath = searchLogPath;
+    _viewModel = new ClashPaneViewModel(externalSearchRaiser, pendingRemover, searchLogPath);
     // Merged before the XAML is parsed, so StaticResource lookups inside InitializeComponent find it.
     Resources.MergedDictionaries.Add(UiTheme.Shared);
     InitializeComponent();
+    DataContext = _viewModel;
+    Loaded += OnLoaded;    // re-arms a fresh ViewModel after hide/show (see the template)
+    Unloaded += OnUnloaded;
 }
 ```
+
+(The fields above are the view's injected delegates, passed by `ClashPaneProvider` from
+`PluginApplication` — section 4. The parameterless constructor delegates nulls and exists only
+for design-time/test hosting; the production path is this injected constructor.)
 
 A `CrystalWindow` window is dressed the same way — `Resources.MergedDictionaries.Add(UiTheme.Shared);`
 before `InitializeComponent()`. (Writing `<crystal:CrystalTheme />` directly in XAML also works, but each
@@ -169,8 +185,17 @@ sync reads `UIThemeManager.CurrentTheme` itself.)
 ```csharp
 internal static class RevitThemeSync
 {
+    // Attach is idempotent: a repeated Attach without Detach must not double-subscribe.
+    private static bool _attached;
+
     public static void Attach(UIControlledApplication application)
     {
+        if (_attached)
+        {
+            return;
+        }
+
+        _attached = true;
         ApplyFromRevit();
         application.ThemeChanged += OnThemeChanged;
         System.Windows.SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
@@ -178,6 +203,12 @@ internal static class RevitThemeSync
 
     public static void Detach(UIControlledApplication application)
     {
+        if (!_attached)
+        {
+            return;
+        }
+
+        _attached = false;
         application.ThemeChanged -= OnThemeChanged;
         System.Windows.SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
     }
@@ -221,9 +252,23 @@ internal static class RevitThemeSync
 ```csharp
 public sealed class ClashPaneProvider : IDockablePaneProvider
 {
+    private readonly Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? _externalSearchRaiser;
+    private readonly Action<ClashPaneViewModel>? _pendingRemover;
+    private readonly string? _searchLogPath;
+
+    internal ClashPaneProvider(
+        Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? externalSearchRaiser,
+        Action<ClashPaneViewModel>? pendingRemover,
+        string? searchLogPath)
+    {
+        _externalSearchRaiser = externalSearchRaiser;
+        _pendingRemover = pendingRemover;
+        _searchLogPath = searchLogPath;
+    }
+
     public void SetupDockablePane(DockablePaneProviderData data)
     {
-        data.FrameworkElement = new ClashPaneView();
+        data.FrameworkElement = new ClashPaneView(_externalSearchRaiser, _pendingRemover, _searchLogPath);
         data.InitialState = new DockablePaneState
         {
             DockPosition = DockPosition.Right,
@@ -235,11 +280,23 @@ public sealed class ClashPaneProvider : IDockablePaneProvider
 }
 ```
 
-Registration — in `IExternalApplication.OnStartup(UIControlledApplication)`:
+Registration — in `IExternalApplication.OnStartup(UIControlledApplication)`, after the search
+handler is created and its event forced alive:
 
 ```csharp
-application.RegisterDockablePane(PaneIds.ClashPane, "Clash search", new ClashPaneProvider());
+application.RegisterDockablePane(
+    PaneIds.ClashPane,
+    ClashPaneTitle,
+    new ClashPaneProvider(
+        (vm, input) => searchHandler.TryRaiseFor(vm, input),
+        searchHandler.RemovePending,
+        searchLogPath));
 ```
+
+The delegates and the log path are constructor-injected: the parameterless provider/view
+constructors delegate nulls and are design-time/test conveniences only — a pane built through
+them runs searches on the direct path, outside the ExternalEvent/API context the template
+exists to provide.
 
 `DockablePaneId` is `new DockablePaneId(guid)`; the GUID is generated once (the template generates it).
 Showing the pane from a command: `commandData.Application.GetDockablePane(PaneIds.ClashPane)`
@@ -313,6 +370,10 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
     }
     private ExternalEvent? _event;
 
+    private readonly object _eventLock = new();
+
+    private volatile bool _disposed;
+
     public ExternalEvent Event
     {
         get
@@ -324,9 +385,29 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
             lock (_eventLock)
             {
+                // Re-check inside the lock: DisposeEvent may have won the race between
+                // the outer check and the lock acquisition.
+                if (_disposed)
+                {
+                    throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
+                }
+
                 return _event ??= ExternalEvent.Create(this);
             }
         }
+    }
+
+    internal void DisposeEvent()
+    {
+        Volatile.Write(ref _disposed, true);
+        ExternalEvent? created;
+        lock (_eventLock)
+        {
+            created = _event;
+            _event = null;
+        }
+
+        created?.Dispose();   // the template wraps this in try/catch + Trace
     }
 
     public string GetName() => "Crystal.UI clash search";
@@ -541,8 +622,8 @@ cancel-after-compute resurrection, off-thread fault paths) until its sources are
 "nothing to migrate" in a release note means the *library API* needs no migration, not that
 the copied template updated itself.
 
-Port procedure (the 1.20 changes are mechanical and the same shapes apply to later template
-fixes):
+Port procedure (each release's template changes are mechanical diffs; the 1.20 shape is
+spelled out in step 3, later fixes are named there and in the release notes):
 
 1. Regenerate your **effective variant** from the current template into a scratch
    folder, reusing the **same `-n` project name** as your existing project (the template
@@ -572,9 +653,16 @@ fixes):
    click-time `ClashScanInput`; the handler enqueues and raises atomically
    (`RaiseQueue.AddAndRaise(entry, () => Event.Raise() == ExternalEventRequest.Accepted)`);
    phase 2 is single-flight (`Interlocked` gate, duplicates ignored); the pane's
-   `Teardown()` runs dead-first on unload and `PluginApplication` wires each ViewModel
-   instance through `SearchWiring` at startup. Later template fixes follow the same
-   diff-and-port shapes; release notes name the files each version touches.
+   `Teardown()` runs dead-first on unload, and `PluginApplication` wires each ViewModel
+   through constructor-injected delegates (`ClashPaneProvider` → `ClashPaneView` →
+   `ClashPaneViewModel`: the search raiser, the pending-remover and the search log path;
+   the parameterless constructors delegate nulls and are design-time/test conveniences
+   only). Later template fixes follow the same diff-and-port shapes; release notes name
+   the files each version touches — notably 1.28 (the handler's disposed double-check in
+   the `Event` getter plus `DisposeEvent`), 1.29 (token/text updates) and 1.31.0
+   (`TryRaiseFor` returns `RaiseOutcome`; handler statics became constructor injection —
+   port `PluginApplication.cs`, `ClashPaneProvider.cs`, `ClashPaneView.xaml.cs` and the
+   ViewModel wiring together).
 4. Rebuild, then smoke the result in Revit: open/hide/show the pane, run a search, cancel
    one, resolve the ExternalEvent queue, and check the theme follows Revit.
 

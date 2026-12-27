@@ -75,15 +75,17 @@ they are not copied to the output.
 Locked-down/offline restore: remove the nuget.org source from `nuget.config` (keep your
 corporate user-level feed - the shipped config deliberately has no `<clear />`), copy the
 `BIMSoftwareDev.Crystal.UI` and `Nice3point.Revit.Api.*` packages for your variant into
-`LocalFeed/`, restore once, then restore with `--locked-mode` using the committed
-`packages.lock.json`. Details: `docs/REVIT-PLUGIN.md` in the library repository,
+`LocalFeed/`, add `<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>` to the
+generated csproj (the template does not set it), restore once (this generates
+`packages.lock.json`), commit the lock file, then restore with `--locked-mode`. Details:
+`docs/REVIT-PLUGIN.md` in the library repository,
 "Locked-down (offline) environments".
 
 ## Installing in Revit
 
 1. Build the project (`Release`, `x64`).
 2. Copy the `.addin` manifest and the build output to
-   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (2024, 2025 or 2027 — the manifest's `<Assembly>`
+   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (2024, 2025, 2026 or 2027 — the manifest's `<Assembly>`
    is the plain file name, relative to the manifest): `CrystalRevitPlugin.dll`, `Crystal.UI.dll`,
    the satellite folders (`<culture>\Crystal.UI.resources.dll`) for the cultures you ship, and the
    `.addin` itself. On Revit 2024 (net48) also copy `System.Text.Json.dll` and its dependencies
@@ -123,4 +125,4 @@ operations and how to store the window position.
 
 ## Third-party licenses
 
-The icons and fonts this template builds on are third-party materials of the Crystal.UI library; their full license texts (ISC and SIL Open Font License 1.1) ship as `LICENSE-THIRD-PARTY.txt` in the template package. Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI); see NOTICE.md there for the upstream notices.
+The icons and fonts this template builds on are third-party materials of the Crystal.UI library; their full license texts (ISC and SIL Open Font License 1.1) ship as `LICENSE-THIRD-PARTY.txt` in the referenced library package (`BIMSoftwareDev.Crystal.UI`), not in the template package. Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI); see NOTICE.md there for the upstream notices.

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Revit plugin manifest. Copy it together with the build output into
-     %APPDATA%\Autodesk\Revit\Addins\2025\. The <Assembly> path is relative to this
-     manifest: Revit does not expand %APPDATA% in it. -->
+<!-- Revit plugin manifest. Copy it together with the build output into the
+     Addins\<Revit-year> folder for your Revit version (2027 or 2025.5/2026.5 for the
+     default .NET 10 build). The <Assembly> path is relative to this manifest: Revit
+     does not expand %APPDATA% in it. -->
 <RevitAddIns>
   <AddIn Type="Application">
     <Name>CrystalRevitPlugin</Name>

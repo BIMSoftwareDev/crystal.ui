@@ -3818,6 +3818,7 @@ type Crystal.UI.Controls.PopupBoxAutomationPeer :: class | base System.Windows.A
   method virtual System.Void Expand()
   prop System.Windows.Automation.ExpandCollapseState ExpandCollapseState { virtual get; }
   protected method override System.String GetClassNameCore()
+  protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
 type Crystal.UI.Controls.PopupBoxPlacementMode :: enum : int sealed
   field const Crystal.UI.Controls.PopupBoxPlacementMode BottomAndAlignCentres = 2

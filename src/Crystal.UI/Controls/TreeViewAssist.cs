@@ -739,17 +739,6 @@ namespace Crystal.UI.Controls
             // is a retry worthwhile (round-14 F14-CMP-05). No layout, no retry, no spin.
             if (sender is TreeView treeView && treeView.GetValue(_pendingSelectedItemProperty) is not null)
             {
-                if (_pendingRetryHooks.TryGetValue(treeView, out var hook) &&
-                    !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource))
-                {
-                    // ItemsSource replaced while armed (round-17 F17-CMP-02): the new
-                    // data earns a fresh frontier pass like a collection change does,
-                    // and the new source joins the retry subscriptions.
-                    hook.LastItemsSource = treeView.ItemsSource;
-                    treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
-                    SubscribePendingRetrySources(treeView, hook);
-                }
-
                 TryApplyPendingSelection(treeView);
             }
         }
@@ -765,6 +754,18 @@ namespace Crystal.UI.Controls
             if (targetItem is null)
             {
                 return;
+            }
+
+            // ItemsSource replaced while armed (round-17 F17-CMP-02): the new data
+            // earns a fresh frontier pass like a collection change does. Checked on
+            // every apply attempt, because a queued retry can run before the next
+            // layout pass would notice the replacement.
+            if (_pendingRetryHooks.TryGetValue(treeView, out var hook) &&
+                !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource))
+            {
+                hook.LastItemsSource = treeView.ItemsSource;
+                treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
+                SubscribePendingRetrySources(treeView, hook);
             }
 
             treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.TrueBox);

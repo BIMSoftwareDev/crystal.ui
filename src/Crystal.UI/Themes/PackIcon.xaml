@@ -156,14 +156,14 @@
             <Trigger Property="Size" Value="Lg">
                 <Setter Property="Width" Value="36" />
                 <Setter Property="Height" Value="36" />
-                <Setter Property="IconSize" Value="20" />
+                <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Lg}" />
                 <Setter Property="CornerRadius" Value="8" />
             </Trigger>
 
             <Trigger Property="Size" Value="Xl">
                 <Setter Property="Width" Value="44" />
                 <Setter Property="Height" Value="44" />
-                <Setter Property="IconSize" Value="24" />
+                <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Xl}" />
                 <Setter Property="CornerRadius" Value="10" />
             </Trigger>
 

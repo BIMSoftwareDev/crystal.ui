@@ -447,13 +447,15 @@ public class DirectionalMarginTokenCompletenessTests
 
 
     [Fact]
-    public void PackIcon_icon_size_setters_use_icon_size_tokens_when_a_token_exists()
+    public void Icon_size_literals_use_icon_size_tokens_when_a_token_exists()
     {
-        // Narrow size-token guard (round-15 F15-DSGN-09 remainder): only the PackIcon
-        // IconSize setters have unambiguous token meaning. Values with a
-        // Crystal.Icon.Size.* token must use it; 20/24 stay literal because no token
-        // exists for them. The Width/Height ladder beside them is the container scale
-        // definition (comment in PackIcon.xaml), not a token candidate.
+        // Widened icon-size guard (round-16 F16-DSGN-03): every *IconSize setter or
+        // attached-property attribute in the theme XAML is scanned, not only PackIcon
+        // setters. A numeric literal equal to a Crystal.Icon.Size.* token value must
+        // use the token, so a size-scale change propagates to every site (the PackIcon
+        // 20/24 container ladder and the Tag 11 are tokenized as Lg/Xl/Xxs). The
+        // Width/Height ladder beside them is the container scale definition (comment
+        // in PackIcon.xaml), not a token candidate.
         var root = RepoRoot();
         var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
         var tokenValues = new HashSet<string>(StringComparer.Ordinal);
@@ -464,14 +466,27 @@ public class DirectionalMarginTokenCompletenessTests
 
         Assert.True(tokenValues.Count >= 3, "Crystal.Icon.Size tokens must exist in Metrics.xaml");
 
-        var packIcon = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "PackIcon.xaml")));
         var offenders = new List<string>();
-        foreach (Match match in Regex.Matches(packIcon, "<Setter\\b[^>]*Property=\"IconSize\"[^>]*Value=\"([^\"]+)\""))
+        foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var value = match.Groups[1].Value.Trim();
-            if (!value.Contains('{') && tokenValues.Contains(value))
+            var text = StripXamlComments(File.ReadAllText(file));
+            var fileName = Path.GetFileName(file);
+            foreach (Match match in Regex.Matches(text, "<Setter\\b[^>]*Property=\"[^\"]*IconSize\"[^>]*Value=\"([^\"]+)\""))
             {
-                offenders.Add($"PackIcon.xaml setter IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+                var value = match.Groups[1].Value.Trim();
+                if (!value.Contains('{') && tokenValues.Contains(value))
+                {
+                    offenders.Add($"{fileName} setter IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+                }
+            }
+
+            foreach (Match match in Regex.Matches(text, "[\\w.:]*IconSize\\s*=\\s*\"([^\"]+)\""))
+            {
+                var value = match.Groups[1].Value.Trim();
+                if (!value.Contains('{') && tokenValues.Contains(value))
+                {
+                    offenders.Add($"{fileName} attribute IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+                }
             }
         }
 

@@ -13,22 +13,31 @@ The library embeds the following third-party assets:
 | Inter font (preview copy) | `samples/CrystalClashRevitDemo/preview/fonts/Inter.ttf` (byte copy of the row above, for the HTML previews) | SIL Open Font License 1.1 | The Inter Project Authors — https://github.com/rsms/inter |
 | Comfortaa font | `src/Crystal.UI/Themes/Resources/Comfortaa.ttf` | SIL Open Font License 1.1 | Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". |
 | Geist Mono font | `src/Crystal.UI/Themes/Resources/GeistMono.ttf` | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) |
+| Comfortaa font (preview copy) | `samples/CrystalClashRevitDemo/preview/fonts/Comfortaa.ttf` (byte copy of the Comfortaa row above, for the HTML previews) | SIL Open Font License 1.1 | Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". |
+| Geist Mono font (preview copy) | `samples/CrystalClashRevitDemo/preview/fonts/GeistMono.ttf` (byte copy of the Geist Mono row above, for the HTML previews) | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) |
+| Geist Mono font (demo copy) | `src/Crystal.UI.Demo/resources/GeistMono.ttf` (byte copy of the library Geist Mono row above, for the demo app) | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) |
 
 The full texts of the ISC License and the SIL Open Font License 1.1 are available at
+https://opensource.org/license/isc-license-txt and https://openfontlicense.org respectively.
 
 The Lucide `Icons.json` snapshot was vendored with the upstream repository; no upstream Lucide
 release identifier was recorded at vendoring time, so the SBOM identifies it by content hash
-(`snapshot-<first 12 of the SHA-256>`). To refresh it: download a current `Icons.json` export
-from https://lucide.dev, replace `src/Crystal.UI/Themes/Resources/Icons.json` with it, run
-`python tools/trim_icons.py` (coordinate rounding) and `python tools/trim_icons.py --check`,
-and — only if the icon set itself changed — update the `PackIconKind` enum to match, then review
-the public-API snapshot diff and goldens like any other change. The SBOM identifier follows the
-new content automatically.
-https://opensource.org/license/isc-license-txt and https://openfontlicense.org respectively.
+(`snapshot-<first 12 of the SHA-256>`). There is no importer in this tree: refreshing the snapshot
+is a manual procedure. Download the current `Icons.json` export from https://lucide.dev (the exact
+artifact the site distributes), replace `src/Crystal.UI/Themes/Resources/Icons.json` with it, run
+`python tools/trim_icons.py` (coordinate rounding) and `python tools/trim_icons.py --check`, then
+maintain the `PackIconKind` enum by hand (1,540 members today) so its members match the new icon
+names — the `[Description]` values are the JSON keys — and review the public-API snapshot diff
+and goldens like any other change. The SBOM identifier follows the new content automatically.
+Icons Lucide carried over from Feather keep the Feather MIT licence (Cole Bemis); Lucide
+additions and modifications are ISC — which is why the table row above names both licences and
+both copyrights for the one merged component.
 
 UI mechanics in this fork are inspired by shadcn/ui and Material Design patterns, and the palette
-direction by GitHub Primer; no code or XAML from those projects is included — the controls, styles
-and XAML (upstream base and fork alike) are original implementations in that visual language.
+direction by GitHub Primer; no code or XAML from those projects is included. "Original
+implementations" describes authorship of the code — the upstream base and this fork alike were
+written from scratch for this library — not independence from those design systems, whose visual
+language and mechanics both deliberately follow.
 
 ## Fork
 

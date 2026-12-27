@@ -125,6 +125,9 @@ jobs:
               if name.endswith('.cdx.json'):
                   continue
               assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
+          third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
+          expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
+          assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
           for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
               if 'Templates' in path.name:
                   continue
@@ -166,58 +169,84 @@ jobs:
               $expected[$c.'bom-ref'] = [string]$h.content
             }
           }
+          # Exact third-party set (round-16 F16-OPS-04): zero expected components would make
+          # the verification loop below vacuous and publish green on a component-less SBOM.
+          $expectedThirdParty = @('third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font')
+          if ($expected.Count -ne 4) { throw "SBOM embedded-component verification: expected exactly 4 third-party components, got $($expected.Count)" }
+          foreach ($expectedRef in $expectedThirdParty) {
+            if (-not $expected.ContainsKey($expectedRef)) { throw "SBOM embedded-component verification: missing third-party component $expectedRef" }
+          }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $lib = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } | Select-Object -First 1
           if (-not $lib) { throw 'library package not found in artifacts' }
+          $dllEntries = @()
           $zip = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
           try {
-            $dllEntry = $zip.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' } | Select-Object -First 1
-            if (-not $dllEntry) { throw 'Crystal.UI.dll not found in the library package' }
-            $tmpDll = Join-Path $env:RUNNER_TEMP 'publish-verify-Crystal.UI.dll'
-            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($dllEntry, $tmpDll, $true)
+            $dllEntries = @($zip.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' })
+            if ($dllEntries.Count -eq 0) { throw 'Crystal.UI.dll not found in the library package' }
           } finally { $zip.Dispose() }
-          $asm = [System.Reflection.Assembly]::LoadFrom($tmpDll)
-          $found = @{}
-          # Icons.json is embedded as a direct manifest resource (EmbeddedResource), not a
-          # .g.resources Page entry like the fonts - hash it from its manifest stream first
-          # (round-15 F15-UP-01; searching only .g.resources could never find it).
-          foreach ($name in $asm.GetManifestResourceNames()) {
-            if ($name -like '*Icons.json') {
-              $stream = $asm.GetManifestResourceStream($name)
-              if ($stream) {
-                try {
-                  $sha = [System.Security.Cryptography.SHA256]::Create()
-                  try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
-                } finally { $stream.Dispose() }
-                $found['third-party/lucide-icons'] = $hash
-              }
-            }
-          }
-          foreach ($name in $asm.GetManifestResourceNames()) {
-            if ($name -like '*.g.resources') {
-              $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($name))
-              try {
-                foreach ($entry in $reader) {
-                  $key = [string]$entry.Key
-                  $stream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
-                  if (-not $stream) { continue }
-                  try {
-                    $sha = [System.Security.Cryptography.SHA256]::Create()
-                    try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
-                  } finally { $stream.Dispose() }
-                  if ($key -like '*icons.json') { $found['third-party/lucide-icons'] = $hash }
-                  foreach ($pair in @(@('Inter.ttf', 'third-party/inter-font'), @('Comfortaa.ttf', 'third-party/comfortaa-font'), @('GeistMono.ttf', 'third-party/geist-mono-font'))) {
-                    if ($key -like "*$($pair[0])") { $found[$pair[1]] = $hash }
+          # Every TFM is verified, not just the first entry (round-16 F16-UP-03): each
+          # assembly loads in its own collectible context so the same-identity
+          # Crystal.UI assemblies do not unify into the first loaded one, and the
+          # per-TFM hashes must be identical as well as equal to the SBOM.
+          $verifiedHashes = @{}
+          $tfmIndex = 0
+          foreach ($dllEntry in $dllEntries) {
+            $tmpDll = Join-Path $env:RUNNER_TEMP "publish-verify-Crystal.UI-$tfmIndex.dll"
+            $tfmIndex++
+            $zipAgain = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
+            try {
+              $freshEntry = $zipAgain.Entries | Where-Object { $_.FullName -eq $dllEntry.FullName } | Select-Object -First 1
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($freshEntry, $tmpDll, $true)
+            } finally { $zipAgain.Dispose() }
+            $ctx = New-Object System.Runtime.Loader.AssemblyLoadContext("publish-verify-$tfmIndex", $true)
+            try {
+              $asm = $ctx.LoadFromAssemblyPath($tmpDll)
+              $found = @{}
+              # Icons.json is embedded as a direct manifest resource (EmbeddedResource), not a
+              # .g.resources Page entry like the fonts - hash it from its manifest stream first
+              # (round-15 F15-UP-01; searching only .g.resources could never find it).
+              foreach ($name in $asm.GetManifestResourceNames()) {
+                if ($name -like '*Icons.json') {
+                  $stream = $asm.GetManifestResourceStream($name)
+                  if ($stream) {
+                    try {
+                      $sha = [System.Security.Cryptography.SHA256]::Create()
+                      try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+                    } finally { $stream.Dispose() }
+                    $found['third-party/lucide-icons'] = $hash
                   }
                 }
-              } finally { $reader.Dispose() }
-            }
+              }
+              foreach ($name in $asm.GetManifestResourceNames()) {
+                if ($name -like '*.g.resources') {
+                  $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($name))
+                  try {
+                    foreach ($entry in $reader) {
+                      $key = [string]$entry.Key
+                      $stream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
+                      if (-not $stream) { continue }
+                      try {
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+                        try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+                      } finally { $stream.Dispose() }
+                      if ($key -like '*icons.json') { $found['third-party/lucide-icons'] = $hash }
+                      foreach ($pair in @(@('Inter.ttf', 'third-party/inter-font'), @('Comfortaa.ttf', 'third-party/comfortaa-font'), @('GeistMono.ttf', 'third-party/geist-mono-font'))) {
+                        if ($key -like "*$($pair[0])") { $found[$pair[1]] = $hash }
+                      }
+                    }
+                  } finally { $reader.Dispose() }
+                }
+              }
+              foreach ($ref in $expected.Keys) {
+                if (-not $found.ContainsKey($ref)) { throw "embedded resource for $ref not found in $($dllEntry.FullName)" }
+                if ($found[$ref] -ne $expected[$ref]) { throw "embedded hash mismatch for $ref in $($dllEntry.FullName) (SBOM $($expected[$ref]), package $($found[$ref]))" }
+                if ($verifiedHashes.ContainsKey($ref) -and $verifiedHashes[$ref] -ne $found[$ref]) { throw "embedded hash for $ref differs between TFMs ($($verifiedHashes[$ref]) vs $($found[$ref]) in $($dllEntry.FullName))" }
+                $verifiedHashes[$ref] = $found[$ref]
+              }
+            } finally { $ctx.Unload() }
           }
-          foreach ($ref in $expected.Keys) {
-            if (-not $found.ContainsKey($ref)) { throw "embedded resource for $ref not found in the downloaded library package" }
-            if ($found[$ref] -ne $expected[$ref]) { throw "embedded hash mismatch for $ref (SBOM $($expected[$ref]), package $($found[$ref]))" }
-          }
-          Write-Host "embedded third-party hashes verified against the SBOM ($($expected.Count) components)"
+          Write-Host "embedded third-party hashes verified against the SBOM ($($expected.Count) components x $($dllEntries.Count) TFMs)"
 
       - name: Setup .NET (pinned by global.json)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -268,6 +297,19 @@ jobs:
             expectedHex="$(printf '%s' "$expected512" | base64 -d | od -An -tx1 | tr -d ' \n')"
             if [ "$actual512" != "$expectedHex" ]; then
               echo "::error::nuget.org package hash mismatch for $id $version (flat-container .sha512 does not match the served package)"
+            # Bind remote bytes to the attested local artifact (round-16 F16-OPS-01):
+            # --skip-duplicate makes presence + sidecar match tautological when the version
+            # already exists on nuget.org with different bytes.
+            localPkg="$(find artifacts -iname "$id.$version.nupkg" | head -n 1)"
+            if [ -z "$localPkg" ]; then
+              echo "::error::release artifact $id.$version.nupkg not found in artifacts - cannot bind the nuget.org bytes to the attested local package"
+              exit 1
+            fi
+            local512="$(sha512sum "$localPkg" | cut -d' ' -f1)"
+            if [ "$local512" != "$expectedHex" ]; then
+              echo "::error::nuget.org serves different bytes than the release asset for $id $version - investigate, do not re-push this version"
+              exit 1
+            fi
               exit 1
             fi
           done

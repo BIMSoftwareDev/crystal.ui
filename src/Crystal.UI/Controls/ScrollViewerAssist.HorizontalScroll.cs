@@ -110,33 +110,39 @@ namespace Crystal.UI.Controls
 
         private static void AddHwndSourceRef(HwndSource source)
         {
-            if (_hwndHookRefCounts.TryGetValue(source, out var count))
+            lock (_hwndHookRefCountsLock)
             {
-                _hwndHookRefCounts[source] = count + 1;
-            }
-            else
-            {
-                _hwndHookRefCounts[source] = 1;
-                source.AddHook(_sharedMouseHWheelHook);
-                source.Disposed += OnHwndSourceDisposed;
+                if (_hwndHookRefCounts.TryGetValue(source, out var count))
+                {
+                    _hwndHookRefCounts[source] = count + 1;
+                }
+                else
+                {
+                    _hwndHookRefCounts[source] = 1;
+                    source.AddHook(_sharedMouseHWheelHook);
+                    source.Disposed += OnHwndSourceDisposed;
+                }
             }
         }
 
         private static void ReleaseHwndSourceRef(HwndSource source)
         {
-            if (!_hwndHookRefCounts.TryGetValue(source, out var count))
-                return;
+            lock (_hwndHookRefCountsLock)
+            {
+                if (!_hwndHookRefCounts.TryGetValue(source, out var count))
+                    return;
 
-            if (count <= 1)
-            {
-                _hwndHookRefCounts.Remove(source);
-                source.Disposed -= OnHwndSourceDisposed;
-                if (!source.IsDisposed)
-                    source.RemoveHook(_sharedMouseHWheelHook);
-            }
-            else
-            {
-                _hwndHookRefCounts[source] = count - 1;
+                if (count <= 1)
+                {
+                    _hwndHookRefCounts.Remove(source);
+                    source.Disposed -= OnHwndSourceDisposed;
+                    if (!source.IsDisposed)
+                        source.RemoveHook(_sharedMouseHWheelHook);
+                }
+                else
+                {
+                    _hwndHookRefCounts[source] = count - 1;
+                }
             }
         }
 
@@ -144,8 +150,11 @@ namespace Crystal.UI.Controls
         {
             if (sender is HwndSource source)
             {
-                _hwndHookRefCounts.Remove(source);
-                source.Disposed -= OnHwndSourceDisposed;
+                lock (_hwndHookRefCountsLock)
+                {
+                    _hwndHookRefCounts.Remove(source);
+                    source.Disposed -= OnHwndSourceDisposed;
+                }
             }
         }
 

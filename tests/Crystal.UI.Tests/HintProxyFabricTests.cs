@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Controls;
+using Crystal.UI.Controls;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Round-16 F16-ARCH-10 facts for the hint-proxy builder registry: callbacks run
+/// outside the registry lock, identical delegate pairs deduplicate, unregistration
+/// removes the single entry, and the process-global registry is capped.
+/// </summary>
+public class HintProxyFabricTests
+{
+    private sealed class StubHintProxy : IHintProxy
+    {
+        public bool IsLoaded => false;
+
+        public bool IsVisible => false;
+
+        public bool IsEmpty() => true;
+
+        public bool IsFocused() => false;
+
+        public void Dispose()
+        {
+        }
+
+        public event EventHandler? ContentChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? IsVisibleChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? Loaded
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? FocusedChanged
+        {
+            add { }
+            remove { }
+        }
+    }
+
+    private static int BuilderCount()
+    {
+        var field = typeof(HintProxyFabric).GetField("_builders", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(field);
+        return ((System.Collections.IList)field!.GetValue(null)!).Count;
+    }
+
+    [Fact]
+    public void Get_invokes_builders_outside_the_registry_lock()
+    {
+        StaRunner.Run(() =>
+        {
+            // CanBuild runs on a snapshot outside the registry lock, so a callback that
+            // registers another builder from a second thread completes instead of
+            // deadlocking against the lookup in progress. Both builders match only this
+            // marker instance, so no other test observes them.
+            var marker = new Button();
+            Func<Control, bool> never = static _ => false;
+            Func<Control, IHintProxy> build = static _ => new StubHintProxy();
+            var otherRegistered = false;
+            Func<Control, bool> reentrant = control =>
+            {
+                if (!ReferenceEquals(control, marker))
+                {
+                    return false;
+                }
+
+                var registration = Task.Run(() => HintProxyFabric.RegisterBuilder(never, build));
+                otherRegistered = registration.Wait(TimeSpan.FromSeconds(10));
+                return false;
+            };
+
+            HintProxyFabric.RegisterBuilder(reentrant, build);
+            try
+            {
+                Assert.Null(HintProxyFabric.Get(marker));
+                Assert.True(otherRegistered, "registration from a second thread deadlocked against the in-flight lookup");
+            }
+            finally
+            {
+                HintProxyFabric.UnregisterBuilder(reentrant, build);
+                HintProxyFabric.UnregisterBuilder(never, build);
+            }
+        });
+    }
+
+    [Fact]
+    public void RegisterBuilder_deduplicates_the_same_delegate_pair_and_UnregisterBuilder_removes_it()
+    {
+        StaRunner.Run(() =>
+        {
+            var marker = new Button();
+            var builds = 0;
+            Func<Control, bool> canBuild = control => ReferenceEquals(control, marker);
+            Func<Control, IHintProxy> build = _ =>
+            {
+                builds++;
+                return new StubHintProxy();
+            };
+
+            var before = BuilderCount();
+            try
+            {
+                HintProxyFabric.RegisterBuilder(canBuild, build);
+                HintProxyFabric.RegisterBuilder(canBuild, build);
+
+                Assert.Equal(before + 1, BuilderCount());
+
+                using var proxy = HintProxyFabric.Get(marker);
+                Assert.NotNull(proxy);
+                Assert.Equal(1, builds);
+            }
+            finally
+            {
+                Assert.True(HintProxyFabric.UnregisterBuilder(canBuild, build));
+                Assert.False(HintProxyFabric.UnregisterBuilder(canBuild, build));
+                Assert.Equal(before, BuilderCount());
+            }
+        });
+    }
+
+    [Fact]
+    public void RegisterBuilder_throws_at_the_registry_cap()
+    {
+        StaRunner.Run(() =>
+        {
+            // The process-global registry is capped; the next distinct builder past the
+            // cap fails loud instead of growing retention for the host lifetime. The
+            // dummies never match, so other lookups are unaffected while it is full.
+            var registered = new List<(Func<Control, bool> CanBuild, Func<Control, IHintProxy> Build)>();
+            try
+            {
+                var index = 0;
+                while (true)
+                {
+                    var captured = index++;
+                    Func<Control, bool> canBuild = _ => captured < 0;
+                    Func<Control, IHintProxy> build = static _ => new StubHintProxy();
+                    HintProxyFabric.RegisterBuilder(canBuild, build);
+                    registered.Add((canBuild, build));
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                Assert.Equal(64, BuilderCount());
+            }
+            finally
+            {
+                foreach (var pair in registered)
+                {
+                    HintProxyFabric.UnregisterBuilder(pair.CanBuild, pair.Build);
+                }
+            }
+
+            Assert.NotEmpty(registered);
+        });
+    }
+}

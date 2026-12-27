@@ -447,7 +447,7 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
 ```
 
-Created once in `PluginApplication.OnStartup`: `InitializeSearchHandler()` runs there first (the Revit UI thread — the handler captures its `Dispatcher`), then `SearchHandler.Event` is forced so the event stays alive for the session.
+Created once in `PluginApplication.OnStartup`: the instance handler is created there first via `InitializeSearchHandler()` (the Revit UI thread — the handler captures its `Dispatcher`), then `SearchHandler.Event` is forced so the event stays alive for the session.
 From the pane, the button only registers itself and raises. The ViewModel marks itself busy **before**
 raising, so a second click cannot queue a concurrent search, and clears busy when Revit denies the
 raise; the direct run happens only when there is no Revit at all (`ExternalSearchRaiser is null` —
@@ -456,7 +456,7 @@ tests, design time):
 ```csharp
 if (IsBusy)
 {
-    Status = "A clash search is already running";
+    Status = "A clash search is already running.";
     MessageQueue.Enqueue("A clash search is already running — wait for it to finish or cancel it first.", SnackbarKind.Warning);
     return;
 }
@@ -479,7 +479,7 @@ if (ExternalSearchRaiser is { } raiser)
     catch (Exception ex)
     {
         System.Diagnostics.Trace.TraceError(ex.ToString());
-        Status = "Clash search failed";
+        Status = "Clash search failed — no results were updated.";
         MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
         return;
     }
@@ -505,19 +505,19 @@ if (ExternalSearchRaiser is { } raiser)
         IsBusy = false;
         if (outcome == RaiseOutcome.Unavailable)
         {
-            Status = "Search handler is not available";
+            Status = "The clash search handler is not available (the plugin may have stopped).";
             MessageQueue.Enqueue("The clash search handler is not available (the plugin may have stopped). Restart the plugin in Revit, then run the search again.", SnackbarKind.Error);
         }
         else if (outcome == RaiseOutcome.Faulted)
         {
-            Status = "Clash search failed";
+            Status = "Clash search failed — no results were updated.";
             MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
         }
         else
         {
             // Denied (an event is already pending): say so instead of running outside
             // the API context on a direct fallback.
-            Status = "Revit is busy right now";
+            Status = "Revit is busy right now.";
             MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
         }
     }
@@ -669,8 +669,10 @@ spelled out in step 3, later fixes are named there and in the release notes):
 ## Localizing the template
 
 The shipped template's own pane/window text is English-only by documented decision (round-12
-F12-I18N-01): the library underneath localizes fully, but the template sentences ship as literals
-so the generated plugin builds with zero extra setup. To ship a localized plugin:
+F12-I18N-01, reaffirmed 2026-12-27 for 1.34.0 — the localization scaffold stays deferred until
+the first localized consumer or 2.0): the library underneath localizes fully, but the template
+sentences ship as literals so the generated plugin builds with zero extra setup. To ship a
+localized plugin:
 
 1. Extract the template sentences into your own resources: add `Strings.resx` (and a satellite
    such as `Strings.de.resx`) to the generated project, expose them through a resx designer class

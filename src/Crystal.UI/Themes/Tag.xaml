@@ -42,7 +42,7 @@
                 <Setter Property="Padding" Value="{DynamicResource Crystal.Padding.Tag.Sm}" />
                 <Setter Property="FontSize" Value="{DynamicResource Crystal.FontSize.Kbd}" />
                 <Setter Property="CornerRadius" Value="{DynamicResource Crystal.Radius.Sm}" />
-                <Setter Property="IconSize" Value="11" />
+                <Setter Property="IconSize" Value="{DynamicResource Crystal.Icon.Size.Xxs}" />
             </Trigger>
 
             <Trigger Property="Size" Value="Lg">

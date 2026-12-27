@@ -215,12 +215,12 @@ El proyecto **`Crystal.UI.Demo`** sirve como documentación viva y sandbox del s
 - un botón inspector **`</>`** junto a cualquier ejemplo (basado en `ShowMeTheXAML` y `AvalonEdit`) para ver y copiar el marcado XAML listo para usar;
 - comprobación instantánea de los componentes en los temas **Light / Dark / High Contrast** y con distintos preajustes de **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="docs/1.png" alt="Pantalla 1" />
-<img src="docs/2.png" alt="Pantalla 2" />
-<img src="docs/3.png" alt="Pantalla 3" />
-<img src="docs/4.png" alt="Pantalla 4" />
-<img src="docs/5.png" alt="Pantalla 5" />
-<img src="docs/6.png" alt="Pantalla 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## Vitrina: ventanas del plugin de detección de colisiones (`samples/CrystalClashRevitDemo`)
@@ -232,12 +232,12 @@ Las fuentes XAML están en `samples/CrystalClashRevitDemo/Windows`, las vistas H
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Búsqueda de colisiones" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Resultados de la comprobación" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Ficha del elemento" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Reglas de comprobación, tema oscuro" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -249,13 +249,13 @@ Las vistas HTML están en `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="Navegador de modelo" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="Editor de reglas de comprobación" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Ficha del elemento" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

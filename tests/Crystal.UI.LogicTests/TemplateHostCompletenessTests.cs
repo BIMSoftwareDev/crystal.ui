@@ -224,10 +224,12 @@ public sealed class TemplateHostCompletenessTests
     [Fact]
     public void Template_pins_match_the_SBOM_dependency_list_in_ci_yml()
     {
-        // Drift guard (round-15 F15-CON-07): the pack job hard-codes the generated
-        // project's dependency pins for the SBOM; this fact recomputes them from the
-        // template csproj on every branch push (LogicTests run in the Build job), so a
-        // pin bump that forgets the SBOM list fails before a tag is ever cut.
+        // Drift guard (round-16 F16-OPS-03): the pack job no longer hard-codes the
+        // generated project's dependency list - it DERIVES every non-library
+        // PackageReference from the template csproj. This fact pins the known pin set
+        // (a pin bump must consciously update the SBOM licence table in ci.yml with it)
+        // and asserts the derivation code is still present, so neither side can drift
+        // or revert silently.
         var root = RepoRoot();
         var templateProject = XDocument.Load(Path.Combine(root, "templates", "crystal-revit-plugin", "CrystalRevitPlugin.csproj"));
         var revitVersions = templateProject.Descendants()
@@ -242,23 +244,44 @@ public sealed class TemplateHostCompletenessTests
             .Single();
         Assert.False(string.IsNullOrWhiteSpace(jsonVersion));
 
-        var expected = new HashSet<string>(StringComparer.Ordinal);
+        var fromTemplate = new HashSet<string>(StringComparer.Ordinal);
         foreach (var version in revitVersions)
         {
-            expected.Add($"Nice3point.Revit.Api.RevitAPI@{version}");
-            expected.Add($"Nice3point.Revit.Api.RevitAPIUI@{version}");
+            fromTemplate.Add($"Nice3point.Revit.Api.RevitAPI@{version}");
+            fromTemplate.Add($"Nice3point.Revit.Api.RevitAPIUI@{version}");
         }
 
-        expected.Add($"System.Text.Json@{jsonVersion}");
+        fromTemplate.Add($"System.Text.Json@{jsonVersion}");
+
+        var pinned = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Nice3point.Revit.Api.RevitAPI@2024.3.60",
+            "Nice3point.Revit.Api.RevitAPI@2025.4.60",
+            "Nice3point.Revit.Api.RevitAPI@2027.4.0",
+            "Nice3point.Revit.Api.RevitAPIUI@2024.3.60",
+            "Nice3point.Revit.Api.RevitAPIUI@2025.4.60",
+            "Nice3point.Revit.Api.RevitAPIUI@2027.4.0",
+            "System.Text.Json@8.0.6",
+        };
+        Assert.True(fromTemplate.SetEquals(pinned),
+            $"Template pins changed. From template csproj: {string.Join(", ", fromTemplate.OrderBy(v => v, StringComparer.Ordinal))}. Pinned: {string.Join(", ", pinned.OrderBy(v => v, StringComparer.Ordinal))}. Update this set and the SBOM licence table in ci.yml together.");
 
         var ci = File.ReadAllText(Path.Combine(root, ".github", "workflows", "ci.yml"));
-        var actual = new HashSet<string>(StringComparer.Ordinal);
-        foreach (Match match in Regex.Matches(ci, "id = '(Nice3point\\.Revit\\.Api\\.RevitAPI(?:UI)?|System\\.Text\\.Json)'; version = '([^']+)'"))
+        foreach (var marker in new[]
+                 {
+                     "Derived, not hard-coded (round-16 F16-OPS-03)",
+                     "$templateDoc.Project.ItemGroup.PackageReference",
+                     "if ([string]$pkgRef.Include -eq 'BIMSoftwareDev.Crystal.UI') { continue }",
+                     "has no pinned licence mapping",
+                     "differs from the pinned table licence",
+                     "nuspec carries no licence element",
+                 })
         {
-            actual.Add($"{match.Groups[1].Value}@{match.Groups[2].Value}");
+            Assert.True(ci.IndexOf(marker, StringComparison.Ordinal) >= 0,
+                $"SBOM generated-dependency derivation marker missing from ci.yml: {marker}");
         }
 
-        Assert.True(expected.SetEquals(actual),
-            $"SBOM generated-dependency list drifted from the template pins. Expected (from template csproj): {string.Join(", ", expected.OrderBy(v => v, StringComparer.Ordinal))}. CI has: {string.Join(", ", actual.OrderBy(v => v, StringComparer.Ordinal))}.");
+        Assert.False(Regex.IsMatch(ci, "id = 'Nice3point"),
+            "ci.yml carries a hard-coded SBOM generated-dependency list again; the derivation (round-16 F16-OPS-03) is the contract");
     }
 }

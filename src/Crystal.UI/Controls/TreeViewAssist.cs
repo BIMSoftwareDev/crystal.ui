@@ -654,6 +654,7 @@ namespace Crystal.UI.Controls
             {
                 treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.TrueBox);
                 treeView.LayoutUpdated += OnPendingRetryLayoutUpdated;
+                treeView.Unloaded += OnPendingRetryTreeUnloaded;
             }
 
             // (Re)subscribe sources of containers realized since the last arm: a
@@ -693,6 +694,7 @@ namespace Crystal.UI.Controls
             }
 
             treeView.LayoutUpdated -= OnPendingRetryLayoutUpdated;
+            treeView.Unloaded -= OnPendingRetryTreeUnloaded;
             treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.FalseBox);
 
             if (_pendingRetryHooks.TryGetValue(treeView, out var hook))
@@ -710,6 +712,18 @@ namespace Crystal.UI.Controls
                 }
 
                 hook.Generators.Clear();
+            }
+        }
+
+        private static void OnPendingRetryTreeUnloaded(object? sender, RoutedEventArgs e)
+        {
+            // Unhook on unload (round-16 F16-ARCH-08): an abandoned pending selection
+            // must not root the tree through external sources (the long-lived
+            // ItemsSource) for the host lifetime. The pending DP state is left as-is;
+            // re-setting PendingSelectedItem re-arms through HookPendingRetry.
+            if (sender is TreeView treeView)
+            {
+                UnhookPendingRetry(treeView);
             }
         }
 

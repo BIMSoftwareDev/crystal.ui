@@ -23,10 +23,17 @@ namespace Crystal.UI.Controls
             /// </summary>
             /// <param name="control">The control the proxy is created for.</param>
             public IHintProxy Build(Control control) => _build(control);
+
+            internal bool Matches(Func<Control, bool> canBuild, Func<Control, IHintProxy> build) =>
+                _canBuild == canBuild && _build == build;
         }
 
         private static readonly object _syncRoot = new();
         private static readonly List<HintProxyBuilder> _builders = [];
+
+        // Registration bound (round-16 F16-ARCH-10): the registry is process-global, so
+        // an unbounded list would grow (and slow every lookup) for the host lifetime.
+        private const int MaxBuilders = 64;
 
         static HintProxyFabric()
         {
@@ -37,6 +44,7 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Registers a builder for the kinds of control it accepts. It is inserted at the front of the list and therefore takes precedence over the builders registered before it.
+        /// Registration is deduplicated by delegate pair and capped (round-16 F16-ARCH-10); see <see cref="UnregisterBuilder" />.
         /// </summary>
         /// <param name="canBuild">The predicate that tells whether a control is handled by the new builder.</param>
         /// <param name="build">The factory that creates the hint proxy for a control the predicate accepts.</param>
@@ -45,7 +53,35 @@ namespace Crystal.UI.Controls
             var builder = new HintProxyBuilder(canBuild, build);
             lock (_syncRoot)
             {
+                // Identical delegate pairs dedupe (round-16 F16-ARCH-10): re-registering
+                // the same pair refreshes its precedence instead of growing the list.
+                _builders.RemoveAll(existing => existing.Matches(canBuild, build));
+                if (_builders.Count >= MaxBuilders)
+                {
+                    throw new InvalidOperationException(
+                        $"Crystal.UI: the hint-proxy builder registry is capped at {MaxBuilders} builders; unregister a builder before registering another.");
+                }
+
                 _builders.Insert(0, builder);
+            }
+        }
+
+        /// <summary>
+        /// Removes the builder registered with the identical delegate pair, if any.
+        /// </summary>
+        /// <param name="canBuild">The predicate of the builder to remove.</param>
+        /// <param name="build">The factory of the builder to remove.</param>
+        /// <returns><c>true</c> when a matching builder was registered and removed.</returns>
+        public static bool UnregisterBuilder(Func<Control, bool> canBuild, Func<Control, IHintProxy> build)
+        {
+            if (canBuild is null)
+                throw new ArgumentNullException(nameof(canBuild));
+            if (build is null)
+                throw new ArgumentNullException(nameof(build));
+
+            lock (_syncRoot)
+            {
+                return _builders.RemoveAll(existing => existing.Matches(canBuild, build)) > 0;
             }
         }
 
@@ -58,14 +94,19 @@ namespace Crystal.UI.Controls
             if (control is null)
                 return null;
 
+            // Snapshot under the lock, invoke outside it (round-16 F16-ARCH-10): user
+            // callbacks must never run under the registry lock (a slow or reentrant
+            // CanBuild/Build would block every other lookup/registration).
+            HintProxyBuilder[] builders;
             lock (_syncRoot)
             {
-                for (var i = 0; i < _builders.Count; i++)
-                {
-                    var builder = _builders[i];
-                    if (builder.CanBuild(control))
-                        return builder.Build(control);
-                }
+                builders = _builders.ToArray();
+            }
+
+            foreach (var builder in builders)
+            {
+                if (builder.CanBuild(control))
+                    return builder.Build(control);
             }
 
             return null;

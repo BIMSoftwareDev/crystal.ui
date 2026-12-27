@@ -43,7 +43,7 @@ public class TemplatePaneViewModelTests
             var viewModel = new ClashPaneViewModel { Tolerance = tolerance };
 
             Assert.False(viewModel.TryValidateInput());
-            Assert.Equal("Invalid tolerance", viewModel.Status);
+            Assert.Equal($"Tolerance must be a finite non-negative number in millimetres, got \"{tolerance}\".", viewModel.Status);
         });
     }
 
@@ -164,7 +164,7 @@ public class TemplatePaneViewModelTests
             System.Threading.Tasks.Task.Run(() => viewModel.ScanCommand.Execute(null)).Wait();
 
             Assert.False(viewModel.IsBusy);
-            Assert.Equal("Clash search failed", viewModel.Status);
+            Assert.Equal("Clash search failed — no results were updated.", viewModel.Status);
         });
     }
 
@@ -191,7 +191,7 @@ public class TemplatePaneViewModelTests
             };
 
             viewModel.ScanCommand.Execute(null);
-            PumpUntil(() => viewModel.Status == "Clash search failed", "the launch fault announces a failure outcome");
+            PumpUntil(() => viewModel.Status == "Clash search failed — no results were updated.", "the launch fault announces a failure outcome");
             Assert.True(mutated);
             Assert.False(viewModel.IsBusy);
         });
@@ -298,7 +298,7 @@ public class TemplatePaneViewModelTests
             viewModel.ScanCommand.Execute(null);
 
             Assert.False(viewModel.IsBusy);
-            Assert.Equal("Search handler is not available", viewModel.Status);
+            Assert.Equal("The clash search handler is not available (the plugin may have stopped).", viewModel.Status);
         });
     }
 
@@ -313,7 +313,7 @@ public class TemplatePaneViewModelTests
             viewModel.ScanCommand.Execute(null);
 
             Assert.False(viewModel.IsBusy);
-            Assert.Equal("Search handler is not available", viewModel.Status);
+            Assert.Equal("The clash search handler is not available (the plugin may have stopped).", viewModel.Status);
         });
     }
 
@@ -328,7 +328,7 @@ public class TemplatePaneViewModelTests
             viewModel.ScanCommand.Execute(null);
 
             Assert.False(viewModel.IsBusy);
-            Assert.Equal("Clash search failed", viewModel.Status);
+            Assert.Equal("Clash search failed — no results were updated.", viewModel.Status);
         });
     }
 

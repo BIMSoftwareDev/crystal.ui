@@ -13,27 +13,41 @@ public sealed class PluginApplication : IExternalApplication
 {
     public const string ClashPaneTitle = "Clash search";
 
-    private static ClashSearchHandler? _searchHandler;
+    // Instance state (round-16 F16-ARCH-07): the handler, its log path and the trace
+    // listener live on the application instance Revit creates, not in process-global
+    // statics - a first caller on a background thread can no longer win the slot, and
+    // OnShutdown clears every handle this session set.
+    private ClashSearchHandler? _searchHandler;
 
     /// <summary>The clash-search <see cref="ExternalEvent"/> handler, created once on the Revit
     /// UI thread by <see cref="InitializeSearchHandler"/> (called from startup, before any use)
     /// and kept alive for the session. Reading it before initialization is a programming error:
     /// the handler captures the creating thread's <c>Dispatcher</c>, so a lazily created handler
     /// on a background thread would marshal aborts to the wrong (or no) dispatcher.</summary>
-    internal static ClashSearchHandler SearchHandler => _searchHandler
+    internal ClashSearchHandler SearchHandler => _searchHandler
         ?? throw new InvalidOperationException("SearchHandler is not initialized; call InitializeSearchHandler from OnStartup (Revit UI thread) first.");
 
     /// <summary>Creates the handler on the calling thread, which must be the Revit UI thread
-    /// (startup). Idempotent: later calls keep the first handler.</summary>
-    internal static void InitializeSearchHandler() => _searchHandler ??= new ClashSearchHandler();
+    /// (startup). Idempotent: later calls keep the first handler. The dispatcher assertion
+    /// fails fast instead of letting the first caller win on a background thread
+    /// (round-16 F16-ARCH-07).</summary>
+    internal void InitializeSearchHandler()
+    {
+        if (System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread) is null)
+        {
+            throw new InvalidOperationException("ClashSearchHandler must be created on the Revit UI thread (no dispatcher on the calling thread); create it from PluginApplication.OnStartup.");
+        }
 
-    private static TraceListener? _traceListener;
+        _searchHandler ??= new ClashSearchHandler();
+    }
 
-    private static string? _traceLogPath;
+    private TraceListener? _traceListener;
+
+    private string? _traceLogPath;
 
     // Trace.AutoFlush as found at registration, restored on stop (round-14 F14-CON-04):
     // setting it is process-global and must not outlive the plugin in the host process.
-    private static bool? _priorTraceAutoFlush;
+    private bool? _priorTraceAutoFlush;
 
     public Result OnStartup(UIControlledApplication application)
     {
@@ -81,10 +95,16 @@ public sealed class PluginApplication : IExternalApplication
             _priorTraceAutoFlush = null;
         }
 
+        // Clear every other session handle (round-16 F16-ARCH-07): stale owner HWNDs and
+        // the log path must not survive the plugin in the host process.
+        _traceLogPath = null;
+        CrystalDialogs.DefaultOwnerHandle = IntPtr.Zero;
+        UiTheme.MainWindowHandle = IntPtr.Zero;
+
         return Result.Succeeded;
     }
 
-    private static string? RegisterTraceListener()
+    private string? RegisterTraceListener()
     {
         if (_traceListener is not null)
         {

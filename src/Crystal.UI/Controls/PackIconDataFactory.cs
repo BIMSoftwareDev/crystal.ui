@@ -55,6 +55,10 @@ namespace Crystal.UI.Controls
         /// mirrors the mask/clone counters so cache growth is measurable in tests).</summary>
         internal static int CachedGeometryCount => _geometryCache.Count;
 
+        // One-time missing-icon diagnostic (round-16 F16-UP-09): a subset Icons.json
+        // that lacks a kind renders blank glyphs silently; warn once per process.
+        private static int _missingIconWarningShown;
+
 
         /// <summary>Loads the icon index from the embedded <c>Icons.json</c> resource, returning an empty dictionary when the resource is missing.</summary>
         public static Dictionary<PackIconKind, string> CreateIcons()
@@ -96,7 +100,14 @@ namespace Crystal.UI.Controls
                 return false;
             }
 
-            return GetDataIndex().TryGetValue(kind, out pathData) && !string.IsNullOrEmpty(pathData);
+            var found = GetDataIndex().TryGetValue(kind, out pathData) && !string.IsNullOrEmpty(pathData);
+            if (!found && Interlocked.Exchange(ref _missingIconWarningShown, 1) == 0)
+            {
+                System.Diagnostics.Trace.TraceWarning(
+                    $"Crystal.UI: no path data for icon kind '{kind}'; it renders blank. Icon-subset builds must include every kind referenced by the used styles (see tools/trim_icons.py).");
+            }
+
+            return found;
         }
 
         /// <summary>

@@ -25,15 +25,18 @@ namespace Crystal.UI.Theming
             if (element is null)
                 return;
 
-            if (HasCrystalTheme(Application.Current?.Resources) || HasCrystalTheme(element.Resources))
-                return;
-
+            // Affinity first (round-16 F16-ARCH-12): the Dispatcher property read itself
+            // is safe off-thread; the resource walk below touches the element's merged
+            // dictionaries, which the owning thread may be mutating concurrently.
             var dispatcher = element.Dispatcher;
             if (!dispatcher.CheckAccess())
             {
                 System.Diagnostics.Trace.TraceWarning("Crystal.UI: skipping the fallback theme insertion from a thread that does not own the element's dispatcher.");
                 return;
             }
+
+            if (HasCrystalTheme(Application.Current?.Resources) || HasCrystalTheme(element.Resources))
+                return;
 
             if (_sharedFallbackTheme is null || !_sharedFallbackTheme.TryGetTarget(out var fallbackTheme))
             {
@@ -45,24 +48,30 @@ namespace Crystal.UI.Theming
             element.Resources.MergedDictionaries.Insert(0, fallbackTheme);
         }
 
-        private static bool HasCrystalTheme(ResourceDictionary? dictionary) =>
-            HasCrystalTheme(dictionary, new HashSet<ResourceDictionary>());
-
-        private static bool HasCrystalTheme(ResourceDictionary? dictionary, HashSet<ResourceDictionary> visited)
+        private static bool HasCrystalTheme(ResourceDictionary? dictionary)
         {
-            // A cyclic MergedDictionaries graph (a dictionary merging itself or an ancestor) must not
-            // recurse forever (round-7 F7-ARCH-07).
-            if (dictionary is null || !visited.Add(dictionary))
+            if (dictionary is null)
                 return false;
 
-            if (dictionary is CrystalTheme)
-                return true;
-
-            var merged = dictionary.MergedDictionaries;
-            for (var i = merged.Count - 1; i >= 0; i--)
+            // Iterative walk (round-16 F16-ARCH-06): a deep merged chain must not
+            // recurse to a process-fatal stack overflow, and the visited set keeps a
+            // cyclic graph (round-7 F7-ARCH-07) from looping forever. Existence only,
+            // so visit order does not matter here.
+            var visited = new HashSet<ResourceDictionary>();
+            var pending = new Stack<ResourceDictionary>();
+            pending.Push(dictionary);
+            while (pending.Count > 0)
             {
-                if (HasCrystalTheme(merged[i], visited))
+                var current = pending.Pop();
+                if (!visited.Add(current))
+                    continue;
+
+                if (current is CrystalTheme)
                     return true;
+
+                var merged = current.MergedDictionaries;
+                for (var i = 0; i < merged.Count; i++)
+                    pending.Push(merged[i]);
             }
 
             return false;

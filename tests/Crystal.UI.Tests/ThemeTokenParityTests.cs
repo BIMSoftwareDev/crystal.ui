@@ -103,6 +103,84 @@ public class ThemeTokenParityTests
     }
 
     [Fact]
+    public void Light_palette_families_decrease_in_luminance_by_step()
+    {
+        // Direction rule documented in Palette.Light.xaml (round-16 F16-DSGN-04):
+        // inside every Light family, relative luminance strictly decreases 0..n.
+        AssertPaletteMonotonic("Palette/Palette.Light.xaml", static family => false);
+    }
+
+    [Fact]
+    public void Dark_palette_families_follow_the_documented_direction()
+    {
+        // Direction rule documented in Palette.Dark.xaml (round-16 F16-DSGN-04):
+        // Neutral and every Display.* family strictly increase by step on the dark
+        // scale; the base chromatic families strictly decrease, like every Light family.
+        AssertPaletteMonotonic(
+            "Palette/Palette.Dark.xaml",
+            static family => family == "Neutral" || family.StartsWith("Display.", StringComparison.Ordinal));
+    }
+
+    private static void AssertPaletteMonotonic(string relativePath, Func<string, bool> shouldIncrease)
+    {
+        var families = new Dictionary<string, SortedDictionary<int, double>>(StringComparer.Ordinal);
+        foreach (var pair in Colors(relativePath))
+        {
+            var segments = pair.Key.Substring("Crystal.Palette.".Length).Split('.');
+            if (!int.TryParse(segments[segments.Length - 1], out var step))
+            {
+                continue;
+            }
+
+            var family = string.Join(".", segments.Take(segments.Length - 1));
+            if (!families.TryGetValue(family, out var steps))
+            {
+                steps = new SortedDictionary<int, double>();
+                families[family] = steps;
+            }
+
+            steps[step] = RelativeLuminance(pair.Value);
+        }
+
+        Assert.True(families.Count == 28, $"{relativePath}: expected 28 palette families, got {families.Count}");
+
+        foreach (var pair in families)
+        {
+            var steps = pair.Value;
+            Assert.Equal(Enumerable.Range(0, steps.Count).ToArray(), steps.Keys.ToArray());
+            var values = steps.Values.ToArray();
+            for (var i = 1; i < values.Length; i++)
+            {
+                if (shouldIncrease(pair.Key))
+                {
+                    Assert.True(values[i] > values[i - 1], $"{relativePath} {pair.Key}: luminance must strictly increase at step {i}");
+                }
+                else
+                {
+                    Assert.True(values[i] < values[i - 1], $"{relativePath} {pair.Key}: luminance must strictly decrease at step {i}");
+                }
+            }
+        }
+    }
+
+    private static double RelativeLuminance(string hex)
+    {
+        var digits = hex.TrimStart('#');
+        if (digits.Length == 8)
+        {
+            digits = digits.Substring(2);
+        }
+
+        double Channel(int offset)
+        {
+            var srgb = Convert.ToInt32(digits.Substring(offset, 2), 16) / 255.0;
+            return srgb <= 0.04045 ? srgb / 12.92 : Math.Pow((srgb + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Channel(0) + 0.7152 * Channel(2) + 0.0722 * Channel(4);
+    }
+
+    [Fact]
     public void Light_scheme_only_references_light_palette_colors()
     {
         var palette = Keys("Palette/Palette.Light.xaml");

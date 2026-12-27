@@ -16,7 +16,7 @@
 
     <StackPanel MaxWidth="1120">
         <localcontrols:DemoSection Title="Clash rules editor (plugin composite)"
-                                   Description="List of clash rules: an enable switch, severity as a tag, description and removal. An &quot;Add rule&quot; button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Critical = bodies intersect; Needs review = soft clash (clearance under tolerance)."
+                                   Description="List of clash rules: an enable switch, severity as a tag, description and removal. An &quot;Add rule&quot; button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review."
                                    Margin="0,0,0,20">
             <localcontrols:DemoSection.HeaderContent>
                 <Button Content="Add rule"

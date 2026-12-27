@@ -234,47 +234,47 @@ The **`Crystal.UI.Demo`** project serves as living documentation and a sandbox f
 - an inspector button **`</>`** next to any example (based on `ShowMeTheXAML` and `AvalonEdit`) for viewing and copying the ready XAML markup;
 - instant checking of components in the **Light / Dark / High Contrast** themes and at different **BaseRadius** presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/1.png" alt="Screen 1" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/2.png" alt="Screen 2" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/3.png" alt="Screen 3" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/4.png" alt="Screen 4" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/5.png" alt="Screen 5" />
-<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/6.png" alt="Screen 6" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/1.png" alt="Demo home page" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/2.png" alt="Button page" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/3.png" alt="Card page" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/4.png" alt="Input page" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/5.png" alt="TreeView page" />
+<img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/6.png" alt="Snackbar page" />
 ---
 
 ## Showcase: clash detection plugin windows (`samples/CrystalClashRevitDemo`)
 
 The demo windows of a hypothetical Revit plugin **ClashCheck**, assembled only from the library's controls and tokens:
-clash search, a results grid, an item card and a rules editor in the dark theme.
+clash search, a results grid, a clash card and a rules editor in the dark theme.
 XAML sources are in `samples/CrystalClashRevitDemo/Windows`, HTML previews are in
 `samples/CrystalClashRevitDemo/preview`, the gallery is `samples/CrystalClashRevitDemo/screenshots.html`.
 
 <table>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Clash search" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
 <td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
 <td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Check rules, dark theme" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
 ### Composites for plugins (`Crystal.UI.Demo`)
 
 Ready-made composite blocks from the demo application (no new controls — only `Card`, `Tag`, `Badge`,
-`TreeView`, `ListView`, `CheckBox`, `Button`): a model browser, a rules editor and an item card.
+`TreeView`, `ListView`, `CheckBox`, `Button`): a model browser, a rules editor and a clash card.
 HTML previews are in `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/model-browser.png" alt="Model browser" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/rules-editor.png" alt="Check rules editor" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/element-card.png" alt="Element card" /></td>
+<td><img src="https://github.com/BIMSoftwareDev/crystal.ui/raw/main/docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

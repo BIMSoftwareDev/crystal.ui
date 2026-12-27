@@ -214,12 +214,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 - кнопка-инспектор **`</>`** рядом с любым примером (на базе `ShowMeTheXAML` и `AvalonEdit`) для просмотра и копирования готовой XAML-разметки;
 - мгновенная проверка компонентов в темах **Light / Dark / High Contrast** и при разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="docs/1.png" alt="Экран 1" />
-<img src="docs/2.png" alt="Экран 2" />
-<img src="docs/3.png" alt="Экран 3" />
-<img src="docs/4.png" alt="Экран 4" />
-<img src="docs/5.png" alt="Экран 5" />
-<img src="docs/6.png" alt="Экран 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## Витрина: окна плагина поиска коллизий (`samples/CrystalClashRevitDemo`)
@@ -231,12 +231,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Поиск коллизий" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Результаты проверки" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Карточка объекта" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Правила проверки, тёмная тема" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -248,13 +248,13 @@ HTML-превью — в `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="Браузер модели" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="Редактор правил проверки" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Карточка объекта" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

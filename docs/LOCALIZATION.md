@@ -186,8 +186,14 @@ neutral English). Regional spellings without their own satellite resolve to the 
 - READMEs: 12 of the 21 UI languages have a localized README (en, ru, de, fr, it, es, ja, ko, pl,
   pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
   English README.
-- Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English, by design — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
+- Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
+- Values bound through converters follow the binding culture: the public numeric converters
+  (`MathConverter`, `BrushOpacityConverter`) parse and format with the culture the binding
+  supplies (round-16 F16-I18N-05), so a bound numeric string keeps the user's decimal
+  separator; the template's tolerance box is the documented exception — it parses
+  invariantly on purpose (see the template README). `CrystalStrings.Get` fails loud on a
+  missing or whitespace key (round-16 F16-I18N-03) instead of returning the key itself.
 - The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
 - Routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from
   `CrystalStrings` when the command's type is first touched (round-12 F12-I18N-03): set

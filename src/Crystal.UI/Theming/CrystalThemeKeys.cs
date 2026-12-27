@@ -1180,6 +1180,12 @@ namespace Crystal.UI.Theming
             public const string IconSizeSm = "Crystal.Icon.Size.Sm";
             /// <summary>Theme key of the <c>Crystal.Icon.Size.Xs</c> size metric.</summary>
             public const string IconSizeXs = "Crystal.Icon.Size.Xs";
+            /// <summary>Theme key of the <c>Crystal.Icon.Size.Xxs</c> size metric.</summary>
+            public const string IconSizeXxs = "Crystal.Icon.Size.Xxs";
+            /// <summary>Theme key of the <c>Crystal.Icon.Size.Lg</c> size metric.</summary>
+            public const string IconSizeLg = "Crystal.Icon.Size.Lg";
+            /// <summary>Theme key of the <c>Crystal.Icon.Size.Xl</c> size metric.</summary>
+            public const string IconSizeXl = "Crystal.Icon.Size.Xl";
 
             /// <summary>Theme key of the <c>Crystal.ToolTip.MaxWidth</c> size metric.</summary>
             public const string ToolTipMaxWidth = "Crystal.ToolTip.MaxWidth";

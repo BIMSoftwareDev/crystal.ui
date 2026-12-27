@@ -100,7 +100,7 @@ public partial class ClashResultsWindow : CrystalWindow
             var detail = SearchLogPath is { } logPath
                 ? $" Details were written to the clash search log ({logPath})."
                 : string.Empty;
-            ShowSnackbar($"Could not save the report. Close the file in Excel and try again.{detail}", SnackbarKind.Error);
+            ShowSnackbar($"Could not save the report.{detail} If the file is open in Excel, close it and try again.", SnackbarKind.Error);
         }
         finally
         {
@@ -140,7 +140,7 @@ public partial class ClashResultsWindow : CrystalWindow
         if (RescanRequested is null)
         {
             // Shown without a ViewModel (no subscriber): say so instead of failing silently.
-            ShowSnackbar("Reopen the search from the clash pane to rescan.", SnackbarKind.Warning);
+            ShowSnackbar("Reopen the search from the clash pane to run the clash search again.", SnackbarKind.Warning);
             return;
         }
 

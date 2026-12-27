@@ -215,12 +215,12 @@ Projekt **`Crystal.UI.Demo`** służy jako żywa dokumentacja i piaskownica syst
 - przycisk inspektora **`</>`** obok każdego przykładu (oparty na `ShowMeTheXAML` i `AvalonEdit`) do oglądania i kopiowania gotowego znacznika XAML;
 - natychmiastowa weryfikacja komponentów w motywach **Light / Dark / High Contrast** i przy różnych presetach **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="docs/1.png" alt="Ekran 1" />
-<img src="docs/2.png" alt="Ekran 2" />
-<img src="docs/3.png" alt="Ekran 3" />
-<img src="docs/4.png" alt="Ekran 4" />
-<img src="docs/5.png" alt="Ekran 5" />
-<img src="docs/6.png" alt="Ekran 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## Wizytówka: okna wtyczki wykrywania kolizji (`samples/CrystalClashRevitDemo`)
@@ -232,12 +232,12 @@ wyszukiwanie kolizji, tabela wyników, karta elementu i edytor reguł w ciemnym 
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Wyszukiwanie kolizji" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Wyniki sprawdzenia" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Karta elementu" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Reguły sprawdzenia, ciemny motyw" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -249,13 +249,13 @@ Podglądy HTML są w `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="Przeglądarka modelu" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="Edytor reguł sprawdzenia" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Karta elementu" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

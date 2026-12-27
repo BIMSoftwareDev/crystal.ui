@@ -6,7 +6,8 @@ using System.Windows;
 namespace Crystal.UI.Theming
 {
     /// <summary>
-    /// Resource dictionary that loads each source URI once per thread and merges a private copy of
+    /// Resource dictionary that loads each source URI once per process into a bounded LRU cache
+    /// (round-16 F16-ARCH-05) and merges a private copy of
     /// the shared snapshot into every instance that asks for the same URI. The cached snapshot
     /// itself never escapes (F10-ARCH-02), so no consumer can mutate another instance's view by
     /// editing an entry through <c>MergedDictionaries</c>. Copies are shallow and flattened
@@ -16,14 +17,22 @@ namespace Crystal.UI.Theming
     /// </summary>
     public sealed class SharedResourceDictionary : ResourceDictionary
     {
-        // Bounded retention (round-11 F11-ARCH-03, refined round-15 F15-PERF-13):
-        // past MaxCachedSnapshots a single entry is evicted; snapshots reload lazily.
+        // Bounded retention (round-11 F11-ARCH-03, refined round-15 F15-PERF-13,
+        // made process-wide round-16 F16-ARCH-05): past MaxCachedSnapshots the
+        // least-recently-used entry is evicted; snapshots reload lazily. The bound is
+        // process-wide (not per thread), so aggregate retention stays capped no matter
+        // how many threads touch the cache; snapshots themselves never escape, only
+        // per-instance copies are merged, so sharing the read-only snapshot across
+        // threads under the cache lock is safe.
         private const int MaxCachedSnapshots = 64;
 
-        // Per-thread by design: WPF resource dictionaries are thread-affine, so no lock is needed.
-        // Snapshots are retained per thread (one per theme URI), bounded as above.
-        [ThreadStatic]
-        private static Dictionary<Uri, ResourceDictionary>? _sharedCache;
+        private static readonly Dictionary<Uri, ResourceDictionary> _sharedCache = new();
+
+        private static readonly Dictionary<Uri, LinkedListNode<Uri>> _cacheNodes = new();
+
+        private static readonly LinkedList<Uri> _cacheOrder = new();
+
+        private static readonly object _cacheLock = new();
 
         // Transitive merged-descendant closure per snapshot, computed once (F10-PERF-06): snapshot
         // graphs do not change after a successful load, so the cycle verdict stays valid.
@@ -89,37 +98,29 @@ namespace Crystal.UI.Theming
                         return;
                     }
 
-                    _sharedCache ??= new Dictionary<Uri, ResourceDictionary>();
-
-                    if (!_sharedCache.TryGetValue(value, out var cached))
+                    if (!TryGetSnapshot(value, out var cached))
                     {
                         // Load into a separate snapshot and cycle-check it BEFORE caching
                         // (round-11 F11-ARCH-03): a rolled-back cyclic graph must not stay
                         // cached, or the next request would merge the poisoned snapshot.
-                        // A reentrant request during the load loads its own complete
-                        // snapshot (theme file graphs are acyclic), and a failed load
-                        // caches nothing. The cache never holds a requesting instance.
-                        cached = new ResourceDictionary();
-                        cached.Source = value;
+                        // The load runs outside the cache lock (it may parse for a while
+                        // and reenter through nested dictionary loads); a racing insert
+                        // wins and this load is discarded. The cache never holds a
+                        // requesting instance.
+                        var loaded = new ResourceDictionary();
+                        loaded.Source = value;
 
                         // Transitive cycle guard: never merge a snapshot whose merged descendants
                         // already contain this instance (A->B->A would loop resource lookups).
-                        if (ContainsTransitively(cached, this))
+                        if (ContainsTransitively(loaded, this))
                             throw new InvalidOperationException(
                                 $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
 
-                        // Trim back to the bound one entry at a time (round-15 F15-PERF-13):
-                        // never a wholesale clear of every other theme snapshot.
-                        while (_sharedCache.Count >= MaxCachedSnapshots)
-                        {
-                            foreach (var stale in _sharedCache.Keys)
-                            {
-                                _sharedCache.Remove(stale);
-                                break;
-                            }
-                        }
+                        cached = InsertSnapshot(value, loaded);
 
-                        _sharedCache[value] = cached;
+                        if (ContainsTransitively(cached, this))
+                            throw new InvalidOperationException(
+                                $"Crystal.UI: resource dictionary cycle detected: '{value}' (transitively) contains this dictionary; the source change was rolled back.");
                     }
                     else if (ContainsTransitively(cached, this))
                     {
@@ -173,10 +174,16 @@ namespace Crystal.UI.Theming
         // the copy throws the same rollback InvalidOperationException as a cycle.
         private const int MaxCopyWork = 100_000;
 
-        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target) =>
-            CopyEntries(source, target, new HashSet<ResourceDictionary>(), new int[1]);
+        // Depth bound (round-16 F16-ARCH-06): the work budget caps total work but not
+        // depth, and a deep acyclic merged chain would overflow the process stack
+        // before the budget trips. Past the bound the copy throws into the setter's
+        // existing rollback path.
+        private const int MaxCopyDepth = 256;
 
-        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target, HashSet<ResourceDictionary> path, int[] budget)
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target) =>
+            CopyEntries(source, target, new HashSet<ResourceDictionary>(), new int[1], 0);
+
+        private static void CopyEntries(ResourceDictionary source, ResourceDictionary target, HashSet<ResourceDictionary> path, int[] budget, int depth)
         {
             // Flatten in lookup-precedence order: earlier merged dictionaries are overridden by
             // later ones, and the dictionary's own entries win last.
@@ -193,6 +200,11 @@ namespace Crystal.UI.Theming
                 throw new InvalidOperationException("Crystal.UI: the theme snapshot contains a cyclic merged-dictionary graph; refusing to copy it.");
             }
 
+            if (depth > MaxCopyDepth)
+            {
+                throw new InvalidOperationException("Crystal.UI: the theme snapshot exceeds the merged-dictionary depth bound (256); refusing to copy it.");
+            }
+
             if (++budget[0] > MaxCopyWork)
             {
                 throw new InvalidOperationException("Crystal.UI: the theme snapshot copy exceeded its work budget (possible diamond merged graph); refusing to copy it.");
@@ -201,7 +213,7 @@ namespace Crystal.UI.Theming
             try
             {
                 foreach (var merged in source.MergedDictionaries)
-                    CopyEntries(merged, target, path, budget);
+                    CopyEntries(merged, target, path, budget, depth + 1);
             }
             finally
             {
@@ -241,8 +253,65 @@ namespace Crystal.UI.Theming
                 return result;
             });
 
-        /// <summary>Drops every dictionary cached on the current thread. The startup measurement clears the
+        private static bool TryGetSnapshot(Uri uri, out ResourceDictionary snapshot)
+        {
+            lock (_cacheLock)
+            {
+                if (_cacheNodes.TryGetValue(uri, out var node))
+                {
+                    // Access-ordered (round-16 F16-ARCH-05): a hit makes the entry most-recently-used.
+                    _cacheOrder.Remove(node);
+                    _cacheOrder.AddLast(node);
+                    snapshot = _sharedCache[uri];
+                    return true;
+                }
+            }
+
+            snapshot = null!;
+            return false;
+        }
+
+        private static ResourceDictionary InsertSnapshot(Uri uri, ResourceDictionary snapshot)
+        {
+            lock (_cacheLock)
+            {
+                if (_sharedCache.TryGetValue(uri, out var existing))
+                {
+                    // A racing insert won while this snapshot loaded outside the lock:
+                    // keep the stored instance so every sharer copies the same graph.
+                    var existingNode = _cacheNodes[uri];
+                    _cacheOrder.Remove(existingNode);
+                    _cacheOrder.AddLast(existingNode);
+                    return existing;
+                }
+
+                // Trim back to the bound one entry at a time (round-15 F15-PERF-13),
+                // least-recently-used first (round-16 F16-ARCH-05): never a wholesale
+                // clear of every other theme snapshot.
+                while (_sharedCache.Count >= MaxCachedSnapshots)
+                {
+                    var first = _cacheOrder.First!;
+                    _cacheOrder.RemoveFirst();
+                    _cacheNodes.Remove(first.Value);
+                    _sharedCache.Remove(first.Value);
+                }
+
+                _cacheNodes[uri] = _cacheOrder.AddLast(uri);
+                _sharedCache[uri] = snapshot;
+                return snapshot;
+            }
+        }
+
+        /// <summary>Drops every cached snapshot (process-wide). The startup measurement clears the
         /// cache so a theme build is timed the way the first theme in a process is built.</summary>
-        internal static void ClearCache() => _sharedCache?.Clear();
+        internal static void ClearCache()
+        {
+            lock (_cacheLock)
+            {
+                _sharedCache.Clear();
+                _cacheNodes.Clear();
+                _cacheOrder.Clear();
+            }
+        }
     }
 }

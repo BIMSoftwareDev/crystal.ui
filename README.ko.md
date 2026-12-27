@@ -214,12 +214,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 - 각 예제 옆의 인스펙터 버튼 **`</>`**(`ShowMeTheXAML`과 `AvalonEdit` 기반)로 바로 사용할 수 있는 XAML 마크업을 보고 복사;
 - **Light / Dark / High Contrast** 테마와 다양한 **BaseRadius** 프리셋(`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`)에서 컴포넌트를 즉시 확인.
 
-<img src="docs/1.png" alt="화면 1" />
-<img src="docs/2.png" alt="화면 2" />
-<img src="docs/3.png" alt="화면 3" />
-<img src="docs/4.png" alt="화면 4" />
-<img src="docs/5.png" alt="화면 5" />
-<img src="docs/6.png" alt="화면 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## 쇼케이스: 간섭 검사 플러그인 윈도우 (`samples/CrystalClashRevitDemo`)
@@ -231,12 +231,12 @@ XAML 소스는 `samples/CrystalClashRevitDemo/Windows`, HTML 미리보기는
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="간섭 검색" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="검사 결과" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="요소 카드" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="검사 규칙, 다크 테마" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -248,13 +248,13 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="모델 브라우저" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="검사 규칙 편집기" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="요소 카드" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

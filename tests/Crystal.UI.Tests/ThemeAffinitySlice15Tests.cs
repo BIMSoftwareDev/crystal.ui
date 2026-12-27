@@ -73,4 +73,23 @@ public class ThemeAffinitySlice15Tests
                 && !string.IsNullOrEmpty(pathData));
         });
     }
+
+    [Fact]
+    public void Theme_configuration_setters_fail_off_the_owning_dispatcher()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-16 F16-ARCH-02: the theme captures its creating dispatcher at
+            // initialization; configuration setters verify it after the equality
+            // early-out, so a cross-thread change fails instead of mutating shared
+            // theme state behind the owner's back.
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+
+            var radiusFailure = Assert.Throws<AggregateException>(() => Task.Run(() => theme.BaseRadius = 8).Wait());
+            Assert.IsAssignableFrom<InvalidOperationException>(radiusFailure.InnerException);
+
+            var controlsFailure = Assert.Throws<AggregateException>(() => Task.Run(() => theme.IncludeControls = false).Wait());
+            Assert.IsAssignableFrom<InvalidOperationException>(controlsFailure.InnerException);
+        });
+    }
 }

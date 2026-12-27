@@ -16,7 +16,7 @@ namespace CrystalRevitPlugin;
 /// </summary>
 public sealed class ClashPaneViewModel : INotifyPropertyChanged
 {
-    private readonly ClashScanService _service = new();
+    private readonly ClashScanService _service;
     private CancellationTokenSource? _cts;
     private readonly object _ctsLock = new();
 
@@ -26,6 +26,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     private readonly Dispatcher? _uiDispatcher;
     private readonly string? _searchLogPath;
     private int _phase2RunningFlag;
+
+    // One-time no-raiser warning (round-16 F16-ARCH-13): tests/design-time/goldens construct
+    // without a raiser legitimately, so the trace warning fires once per process, not per instance.
+    private static int _noRaiserWarningShown;
     private bool _tornDown;
     private string _setA = "Walls and floors";
     private string _setB = "Pipes and ducts";
@@ -61,17 +65,20 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     internal ClashPaneViewModel(
         Func<ClashPaneViewModel, ClashScanInput, RaiseOutcome>? externalSearchRaiser,
         Action<ClashPaneViewModel>? pendingRemover,
-        string? searchLogPath)
+        string? searchLogPath,
+        ClashScanService? service = null)
     {
         _uiDispatcher = Dispatcher.FromThread(Thread.CurrentThread);
         _searchLogPath = searchLogPath;
+        _service = service ?? new ClashScanService();
         ExternalSearchRaiser = externalSearchRaiser;
         PendingRemover = pendingRemover;
-        if (externalSearchRaiser is null)
+        if (externalSearchRaiser is null && Interlocked.Exchange(ref _noRaiserWarningShown, 1) == 0)
         {
-            // Loud by trace, not silent (round-14 F14-ARCH-11): without PluginApplication's
-            // injected raiser this instance has no handler. Outside Revit (tests, design
-            // time, goldens) that is legitimate and the direct path runs instead.
+            // Loud by trace, not silent (round-14 F14-ARCH-11), once per process
+            // (round-16 F16-ARCH-13): without PluginApplication's injected raiser this
+            // instance has no handler. Outside Revit (tests, design time, goldens) that
+            // is legitimate and the direct path runs instead.
             System.Diagnostics.Trace.TraceWarning("ClashPaneViewModel created without an injected search raiser: clash searches run on the direct path; inside Revit, PluginApplication must inject the handler delegates before creating panes.");
         }
         ScanCommand = new RelayCommand(_ => _ = RunScanObservedAsync(), _ => !IsBusy);
@@ -122,7 +129,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         if (IsBusy)
         {
-            Status = "A clash search is already running";
+            Status = "A clash search is already running.";
             MessageQueue.Enqueue("A clash search is already running \u2014 wait for it to finish or cancel it first.", SnackbarKind.Warning);
             return;
         }
@@ -148,7 +155,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
-                Status = "Clash search failed";
+                Status = "Clash search failed — no results were updated.";
                 MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
                 return;
             }
@@ -177,19 +184,19 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 IsBusy = false;
                 if (outcome == RaiseOutcome.Unavailable)
                 {
-                    Status = "Search handler is not available";
+                    Status = "The clash search handler is not available (the plugin may have stopped).";
                     MessageQueue.Enqueue("The clash search handler is not available (the plugin may have stopped). Restart the plugin in Revit, then run the search again.", SnackbarKind.Error);
                 }
                 else if (outcome == RaiseOutcome.Faulted)
                 {
-                    Status = "Clash search failed";
+                    Status = "Clash search failed — no results were updated.";
                     MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
                 }
                 else
                 {
                     // Denied (an event is already pending): say so instead of running outside
                     // the API context on a direct fallback.
-                    Status = "Revit is busy right now";
+                    Status = "Revit is busy right now.";
                     MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
                 }
             }
@@ -215,12 +222,12 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
             var wasBusy = IsBusy;
-            AbortSearch("Clash search failed", SnackbarKind.Error, ScanFailedStatus);
+            AbortSearch("Clash search failed — no results were updated.", SnackbarKind.Error, ScanFailedStatus);
             if (!wasBusy)
             {
                 // AbortSearch releases a raise-time busy flag; when the fault happened before
                 // busy was ever set it early-returns, so still announce the outcome here.
-                Status = "Clash search failed";
+                Status = "Clash search failed — no results were updated.";
                 try
                 {
                     MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
@@ -239,21 +246,21 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(SetA) || string.IsNullOrWhiteSpace(SetB))
         {
-            Status = "Select both element sets";
+            Status = "Select both element sets (A and B) before running the clash search.";
             MessageQueue.Enqueue("Select both element sets (A and B) before running the clash search.", SnackbarKind.Error);
             return false;
         }
 
         if (string.Equals(NormalizeSetName(SetA), NormalizeSetName(SetB), StringComparison.OrdinalIgnoreCase))
         {
-            Status = "Select two different element sets";
+            Status = "Element sets A and B must be different — a set cannot be clashed against itself.";
             MessageQueue.Enqueue("Element sets A and B must be different \u2014 a set cannot be clashed against itself.", SnackbarKind.Error);
             return false;
         }
 
         if (!ToleranceValidation.TryParseTolerance(Tolerance, out var tolerance))
         {
-            Status = "Invalid tolerance";
+            Status = $"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".";
             MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
             return false;
         }
@@ -486,10 +493,10 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             // (round-13 F13-CON-04).
             System.Diagnostics.Trace.TraceError("Clash search aborted: ExecuteSearchAsync was entered without a UI-thread dispatcher.");
             var wasBusy = IsBusy;
-            AbortSearch("Clash search failed", SnackbarKind.Error, ScanFailedStatus);
+            AbortSearch("Clash search failed — no results were updated.", SnackbarKind.Error, ScanFailedStatus);
             if (!wasBusy)
             {
-                Status = "Clash search failed";
+                Status = "Clash search failed — no results were updated.";
                 try
                 {
                     MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
@@ -593,7 +600,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
                 if (cancelled)
                 {
-                    Status = "Clash search cancelled";
+                    Status = "Clash search cancelled — no results were updated.";
                     MessageQueue.DismissCurrent();
                     MessageQueue.Enqueue(CancelledSnackbarText, SnackbarKind.Warning);
                     return;
@@ -602,7 +609,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 if (failure is not null)
                 {
                     System.Diagnostics.Trace.TraceError(failure.ToString());
-                    Status = "Clash search failed";
+                    Status = "Clash search failed — no results were updated.";
                     MessageQueue.DismissCurrent();
                     MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
                     return;
@@ -618,7 +625,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                 // F12-I18N-02): localized builds must select the plural form for their
                 // culture — see "Localizing the template" in docs/REVIT-PLUGIN.md.
                 var completeStatus = $"Clash search complete: {found!.Count.ToString(CultureInfo.CurrentCulture)} {(found.Count == 1 ? "clash" : "clashes")}";
-                Status = completeStatus + ".";
+                Status = completeStatus + " (simulated results).";
 
                 // Show the modeless results window owned by the Revit main window (so it stays above
                 // Revit and closes with it); recreated after the user closes it (Closed clears the field).
@@ -661,7 +668,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
             System.Diagnostics.Trace.TraceError(ex.ToString());
             void Fail()
             {
-                Status = "Clash search failed";
+                Status = "Clash search failed — no results were updated.";
                 MessageQueue.DismissCurrent();
                 MessageQueue.Enqueue(ScanFailedStatus, SnackbarKind.Error);
             }

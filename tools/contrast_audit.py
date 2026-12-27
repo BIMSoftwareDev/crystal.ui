@@ -265,7 +265,11 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float
             # silently discarding the opacity (round-15 F15-A11Y-06).
             color_fg = blend(color_fg, opacity_fg, color_bg)
         ratio = contrast(color_fg, color_bg)
-        status = "ok" if ratio >= threshold else "FAIL"
+        # Headroom warning (round-16 F16-DSGN-05): a passing pair within margin of the
+        # threshold is flagged WARN so palette drift toward the floor is visible in the
+        # log before it becomes a failure; WARN never fails the audit.
+        headroom = threshold + (0.1 if threshold >= AA_TEXT else 0.2)
+        status = "FAIL" if ratio < threshold else ("WARN" if ratio < headroom else "ok")
         rows.append((ratio, status, fg, bg, color_fg, color_bg))
         if ratio < threshold:
             problems.append(
@@ -423,7 +427,9 @@ def audit_coverage(name: str, scheme: dict[str, tuple[str, float]], used: set[st
     a new brush that ships in no pair fails here instead of silently escaping the audit."""
     keys = {k.removeprefix("Crystal.Brush.") for k in scheme}
     uncovered = sorted(k for k in keys - used if not _is_exempt(k))
-    print(f"== {name} coverage: {len(keys) - len(uncovered)} of {len(keys)} brushes in an audited pair or exempt")
+    exempt = sum(1 for k in keys if _is_exempt(k))
+    print(f"== {name} coverage: {len(keys) - len(uncovered)} of {len(keys)} brushes in an audited pair or exempt "
+          f"({len(used & keys)} paired, {exempt} exempt)")
     return [f"[{name}] brush in no audited pair and not exempt: {k}" for k in uncovered]
 
 
@@ -762,9 +768,10 @@ def main() -> int:
         problems.extend(audit(f"{name} non-text", palette, scheme, UI_PAIRS, AA_UI))
         pairs = STATE_PAIRS + [pair for pair in derived_state_pairs(scheme) if pair not in STATE_PAIRS]
         problems.extend(audit_states(name, palette, scheme, pairs, AA_TEXT))
-        if name == "Light":
-            used = {key for pair in text_pairs for key in pair} | {key for pair in UI_PAIRS for key in pair} | {key for pair in pairs for key in pair}
-            problems.extend(audit_coverage(name, scheme, used))
+        # Coverage runs for every scheme (round-16 F16-DSGN-05): a Light-only gate let
+        # Dark brushes escape the paired-or-exempt classification entirely.
+        used = {key for pair in text_pairs for key in pair} | {key for pair in UI_PAIRS for key in pair} | {key for pair in pairs for key in pair}
+        problems.extend(audit_coverage(name, scheme, used))
 
     problems.extend(audit_high_contrast())
 
@@ -776,7 +783,9 @@ def main() -> int:
 
     print("\nContrast: every audited text pair passes AA (4.5:1), every audited non-text pair passes 3:1, "
           "every audited state pair passes AA (4.5:1) and the High Contrast scheme maps every audited "
-          "brush to its pinned system colour, and every scheme brush is in an audited pair or a named exemption.")
+          "brush to its pinned system colour, and every brush in both the Light and Dark schemes is in an "
+          "audited pair or a named exemption (paired/exempt counts printed per scheme above; WARN rows pass "
+          "but sit within headroom margin of their threshold).")
     return 0
 
 

@@ -109,7 +109,7 @@
                                             Style="{StaticResource Crystal.Actionbar.MenuButton}"
                                             controls:ButtonAssist.Size="IconSm"
                                             controls:ButtonAssist.HasLeadingIcon="True"
-                                            controls:ButtonAssist.LeadingIconSize="12"
+                                            controls:ButtonAssist.LeadingIconSize="{DynamicResource Crystal.Icon.Size.Xs}"
                                             controls:ButtonAssist.LeadingIcon="X" />
 
                                     <ContentPresenter x:Name="PART_HeaderPresenter"

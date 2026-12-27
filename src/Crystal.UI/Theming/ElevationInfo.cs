@@ -118,8 +118,11 @@ namespace Crystal.UI.Theming
             // a stale instance whose applied variant differs from the global one must not leak
             // its scheme into this variant's shadows.
             var active = ThemeManager.ElevationTheme;
-            if (active is not null && variant == ThemeManager.Theme && active.AppliedVariant == variant && active.CurrentScheme is { } current)
-                return current;
+            // One volatile holder read (round-16 F16-ARCH-03): the (variant, scheme)
+            // pair below can never tear into a stale mix across a switch.
+            var snapshot = active?.AppliedSnapshot;
+            if (snapshot is not null && variant == ThemeManager.Theme && snapshot.Variant == variant)
+                return snapshot.Scheme;
 
             // Single-flight per variant (round-13 F13-ARCH-03): GetOrAdd only stores the Lazy;
             // evaluating it (on the creating thread, lock-free) is single-flight, so a

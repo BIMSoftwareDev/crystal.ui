@@ -213,12 +213,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 - 任何範例旁的檢查器按鈕 **`</>`**（基於 `ShowMeTheXAML` 與 `AvalonEdit`），用來檢視與複製現成的 XAML 標記；
 - 在 **Light / Dark / High Contrast** 主題與不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件。
 
-<img src="docs/1.png" alt="畫面 1" />
-<img src="docs/2.png" alt="畫面 2" />
-<img src="docs/3.png" alt="畫面 3" />
-<img src="docs/4.png" alt="畫面 4" />
-<img src="docs/5.png" alt="畫面 5" />
-<img src="docs/6.png" alt="畫面 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## 展示：碰撞檢測外掛視窗（`samples/CrystalClashRevitDemo`）
@@ -230,12 +230,12 @@ XAML 原始碼位於 `samples/CrystalClashRevitDemo/Windows`，HTML 預覽位於
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="碰撞搜尋" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="檢查結果" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="元素卡片" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="檢查規則，深色主題" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -247,13 +247,13 @@ HTML 預覽位於 `docs/preview/composites`。
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="模型瀏覽器" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="檢查規則編輯器" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="元素卡片" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

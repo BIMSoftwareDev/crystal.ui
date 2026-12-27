@@ -215,12 +215,12 @@ Il progetto **`Crystal.UI.Demo`** funge da documentazione vivente e da sandbox d
 - un pulsante ispettore **`</>`** accanto a ogni esempio (basato su `ShowMeTheXAML` e `AvalonEdit`) per vedere e copiare il markup XAML pronto all'uso;
 - verifica istantanea dei componenti nei temi **Light / Dark / High Contrast** e con diversi preset di **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="docs/1.png" alt="Schermata 1" />
-<img src="docs/2.png" alt="Schermata 2" />
-<img src="docs/3.png" alt="Schermata 3" />
-<img src="docs/4.png" alt="Schermata 4" />
-<img src="docs/5.png" alt="Schermata 5" />
-<img src="docs/6.png" alt="Schermata 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## Vetrina: finestre del plugin di rilevamento interferenze (`samples/CrystalClashRevitDemo`)
@@ -232,12 +232,12 @@ I sorgenti XAML sono in `samples/CrystalClashRevitDemo/Windows`, le anteprime HT
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Ricerca interferenze" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Risultati della verifica" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Scheda dell'elemento" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Regole della verifica, tema scuro" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -249,13 +249,13 @@ Le anteprime HTML sono in `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="Browser del modello" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="Editor delle regole di verifica" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Scheda dell'elemento" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

@@ -7,8 +7,10 @@ namespace Crystal.UI.Tests;
 
 /// <summary>
 /// SharedResourceDictionary transaction facts (round-11 F11-ARCH-03): a cyclic snapshot is
-/// detected before caching and rolled back, the per-thread cache is bounded, and a null
-/// Source clears the contribution like ResourceDictionary.Source does.
+/// detected before caching and rolled back, the process-wide LRU cache is bounded
+/// (round-16 F16-ARCH-05), an over-deep merged chain trips the copy depth bound into the
+/// same rollback (round-16 F16-ARCH-06), and a null Source clears the contribution like
+/// ResourceDictionary.Source does.
 /// </summary>
 public class SharedResourceDictionaryTests
 {
@@ -21,6 +23,74 @@ public class SharedResourceDictionaryTests
             "_sharedCache", BindingFlags.Static | BindingFlags.NonPublic);
         Assert.NotNull(field);
         return (Dictionary<Uri, ResourceDictionary>)field!.GetValue(null)!;
+    }
+
+    // Fixture inserts must keep the LRU bookkeeping (node map + access order) consistent
+    // with the dictionary, exactly like the production InsertSnapshot does
+    // (round-16 F16-ARCH-05); writing the dictionary alone desynchronizes eviction.
+    private static object CacheLock()
+    {
+        var field = typeof(SharedResourceDictionary).GetField(
+            "_cacheLock", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return field!.GetValue(null)!;
+    }
+
+    private static Dictionary<Uri, LinkedListNode<Uri>> CacheNodes()
+    {
+        var field = typeof(SharedResourceDictionary).GetField(
+            "_cacheNodes", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return (Dictionary<Uri, LinkedListNode<Uri>>)field!.GetValue(null)!;
+    }
+
+    private static LinkedList<Uri> CacheOrder()
+    {
+        var field = typeof(SharedResourceDictionary).GetField(
+            "_cacheOrder", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return (LinkedList<Uri>)field!.GetValue(null)!;
+    }
+
+    private static void CacheInsert(Uri uri, ResourceDictionary snapshot)
+    {
+        lock (CacheLock())
+        {
+            var nodes = CacheNodes();
+            var order = CacheOrder();
+            if (nodes.TryGetValue(uri, out var node))
+            {
+                order.Remove(node);
+            }
+
+            nodes[uri] = order.AddLast(uri);
+            Cache()[uri] = snapshot;
+        }
+    }
+
+    private static void CacheRemove(Uri uri)
+    {
+        lock (CacheLock())
+        {
+            var nodes = CacheNodes();
+            if (nodes.TryGetValue(uri, out var node))
+            {
+                CacheOrder().Remove(node);
+                nodes.Remove(uri);
+            }
+
+            Cache().Remove(uri);
+        }
+    }
+
+    private static void CacheClearAll()
+    {
+        lock (CacheLock())
+        {
+            Cache().Clear();
+            CacheNodes().Clear();
+            CacheOrder().Clear();
+        }
     }
 
     [Fact]
@@ -50,8 +120,7 @@ public class SharedResourceDictionaryTests
             snapshot.MergedDictionaries.Add(host);
 
             var uri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__cycle__.xaml", UriKind.Absolute);
-            var cache = Cache();
-            cache[uri] = snapshot;
+            CacheInsert(uri, snapshot);
             try
             {
                 Assert.Throws<InvalidOperationException>(() => shared.Source = uri);
@@ -60,7 +129,7 @@ public class SharedResourceDictionaryTests
             }
             finally
             {
-                cache.Remove(uri);
+                CacheRemove(uri);
             }
         });
     }
@@ -79,8 +148,7 @@ public class SharedResourceDictionaryTests
             snapshot.MergedDictionaries.Add(a);
 
             var uri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__innercycle__.xaml", UriKind.Absolute);
-            var cache = Cache();
-            cache[uri] = snapshot;
+            CacheInsert(uri, snapshot);
             try
             {
                 var ex = Assert.Throws<InvalidOperationException>(() => shared.Source = uri);
@@ -90,7 +158,41 @@ public class SharedResourceDictionaryTests
             }
             finally
             {
-                cache.Remove(uri);
+                CacheRemove(uri);
+            }
+        });
+    }
+
+    [Fact]
+    public void Merged_chain_deeper_than_the_copy_bound_is_rolled_back()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-16 F16-ARCH-06: CopyEntries recurses per merged level; a 300-deep
+            // acyclic chain must trip the depth bound (256) into the setter rollback
+            // instead of overflowing the stack.
+            var snapshot = new ResourceDictionary();
+            var current = snapshot;
+            for (var i = 0; i < 300; i++)
+            {
+                var next = new ResourceDictionary();
+                current.MergedDictionaries.Add(next);
+                current = next;
+            }
+
+            var uri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__deep__.xaml", UriKind.Absolute);
+            CacheInsert(uri, snapshot);
+            try
+            {
+                var shared = new SharedResourceDictionary();
+                var ex = Assert.Throws<InvalidOperationException>(() => shared.Source = uri);
+                Assert.Contains("depth", ex.Message);
+                Assert.Null(shared.Source);
+                Assert.Empty(shared.MergedDictionaries);
+            }
+            finally
+            {
+                CacheRemove(uri);
             }
         });
     }
@@ -100,17 +202,17 @@ public class SharedResourceDictionaryTests
     {
         StaRunner.Run(() =>
         {
-            var cache = Cache();
-            cache.Clear();
+            CacheClearAll();
             for (var i = 0; i < 70; i++)
             {
-                cache[new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/__dummy{i}.xaml", UriKind.Absolute)] =
-                    new ResourceDictionary();
+                CacheInsert(
+                    new Uri($"pack://application:,,,/Crystal.UI;component/Themes/Schemes/__dummy{i}.xaml", UriKind.Absolute),
+                    new ResourceDictionary());
             }
 
             var dictionary = new SharedResourceDictionary { Source = LightSchemeUri };
 
-            Assert.True(cache.Count <= 64, $"expected a bounded cache, got {cache.Count} entries");
+            Assert.True(Cache().Count <= 64, $"expected a bounded cache, got {Cache().Count} entries");
             Assert.NotEmpty(dictionary.MergedDictionaries);
         });
     }

@@ -62,6 +62,18 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void Get_throws_for_whitespace_and_missing_keys()
+    {
+        // Round-16 F16-I18N-03: a missing or whitespace key is a programming error and
+        // must fail loud instead of silently returning the key as its own translation.
+        Assert.Throws<ArgumentException>(() => CrystalStrings.Get("  "));
+        Assert.Throws<ArgumentException>(() => CrystalStrings.Get(null!));
+
+        var missing = Assert.Throws<InvalidOperationException>(() => CrystalStrings.Get("Crystal.UI.Does.Not.Exist"));
+        Assert.Contains("Crystal.UI.Does.Not.Exist", missing.Message);
+    }
+
+    [Fact]
     public void Supported_languages_are_english_and_its_satellites()
     {
         Assert.Equal(
@@ -382,20 +394,35 @@ public class LocalizationTests
         };
         var neutral = ReadResx("Strings.resx");
         var copies = new List<string>();
-        foreach (var satellite in SatelliteFiles())
+        var exercised = new HashSet<string>(StringComparer.Ordinal);
+        var satellites = SatelliteFiles();
+        foreach (var satellite in satellites)
         {
             var culture = satellite.Substring(
                 "Strings.".Length,
                 satellite.Length - "Strings.".Length - ".resx".Length);
             foreach (var pair in ReadResx(satellite))
             {
-                if (pair.Value == neutral[pair.Key] && !allowList.Contains(culture + ":" + pair.Key))
+                var entry = culture + ":" + pair.Key;
+                if (pair.Value == neutral[pair.Key] && allowList.Contains(entry))
+                    exercised.Add(entry);
+                else if (pair.Value == neutral[pair.Key])
                     copies.Add(satellite + " " + pair.Key);
             }
         }
 
         Assert.True(copies.Count == 0,
             "Untranslated copies of the neutral text:" + Environment.NewLine + string.Join(Environment.NewLine, copies));
+
+        // Round-16 F16-I18N-04: every allowlist entry must be exercised by an actual
+        // copy, so a stale exemption cannot silently widen the untranslated surface;
+        // the invariant-format entries must track the satellite count exactly.
+        var stale = allowList.Except(exercised).OrderBy(e => e, StringComparer.Ordinal).ToList();
+        Assert.True(stale.Count == 0,
+            "Allowlist entries no satellite copy exercises anymore:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
+        Assert.Equal(
+            satellites.Count,
+            allowList.Count(e => e.EndsWith(":TextBox.CharacterCounterFormat", StringComparison.Ordinal)));
     }
 
     [Fact]

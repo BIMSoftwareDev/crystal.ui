@@ -18,15 +18,18 @@ public static class CrystalStrings
 
     internal static string Get(string key)
     {
+        if (string.IsNullOrWhiteSpace(key))
+            throw new ArgumentException("CrystalStrings key must not be null or whitespace.", nameof(key));
+
         var value = _resources.GetString(key, CultureInfo.CurrentUICulture);
         if (value is null)
         {
             // A missing neutral key is a programming error (property/key mismatch), not a
-            // user-facing state: fail loud in debug builds instead of leaking the key name
-            // to end users and screen readers (round-15 F15-I18N-06). LocalizationTests pin
-            // every property value against the neutral key set.
-            System.Diagnostics.Debug.Fail($"CrystalStrings: no neutral resource for key '{key}'.");
-            return key;
+            // user-facing state: fail loud in every configuration (round-16 F16-I18N-03)
+            // instead of leaking the key name to end users and screen readers in Release
+            // builds. LocalizationTests pin every property value against the neutral key set.
+            throw new InvalidOperationException(
+                $"Crystal.UI: no neutral resource for key '{key}'; the property/key pairing is a programming error (LocalizationTests pin every property against the neutral key set).");
         }
 
         return value;

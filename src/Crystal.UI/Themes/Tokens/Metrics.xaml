@@ -104,6 +104,9 @@
     <sys:Double x:Key="Crystal.Icon.Size">16</sys:Double>
     <sys:Double x:Key="Crystal.Icon.Size.Sm">14</sys:Double>
     <sys:Double x:Key="Crystal.Icon.Size.Xs">12</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.Size.Xxs">11</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.Size.Lg">20</sys:Double>
+    <sys:Double x:Key="Crystal.Icon.Size.Xl">24</sys:Double>
 
     <!-- Thicknesses -->
     <Thickness x:Key="Crystal.BorderThickness">1</Thickness>

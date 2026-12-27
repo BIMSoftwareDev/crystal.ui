@@ -89,6 +89,9 @@ def main() -> int:
             return 2
         names = [name.strip() for name in args[index + 1].split(",") if name.strip()]
         out_index = args.index("--out") if "--out" in args else -1
+        if out_index >= 0 and out_index + 1 >= len(args):
+            print("Usage: python tools/trim_icons.py --subset Name1,Name2 [--out FILE]", file=sys.stderr)
+            return 2
         output = Path(args[out_index + 1]) if out_index >= 0 else ROOT / "Icons.subset.json"
         return subset(names, output)
 

@@ -214,12 +214,12 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 - 各サンプルの横にあるインスペクターボタン **`</>`**（`ShowMeTheXAML` と `AvalonEdit` ベース）で、すぐに使える XAML マークアップを表示・コピーできる；
 - **Light / Dark / High Contrast** テーマや異なる **BaseRadius** プリセット（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）でコンポーネントを即座に確認できる。
 
-<img src="docs/1.png" alt="画面 1" />
-<img src="docs/2.png" alt="画面 2" />
-<img src="docs/3.png" alt="画面 3" />
-<img src="docs/4.png" alt="画面 4" />
-<img src="docs/5.png" alt="画面 5" />
-<img src="docs/6.png" alt="画面 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## ショーケース：干渉チェックプラグインのウィンドウ（`samples/CrystalClashRevitDemo`）
@@ -231,12 +231,12 @@ XAML ソースは `samples/CrystalClashRevitDemo/Windows`、HTML プレビュー
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="干渉検索" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="チェック結果" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="要素カード" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="チェックルール、ダークテーマ" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -248,13 +248,13 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="モデルブラウザー" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="チェックルールエディター" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="要素カード" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

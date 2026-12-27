@@ -89,7 +89,7 @@ jobs:
           name: committed-locks-audit
           path: |
             **/packages.lock.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Logic tests (plain net8.0, any OS)
@@ -316,7 +316,7 @@ jobs:
           name: test-results-${{ matrix.short }}
           retention-days: 14
           path: TestResults
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   gates:
     name: Test gates
@@ -659,11 +659,12 @@ jobs:
       # Tag-only release steps (SBOM generation, release creation, publish verification) never
       # execute on branch/PR CI, so their PowerShell was only ever parsed by a tag run - the
       # round-13 ParserError shipped exactly that way (F14-OPS-01). Parse every pwsh run block
-      # of all three workflows here so a syntax error fails the PR that introduces it.
+      # of all four workflows (ci/publish/gen-locks/codeql) here so a syntax error fails the
+      # PR that introduces it (round-16 F16-OPS-06).
       - name: Extract pwsh run blocks from the workflows
         shell: pwsh
         run: |
-          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml
+          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml .github/workflows/codeql.yml
 
       - name: Parse every extracted pwsh block
         shell: pwsh
@@ -671,9 +672,10 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'pwsh-blocks'
           $files = @(Get-ChildItem $dir -Filter '*.ps1' -File)
           if ($files.Count -eq 0) { throw 'no pwsh run blocks extracted - the extractor or the workflows drifted' }
-          # Pinned count across all three workflows (round-15 F15-OPS-06): a silently
-          # unextracted workflow (rename, drift) drops blocks and must fail here.
-          if ($files.Count -ne 38) { throw "expected 38 pwsh run blocks across ci/publish/gen-locks, got $($files.Count) - update the pin deliberately" }
+          # Pinned count across all four workflows (round-15 F15-OPS-06; codeql.yml added
+          # round-16 F16-OPS-06): a silently unextracted workflow (rename, drift) drops
+          # blocks and must fail here.
+          if ($files.Count -ne 40) { throw "expected 40 pwsh run blocks across ci/publish/gen-locks/codeql, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
             $tokens = $null
@@ -718,9 +720,12 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     timeout-minutes: 30
-    # Credential-less (F11-OPS-02): building, verifying and generating the SBOM runs no
-    # code with write permissions; only pack-release (release + attestations) and the
-    # secret-holding publish step are split out below.
+    # Read-only build job (F11-OPS-02, wording corrected round-16 F16-OPS-07): building,
+    # verifying and generating the SBOM runs no code with write permissions (contents: read,
+    # credentials never persisted); the single exception is the version-check step, which
+    # receives GH_TOKEN so bump_version.py can probe the recorded perf run via gh - handed
+    # to that step only. Only pack-release (release + attestations) and the secret-holding
+    # publish step are split out below.
     permissions:
       contents: read
     outputs:
@@ -729,16 +734,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          # Credential-less job (F11-OPS-02): no token is persisted; the tag/main checks below
-          # use anonymous git transport against the public remote.
+          # No token is persisted (F11-OPS-02): the tag/main checks below use anonymous git
+          # transport against the public remote; GH_TOKEN reaches only the version-check
+          # step for its gh perf probe (round-16 F16-OPS-07).
           persist-credentials: false
 
-      - name: Setup .NET
+      - name: Setup .NET (pinned by global.json; build-only job - no test run needs the net8 runtime)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -935,18 +939,24 @@ jobs:
                   if ($dep) {
                     $depId = [string]$dep.id
                     $depVersion = [string]$dep.version
+                    $exact = $depVersion -match '^\d+\.\d+\.\d+'
+                    if (-not $exact) {
+                      # Ranged nuspec versions carry no exact package to read a licence from:
+                      # resolve the restored exact version instead of shipping licence-less
+                      # (round-16 F16-OPS-02; the library is multi-target, so any TFM entry in
+                      # the assets graph names the same restored version).
+                      $assetsPath = 'src/Crystal.UI/obj/project.assets.json'
+                      if (-not (Test-Path $assetsPath)) { throw "SBOM: ranged dependency $depId ($depVersion) cannot be resolved - project.assets.json not found (was restore run?)" }
+                      $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
+                      $libKey = @($assets.libraries.PSObject.Properties.Name) | Where-Object { $_ -like "$depId/*" } | Select-Object -First 1
+                      if (-not $libKey) { throw "SBOM: ranged dependency $depId ($depVersion) not found in the restored assets graph - refusing to ship it licence-less" }
+                      $depVersion = $libKey.Substring($libKey.IndexOf('/') + 1)
+                    }
                     $purl = "pkg:nuget/$([System.Uri]::EscapeDataString($depId.ToLowerInvariant()))@$([System.Uri]::EscapeDataString($depVersion))"
                     if ($seenPurls.ContainsKey($purl)) { continue }
                     $seenPurls[$purl] = $true
                     $entry = @{ type = 'library'; 'bom-ref' = $purl; name = $depId; version = $depVersion; purl = $purl }
                     $dependencyRefs += $purl
-                    $exact = $depVersion -match '^\d+\.\d+\.\d+'
-                    if (-not $exact) {
-                      Write-Warning "SBOM: dependency $depId has ranged version '$depVersion' - no exact nuspec to read a licence from"
-                      "SBOM note: ranged dependency $depId ($depVersion) ships without a licence entry" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-                      $components += $entry
-                      continue
-                    }
                     $depNuspec = Join-Path $nugetPackages ($depId.ToLowerInvariant() + '\' + $depVersion.ToLowerInvariant() + '\' + $depId.ToLowerInvariant() + '.nuspec')
                     if (-not (Test-Path $depNuspec)) {
                       throw "SBOM: nuspec not found for exact-version dependency $depId $depVersion at $depNuspec - was restore run?"
@@ -968,9 +978,12 @@ jobs:
                       if ($_.Exception.Message -like 'SBOM:*') { throw }
                       # Exact-version dependencies must carry a licence (round-15 F15-OPS-07):
                       # a failed lookup fails the step instead of shipping licence-less.
-                      # Ranged versions keep the warn + step-summary note above.
+                      # Ranged versions were resolved to exact above (round-16 F16-OPS-02).
                       throw "SBOM: licence lookup failed for exact-version dependency $depId $depVersion - refusing to ship it licence-less: $($_.Exception.Message)"
                     }
+                    # A nuspec without a licence element (or with an unmappable one that fell
+                    # through above) must fail here, never ship licence-less (F16-OPS-02).
+                    if (-not $entry.licenses) { throw "SBOM: dependency $depId has no mappable licence - refusing to ship it licence-less" }
                     $components += $entry
                   }
                 }
@@ -1020,70 +1033,85 @@ jobs:
           $geistVersion = if ($geistName5) { (($geistName5 -replace '^Version\s+', '').Trim()) } else { '' }
           if (-not $interVersion -or -not $comfortaaVersion -or -not $geistVersion) { throw 'SBOM: a font name-ID 5 version could not be parsed' }
           if ($interVersion -notmatch '^\d+\.\d+' -or $comfortaaVersion -notmatch '^\d+\.\d+' -or $geistVersion -notmatch '^\d+\.\d+') { throw 'SBOM: a parsed font version has an unexpected shape' }
-          # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02):
-          # one TFM assembly is hashed (net8.0-windows); the embedded bytes are identical
-          # across TFMs, and pack-publish re-verifies from the downloaded package (F15-UP-03).
-          # WPF compiles loose resources into the .g.resources manifest stream, so read the
-          # entry back out of the packed dll instead of trusting the source tree.
+          # Hash the Icons.json actually embedded in the built library assembly (F12-UP-02),
+          # for every TFM (round-16 F16-UP-03): sampling one assembly let a per-TFM resource
+          # divergence ship undetected, and pack-publish re-verifies from the downloaded
+          # package (F15-UP-03). WPF compiles loose resources into the .g.resources manifest
+          # stream, so read the entries back out of the packed dlls instead of trusting the
+          # source tree. Each assembly loads in its own collectible context so the
+          # same-identity Crystal.UI assemblies do not unify into the first loaded one.
           $iconsHash = $null
+          $dllEntries = @()
           $zip2 = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
           try {
-            $dllEntry = $zip2.Entries | Where-Object { $_.FullName -eq 'lib/net8.0-windows7.0/Crystal.UI.dll' } | Select-Object -First 1
-            if (-not $dllEntry) { $dllEntry = $zip2.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' } | Select-Object -First 1 }
-            if (-not $dllEntry) { throw 'SBOM: Crystal.UI.dll not found in the library package' }
-            $tmpDll = Join-Path $env:RUNNER_TEMP 'sbom-Crystal.UI.dll'
-            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($dllEntry, $tmpDll, $true)
+            $dllEntries = @($zip2.Entries | Where-Object { $_.FullName -like 'lib/*/Crystal.UI.dll' })
+            if ($dllEntries.Count -eq 0) { throw 'SBOM: no Crystal.UI.dll found in the library package' }
           } finally { $zip2.Dispose() }
-          $asm = [System.Reflection.Assembly]::LoadFrom($tmpDll)
-          $iconsStream = $null
-          foreach ($name in $asm.GetManifestResourceNames()) {
-            if ($name -like '*Icons.json') { $iconsStream = $asm.GetManifestResourceStream($name); break }
-          }
-          if (-not $iconsStream) {
-            $gResources = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
-            if (-not $gResources) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
-            $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gResources))
+          $tfmIndex = 0
+          foreach ($dllEntry in $dllEntries) {
+            $tmpDll = Join-Path $env:RUNNER_TEMP "sbom-Crystal.UI-$tfmIndex.dll"
+            $tfmIndex++
+            $zipEntry = [System.IO.Compression.ZipFile]::OpenRead($lib.FullName)
             try {
-              foreach ($entry in $reader) {
-                if ([string]$entry.Key -like '*icons.json') {
-                  if ($entry.Value -is [System.IO.Stream]) { $iconsStream = $entry.Value }
-                  elseif ($entry.Value -is [byte[]]) { $iconsStream = New-Object System.IO.MemoryStream(,$entry.Value) }
-                  break
-                }
+              $freshEntry = $zipEntry.Entries | Where-Object { $_.FullName -eq $dllEntry.FullName } | Select-Object -First 1
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($freshEntry, $tmpDll, $true)
+            } finally { $zipEntry.Dispose() }
+            $ctx = New-Object System.Runtime.Loader.AssemblyLoadContext("sbom-$($dllEntry.FullName)", $true)
+            try {
+              $asm = $ctx.LoadFromAssemblyPath($tmpDll)
+              $iconsStream = $null
+              foreach ($name in $asm.GetManifestResourceNames()) {
+                if ($name -like '*Icons.json') { $iconsStream = $asm.GetManifestResourceStream($name); break }
               }
-            } finally { $reader.Dispose() }
-          }
-          if (-not $iconsStream) { throw 'SBOM: embedded Icons.json resource not found in the built assembly' }
-          try {
-            $sha = [System.Security.Cryptography.SHA256]::Create()
-            try { $iconsHash = ([System.BitConverter]::ToString($sha.ComputeHash($iconsStream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
-          } finally { $iconsStream.Dispose() }
-          # Fonts must hash identically embedded and in source (F14-UP-04): the SBOM carries the
-          # source hash, asserted here against the stream actually packed into the assembly.
-          $embeddedHashes = @{}
-          $gName = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
-          if (-not $gName) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
-          $fontReader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gName))
-          try {
-            foreach ($entry in $fontReader) {
-              $entryKey = [string]$entry.Key
-              foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
-                if ($entryKey -like "*$fontFile") {
-                  $fontStream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
-                  if ($fontStream) {
-                    try {
-                      $fontSha = [System.Security.Cryptography.SHA256]::Create()
-                      try { $embeddedHashes[$fontFile] = ([System.BitConverter]::ToString($fontSha.ComputeHash($fontStream)) -replace '-', '').ToLowerInvariant() } finally { $fontSha.Dispose() }
-                    } finally { $fontStream.Dispose() }
+              if (-not $iconsStream) {
+                $gResources = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
+                if (-not $gResources) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
+                $reader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gResources))
+                try {
+                  foreach ($entry in $reader) {
+                    if ([string]$entry.Key -like '*icons.json') {
+                      if ($entry.Value -is [System.IO.Stream]) { $iconsStream = $entry.Value }
+                      elseif ($entry.Value -is [byte[]]) { $iconsStream = New-Object System.IO.MemoryStream(,$entry.Value) }
+                      break
+                    }
+                  }
+                } finally { $reader.Dispose() }
+              }
+              if (-not $iconsStream) { throw "SBOM: embedded Icons.json resource not found in $($dllEntry.FullName)" }
+              try {
+                $sha = [System.Security.Cryptography.SHA256]::Create()
+                try { $tfmIconsHash = ([System.BitConverter]::ToString($sha.ComputeHash($iconsStream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+              } finally { $iconsStream.Dispose() }
+              if ($null -eq $iconsHash) { $iconsHash = $tfmIconsHash }
+              elseif ($iconsHash -ne $tfmIconsHash) { throw "SBOM: embedded Icons.json hash differs between TFMs ($($dllEntry.FullName): $tfmIconsHash vs $iconsHash)" }
+              # Fonts must hash identically embedded and in source (F14-UP-04), now per TFM:
+              # the SBOM carries the source hash, asserted here against every assembly.
+              $embeddedHashes = @{}
+              $gName = $asm.GetManifestResourceNames() | Where-Object { $_ -like '*.g.resources' } | Select-Object -First 1
+              if (-not $gName) { throw 'SBOM: no manifest resources in the built Crystal.UI.dll' }
+              $fontReader = New-Object System.Resources.ResourceReader($asm.GetManifestResourceStream($gName))
+              try {
+                foreach ($entry in $fontReader) {
+                  $entryKey = [string]$entry.Key
+                  foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
+                    if ($entryKey -like "*$fontFile") {
+                      $fontStream = if ($entry.Value -is [System.IO.Stream]) { $entry.Value } elseif ($entry.Value -is [byte[]]) { New-Object System.IO.MemoryStream(,$entry.Value) } else { $null }
+                      if ($fontStream) {
+                        try {
+                          $fontSha = [System.Security.Cryptography.SHA256]::Create()
+                          try { $embeddedHashes[$fontFile] = ([System.BitConverter]::ToString($fontSha.ComputeHash($fontStream)) -replace '-', '').ToLowerInvariant() } finally { $fontSha.Dispose() }
+                        } finally { $fontStream.Dispose() }
+                      }
+                    }
                   }
                 }
+              } finally { $fontReader.Dispose() }
+              foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
+                if (-not $embeddedHashes.ContainsKey($fontFile)) { throw "SBOM: embedded font $fontFile not found in $($dllEntry.FullName)" }
+                $sourceHash = & $hashOf $fontFile
+                if ($embeddedHashes[$fontFile] -ne $sourceHash) { throw "SBOM: embedded $fontFile hash $($embeddedHashes[$fontFile]) in $($dllEntry.FullName) differs from the source hash $sourceHash" }
               }
-            }
-          } finally { $fontReader.Dispose() }
-          foreach ($fontFile in @('Inter.ttf', 'Comfortaa.ttf', 'GeistMono.ttf')) {
-            if (-not $embeddedHashes.ContainsKey($fontFile)) { throw "SBOM: embedded font $fontFile not found in the built assembly" }
-            $sourceHash = & $hashOf $fontFile
-            if ($embeddedHashes[$fontFile] -ne $sourceHash) { throw "SBOM: embedded $fontFile hash $($embeddedHashes[$fontFile]) differs from the source hash $sourceHash" }
+            } finally { $ctx.Unload() }
           }
           # Content-hash snapshot identifier, not an upstream Lucide release tag (none is recorded in-repo).
           $lucideVersion = 'snapshot-' + $iconsHash.Substring(0, 12)
@@ -1099,21 +1127,22 @@ jobs:
           $templatesRef = "pkg:nuget/bimsoftwaredev.crystal.ui.templates@$env:VERSION"
           $templatesPkg = Get-ChildItem artifacts -Filter '*.nupkg' | Where-Object { $_.Name -like '*Templates*' } | Select-Object -First 1
           if (-not $templatesPkg) { throw 'no Templates package in artifacts' }
-          $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): a generated project references BIMSoftwareDev.Crystal.UI plus exactly one Nice3point.Revit.Api pair (pinned per Revit variant - the graph below lists every variant this train can generate) and, on net48, System.Text.Json (pinned in the template csproj)' }
+          $components += @{ type = 'library'; 'bom-ref' = $templatesRef; name = 'BIMSoftwareDev.Crystal.UI.Templates'; version = $env:VERSION; licenses = @(@{ license = @{ id = 'MIT' } }); purl = $templatesRef; description = 'Template package (content only): a generated project references BIMSoftwareDev.Crystal.UI plus the pinned packages declared in templates/crystal-revit-plugin/CrystalRevitPlugin.csproj (derived in this step - every non-library PackageReference, all conditional groups)' }
           $generatedRefs = @()
           $generatedLicences = @{
             'nice3point.revit.api.revitapi' = @{ id = 'MIT' }
             'nice3point.revit.api.revitapiui' = @{ id = 'MIT' }
             'system.text.json' = @{ id = 'MIT' }
           }
+          # Derived, not hard-coded (round-16 F16-OPS-03): every non-library PackageReference
+          # in the template csproj (all conditional groups) enters the graph, so a future
+          # generated-project dependency cannot be silently omitted from the SBOM.
+          [xml]$templateDoc = Get-Content 'templates/crystal-revit-plugin/CrystalRevitPlugin.csproj'
           $generatedList = @(
-            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2024.3.60' },
-            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2025.4.60' },
-            @{ id = 'Nice3point.Revit.Api.RevitAPI'; version = '2027.4.0' },
-            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2024.3.60' },
-            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2025.4.60' },
-            @{ id = 'Nice3point.Revit.Api.RevitAPIUI'; version = '2027.4.0' },
-            @{ id = 'System.Text.Json'; version = '8.0.6' }
+            foreach ($pkgRef in @($templateDoc.Project.ItemGroup.PackageReference)) {
+              if ([string]$pkgRef.Include -eq 'BIMSoftwareDev.Crystal.UI') { continue }
+              @{ id = [string]$pkgRef.Include; version = [string]$pkgRef.Version }
+            }
           )
           foreach ($generated in $generatedList) {
             $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
@@ -1122,40 +1151,41 @@ jobs:
             # Licence data (round-12 F12-UP-03): read the restored package's nuspec when
             # present (same lookup as library deps); otherwise the pinned table (versions
             # mirror the template csproj pins the smoke job builds against).
+            $generatedKey = ([string]$generated.id).ToLowerInvariant()
+            if (-not $generatedLicences.ContainsKey($generatedKey)) { throw "SBOM: generated dependency $($generated.id) has no pinned licence mapping - add it to the table in this step instead of shipping it unlicensed" }
             $genNuspec = Join-Path $nugetPackages (([string]$generated.id).ToLowerInvariant() + '\' + ([string]$generated.version).ToLowerInvariant() + '\' + ([string]$generated.id).ToLowerInvariant() + '.nuspec')
             $licence = $null
             if (Test-Path $genNuspec) {
               try {
                 [xml]$genDoc = Get-Content $genNuspec
                 $lic = $genDoc.package.metadata.license
-                # Same nuspec schema fix as the library branch (F13-UP-02): type attribute + InnerText;
-                # a file licence maps through the pinned table explicitly below.
-                if ($lic -and $lic.type -eq 'expression' -and $lic.InnerText) { $licence = @{ license = @{ id = $lic.InnerText.Trim() } } }
-                elseif ($lic) { Write-Warning "SBOM: generated dependency $($generated.id) licence is type '$($lic.type)' in its nuspec; using the pinned table." }
-              } catch { Write-Warning "SBOM: generated dependency $($generated.id) licence lookup failed; using the pinned table." }
+                # Same nuspec schema fix as the library branch (F13-UP-02): type attribute + InnerText.
+                # A present nuspec must agree with the pinned table (round-16 F16-OPS-03): a
+                # mismatch, an unmappable licence or a missing licence element fails the step
+                # exactly like the library branch instead of warn-and-continue.
+                if ($lic -and $lic.type -eq 'expression' -and $lic.InnerText) {
+                  $nuspecLicence = $lic.InnerText.Trim()
+                  if ($nuspecLicence -ne $generatedLicences[$generatedKey].id) { throw "SBOM: generated dependency $($generated.id) nuspec licence '$nuspecLicence' differs from the pinned table licence '$($generatedLicences[$generatedKey].id)'" }
+                  $licence = @{ license = @{ id = $nuspecLicence } }
+                }
+                elseif ($lic) { throw "SBOM: generated dependency $($generated.id) has a '$($lic.type)' licence in its nuspec that this step cannot map to an SPDX id - pin a licence mapping instead of shipping licence-less" }
+                else { throw "SBOM: generated dependency $($generated.id) nuspec carries no licence element - refusing to ship it licence-less" }
+              } catch {
+                if ($_.Exception.Message -like 'SBOM:*') { throw }
+                throw "SBOM: licence lookup failed for generated dependency $($generated.id) $($generated.version): $($_.Exception.Message)"
+              }
             }
             if (-not $licence) {
-              if (-not (Test-Path $genNuspec)) { Write-Warning "SBOM: no restored nuspec for generated dependency $($generated.id) $($generated.version); using the pinned licence table." }
-              $licence = @{ license = $generatedLicences[([string]$generated.id).ToLowerInvariant()] }
+              # No restored nuspec in this job (the generated project restores in the smoke
+              # job): the pinned table is the licence source, never a null entry.
+              $licence = @{ license = $generatedLicences[$generatedKey] }
             }
-            if ($licence) { $entry.licenses = @($licence) }
+            $entry.licenses = @($licence)
             $components += $entry
           }
-          # Sync guard (F13-OPS-05): the hard-coded generated list must equal the versions the
-          # template csproj actually pins - parse them out and throw on drift.
-          $templateCsproj = Get-Content 'templates/crystal-revit-plugin/CrystalRevitPlugin.csproj' -Raw
-          $revitVersions = @([regex]::Matches($templateCsproj, '<RevitApiVersion>([^<]+)</RevitApiVersion>') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-          $stjVersion = [regex]::Match($templateCsproj, 'Include="System\.Text\.Json" Version="([^"]+)"').Groups[1].Value
-          if (-not $stjVersion) { throw 'SBOM: System.Text.Json pin not found in the template csproj' }
-          $expectedGenerated = @(
-            foreach ($v in $revitVersions) { "Nice3point.Revit.Api.RevitAPI@$v"; "Nice3point.Revit.Api.RevitAPIUI@$v" }
-            "System.Text.Json@$stjVersion"
-          )
-          $actualGenerated = @($generatedList | ForEach-Object { "$($_.id)@$($_.version)" })
-          if ((Compare-Object $actualGenerated $expectedGenerated -CaseSensitive).Count -gt 0) {
-            throw "SBOM: generated-dependency list drifts from the template csproj pins (expected [$($expectedGenerated -join ', ')], listed [$($actualGenerated -join ', ')]) - update the list in this step"
-          }
-          $metadataRef = $libraryRef
+          # No sync guard needed any more (round-16 F16-OPS-03): the list above is derived
+          # from the template csproj itself, so it cannot drift from the pins it reads.
+          $metadataRef = 'root-component'
           $embeddedRefs = @('third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font')
           $dependencies = @(
             @{ ref = $libraryRef; dependsOn = @($dependencyRefs + $embeddedRefs) }
@@ -1168,7 +1198,7 @@ jobs:
             metadata = @{
               timestamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
               tools = @(@{ vendor = 'BIMSoftwareDev'; name = 'Crystal.UI release pipeline'; version = $env:VERSION })
-              component = @{ type = 'library'; 'bom-ref' = $metadataRef; name = 'BIMSoftwareDev.Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev'; licenses = $libraryLicences; purl = $metadataRef }
+              component = @{ type = 'library'; 'bom-ref' = $metadataRef; name = 'BIMSoftwareDev.Crystal.UI'; version = $env:VERSION; publisher = 'BIMSoftwareDev'; licenses = $libraryLicences; purl = $libraryRef }
             }
             components = $components
             dependencies = $dependencies
@@ -1182,7 +1212,13 @@ jobs:
             $componentRef = [string]$component.'bom-ref'
             if ($componentRefs.ContainsKey($componentRef)) { throw "SBOM self-validation: duplicate component bom-ref $componentRef" }
             $componentRefs[$componentRef] = $true
+            # Licence-less library components fail validation, first-party refs excepted
+            # (round-16 F16-OPS-02): file components carry hashes instead of licences.
+            if ($component.type -eq 'library' -and $componentRef -ne $libraryRef -and $componentRef -ne $templatesRef -and -not $component.licenses) { throw "SBOM self-validation: library component $componentRef carries no licence" }
           }
+          # The metadata root must not collide with a component bom-ref (round-16 F16-UP-03):
+          # consumers keying on bom-ref would dedupe the root against the library component.
+          if ($componentRefs.ContainsKey($metadataRef)) { throw "SBOM self-validation: metadata bom-ref $metadataRef duplicates a component bom-ref" }
           $seenRefs = @{}
           foreach ($dep in $sbom.dependencies) {
             if ($seenRefs.ContainsKey($dep.ref)) { throw "SBOM self-validation: duplicate dependency ref $($dep.ref)" }
@@ -1415,6 +1451,14 @@ jobs:
               $sha512 = [System.Security.Cryptography.SHA512]::Create()
               try { $actual512 = [Convert]::ToBase64String($sha512.ComputeHash([System.IO.File]::ReadAllBytes($tmpPkg))) } finally { $sha512.Dispose() }
               if ($actual512 -ne $expected512) { throw "nuget.org package hash mismatch for $id $liveVersion (flat-container .sha512 does not match the served package)" }
+              # Bind remote bytes to the attested local artifact (round-16 F16-OPS-01):
+              # --skip-duplicate makes presence + sidecar match tautological when the version
+              # already exists on nuget.org with different bytes.
+              $localPkg = Join-Path artifacts "$id.$liveVersion.nupkg"
+              if (-not (Test-Path $localPkg)) { throw "release artifact $localPkg not found - cannot bind the nuget.org bytes to the attested local package" }
+              $localSha512 = [System.Security.Cryptography.SHA512]::Create()
+              try { $local512 = [Convert]::ToBase64String($localSha512.ComputeHash([System.IO.File]::ReadAllBytes($localPkg))) } finally { $localSha512.Dispose() }
+              if ($local512 -ne $expected512) { throw "nuget.org serves different bytes than the release asset for $id $liveVersion - investigate, do not re-push this version" }
             }
             Write-Host "Release complete: GitHub Release created, both packages verified live on nuget.org."
           } else {

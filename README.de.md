@@ -215,12 +215,12 @@ Das Projekt **`Crystal.UI.Demo`** dient als lebendige Dokumentation und Sandbox 
 - eine Inspektor-Schaltfläche **`</>`** neben jedem Beispiel (auf Basis von `ShowMeTheXAML` und `AvalonEdit`) zum Ansehen und Kopieren des fertigen XAML-Markups;
 - sofortige Prüfung der Komponenten in den Themes **Light / Dark / High Contrast** und bei verschiedenen **BaseRadius**-Presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
 
-<img src="docs/1.png" alt="Bildschirm 1" />
-<img src="docs/2.png" alt="Bildschirm 2" />
-<img src="docs/3.png" alt="Bildschirm 3" />
-<img src="docs/4.png" alt="Bildschirm 4" />
-<img src="docs/5.png" alt="Bildschirm 5" />
-<img src="docs/6.png" alt="Bildschirm 6" />
+<img src="docs/1.png" alt="Demo home page" />
+<img src="docs/2.png" alt="Button page" />
+<img src="docs/3.png" alt="Card page" />
+<img src="docs/4.png" alt="Input page" />
+<img src="docs/5.png" alt="TreeView page" />
+<img src="docs/6.png" alt="Snackbar page" />
 ---
 
 ## Showcase: Fenster des Kollisionsprüfungs-Plugins (`samples/CrystalClashRevitDemo`)
@@ -232,12 +232,12 @@ Die XAML-Quellen liegen in `samples/CrystalClashRevitDemo/Windows`, die HTML-Vor
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="Kollisionssuche" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="Prüfergebnisse" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="Objektkarte" /></td>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="Prüfregeln, dunkles Theme" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/03-detail.png" alt="ClashCheck · Clash card" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/04-rules-dark.png" alt="ClashCheck · Clash rules" /></td>
 </tr>
 </table>
 
@@ -249,13 +249,13 @@ Die HTML-Vorschauen liegen in `docs/preview/composites`.
 
 <table>
 <tr>
-<td><img src="docs/composites/model-browser.png" alt="Modellbrowser" /></td>
+<td><img src="docs/composites/model-browser.png" alt="Model browser (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/rules-editor.png" alt="Editor für Prüfregeln" /></td>
+<td><img src="docs/composites/rules-editor.png" alt="Clash rules editor (plugin composite)" /></td>
 </tr>
 <tr>
-<td><img src="docs/composites/element-card.png" alt="Objektkarte" /></td>
+<td><img src="docs/composites/element-card.png" alt="Element card (plugin composite)" /></td>
 </tr>
 </table>
 ---

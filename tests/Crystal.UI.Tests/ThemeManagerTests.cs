@@ -244,6 +244,53 @@ public class ThemeManagerTests
         GC.Collect();
     }
 
+    [Fact]
+    public void SetTheme_nested_request_coalesces_and_applies_after_outer_notifications()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                var events = new List<CrystalThemeChangedEventArgs>();
+                using var subscription = ThemeManager.Subscribe(e => events.Add(e));
+
+                // Round-16 F16-ARCH-04: a handler that requests another theme while the
+                // Dark switch is notifying must not reenter the apply; the newest pending
+                // request applies after the outer notifications, as an ordered second pair.
+                void Handler(object? sender, CrystalThemeChangedEventArgs e)
+                {
+                    if (e.NewTheme == CrystalThemeVariant.Dark)
+                    {
+                        ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                    }
+                }
+
+                ThemeManager.ThemeChanged += Handler;
+                try
+                {
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                }
+                finally
+                {
+                    ThemeManager.ThemeChanged -= Handler;
+                }
+
+                Assert.Equal(CrystalThemeVariant.Light, ThemeManager.Theme);
+                Assert.Equal(2, events.Count);
+                Assert.Equal(CrystalThemeVariant.Light, events[0].OldTheme);
+                Assert.Equal(CrystalThemeVariant.Dark, events[0].NewTheme);
+                Assert.Equal(CrystalThemeVariant.Dark, events[1].OldTheme);
+                Assert.Equal(CrystalThemeVariant.Light, events[1].NewTheme);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
     private static Dictionary<CrystalThemeVariant, ResourceDictionary> ThemeCacheOf(CrystalTheme theme)
     {
         var field = typeof(CrystalTheme).GetField("_themeCache", BindingFlags.Instance | BindingFlags.NonPublic);

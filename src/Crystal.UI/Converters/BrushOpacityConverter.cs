@@ -21,7 +21,8 @@ namespace Crystal.UI.Converters
             if (value is not SolidColorBrush brush)
                 return null;
 
-            var opacity = System.Convert.ToDouble(parameter, CultureInfo.InvariantCulture);
+            // Binding culture (round-16 F16-I18N-05), matching the documented parameter.
+            var opacity = System.Convert.ToDouble(parameter, culture);
 
             return new SolidColorBrush(brush.Color)
             {

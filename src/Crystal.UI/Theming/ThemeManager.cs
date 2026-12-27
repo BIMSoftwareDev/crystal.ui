@@ -49,6 +49,14 @@ namespace Crystal.UI.Theming
         // overlapping calls announce only for the newest generation.
         private static int _motionRefreshGeneration;
 
+        // Switch-in-flight guard (round-16 F16-ARCH-04): a SetTheme requested from a
+        // ThemeChanged handler (or by constructing a theme inside one) coalesces into
+        // _pendingTheme - the newest requested variant wins - and is applied by the
+        // outer call after its notifications, so subscribers never observe
+        // out-of-order (old, new) pairs from a nested switch.
+        private static int _themeSwitchInFlight;
+        private static CrystalThemeVariant? _pendingTheme;
+
         // Dispatcher of the first registered theme (round-14 F14-ARCH-05): in
         // dispatcher-less hosts (no Application.Current) VerifyAccess checks against it
         // and traces instead of throwing.
@@ -234,14 +242,53 @@ namespace Crystal.UI.Theming
         /// If applying the variant fails for any registered theme, the switch is aborted
         /// (round-11 F11-ARCH-01): already-applied themes are rolled back to the old variant
         /// (best effort), <see cref="Theme"/> stays unchanged and <c>ThemeChanged</c> is not raised.
+        /// A switch requested from a <see cref="ThemeChanged"/> handler (round-16 F16-ARCH-04)
+        /// does not run nested: the newest requested variant is applied after the in-flight
+        /// switch completes, so notifications stay in (old, new) order.
         /// </summary>
         /// <param name="theme">The theme variant to switch to.</param>
         public static void SetTheme(CrystalThemeVariant theme)
         {
             VerifyAccess();
 
-            if (theme == Theme)
+            if (Interlocked.CompareExchange(ref _themeSwitchInFlight, 1, 0) != 0)
+            {
+                // Nested switch requested mid-flight (from a ThemeChanged handler or a
+                // theme constructor it triggers): record the newest request and let the
+                // outer call apply it after its own notifications (F16-ARCH-04).
+                _pendingTheme = theme;
                 return;
+            }
+
+            try
+            {
+                var requested = theme;
+                while (true)
+                {
+                    if (!ApplyThemeSwitch(requested))
+                    {
+                        _pendingTheme = null;
+                        break;
+                    }
+
+                    var pending = _pendingTheme;
+                    _pendingTheme = null;
+                    if (pending is null || pending.Value == Theme)
+                        break;
+
+                    requested = pending.Value;
+                }
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _themeSwitchInFlight, 0);
+            }
+        }
+
+        private static bool ApplyThemeSwitch(CrystalThemeVariant theme)
+        {
+            if (theme == Theme)
+                return true;
 
             var old = Theme;
             var targets = SnapshotTargets();
@@ -292,7 +339,7 @@ namespace Crystal.UI.Theming
                 }
 
                 Trace.TraceError($"Crystal.UI: switching to {theme} was aborted because {failures} registered theme(s) failed to apply it; ThemeManager.Theme remains {old} ({rollbackFailures} rollback failure(s)).");
-                return;
+                return false;
             }
 
             Theme = theme;
@@ -308,15 +355,18 @@ namespace Crystal.UI.Theming
                     {
                         handler(null, args);
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
                         // One faulty subscriber must not block the remaining notifications (F7-ARCH-02);
-                        // the theme has already switched by the time handlers run.
+                        // the theme has already switched by the time handlers run. The failure
+                        // is traced (round-16 F16-ARCH-14), as on the motion-refresh path.
+                        Trace.TraceError($"Crystal.UI: a ThemeChanged handler failed: {ex}");
                     }
                 }
             }
 
             NotifySubscriptions(args);
+            return true;
         }
 
         /// <summary>
@@ -331,6 +381,10 @@ namespace Crystal.UI.Theming
         {
             if (handler is null)
                 throw new ArgumentNullException(nameof(handler));
+
+            // Opportunistic pruning (round-16 F16-ARCH-09): dead targets must not wait
+            // for the next successful switch/snapshot to be dropped.
+            _ = SnapshotEntries();
 
             var subscription = new StrongThemeSubscription(handler);
             lock (_strongSubscriptions)
@@ -354,9 +408,12 @@ namespace Crystal.UI.Theming
             if (handler is null)
                 throw new ArgumentNullException(nameof(handler));
 
+            _ = SnapshotEntries();
+
             var subscription = new WeakThemeSubscription(handler);
             lock (_weakSubscriptions)
             {
+                _weakSubscriptions.RemoveAll(s => !s.IsAlive);
                 _weakSubscriptions.Add(subscription);
             }
 
@@ -377,9 +434,11 @@ namespace Crystal.UI.Theming
                 {
                     subscription.Invoke(args);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    // Isolated per subscriber, as for the event above (F7-ARCH-02).
+                    // Isolated per subscriber, as for the event above (F7-ARCH-02);
+                    // traced (round-16 F16-ARCH-14) so field failures stay debuggable.
+                    Trace.TraceError($"Crystal.UI: a theme-change subscriber failed: {ex}");
                 }
             }
 
@@ -396,9 +455,11 @@ namespace Crystal.UI.Theming
                 {
                     subscription.Invoke(args);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    // Isolated per subscriber, as for the event above (F7-ARCH-02).
+                    // Isolated per subscriber, as for the event above (F7-ARCH-02);
+                    // traced (round-16 F16-ARCH-14) so field failures stay debuggable.
+                    Trace.TraceError($"Crystal.UI: a theme-change subscriber failed: {ex}");
                 }
             }
         }

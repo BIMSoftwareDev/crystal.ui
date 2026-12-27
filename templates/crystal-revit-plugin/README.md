@@ -96,7 +96,7 @@ generated csproj (the template does not set it), restore once (this generates
    build additionally loads in Revit 2025 / 2026 when placed in `Addins\2025\` / `Addins\2026\`
    (the 2025 API is forward-compatible for this template).
 
-The template's own pane and window text is English-only by design: localize it via
+The template's own pane and window text is English-only (the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0): localize it via
 `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`
 (see "Localizing the template" in the Crystal.UI documentation). Two behaviours are deliberate
 and stay invariant in a localized build: the tolerance box parses and displays with the
@@ -104,7 +104,7 @@ invariant culture so a search never silently uses a different tolerance than the
 (accept comma decimals explicitly if your users need them), and the completion count uses the
 binary English plural — select the plural form per culture when you translate that sentence.
    (see `docs/LOCALIZATION.md` in the library repository). No satellite resources ship
-   with the template (round-15 F15-I18N-01 decision stands): to localize the pane, add
+   with the template (round-15 F15-I18N-01 decision stands, reaffirmed 2026-12-27 for 1.34.0): to localize the pane, add
    your own `Strings.resx` plus satellites and set both cultures before first use.
 3. Launch Revit: on the Add-Ins tab open the “Crystal.UI” panel → “Clash search”; the pane opens on the right.
 

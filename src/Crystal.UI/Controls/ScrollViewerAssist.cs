@@ -62,6 +62,12 @@ namespace Crystal.UI.Controls
         private const double _defaultPixelLineDelta = 16d;
 
         private static readonly Dictionary<HwndSource, int> _hwndHookRefCounts = new();
+
+        // Guards _hwndHookRefCounts (round-16 F16-ARCH-11): attach/detach/dispose may
+        // arrive on more than one dispatcher in multi-window hosts, and an unlocked
+        // Dictionary mutation can corrupt silently.
+        private static readonly object _hwndHookRefCountsLock = new();
+
         private static readonly HwndSourceHook _sharedMouseHWheelHook = OnWindowMessage;
 
 

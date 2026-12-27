@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Crystal.UI.Theming
 {
@@ -25,15 +26,34 @@ namespace Crystal.UI.Theming
         private static readonly Uri _highContrastUri = Pack("Themes/Schemes/HighContrast.xaml");
 
         private readonly Dictionary<CrystalThemeVariant, ResourceDictionary> _themeCache = new();
-        private ResourceDictionary? _currentTheme;
 
-        private CrystalThemeVariant? _appliedVariant;
+        // (variant, scheme) published as ONE immutable holder behind a single volatile
+        // reference (round-16 F16-ARCH-03): ElevationInfo reads it cross-thread, so the
+        // pair must be observed atomically - two plain fields could tear into a stale
+        // (variant, scheme) mix after a switch.
+        internal sealed class AppliedState(ResourceDictionary scheme, CrystalThemeVariant variant)
+        {
+            public ResourceDictionary Scheme { get; } = scheme;
+
+            public CrystalThemeVariant Variant { get; } = variant;
+        }
+
+        private volatile AppliedState? _applied;
 
         /// <summary>The variant this instance applied last, if any (the elevation resolver verifies its hint against it).</summary>
-        internal CrystalThemeVariant? AppliedVariant => _appliedVariant;
+        internal CrystalThemeVariant? AppliedVariant => _applied?.Variant;
 
         /// <summary>The scheme dictionary currently applied to this theme, if any (the elevation resolver's active-instance source).</summary>
-        internal ResourceDictionary? CurrentScheme => _currentTheme;
+        internal ResourceDictionary? CurrentScheme => _applied?.Scheme;
+
+        /// <summary>The atomically published (variant, scheme) pair, read once by the elevation resolver.</summary>
+        internal AppliedState? AppliedSnapshot => _applied;
+
+        // Dispatcher captured at initialization (round-16 F16-ARCH-02): the public setters
+        // below mutate thread-affine dictionary state and refuse off-owner-thread calls
+        // instead of half-applying inside WPF's affinity checks. Null in dispatcher-less
+        // hosts, where the guard is skipped (as in ThemeManager).
+        private Dispatcher? _dispatcher;
         private ResourceDictionary? _controlsDictionary;
 
         private double _baseRadius = DefaultBaseRadius;
@@ -86,6 +106,10 @@ namespace Crystal.UI.Theming
         /// <summary>
         /// Base corner radius (>= 0, default 6).
         /// </summary>
+        /// <remarks>Thread affinity (round-16 F16-ARCH-02): setting this rewrites the radius
+        /// scale inside the dictionary, so it must be called on the thread that created the
+        /// theme; an off-owner call throws <see cref="InvalidOperationException" /> instead of
+        /// leaving a half-applied scale (skipped only in dispatcher-less hosts).</remarks>
         public double BaseRadius
         {
             get => _baseRadius;
@@ -97,6 +121,7 @@ namespace Crystal.UI.Theming
                 if (Math.Abs(_baseRadius - value) < double.Epsilon)
                     return;
 
+                VerifyOwnDispatcherAccess(nameof(BaseRadius));
                 _baseRadius = value;
                 if (_isInitialized)
                     ApplyRadiusScale(value);
@@ -107,6 +132,10 @@ namespace Crystal.UI.Theming
         /// Automatically merge Themes/Crystal.Defaults.xaml (true by default).
         /// Lets you include the whole library with one tag in App.xaml.
         /// </summary>
+        /// <remarks>Thread affinity (round-16 F16-ARCH-02): setting this adds or removes a
+        /// merged dictionary, so it must be called on the thread that created the theme;
+        /// an off-owner call throws <see cref="InvalidOperationException" /> (skipped only
+        /// in dispatcher-less hosts).</remarks>
         public bool IncludeControls
         {
             get => _includeControls;
@@ -115,6 +144,7 @@ namespace Crystal.UI.Theming
                 if (_includeControls == value)
                     return;
 
+                VerifyOwnDispatcherAccess(nameof(IncludeControls));
                 _includeControls = value;
                 if (_isInitialized)
                     UpdateControlsDictionary();
@@ -134,10 +164,22 @@ namespace Crystal.UI.Theming
             base.EndInit();
         }
 
+        private void VerifyOwnDispatcherAccess(string propertyName)
+        {
+            if (_dispatcher is not null && !_dispatcher.CheckAccess())
+            {
+                throw new InvalidOperationException(
+                    $"Crystal.UI: {propertyName} must be set on the thread that created the theme; " +
+                    "setting it from another thread would leave a half-applied dictionary state.");
+            }
+        }
+
         private void EnsureInitialized()
         {
             if (_isInitialized || _isInitializing)
                 return;
+
+            _dispatcher ??= Dispatcher.CurrentDispatcher;
 
             MergedDictionaries.Clear();
 
@@ -197,7 +239,8 @@ namespace Crystal.UI.Theming
                 _themeCache[theme] = next;
             }
 
-            if (ReferenceEquals(_currentTheme, next))
+            var current = _applied?.Scheme;
+            if (ReferenceEquals(current, next))
                 return;
 
             // Preload before the commit point (round-14 F14-ARCH-02): an unreadable scheme
@@ -206,7 +249,7 @@ namespace Crystal.UI.Theming
             // theme that reports the new variant while the global one stayed old.
             ElevationInfo.Preload(theme, next);
 
-            if (_currentTheme is null)
+            if (current is null)
             {
                 if (_controlsDictionary is not null)
                 {
@@ -220,15 +263,16 @@ namespace Crystal.UI.Theming
             }
             else
             {
-                var index = MergedDictionaries.IndexOf(_currentTheme);
+                var index = MergedDictionaries.IndexOf(current);
                 if (index >= 0)
                     MergedDictionaries[index] = next;
                 else
                     MergedDictionaries.Add(next);
             }
 
-            _currentTheme = next;
-            _appliedVariant = theme;
+            // Publish (variant, scheme) atomically AFTER the merged swap (F16-ARCH-03):
+            // cross-thread readers (ElevationInfo) then always observe a consistent pair.
+            _applied = new AppliedState(next, theme);
         }
 
         /// <summary>
@@ -297,25 +341,42 @@ namespace Crystal.UI.Theming
             List<(string Key, SolidColorBrush Brush)> target,
             HashSet<ResourceDictionary> visited)
         {
-            if (!visited.Add(dictionary))
-                return;
-
-            foreach (var merged in dictionary.MergedDictionaries)
-                CollectPaletteColors(merged, target, visited);
-
-            foreach (DictionaryEntry entry in dictionary)
+            // Explicit stack instead of recursion (round-16 F16-ARCH-06): a deep merged
+            // graph must not overflow the process stack. Visit order is preserved
+            // exactly (merged children in order first, then the dictionary's own
+            // entries) via the entered-marker frame.
+            var pending = new Stack<(ResourceDictionary Dictionary, bool Entered)>();
+            pending.Push((dictionary, false));
+            while (pending.Count > 0)
             {
-                if (entry.Key is string key &&
-                    key.StartsWith(_paletteColorPrefix, StringComparison.Ordinal) &&
-                    entry.Value is Color color)
+                var (current, entered) = pending.Pop();
+                if (!entered)
                 {
-                    var suffix = key.Substring(_paletteColorPrefix.Length);
-                    var brushKey = _paletteBrushPrefix + suffix;
+                    if (!visited.Add(current))
+                        continue;
 
-                    var brush = new SolidColorBrush(color);
-                    brush.Freeze();
+                    pending.Push((current, true));
+                    var merged = current.MergedDictionaries;
+                    for (var i = merged.Count - 1; i >= 0; i--)
+                        pending.Push((merged[i], false));
 
-                    target.Add((brushKey, brush));
+                    continue;
+                }
+
+                foreach (DictionaryEntry entry in current)
+                {
+                    if (entry.Key is string key &&
+                        key.StartsWith(_paletteColorPrefix, StringComparison.Ordinal) &&
+                        entry.Value is Color color)
+                    {
+                        var suffix = key.Substring(_paletteColorPrefix.Length);
+                        var brushKey = _paletteBrushPrefix + suffix;
+
+                        var brush = new SolidColorBrush(color);
+                        brush.Freeze();
+
+                        target.Add((brushKey, brush));
+                    }
                 }
             }
         }

@@ -323,8 +323,9 @@ namespace Crystal.UI.Controls
                 // Latest wins (round-18 F18-CMP-07): a handler cooperatively calling
                 // session.Close(other) during dispatch handed its result to the
                 // awaiter; the cancelled-close cleanup below still clears it if a
-                // later handler vetoes.
-                if (CurrentSession is { } activeSession)
+                // later handler vetoes. A parameterless cooperative Close(null) has
+                // no opinion and keeps the outer result (round-15 contract).
+                if (parameter is not null && CurrentSession is { } activeSession)
                     activeSession.CloseParameter = parameter;
 
                 System.Diagnostics.Trace.TraceWarning("Crystal.UI: a reentrant DialogHost close was ignored while DialogClosing was being dispatched.");

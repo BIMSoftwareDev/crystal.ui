@@ -152,7 +152,6 @@ PaletteBrushExtension
 PaletteBrushes
 PasswordBoxAssist
 PopupBoxPlacementMode
-PopupBoxPopupMode
 PopupEx
 PopupOffsetAxis
 PopupShadowOffsetConverter

@@ -1,0 +1,768 @@
+using System;
+using System.ComponentModel;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Crystal.UI.Controls;
+using Crystal.UI.Localization;
+using Crystal.UI.Theming;
+using Crystal.UI.Tests.Visual;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Round-16 slice 16-A facts: close-path fault isolation on Tag/Banner/TabAssist/
+/// DialogHostControlBase/Snackbar (F16-CMP-01), CrystalWindow banner callback
+/// completion under throwing configure/callbacks (F16-CMP-02), the PopupBox DP
+/// no-part gate (F16-CMP-03) and peer-name forwarding (F16-A11Y-03), the owed
+/// realized DialogHost refocus fact (F16-CMP-04), TreeView frontier restoration
+/// (F16-CMP-05), SideNavigation setter fault isolation (F16-CMP-06), the spinning
+/// PackIcon static-event detach (F16-ARCH-01) and the binding-preserving Snackbar
+/// announcement cycle (F16-A11Y-02).
+/// </summary>
+public class Slice16ComponentTests
+{
+    private sealed class StubCommand : ICommand
+    {
+        private readonly bool _canExecute;
+        private readonly Action<object?>? _execute;
+
+        public StubCommand(bool canExecute, Action<object?>? execute = null)
+        {
+            _canExecute = canExecute;
+            _execute = execute;
+        }
+
+        public int ExecuteCount { get; private set; }
+
+        public event EventHandler? CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public bool CanExecute(object? parameter) => _canExecute;
+
+        public void Execute(object? parameter)
+        {
+            ExecuteCount++;
+            _execute?.Invoke(parameter);
+        }
+    }
+
+    private sealed class ThrowingNavigationItem : FirstLevelNavigationItem
+    {
+        public bool ThrowOnSet { get; set; }
+
+        public override bool IsSelected
+        {
+            get => base.IsSelected;
+            set
+            {
+                if (ThrowOnSet)
+                    throw new InvalidOperationException("setter-boom");
+
+                base.IsSelected = value;
+            }
+        }
+    }
+
+    private sealed class Node
+    {
+        public Node(string name, params Node[] children)
+        {
+            Name = name;
+            Children = children;
+        }
+
+        public string Name { get; }
+
+        public Node[] Children { get; }
+
+        public override string ToString() => Name;
+    }
+
+    private sealed class BindingSource : INotifyPropertyChanged
+    {
+        private string _title = "Bound title";
+
+        public string Title
+        {
+            get => _title;
+            set
+            {
+                _title = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    private static void Pump()
+    {
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
+        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
+    }
+
+    private static void PumpUntil(Func<bool> condition, string because)
+    {
+        var frame = new DispatcherFrame();
+        for (var i = 0; i < 250 && !condition(); i++)
+        {
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+        }
+
+        Assert.True(condition(), because);
+    }
+
+    private static DialogHost RealizeDialogHost(DialogHost host)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var border = new Border { Width = 800, Height = 600, Child = host };
+        border.Measure(new Size(800, 600));
+        border.Arrange(new Rect(0, 0, 800, 600));
+        host.ApplyTemplate();
+        if (host.Template is null)
+        {
+            host.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.DialogHost");
+            host.ApplyTemplate();
+        }
+
+        border.UpdateLayout();
+        return host;
+    }
+
+    private static PopupBox RealizePopupBox(PopupBox box)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var host = new Border { Width = 400, Height = 300, Child = box };
+        host.Measure(new Size(400, 300));
+        host.Arrange(new Rect(0, 0, 400, 300));
+        box.ApplyTemplate();
+        if (box.Template is null)
+        {
+            box.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.PopupBox");
+            box.ApplyTemplate();
+        }
+
+        host.UpdateLayout();
+        Pump();
+        return box;
+    }
+
+    private static (Window Window, TabControl Tabs, TabItem First, TabItem Second) RealizeTabs()
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var first = new TabItem { Header = "First", Content = new Border() };
+        var second = new TabItem { Header = "Second", Content = new Border() };
+        var tabs = new TabControl();
+        tabs.Items.Add(first);
+        tabs.Items.Add(second);
+        TabItemAssist.SetIsClosable(first, true);
+        TabItemAssist.SetIsClosable(second, true);
+        var window = new Window { Content = tabs, Width = 700, Height = 450 };
+        window.Show();
+        window.Activate();
+        tabs.UpdateLayout();
+        PumpUntil(() => first.IsLoaded && second.IsLoaded, "tabs are realized");
+        return (window, tabs, first, second);
+    }
+
+    private static SideNavigation RealizeNavigation(SideNavigation navigation)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var host = new Border { Width = 900, Height = 600, Child = navigation };
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        navigation.ApplyTemplate();
+        if (navigation.Template is null)
+        {
+            navigation.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + navigation.GetType().Name);
+            navigation.ApplyTemplate();
+        }
+
+        navigation.Items = navigation.Items.Cast<object>().ToArray();
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        host.UpdateLayout();
+        return navigation;
+    }
+
+    private static void InvokeDialogControlMethod(DialogHostControlBase control, string methodName)
+    {
+        var method = typeof(DialogHostControlBase).GetMethod(
+            methodName,
+            BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.NotNull(method);
+        method!.Invoke(control, new object[] { control, new RoutedEventArgs() });
+    }
+
+    private static bool IsInside(UIElement? element, DependencyObject root)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current) as UIElement)
+        {
+            if (ReferenceEquals(current, root))
+                return true;
+        }
+
+        return false;
+    }
+
+    // ---------- F16-CMP-01: Tag ----------
+
+    [Fact]
+    public void Tag_throwing_Closing_handler_is_traced_and_close_still_collapses()
+    {
+        StaRunner.Run(() =>
+        {
+            var tag = new Tag { AutoCollapseOnClose = true };
+            var closed = 0;
+            tag.Closing += (_, _) => throw new InvalidOperationException("closing-boom");
+            tag.Closed += (_, _) => closed++;
+
+            var ex = Record.Exception(() => tag.Close());
+
+            Assert.Null(ex);
+            Assert.Equal(Visibility.Collapsed, tag.Visibility);
+            Assert.Equal(1, closed);
+        });
+    }
+
+    [Fact]
+    public void Tag_throwing_close_command_is_traced_and_counts_as_not_executed()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("command-boom"));
+            var tag = new Tag { AutoCollapseOnClose = false, CloseButtonCommand = stub };
+            var closed = 0;
+            tag.Closed += (_, _) => closed++;
+
+            var ex = Record.Exception(() => tag.Close());
+
+            Assert.Null(ex);
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.Equal(0, closed);
+            Assert.NotEqual(Visibility.Collapsed, tag.Visibility);
+        });
+    }
+
+    // ---------- F16-CMP-01: Banner ----------
+
+    [Fact]
+    public void Banner_throwing_Closing_handler_is_traced_and_close_completes()
+    {
+        StaRunner.Run(() =>
+        {
+            var banner = new Banner { IsOpen = true };
+            var closed = 0;
+            banner.Closing += (_, _) => throw new InvalidOperationException("closing-boom");
+            banner.Closed += (_, _) => closed++;
+
+            var ex = Record.Exception(() => banner.Close());
+
+            Assert.Null(ex);
+            Assert.False(banner.IsOpen);
+            Assert.Equal(1, closed);
+        });
+    }
+
+    [Fact]
+    public void Banner_throwing_close_command_is_traced_and_close_still_completes()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("command-boom"));
+            var banner = new Banner { IsOpen = true, CloseCommand = stub };
+
+            var ex = Record.Exception(() => banner.Close());
+
+            Assert.Null(ex);
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.False(banner.IsOpen);
+        });
+    }
+
+    [Fact]
+    public void Banner_dp_driven_close_with_throwing_Closing_handler_does_not_escape()
+    {
+        StaRunner.Run(() =>
+        {
+            var banner = new Banner { IsOpen = true };
+            var closed = 0;
+            banner.Closing += (_, _) => throw new InvalidOperationException("closing-boom");
+            banner.Closed += (_, _) => closed++;
+
+            var ex = Record.Exception(() => banner.IsOpen = false);
+
+            Assert.Null(ex);
+            Assert.False(banner.IsOpen);
+            Assert.Equal(1, closed);
+        });
+    }
+
+    // ---------- F16-CMP-01: TabAssist ----------
+
+    [Fact]
+    public void TabAssist_throwing_Closing_handler_is_traced_and_tab_is_still_removed()
+    {
+        StaRunner.Run(() =>
+        {
+            var (window, tabs, first, _) = RealizeTabs();
+            try
+            {
+                TabAssist.SetAutoRemoveOnClose(tabs, true);
+                tabs.AddHandler(
+                    TabAssist.TabItemClosingEvent,
+                    new RoutedEventHandler((_, _) => throw new InvalidOperationException("closing-boom")));
+
+                Assert.True(TabAssist.RequestCloseTab(first));
+                Assert.False(tabs.Items.Contains(first));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void TabAssist_throwing_close_command_is_traced_and_tab_stays()
+    {
+        StaRunner.Run(() =>
+        {
+            var (window, tabs, first, _) = RealizeTabs();
+            try
+            {
+                var stub = new StubCommand(true, _ => throw new InvalidOperationException("command-boom"));
+                TabItemAssist.SetCloseCommand(first, stub);
+
+                Assert.False(TabAssist.RequestCloseTab(first));
+                Assert.Equal(1, stub.ExecuteCount);
+                Assert.True(tabs.Items.Contains(first));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    // ---------- F16-CMP-01: DialogHostControlBase ----------
+
+    [Fact]
+    public void DialogHostControl_throwing_accept_command_is_traced_and_dialog_closes_with_true()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = RealizeDialogHost(new DialogHost());
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("accept-boom"));
+            var control = new DialogHostControl { AcceptCommand = stub };
+            var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
+
+            PumpUntil(() => host.IsOpen, "the dialog opens");
+            InvokeDialogControlMethod(control, "AcceptButtonClick");
+            PumpUntil(() => showTask.IsCompleted, "the show completes after the accepted close");
+
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.Equal(true, showTask.Result);
+        });
+    }
+
+    [Fact]
+    public void DialogHostControl_throwing_reject_command_is_traced_and_dialog_closes_with_false()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = RealizeDialogHost(new DialogHost());
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("reject-boom"));
+            var control = new DialogHostControl { RejectCommand = stub };
+            var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
+
+            PumpUntil(() => host.IsOpen, "the dialog opens");
+            InvokeDialogControlMethod(control, "RejectButtonClick");
+            PumpUntil(() => showTask.IsCompleted, "the show completes after the rejected close");
+
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.Equal(false, showTask.Result);
+        });
+    }
+
+    // ---------- F16-CMP-01: Snackbar ----------
+
+    [Fact]
+    public void Snackbar_throwing_close_button_command_is_traced_and_snackbar_still_closes()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("command-boom"));
+            var snackbar = new Snackbar { CloseButtonCommand = stub, IsActive = true };
+
+            var ex = Record.Exception(() => ((RoutedCommand)Snackbar.CloseCommand).Execute(null, snackbar));
+
+            Assert.Null(ex);
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.False(snackbar.IsActive);
+        });
+    }
+
+    // ---------- F16-CMP-02: CrystalWindow banner ----------
+
+    [Fact]
+    public void CrystalWindow_throwing_configure_completes_previous_banner_callback_once()
+    {
+        StaRunner.Run(() =>
+        {
+            var window = new CrystalWindow();
+            try
+            {
+                var completed = 0;
+                window.ShowBanner(options => options.OnClosed = () => completed++);
+                Assert.True(window.IsBannerOpen);
+                Assert.Equal(0, completed);
+
+                Assert.Throws<InvalidOperationException>(
+                    () => window.ShowBanner(_ => throw new InvalidOperationException("configure-boom")));
+
+                // The previous callback completed exactly once despite the throw, and
+                // the failed show does not re-arm it for the next dismissal.
+                Assert.Equal(1, completed);
+
+                window.CloseBanner();
+
+                Assert.Equal(1, completed);
+                Assert.False(window.IsBannerOpen);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void CrystalWindow_throwing_banner_callback_does_not_strand_IsBannerOpen()
+    {
+        StaRunner.Run(() =>
+        {
+            var window = new CrystalWindow();
+            try
+            {
+                window.ShowBanner(options => options.OnClosed = () => throw new InvalidOperationException("callback-boom"));
+                Assert.True(window.IsBannerOpen);
+
+                var ex = Record.Exception(() => window.CloseBanner());
+
+                Assert.Null(ex);
+                Assert.False(window.IsBannerOpen);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    // ---------- F16-CMP-03 / F16-A11Y-03: PopupBox ----------
+
+    [Fact]
+    public void PopupBox_IsPopupOpen_true_without_PART_Popup_reverts_without_events()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = new PopupBox { Style = new Style(typeof(PopupBox)) };
+            box.ApplyTemplate();
+            Assert.False(box.HasPopupPart);
+
+            var opened = 0;
+            var closed = 0;
+            box.Opened += (_, _) => opened++;
+            box.Closed += (_, _) => closed++;
+
+            var ex = Record.Exception(() => box.IsPopupOpen = true);
+
+            Assert.Null(ex);
+            Assert.False(box.IsPopupOpen);
+            Assert.Equal(0, opened);
+            Assert.Equal(0, closed);
+        });
+    }
+
+    [Fact]
+    public void PopupBox_peer_name_forwards_the_toggle_resolved_name()
+    {
+        StaRunner.Run(() =>
+        {
+            var visible = RealizePopupBox(new PopupBox { ToggleContent = "Visible caption" });
+            var visiblePeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(visible)!;
+            Assert.Equal("Visible caption", visiblePeer.GetName());
+
+            var explicitBox = RealizePopupBox(new PopupBox
+            {
+                ToggleContent = "Visible caption",
+                ToggleAutomationName = "Explicit name",
+            });
+            var explicitPeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(explicitBox)!;
+            Assert.Equal("Explicit name", explicitPeer.GetName());
+
+            var defaultBox = RealizePopupBox(new PopupBox());
+            var defaultPeer = (PopupBoxAutomationPeer)UIElementAutomationPeer.FromElement(defaultBox)!;
+            Assert.Equal(CrystalStrings.PopupBoxMoreActions, defaultPeer.GetName());
+        });
+    }
+
+    // ---------- F16-CMP-04: DialogHost refocus (realized, still owed since F15-CMP-17) ----------
+
+    [Fact]
+    public void DialogHost_template_reapply_while_open_refocuses_dialog_content()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var host = new DialogHost();
+            var button = new Button { Content = "Inside" };
+            var content = new StackPanel { Children = { button } };
+            var outside = new Button { Content = "Outside" };
+            var layout = new DockPanel();
+            DockPanel.SetDock(outside, Dock.Bottom);
+            layout.Children.Add(outside);
+            layout.Children.Add(host);
+            var window = new Window { Content = layout, Width = 800, Height = 600 };
+            window.Show();
+            try
+            {
+                host.ApplyTemplate();
+                if (host.Template is null)
+                {
+                    host.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.DialogHost");
+                    host.ApplyTemplate();
+                }
+
+                layout.UpdateLayout();
+                var showTask = host.ShowInternalAsync(content, null, null, null, CancellationToken.None);
+                PumpUntil(() => host.IsOpen, "the dialog opens");
+                PumpUntil(
+                    () => IsInside(Keyboard.FocusedElement as UIElement, content),
+                    "the dialog content receives focus after open");
+
+                outside.Focus();
+                Pump();
+                Assert.False(IsInside(Keyboard.FocusedElement as UIElement, content));
+
+                var template = host.Template;
+                host.Template = null;
+                host.ApplyTemplate();
+                host.Template = template;
+                host.ApplyTemplate();
+
+                PumpUntil(
+                    () => IsInside(Keyboard.FocusedElement as UIElement, content),
+                    "the dialog content is refocused after the template reapplies");
+
+                host.CurrentSession!.Close();
+                PumpUntil(() => showTask.IsCompleted, "the show completes after the close");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    // ---------- F16-CMP-05: TreeView frontier restoration ----------
+
+    private static CrystalTreeView NewTree(out Node root)
+    {
+        var branchA = new Node(
+            "a",
+            new Node("a1", new Node("a1x")),
+            new Node("a2", new Node("a2x")));
+        var branchB = new Node("b", new Node("b1", new Node("b1x")));
+        root = new Node("root", branchA, branchB);
+
+        var template = new DataTemplate(typeof(Node));
+        var factory = new FrameworkElementFactory(typeof(TextBlock));
+        factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(Node.Name)));
+        template.VisualTree = factory;
+
+        var style = new Style(typeof(TreeViewItem));
+        style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+        style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(Node.Children))));
+
+        return new CrystalTreeView
+        {
+            ItemsSource = new[] { root },
+            ItemContainerStyle = style,
+        };
+    }
+
+    private static CrystalTreeView RealizeTree(CrystalTreeView tree)
+    {
+        VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+        var host = new Border { Width = 900, Height = 600, Child = tree };
+        host.Measure(new Size(900, 600));
+        host.Arrange(new Rect(0, 0, 900, 600));
+        tree.ApplyTemplate();
+        if (tree.Template is null)
+        {
+            tree.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + tree.GetType().Name);
+            tree.ApplyTemplate();
+        }
+
+        host.UpdateLayout();
+        return tree;
+    }
+
+    private static bool AllCollapsed(ItemsControl parent)
+    {
+        for (var i = 0; i < parent.Items.Count; i++)
+        {
+            if (parent.ItemContainerGenerator.ContainerFromItem(parent.Items[i]) is not TreeViewItem container)
+                continue;
+
+            if (container.IsExpanded)
+                return false;
+
+            if (!AllCollapsed(container))
+                return false;
+        }
+
+        return true;
+    }
+
+    [Fact]
+    public void TreeView_pending_absent_target_restores_frontier_expansion_and_stays_armed()
+    {
+        StaRunner.Run(() =>
+        {
+            var tree = NewTree(out _);
+            RealizeTree(tree);
+            var absent = new Node("absent");
+
+            tree.BindableSelectedItem = absent;
+
+            PumpUntil(
+                () => AllCollapsed(tree) && ReferenceEquals(tree.BindableSelectedItem, absent),
+                "the frontier expansion is restored while the pending target stays armed");
+            Assert.Null(tree.SelectedItem);
+        });
+    }
+
+    // ---------- F16-CMP-06: SideNavigation setter isolation ----------
+
+    [Fact]
+    public void SideNavigation_throwing_item_IsSelected_setter_is_traced_and_others_still_apply()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var throwing = new ThrowingNavigationItem { Label = "Throwing" };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = RealizeNavigation(new SideNavigation { Items = new INavigationItem[] { first, throwing, second } });
+            throwing.ThrowOnSet = true;
+
+            var ex = Record.Exception(() => navigation.SelectedItem = second);
+
+            Assert.Null(ex);
+            Assert.Same(second, navigation.SelectedItem);
+            Assert.True(second.IsSelected);
+            Assert.False(first.IsSelected);
+        });
+    }
+
+    // ---------- F16-ARCH-01: PackIcon motion-event detach ----------
+
+    private static bool SpinIconSubscribedToMotionEvent(PackIcon icon)
+    {
+        var field = typeof(MotionDurations).GetField(
+            "ReducedMotionRefreshed",
+            BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(field);
+        if (field!.GetValue(null) is not Delegate handlers)
+            return false;
+
+        return handlers.GetInvocationList().Any(handler => ReferenceEquals(handler.Target, icon));
+    }
+
+    [Fact]
+    public void PackIcon_unloaded_spinning_icon_detaches_from_the_reduced_motion_event()
+    {
+        StaRunner.Run(() =>
+        {
+            var icon = new PackIcon { Kind = PackIconKind.Pin, Spin = true };
+            var panel = new StackPanel { Children = { icon } };
+            var window = new Window { Content = panel, Width = 400, Height = 300 };
+            window.Show();
+            try
+            {
+                PumpUntil(
+                    () => icon.IsLoaded && SpinIconSubscribedToMotionEvent(icon),
+                    "the spinning icon subscribes while loaded");
+
+                panel.Children.Remove(icon);
+                PumpUntil(
+                    () => !SpinIconSubscribedToMotionEvent(icon),
+                    "the unloaded spinning icon detaches from the static motion event");
+
+                panel.Children.Add(icon);
+                PumpUntil(
+                    () => icon.IsLoaded && SpinIconSubscribedToMotionEvent(icon),
+                    "the reloaded spinning icon re-subscribes");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    // ---------- F16-A11Y-02: binding-preserving announcement cycle ----------
+
+    [Fact]
+    public void Snackbar_announcement_cycle_preserves_the_message_binding()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var source = new BindingSource();
+            var message = new SnackbarMessage { Content = "Body text" };
+            message.SetBinding(
+                SnackbarMessage.TitleProperty,
+                new Binding(nameof(BindingSource.Title)) { Source = source });
+            var snackbar = new Snackbar { Message = message };
+            var window = new Window { Content = snackbar, Width = 600, Height = 300 };
+            window.Show();
+            try
+            {
+                snackbar.SetCurrentValue(Snackbar.IsActiveProperty, true);
+                PumpUntil(
+                    () => Equals(message.Title, "Bound title"),
+                    "the bound title is restored after the announcement cycle");
+
+                source.Title = "Changed title";
+                Pump();
+
+                Assert.Equal("Changed title", message.Title);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+}

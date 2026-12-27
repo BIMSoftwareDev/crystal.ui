@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using System.Diagnostics;
+using System;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -530,14 +532,31 @@ namespace Crystal.UI.Controls
             try
             {
                 var closingArgs = new BannerClosingEventArgs(ClosingEvent, this);
-                RaiseEvent(closingArgs);
+                try
+                {
+                    RaiseEvent(closingArgs);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: a Banner Closing handler threw: {ex}");
+                }
 
                 if (closingArgs.Cancel)
                 {
                     return;
                 }
 
-                command?.Execute(parameter);
+                try
+                {
+                    command?.Execute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing close command is traced and the close still completes
+                    // (round-16 F16-CMP-01): _closingViaClose resets in finally either way.
+                    Trace.TraceError($"Crystal.UI: a Banner close command threw: {ex}");
+                }
+
                 SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
             }
             finally
@@ -571,7 +590,14 @@ namespace Crystal.UI.Controls
                 // A DP/binding-driven close runs the same vetoable Closing check as
                 // Close() (round-15 F15-CMP-08); a cancelled close reverts IsOpen.
                 var closingArgs = new BannerClosingEventArgs(ClosingEvent, banner);
-                banner.RaiseEvent(closingArgs);
+                try
+                {
+                    banner.RaiseEvent(closingArgs);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: a Banner Closing handler threw: {ex}");
+                }
                 if (closingArgs.Cancel)
                 {
                     banner.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
@@ -579,7 +605,14 @@ namespace Crystal.UI.Controls
                 }
             }
 
-            banner.RaiseEvent(new RoutedEventArgs(ClosedEvent, banner));
+            try
+            {
+                banner.RaiseEvent(new RoutedEventArgs(ClosedEvent, banner));
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a Banner Closed handler threw: {ex}");
+            }
         }
 
         /// <summary>

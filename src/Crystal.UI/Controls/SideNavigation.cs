@@ -451,6 +451,21 @@ namespace Crystal.UI.Controls
                 {
                     SelectedItem = restored;
                 }
+                catch (Exception ex)
+                {
+                    // Fault isolation (round-16 F16-CMP-06): a throwing item setter must
+                    // not escape this DP callback with the selection half-applied;
+                    // trace, then fall back to clearing the selection.
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: restoring the previous navigation selection threw: {ex}");
+                    try
+                    {
+                        SelectedItem = null;
+                    }
+                    catch (Exception clearEx)
+                    {
+                        System.Diagnostics.Trace.TraceError($"Crystal.UI: clearing the navigation selection after a failed restore threw: {clearEx}");
+                    }
+                }
                 finally
                 {
                     _isRestoringSelection = false;
@@ -468,7 +483,16 @@ namespace Crystal.UI.Controls
                 {
                     foreach (INavigationItem item in NavigationItemsControl.ItemsSource)
                     {
-                        item.IsSelected = item == navigationItem;
+                        try
+                        {
+                            item.IsSelected = item == navigationItem;
+                        }
+                        catch (Exception ex)
+                        {
+                            // Per-item isolation (round-16 F16-CMP-06): one throwing
+                            // setter is traced and skipped, the rest still apply.
+                            System.Diagnostics.Trace.TraceError($"Crystal.UI: applying a navigation selection threw for an item: {ex}");
+                        }
                     }
                 }
                 finally

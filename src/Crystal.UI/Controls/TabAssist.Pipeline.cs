@@ -1,4 +1,6 @@
 ﻿using System.Collections;
+using System.Diagnostics;
+using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -76,7 +78,14 @@ namespace Crystal.UI.Controls
                 (object?)parentTabControl ?? tabItem,
                 tabItem,
                 dataItem);
-            tabItem.RaiseEvent(closingArgs);
+            try
+            {
+                tabItem.RaiseEvent(closingArgs);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a tab Closing handler threw: {ex}");
+            }
 
             if (closingArgs.Cancel)
                 return false;
@@ -84,7 +93,17 @@ namespace Crystal.UI.Controls
             bool closed;
             if (command is not null)
             {
-                command.Execute(parameter);
+                try
+                {
+                    command.Execute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing close command is traced (round-16 F16-CMP-01); whether
+                    // the tab counts as closed still depends on its actual removal.
+                    Trace.TraceError($"Crystal.UI: a tab close command threw: {ex}");
+                }
+
                 closed = !IsTabStillPresent(parentTabControl, tabItem, dataItem);
             }
             else if (parentTabControl is not null && GetAutoRemoveOnClose(parentTabControl))
@@ -107,7 +126,14 @@ namespace Crystal.UI.Controls
                 (object?)parentTabControl ?? tabItem,
                 tabItem,
                 dataItem);
-            ((UIElement?)parentTabControl ?? tabItem).RaiseEvent(closedArgs);
+            try
+            {
+                ((UIElement?)parentTabControl ?? tabItem).RaiseEvent(closedArgs);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a tab Closed handler threw: {ex}");
+            }
             return true;
         }
 

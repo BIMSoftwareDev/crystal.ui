@@ -486,14 +486,17 @@ namespace Crystal.UI.Controls
             treeView.SetValue(_pendingExpansionSnapshotProperty, snapshot);
         }
 
-        private static void RestoreExpansionSnapshot(TreeView treeView)
+        private static void RestoreExpansionSnapshot(TreeView treeView, bool clearSnapshot = true)
         {
             if (treeView.GetValue(_pendingExpansionSnapshotProperty) is not Dictionary<TreeViewItem, bool> snapshot)
             {
                 return;
             }
 
-            treeView.SetValue(_pendingExpansionSnapshotProperty, null);
+            if (clearSnapshot)
+            {
+                treeView.SetValue(_pendingExpansionSnapshotProperty, null);
+            }
 
             var keepExpanded = new HashSet<TreeViewItem>();
             if (treeView.SelectedItem is not null &&
@@ -733,6 +736,11 @@ namespace Crystal.UI.Controls
                         return;
                     }
 
+                    // Frontier exhausted without reaching the target (round-16
+                    // F16-CMP-05): undo the frontier expansions while staying armed
+                    // (the snapshot is kept, so the final clear restores again), so a
+                    // selection-only request never leaves the tree bulk-expanded.
+                    RestoreExpansionSnapshot(treeView, clearSnapshot: false);
                     HookPendingRetry(treeView);
                     return;
                 }

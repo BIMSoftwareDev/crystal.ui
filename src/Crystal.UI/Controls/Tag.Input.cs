@@ -1,5 +1,7 @@
 ﻿using Crystal.UI.Theming;
+using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -39,7 +41,14 @@ namespace Crystal.UI.Controls
             }
 
             var closingArgs = new TagClosingEventArgs(ClosingEvent, this);
-            RaiseEvent(closingArgs);
+            try
+            {
+                RaiseEvent(closingArgs);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a Tag Closing handler threw: {ex}");
+            }
 
             if (closingArgs.Cancel)
                 return;
@@ -47,12 +56,22 @@ namespace Crystal.UI.Controls
             var commandExecuted = false;
             if (command is not null)
             {
-                if (command is RoutedCommand routed)
-                    routed.Execute(parameter, this);
-                else
-                    command.Execute(parameter);
+                // A throwing close command is traced and does not count as executed
+                // (round-16 F16-CMP-01): the collapse below still applies, and Closed
+                // is raised only when the close actually took effect.
+                try
+                {
+                    if (command is RoutedCommand routed)
+                        routed.Execute(parameter, this);
+                    else
+                        command.Execute(parameter);
 
-                commandExecuted = true;
+                    commandExecuted = true;
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: a Tag close command threw: {ex}");
+                }
             }
 
             var collapsed = false;
@@ -65,7 +84,16 @@ namespace Crystal.UI.Controls
             // Closed means closed (F15-CMP-07): with neither a command nor a collapse,
             // Close() changes nothing and must not report a dismissal that never happened.
             if (commandExecuted || collapsed)
-                RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
+            {
+                try
+                {
+                    RaiseEvent(new RoutedEventArgs(ClosedEvent, this));
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: a Tag Closed handler threw: {ex}");
+                }
+            }
         }
 
         /// <summary>Raises the <c>Click</c> event, toggles the selected state of a checkable tag and executes the command of the tag.</summary>

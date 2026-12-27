@@ -23,8 +23,10 @@
                     IsHitTestVisible="False" />
 
             <Grid Margin="{TemplateBinding Padding}">
+                <!-- Single live region lives in the message template (Snackbar.Message.xaml);
+                     nesting a second Polite host here double-announced in screen readers
+                     (round-16 F16-A11Y-02). -->
                 <Grid x:Name="PART_ToastHost"
-                      AutomationProperties.LiveSetting="Polite"
                       Visibility="Collapsed"
                       Opacity="0"
                       MinWidth="{TemplateBinding MinToastWidth}"

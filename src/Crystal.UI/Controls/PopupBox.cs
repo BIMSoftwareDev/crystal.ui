@@ -131,6 +131,8 @@ namespace Crystal.UI.Controls
 
         private bool _popupTransitionRaising;
 
+        private bool _popupTransitionOpen;
+
         /// <summary>Whether the template's popup part is present (round-15 F15-CMP-14):
         /// without PART_Popup a programmatic open would report Expanded with no visual popup.</summary>
         internal bool HasPopupPart => _popup is not null;
@@ -262,6 +264,82 @@ namespace Crystal.UI.Controls
             return _toggleButton is not null && HasVisibleText(_toggleButton);
         }
 
+        // Resolved toggle name forwarded to the owner peer (round-16 F16-A11Y-03),
+        // with the same precedence ApplyToggleAutomationName gives the toggle itself:
+        // an explicit ToggleAutomationName wins, then visible toggle text, then the
+        // toggle's own automation name (template-supplied or the localized default
+        // applied by ApplyToggleAutomationName, re-read here so a culture switch is
+        // picked up at query time). Null when there is no toggle to forward from.
+        internal string? GetToggleAutomationNameForPeer()
+        {
+            if (_toggleButton is null)
+            {
+                return null;
+            }
+
+            ApplyToggleAutomationName();
+
+            if (!string.IsNullOrWhiteSpace(ToggleAutomationName))
+            {
+                return ToggleAutomationName;
+            }
+
+            var toggleText = ExtractVisibleToggleText();
+            if (!string.IsNullOrWhiteSpace(toggleText))
+            {
+                return toggleText;
+            }
+
+            var toggleName = AutomationProperties.GetName(_toggleButton);
+            return string.IsNullOrWhiteSpace(toggleName) ? null : toggleName;
+        }
+
+        private string? ExtractVisibleToggleText()
+        {
+            if (ToggleContent is string text && !string.IsNullOrWhiteSpace(text))
+            {
+                return text;
+            }
+
+            if (_toggleButton?.Content is string toggleText && !string.IsNullOrWhiteSpace(toggleText))
+            {
+                return toggleText;
+            }
+
+            if (ToggleContent is TextBlock toggleBlock && !string.IsNullOrWhiteSpace(toggleBlock.Text))
+            {
+                return toggleBlock.Text;
+            }
+
+            if (_toggleButton?.Content is TextBlock contentBlock && !string.IsNullOrWhiteSpace(contentBlock.Text))
+            {
+                return contentBlock.Text;
+            }
+
+            return _toggleButton is null ? null : FindFirstTextBlockText(_toggleButton);
+        }
+
+        private static string? FindFirstTextBlockText(DependencyObject root)
+        {
+            var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is TextBlock textBlock && !string.IsNullOrWhiteSpace(textBlock.Text))
+                {
+                    return textBlock.Text;
+                }
+
+                var nested = FindFirstTextBlockText(child);
+                if (nested is not null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
         private static bool HasVisibleText(DependencyObject root)
         {
             if (root is TextBlock textBlock && !string.IsNullOrWhiteSpace(textBlock.Text))
@@ -360,6 +438,18 @@ namespace Crystal.UI.Controls
             var popupBox = (PopupBox)d;
             var isOpen = (bool)e.NewValue;
 
+            if (isOpen && popupBox._popup is null)
+            {
+                // No PART_Popup part (round-16 F16-CMP-03): the DP path honors the same
+                // gate the automation peer applies in Expand() — state must not report
+                // Opened/Expanded for a popup that cannot exist. Reverting here runs
+                // the callback again with false; the transition-state guard in
+                // RaisePopupTransition keeps that from raising a phantom Closed.
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox IsPopupOpen was set to true but the template has no PART_Popup part; the open is reverted.");
+                popupBox.SetCurrentValue(IsPopupOpenProperty, false);
+                return;
+            }
+
             popupBox.CoerceValue(ToolTipService.IsEnabledProperty);
             popupBox.UpdateLayoutUpdatedSubscription();
 
@@ -397,6 +487,14 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // Already in the requested state (round-16 F16-CMP-03): the no-part
+            // revert above lands here with false/false and must not raise Closed.
+            if (isOpen == _popupTransitionOpen)
+            {
+                return;
+            }
+
+            _popupTransitionOpen = isOpen;
             _popupTransitionRaising = true;
             try
             {
@@ -499,6 +597,15 @@ namespace Crystal.UI.Controls
         /// Reports the class name of the popup box to automation clients.
         /// </summary>
         protected override string GetClassNameCore() => nameof(PopupBox);
+
+        /// <summary>
+        /// Reports the toggle button's resolved automation name (round-16 F16-A11Y-03), so the owner peer and its toggle never announce two different names for one action.
+        /// </summary>
+        protected override string GetNameCore()
+        {
+            var toggleName = PopupBoxOwner.GetToggleAutomationNameForPeer();
+            return string.IsNullOrWhiteSpace(toggleName) ? base.GetNameCore() : toggleName;
+        }
 
         /// <summary>
         /// Returns this peer for the expand-collapse pattern and defers every other pattern to the base implementation.

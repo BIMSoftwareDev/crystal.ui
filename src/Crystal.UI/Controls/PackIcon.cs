@@ -55,6 +55,7 @@ namespace Crystal.UI.Controls
         private RotateTransform? _rotateTransform;
         private RotateTransform? _spinTransform;
         private bool _spinEventsAttached;
+ private bool _spinMotionAttached;
         private bool _isSpinning;
 
         static PackIcon()

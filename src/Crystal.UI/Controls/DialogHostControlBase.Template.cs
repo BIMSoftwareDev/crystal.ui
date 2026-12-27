@@ -1,4 +1,6 @@
 ﻿using System.Runtime.InteropServices;
+using System.Diagnostics;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -108,7 +110,16 @@ namespace Crystal.UI.Controls
                 // whose effects survive a veto (pressing Accept again re-executes it).
                 // Commands that must run only on a committed close belong in the
                 // DialogClosing/closed handlers or the Show continuation.
-                command.Execute(null);
+                // A throwing command is traced and the close still proceeds
+                // (round-16 F16-CMP-01): the awaiter must not strand on a fault.
+                try
+                {
+                    command.Execute(null);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: an accept command threw: {ex}");
+                }
             }
 
             CloseOwningDialog(true);
@@ -127,8 +138,16 @@ namespace Crystal.UI.Controls
 
                 // Ordering contract (F15-CMP-03): pre-close notification, executed before
                 // the host's vetoable DialogClosing; a veto leaves the dialog open with
-                // the command's effects standing.
-                command.Execute(null);
+                // the command's effects standing. A throwing command is traced and
+                // the close still proceeds (round-16 F16-CMP-01), as in Accept.
+                try
+                {
+                    command.Execute(null);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: a reject command threw: {ex}");
+                }
             }
 
             CloseOwningDialog(false);

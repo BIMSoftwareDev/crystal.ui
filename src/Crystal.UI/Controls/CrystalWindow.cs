@@ -356,7 +356,7 @@ namespace Crystal.UI.Controls
             {
                 // No open banner part (round-15 F15-CMP-11): still complete an armed
                 // callback exactly once instead of leaving it armed for the next banner.
-                Interlocked.Exchange(ref _bannerClosedCallback, null)?.Invoke();
+                InvokeBannerClosedCallback(Interlocked.Exchange(ref _bannerClosedCallback, null));
                 SetCurrentValue(IsBannerOpenProperty, BooleanBoxes.FalseBox);
             }
         }
@@ -379,12 +379,15 @@ namespace Crystal.UI.Controls
                 Color = color
             };
 
+            // Exactly-once completion (round-15 F15-CMP-11, hardened round-16
+            // F16-CMP-02): the previous callback completes BEFORE configure runs
+            // (guarded), so a throwing configure cannot leave it armed; the guarded
+            // invoke also keeps a throwing callback from stranding banner state.
+            InvokeBannerClosedCallback(Interlocked.Exchange(ref _bannerClosedCallback, null));
+
             configure?.Invoke(options);
 
-            // Exactly-once completion (round-15 F15-CMP-11): replacing a banner whose
-            // callback is still armed completes that previous callback instead of
-            // silently dropping it (Exchange returns the previous value).
-            Interlocked.Exchange(ref _bannerClosedCallback, options.OnClosed)?.Invoke();
+            Interlocked.Exchange(ref _bannerClosedCallback, options.OnClosed);
 
             SetCurrentValue(BannerHeaderProperty, options.Header);
             SetCurrentValue(BannerContentProperty, options.Content);
@@ -438,7 +441,27 @@ namespace Crystal.UI.Controls
         private void OnPartBannerClosed(object sender, RoutedEventArgs e)
         {
             var callback = Interlocked.Exchange(ref _bannerClosedCallback, null);
-            callback?.Invoke();
+            InvokeBannerClosedCallback(callback);
+        }
+
+        // Banner OnClosed callbacks are consumer code running inside close paths:
+        // a throwing callback is traced and must not strand IsBannerOpen or escape
+        // the Closed raise on any of the three completion sites (round-16 F16-CMP-02).
+        private void InvokeBannerClosedCallback(Action? callback)
+        {
+            if (callback is null)
+            {
+                return;
+            }
+
+            try
+            {
+                callback();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a CrystalWindow banner OnClosed callback threw: {ex}");
+            }
         }
 
         #endregion Banner

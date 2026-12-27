@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics;
+using System;
 using Crystal.UI.Localization;
 using System.Windows;
 using System.Windows.Controls;
@@ -168,7 +170,16 @@ namespace Crystal.UI.Controls
                 if (!cmd.CanExecute(snackbar.CloseButtonCommandParameter))
                     return;
 
-                cmd.Execute(snackbar.CloseButtonCommandParameter);
+                try
+                {
+                    cmd.Execute(snackbar.CloseButtonCommandParameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing close-button command is traced and dismissal still
+                    // falls through (round-16 F16-CMP-01, F15-CMP-12 contract).
+                    Trace.TraceError($"Crystal.UI: a snackbar close-button command threw: {ex}");
+                }
                 // Executing the close-button command no longer owns dismissal: fall
                 // through so the snackbar actually closes, as its CloseCommand
                 // documentation promises (F15-CMP-12).

@@ -41,21 +41,54 @@ namespace Crystal.UI.Controls
                 Loaded += OnSpinLifecycleEvent;
                 Unloaded += OnSpinLifecycleEvent;
                 IsVisibleChanged += OnSpinVisibleChanged;
-                MotionDurations.ReducedMotionRefreshed += OnReducedMotionRefreshed;
                 _spinEventsAttached = true;
+                AttachSpinMotionSubscription();
             }
             else if (!enableSpin && _spinEventsAttached)
             {
                 Loaded -= OnSpinLifecycleEvent;
                 Unloaded -= OnSpinLifecycleEvent;
                 IsVisibleChanged -= OnSpinVisibleChanged;
-                MotionDurations.ReducedMotionRefreshed -= OnReducedMotionRefreshed;
                 _spinEventsAttached = false;
+                DetachSpinMotionSubscription();
+            }
+        }
+
+        // The static reduced-motion broadcast must never root a dropped icon
+        // (round-16 F16-ARCH-01): subscribe only while loaded, detach on Unloaded,
+        // re-attach on Loaded. _spinEventsAttached gates the instance handlers;
+        // _spinMotionAttached gates the static event subscription itself.
+        private void AttachSpinMotionSubscription()
+        {
+            if (!_spinMotionAttached && IsLoaded)
+            {
+                MotionDurations.ReducedMotionRefreshed += OnReducedMotionRefreshed;
+                _spinMotionAttached = true;
+            }
+        }
+
+        private void DetachSpinMotionSubscription()
+        {
+            if (_spinMotionAttached)
+            {
+                MotionDurations.ReducedMotionRefreshed -= OnReducedMotionRefreshed;
+                _spinMotionAttached = false;
             }
         }
 
         private void OnSpinLifecycleEvent(object sender, RoutedEventArgs e)
-            => UpdateSpinAnimation(restartIfRunning: false);
+        {
+            if (e.RoutedEvent == FrameworkElement.UnloadedEvent)
+            {
+                DetachSpinMotionSubscription();
+            }
+            else if (e.RoutedEvent == FrameworkElement.LoadedEvent)
+            {
+                AttachSpinMotionSubscription();
+            }
+
+            UpdateSpinAnimation(restartIfRunning: false);
+        }
 
         private void OnSpinVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
             => UpdateSpinAnimation(restartIfRunning: false);

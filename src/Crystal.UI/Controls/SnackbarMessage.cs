@@ -40,6 +40,10 @@ namespace Crystal.UI.Controls
         /// F15-A11Y-02): empties the string title/content and restores them on a
         /// Background tick, the same cycle the ComboBox/DataGrid empty states use,
         /// instead of relying on the Collapsed-to-Visible flip screen readers may miss.
+        /// Only string title/content cycle (round-16 F16-A11Y-02): element content
+        /// and templated text are not emptied, so they rely on the Visibility flip.
+        /// The cycle uses SetCurrentValue so an existing binding on Title/Content
+        /// survives the announcement.
         /// </summary>
         internal void CycleTextForAnnouncement()
         {
@@ -50,14 +54,18 @@ namespace Crystal.UI.Controls
                 return;
             }
 
+            // SetCurrentValue cycles without destroying an existing binding
+            // (round-16 F16-A11Y-02): plain assignments replaced the binding with a
+            // local value, so a bound message stopped following its source after
+            // the first announcement.
             if (!string.IsNullOrEmpty(title))
             {
-                Title = string.Empty;
+                SetCurrentValue(TitleProperty, string.Empty);
             }
 
             if (!string.IsNullOrEmpty(content))
             {
-                Content = string.Empty;
+                SetCurrentValue(ContentProperty, string.Empty);
             }
 
             Dispatcher.BeginInvoke(
@@ -66,12 +74,12 @@ namespace Crystal.UI.Controls
                 {
                     if (!string.IsNullOrEmpty(title))
                     {
-                        Title = title;
+                        SetCurrentValue(TitleProperty, title);
                     }
 
                     if (!string.IsNullOrEmpty(content))
                     {
-                        Content = content;
+                        SetCurrentValue(ContentProperty, content);
                     }
                 }));
         }

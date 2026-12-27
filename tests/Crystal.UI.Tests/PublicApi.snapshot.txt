@@ -5915,6 +5915,8 @@ type Crystal.UI.Theming.CrystalThemeKeys+Paddings :: class static
   field const System.String Tag = Crystal.Padding.Tag
   field const System.String TagLg = Crystal.Padding.Tag.Lg
   field const System.String TagSm = Crystal.Padding.Tag.Sm
+  field const System.String TextBox = Crystal.Padding.TextBox
+  field const System.String TextBoxTextarea = Crystal.Padding.TextBox.Textarea
   field const System.String ToolTip = Crystal.Padding.ToolTip
   field const System.String ToolTipExtended = Crystal.Padding.ToolTip.Extended
   field const [obsolete: Use Margins.Lg instead. Removal in 2.0.] System.String MarginLg = Crystal.Margin.Lg

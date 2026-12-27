@@ -4,6 +4,28 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.32.0] — 2026-12-27
+
+### Changed
+
+- Close-path fault isolation completed (round-16 F16-CMP-01): a throwing Closing handler or close command on Tag, Banner (including the DP-driven close path), TabAssist, DialogHostControlBase Accept/Reject and Snackbar is now traced and cannot escape the close path or strand control state — the same isolation DrawerHost, DialogHost and SideNavigation already had. Per-control semantics: Tag counts a throwing command as not executed (Closed stays gated on an actual collapse/execution), TabAssist still decides Closed by actual tab removal, and Banner, Snackbar and DialogHostControlBase proceed with the close after tracing.
+- CrystalWindow banner callbacks cannot strand state (round-16 F16-CMP-02): the previous banner's OnClosed now completes (guarded) before configure runs, so a throwing configure leaves nothing armed behind; all three completion sites trace a throwing callback instead of letting it escape the Closed raise or strand IsBannerOpen.
+- PopupBox programmatic open honors the no-part gate (round-16 F16-CMP-03): setting IsPopupOpen to true on a template without PART_Popup now traces a warning and reverts to false instead of reporting Opened/Expanded for a popup that cannot exist; popup transitions are state-guarded so the revert raises no phantom Closed. The automation peer Expand() gate is unchanged.
+- TreeView pending selection no longer leaves the tree bulk-expanded (round-16 F16-CMP-05): when the realized frontier is exhausted without reaching an absent target, frontier expansions are restored to the pre-attempt snapshot while the pending selection stays armed for late-arriving data. A frontier-exhausted flag (cleared only by collection changes, never by generator status events) stops LayoutUpdated retries from re-expanding in a loop, and snapshot restore skips no-op expansion writes.
+- SideNavigation selection application is fault-isolated per item (round-16 F16-CMP-06): a throwing item IsSelected setter is traced and skipped while the remaining items still apply, and a throwing selection restore traced-falls-back to clearing the selection instead of escaping the DP callback half-applied.
+- Spinning PackIcon no longer roots itself for the process lifetime (round-16 F16-ARCH-01): the static reduced-motion broadcast subscription now attaches only while the icon is loaded, detaches on Unloaded and re-attaches on Loaded, so dropped loading indicators do not accumulate in the broadcast invocation list.
+
+### Added
+
+- PopupBoxAutomationPeer forwards the toggle's resolved automation name (round-16 F16-A11Y-03): the new GetNameCore override returns the toggle name with the toggle's own precedence (explicit ToggleAutomationName, then visible toggle text, then template-supplied or localized default, re-read at query time), so the owner peer and its toggle announce one name for one action. Snapshot addition only; nothing removed.
+
+### Fixed
+
+- Snackbar announcement cycling preserves bindings and hosts one live region (round-16 F16-A11Y-02): Title/Content now cycle via SetCurrentValue, so a bound message keeps following its source after the first announcement (only string title/content cycle; element content relies on the Visibility flip, now documented on CycleTextForAnnouncement). The duplicate Polite live region on the toast host is removed; the message template's live region remains the single announcement surface.
+- DialogHost refocus on template reapply now has a realized fact (round-16 F16-CMP-04, closing the F15-CMP-17 code-verified-only residual).
+
+Gate totals 608/557/534, LogicTests 66. PERF re-recorded from run 52078104645 (coverage 63.1/59.1/58.7; headrooms icons 2.6×, theme 2.7×, window 5.1×, cards-create 4.4×, cards-resize 2.5×, theme-switch 1.5×, geometry 5.8×, show 6.5×, treeview-settle 30.7×). TreeView demo goldens re-rendered in the frontier-restored expansion state (1653 px vs 1781 px).
+
 ## [1.31.0] — 2026-12-25
 
 ### Added

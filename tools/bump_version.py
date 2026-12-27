@@ -468,14 +468,57 @@ def _theme_keys_in(text: str) -> set:
     return {value for value in _XKEY_RE.findall(stripped) if not value.startswith("{")}
 
 
+def _errata_may_carry(api_breaking: bool, major: int) -> bool:
+    """Whether a '### Breaking (errata)' heading may carry this diff (round-17
+    F17-PM-01): in 1.x errata may label only removed theme keys (the dead-XAML-token
+    exception in docs/SEMVER.md), never a public-API break; from 2.0 a Breaking
+    heading is the normal MAJOR vehicle."""
+    return major != 1 or not api_breaking
+
+
+def _theme_key_fingerprints(text: str):
+    """{x:Key: value fingerprint} for one XAML text (round-17 F17-PM-02).
+
+    The fingerprint is the element tag, its attributes (minus x:Key) and text with
+    whitespace normalized, recursively for children (depth-capped), so a
+    formatting-only edit fingerprints identically while a changed value (a
+    recoloured brush, a new margin) does not. Returns {} when the text does not
+    parse - callers then simply never report that key as value-changed (presence
+    diffs still come from the regex key sets, so nothing is hidden)."""
+    import xml.etree.ElementTree as ET
+
+    def local(name):
+        return name.rsplit('}', 1)[-1].rsplit(':', 1)[-1]
+
+    def fingerprint(elem, depth=0):
+        attrs = tuple(sorted((local(k), ' '.join(v.split())) for k, v in elem.attrib.items() if local(k) != 'Key'))
+        body = ' '.join((elem.text or '').split())
+        children = tuple(fingerprint(c, depth + 1) for c in elem) if depth < 3 else ()
+        return (local(elem.tag), attrs, body, children)
+
+    try:
+        root = ET.fromstring(_strip_html_comments(text).encode('utf-8'))
+    except ET.ParseError:
+        return {}
+    values = {}
+    for elem in root.iter():
+        for attr_name, attr_value in elem.attrib.items():
+            if local(attr_name) == 'Key' and attr_value:
+                values[attr_value] = fingerprint(elem)
+    return values
+
+
 def _theme_key_diff(prev_tag: str):
-    """(removed, added) x:Key diff vs prev_tag; None when the tag tree cannot be
-    listed (caller fails closed)."""
+    """(removed, added, changed) x:Key diff vs prev_tag; None when the tag tree cannot
+    be listed (caller fails closed). changed = keys present on both sides whose value
+    fingerprint differs (round-17 F17-PM-02: a recoloured token is consumer-observable,
+    so it counts at bump level like an addition)."""
     listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", prev_tag, "--", "src/Crystal.UI/Themes"],
                             cwd=ROOT, capture_output=True, text=True)
     if listed.returncode != 0:
         return None
     old_keys = set()
+    old_values = {}
     for path in listed.stdout.splitlines():
         path = path.strip()
         if not path.endswith(".xaml"):
@@ -483,10 +526,16 @@ def _theme_key_diff(prev_tag: str):
         shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
         if shown.returncode == 0:
             old_keys |= _theme_keys_in(shown.stdout)
+            old_values.update(_theme_key_fingerprints(shown.stdout))
     new_keys = set()
+    new_values = {}
     for xaml in (ROOT / "src" / "Crystal.UI" / "Themes").rglob("*.xaml"):
-        new_keys |= _theme_keys_in(xaml.read_text(encoding="utf-8-sig"))
-    return sorted(old_keys - new_keys), sorted(new_keys - old_keys)
+        text = xaml.read_text(encoding="utf-8-sig")
+        new_keys |= _theme_keys_in(text)
+        new_values.update(_theme_key_fingerprints(text))
+    changed = sorted(k for k in (old_keys & new_keys)
+                     if k in old_values and k in new_values and old_values[k] != new_values[k])
+    return sorted(old_keys - new_keys), sorted(new_keys - old_keys), changed
 
 
 def _removed_theme_keys(prev_tag: str):
@@ -804,13 +853,16 @@ def check() -> int:
             if _key_diff is None:
                 print(f"theme-key diff vs {_prev_tag} could not run: git ls-tree failed (F15-PM-07) - run --check from a full checkout with tags")
                 ok = False
-                _removed_keys, _added_keys = [], []
+                _removed_keys, _added_keys, _changed_keys = [], [], []
             else:
-                _removed_keys, _added_keys = _key_diff
+                _removed_keys, _added_keys, _changed_keys = _key_diff
             _breaking_diff = _result["breaking"] or bool(_removed_keys)
             _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
             _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
-            if _breaking_diff and not _heading_ok:
+            if not _errata_may_carry(_result["breaking"], _cur_t[0]):
+                print(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
+                ok = False
+            elif _breaking_diff and not _heading_ok:
                 if _cur_t[0] == 1:
                     print(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
                 else:
@@ -838,9 +890,11 @@ def check() -> int:
             _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
             _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
             if _kind == "patch":
-                _patch_additions = list(_result["additions"]) + [f"theme key {k}" for k in _added_keys]
+                _patch_additions = (list(_result["additions"])
+                                    + [f"theme key {k}" for k in _added_keys]
+                                    + [f"theme key value {k}" for k in _changed_keys])
                 if _patch_additions:
-                    print(f"PATCH release {distinct[0]} carries public-API additions vs {_prev_tag} (F16-PM-04): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys are a MINOR (docs/SEMVER.md), not a PATCH")
+                    print(f"PATCH release {distinct[0]} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
                     ok = False
             _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
             if not _inv_path.exists():

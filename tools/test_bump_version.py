@@ -298,5 +298,32 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(bv._inventory_names(text), {"BooleanAndConverter.BooleanAndConverter", "X.Y"})
 
 
+class ThemeValueAndErrataTests(unittest.TestCase):
+    """Round-17 F17-PM-01/F17-PM-02: errata scope and theme-key value fingerprints."""
+
+    def test_errata_cannot_carry_api_break_in_1x(self):
+        self.assertFalse(bv._errata_may_carry(True, 1))
+
+    def test_errata_may_carry_theme_key_removal_in_1x(self):
+        self.assertTrue(bv._errata_may_carry(False, 1))
+
+    def test_errata_scope_unrestricted_from_2x(self):
+        self.assertTrue(bv._errata_may_carry(True, 2))
+
+    def test_theme_value_change_changes_fingerprint(self):
+        ns = 'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'
+        old = bv._theme_key_fingerprints(f'<SolidColorBrush {ns} x:Key="Crystal.Brush.X">#FFFFFF</SolidColorBrush>')
+        new = bv._theme_key_fingerprints(f'<SolidColorBrush {ns} x:Key="Crystal.Brush.X">#000000</SolidColorBrush>')
+        self.assertIn('Crystal.Brush.X', old)
+        self.assertNotEqual(old['Crystal.Brush.X'], new['Crystal.Brush.X'])
+
+    def test_theme_formatting_only_edit_fingerprints_equal(self):
+        ns = 'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'
+        a = bv._theme_key_fingerprints(f'<SolidColorBrush {ns} x:Key="Crystal.Brush.X" Color="#FFFFFF" Opacity="0.5" />')
+        b = bv._theme_key_fingerprints(f'<SolidColorBrush Opacity="0.5" Color="#FFFFFF" {ns} x:Key="Crystal.Brush.X"></SolidColorBrush>')
+        self.assertEqual(a['Crystal.Brush.X'], b['Crystal.Brush.X'])
+
+
+
 if __name__ == "__main__":
     unittest.main()

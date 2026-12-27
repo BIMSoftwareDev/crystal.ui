@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -261,6 +262,56 @@ public class TreeViewSelectionTests
                 "the armed pending selection picks up the late-arriving item without re-setting the bound value",
                 () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
         });
+    }
+
+    /// <summary>Round-17 F17-CMP-02: replacing ItemsSource while a pending selection is
+    /// armed (frontier already exhausted) earns a fresh frontier pass, like a collection
+    /// change does, and the replacement source then joins the retry subscriptions.</summary>
+    [Fact]
+    public void Replaced_items_source_earns_fresh_pass_for_armed_target()
+    {
+        StaRunner.Run(() =>
+        {
+            var leaf = new MutableNode("late-leaf");
+            var root1 = new MutableNode("root1");
+            var root2 = new MutableNode("root2");
+
+            var template = new DataTemplate(typeof(MutableNode));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(MutableNode.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
+            var tree = new CrystalTreeView { ItemsSource = new[] { root1 }, ItemContainerStyle = style };
+            Realize(tree);
+
+            tree.BindableSelectedItem = leaf;
+            PumpBackgroundPasses(35);
+
+            Assert.Same(leaf, tree.BindableSelectedItem);
+            Assert.Null(tree.SelectedItem);
+            Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
+
+            tree.ItemsSource = new[] { root2 };
+            PumpBackgroundPasses(3);
+
+            Assert.False(PendingFrontierExhausted(tree), "ItemsSource replacement earns a fresh frontier pass");
+
+            root2.Children.Add(leaf);
+            PumpUntil(
+                () => ReferenceEquals(tree.SelectedItem, leaf),
+                "the armed pending selection picks up the late-arriving item from the replacement source",
+                () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
+        });
+    }
+
+    private static bool PendingFrontierExhausted(TreeView tree)
+    {
+        var field = typeof(TreeViewAssist).GetField("_pendingFrontierExhaustedProperty", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        var property = (DependencyProperty)field!.GetValue(null)!;
+        return (bool)tree.GetValue(property);
     }
 
     /// <summary>Round-14 F14-CMP-06: a TreeViewItem realized in another tree must not be

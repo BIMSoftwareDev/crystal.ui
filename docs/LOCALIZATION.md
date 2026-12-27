@@ -189,10 +189,14 @@ neutral English). Regional spellings without their own satellite resolve to the 
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
 - Values bound through converters follow the binding culture: the public numeric converters
-  (`MathConverter`, `BrushOpacityConverter`) parse and format with the culture the binding
-  supplies (round-16 F16-I18N-05), so a bound numeric string keeps the user's decimal
-  separator; the template's tolerance box is the documented exception — it parses
-  invariantly on purpose (see the template README). `CrystalStrings.Get` fails loud on a
+  (`MathConverter`, `BrushOpacityConverter`) convert the bound value with the culture the
+  binding supplies (round-16 F16-I18N-05). Converter parameters are XAML-authored and parse
+  invariantly (round-17 F17-I18N-01), so `ConverterParameter="0.5"` means one half in every
+  culture. WPF supplies the element's `Language` culture to converters (en-US by default), so
+  an application that wants its thread culture for bound numbers sets `Language` on its root
+  element (e.g. `Language="de-DE"` on the window); the template's tolerance box is the
+  documented exception — it parses invariantly on purpose (see the template README).
+  `CrystalStrings.Get` fails loud on a
   missing or whitespace key (round-16 F16-I18N-03) instead of returning the key itself.
 - The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
 - Routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from

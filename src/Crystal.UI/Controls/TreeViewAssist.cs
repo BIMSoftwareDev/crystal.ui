@@ -602,6 +602,10 @@ namespace Crystal.UI.Controls
 
             public HashSet<ItemContainerGenerator> Generators { get; } = [];
 
+            // Last ItemsSource seen by the hook (round-17 F17-CMP-02): a replaced
+            // reference earns a fresh frontier pass like a collection change does.
+            public object? LastItemsSource { get; set; }
+
             public void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 // New data may make the target reachable: allow one fresh frontier
@@ -661,6 +665,7 @@ namespace Crystal.UI.Controls
             // late-arriving item surfaces through an observable ItemsSource or a generator
             // status change, not only through layout (round-14 F14-CMP-05).
             SubscribePendingRetrySources(treeView, hook);
+            hook.LastItemsSource = treeView.ItemsSource;
         }
 
         private static void SubscribePendingRetrySources(TreeView treeView, PendingRetryHook hook)
@@ -734,6 +739,17 @@ namespace Crystal.UI.Controls
             // is a retry worthwhile (round-14 F14-CMP-05). No layout, no retry, no spin.
             if (sender is TreeView treeView && treeView.GetValue(_pendingSelectedItemProperty) is not null)
             {
+                if (_pendingRetryHooks.TryGetValue(treeView, out var hook) &&
+                    !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource))
+                {
+                    // ItemsSource replaced while armed (round-17 F17-CMP-02): the new
+                    // data earns a fresh frontier pass like a collection change does,
+                    // and the new source joins the retry subscriptions.
+                    hook.LastItemsSource = treeView.ItemsSource;
+                    treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
+                    SubscribePendingRetrySources(treeView, hook);
+                }
+
                 TryApplyPendingSelection(treeView);
             }
         }

@@ -25,11 +25,12 @@ namespace Crystal.UI.Converters
         {
             try
             {
-                // Binding culture for both operands (round-16 F16-I18N-05): the fixed
-                // converters route through the same rule, so a localized numeric string
-                // converts the same way here.
+                // Bound value: binding culture (round-16 F16-I18N-05), so a localized
+                // numeric string keeps its decimal separator. Parameter: invariant
+                // (round-17 F17-I18N-01) - it is XAML-authored, and "0.5" must mean one
+                // half in every culture, not five in comma-decimal ones.
                 var value1 = System.Convert.ToDouble(value, culture);
-                var value2 = System.Convert.ToDouble(parameter, culture);
+                var value2 = System.Convert.ToDouble(parameter, CultureInfo.InvariantCulture);
 
                 return Operation switch
                 {

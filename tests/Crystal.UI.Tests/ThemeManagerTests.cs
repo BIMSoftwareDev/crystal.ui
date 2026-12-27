@@ -291,6 +291,74 @@ public class ThemeManagerTests
         });
     }
 
+    /// <summary>Round-17 F17-ARCH-01: a theme constructed from a consumer callback that
+    /// runs while a switch is applying (DynamicResource re-resolution) registers the
+    /// outgoing variant; the repair pass must bring it onto the committed variant
+    /// instead of dropping its coalesced follow-up as equal to the committed one.</summary>
+    [Fact]
+    public void Theme_constructed_during_apply_ends_on_committed_variant()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                Crystal.UI.Tests.Visual.VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                ThemeConstructingHost.Constructed = null;
+                ThemeConstructingHost.Armed = false;
+                var host = new ThemeConstructingHost();
+                host.SetResourceReference(ThemeConstructingHost.MarkerProperty, "Crystal.Brush.Background");
+                var window = new Window { Content = host, Width = 200, Height = 100 };
+                try
+                {
+                    window.Show();
+                    window.Activate();
+                    window.UpdateLayout();
+                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+
+                    ThemeConstructingHost.Armed = true;
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+
+                    Assert.Equal(CrystalThemeVariant.Dark, ThemeManager.Theme);
+                    Assert.NotNull(ThemeConstructingHost.Constructed);
+                    Assert.Equal(CrystalThemeVariant.Dark, ThemeConstructingHost.Constructed!.AppliedVariant);
+                }
+                finally
+                {
+                    ThemeConstructingHost.Armed = false;
+                    window.Close();
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    private sealed class ThemeConstructingHost : FrameworkElement
+    {
+        public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
+            "Marker", typeof(object), typeof(ThemeConstructingHost), new PropertyMetadata(null, OnMarkerChanged));
+
+        public static CrystalTheme? Constructed;
+
+        public static bool Armed;
+
+        private static void OnMarkerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (Armed && Constructed is null && e.NewValue is not null)
+            {
+                Constructed = new CrystalTheme(CrystalThemeVariant.Dark);
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize) => new Size(10, 10);
+
+        protected override Size ArrangeOverride(Size finalSize) => finalSize;
+    }
+
     private static Dictionary<CrystalThemeVariant, ResourceDictionary> ThemeCacheOf(CrystalTheme theme)
     {
         var field = typeof(CrystalTheme).GetField("_themeCache", BindingFlags.Instance | BindingFlags.NonPublic);

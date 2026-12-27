@@ -255,7 +255,14 @@ namespace Crystal.UI.Controls
 
             var completedMessage = _deactivatingMessage;
             _deactivatingMessage = null;
-            RaiseEvent(new SnackbarMessageEventArgs(DeactivateStoryboardCompletedEvent, this, completedMessage));
+            try
+            {
+                RaiseEvent(new SnackbarMessageEventArgs(DeactivateStoryboardCompletedEvent, this, completedMessage));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a Snackbar DeactivateStoryboardCompleted handler threw: {ex}");
+            }
         }
 
         private void ClearTransformAnimations()

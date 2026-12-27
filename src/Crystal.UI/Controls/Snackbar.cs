@@ -210,7 +210,16 @@ namespace Crystal.UI.Controls
                 // ComboBox/DataGrid empty states do.
                 snackbarMessage.CycleTextForAnnouncement();
             }
-            snackbar.RaiseEvent(new RoutedPropertyChangedEventArgs<bool>(oldValue, newValue, IsActiveChangedEvent));
+            try
+            {
+                snackbar.RaiseEvent(new RoutedPropertyChangedEventArgs<bool>(oldValue, newValue, IsActiveChangedEvent));
+            }
+            catch (Exception ex)
+            {
+                // Fault isolation (round-17 F17-CMP-03): a throwing IsActiveChanged
+                // handler must not escape the DP callback.
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a Snackbar IsActiveChanged handler threw: {ex}");
+            }
         }
 
     }

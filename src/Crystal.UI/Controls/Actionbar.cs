@@ -116,10 +116,32 @@ namespace Crystal.UI.Controls
         /// </summary>
         public void Dismiss()
         {
-            if (CloseCommand is { } command && command.CanExecute(CloseCommandParameter))
-                command.Execute(CloseCommandParameter);
+            // Fault isolation (round-17 F17-CMP-03, completing round-16 F16-CMP-01):
+            // a throwing close command or Dismissed handler is traced and the dismissal
+            // still completes (IsOpen becomes false) instead of escaping Dismiss().
+            if (CloseCommand is { } command)
+            {
+                try
+                {
+                    if (command.CanExecute(CloseCommandParameter))
+                    {
+                        command.Execute(CloseCommandParameter);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: an Actionbar close command threw: {ex}");
+                }
+            }
 
-            RaiseEvent(new RoutedEventArgs(DismissedEvent, this));
+            try
+            {
+                RaiseEvent(new RoutedEventArgs(DismissedEvent, this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: an Actionbar Dismissed handler threw: {ex}");
+            }
 
             if (!IsOpen)
                 return;
@@ -141,7 +163,14 @@ namespace Crystal.UI.Controls
 
             bar.UpdateWindowKeySubscription();
             bar.ApplyOpenVisualState(isOpen, animate: bar.IsLoaded);
-            bar.RaiseEvent(new RoutedEventArgs(isOpen ? OpenedEvent : ClosedEvent, bar));
+            try
+            {
+                bar.RaiseEvent(new RoutedEventArgs(isOpen ? OpenedEvent : ClosedEvent, bar));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: an Actionbar Opened/Closed handler threw: {ex}");
+            }
         }
 
         private static void OnIsAnimationEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

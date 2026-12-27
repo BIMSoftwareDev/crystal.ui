@@ -379,13 +379,15 @@ namespace Crystal.UI.Controls
                 Color = color
             };
 
-            // Exactly-once completion (round-15 F15-CMP-11, hardened round-16
-            // F16-CMP-02): the previous callback completes BEFORE configure runs
-            // (guarded), so a throwing configure cannot leave it armed; the guarded
-            // invoke also keeps a throwing callback from stranding banner state.
-            InvokeBannerClosedCallback(Interlocked.Exchange(ref _bannerClosedCallback, null));
-
+            // Configure runs BEFORE the previous callback completes (round-17
+            // F17-CMP-05): a throwing configure propagates without touching
+            // _bannerClosedCallback, so the still-displayed previous banner keeps its
+            // armed completion instead of being reported closed early. On success the
+            // previous callback completes (guarded invoke, round-16 F16-CMP-02) and
+            // the new one arms below.
             configure?.Invoke(options);
+
+            InvokeBannerClosedCallback(Interlocked.Exchange(ref _bannerClosedCallback, null));
 
             Interlocked.Exchange(ref _bannerClosedCallback, options.OnClosed);
 

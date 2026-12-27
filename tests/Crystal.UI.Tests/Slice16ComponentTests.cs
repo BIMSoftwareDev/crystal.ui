@@ -31,6 +31,12 @@ namespace Crystal.UI.Tests;
 /// </summary>
 public class Slice16ComponentTests
 {
+    // Round-17 F17-CMP-03: exposes the protected click path for the fault-isolation facts.
+    private sealed class ClickExposedTag : Tag
+    {
+        public void PerformClick() => OnClick();
+    }
+
     private sealed class StubCommand : ICommand
     {
         private readonly bool _canExecute;
@@ -420,10 +426,89 @@ public class Slice16ComponentTests
         });
     }
 
+    // ---------- F17-CMP-03: Actionbar / Tag clicks / Snackbar raises ----------
+
+    [Fact]
+    public void Actionbar_throwing_Dismissed_handler_is_traced_and_dismiss_still_closes()
+    {
+        StaRunner.Run(() =>
+        {
+            var bar = new Actionbar { IsOpen = true };
+            bar.Dismissed += (_, _) => throw new InvalidOperationException("dismissed-boom");
+
+            var ex = Record.Exception(() => bar.Dismiss());
+
+            Assert.Null(ex);
+            Assert.False(bar.IsOpen);
+        });
+    }
+
+    [Fact]
+    public void Actionbar_throwing_close_command_is_traced_and_dismiss_still_closes()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true, _ => throw new InvalidOperationException("command-boom"));
+            var bar = new Actionbar { IsOpen = true, CloseCommand = stub };
+
+            var ex = Record.Exception(() => bar.Dismiss());
+
+            Assert.Null(ex);
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.False(bar.IsOpen);
+        });
+    }
+
+    [Fact]
+    public void Tag_throwing_Click_handler_is_traced_and_command_still_executes()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true, _ => { });
+            var tag = new ClickExposedTag { Command = stub };
+            tag.Click += (_, _) => throw new InvalidOperationException("click-boom");
+
+            var ex = Record.Exception(() => tag.PerformClick());
+
+            Assert.Null(ex);
+            Assert.Equal(1, stub.ExecuteCount);
+        });
+    }
+
+    [Fact]
+    public void Tag_throwing_Selected_handler_is_traced_and_selection_stays_applied()
+    {
+        StaRunner.Run(() =>
+        {
+            var tag = new Tag { IsCheckable = true };
+            tag.Selected += (_, _) => throw new InvalidOperationException("selected-boom");
+
+            var ex = Record.Exception(() => tag.SetCurrentValue(Tag.IsSelectedProperty, true));
+
+            Assert.Null(ex);
+            Assert.True(tag.IsSelected);
+        });
+    }
+
+    [Fact]
+    public void Snackbar_throwing_IsActiveChanged_handler_is_traced_and_state_stays_applied()
+    {
+        StaRunner.Run(() =>
+        {
+            var snackbar = new Snackbar();
+            snackbar.IsActiveChanged += (_, _) => throw new InvalidOperationException("active-boom");
+
+            var ex = Record.Exception(() => snackbar.SetCurrentValue(Snackbar.IsActiveProperty, true));
+
+            Assert.Null(ex);
+            Assert.True(snackbar.IsActive);
+        });
+    }
+
     // ---------- F16-CMP-02: CrystalWindow banner ----------
 
     [Fact]
-    public void CrystalWindow_throwing_configure_completes_previous_banner_callback_once()
+    public void CrystalWindow_throwing_configure_keeps_previous_banner_callback_armed()
     {
         StaRunner.Run(() =>
         {
@@ -438,9 +523,11 @@ public class Slice16ComponentTests
                 Assert.Throws<InvalidOperationException>(
                     () => window.ShowBanner(_ => throw new InvalidOperationException("configure-boom")));
 
-                // The previous callback completed exactly once despite the throw, and
-                // the failed show does not re-arm it for the next dismissal.
-                Assert.Equal(1, completed);
+                // Round-17 F17-CMP-05: the failed show leaves the previous banner
+                // displayed and its callback armed (not completed early); dismissing
+                // that banner completes it exactly once below.
+                Assert.Equal(0, completed);
+                Assert.True(window.IsBannerOpen);
 
                 window.CloseBanner();
 
@@ -499,6 +586,42 @@ public class Slice16ComponentTests
             Assert.False(box.IsPopupOpen);
             Assert.Equal(0, opened);
             Assert.Equal(0, closed);
+        });
+    }
+
+    /// <summary>Round-17 F17-CMP-01: an open requested before the first template is
+    /// applied is a legitimate initial state - it must survive realization instead of
+    /// being reverted by the no-part gate (which cannot yet know whether a part exists).</summary>
+    [Fact]
+    public void PopupBox_initial_open_before_template_survives_realization()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = new PopupBox { IsPopupOpen = true };
+
+            RealizePopupBox(box);
+
+            Assert.True(box.HasPopupPart);
+            Assert.True(box.IsPopupOpen);
+        });
+    }
+
+    /// <summary>Round-17 F17-CMP-04: a template reapply that loses PART_Popup while open
+    /// reverts IsPopupOpen like the DP gate, so state never reports Expanded with no popup.</summary>
+    [Fact]
+    public void PopupBox_reapply_without_part_while_open_reverts()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = RealizePopupBox(new PopupBox());
+            box.IsPopupOpen = true;
+            Assert.True(box.IsPopupOpen);
+
+            box.Style = new Style(typeof(PopupBox));
+            box.ApplyTemplate();
+
+            Assert.False(box.HasPopupPart);
+            Assert.False(box.IsPopupOpen);
         });
     }
 

@@ -102,22 +102,39 @@ namespace Crystal.UI.Controls
             if (IsCheckable)
                 SetCurrentValue(IsSelectedProperty, BooleanBoxes.Box(!IsSelected));
 
-            RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+            // Fault isolation (round-17 F17-CMP-03): a throwing Click handler is
+            // traced and the command below still executes; a throwing command is
+            // traced the same way (the round-16 close-path rule, extended to clicks).
+            try
+            {
+                RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag Click handler threw: {ex}");
+            }
 
             var command = Command;
             if (command is not null)
             {
-                var parameter = CommandParameter;
-                var target = CommandTarget ?? this;
+                try
+                {
+                    var parameter = CommandParameter;
+                    var target = CommandTarget ?? this;
 
-                if (command is RoutedCommand routed)
-                {
-                    if (routed.CanExecute(parameter, target))
-                        routed.Execute(parameter, target);
+                    if (command is RoutedCommand routed)
+                    {
+                        if (routed.CanExecute(parameter, target))
+                            routed.Execute(parameter, target);
+                    }
+                    else if (command.CanExecute(parameter))
+                    {
+                        command.Execute(parameter);
+                    }
                 }
-                else if (command.CanExecute(parameter))
+                catch (Exception ex)
                 {
-                    command.Execute(parameter);
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag command threw: {ex}");
                 }
             }
         }

@@ -133,9 +133,16 @@ namespace Crystal.UI.Controls
 
         private bool _popupTransitionOpen;
 
-        /// <summary>Whether the template's popup part is present (round-15 F15-CMP-14):
-        /// without PART_Popup a programmatic open would report Expanded with no visual popup.</summary>
-        internal bool HasPopupPart => _popup is not null;
+        // True once the first template has been applied (round-17 F17-CMP-01): before
+        // that, _popup is null merely because nothing was realized yet, so the no-part
+        // gate must not revert a legitimate initial/bound open.
+        private bool _templateApplied;
+
+        /// <summary>Whether the popup can open: true before the first template is applied
+        /// (round-17 F17-CMP-01), and afterwards only when PART_Popup is present
+        /// (round-15 F15-CMP-14) - without the part a programmatic open would report
+        /// Expanded with no visual popup.</summary>
+        internal bool HasPopupPart => !_templateApplied || _popup is not null;
         private ContentControl? _popupContentControl;
         private ToggleButton? _toggleButton;
         private bool _toggleNameAppliedByCode;
@@ -382,6 +389,7 @@ namespace Crystal.UI.Controls
             base.OnApplyTemplate();
 
             _popup = GetTemplateChild(PopupPartName) as PopupEx;
+            _templateApplied = true;
             _popupContentControl = GetTemplateChild(PopupContentControlPartName) as ContentControl;
             _toggleButton = GetTemplateChild(TogglePartName) as ToggleButton;
             _toggleNameAppliedByCode = false;
@@ -397,6 +405,16 @@ namespace Crystal.UI.Controls
 
             if (_toggleButton is not null)
                 _toggleButton.PreviewMouseLeftButtonUp += ToggleButtonOnPreviewMouseLeftButtonUp;
+
+            if (_popup is null && IsPopupOpen)
+            {
+                // Template reapply lost PART_Popup while open (round-17 F17-CMP-04):
+                // revert like the DP gate, so state never reports Opened/Expanded with
+                // no popup. The transition guard suppresses a phantom Closed when the
+                // open was never raised.
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox template reapply has no PART_Popup part while open; IsPopupOpen is reverted.");
+                SetCurrentValue(IsPopupOpenProperty, false);
+            }
 
             VisualStateManager.GoToState(this, IsPopupOpen ? PopupIsOpenStateName : PopupIsClosedStateName, false);
         }
@@ -438,7 +456,7 @@ namespace Crystal.UI.Controls
             var popupBox = (PopupBox)d;
             var isOpen = (bool)e.NewValue;
 
-            if (isOpen && popupBox._popup is null)
+            if (isOpen && popupBox._templateApplied && popupBox._popup is null)
             {
                 // No PART_Popup part (round-16 F16-CMP-03): the DP path honors the same
                 // gate the automation peer applies in Expand() — state must not report

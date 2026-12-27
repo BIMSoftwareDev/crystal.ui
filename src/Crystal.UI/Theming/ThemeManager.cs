@@ -55,7 +55,14 @@ namespace Crystal.UI.Theming
         // outer call after its notifications, so subscribers never observe
         // out-of-order (old, new) pairs from a nested switch.
         private static int _themeSwitchInFlight;
-        private static CrystalThemeVariant? _pendingTheme;
+        // Pending variant as int bits (-1 = none) behind volatile/interlocked access
+        // (round-17 F17-ARCH-03): the plain nullable slot was written and read without
+        // ordering against the Interlocked in-flight gate.
+        private static int _pendingTheme = -1;
+
+        // Incremented on every Register (round-17 F17-ARCH-01): SetTheme compares it
+        // across an apply to detect themes registered mid-switch.
+        private static int _registrationGeneration;
 
         // Dispatcher of the first registered theme (round-14 F14-ARCH-05): in
         // dispatcher-less hosts (no Application.Current) VerifyAccess checks against it
@@ -256,25 +263,41 @@ namespace Crystal.UI.Theming
                 // Nested switch requested mid-flight (from a ThemeChanged handler or a
                 // theme constructor it triggers): record the newest request and let the
                 // outer call apply it after its own notifications (F16-ARCH-04).
-                _pendingTheme = theme;
+                Volatile.Write(ref _pendingTheme, (int)theme);
                 return;
             }
 
             try
             {
                 var requested = theme;
+                var laps = 0;
                 while (true)
                 {
+                    var generationBefore = Volatile.Read(ref _registrationGeneration);
                     if (!ApplyThemeSwitch(requested))
                     {
-                        _pendingTheme = null;
+                        Volatile.Write(ref _pendingTheme, -1);
                         break;
                     }
 
-                    var pending = _pendingTheme;
-                    _pendingTheme = null;
+                    if (Volatile.Read(ref _registrationGeneration) != generationBefore)
+                    {
+                        RepairStaleTargetsAfterSwitch();
+                    }
+
+                    var pendingBits = Interlocked.Exchange(ref _pendingTheme, -1);
+                    CrystalThemeVariant? pending = pendingBits < 0 ? null : (CrystalThemeVariant)pendingBits;
                     if (pending is null || pending.Value == Theme)
                         break;
+
+                    // Settle bound (round-17 F17-ARCH-03): subscribers forcing a
+                    // different variant on every notification must not spin the UI
+                    // thread forever applying full switches lap after lap.
+                    if (++laps > 4)
+                    {
+                        Trace.TraceError($"Crystal.UI: theme switching did not settle after 4 coalesced rounds (last requested {pending.Value}, current {Theme}); stopping with {Theme}.");
+                        break;
+                    }
 
                     requested = pending.Value;
                 }
@@ -282,6 +305,31 @@ namespace Crystal.UI.Theming
             finally
             {
                 Interlocked.Exchange(ref _themeSwitchInFlight, 0);
+            }
+        }
+
+        // Round-17 F17-ARCH-01: a theme registered while a switch was applying (its
+        // constructor ran from a consumer callback mid-swap) was applied the outgoing
+        // variant by Register and never joined the apply snapshot, and its coalesced
+        // follow-up was dropped as equal to the committed variant. Bring any target
+        // whose applied variant lags the committed one onto it before settling.
+        private static void RepairStaleTargetsAfterSwitch()
+        {
+            foreach (var target in SnapshotTargets())
+            {
+                if (target.AppliedVariant == Theme)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    target.ApplyTheme(Theme);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError($"Crystal.UI: bringing a theme registered during a switch onto {Theme} failed: {ex}");
+                }
             }
         }
 
@@ -574,6 +622,8 @@ namespace Crystal.UI.Theming
                 if (!alreadyRegistered)
                     _targets.Add(new TargetEntry(new WeakReference<CrystalTheme>(theme), CaptureDispatcher(theme)));
             }
+
+            Interlocked.Increment(ref _registrationGeneration);
 
             _elevationTheme = new WeakReference<CrystalTheme>(theme);
         }

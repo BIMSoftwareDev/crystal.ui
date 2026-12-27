@@ -192,7 +192,16 @@ namespace Crystal.UI.Controls
                 return;
 
             var routedEvent = (bool)e.NewValue ? SelectedEvent : UnselectedEvent;
-            tag.RaiseEvent(new RoutedEventArgs(routedEvent, tag));
+            try
+            {
+                tag.RaiseEvent(new RoutedEventArgs(routedEvent, tag));
+            }
+            catch (Exception ex)
+            {
+                // Fault isolation (round-17 F17-CMP-03): a throwing selection handler
+                // must not escape the DP callback or strand IsSelected.
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag selection handler threw: {ex}");
+            }
         }
 
         private static void OnCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

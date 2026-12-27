@@ -382,6 +382,14 @@ class CheckEndToEndTests(unittest.TestCase):
         cls._clone_repo(dest)
         for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
+        # A clone of a release commit predates its tag: create the tree version's tag
+        # locally so the single-step gate sees the previous release a later train would
+        # (round-17 slice 17-D: the 1.36.0 release commit itself tripped this).
+        _csproj = (dest / 'src/Crystal.UI/Crystal.UI.csproj').read_text(encoding='utf-8-sig')
+        _tree_version = re.search(r'<Version>([^<]+)</Version>', _csproj).group(1)
+        _tags = subprocess.run(['git', 'tag', '-l', f'v{_tree_version}'], cwd=dest, capture_output=True, text=True).stdout.split()
+        if f'v{_tree_version}' not in _tags:
+            cls._git(dest, 'tag', f'v{_tree_version}')
         release = dest / 'docs/RELEASE.md'
         text = release.read_text(encoding='utf-8-sig')
         stamp = '- **1.37.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.38.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #19 (since 1.19.0).\n'

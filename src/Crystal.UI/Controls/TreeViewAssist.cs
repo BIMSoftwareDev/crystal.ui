@@ -766,6 +766,12 @@ namespace Crystal.UI.Controls
                 hook.LastItemsSource = treeView.ItemsSource;
                 treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
                 SubscribePendingRetrySources(treeView, hook);
+
+                // Drive generation of the replacement source's containers now: the
+                // walk below only sees realized containers, and a tree that is not
+                // being rendered continuously would otherwise stay exhausted against
+                // a source whose containers were never generated.
+                treeView.UpdateLayout();
             }
 
             treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.TrueBox);

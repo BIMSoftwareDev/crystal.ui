@@ -1185,6 +1185,14 @@ jobs:
                   if ($nuspecLicence -ne $generatedLicences[$generatedKey].id) { throw "SBOM: generated dependency $($generated.id) nuspec licence '$nuspecLicence' differs from the pinned table licence '$($generatedLicences[$generatedKey].id)'" }
                   $licence = @{ license = @{ id = $nuspecLicence } }
                 }
+                elseif ($lic -and $lic.type -eq 'file' -and $lic.InnerText) {
+                  # File licences name a bundled licence file instead of an SPDX id
+                  # (the Revit API packages ship an MIT LICENSE.md): the pinned table
+                  # above is the mapping, so a present nuspec resolves exactly like
+                  # an absent one - deterministically, not depending on whether the
+                  # pack job cache happened to restore this generated dependency.
+                  $licence = @{ license = $generatedLicences[$generatedKey] }
+                }
                 elseif ($lic) { throw "SBOM: generated dependency $($generated.id) has a '$($lic.type)' licence in its nuspec that this step cannot map to an SPDX id - pin a licence mapping instead of shipping licence-less" }
                 else { throw "SBOM: generated dependency $($generated.id) nuspec carries no licence element - refusing to ship it licence-less" }
               } catch {

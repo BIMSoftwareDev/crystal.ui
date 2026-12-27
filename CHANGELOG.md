@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.35.1] — 2026-12-27
+
+### Changed
+
+- Publish and SBOM integrity gates (round-17 F17-OPS-01/02/03): the manual publish confirm now binds the attested local artifact SHA-512 on every run (the round-16 binding sat dead inside the mismatch branch; replay-verified to fail with an empty `artifacts/` and pass with a matching copy); the SBOM template-graph derivation fails closed on a missing or malformed version and asserts a derived-count floor instead of attesting a versionless or silently shrunk graph; all workflow bash run blocks are now syntax-checked in CI (`bash -n`, pin 11) alongside the PowerShell parse gate (pin 41), and the publish asset verifier moved to `tools/verify_release_assets.py` with its own offline test suite.
+- Release checker execution coverage (round-17 F17-PM-03/04/06): `tools/test_bump_version.py` now executes `check()` end-to-end on a cloned fixture tree (valid 1.36.0 pass, missing-waiver, short-MIGRATION-bullet and undated-section failures; 53 tests total); an undated current-version CHANGELOG section now fails `--check` instead of disabling the summary and pending-notes gates; newly deprecated members must state a removal version in their `### Deprecated` bullet, the 2.0 inventory carries a deprecated-since version per entry, and a MAJOR removal is refused when fewer than two MINOR trains elapsed since the first deprecation.
+
+### Fixed
+
+- Generated Revit plugin template warning (round-17 F17-CON-07): `ClashSearchHandler._disposed` is now accessed only through `Volatile.Read`/`Volatile.Write` (the `volatile` modifier itself caused CS0420 on the by-ref write), so generated projects build without the template's own warning. Regenerate the plugin project or port the declaration and read lines.
+- Release record completed (round-17 F17-PM-05): the `[1.34.0]` and `[1.35.0]` CHANGELOG sections now record their pre-publication tag moves as `docs/RELEASE.md` requires, alongside the round-report entries.
+
+Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52137318091 (coverage 63.7/59.8/59.3; headrooms icons 2.8×, theme 2.1×, window 7.6×, cards-create 4.1×, cards-resize 2.4×, theme-switch 1.2×, geometry 11.4×, show 7.5×, treeview-settle 8.8×).
+
 ## [1.35.0] — 2026-12-27
 
 ### Changed

@@ -479,7 +479,17 @@ namespace Crystal.UI.Controls
         private static void OnCanExecuteDismissCommand(object sender, CanExecuteRoutedEventArgs e)
         {
             if (sender is Actionbar { CloseCommand: { } cmd } bar)
-                e.CanExecute = cmd.CanExecute(bar.CloseCommandParameter);
+            {
+                try
+                {
+                    e.CanExecute = cmd.CanExecute(bar.CloseCommandParameter);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: an Actionbar close command CanExecute threw: {ex}");
+                    e.CanExecute = false;
+                }
+            }
             else
                 e.CanExecute = true;
         }

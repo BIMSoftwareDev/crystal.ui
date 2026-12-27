@@ -151,7 +151,17 @@ namespace Crystal.UI.Controls
 
             if (snackbar.CloseButtonCommand is { } cmd)
             {
-                e.CanExecute = cmd.CanExecute(snackbar.CloseButtonCommandParameter);
+                try
+                {
+                    e.CanExecute = cmd.CanExecute(snackbar.CloseButtonCommandParameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing CanExecute yields false instead of escaping the query
+                    // into CommandManager requery (round-18 F18-CMP-01).
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a snackbar close-button command CanExecute threw: {ex}");
+                    e.CanExecute = false;
+                }
                 return;
             }
 
@@ -167,7 +177,20 @@ namespace Crystal.UI.Controls
             {
                 // Refusal keeps the snackbar shown (round-15 F15-CMP-12, aligned with
                 // Banner/Tag): a close command that cannot execute vetoes the close.
-                if (!cmd.CanExecute(snackbar.CloseButtonCommandParameter))
+                // A throwing CanExecute is traced and treated as a refusal (round-18
+                // F18-CMP-01): dismissal must not escape the executed handler.
+                bool canExecute;
+                try
+                {
+                    canExecute = cmd.CanExecute(snackbar.CloseButtonCommandParameter);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a snackbar close-button command CanExecute threw: {ex}");
+                    return;
+                }
+
+                if (!canExecute)
                     return;
 
                 try

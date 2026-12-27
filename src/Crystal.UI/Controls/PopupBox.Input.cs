@@ -133,8 +133,17 @@ namespace Crystal.UI.Controls
             {
                 OnToggleCheckedContentClick();
 
-                if (ToggleCheckedContentCommand?.CanExecute(ToggleCheckedContentCommandParameter) == true)
-                    ToggleCheckedContentCommand.Execute(ToggleCheckedContentCommandParameter);
+                // Fault isolation (round-18 F18-CMP-02): a throwing command is
+                // traced and the popup still closes below with capture released.
+                try
+                {
+                    if (ToggleCheckedContentCommand?.CanExecute(ToggleCheckedContentCommandParameter) == true)
+                        ToggleCheckedContentCommand.Execute(ToggleCheckedContentCommandParameter);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a PopupBox toggle-checked-content command threw: {ex}");
+                }
             }
 
             Close();

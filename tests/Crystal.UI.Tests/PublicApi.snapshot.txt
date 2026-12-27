@@ -5512,6 +5512,7 @@ type Crystal.UI.Converters.VerticalAlignmentConverter :: class | implements Syst
 type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String ActionbarCloseButtonToolTip { static get; }
   prop System.String ActionbarSelectionFormat { static get; }
+  prop System.String BannerClose { static get; }
   prop System.String ComboBoxClearSearch { static get; }
   prop System.String ComboBoxNotFoundText { static get; }
   prop System.String ComboBoxSearchHint { static get; }

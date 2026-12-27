@@ -337,6 +337,113 @@ public class ThemeManagerTests
         });
     }
 
+    /// <summary>Round-18 F18-ARCH-01: constructing the registered-only fallback theme
+    /// during a switch apply must not write the pending slot with the outgoing variant:
+    /// exactly one (old, new) pair is announced and the fallback converges via repair.</summary>
+    [Fact]
+    public void Fallback_theme_constructed_during_apply_does_not_clobber_the_pending_switch()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                Visual.VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                FallbackConstructingHost.Constructed = null;
+                FallbackConstructingHost.Armed = false;
+                var host = new FallbackConstructingHost();
+                host.SetResourceReference(FallbackConstructingHost.MarkerProperty, "Crystal.Brush.Background");
+                var window = new Window { Content = host, Width = 200, Height = 100 };
+                try
+                {
+                    window.Show();
+                    window.Activate();
+                    window.UpdateLayout();
+                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+
+                    var pairs = new List<(CrystalThemeVariant, CrystalThemeVariant)>();
+                    void Handler(object? sender, CrystalThemeChangedEventArgs e) => pairs.Add((e.OldTheme, e.NewTheme));
+                    ThemeManager.ThemeChanged += Handler;
+                    try
+                    {
+                        FallbackConstructingHost.Armed = true;
+                        ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                    }
+                    finally
+                    {
+                        ThemeManager.ThemeChanged -= Handler;
+                    }
+
+                    Assert.Equal(CrystalThemeVariant.Dark, ThemeManager.Theme);
+                    Assert.Single(pairs);
+                    Assert.Equal((CrystalThemeVariant.Light, CrystalThemeVariant.Dark), pairs[0]);
+                    Assert.NotNull(FallbackConstructingHost.Constructed);
+                    Assert.Equal(CrystalThemeVariant.Dark, FallbackConstructingHost.Constructed!.AppliedVariant);
+                }
+                finally
+                {
+                    FallbackConstructingHost.Armed = false;
+                    window.Close();
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    /// <summary>Round-18 F18-ARCH-02: a repair apply that fails leaves the mid-switch
+    /// theme stranded on the outgoing variant, but the next same-variant SetTheme
+    /// retries repair and converges it once the fault is removed.</summary>
+    [Fact]
+    public void Failed_repair_is_retried_by_the_next_same_variant_SetTheme()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                Visual.VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                RepairPoisonHost.Constructed = null;
+                RepairPoisonHost.Armed = false;
+                var host = new RepairPoisonHost();
+                host.SetResourceReference(RepairPoisonHost.MarkerProperty, "Crystal.Brush.Background");
+                var window = new Window { Content = host, Width = 200, Height = 100 };
+                try
+                {
+                    window.Show();
+                    window.Activate();
+                    window.UpdateLayout();
+                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+
+                    RepairPoisonHost.Armed = true;
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+
+                    Assert.Equal(CrystalThemeVariant.Dark, ThemeManager.Theme);
+                    Assert.NotNull(RepairPoisonHost.Constructed);
+                    Assert.Equal(CrystalThemeVariant.Light, RepairPoisonHost.Constructed!.AppliedVariant);
+
+                    ThemeCacheOf(RepairPoisonHost.Constructed!).Remove(CrystalThemeVariant.Dark);
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+
+                    Assert.Equal(CrystalThemeVariant.Dark, RepairPoisonHost.Constructed!.AppliedVariant);
+                }
+                finally
+                {
+                    RepairPoisonHost.Armed = false;
+                    window.Close();
+                }
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
     private sealed class ThemeConstructingHost : FrameworkElement
     {
         public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
@@ -351,6 +458,52 @@ public class ThemeManagerTests
             if (Armed && Constructed is null && e.NewValue is not null)
             {
                 Constructed = new CrystalTheme(CrystalThemeVariant.Dark);
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize) => new Size(10, 10);
+
+        protected override Size ArrangeOverride(Size finalSize) => finalSize;
+    }
+
+    private sealed class FallbackConstructingHost : FrameworkElement
+    {
+        public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
+            "Marker", typeof(object), typeof(FallbackConstructingHost), new PropertyMetadata(null, OnMarkerChanged));
+
+        public static CrystalTheme? Constructed;
+
+        public static bool Armed;
+
+        private static void OnMarkerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (Armed && Constructed is null && e.NewValue is not null)
+            {
+                Constructed = CrystalTheme.CreateRegisteredFallback();
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize) => new Size(10, 10);
+
+        protected override Size ArrangeOverride(Size finalSize) => finalSize;
+    }
+
+    private sealed class RepairPoisonHost : FrameworkElement
+    {
+        public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
+            "Marker", typeof(object), typeof(RepairPoisonHost), new PropertyMetadata(null, OnMarkerChanged));
+
+        public static CrystalTheme? Constructed;
+
+        public static bool Armed;
+
+        private static void OnMarkerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (Armed && Constructed is null && e.NewValue is not null)
+            {
+                var theme = new CrystalTheme(CrystalThemeVariant.Dark);
+                PoisonScheme(theme, CrystalThemeVariant.Dark);
+                Constructed = theme;
             }
         }
 

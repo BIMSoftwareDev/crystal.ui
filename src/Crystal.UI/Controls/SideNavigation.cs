@@ -557,50 +557,59 @@ namespace Crystal.UI.Controls
 
         private async void OnNavigationItemToggleAsync(object sender, RoutedEventArgs args)
         {
-            if (_isReassertingToggle || _isApplyingSelection || args.OriginalSource is not ToggleButton toggleButton)
+            try
             {
-                return;
-            }
+                if (_isReassertingToggle || _isApplyingSelection || args.OriginalSource is not ToggleButton toggleButton)
+                {
+                    return;
+                }
 
-            // Only this host's own item toggles are selection input (round-11 CMP-03):
-            // functional toggles inside item content and nested navigations keep their
-            // own behavior instead of being hijacked by the bubbling funnel.
-            if (!IsItemToggleOfThisHost(toggleButton))
+                // Only this host's own item toggles are selection input (round-11 CMP-03):
+                // functional toggles inside item content and nested navigations keep their
+                // own behavior instead of being hijacked by the bubbling funnel.
+                if (!IsItemToggleOfThisHost(toggleButton))
+                {
+                    return;
+                }
+
+                INavigationItem? navigationItem = toggleButton.DataContext as INavigationItem;
+                if (navigationItem is null)
+                {
+                    // A toggle without an item DataContext is not selection input; only the
+                    // explicit SelectNavigationItem command may clear the selection (CMP-05).
+                    return;
+                }
+
+                // A binding-driven Unchecked for an item that is not selected is synchronization,
+                // not user input (e.g. a direct IsSelected=false write unchecks the toggle before
+                // reconciliation clears SelectedItem): treating it as a select request would
+                // resurrect the just-deselected item. A user re-click of the selected item still
+                // arrives with IsSelected=true and funnels through normally.
+                if (args.RoutedEvent == ToggleButton.UncheckedEvent && !navigationItem.IsSelected)
+                {
+                    return;
+                }
+
+                // Legacy templates that bind the select command to the toggle itself route
+                // the click through the command; funnelling it here too would run the
+                // WillSelect logic twice (round-11 CMP-05).
+                if (ReferenceEquals(toggleButton.Command, SideNavigationCommands.SelectNavigationItemCommand))
+                {
+                    return;
+                }
+
+                // Selection is serialized through one pump for both entry points (toggle funnel
+                // and the SelectNavigationItem command - round-12 F12-CMP-02): a request arriving
+                // while an async WillSelect callback is in flight is latched (latest wins) and
+                // processed right after, so the earliest click cannot finish last.
+                await RequestSelectionAsync(navigationItem, toggleButton);
+            }
+            catch (Exception ex)
             {
-                return;
+                // async void: an exception in the toggle funnel would otherwise crash
+                // the whole process (round-18 F18-CMP-03, aligned with the command twin).
+                System.Diagnostics.Trace.TraceError(ex.ToString());
             }
-
-            INavigationItem? navigationItem = toggleButton.DataContext as INavigationItem;
-            if (navigationItem is null)
-            {
-                // A toggle without an item DataContext is not selection input; only the
-                // explicit SelectNavigationItem command may clear the selection (CMP-05).
-                return;
-            }
-
-            // A binding-driven Unchecked for an item that is not selected is synchronization,
-            // not user input (e.g. a direct IsSelected=false write unchecks the toggle before
-            // reconciliation clears SelectedItem): treating it as a select request would
-            // resurrect the just-deselected item. A user re-click of the selected item still
-            // arrives with IsSelected=true and funnels through normally.
-            if (args.RoutedEvent == ToggleButton.UncheckedEvent && !navigationItem.IsSelected)
-            {
-                return;
-            }
-
-            // Legacy templates that bind the select command to the toggle itself route
-            // the click through the command; funnelling it here too would run the
-            // WillSelect logic twice (round-11 CMP-05).
-            if (ReferenceEquals(toggleButton.Command, SideNavigationCommands.SelectNavigationItemCommand))
-            {
-                return;
-            }
-
-            // Selection is serialized through one pump for both entry points (toggle funnel
-            // and the SelectNavigationItem command - round-12 F12-CMP-02): a request arriving
-            // while an async WillSelect callback is in flight is latched (latest wins) and
-            // processed right after, so the earliest click cannot finish last.
-            await RequestSelectionAsync(navigationItem, toggleButton);
         }
 
         /// <summary>The one serialized selection pump behind the toggle funnel and the
@@ -688,6 +697,12 @@ namespace Crystal.UI.Controls
             try
             {
                 toggleButton.ClearValue(ToggleButton.IsCheckedProperty);
+            }
+            catch (Exception ex)
+            {
+                // A throwing consumer binding/converter on IsChecked must not escape
+                // the selection pump (round-18 F18-CMP-03).
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: re-asserting a navigation toggle threw: {ex}");
             }
             finally
             {
@@ -847,11 +862,29 @@ namespace Crystal.UI.Controls
             }
 
             WillSelectNavigationItemEventArgs eventArgs = new(WillSelectNavigationItemEvent, this, SelectedItem, navigationItemToSelect);
-            RaiseEvent(eventArgs);
 
-            if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
+            // Per-stage isolation (round-18 F18-CMP-03): a throwing WillSelect handler
+            // or command is traced and the callback/selection below still run, as on
+            // the NavigationItemSelected path.
+            try
             {
-                WillSelectNavigationItemCommand.Execute(eventArgs);
+                RaiseEvent(eventArgs);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a WillSelectNavigationItem handler threw: {ex}");
+            }
+
+            try
+            {
+                if (WillSelectNavigationItemCommand != null && WillSelectNavigationItemCommand.CanExecute(eventArgs))
+                {
+                    WillSelectNavigationItemCommand.Execute(eventArgs);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a WillSelectNavigationItem command threw: {ex}");
             }
 
             if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || (await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))

@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -37,6 +39,14 @@ public class Slice16ComponentTests
         public void PerformClick() => OnClick();
     }
 
+    // Round-18 F18-CMP-04: exposes the protected raise methods for the isolation fact.
+    private sealed class RaiseExposedSnackbarMessage : SnackbarMessage
+    {
+        public void RaiseAction() => OnActionClick();
+
+        public void RaiseClose() => OnCloseClick();
+    }
+
     private sealed class StubCommand : ICommand
     {
         private readonly bool _canExecute;
@@ -63,6 +73,21 @@ public class Slice16ComponentTests
             ExecuteCount++;
             _execute?.Invoke(parameter);
         }
+    }
+
+    private sealed class ThrowingCanExecuteCommand : ICommand
+    {
+        public int ExecuteCount { get; private set; }
+
+        public event EventHandler? CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public bool CanExecute(object? parameter) => throw new InvalidOperationException("canexecute");
+
+        public void Execute(object? parameter) => ExecuteCount++;
     }
 
     private sealed class ThrowingNavigationItem : FirstLevelNavigationItem
@@ -927,6 +952,162 @@ public class Slice16ComponentTests
             {
                 ThemeManager.SetTheme(initial);
             }
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-01: a CloseCommand whose CanExecute throws is traced
+    /// and treated as a refusal; Close() does not throw and the banner stays open.</summary>
+    [Fact]
+    public void Banner_close_with_throwing_CanExecute_is_refused_without_throwing()
+    {
+        StaRunner.Run(() =>
+        {
+            var banner = new Banner { IsOpen = true, CloseCommand = new ThrowingCanExecuteCommand() };
+
+            Assert.Null(Record.Exception(() => banner.Close()));
+            Assert.True(banner.IsOpen);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-01: a close command whose CanExecute throws is traced
+    /// and treated as a refusal; Close() does not throw and no close is in progress.</summary>
+    [Fact]
+    public void Tag_close_with_throwing_CanExecute_is_refused_without_throwing()
+    {
+        StaRunner.Run(() =>
+        {
+            var tag = new Tag { CloseButtonCommand = new ThrowingCanExecuteCommand() };
+            var closed = false;
+            tag.Closed += (_, _) => closed = true;
+
+            Assert.Null(Record.Exception(() => tag.Close()));
+            Assert.False(closed);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-02: a throwing ToggleCheckedContentClick handler is
+    /// traced; the toggle path still executes the command and closes the popup.</summary>
+    [Fact]
+    public void PopupBox_toggle_with_throwing_handler_still_executes_command_and_closes()
+    {
+        StaRunner.Run(() =>
+        {
+            var executed = false;
+            var box = RealizePopupBox(new PopupBox
+            {
+                PopupMode = PopupBoxPopupMode.MouseOver,
+                ToggleCheckedContent = "Checked",
+                ToggleCheckedContentCommand = new StubCommand(true, _ => executed = true),
+                IsPopupOpen = true,
+            });
+            box.ToggleCheckedContentClick += (_, _) => throw new InvalidOperationException("handler");
+            var toggle = box.Template!.FindName(PopupBox.TogglePartName, box) as ToggleButton;
+            Assert.NotNull(toggle);
+
+            var raised = Record.Exception(() => toggle!.RaiseEvent(new MouseButtonEventArgs(
+                Mouse.PrimaryDevice, 0, MouseButton.Left)
+            {
+                RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent,
+                Source = toggle,
+            }));
+
+            Assert.Null(raised);
+            Assert.True(executed);
+            Assert.False(box.IsPopupOpen);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-04: throwing ActionClick/CloseClick handlers are traced
+    /// by the raise methods themselves.</summary>
+    [Fact]
+    public void SnackbarMessage_raises_throwing_handlers_without_throwing()
+    {
+        StaRunner.Run(() =>
+        {
+            var message = new RaiseExposedSnackbarMessage();
+            message.ActionClick += (_, _) => throw new InvalidOperationException("action");
+            message.CloseClick += (_, _) => throw new InvalidOperationException("close");
+
+            Assert.Null(Record.Exception(() => message.RaiseAction()));
+            Assert.Null(Record.Exception(() => message.RaiseClose()));
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-04: a throwing Badge ValueChanged handler is traced;
+    /// the value still applies.</summary>
+    [Fact]
+    public void Badge_value_change_with_throwing_handler_still_applies()
+    {
+        StaRunner.Run(() =>
+        {
+            var badge = new Badge();
+            badge.AddHandler(Badge.ValueChangedEvent, new RoutedPropertyChangedEventHandler<object?>(
+                (_, _) => throw new InvalidOperationException("handler")));
+
+            Assert.Null(Record.Exception(() => badge.Value = "updated"));
+            Assert.Equal("updated", badge.Value);
+        });
+    }
+
+    /// <summary>Round-18 F18-A11Y-01: the Snackbar polite live region scopes to the
+    /// message text stack; icon, action and close button stay outside it (the Banner
+    /// shape from round-17 F17-A11Y-03).</summary>
+    [Fact]
+    public void Snackbar_live_setting_scopes_to_the_message_stack_not_the_close_button()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var message = new SnackbarMessage { Title = "Title", Content = "Body" };
+            var host = new Border { Width = 800, Height = 600, Child = message };
+            host.Measure(new Size(800, 600));
+            host.Arrange(new Rect(0, 0, 800, 600));
+            message.ApplyTemplate();
+            if (message.Template is null)
+            {
+                message.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.SnackbarMessage");
+                message.ApplyTemplate();
+            }
+
+            host.UpdateLayout();
+
+            var title = message.Template?.FindName("PART_TitlePresenter", message) as FrameworkElement;
+            var closeButton = message.Template?.FindName("PART_CloseButton", message) as FrameworkElement;
+
+            Assert.NotNull(title);
+            Assert.NotNull(closeButton);
+            var stack = title!.Parent as FrameworkElement;
+            Assert.NotNull(stack);
+            Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(stack!));
+            Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(closeButton!));
+        });
+    }
+
+    /// <summary>Round-18 F18-A11Y-02: the Banner close button speaks the dedicated
+    /// BannerClose string, not the dialog close string.</summary>
+    [Fact]
+    public void Banner_close_button_speaks_the_BannerClose_name()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var banner = new Banner { IsOpen = true };
+            var host = new Border { Width = 800, Height = 600, Child = banner };
+            host.Measure(new Size(800, 600));
+            host.Arrange(new Rect(0, 0, 800, 600));
+            banner.ApplyTemplate();
+            if (banner.Template is null)
+            {
+                banner.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.Banner");
+                banner.ApplyTemplate();
+            }
+
+            host.UpdateLayout();
+
+            var closeButton = banner.Template?.FindName("PART_CloseButton", banner) as FrameworkElement;
+            Assert.NotNull(closeButton);
+            var peer = new FrameworkElementAutomationPeer(closeButton!);
+            Assert.Equal(CrystalStrings.BannerClose, peer.GetName());
         });
     }
 

@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -23,6 +24,28 @@ namespace Crystal.UI.Tests;
 /// </summary>
 public class NavigationFunnelTests
 {
+    private sealed class RecordingCommand : ICommand
+    {
+        private readonly bool _canExecute;
+        private readonly Action<object?>? _execute;
+
+        public RecordingCommand(bool canExecute, Action<object?>? execute = null)
+        {
+            _canExecute = canExecute;
+            _execute = execute;
+        }
+
+        public event EventHandler? CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public bool CanExecute(object? parameter) => _canExecute;
+
+        public void Execute(object? parameter) => _execute?.Invoke(parameter);
+    }
+
     private static void Pump()
     {
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Render, () => { });
@@ -156,6 +179,35 @@ public class NavigationFunnelTests
             {
                 // Measure/arrange host: nothing was shown, nothing to close.
             }
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-03: a throwing WillSelect handler and command are
+    /// traced per stage; the selection still proceeds.</summary>
+    [Fact]
+    public void Throwing_WillSelect_handler_and_command_do_not_block_selection()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+
+            var (host, _) = Host(navigation);
+            var commandRan = false;
+            navigation.WillSelectNavigationItem += (_, _) => throw new InvalidOperationException("will");
+            navigation.WillSelectNavigationItemCommand = new RecordingCommand(true, _ => commandRan = true);
+
+            var secondToggle = FindToggle(host, second);
+            secondToggle.IsChecked = true;
+
+            PumpUntil(
+                () => second.IsSelected,
+                "the selection proceeds despite the throwing WillSelect handler and command",
+                () => $"commandRan={commandRan}");
+
+            Assert.True(commandRan);
+            Assert.Same(second, navigation.SelectedItem);
         });
     }
 

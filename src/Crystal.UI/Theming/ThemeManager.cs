@@ -64,6 +64,11 @@ namespace Crystal.UI.Theming
         // across an apply to detect themes registered mid-switch.
         private static int _registrationGeneration;
 
+        // Set by a repair pass that could not converge every stale target
+        // (round-18 F18-ARCH-02): the next outer SetTheme re-runs repair first,
+        // even when it requests the already-active variant.
+        private static bool _staleRepairNeeded;
+
         // Dispatcher of the first registered theme (round-14 F14-ARCH-05): in
         // dispatcher-less hosts (no Application.Current) VerifyAccess checks against it
         // and traces instead of throwing.
@@ -273,6 +278,14 @@ namespace Crystal.UI.Theming
                 var laps = 0;
                 while (true)
                 {
+                    // A repair that failed last time gets another chance before this
+                    // lap applies anything (round-18 F18-ARCH-02): same-variant calls
+                    // must converge a stranded target instead of early-returning.
+                    if (_staleRepairNeeded)
+                    {
+                        RepairStaleTargetsAfterSwitch();
+                    }
+
                     var generationBefore = Volatile.Read(ref _registrationGeneration);
                     if (!ApplyThemeSwitch(requested))
                     {
@@ -329,6 +342,18 @@ namespace Crystal.UI.Theming
                 catch (Exception ex)
                 {
                     Trace.TraceError($"Crystal.UI: bringing a theme registered during a switch onto {Theme} failed: {ex}");
+                }
+            }
+
+            // Remember any target still lagging the committed variant so the next
+            // SetTheme retries repair instead of stranding it (round-18 F18-ARCH-02).
+            _staleRepairNeeded = false;
+            foreach (var target in SnapshotTargets())
+            {
+                if (target.AppliedVariant != Theme)
+                {
+                    _staleRepairNeeded = true;
+                    break;
                 }
             }
         }

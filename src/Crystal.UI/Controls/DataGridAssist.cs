@@ -332,7 +332,16 @@ namespace Crystal.UI.Controls
                             RoutedEvent = Mouse.MouseDownEvent,
                             Source = textBox
                         };
-                        textBox.RaiseEvent(mouseDownEvent);
+                        // Fault isolation (round-18 F18-CMP-04): the synthetic raise
+                        // must not escape the editor input handler.
+                        try
+                        {
+                            textBox.RaiseEvent(mouseDownEvent);
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Trace.TraceError($"Crystal.UI: a synthetic editor MouseDown handler threw: {ex}");
+                        }
                         break;
                     }
 
@@ -344,7 +353,14 @@ namespace Crystal.UI.Controls
                             RoutedEvent = Mouse.MouseDownEvent,
                             Source = toggleButton
                         };
-                        toggleButton.RaiseEvent(newMouseEvent);
+                        try
+                        {
+                            toggleButton.RaiseEvent(newMouseEvent);
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Trace.TraceError($"Crystal.UI: a synthetic editor MouseDown handler threw: {ex}");
+                        }
                         break;
                     }
 

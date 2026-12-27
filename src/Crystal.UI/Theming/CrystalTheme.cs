@@ -95,6 +95,20 @@ namespace Crystal.UI.Theming
         }
 
         /// <summary>
+        /// Creates a theme that only registers on the current dispatcher without selecting
+        /// it globally: the fallback slot uses this so constructing the shared fallback
+        /// theme during an in-flight switch cannot write the pending-theme slot with the
+        /// outgoing variant (round-18 F18-ARCH-01). Registration applies the currently
+        /// active variant; the in-flight switch repair pass then converges it.
+        /// </summary>
+        internal static CrystalTheme CreateRegisteredFallback()
+        {
+            var created = new CrystalTheme();
+            created.EnsureInitialized();
+            return created;
+        }
+
+        /// <summary>
         /// Active theme (Light by default). This property is a process-wide setting: getting it returns
         /// <see cref="ThemeManager.Theme" /> and setting it calls <see cref="ThemeManager.SetTheme" />, so
         /// assigning it (including through the constructor) re-themes every window that shares the theme.

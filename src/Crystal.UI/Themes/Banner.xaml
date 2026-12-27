@@ -128,7 +128,7 @@
                                     Margin="{DynamicResource Crystal.Margin.Left.Sm}"
                                     VerticalAlignment="Center"
                                     Foreground="{TemplateBinding Foreground}"
-                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.DialogClose}"
+                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.BannerClose}"
                                     Style="{TemplateBinding CloseButtonStyle}" />
                         </Grid>
                     </Border>

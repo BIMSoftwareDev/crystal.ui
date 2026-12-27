@@ -70,6 +70,9 @@
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>결과를 찾을 수 없습니다.</value>
   </data>
+  <data name="Banner.Close" xml:space="preserve">
+    <value>배너 닫기</value>
+  </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>수락</value>
   </data>

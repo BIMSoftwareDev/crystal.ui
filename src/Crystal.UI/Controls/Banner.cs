@@ -523,9 +523,25 @@ namespace Crystal.UI.Controls
 
             // Refusal vetoes the close (round-15 F15-CMP-08): a CloseCommand that
             // cannot execute keeps the banner open and raises no Closing at all.
-            if (command is not null && !command.CanExecute(parameter))
+            if (command is not null)
             {
-                return;
+                // A throwing CanExecute is traced and treated as a refusal (round-18
+                // F18-CMP-01): the close must not escape a library API as an exception.
+                bool canExecute;
+                try
+                {
+                    canExecute = command.CanExecute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Banner CloseCommand CanExecute threw: {ex}");
+                    return;
+                }
+
+                if (!canExecute)
+                {
+                    return;
+                }
             }
 
             _closingViaClose = true;

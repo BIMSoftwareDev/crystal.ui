@@ -33,9 +33,22 @@ namespace Crystal.UI.Controls
             // progress, so Closing handlers must not observe one.
             if (command is not null)
             {
-                var canExecute = command is RoutedCommand routedCommand
-                    ? routedCommand.CanExecute(parameter, this)
-                    : command.CanExecute(parameter);
+                bool canExecute;
+                try
+                {
+                    canExecute = command is RoutedCommand routedCommand
+                        ? routedCommand.CanExecute(parameter, this)
+                        : command.CanExecute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing CanExecute is traced and treated as a refusal
+                    // (round-18 F18-CMP-01): Closing must not observe a close that
+                    // never started, and Close() must not throw.
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag close command CanExecute threw: {ex}");
+                    return;
+                }
+
                 if (!canExecute)
                     return;
             }
@@ -235,8 +248,16 @@ namespace Crystal.UI.Controls
             {
                 var cmd = tag.CloseButtonCommand;
                 var param = tag.CloseButtonCommandParameter;
-                e.CanExecute = cmd is null ||
-                               (cmd is RoutedCommand routed ? routed.CanExecute(param, tag) : cmd.CanExecute(param));
+                try
+                {
+                    e.CanExecute = cmd is null ||
+                                   (cmd is RoutedCommand routed ? routed.CanExecute(param, tag) : cmd.CanExecute(param));
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag close command CanExecute threw: {ex}");
+                    e.CanExecute = false;
+                }
             }
 
             e.Handled = true;

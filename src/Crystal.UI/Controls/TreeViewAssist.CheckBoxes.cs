@@ -151,7 +151,16 @@ namespace Crystal.UI.Controls
                 treeViewItem,
                 dataItem,
                 newValue);
-            treeViewItem.RaiseEvent(args);
+            // Fault isolation (round-18 F18-CMP-04): a throwing ItemCheckedChanged
+            // handler is traced and must not suppress the consumer's check command.
+            try
+            {
+                treeViewItem.RaiseEvent(args);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a TreeView ItemCheckedChanged handler threw: {ex}");
+            }
 
             if (!_isCascadingCheckState)
             {
@@ -161,8 +170,15 @@ namespace Crystal.UI.Controls
                 if (command is not null)
                 {
                     var parameter = TreeViewItemAssist.GetCheckCommandParameter(treeViewItem) ?? dataItem;
-                    if (command.CanExecute(parameter))
-                        command.Execute(parameter);
+                    try
+                    {
+                        if (command.CanExecute(parameter))
+                            command.Execute(parameter);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Trace.TraceError($"Crystal.UI: a TreeView check command threw: {ex}");
+                    }
                 }
             }
         }

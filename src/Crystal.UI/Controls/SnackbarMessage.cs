@@ -544,11 +544,30 @@ namespace Crystal.UI.Controls
 
         /// <summary>Raises the <c>ActionClick</c> routed event.</summary>
         protected virtual void OnActionClick()
-            => RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
+        {
+            // Fault isolation (round-18 F18-CMP-04): a throwing handler is traced.
+            try
+            {
+                RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a SnackbarMessage ActionClick handler threw: {ex}");
+            }
+        }
 
         /// <summary>Raises the <c>CloseClick</c> routed event.</summary>
         protected virtual void OnCloseClick()
-            => RaiseEvent(new RoutedEventArgs(CloseClickEvent, this));
+        {
+            try
+            {
+                RaiseEvent(new RoutedEventArgs(CloseClickEvent, this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a SnackbarMessage CloseClick handler threw: {ex}");
+            }
+        }
 
         private void OnActionButtonClick(object sender, RoutedEventArgs e) => OnActionClick();
 

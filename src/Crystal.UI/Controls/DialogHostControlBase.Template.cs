@@ -102,7 +102,20 @@ namespace Crystal.UI.Controls
                 // Refusal vetoes the close (round-15 F15-CMP-03): closing with a success
                 // result the command never agreed to would lie to the awaiter, and the
                 // template buttons carry no Command binding that would disable them.
-                if (!command.CanExecute(null))
+                // A throwing CanExecute is traced and treated as a refusal (round-18
+                // F18-CMP-01), so the click handler never strands the dialog open.
+                bool canAccept;
+                try
+                {
+                    canAccept = command.CanExecute(null);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: an accept command CanExecute threw: {ex}");
+                    return;
+                }
+
+                if (!canAccept)
                     return;
 
                 // Ordering contract (F15-CMP-03): the command runs BEFORE the host's
@@ -133,7 +146,20 @@ namespace Crystal.UI.Controls
             if (RejectCommand is { } command)
             {
                 // Refusal vetoes the close (round-15 F15-CMP-03), as in AcceptButtonClick.
-                if (!command.CanExecute(null))
+                // A throwing CanExecute is traced and treated as a refusal (round-18
+                // F18-CMP-01), as in AcceptButtonClick.
+                bool canReject;
+                try
+                {
+                    canReject = command.CanExecute(null);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a reject command CanExecute threw: {ex}");
+                    return;
+                }
+
+                if (!canReject)
                     return;
 
                 // Ordering contract (F15-CMP-03): pre-close notification, executed before

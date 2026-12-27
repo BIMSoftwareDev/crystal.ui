@@ -40,8 +40,11 @@ namespace Crystal.UI.Theming
 
             if (_sharedFallbackTheme is null || !_sharedFallbackTheme.TryGetTarget(out var fallbackTheme))
             {
+                // Register-only construction (round-18 F18-ARCH-01): the public ctor
+                // would call SetTheme(current) and, mid-switch, clobber the coalesced
+                // pending request with the outgoing variant.
                 fallbackTheme = ThemeManager.FindCurrentInstanceOnDispatcher(dispatcher)
-                    ?? new CrystalTheme(ThemeManager.Theme);
+                    ?? CrystalTheme.CreateRegisteredFallback();
                 _sharedFallbackTheme = new WeakReference<CrystalTheme>(fallbackTheme);
             }
 

@@ -487,7 +487,18 @@ namespace Crystal.UI.Controls
         /// Raises the <c>ToggleCheckedContentClick</c> event when the checked content of the toggle is clicked.
         /// </summary>
         protected virtual void OnToggleCheckedContentClick()
-            => RaiseEvent(new RoutedEventArgs(ToggleCheckedContentClickEvent, this));
+        {
+            // Fault isolation (round-18 F18-CMP-02): a throwing handler is traced
+            // and the toggle path still runs the command and closes the popup.
+            try
+            {
+                RaiseEvent(new RoutedEventArgs(ToggleCheckedContentClickEvent, this));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a PopupBox ToggleCheckedContentClick handler threw: {ex}");
+            }
+        }
 
         /// <summary>
         /// Raises the <c>Opened</c> event after the popup has been opened.
@@ -573,6 +584,13 @@ namespace Crystal.UI.Controls
                     OnOpened();
                 else
                     OnClosed();
+            }
+            catch (Exception ex)
+            {
+                // Fault isolation (round-18 F18-CMP-02): a throwing Opened/Closed
+                // handler (or the peer raise) is traced; the state already settled
+                // above and the nested-transition re-read below still runs.
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a PopupBox open/close handler threw: {ex}");
             }
             finally
             {

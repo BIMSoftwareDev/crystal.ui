@@ -547,6 +547,41 @@ public class CloseSemanticsSlice15Tests
         });
     }
 
+    /// <summary>Round-18 F18-CMP-07: a reentrant session.Close(other) during Closing
+    /// dispatch wins as the dialog result (latest wins); the outer close parameter
+    /// must not silently overwrite it.</summary>
+    [Fact]
+    public void DialogClosing_reentrant_session_close_result_wins_over_the_outer_close()
+    {
+        StaRunner.Run(() =>
+        {
+            var host = RealizeDialogHost(new DialogHost());
+            var showTask = host.ShowInternalAsync(
+                "content",
+                null,
+                (_, _) =>
+                {
+                    host.CurrentSession!.Close("inner");
+                },
+                null,
+                CancellationToken.None);
+            try
+            {
+                PumpUntil(() => host.IsOpen, "the dialog opens");
+
+                host.CurrentSession!.Close("outer");
+                PumpUntil(() => showTask.IsCompleted, "the show completes");
+
+                Assert.Equal("inner", showTask.Result);
+            }
+            finally
+            {
+                if (host.IsOpen)
+                    host.CurrentSession!.Close();
+            }
+        });
+    }
+
     // ---------- F15-CMP-11: CrystalWindow banner callback ----------
 
     [Fact]

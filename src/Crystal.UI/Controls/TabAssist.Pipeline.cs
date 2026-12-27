@@ -41,7 +41,15 @@ namespace Crystal.UI.Controls
             var dataItem = ResolveDataItem(parentTabControl, tabItem);
             var (command, parameter) = ResolveCloseCommand(parentTabControl, tabItem, dataItem);
 
-            e.CanExecute = command is null || command.CanExecute(parameter);
+            try
+            {
+                e.CanExecute = command is null || command.CanExecute(parameter);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a tab close command CanExecute threw: {ex}");
+                e.CanExecute = false;
+            }
         }
 
         private static void OnCloseTabCommandExecuted(object sender, ExecutedRoutedEventArgs e)
@@ -70,8 +78,24 @@ namespace Crystal.UI.Controls
             // The refusal pre-check runs before Closing (round-15 F15-CMP-05): a command
             // that cannot execute means no close is in progress, so Closing handlers,
             // confirmation prompts included, must not observe one.
-            if (command is not null && !command.CanExecute(parameter))
-                return false;
+            if (command is not null)
+            {
+                // A throwing CanExecute is traced and treated as a refusal (round-18
+                // F18-CMP-01): Closing must not observe a close that never started.
+                bool canExecute;
+                try
+                {
+                    canExecute = command.CanExecute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a tab close command CanExecute threw: {ex}");
+                    return false;
+                }
+
+                if (!canExecute)
+                    return false;
+            }
 
             var closingArgs = new TabItemClosingEventArgs(
                 TabItemClosingEvent,

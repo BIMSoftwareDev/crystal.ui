@@ -101,7 +101,16 @@ namespace Crystal.UI.Controls
             var badge = (Badge)d;
             badge.UpdateBadgeState(triggerAnimation: true);
 
-            badge.RaiseEvent(new RoutedPropertyChangedEventArgs<object?>(e.OldValue, e.NewValue, ValueChangedEvent));
+            // Fault isolation (round-18 F18-CMP-04): a throwing ValueChanged handler
+            // is traced; the badge state above already applied.
+            try
+            {
+                badge.RaiseEvent(new RoutedPropertyChangedEventArgs<object?>(e.OldValue, e.NewValue, ValueChangedEvent));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a Badge ValueChanged handler threw: {ex}");
+            }
         }
 
         private static void OnFormattingPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

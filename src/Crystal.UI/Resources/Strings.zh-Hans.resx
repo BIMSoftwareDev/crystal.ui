@@ -70,6 +70,9 @@
   <data name="ComboBox.NotFoundText" xml:space="preserve">
     <value>未找到结果。</value>
   </data>
+  <data name="Banner.Close" xml:space="preserve">
+    <value>关闭横幅</value>
+  </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>接受</value>
   </data>

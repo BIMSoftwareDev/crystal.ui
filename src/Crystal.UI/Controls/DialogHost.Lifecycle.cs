@@ -316,9 +316,17 @@ namespace Crystal.UI.Controls
         {
             // Reentrant close while a close is already being dispatched (round-15
             // F15-CMP-10, e.g. a closing handler calling session.Close() to
-            // cooperate): the outer dispatch owns the outcome, so this is a no-op.
+            // cooperate): the outer dispatch owns the outcome, so this only records
+            // the newest result (round-18 F18-CMP-07) instead of closing nested.
             if (_isInternalCloseDispatching)
             {
+                // Latest wins (round-18 F18-CMP-07): a handler cooperatively calling
+                // session.Close(other) during dispatch handed its result to the
+                // awaiter; the cancelled-close cleanup below still clears it if a
+                // later handler vetoes.
+                if (CurrentSession is { } activeSession)
+                    activeSession.CloseParameter = parameter;
+
                 System.Diagnostics.Trace.TraceWarning("Crystal.UI: a reentrant DialogHost close was ignored while DialogClosing was being dispatched.");
                 return;
             }

@@ -245,9 +245,19 @@ namespace Crystal.UI.Controls
             if (command is not null)
             {
                 var parameter = CommandParameter;
-                canExecute = command is RoutedCommand routed
-                    ? routed.CanExecute(parameter, CommandTarget ?? this)
-                    : command.CanExecute(parameter);
+                try
+                {
+                    canExecute = command is RoutedCommand routed
+                        ? routed.CanExecute(parameter, CommandTarget ?? this)
+                        : command.CanExecute(parameter);
+                }
+                catch (Exception ex)
+                {
+                    // A throwing CanExecute reads as cannot-execute (round-18
+                    // F18-CMP-01) instead of escaping the property-change path.
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Tag command CanExecute threw: {ex}");
+                    canExecute = false;
+                }
             }
 
             if (_canExecute != canExecute)

@@ -41,6 +41,9 @@ public static class CrystalStrings
     /// <summary>Tooltip of the "close" button in the Actionbar.</summary>
     public static string ActionbarCloseButtonToolTip => Get("Actionbar.CloseButtonToolTip");
 
+    /// <summary>Automation name of the Banner close button ("Close banner").</summary>
+    public static string BannerClose => Get("Banner.Close");
+
     /// <summary>Placeholder of the search box in the drop-down list.</summary>
     public static string ComboBoxSearchHint => Get("ComboBox.SearchHint");
     /// <summary>Automation name of the ComboBox search text box ("Search").</summary>

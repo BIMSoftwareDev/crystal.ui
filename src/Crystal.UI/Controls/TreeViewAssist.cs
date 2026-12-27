@@ -768,12 +768,14 @@ namespace Crystal.UI.Controls
             // earns a fresh frontier pass like a collection change does. Checked on
             // every apply attempt, because a queued retry can run before the next
             // layout pass would notice the replacement - but the signal is consumed
-            // only once the new source produced realized containers: a generator
-            // status retry can run before the first layout generated them, and
-            // consuming it there would re-latch the exhausted flag against a source
-            // whose containers do not exist yet and never earn the fresh pass.
+            // only once the new source's containers are generated: a generator
+            // status retry can run before the first layout generated them (or while
+            // only stale containers of the old source are realized), and consuming
+            // it there would re-latch the exhausted flag against a source whose
+            // containers do not exist yet and never earn the fresh pass.
             if (_pendingRetryHooks.TryGetValue(treeView, out var hook) &&
                 !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource) &&
+                treeView.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated &&
                 EnumerateRealizedContainers(treeView).Any())
             {
                 hook.LastItemsSource = treeView.ItemsSource;

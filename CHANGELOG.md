@@ -4,6 +4,31 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.34.0] — 2026-12-27
+
+### Added
+
+- New icon-size theme tokens `Crystal.Icon.Size.Xxs` (11), `Crystal.Icon.Size.Lg` (20) and `Crystal.Icon.Size.Xl` (24) with `CrystalThemeKeys.Sizes.IconSizeXxs` / `IconSizeLg` / `IconSizeXl` constants (round-16 F16-DSGN-03); the PackIcon, Tag and Actionbar literal icon sizes now consume them (including `LeadingIconSize` via the matching `Crystal.Icon.Size.Xs` token). Snapshot additions only; nothing removed.
+- `HintProxyFabric.UnregisterBuilder` (round-16 F16-ARCH-10) removes one previously registered builder pair (the same delegates passed to `RegisterBuilder`). Snapshot addition only; nothing removed.
+
+### Changed
+
+- Theme affinity is fail-loud (round-16 F16-ARCH-02): `CrystalTheme` captures its owning dispatcher on first initialization, and the variant/include-controls setters throw `InvalidOperationException` when called from any other dispatcher instead of silently no-oping (the applied snapshot is published atomically, so readers never observe a half-switched theme). Code that configured a theme off the UI thread must marshal to the owning dispatcher.
+- Theme switching coalesces nested requests (round-16 F16-ARCH-03/04/14): a `ThemeManager.SetTheme` call made re-entrantly from a ThemeChanged handler no longer recurses — the newest pending request applies once after the outer switch's notifications, as ordered (old, new) pairs — and throwing subscribers are traced instead of escaping the switch.
+- `CrystalStrings.Get` throws on misuse (round-16 F16-I18N-03): whitespace keys raise `ArgumentException` and missing keys raise `InvalidOperationException` (previously a debug assertion and the key echoed back as its own text). Code relying on the echo fallback must register the key.
+- SharedResourceDictionary cache is process-wide LRU (round-16 F16-ARCH-05/06): dictionary snapshots are shared across dispatchers with bounded least-recently-used eviction, and merged-dictionary copying is depth-bounded (256) into the existing rollback. HintProxy builders now run outside the registry lock, exact-duplicate registrations are ignored, and registration is capped at 64 builders (round-16 F16-ARCH-10).
+- Numeric converters follow the binding culture (round-16 F16-I18N-05): `MathConverter` and `BrushOpacityConverter` convert through the culture WPF supplies for the target instead of always using the invariant culture.
+- Generated Revit plugin template (round-16 F16-ARCH-07/13, F16-UXW-07/10): the search handler is now an instance owned by `PluginApplication` (created via the UI dispatcher, cleared at teardown together with the trace listener and the default-owner/main-window handles), the pane ViewModel accepts an injectable scan service (defaulting to the simulated one), and every Status line is the first sentence of its Snackbar announcement — failed and cancelled outcomes state that no results were updated, and the success status now matches the snackbar including the simulated-results suffix. Regenerate the plugin project or port the handler-construction and Status lines.
+- SBOM and release verification hardened (round-16 F16-OPS-01..05, F16-UP-03): ranged dependency versions resolve to exact pins from `project.assets.json` before purls are built, licence-less, unmappable or mismatched components fail the pack step instead of shipping unlicensed, the generated-project graph is derived from the template csproj (every non-library package reference, licence table pinned), embedded Icons/fonts hashes are verified for every TFM, the SBOM metadata component carries a distinct `root-component` bom-ref, the publication confirm binds the attested local artifact hash (not only the nuget.org sidecar), and the PowerShell-parse gate now covers `codeql.yml` (pin 40).
+
+### Fixed
+
+- Palette step direction is test-enforced (round-16 F16-DSGN-04/05): both palette files document the luminance direction rule, `ThemeTokenParityTests` assert it for all 28 families per scheme, and the contrast audit now covers Dark (223/223 pairs both schemes) and warns on thin headroom instead of only gating Light.
+- Preview and screenshot fidelity (round-16 F16-UXW-01..04): the sample previews, composites and rendered screenshots now match the live XAML tooltips verbatim, the canonical window titles and the actual button states (including the demo-only simulated-results disclosure), and the README screenshot alt texts name the actual demo pages, sample windows and composites in all 12 READMEs.
+- Provenance honesty (round-16 F16-UP-01/08/09, F16-I18N-01): NOTICE.md documents the manual Lucide snapshot procedure and the Feather-derived component rationale, UPSTREAM.md records the license completion, a missing icon now traces a one-time warning instead of rendering nothing silently, and the deferred template-localization decision is reaffirmed with a review date in the localization docs.
+
+Gate totals 622/571/548, LogicTests 66. PERF re-recorded from run 52088619922 (coverage 63.3/59.3/58.7; headrooms icons 2.4×, theme 2.9×, window 8.5×, cards-create 3.9×, cards-resize 2.6×, theme-switch 1.7×, geometry 8.3×, show 5.1×, treeview-settle 11.1×).
+
 ## [1.33.1] — 2026-12-27
 
 ### Changed

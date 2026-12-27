@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml`, `HighContrast.xaml` (system roles) |
-| Metrics (sizes, spacing, fonts, motion) | 126 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 129 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 5 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -713,6 +713,9 @@ their storyboards (round-15 F15-DSGN-05; the discipline is also stated in `Theme
 | `Crystal.Icon.Size` | 16 |
 | `Crystal.Icon.Size.Sm` | 14 |
 | `Crystal.Icon.Size.Xs` | 12 |
+| `Crystal.Icon.Size.Xxs` | 11 |
+| `Crystal.Icon.Size.Lg` | 20 |
+| `Crystal.Icon.Size.Xl` | 24 |
 | `Crystal.BorderThickness` | 1 |
 | `Crystal.FocusRing.Thickness` | 2 |
 | `Crystal.FocusVisual.FrameThickness` | 3 |

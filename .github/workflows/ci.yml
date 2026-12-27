@@ -350,9 +350,9 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 613
-            'test-results-net10' = 562
-            'test-results-net48' = 539
+            'test-results-net8'  = 622
+            'test-results-net10' = 571
+            'test-results-net48' = 548
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {

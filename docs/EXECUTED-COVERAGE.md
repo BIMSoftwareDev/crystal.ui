@@ -110,10 +110,8 @@ GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
 HeightToUniformCornerRadiusConverter
 Helpers
-HintProxyFabric
 HintProxyFabricConverter
 HorizontalThicknessConverter
-IHintProxy
 IModalHost
 ISnackbarMessageQueue
 InverseBooleanToVisibilityConverter

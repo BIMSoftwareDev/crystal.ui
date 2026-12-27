@@ -1859,6 +1859,7 @@ type Crystal.UI.Controls.Helpers :: class static
   method static System.Void SetNoScrollingBehaviour(System.Windows.Controls.Control control, System.Boolean value)
 type Crystal.UI.Controls.HintProxyFabric :: class static
   method static Crystal.UI.Controls.IHintProxy Get(System.Windows.Controls.Control control)
+  method static System.Boolean UnregisterBuilder(System.Func<System.Windows.Controls.Control, System.Boolean> canBuild, System.Func<System.Windows.Controls.Control, Crystal.UI.Controls.IHintProxy> build)
   method static System.Void RegisterBuilder(System.Func<System.Windows.Controls.Control, System.Boolean> canBuild, System.Func<System.Windows.Controls.Control, Crystal.UI.Controls.IHintProxy> build)
 type Crystal.UI.Controls.IHintProxy :: interface abstract
   event abstract [remove: public abstract] System.EventHandler ContentChanged
@@ -6088,8 +6089,11 @@ type Crystal.UI.Theming.CrystalThemeKeys+Sizes :: class static
   field const System.String ControlHeightSm = Crystal.ControlHeight.Sm
   field const System.String ControlHeightXs = Crystal.ControlHeight.Xs
   field const System.String IconSize = Crystal.Icon.Size
+  field const System.String IconSizeLg = Crystal.Icon.Size.Lg
   field const System.String IconSizeSm = Crystal.Icon.Size.Sm
+  field const System.String IconSizeXl = Crystal.Icon.Size.Xl
   field const System.String IconSizeXs = Crystal.Icon.Size.Xs
+  field const System.String IconSizeXxs = Crystal.Icon.Size.Xxs
   field const System.String MenuPopupMinWidth = Crystal.Menu.Popup.MinWidth
   field const System.String TagHeightSm = Crystal.Tag.Height.Sm
   field const System.String ToolTipMaxWidth = Crystal.ToolTip.MaxWidth

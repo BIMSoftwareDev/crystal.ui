@@ -115,7 +115,7 @@ public class TemplatePaneViewModelTests
             viewModel.CancelSearch();
             PumpUntil(() => running.IsCompleted, "the cancelled first search finishes");
             Assert.False(viewModel.IsBusy);
-            Assert.Equal("Clash search cancelled", viewModel.Status);
+            Assert.Equal("Clash search cancelled — no results were updated.", viewModel.Status);
             Assert.Empty(viewModel.Results);
         });
     }

@@ -150,7 +150,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 ## RulesEditor
 
-- **Clash rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Critical = bodies intersect; Needs review = soft clash (clearance under tolerance).
+- **Clash rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review.
 
 ## Scroller
 

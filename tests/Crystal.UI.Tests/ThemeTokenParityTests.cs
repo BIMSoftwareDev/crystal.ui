@@ -121,10 +121,31 @@ public class ThemeTokenParityTests
             static family => family == "Neutral" || family.StartsWith("Display.", StringComparison.Ordinal));
     }
 
+    private static Dictionary<string, string> PaletteColors(string relativePath)
+    {
+        // Palette entries carry the hex as element text, not a Color attribute (the
+        // scheme dictionaries Colors() reads use attributes): parse the text form.
+        var doc = XDocument.Load(RepoPaths.ThemesFile(relativePath));
+        var elements = doc.Descendants().Where(e => e.Name.LocalName == "Color").ToArray();
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var element in elements)
+        {
+            var key = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Key")?.Value;
+            if (key is not null)
+            {
+                map[key] = element.Value.Trim();
+            }
+        }
+
+        Assert.True(map.Count == elements.Length, $"{relativePath} declares duplicate palette keys");
+        return map;
+    }
+
+
     private static void AssertPaletteMonotonic(string relativePath, Func<string, bool> shouldIncrease)
     {
         var families = new Dictionary<string, SortedDictionary<int, double>>(StringComparer.Ordinal);
-        foreach (var pair in Colors(relativePath))
+        foreach (var pair in PaletteColors(relativePath))
         {
             var segments = pair.Key.Substring("Crystal.Palette.".Length).Split('.');
             if (!int.TryParse(segments[segments.Length - 1], out var step))

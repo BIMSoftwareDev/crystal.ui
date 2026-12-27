@@ -612,7 +612,15 @@ namespace Crystal.UI.Controls
 
             public void OnGeneratorStatusChanged(object? sender, EventArgs e)
             {
-                treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
+                // Deliberately does NOT clear the frontier-exhausted flag
+                // (round-16 F16-CMP-05 loop fix): generation completes as a
+                // consequence of the frontier's own expansions and the restore
+                // collapse, so clearing here re-armed the expand/restore cycle
+                // until the tree settled hundreds of ms late. A target made
+                // reachable by generation is still found by the
+                // ExpandTowardsTarget walk at the top of TryApplyPendingSelection;
+                // only genuinely new data (CollectionChanged) earns a fresh
+                // frontier pass.
                 TryApplyPendingSelection(treeView);
             }
         }

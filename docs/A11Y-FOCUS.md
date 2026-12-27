@@ -117,8 +117,8 @@ The scheme is static: the brushes are read when the theme dictionary is created,
 while the application runs needs `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())` again (the
 `SystemParameters.StaticPropertyChanged` event is the place to listen). `docs/TOKENS.md` and
 `tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has no hex values of
-its own (`High_contrast_scheme_uses_only_system_colors`). This check is structural: it pins the exact
-`SystemColors` mapping, not legibility in any real user scheme — muted text deliberately follows
+its own (`High_contrast_scheme_uses_only_system_colors`). This check is structural: it pins SystemColors-only membership plus the Window, WindowText, Highlight and HighlightText mappings,
+not legibility in any real user scheme — muted text deliberately follows
 `GrayText`. Legibility in the user's own contrast theme stays a manual-pass item (step 3 below).
 
 ## Manual pass on Windows (checklist)

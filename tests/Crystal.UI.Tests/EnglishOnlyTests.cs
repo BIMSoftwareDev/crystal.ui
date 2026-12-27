@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Text;
+using System.IO;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -11,14 +12,16 @@ namespace Crystal.UI.Tests;
 public class EnglishOnlyTests
 {
     private static readonly Regex _cyrillic = new(@"[\u0400-\u04FF]", RegexOptions.Compiled);
-
-    /// <summary>Text files scanned by the guard (binaries and build output are skipped).</summary>
-    private static readonly HashSet<string> _textExtensions = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Binary extensions never scanned as text; files with an unknown extension are
+    /// additionally content-sniffed (a NUL byte marks them binary), so extensionless and
+    /// new-shape text files are scanned by default (round-17 F17-QA-01).</summary>
+    private static readonly HashSet<string> _binaryExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".cs", ".xaml", ".md", ".py", ".json", ".csproj", ".props", ".targets",
-        ".yml", ".yaml", ".html", ".css", ".svg", ".txt", ".addin", ".slnx", ".resx",
-        ".config", ".editorconfig", ".gitignore", ".gitattributes",
-        ".xml", ".ps1", ".sh", ".bat", ".cmd",
+        ".png", ".jpg", ".jpeg", ".gif", ".ico", ".bmp", ".webp", ".tiff",
+        ".ttf", ".otf", ".woff", ".woff2", ".eot",
+        ".dll", ".exe", ".pdb", ".snk", ".pfx", ".cer", ".crt", ".key",
+        ".zip", ".gz", ".tgz", ".7z", ".rar", ".nupkg", ".snupkg",
+        ".pdf", ".mp3", ".mp4", ".wav", ".ogg",
     };
 
     /// <summary>The only files that may carry Russian text: the localization resources.</summary>
@@ -45,15 +48,18 @@ public class EnglishOnlyTests
             if (segments.Any(s => _skippedDirectories.Contains(s, StringComparer.OrdinalIgnoreCase)))
                 continue;
 
-            var name = Path.GetFileName(relative);
             var extension = Path.GetExtension(relative);
-            if (!_textExtensions.Contains(extension) && !_textExtensions.Contains(name))
+            if (_binaryExtensions.Contains(extension))
                 continue;
 
             if (_allowed.Contains(relative))
                 continue;
 
-            var text = File.ReadAllText(file);
+            var bytes = File.ReadAllBytes(file);
+            if (bytes.Contains((byte)0))
+                continue;
+
+            var text = Encoding.UTF8.GetString(bytes);
             if (_cyrillic.IsMatch(text))
                 offenders.Add(relative);
         }

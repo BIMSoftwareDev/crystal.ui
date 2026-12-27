@@ -1143,13 +1143,13 @@ def check() -> int:
         return int(found[0].replace("_", ""))
 
     def _perf_cell_ints(marker):
-        for line in perf.splitlines():
-            if line.strip().startswith("|") and marker in line:
-                cells = line.split("|")
-                if len(cells) <= 5:
-                    return []
-                return [int(x) for x in re.findall(r"\d+", cells[5])]
-        return []
+        rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
+        if len(rows) != 1:
+            return []
+        cells = rows[0].split("|")
+        if len(cells) <= 5:
+            return []
+        return [int(x) for x in re.findall(r"\d+", cells[5])]
 
     for _label, _const_name, _marker in [
         ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
@@ -1166,6 +1166,12 @@ def check() -> int:
             print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
             ok = False
 
+    _tree_absent = _budget_const("TreeViewAbsentBudgetMs")
+    _tree_cell = _perf_cell_ints("610-node tree, armed/quiescent")
+    if _tree_absent is None or len(_tree_cell) < 2 or _tree_cell[1] != _tree_absent:
+        print(f"docs/PERF.md treeview absent ceiling drift: StartupPerformanceTests.TreeViewAbsentBudgetMs={_tree_absent}, PERF table cell={_tree_cell or None} \u2014 keep the table and the test constants in sync (round-17 F17-PERF-03)")
+        ok = False
+
     # Round-14 additions (F14-PERF-01/F14-PERF-04): the SetTheme-only sub-budget and the
     # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
     _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
@@ -1177,11 +1183,13 @@ def check() -> int:
     for _alloc_label, _alloc_const, _alloc_marker in [
         ("icons", "IconAllocBudgetMb", "Icons parse"),
         ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("theme dark", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
         ("cards", "CardsAllocBudgetMb", "50 Cards create+resize"),
         ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:
         _alloc = _budget_const(_alloc_const)
-        _alloc_row = next((line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line), "")
+        _alloc_rows = [line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line]
+        _alloc_row = _alloc_rows[0] if len(_alloc_rows) == 1 else ""
         _alloc_cells = _alloc_row.split("|")
         _alloc_budget_m = re.search(r"\d+", _alloc_cells[5]) if len(_alloc_cells) > 5 else None
         if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
@@ -1236,8 +1244,9 @@ def check() -> int:
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling) per leg, not at the absolute ceiling alone).
     def _row(marker):
-        return next((line.split("|") for line in perf.splitlines()
-                     if line.strip().startswith("|") and marker in line), [])
+        rows = [line.split("|") for line in perf.splitlines()
+                if line.strip().startswith("|") and marker in line]
+        return rows[0] if len(rows) == 1 else []
 
     def _timings(marker):
         cells = _row(marker)
@@ -1298,6 +1307,7 @@ def check() -> int:
     for _alloc_h_label, _alloc_h_const, _alloc_h_marker in [
         ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
         ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("theme dark allocation", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
         ("cards allocation", "CardsAllocBudgetMb", "50 Cards create+resize"),
         ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:

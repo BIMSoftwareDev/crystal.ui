@@ -46,6 +46,7 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("Volatile.Write(ref _disposed, true)", guide);
         Assert.Contains("void DisposeEvent()", guide);
         Assert.Contains("_attached", guide);
+        Assert.Contains("DefaultOwnerHandle", guide);
         Assert.Contains("RestorePackagesWithLockFile", guide);
 
         var templatesReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "README.md"));

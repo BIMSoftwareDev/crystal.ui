@@ -17,6 +17,8 @@ The library embeds the following third-party assets:
 | Geist Mono font (preview copy) | `samples/CrystalClashRevitDemo/preview/fonts/GeistMono.ttf` (byte copy of the Geist Mono row above, for the HTML previews) | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) |
 | Geist Mono font (demo copy) | `src/Crystal.UI.Demo/resources/GeistMono.ttf` (byte copy of the library Geist Mono row above, for the demo app) | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) |
 
+Byte-identical copies: `Inter.ttf` (md5 `e19174fb2c0e19b1fa67492a07886c75`) at both Inter paths above, `Comfortaa.ttf` (md5 `42b921159cd07c3066f5869927912383`) at both Comfortaa paths, and `GeistMono.ttf` (md5 `6f1feca64cb7b01d74b2a62a1f63e050`) at all three Geist Mono paths — every committed font path is listed exactly once in the table above (round-17 F17-UP-01).
+
 The full texts of the ISC License and the SIL Open Font License 1.1 are available at
 https://opensource.org/license/isc-license-txt and https://openfontlicense.org respectively.
 

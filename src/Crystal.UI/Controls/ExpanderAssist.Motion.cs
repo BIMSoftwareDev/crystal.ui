@@ -109,6 +109,8 @@ namespace Crystal.UI.Controls
                 expander.Expanded += OnGroupedExpanderExpanded;
                 expander.Loaded -= OnGroupedExpanderLoaded;
                 expander.Loaded += OnGroupedExpanderLoaded;
+                expander.Unloaded -= OnGroupedExpanderUnloaded;
+                expander.Unloaded += OnGroupedExpanderUnloaded;
 
                 if (expander.IsExpanded && expander.IsLoaded)
                     CollapsePeers(expander, newName!);
@@ -117,15 +119,22 @@ namespace Crystal.UI.Controls
             {
                 expander.Expanded -= OnGroupedExpanderExpanded;
                 expander.Loaded -= OnGroupedExpanderLoaded;
+                expander.Unloaded -= OnGroupedExpanderUnloaded;
             }
         }
 
         private static void OnGroupedExpanderLoaded(object sender, RoutedEventArgs e)
         {
-            if (sender is Expander { IsExpanded: true } expander)
+            if (sender is not Expander expander)
+                return;
+
+            var groupName = GetGroupName(expander);
+            if (!string.IsNullOrEmpty(groupName))
             {
-                var groupName = GetGroupName(expander);
-                if (!string.IsNullOrEmpty(groupName))
+                // Re-register after an unload (round-17 F17-ARCH-02): Unloaded removed the
+                // entry, and registration is deduplicated, so a plain (re)load is a no-op here.
+                RegisterInGroup(groupName!, expander);
+                if (expander.IsExpanded)
                     CollapsePeers(expander, groupName!);
             }
         }
@@ -140,9 +149,47 @@ namespace Crystal.UI.Controls
                 CollapsePeers(expander, groupName!);
         }
 
+        private static void OnGroupedExpanderUnloaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Expander expander)
+                return;
+
+            var groupName = GetGroupName(expander);
+            if (!string.IsNullOrEmpty(groupName))
+            {
+                UnregisterFromGroup(groupName!, expander);
+            }
+        }
+
+        private static void SweepDeadGroups()
+        {
+            if (_accordionGroups is null)
+                return;
+
+            List<string>? emptyKeys = null;
+            foreach (var pair in _accordionGroups)
+            {
+                pair.Value.RemoveAll(static entry => !entry.TryGetTarget(out _));
+                if (pair.Value.Count == 0)
+                {
+                    emptyKeys ??= new List<string>();
+                    emptyKeys.Add(pair.Key);
+                }
+            }
+
+            if (emptyKeys is not null)
+            {
+                foreach (var key in emptyKeys)
+                {
+                    _accordionGroups.Remove(key);
+                }
+            }
+        }
+
         private static void RegisterInGroup(string groupName, Expander expander)
         {
             _accordionGroups ??= new Dictionary<string, List<WeakReference<Expander>>>(StringComparer.Ordinal);
+            SweepDeadGroups();
             if (!_accordionGroups.TryGetValue(groupName, out var list))
             {
                 list = new List<WeakReference<Expander>>(4);
@@ -162,6 +209,7 @@ namespace Crystal.UI.Controls
 
         private static void UnregisterFromGroup(string groupName, Expander expander)
         {
+            SweepDeadGroups();
             if (_accordionGroups is null || !_accordionGroups.TryGetValue(groupName, out var list))
                 return;
 
@@ -180,6 +228,7 @@ namespace Crystal.UI.Controls
             if (_accordionGroups is null || !_accordionGroups.TryGetValue(groupName, out var list))
                 return;
 
+            SweepDeadGroups();
             var activeScope = GetRootScope(active);
 
             for (var i = list.Count - 1; i >= 0; i--)

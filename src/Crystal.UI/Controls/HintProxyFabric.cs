@@ -31,6 +31,10 @@ namespace Crystal.UI.Controls
         private static readonly object _syncRoot = new();
         private static readonly List<HintProxyBuilder> _builders = [];
 
+        // Copy-on-write snapshot published on every registry mutation (round-17 F17-PERF-02):
+        // Get reads it lock-free, so a lookup pays no lock and no array allocation.
+        private static volatile HintProxyBuilder[] _snapshot = [];
+
         // Registration bound (round-16 F16-ARCH-10): the registry is process-global, so
         // an unbounded list would grow (and slow every lookup) for the host lifetime.
         private const int MaxBuilders = 64;
@@ -40,6 +44,7 @@ namespace Crystal.UI.Controls
             _builders.Add(new HintProxyBuilder(static c => c is ComboBox, static c => new ComboBoxHintProxy((ComboBox)c)));
             _builders.Add(new HintProxyBuilder(static c => c is TextBox, static c => new TextBoxHintProxy((TextBox)c)));
             _builders.Add(new HintProxyBuilder(static c => c is PasswordBox, static c => new PasswordBoxHintProxy((PasswordBox)c)));
+            _snapshot = _builders.ToArray();
         }
 
         /// <summary>
@@ -63,6 +68,7 @@ namespace Crystal.UI.Controls
                 }
 
                 _builders.Insert(0, builder);
+                _snapshot = _builders.ToArray();
             }
         }
 
@@ -81,7 +87,13 @@ namespace Crystal.UI.Controls
 
             lock (_syncRoot)
             {
-                return _builders.RemoveAll(existing => existing.Matches(canBuild, build)) > 0;
+                var removed = _builders.RemoveAll(existing => existing.Matches(canBuild, build)) > 0;
+                if (removed)
+                {
+                    _snapshot = _builders.ToArray();
+                }
+
+                return removed;
             }
         }
 
@@ -94,16 +106,10 @@ namespace Crystal.UI.Controls
             if (control is null)
                 return null;
 
-            // Snapshot under the lock, invoke outside it (round-16 F16-ARCH-10): user
-            // callbacks must never run under the registry lock (a slow or reentrant
-            // CanBuild/Build would block every other lookup/registration).
-            HintProxyBuilder[] builders;
-            lock (_syncRoot)
-            {
-                builders = _builders.ToArray();
-            }
-
-            foreach (var builder in builders)
+            // Lock-free snapshot read (round-17 F17-PERF-02): the volatile snapshot is
+            // republished on every registration change, and user callbacks still never
+            // run under the registry lock.
+            foreach (var builder in _snapshot)
             {
                 if (builder.CanBuild(control))
                     return builder.Build(control);

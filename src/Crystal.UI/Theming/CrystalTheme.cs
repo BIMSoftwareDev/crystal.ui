@@ -60,6 +60,8 @@ namespace Crystal.UI.Theming
         private bool _includeControls = true;
         private bool _isInitializing;
         private bool _isInitialized;
+        private bool _motionDurationsApplied;
+        private bool _lastReducedMotion;
 
         /// <summary>
         /// Constructor for the XAML parser (initialization finishes in EndInit after the properties are set).
@@ -203,10 +205,14 @@ namespace Crystal.UI.Theming
         /// <see cref="SystemParameters.ClientAreaAnimation" /> is off, the finite motion durations
         /// (<c>Instant</c>, <c>Fast</c>, <c>Normal</c>, <c>Slow</c>, <c>Long</c>) are zero, so every
         /// transition completes instantly for animations begun after the refresh (template storyboards resolve durations at template load, so the refresh reaches controls created afterwards; DialogHost durations bind dynamically). A running timeline keeps the duration it began with. The indeterminate-progress duration is left alone:
-        /// a progress indicator that does not move tells the user nothing.
+        /// a progress indicator that does not move tells the user nothing. Repeated calls while the OS setting is unchanged are a no-op, so a theme switch pays no redundant duration writes (round-17 F17-PERF-01).
         /// </summary>
         internal void RefreshMotionDurations()
         {
+            var reducedMotion = !SystemParameters.ClientAreaAnimation;
+            if (_motionDurationsApplied && _lastReducedMotion == reducedMotion)
+                return;
+
             foreach (var key in new[]
                      {
                          CrystalThemeKeys.Motion.Instant, CrystalThemeKeys.Motion.Fast,
@@ -214,11 +220,14 @@ namespace Crystal.UI.Theming
                          CrystalThemeKeys.Motion.Long,
                      })
             {
-                if (SystemParameters.ClientAreaAnimation)
+                if (!reducedMotion)
                     Remove(key);
                 else
                     this[key] = new Duration(TimeSpan.Zero);
             }
+
+            _motionDurationsApplied = true;
+            _lastReducedMotion = reducedMotion;
         }
 
         internal void ApplyTheme(CrystalThemeVariant theme)

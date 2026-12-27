@@ -18,7 +18,7 @@ public class IconDataTests
     // are about the repository's own Icons.json, so they return early for such a build. The
     // comparison is separator-insensitive and the metadata must exist (round-15 F15-QA-08):
     // a forward-slash default must not flip the full-set checks to vacuous passes.
-    private static bool IsIconSubset()
+    internal static bool IsIconSubset()
     {
         var metadata = typeof(PackIconDataFactory).Assembly
             .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)

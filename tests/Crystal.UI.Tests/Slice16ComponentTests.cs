@@ -887,4 +887,66 @@ public class Slice16ComponentTests
             }
         });
     }
+
+    // ---------- Round-17 slice 17-D: Banner live region + accordion sweep ----------
+
+    [Fact]
+    public void Banner_live_setting_scopes_to_the_content_grid_not_the_close_button()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                var banner = new Banner { IsOpen = true };
+                banner.ApplyTemplate();
+
+                var root = banner.Template?.FindName("PART_Root", banner) as FrameworkElement;
+                var contentGrid = banner.Template?.FindName("PART_ContentGrid", banner) as FrameworkElement;
+                var closeButton = banner.Template?.FindName("PART_CloseButton", banner) as FrameworkElement;
+
+                Assert.NotNull(root);
+                Assert.NotNull(contentGrid);
+                Assert.NotNull(closeButton);
+                Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(contentGrid!));
+                Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(root!));
+                Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(closeButton!));
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    [Fact]
+    public void Accordion_groups_do_not_accumulate_dead_groups()
+    {
+        StaRunner.Run(() =>
+        {
+            var field = typeof(ExpanderAssist).GetField("_accordionGroups", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+
+            System.Collections.IDictionary? Map() => field!.GetValue(null) as System.Collections.IDictionary;
+
+            var expander = new Expander();
+            ExpanderAssist.SetGroupName(expander, "arch02-probe-group");
+            Assert.NotNull(Map());
+            Assert.True(Map()!.Contains("arch02-probe-group"));
+
+            expander = null!;
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+
+            // Touch the map through a register/unregister cycle: the sweep prunes the dead
+            // probe entry (round-17 F17-ARCH-02) instead of leaving it for the process life.
+            var probe = new Expander();
+            ExpanderAssist.SetGroupName(probe, "arch02-touch-group");
+            ExpanderAssist.SetGroupName(probe, null);
+
+            var map = Map();
+            Assert.True(map is null || map.Count == 0, "the accordion group map must not accumulate dead groups");
+        });
+    }
 }

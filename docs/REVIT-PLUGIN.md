@@ -553,6 +553,8 @@ new System.Windows.Interop.WindowInteropHelper(window).Owner = UiTheme.MainWindo
 window.Show();
 ```
 
+A modal dialog needs an owner too: Revit has no `Application.Current`, so set `CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;` in `OnStartup` (cleared in `OnShutdown`; the template keeps it in `PluginApplication`) — without it a modal `CrystalDialog` opens ownerless and can hide behind the Revit window instead of centring over it.
+
 **Dialogs from the pane.** The pane hosts a `DialogHost` (`Identifier="ClashSearch"` in the
 template's `ClashPaneView.xaml`), so pane code can await the async dialogs on the Revit UI thread:
 

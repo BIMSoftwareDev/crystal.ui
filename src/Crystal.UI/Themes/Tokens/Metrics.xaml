@@ -31,7 +31,8 @@
       templates stay literal by design (round-8 F8-DSGN-02, accepted), except the recurring
       one-sided 2dp/6dp steps, which are tokens (Crystal.Margin.*.Dp2/Dp6, round-12
       F12-DSGN-02); tokenize a literal only when it recurs with one meaning.
-      Spacing.Lg/Xxl are consumer/demo scale steps kept as public keys.
+      All six Crystal.Spacing.* keys are consumer/demo scale steps kept as public keys (no library template
+      consumes them today; the demo token browser lists them).
       Margin.Lg and Margin.Right.Lg are likewise consumer scale steps (round-14 F14-DSGN-04):
       no template consumes them today, they are kept public for consumers.
       Recurring symmetric/10dp insets are tokens too (round-14 F14-DSGN-02):

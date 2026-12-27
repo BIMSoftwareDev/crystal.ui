@@ -619,6 +619,7 @@ public class StartupPerformanceTests
 
                 void SettleOnce(bool timed)
                 {
+                    var layoutAtStart = layoutEvents;
                     tree!.BindableSelectedItem = null;
                     var sw = timed ? Stopwatch.StartNew() : null;
                     tree.BindableSelectedItem = absent;
@@ -633,6 +634,7 @@ public class StartupPerformanceTests
 
                     sw?.Stop();
                     Assert.True(quietPasses >= 3, "the absent-target pending selection never settled (layout kept updating)");
+                    Assert.True(layoutEvents > layoutAtStart, "no layout pass ran while settling the absent pending selection; the timed settle would be vacuous (round-17 F17-PERF-05)");
                     Assert.Null(tree.SelectedItem);
                     if (sw is not null)
                     {
@@ -745,9 +747,11 @@ public class StartupPerformanceTests
 
         // Full-sample gate (round-15 F15-PERF-06): with the full icon set present the
         // sample is exactly the 18 longest-path kinds (None excluded), and the cache
-        // observability counter must report at least the sampled kinds after the reps.
-        Assert.True(parsed == 18 && elapsed < FirstGeometryBudgetMs,
-            $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample)");
+        // observability counter must report at least the sampled kinds after the reps. A
+        // trimmed-icon build samples fewer kinds on purpose (round-17 F17-PERF-04), so the
+        // 18-count half is gated on the full set only; the timing budget applies to both.
+        Assert.True((IconDataTests.IsIconSubset() || parsed == 18) && elapsed < FirstGeometryBudgetMs,
+            $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample unless the trimmed icon subset is embedded, round-17 F17-PERF-04)");
         StaRunner.Run(() => Assert.True(PackIconDataFactory.CachedGeometryCount >= parsed,
             $"Geometry cache should hold at least the {parsed} sampled kinds, holds {PackIconDataFactory.CachedGeometryCount}"));
     }

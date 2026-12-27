@@ -182,6 +182,16 @@ public class DirectionalMarginTokenCompletenessTests
             }
         }
 
+        // Spacing liveness (round-17 F17-DSGN-03): the same guard now covers the
+        // Crystal.Spacing.* family. All six keys are consumed by the demo token browser
+        // (inside the src corpus above), so the allowlist stays empty and a key that loses
+        // its last consumer fails here until it is allowlisted as a documented scale step.
+        foreach (Match match in Regex.Matches(metrics, "x:Key=\"Crystal\\.Spacing\\.[^\"]+\""))
+        {
+            var spacingKey = match.Groups[1].Value;
+            Assert.True(Consumed(spacingKey), $"Spacing token {spacingKey} has no consumer outside comments; consume it or allowlist it as a documented scale step");
+        }
+
         // Crystal.Shadow.Color must precede the HighContrast shadow effects: the Light/Dark
         // effects reference it by same-dictionary StaticResource, which cannot forward-reference.
         var highContrast = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Schemes", "HighContrast.xaml"));
@@ -449,43 +459,63 @@ public class DirectionalMarginTokenCompletenessTests
     [Fact]
     public void Icon_size_literals_use_icon_size_tokens_when_a_token_exists()
     {
-        // Widened icon-size guard (round-16 F16-DSGN-03): every *IconSize setter or
-        // attached-property attribute in the theme XAML is scanned, not only PackIcon
-        // setters. A numeric literal equal to a Crystal.Icon.Size.* token value must
-        // use the token, so a size-scale change propagates to every site (the PackIcon
-        // 20/24 container ladder and the Tag 11 are tokenized as Lg/Xl/Xxs). The
-        // Width/Height ladder beside them is the container scale definition (comment
-        // in PackIcon.xaml), not a token candidate.
+        // XML-walked icon-size guard (round-17 F17-DSGN-02, widened by F17-DSGN-01): every
+        // Setter whose Property ends in IconSize, and every PackIcon Size setter, in the
+        // theme XAML is read from the parsed document (any attribute order, Setter.Value
+        // element form included) and compared numerically against the Crystal.Icon.Size.*
+        // token values, so a size-scale change propagates to every site and a re-spelled
+        // literal (16.0) cannot slip past. The Width/Height ladder beside them is the
+        // container scale definition (comment in PackIcon.xaml), not a token candidate.
         var root = RepoRoot();
-        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
-        var tokenValues = new HashSet<string>(StringComparer.Ordinal);
-        foreach (Match match in Regex.Matches(metrics, "x:Key=\"Crystal\\.Icon\\.Size[^\"]*\"[^>]*>\\s*([^<]+?)\\s*<"))
+        var metricsPath = Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml");
+        var tokenValues = new HashSet<double>();
+        foreach (var element in XDocument.Load(metricsPath).Descendants())
         {
-            tokenValues.Add(match.Groups[1].Value.Trim());
+            var key = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Key")?.Value;
+            if (key is not null && key.StartsWith("Crystal.Icon.Size", StringComparison.Ordinal))
+            {
+                Assert.True(double.TryParse(element.Value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var tokenValue), $"Icon-size token {key} must parse as a number");
+                tokenValues.Add(tokenValue);
+            }
         }
 
-        Assert.True(tokenValues.Count >= 3, "Crystal.Icon.Size tokens must exist in Metrics.xaml");
+        Assert.Equal(6, tokenValues.Count);
 
         var offenders = new List<string>();
+        void Check(string fileName, string propertyName, string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value) || value.Contains('{'))
+                return;
+
+            if (double.TryParse(value.Trim(), NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var numeric) && tokenValues.Contains(numeric))
+            {
+                offenders.Add($"{fileName} {propertyName}=\"{value.Trim()}\" equals a Crystal.Icon.Size token value - use the token");
+            }
+        }
+
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var text = StripXamlComments(File.ReadAllText(file));
             var fileName = Path.GetFileName(file);
-            foreach (Match match in Regex.Matches(text, "<Setter\\b[^>]*Property=\"[^\"]*IconSize\"[^>]*Value=\"([^\"]+)\""))
+            var isPackIcon = string.Equals(fileName, "PackIcon.xaml", StringComparison.Ordinal);
+            foreach (var element in XDocument.Load(file).Descendants())
             {
-                var value = match.Groups[1].Value.Trim();
-                if (!value.Contains('{') && tokenValues.Contains(value))
+                if (element.Name.LocalName == "Setter")
                 {
-                    offenders.Add($"{fileName} setter IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+                    var property = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Property")?.Value;
+                    if (property is not null && (property.EndsWith("IconSize", StringComparison.Ordinal) || (isPackIcon && property == "Size")))
+                    {
+                        var value = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Value")?.Value
+                            ?? element.Elements().FirstOrDefault(e => e.Name.LocalName == "Value")?.Value;
+                        Check(fileName, $"Setter {property}", value);
+                    }
                 }
-            }
 
-            foreach (Match match in Regex.Matches(text, "[\\w.:]*IconSize\\s*=\\s*\"([^\"]+)\""))
-            {
-                var value = match.Groups[1].Value.Trim();
-                if (!value.Contains('{') && tokenValues.Contains(value))
+                foreach (var attribute in element.Attributes())
                 {
-                    offenders.Add($"{fileName} attribute IconSize=\"{value}\" equals a Crystal.Icon.Size token value - use the token");
+                    if (attribute.Name.LocalName.EndsWith("IconSize", StringComparison.Ordinal) || (isPackIcon && attribute.Name.LocalName == "Size"))
+                    {
+                        Check(fileName, $"attribute {attribute.Name.LocalName}", attribute.Value);
+                    }
                 }
             }
         }

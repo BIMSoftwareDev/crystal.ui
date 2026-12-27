@@ -358,7 +358,7 @@ jobs:
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
             [xml]$trx = Get-Content $file.FullName
             $c = $trx.TestRun.ResultSummary.Counters
-            $summary += ("{0}: total={1} passed={2} failed={3} skipped={4} timeout={5} aborted={6}" -f `
+            $summary += ("{0}: total={1} passed={2} failed={3} notExecuted={4} timeout={5} aborted={6}" -f `
                 $file.BaseName, $c.total, $c.passed, $c.failed, $c.notExecuted, $c.timeout, $c.aborted)
             if ([int]$c.failed -ne 0 -or [int]$c.notExecuted -ne 0 -or [int]$c.timeout -ne 0 -or [int]$c.aborted -ne 0) {
               $failed = $true

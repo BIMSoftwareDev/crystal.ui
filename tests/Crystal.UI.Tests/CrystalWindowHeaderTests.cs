@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -118,4 +119,70 @@ public class CrystalWindowHeaderTests
         });
     }
 
+
+    /// <summary>Round-17 F17-A11Y-01: the caption and pin buttons stay reachable by keyboard -
+    /// tab stops that can take focus, and Space on the focused pin toggles Topmost through
+    /// the two-way binding. A future ghost-style change that opts out of focusability must
+    /// fail here instead of silently leaving the tab order.</summary>
+    [Fact]
+    public void Caption_and_pin_buttons_are_keyboard_reachable_and_space_toggles_Topmost()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var window = new CrystalWindow();
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                window.Show();
+                window.Activate();
+                window.ApplyTemplate();
+
+                ToggleButton? pin = null;
+                foreach (var name in new[] { "PinButton", "MinimizeButton", "MaximizeButton", "CloseButton" })
+                {
+                    var button = window.Template?.FindName(name, window) as ButtonBase;
+                    Assert.True(button is not null, $"caption button {name} must exist in the realized template");
+                    Assert.True(button!.IsTabStop, $"{name} must stay a tab stop");
+                    Assert.True(button.Focusable, $"{name} must stay focusable");
+                    Assert.Equal(Visibility.Visible, button.Visibility);
+                    if (name == "PinButton")
+                    {
+                        pin = (ToggleButton)button;
+                    }
+                }
+
+                var restore = window.Template?.FindName("RestoreButton", window) as ButtonBase;
+                Assert.NotNull(restore);
+                Assert.True(restore!.IsTabStop, "RestoreButton must stay a tab stop");
+
+                Assert.NotNull(pin);
+                Assert.True(pin!.Focus());
+                Assert.Same(pin, Keyboard.FocusedElement);
+                Assert.False(window.Topmost);
+
+                void RaiseSpace(RoutedEvent routedEvent)
+                {
+                    var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(pin!), 0, Key.Space)
+                    {
+                        RoutedEvent = routedEvent,
+                    };
+                    pin!.RaiseEvent(args);
+                }
+
+                RaiseSpace(UIElement.KeyDownEvent);
+                RaiseSpace(UIElement.KeyUpEvent);
+                Assert.True(window.Topmost);
+
+                RaiseSpace(UIElement.KeyDownEvent);
+                RaiseSpace(UIElement.KeyUpEvent);
+                Assert.False(window.Topmost);
+            }
+            finally
+            {
+                window.Close();
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
 }

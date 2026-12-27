@@ -138,11 +138,19 @@ namespace Crystal.UI.Controls
         // gate must not revert a legitimate initial/bound open.
         private bool _templateApplied;
 
-        /// <summary>Whether the popup can open: true before the first template is applied
-        /// (round-17 F17-CMP-01), and afterwards only when PART_Popup is present
-        /// (round-15 F15-CMP-14) - without the part a programmatic open would report
-        /// Expanded with no visual popup.</summary>
-        internal bool HasPopupPart => !_templateApplied || _popup is not null;
+        /// <summary>Whether the popup can open: true while the part is present or not yet
+        /// known to be missing (round-17 F17-CMP-01), false only when the assigned
+        /// template is known to lack PART_Popup (round-15 F15-CMP-14) - without the
+        /// part a programmatic open would report Expanded with no visual popup.</summary>
+        internal bool HasPopupPart => !HasKnownMissingPart;
+
+        // True when the currently assigned template is known to lack PART_Popup:
+        // a template was applied and the part was absent (_templateApplied), or the
+        // assigned style carries no template at all. A not-yet-realized control (no
+        // style/template yet) is not known-missing, so an initial/bound open survives
+        // until realization decides (round-17 F17-CMP-01/F17-CMP-04).
+        private bool HasKnownMissingPart =>
+            _popup is null && (_templateApplied || (Style is not null && Template is null));
         private ContentControl? _popupContentControl;
         private ToggleButton? _toggleButton;
         private bool _toggleNameAppliedByCode;
@@ -153,6 +161,7 @@ namespace Crystal.UI.Controls
         static PopupBox()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(typeof(PopupBox)));
+            TemplateProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(OnTemplateChanged));
             ToolTipService.IsEnabledProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, CoerceToolTipIsEnabled));
             ContentProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, OnPopupBoxContentChanged));
 
@@ -372,6 +381,47 @@ namespace Crystal.UI.Controls
         private static void OnPopupBoxContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => (d as PopupBox)?.ApplyToggleAutomationName();
 
+        private static void OnTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is PopupBox popupBox)
+            {
+                popupBox.OnTemplatePartChanged();
+            }
+        }
+
+        private void OnTemplatePartChanged()
+        {
+            // The template was replaced (round-17 F17-CMP-04): on a partless style the
+            // base implementation never invokes OnApplyTemplate, so drop the previous
+            // template's parts here and revert a now-impossible open.
+            if (Template is not null)
+            {
+                return;
+            }
+
+            _templateApplied = true;
+            if (_toggleButton is not null)
+            {
+                _toggleButton.PreviewMouseLeftButtonUp -= ToggleButtonOnPreviewMouseLeftButtonUp;
+                _toggleButton = null;
+            }
+
+            if (_popup is not null)
+            {
+                _popup.PreviewKeyDown -= PopupOnPreviewKeyDown;
+                _popup.Opened -= PopupOnOpened;
+                _popup = null;
+            }
+
+            _popupContentControl = null;
+
+            if (IsPopupOpen)
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox template changed to a partless template while open; IsPopupOpen is reverted.");
+                SetCurrentValue(IsPopupOpenProperty, false);
+            }
+        }
+
         /// <summary>
         /// Binds the popup, its content control and the toggle button of the template, wires the close command into the popup and applies the open or closed visual state.
         /// </summary>
@@ -408,11 +458,11 @@ namespace Crystal.UI.Controls
 
             if (_popup is null && IsPopupOpen)
             {
-                // Template reapply lost PART_Popup while open (round-17 F17-CMP-04):
+                // Applied template has no PART_Popup while open (round-17 F17-CMP-04):
                 // revert like the DP gate, so state never reports Opened/Expanded with
                 // no popup. The transition guard suppresses a phantom Closed when the
                 // open was never raised.
-                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox template reapply has no PART_Popup part while open; IsPopupOpen is reverted.");
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox applied template has no PART_Popup part while open; IsPopupOpen is reverted.");
                 SetCurrentValue(IsPopupOpenProperty, false);
             }
 
@@ -456,7 +506,7 @@ namespace Crystal.UI.Controls
             var popupBox = (PopupBox)d;
             var isOpen = (bool)e.NewValue;
 
-            if (isOpen && popupBox._templateApplied && popupBox._popup is null)
+            if (isOpen && popupBox.HasKnownMissingPart)
             {
                 // No PART_Popup part (round-16 F16-CMP-03): the DP path honors the same
                 // gate the automation peer applies in Expand() — state must not report

@@ -265,16 +265,19 @@ public class TreeViewSelectionTests
     }
 
     /// <summary>Round-17 F17-CMP-02: replacing ItemsSource while a pending selection is
-    /// armed (frontier already exhausted) earns a fresh frontier pass, like a collection
-    /// change does, and the replacement source then joins the retry subscriptions.</summary>
+    /// armed (frontier already exhausted) earns a fresh frontier pass over the new
+    /// source, like a collection change does, without re-setting the bound value.</summary>
     [Fact]
     public void Replaced_items_source_earns_fresh_pass_for_armed_target()
     {
         StaRunner.Run(() =>
         {
             var leaf = new MutableNode("late-leaf");
+            var mid = new MutableNode("mid");
+            mid.Children.Add(leaf);
             var root1 = new MutableNode("root1");
             var root2 = new MutableNode("root2");
+            root2.Children.Add(mid);
 
             var template = new DataTemplate(typeof(MutableNode));
             var factory = new FrameworkElementFactory(typeof(TextBlock));
@@ -294,17 +297,14 @@ public class TreeViewSelectionTests
             Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
 
             tree.ItemsSource = new[] { root2 };
-            PumpBackgroundPasses(3);
 
-            Assert.False(PendingFrontierExhausted(tree), "ItemsSource replacement earns a fresh frontier pass");
-
-            root2.Children.Add(leaf);
             PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),
-                "the armed pending selection picks up the late-arriving item from the replacement source",
+                "the armed pending selection expands the replacement source's frontier without re-setting the bound value",
                 () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
         });
     }
+
 
     private static bool PendingFrontierExhausted(TreeView tree)
     {

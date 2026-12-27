@@ -39,7 +39,6 @@ BooleanAndToVisibilityConverter
 BooleanConverter
 BooleanOrConverter
 BooleanOrToVisibilityConverter
-BrushOpacityConverter
 BrushRoundConverter
 CheckBoxContentPlacement
 CheckBoxSize
@@ -122,7 +121,6 @@ ListSortDirectionIndicator
 ListViewAssist
 ListViewItemAssist
 Logo
-MathConverter
 MenuAssist
 Motion
 NavigationItemSelectedCallback

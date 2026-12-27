@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.36.0] — 2026-12-27
+
+### Changed
+
+- PackIcon glyph sizes are now driven by the `Crystal.Icon.Size.*` tokens (round-17 F17-DSGN-01): overriding a token re-sizes glyph and container together, so the theme-key values of `Crystal.PackIcon.Xs/Sm/Md/Lg/Xl` now reference the tokens instead of literals. This consumer-visible propagation is why the release is a MINOR.
+- Banner's polite live region is scoped to its content grid instead of the whole subtree including the close button (round-17 F17-A11Y-03), repeated theme applies with an unchanged OS animation setting no longer rewrite the five motion-duration keys (F17-PERF-01), hint-proxy lookups read a lock-free copy-on-write snapshot (F17-PERF-02), and dead accordion groups are swept on unload and whenever the group map is touched (F17-ARCH-02).
+
+### Fixed
+
+- Guard corrections (round-17 slice 17-D): the icon-size guard walks parsed XAML and compares numerically (F17-DSGN-02), `Crystal.Spacing.*` gained the same liveness guard as margins (F17-DSGN-03), the English-only scan covers every non-binary file including extensionless ones (F17-QA-01), the PERF checker now verifies the Theme build Dark allocation row, fails on duplicate row markers and binds the 750 ms treeview ceiling (F17-PERF-03), the geometry perf test honours trimmed-icon builds (F17-PERF-04), and the treeview settle measurement asserts a layout pass actually ran (F17-PERF-05).
+- Accessibility evidence and docs (round-17 slice 17-D): a realized fact pins caption/pin keyboard reachability and Space toggling `Topmost` (F17-A11Y-01), the High Contrast doc now states the exact pinned mappings (F17-A11Y-02), the CI summary labels `notExecuted` correctly (F17-QA-02), PERF.md describes the process-wide LRU snapshot cache with its depth bound (F17-ARCH-04), the Revit guide documents `CrystalDialogs.DefaultOwnerHandle` for modal dialogs (F17-CON-01, pinned in `RevitPluginGuideTests`), and NOTICE lists the byte-identical font copies with their md5s (F17-UP-01).
+
 ## [1.35.2] — 2026-12-27
 
 ### Changed

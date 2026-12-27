@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.35.2" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.36.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.36.0** — MINOR release, no public API change (snapshot unchanged): consumer-observable behaviour fixes — PackIcon glyph sizes now follow the Crystal.Icon.Size.* tokens so a consumer token override re-sizes glyph and container together, Banner's polite live region scopes to its content grid instead of the whole subtree including the close button, repeated theme applies no longer rewrite motion durations, hint-proxy lookups are lock-free snapshots, and dead accordion groups are swept on unload and on map touch; plus guard, test and documentation corrections (round-17 slice 17-D).
 - **1.35.2** — PATCH release, no public API or consumer behaviour change: rendered-fidelity and documentation corrections only (README demo screenshots regenerated from the current goldens behind a byte-parity guard, sample previews and screenshots aligned with the live windows' chrome, grid, ordering and pair-card headers, the demo Input hint unclipped, docs index and localization recipe completed, Polish/Japanese translation defects fixed, and the Revit guide's theme-cost, busy-state, porting-seam and LocalFeed passages corrected).
 - **1.35.1** — PATCH release, no API or consumer behaviour change: release-pipeline integrity only (publish confirm binds the local artifact hash on the live path, SBOM template derivation fails closed on missing or malformed versions, workflow bash blocks and the release-asset verifier are parse/test-gated in CI), end-to-end checker execution tests, and a template warning fix (CS0420 in the generated handler). Regenerate the plugin project or port the `_disposed` declaration and `Volatile.Read` lines if you want warning-free builds; nothing else to port.
 - **1.35.0** — MINOR release, behaviour hardening with no public API change (snapshot unchanged; nothing removed, no new tokens): `PopupBox` opened before template application survives realization when the popup part exists; `TreeViewAssist` pending selection earns a fresh frontier pass after `ItemsSource` replacement; Actionbar/Tag/Snackbar close-path subscriber faults are traced instead of escaping; a throwing `CrystalWindow` banner configure keeps the previous banner armed; themes registered mid-switch are repaired to the committed variant; the obsolete numeric converters parse their parameter invariantly. Port consciously only if you relied on faults escaping close paths or on replace-and-stay-latched TreeView behaviour.

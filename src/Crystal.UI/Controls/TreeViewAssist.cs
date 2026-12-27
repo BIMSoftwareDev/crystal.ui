@@ -652,7 +652,16 @@ namespace Crystal.UI.Controls
 
         private static void HookPendingRetry(TreeView treeView)
         {
-            var hook = _pendingRetryHooks.GetValue(treeView, static t => new PendingRetryHook(t));
+            if (!_pendingRetryHooks.TryGetValue(treeView, out var hook))
+            {
+                // Track the source the pending state pertains to from creation on
+                // (round-17 F17-CMP-02): later HookPendingRetry calls must not
+                // overwrite it, or an unconsumed ItemsSource replacement signal
+                // would be lost before the detection in TryApplyPendingSelection
+                // can earn the fresh frontier pass.
+                hook = new PendingRetryHook(treeView) { LastItemsSource = treeView.ItemsSource };
+                _pendingRetryHooks.Add(treeView, hook);
+            }
 
             if (!(bool)treeView.GetValue(_pendingRetryHookedProperty))
             {
@@ -665,7 +674,6 @@ namespace Crystal.UI.Controls
             // late-arriving item surfaces through an observable ItemsSource or a generator
             // status change, not only through layout (round-14 F14-CMP-05).
             SubscribePendingRetrySources(treeView, hook);
-            hook.LastItemsSource = treeView.ItemsSource;
         }
 
         private static void SubscribePendingRetrySources(TreeView treeView, PendingRetryHook hook)

@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.35.0] — 2026-12-27
+
+### Changed
+
+- PopupBox initial open state survives realization (round-17 F17-CMP-01/04): setting `IsPopupOpen=true` before the template is applied no longer reverts when `PART_Popup` exists; a genuinely partless template (known-missing discriminator) still reverts the open state without open/close events, and reapplying a partless template while open reverts too.
+- TreeView pending selection after ItemsSource replacement (round-17 F17-CMP-02): replacing `ItemsSource` while the armed absent-selection latch is exhausted earns a fresh frontier pass once the new source root containers are generated, instead of staying latched against the old source until the next collection change.
+- Themes registered during a switch (round-17 F17-ARCH-01/03): a `CrystalTheme` constructed and registered from a consumer callback mid-swap (for example during DynamicResource re-resolution) is repaired to the committed variant after the switch instead of staying on the outgoing one; nested switching settles within a bounded number of coalesced rounds (traced if it does not), and the pending-theme holder is race-free.
+- Release checker errata and theme-value scope (round-17 F17-PM-01/02): in 1.x the `### Breaking (errata)` subsection may carry only removed theme keys, so a public-API break can no longer be waived by the errata heading, and theme-key value changes (not just additions/removals) now fail PATCH classification. Five new classifier unit tests (46 total). No public API change; the snapshot is unchanged.
+
+### Fixed
+
+- Close-path fault isolation completed (round-17 F17-CMP-03): Actionbar dismiss (close command execution and `Dismissed`/`Opened`/`Closed` raises), Tag `Click`/`Selected`/`Unselected` raises and command execution, and Snackbar activation events can no longer escape throwing subscriber or command faults; faults are traced and the state change always completes.
+- CrystalWindow banner configure ordering (round-17 F17-CMP-05): the new banner configure callback now runs before the previous banner completion callback fires, so a throwing configure leaves the previous banner displayed with its callback still armed instead of completing it.
+- Converter culture contract (round-17 F17-I18N-01/02): `MathConverter` and `BrushOpacityConverter` parse their XAML-authored `ConverterParameter` invariantly, so `0.5` means one half in comma-decimal cultures too, while bound values keep the binding culture; `docs/LOCALIZATION.md` now documents that WPF supplies the element `Language` culture (en-US by default) and the library never overrides it.
+
+Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52132080169 (coverage 63.7/59.7/59.3; headrooms icons 2.6×, theme 2.0×, window 4.9×, cards-create 3.8×, cards-resize 2.3×, theme-switch 1.2×, geometry 11.4×, show 5.7×, treeview-settle 8.3×).
+
 ## [1.34.0] — 2026-12-27
 
 ### Added

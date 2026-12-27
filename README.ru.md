@@ -23,7 +23,7 @@
 > **Форк.** Это форк репозитория [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Пакет форка — `BIMSoftwareDev.Crystal.UI` (NuGet), репозиторий — [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Изменения форка — в [CHANGELOG.md](CHANGELOG.md), аудиты — в [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (раунд 1) и [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (раунд 2) и [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (раунд 4) и [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (раунд 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(раунд 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(раунд 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (раунд 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (раунд 9) и [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (раунд 10), правила участия — в [CONTRIBUTING.md](CONTRIBUTING.md).
-> Аудиты продолжены в [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
+> Аудиты продолжены в [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) и [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Документация
 

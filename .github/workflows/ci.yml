@@ -116,7 +116,7 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 66
+          $expectedTotal = 68
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected ${expectedTotal}/${expectedTotal}: a counters/results disagreement must not pass the gate (F14-QA-11)"
@@ -213,7 +213,7 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 66
+          expected_total = 68
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
@@ -609,7 +609,7 @@ jobs:
             Invoke-Checked { dotnet build (Join-Path $dir "$name.csproj") -c Release }
             $out = Join-Path $dir 'bin\Release'
             $required = @('Crystal.UI.dll', 'cs\Crystal.UI.resources.dll', 'da\Crystal.UI.resources.dll', 'de\Crystal.UI.resources.dll', 'es\Crystal.UI.resources.dll', 'fi\Crystal.UI.resources.dll', 'fr\Crystal.UI.resources.dll', 'hu\Crystal.UI.resources.dll', 'it\Crystal.UI.resources.dll', 'ja\Crystal.UI.resources.dll', 'ko\Crystal.UI.resources.dll', 'nb\Crystal.UI.resources.dll', 'nl\Crystal.UI.resources.dll', 'pl\Crystal.UI.resources.dll', 'pt\Crystal.UI.resources.dll', 'pt-BR\Crystal.UI.resources.dll', 'ru\Crystal.UI.resources.dll', 'sv\Crystal.UI.resources.dll', 'tr\Crystal.UI.resources.dll', 'zh-Hans\Crystal.UI.resources.dll', 'zh-Hant\Crystal.UI.resources.dll')
-            if ($variant -eq '24') { $required += @('System.Text.Json.dll', 'System.Buffers.dll', 'System.ValueTuple.dll', 'System.Text.Encodings.Web.dll', 'Microsoft.Bcl.AsyncInterfaces.dll', 'System.Memory.dll', 'System.Runtime.CompilerServices.Unsafe.dll', 'System.Threading.Tasks.Extensions.dll') }
+            if ($variant -eq '24') { $required += @('System.Text.Json.dll', 'System.Buffers.dll', 'System.ValueTuple.dll', 'System.Text.Encodings.Web.dll', 'Microsoft.Bcl.AsyncInterfaces.dll', 'System.Memory.dll', 'System.Numerics.Vectors.dll', 'System.Runtime.CompilerServices.Unsafe.dll', 'System.Threading.Tasks.Extensions.dll') }
             foreach ($file in $required) {
               if (-not (Test-Path (Join-Path $out $file))) {
                 throw "The package build of the template has no $file in $out (CopyLocalLockFileAssemblies?)"

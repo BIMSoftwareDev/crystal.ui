@@ -45,6 +45,11 @@ CI checks that the version in `templates/crystal-revit-plugin/CrystalRevitPlugin
 alone never updates the copied template sources in your project \u2014 see
 [Upgrading a generated plugin](#upgrading-a-generated-plugin) below.
 
+`BIMSoftwareDev.Crystal.UI` is not on nuget.org yet either: download `BIMSoftwareDev.Crystal.UI.<version>.nupkg`
+from the latest GitHub Release and drop it into the generated `LocalFeed/` folder next to the project
+(the shipped `nuget.config` already lists that source), or build with `-p:CrystalUIProject=...`
+pointing at a local Crystal.UI project.
+
 The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProvider` + `ClashPaneView`
 (DockablePane), `RevitThemeSync` (theme ↔ Revit), `ClashPaneViewModel` + `ClashScanService`
 (a long-running operation), `ClashResultsWindow` (a CrystalWindow with a grid window), `WindowPlacement`
@@ -112,7 +117,7 @@ where `OverridesDefaultStyle` is not allowed, and the control fails during initi
 
 The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
 per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
-control styles (tens of milliseconds on the UI thread on .NET 8, around a hundred on the .NET 10 leg — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
+control styles (tens of milliseconds on the UI thread on every leg — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
 
 ```csharp
 internal static class UiTheme
@@ -568,10 +573,11 @@ While a search runs, the pane inputs are disabled (`ClashPaneViewModel.CanEditIn
 `ClashPaneView.xaml`); the busy flag is released on every completion path, including a pane
 closed without a dispatcher. Launches go through the observed helper (`RunScanObservedAsync` in
 `ClashPaneViewModel.cs`): a faulted launch is reported through the same status/snackbar outcomes
-instead of vanishing as an unobserved task exception. Completion and faults marshal back through
-the dispatcher captured at handler construction (`ClashSearchHandler`), never through an ambient
-`Application.Current` lookup, so a modeless pane without a WPF Application still updates its
-ViewModel on the right thread.
+instead of vanishing as an unobserved task exception. Phase-2 completion and faults marshal back
+through the view model's own dispatcher (`_uiDispatcher`, captured in the `ClashPaneViewModel`
+constructor), never through an ambient `Application.Current` lookup, so a modeless pane without
+a WPF Application still updates its ViewModel on the right thread; the handler's
+construction-time dispatcher serves only `AbortOnUiThreadAsync`.
 
 ## 6. Window position between runs
 
@@ -657,12 +663,17 @@ spelled out in step 3, later fixes are named there and in the release notes):
    through constructor-injected delegates (`ClashPaneProvider` → `ClashPaneView` →
    `ClashPaneViewModel`: the search raiser, the pending-remover and the search log path;
    the parameterless constructors delegate nulls and are design-time/test conveniences
-   only). Later template fixes follow the same diff-and-port shapes; release notes name
-   the files each version touches — notably 1.28 (the handler's disposed double-check in
-   the `Event` getter plus `DisposeEvent`), 1.29 (token/text updates) and 1.31.0
-   (`TryRaiseFor` returns `RaiseOutcome`; handler statics became constructor injection —
-   port `PluginApplication.cs`, `ClashPaneProvider.cs`, `ClashPaneView.xaml.cs` and the
-   ViewModel wiring together).
+   only). Later template fixes follow the same diff-and-port shapes; the CHANGELOG and
+   MIGRATION name the seams each version touches — notably 1.28 (the handler's disposed
+   double-check in the `Event` getter plus `DisposeEvent`), 1.29 (token/text updates),
+   1.31.0 (`TryRaiseFor` returns `RaiseOutcome`; handler statics became constructor
+   injection — port `PluginApplication.cs`, `ClashPaneProvider.cs`,
+   `ClashPaneView.xaml.cs` and the ViewModel wiring together), and 1.34.0 (the search
+   handler became a per-plugin instance built by `PluginApplication.InitializeSearchHandler`
+   in `PluginApplication.cs`; `ClashPaneViewModel` gained the optional
+   `ClashScanService? service = null` constructor parameter and the first-sentence Status
+   strings — and note the library behaviour a ported plugin now hits: `CrystalTheme` setters
+   and `ThemeManager.SetTheme` throw when called off the owning dispatcher).
 4. Rebuild, then smoke the result in Revit: open/hide/show the pane, run a search, cancel
    one, resolve the ExternalEvent queue, and check the theme follows Revit.
 

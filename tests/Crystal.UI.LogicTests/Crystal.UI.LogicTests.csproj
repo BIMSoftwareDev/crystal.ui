@@ -33,6 +33,8 @@
     <Compile Include="RaiseOutcomeTests.cs" />
     <Compile Include="TemplateHostCompletenessTests.cs" />
     <Compile Include="RevitPluginGuideTests.cs" />
+    <Compile Include="ReadmeScreenshotParityTests.cs" />
+    <Compile Include="DocsIndexTests.cs" />
   </ItemGroup>
 
 </Project>

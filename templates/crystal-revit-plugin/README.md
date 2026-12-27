@@ -90,6 +90,7 @@ generated csproj (the template does not set it), restore once (this generates
    the satellite folders (`<culture>\Crystal.UI.resources.dll`) for the cultures you ship, and the
    `.addin` itself. On Revit 2024 (net48) also copy `System.Text.Json.dll` and its dependencies
    (`System.Buffers.dll`, `System.ValueTuple.dll`, `System.Text.Encodings.Web.dll`, `Microsoft.Bcl.AsyncInterfaces.dll`, `System.Memory.dll`,
+    `System.Numerics.Vectors.dll`,
    `System.Runtime.CompilerServices.Unsafe.dll`, `System.Threading.Tasks.Extensions.dll`).
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
    The default (.NET 10) build targets Revit 2027 and the 2025.5 / 2026.5 hosts; the `--net8`

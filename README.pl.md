@@ -23,7 +23,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 > **Fork.** To jest fork repozytorium [andreev777/Crystal.UI](https://github.com/andreev777/Crystal.UI).
 > Pakiet forka to `BIMSoftwareDev.Crystal.UI` (NuGet), repozytorium to [BIMSoftwareDev/crystal.ui](https://github.com/BIMSoftwareDev/crystal.ui).
 > Zmiany forka są w [CHANGELOG.md](CHANGELOG.md), audyty w [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md) (runda 1) i [docs/AUDIT-2026-12-round2.md](docs/AUDIT-2026-12-round2.md) (runda 2) i [docs/AUDIT-2026-12-round4.md](docs/AUDIT-2026-12-round4.md) (runda 4) i [docs/AUDIT-2026-12-round5.md](docs/AUDIT-2026-12-round5.md) (runda 5), [docs/AUDIT-2026-12-round6.md](docs/AUDIT-2026-12-round6.md)(runda 6), [docs/AUDIT-2026-12-round7.md](docs/AUDIT-2026-12-round7.md)(runda 7), [docs/AUDIT-2026-12-round8.md](docs/AUDIT-2026-12-round8.md) (runda 8), [docs/AUDIT-2026-12-round9.md](docs/AUDIT-2026-12-round9.md) (runda 9) i [docs/AUDIT-2026-12-round10.md](docs/AUDIT-2026-12-round10.md) (runda 10), zasady uczestnictwa w [CONTRIBUTING.md](CONTRIBUTING.md).
-> Audyty trwają w [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) and [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
+> Audyty trwają w [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) (round 11), [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) (round 12) i [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) (round 13).
 
 ## Dokumentacja
 

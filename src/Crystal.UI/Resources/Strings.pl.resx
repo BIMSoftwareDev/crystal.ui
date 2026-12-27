@@ -104,7 +104,7 @@
     <value>Zawsze na wierzchu</value>
   </data>
   <data name="Window.UnpinToolTip" xml:space="preserve">
-    <value>Usuń z wierzcha</value>
+    <value>Usuń z wierzchu</value>
   </data>
   <data name="Window.PinName" xml:space="preserve">
     <value>Przypnij okno</value>

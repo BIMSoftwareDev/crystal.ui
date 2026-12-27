@@ -208,7 +208,7 @@
                     <Border Style="{StaticResource HostSurfaceBorderStyle}">
                         <StackPanel HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
-                            <TextBlock Text="Toggle the checkboxes in the card header and watch the behavior of the modal window"
+                            <TextBlock Text="Toggle the checkboxes in the card header and watch the behavior of the modal window."
                                        Margin="0,0,0,14"
                                        HorizontalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />

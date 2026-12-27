@@ -38,6 +38,8 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [AUDIT-2026-12-round13.md](AUDIT-2026-12-round13.md) | The round-13 audit: average 7.62, 134 findings (P0 0 · P1 6 · P2 32 · P3 96) and the follow-up plan (slices 13-A to 13-D). |
 | [AUDIT-2026-12-round14.md](AUDIT-2026-12-round14.md) | The round-14 audit: average 7.77, 131 findings (P0 0 · P1 2 · P2 29 · P3 100) and the follow-up plan (slices 14-A to 14-D). |
 | [AUDIT-2026-12-round15.md](AUDIT-2026-12-round15.md) | The round-15 audit: average 7.15, 140 findings (P0 0 · P1 20 · P2 47 · P3 73) and the follow-up plan (slices 15-A to 15-D). |
+| [AUDIT-2026-12-round16.md](AUDIT-2026-12-round16.md) | The round-16 audit: average 7.15, 135 findings (P0 0 · P1 19 · P2 55 · P3 61) and the follow-up plan (slices 16-A to 16-D). |
+| [AUDIT-2026-12-round17.md](AUDIT-2026-12-round17.md) | The round-17 audit: average 7.08, 52 findings (P0 0 · P1 4 · P2 19 · P3 29) and the follow-up plan (slices 17-A to 17-D). |
 
 ## Other things in this folder
 

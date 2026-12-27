@@ -168,6 +168,11 @@ use a satellite at all; an RTL add-in is out of scope of this library.
    search-hint strings of the new language). `Every_satellite_declares_the_same_keys_as_the_neutral_resource`,
    `Satellite_placeholders_match_the_neutral_resource` and `Satellites_do_not_copy_the_neutral_english_text`
    guard the key parity, the `{n}` placeholders and untranslated copies for every satellite.
+One more step belongs to the copy guard: a new satellite's `TextBox.CharacterCounterFormat` is
+`{0} / {1}` by design (the pattern is language-invariant), so add
+`<culture>:TextBox.CharacterCounterFormat` to the `allowList` in
+`Satellites_do_not_copy_the_neutral_english_text` — the count assert there ties the entries to
+the satellite list, so the allow-list must grow with the culture.
 
 ### Regional aliases
 

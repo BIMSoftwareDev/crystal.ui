@@ -327,7 +327,7 @@
                                   controls:ComboBoxAssist.ShowLoader="{Binding IsChecked, ElementName=ComboLoaderToggle}"
                                   controls:ComboBoxAssist.LoadingText="Loading the directory…"
                                   controls:ComboBoxAssist.ShowNotFoundText="{Binding IsChecked, ElementName=ComboEmptyToggle}"
-                                  controls:ComboBoxAssist.HelperText="Toggle the checkboxes in the section header">
+                                  controls:ComboBoxAssist.HelperText="Toggle the checkboxes above">
                             <ComboBoxItem Content="Element 1" />
                             <ComboBoxItem Content="Element 2" />
                             <ComboBoxItem Content="Element 3" />

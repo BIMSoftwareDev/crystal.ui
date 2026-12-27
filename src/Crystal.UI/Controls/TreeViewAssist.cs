@@ -759,9 +759,14 @@ namespace Crystal.UI.Controls
             // ItemsSource replaced while armed (round-17 F17-CMP-02): the new data
             // earns a fresh frontier pass like a collection change does. Checked on
             // every apply attempt, because a queued retry can run before the next
-            // layout pass would notice the replacement.
+            // layout pass would notice the replacement - but the signal is consumed
+            // only once the new source produced realized containers: a generator
+            // status retry can run before the first layout generated them, and
+            // consuming it there would re-latch the exhausted flag against a source
+            // whose containers do not exist yet and never earn the fresh pass.
             if (_pendingRetryHooks.TryGetValue(treeView, out var hook) &&
-                !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource))
+                !ReferenceEquals(hook.LastItemsSource, treeView.ItemsSource) &&
+                EnumerateRealizedContainers(treeView).Any())
             {
                 hook.LastItemsSource = treeView.ItemsSource;
                 treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);

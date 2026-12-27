@@ -297,6 +297,7 @@ public class TreeViewSelectionTests
             Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
 
             tree.ItemsSource = new[] { root2 };
+            tree.UpdateLayout();
 
             PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),

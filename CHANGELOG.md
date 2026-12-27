@@ -4,6 +4,22 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.37.0] — 2026-12-27
+
+### Added
+
+- `CrystalStrings.BannerClose` (`Banner.Close` in all 21 languages): the Banner close button now speaks its own automation name instead of reusing the dialog close string (round-18 F18-A11Y-02).
+
+### Changed
+
+- Fault isolation completed on the remaining close/toggle paths (round-18 F18-CMP-01..04): a throwing `CanExecute` is traced and reads as refusal instead of escaping the close, PopupBox toggle/transition raises and the SideNavigation WillSelect stage are isolated per stage, and Badge, SnackbarMessage, TreeViewAssist and DataGridAssist raises and commands are traced so processing continues.
+- The Snackbar polite live region is scoped to the message text stack; the icon, action and close controls stay outside it (round-18 F18-A11Y-01).
+
+### Fixed
+
+- Theme switching (round-18 F18-ARCH-01/02): the shared fallback theme is now constructed register-only so it cannot clobber a coalesced pending switch with the outgoing variant, and a failed repair of a mid-switch-registered theme is retried at the next `SetTheme` call — even for the already-active variant — instead of stranding that theme on the outgoing variant.
+- DialogHost (round-18 F18-CMP-07): a reentrant `session.Close(result)` during Closing dispatch now wins as the dialog result instead of being silently discarded; a parameterless cooperative close still keeps the outer result.
+
 ## [1.36.0] — 2026-12-27
 
 ### Changed

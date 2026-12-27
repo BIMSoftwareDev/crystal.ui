@@ -16,7 +16,7 @@ Refer to the keys in XAML through `{DynamicResource ...}` so that the theme and 
 | Family | Key count | File |
 | --- | ---: | --- |
 | Brushes `Crystal.Brush.*` | 223 | `Themes/Schemes/Light.xaml`, `Dark.xaml`, `HighContrast.xaml` (system roles) |
-| Metrics (sizes, spacing, fonts, motion) | 124 | `Themes/Tokens/Metrics.xaml` |
+| Metrics (sizes, spacing, fonts, motion) | 126 | `Themes/Tokens/Metrics.xaml` |
 | Shadows `Crystal.Shadow.*` | 5 | `Themes/Schemes/*.xaml` |
 | Radius scale `Crystal.Radius.*` | 39 generated keys | `CrystalTheme.ApplyRadiusScale` |
 | Palette Light / Dark | 286 / 286 | `Themes/Palette/Palette.Light.xaml`, `Palette.Dark.xaml` |
@@ -744,6 +744,8 @@ their storyboards (round-15 F15-DSGN-05; the discipline is also stated in `Theme
 | `Crystal.FontSize.Large` | 16 |
 | `Crystal.FontSize.Display` | 30 |
 | `Crystal.Padding.Badge` | 6,0,6,0 |
+| `Crystal.Padding.TextBox` | 6,0 |
+| `Crystal.Padding.TextBox.Textarea` | 6,8 |
 | `Crystal.Badge.CutoutThickness` | 2 |
 | `Crystal.Padding.Popover.Menu` | 4 |
 | `Crystal.Padding.Menu` | 4,2,4,2 |

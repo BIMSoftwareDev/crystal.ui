@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Bump the version of the fork's packages and open the CHANGELOG section for it.
 
     python3 tools/bump_version.py 1.2.0     # set the version everywhere, date the CHANGELOG section
@@ -749,6 +749,7 @@ def check() -> int:
         ("theme switch budget", "ThemeSwitchBudgetMs", "Theme switch Light"),
         ("geometry re-parse budget", "FirstGeometryBudgetMs", "geometry re-parse,"),
         ("show-window budget", "ShowWindowBudgetMs", "Show + render tick"),
+        ("treeview settle budget", "TreeViewCharterMs", "610-node tree, armed/quiescent"),
     ]:
         _expected = _budget_const(_const_name)
         _cell = _perf_cell_ints(_marker)
@@ -759,18 +760,23 @@ def check() -> int:
     # Round-14 additions (F14-PERF-01/F14-PERF-04): the SetTheme-only sub-budget and the
     # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
     _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
-    if _sub_budget is None or "SetTheme-only" not in perf or f"{_sub_budget} ms" not in perf:
-        print(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget \u2014 keep the table and the test constants in sync")
+    _sub_budget_anchored = _sub_budget is not None and any(
+        "SetTheme-only" in _line and f"{_sub_budget} ms" in _line for _line in perf.splitlines())
+    if _sub_budget is None or not _sub_budget_anchored:
+        print(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget on a SetTheme-only line - keep the table and the test constants in sync")
         ok = False
-    for _alloc_label, _alloc_const in [
-        ("icons", "IconAllocBudgetMb"),
-        ("theme", "ThemeAllocBudgetMb"),
-        ("cards", "CardsAllocBudgetMb"),
-        ("theme switch", "ThemeSwitchAllocBudgetMb"),
+    for _alloc_label, _alloc_const, _alloc_marker in [
+        ("icons", "IconAllocBudgetMb", "Icons parse"),
+        ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("cards", "CardsAllocBudgetMb", "50 Cards create+resize"),
+        ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:
         _alloc = _budget_const(_alloc_const)
-        if _alloc is None or f"{_alloc} MB" not in perf:
-            print(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF.md lacks '{_alloc} MB' \u2014 keep the table and the test constants in sync")
+        _alloc_row = next((line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line), "")
+        _alloc_cells = _alloc_row.split("|")
+        _alloc_budget_m = re.search(r"\d+", _alloc_cells[5]) if len(_alloc_cells) > 5 else None
+        if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
+            print(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
             ok = False
 
     _theme_m = re.search(r"ThemeBudgetMs => IsNetFramework \? (\d+) : Environment\.Version\.Major >= 10 \? (\d+) : (\d+)", _perf_tests)
@@ -786,8 +792,9 @@ def check() -> int:
     # Icon-index memory budget and the window share/ceiling the table quotes
     # (F13-PERF-02): the list above covered the millisecond constants only.
     _icon_chars = _budget_const("IconCharsBudget")
-    if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in perf:
-        print(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF table lacks '< {_icon_chars / 1_000_000:.1f}M chars' \u2014 keep the table and the test constants in sync")
+    _icons_row_line = next((line for line in perf.splitlines() if line.strip().startswith("|") and "Icons.json` parsed" in line), "")
+    if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in _icons_row_line:
+        print(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF icons row lacks '< {_icon_chars / 1_000_000:.1f}M chars' - keep the table and the test constants in sync")
         ok = False
 
     _window_share = _budget_const("WindowShareOfTheme")
@@ -796,9 +803,11 @@ def check() -> int:
     _share_m = re.search(r"< theme/(\d+)", _window_row)
     _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+)/(\d+)/(\d+) ms\)", _window_row)
     _theme_budgets = [int(_theme_m.group(3)), int(_theme_m.group(2)), int(_theme_m.group(1))] if _theme_m else []
-    _ceilings = [b // 4 for b in _theme_budgets]
+    _divisor_m = re.search(r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", _perf_tests)
+    _divisor = int(_divisor_m.group(1)) if _divisor_m else None
+    _ceilings = [b // _divisor for b in _theme_budgets] if _divisor else []
     if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
-            or not _ceiling_m or int(_ceiling_m.group(1)) != 4
+            or not _ceiling_m or _divisor is None or int(_ceiling_m.group(1)) != _divisor
             or [int(_ceiling_m.group(i)) for i in (2, 3, 4)] != _ceilings):
         print(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
         ok = False
@@ -865,6 +874,7 @@ def check() -> int:
         ("theme switch", "Theme switch Light", "ThemeSwitchBudgetMs"),
         ("geometry re-parse", "geometry re-parse,", "FirstGeometryBudgetMs"),
         ("show window", "Show + render tick", "ShowWindowBudgetMs"),
+        ("treeview settle", "610-node tree, armed/quiescent", "TreeViewCharterMs"),
     ]:
         _budget = _budget_const(_const)
         _vals = _timings(_marker)
@@ -872,6 +882,22 @@ def check() -> int:
             print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const}={_budget}, PERF timings={_vals or None} \u2014 keep the table and the test constants in sync")
             ok = False
         elif not _check_headroom(_label, _marker, _budget / max(_vals)):
+            ok = False
+
+    # Allocation headrooms (round-16 F16-PERF-02): the alloc table Headroom column must
+    # reproduce from its own printed MB values and budget cells (worst leg wins; net48 n/a).
+    for _alloc_h_label, _alloc_h_const, _alloc_h_marker in [
+        ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
+        ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("cards allocation", "CardsAllocBudgetMb", "50 Cards create+resize"),
+        ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
+    ]:
+        _alloc_h_budget = _budget_const(_alloc_h_const)
+        _alloc_h_vals = _timings(_alloc_h_marker)
+        if _alloc_h_budget is None or not _alloc_h_vals:
+            print(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
+            ok = False
+        elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
             ok = False
 
     if ok:

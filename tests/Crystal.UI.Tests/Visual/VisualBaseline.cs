@@ -29,14 +29,27 @@ internal static class VisualBaseline
     /// forbid them. The CI test-results artifact includes TestResults, so refreshed goldens are
     /// still downloadable from the run.
     /// </summary>
-    private static string ActualPathFor(string baselinesDir, string name)
+    private static string CaseIdFor(string baselinesDir, string name)
+    {
+        // Folder-qualified case id (round-16 F16-QA-02): the bare file name ("treeview") is not
+        // an identity - the same name in another folder must not inherit the drift allowlist.
+        var tail = BaselinesTail(baselinesDir);
+        var normalizedName = name.Replace('\\', '/');
+        return tail.Length == 0 ? normalizedName : tail + "/" + normalizedName;
+    }
+
+    private static string BaselinesTail(string baselinesDir)
     {
         var marker = "VisualBaselines";
         var idx = baselinesDir.IndexOf(marker, StringComparison.Ordinal);
-        var tail = idx >= 0
-            ? baselinesDir.Substring(idx + marker.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-            : Path.GetFileName(baselinesDir);
-        var dir = Path.Combine(RepoPaths.Root, "TestResults", "actual-goldens", tail);
+        return idx >= 0
+            ? baselinesDir.Substring(idx + marker.Length).Trim(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace('\\', '/')
+            : Path.GetFileName(baselinesDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)).Replace('\\', '/');
+    }
+
+    private static string ActualPathFor(string baselinesDir, string name)
+    {
+        var dir = Path.Combine(RepoPaths.Root, "TestResults", "actual-goldens", BaselinesTail(baselinesDir).Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(dir);
         return Path.Combine(dir, name + ".actual.png");
     }
@@ -72,7 +85,7 @@ internal static class VisualBaseline
 
         var width = expected.Width;
         var (diffPixels, maxDelta, alignment, comparedPixels) = CompareFor(
-            name, expected.Pixels, width, expected.Height,
+            CaseIdFor(baselinesDir, name), expected.Pixels, width, expected.Height,
             actual.Pixels, actual.Height);
 
         // The allowance is computed from the compared area of the winning candidate, not
@@ -95,12 +108,14 @@ internal static class VisualBaseline
     }
 
     /// <summary>Whether the bounded vertical alignment search may run for this case
-    /// (round-14 F14-QA-02, exact-set since round-15 F15-QA-01): only the TreeView demo pages
-    /// (baseline name "treeview" in the views and views-dark folders) have observed runner-image height
-    /// drift (8px on 2026-12-25); every other case compares strictly top-aligned, and a name that
-    /// merely contains "treeview" no longer inherits the search.</summary>
-    internal static bool HeightDriftAllowedFor(string name)
-        => string.Equals(name, "treeview", StringComparison.Ordinal);
+    /// (round-14 F14-QA-02, exact-set since round-15 F15-QA-01, folder-qualified since
+    /// round-16 F16-QA-02): only the TreeView demo pages ("views/treeview" and
+    /// "views-dark/treeview") have observed runner-image height drift (8px on 2026-12-25);
+    /// every other case compares strictly top-aligned, and a bare or merely similar name
+    /// ("treeview", "scenes/treeview", "treeview2") no longer inherits the search.</summary>
+    internal static bool HeightDriftAllowedFor(string caseId)
+        => string.Equals(caseId, "views/treeview", StringComparison.Ordinal)
+           || string.Equals(caseId, "views-dark/treeview", StringComparison.Ordinal);
 
     // Pixel comparison with a bounded vertical alignment search (round-13 follow-up,
     // allowlisted since round-14 F14-QA-02): when the
@@ -109,11 +124,11 @@ internal static class VisualBaseline
     // the shifted edges as differences. Equal-height renders always compare strictly at shift 0;
     // only drifted renders search shifts, and a genuine content change matches at no shift.
     internal static (long DiffPixels, int MaxDelta, string Alignment, long ComparedPixels) CompareFor(
-        string name, byte[] expected, int width, int expectedHeight,
+        string caseId, byte[] expected, int width, int expectedHeight,
         byte[] actual, int actualHeight)
     {
         var baseHeight = Math.Min(expectedHeight, actualHeight);
-        if (expectedHeight == actualHeight || !HeightDriftAllowedFor(name))
+        if (expectedHeight == actualHeight || !HeightDriftAllowedFor(caseId))
         {
             // Trim both to the shared top area first: VisualTestHost.Compare loops over the
             // first array, so passing the taller full array against a shorter one would
@@ -139,31 +154,12 @@ internal static class VisualBaseline
         var bestDelta = int.MaxValue;
         var bestMode = "none";
         var bestCompared = 0L;
-        var observedDelta = Math.Abs(expectedHeight - actualHeight);
+        // No trailing-crop candidate (round-16 F16-QA-02): the old crop excluded the bottom
+        // observed-drift rows of BOTH images from comparison, so a regression confined to
+        // that band was unexamined. The shift search below includes shift 0, which compares
+        // the full shared height top-aligned - bottom-band pixels are examined like every
+        // other row.
 
-        // Trailing-growth candidate: the content is top-aligned and identical, only the bottom
-        // edge moved (extra whitespace inside the enclosing card), so no global shift aligns
-        // both edges. Compare the shared top area without the bottom drift band(s) where the
-        // shifted edge lives; equal-height renders never take this path.
-        // The exclusion scales with the observed drift (round-15 F15-QA-01), not a fixed
-        // 2*HeightDrift band: a 1px drift must not exempt the bottom 32 rows from comparison.
-        var croppedHeight = baseHeight - observedDelta;
-        if (croppedHeight > 0)
-        {
-            var length = croppedHeight * width * 4;
-            var expectedTop = new byte[length];
-            var actualTop = new byte[length];
-            Buffer.BlockCopy(expected, 0, expectedTop, 0, length);
-            Buffer.BlockCopy(actual, 0, actualTop, 0, length);
-            var (diff, delta) = VisualTestHost.Compare(expectedTop, width, croppedHeight, actualTop, width, croppedHeight);
-            if (diff < bestDiff || (diff == bestDiff && delta < bestDelta))
-            {
-                bestDiff = diff;
-                bestDelta = delta;
-                bestMode = $"trailing-crop (bottom {observedDelta} rows excluded, the observed drift)";
-                bestCompared = (long)width * croppedHeight;
-            }
-        }
         for (var shift = -HeightDrift; shift <= HeightDrift; shift++)
         {
             var cmpHeight = baseHeight - Math.Abs(shift);

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows.Data;
 using System.Collections.Generic;
 using System.Windows.Threading;
@@ -97,6 +97,11 @@ public class StartupPerformanceTests
     /// F14-PERF-02): a hard ceiling for slow pools; docs/PERF.md records the best-of-3 against
     /// a 250 ms charter target.</summary>
     private const long TreeViewAbsentBudgetMs = 750;
+
+    /// <summary>Charter target for the same settle (round-16 F16-PERF-01): the hard assert binds
+    /// here; the 750 ms ceiling above is rerun guidance only, and PERF.md quotes this charter
+    /// as the row budget.</summary>
+    private const long TreeViewCharterMs = 250;
 
     private readonly ITestOutputHelper _output;
 
@@ -428,6 +433,8 @@ public class StartupPerformanceTests
         var bestToLight = double.MaxValue;
         var bestSetToDark = double.MaxValue;
         var bestSetToLight = double.MaxValue;
+        var worstToDark = 0.0;
+        var worstToLight = 0.0;
         var switchAllocMb = -1.0;
         var switchAllocLightMb = -1.0;
 
@@ -504,6 +511,7 @@ public class StartupPerformanceTests
                     if (i > 0)
                     {
                         bestToDark = Math.Min(bestToDark, swTotal.Elapsed.TotalMilliseconds);
+                        worstToDark = Math.Max(worstToDark, swTotal.Elapsed.TotalMilliseconds);
                         bestSetToDark = Math.Min(bestSetToDark, swSet.Elapsed.TotalMilliseconds);
                     }
 
@@ -516,6 +524,7 @@ public class StartupPerformanceTests
                     if (i > 0)
                     {
                         bestToLight = Math.Min(bestToLight, swTotal.Elapsed.TotalMilliseconds);
+                        worstToLight = Math.Max(worstToLight, swTotal.Elapsed.TotalMilliseconds);
                         bestSetToLight = Math.Min(bestSetToLight, swSet.Elapsed.TotalMilliseconds);
                     }
                 }
@@ -532,7 +541,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocText(switchAllocLightMb, ThemeSwitchAllocBudgetMb)})";
+        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocText(switchAllocMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocText(switchAllocLightMb, ThemeSwitchAllocBudgetMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms)";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
@@ -648,14 +657,14 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"TreeView absent pending selection settle ({nodes} data nodes, armed/quiescent): best {bestMs:F1} ms (budget {TreeViewAbsentBudgetMs} ms; charter target 250 ms on the recorded run)";
+        var line = $"TreeView absent pending selection settle ({nodes} data nodes, armed/quiescent): best {bestMs:F1} ms (budget {TreeViewAbsentBudgetMs} ms; charter target {TreeViewCharterMs} ms on the recorded run)";
         _output.WriteLine(line);
         WriteSummary("treeview-pending", line);
 
         // Charter assert (round-15 F15-PERF-09): 250 ms is still >20x the worst recorded
         // leg, so the settle budget binds; the 750 ms ceiling stays documented rerun
         // guidance for slow pools (mirrors the theme-switch protocol), not the assert.
-        Assert.True(bestMs < 250, $"Absent-target pending selection took {bestMs:F1} ms to settle on a {nodes}-node tree (charter assert 250 ms; rerun guidance ceiling {TreeViewAbsentBudgetMs} ms)");
+        Assert.True(bestMs < TreeViewCharterMs, $"Absent-target pending selection took {bestMs:F1} ms to settle on a {nodes}-node tree (charter assert {TreeViewCharterMs} ms; rerun guidance ceiling {TreeViewAbsentBudgetMs} ms)");
     }
 
     private sealed class AbsentNode(string name)

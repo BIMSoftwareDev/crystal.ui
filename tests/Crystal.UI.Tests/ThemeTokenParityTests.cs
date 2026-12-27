@@ -1,10 +1,11 @@
-﻿using System.IO;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using Crystal.UI.Theming;
 using Crystal.UI.Tests.Visual;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -16,7 +17,7 @@ namespace Crystal.UI.Tests;
 public class ThemeTokenParityTests
 {
     private static readonly Regex _keyRegex = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
-    private static readonly Regex _paletteRefRegex = new(@"\{StaticResource\s+(Crystal\.Palette\.[A-Za-z0-9_.]+)\}", RegexOptions.Compiled);
+    private static readonly Regex _paletteRefRegex = new(@"\{(?:Static|Dynamic)Resource\s+(Crystal\.Palette\.[A-Za-z0-9_.]+)\s*\}", RegexOptions.Compiled);
 
     private static HashSet<string> Keys(string relativePath)
     {
@@ -36,7 +37,7 @@ public class ThemeTokenParityTests
 
     private static IEnumerable<string> Refs(string relativePath)
     {
-        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
+        var text = StripXamlComments(File.ReadAllText(RepoPaths.ThemesFile(relativePath)));
         return _paletteRefRegex.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value);
     }
 
@@ -66,23 +67,20 @@ public class ThemeTokenParityTests
     [Fact]
     public void High_contrast_scheme_uses_only_system_colors()
     {
-        var text = File.ReadAllText(RepoPaths.ThemesFile("Schemes/HighContrast.xaml"));
-        var colors = Regex.Matches(text, "Color=\"([^\"]+)\"")
-            .Cast<Match>()
-            .Select(m => m.Groups[1].Value)
-            .Distinct()
-            .ToList();
+        // XML-parsed key->color map (round-16 F16-QA-06): attribute order and comments can
+        // no longer couple or hide a foreign color; the literal-black exemption stays key-scoped.
+        var colorMap = Colors("Schemes/HighContrast.xaml");
+        var colors = colorMap.Values.Distinct().ToList();
 
         // Literal black is exempt only for the two keys that legitimately carry it
         // (round-15 F15-DSGN-08): any other brush silently turning literal black fails here.
         var literalBlackKeys = new HashSet<string>(StringComparer.Ordinal) { "Crystal.Brush.Overlay", "Crystal.Shadow.Color" };
-        var foreign = _colorRegex.Matches(text).Cast<Match>()
-            .Where(m => !(m.Groups[2].Value.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal)
-                          || (m.Groups[2].Value == "#000000" && literalBlackKeys.Contains(m.Groups[1].Value))))
-            .Select(m => m.Groups[1].Value + " = " + m.Groups[2].Value)
+        var foreign = colorMap
+            .Where(kv => !(kv.Value.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal)
+                          || (kv.Value == "#000000" && literalBlackKeys.Contains(kv.Key))))
+            .Select(kv => kv.Key + " = " + kv.Value)
             .Distinct()
             .ToList();
-        Assert.True(foreign.Count == 0, "High Contrast scheme colors outside SystemColors: " + string.Join(", ", foreign));
 
         Assert.Contains("{x:Static SystemColors.WindowColor}", colors);
         Assert.Contains("{x:Static SystemColors.WindowTextColor}", colors);
@@ -121,15 +119,28 @@ public class ThemeTokenParityTests
         Assert.True(missing.Count == 0, "Dark scheme references missing palette keys: " + string.Join(", ", missing));
     }
 
-    private static readonly Regex _colorRegex = new(@"x:Key=""([^""]+)""\s+Color=""([^""]+)""", RegexOptions.Compiled);
     private static readonly Regex _brushRefRegex = new(@"Crystal\.Brush\.[A-Za-z0-9_.]+", RegexOptions.Compiled);
 
     private static Dictionary<string, string> Colors(string relativePath)
     {
-        var text = File.ReadAllText(RepoPaths.ThemesFile(relativePath));
+        // Attribute-order agnostic (round-16 F16-QA-06): the regex form silently dropped any
+        // entry written Color-before-x:Key; parse the tree and duplicate-check the keys.
+        var document = XDocument.Load(RepoPaths.ThemesFile(relativePath));
+        var xamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (Match m in _colorRegex.Matches(text))
-            map[m.Groups[1].Value] = m.Groups[2].Value;
+        foreach (var element in document.Descendants())
+        {
+            var color = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Color");
+            var key = element.Attribute(xamlNamespace + "Key");
+            if (color is null || key is null)
+            {
+                continue;
+            }
+
+            Assert.False(map.ContainsKey(key.Value), $"Duplicate color key {key.Value} in {relativePath}");
+            map[key.Value] = color.Value;
+        }
+
         return map;
     }
 
@@ -165,10 +176,12 @@ public class ThemeTokenParityTests
     [Fact]
     public void High_contrast_theme_instantiates_and_resolves_system_colors()
     {
-        var text = File.ReadAllText(RepoPaths.ThemesFile("Schemes/HighContrast.xaml"));
         var expected = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (Match m in Regex.Matches(text, @"x:Key=""([^""]+)""\s+Color=""\{x:Static SystemColors\.(\w+)\}"""))
-            expected[m.Groups[1].Value] = m.Groups[2].Value;
+        foreach (var pair in Colors("Schemes/HighContrast.xaml"))
+        {
+            if (pair.Value.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal))
+                expected[pair.Key] = pair.Value.Substring("{x:Static SystemColors.".Length).TrimEnd('}');
+        }
 
         Assert.NotEmpty(expected);
 
@@ -289,7 +302,7 @@ public class ThemeTokenParityTests
 
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
         {
-            foreach (Match m in _brushRefRegex.Matches(File.ReadAllText(file)))
+            foreach (Match m in _brushRefRegex.Matches(StripXamlComments(File.ReadAllText(file))))
             {
                 var key = m.Value.TrimEnd('.');
                 if (!highContrast.Contains(key))

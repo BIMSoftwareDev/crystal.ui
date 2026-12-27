@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,17 +11,32 @@ namespace Crystal.UI.Tests;
 
 /// <summary>
 /// Name-referenced coverage inventory guard (round-14 F14-QA-03, honestly relabelled
-/// round-15 F15-QA-02): recomputes the name-reference scan behind
-/// docs/EXECUTED-COVERAGE.md from the built assembly and fails when the snapshot-only
-/// set drifts from the pinned list, so a new public type cannot silently join the
-/// snapshot-only tail. The corpus is comment/string-stripped test source: a type named
-/// only in a comment or a string literal no longer counts as referenced. This measures
-/// name references, not execution (simple names collapse across namespaces/arity and
-/// nested types are outside the universe). The snapshot generator and this file are
-/// excluded from the scan text, mirroring the inventory doc.
-/// </summary>
+/// round-15 F15-QA-02, nested-complete since round-16 F16-QA-01): recomputes the
+/// name-reference scan behind docs/EXECUTED-COVERAGE.md from the built assembly and
+/// fails when the snapshot-only set drifts from the pinned list, so a new public type
+/// cannot silently join the snapshot-only tail. The universe is every exported type
+/// including nested ones, keyed by full name; a type counts as referenced by a qualified
+/// mention (full name or an Outer.Inner suffix), or - when its simple name is unique
+/// in the universe - by the simple name alone. Collision groups (simple names shared by
+/// more than one type), the universe/nested counts and the snapshot-only count are
+/// pinned in code, so a new nested or colliding type breaks a pin instead of hiding
+/// inside a collapsed simple name. The corpus is comment/string-stripped test source: a
+/// type named only in a comment or a string literal no longer counts as referenced, and
+/// names inside interpolation holes are dropped with the literal. This measures name
+/// references, not execution. The snapshot generator and this file are excluded from
+/// the scan text, mirroring the inventory doc.
+    /// </summary>
 public class NameReferencedCoverageInventoryTests
 {
+
+    // Universe pins (round-16 F16-QA-01): recomputed from the assembly on every leg.
+    // The snapshot-only full count is pins on unreferenced types (unique-simple subset in
+    // the doc plus any colliding types); today there are no collision groups, so the doc
+    // list and the full count coincide.
+    private const int ExpectedExportedTypeCount = 287;
+    private const int ExpectedNestedTypeCount = 20;
+    private const int ExpectedSnapshotOnlyTypeCount = 211;
+    private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {
         // The net48 test host runs from the SDK folder, so walking up from the base
@@ -47,11 +62,22 @@ public class NameReferencedCoverageInventoryTests
     {
         var root = RepoRoot();
 
-        var typeNames = typeof(CrystalTheme).Assembly.GetExportedTypes()
-            .Where(type => !type.IsNested)
-            .Select(type => type.Name)
-            .Select(name => name.Split('`')[0])
-            .ToHashSet(StringComparer.Ordinal);
+        var exportedTypes = typeof(CrystalTheme).Assembly.GetExportedTypes();
+        var universe = exportedTypes.Select(NormalizeFullName).ToArray();
+        var nestedCount = exportedTypes.Count(type => type.IsNested);
+        Assert.True(universe.Length == ExpectedExportedTypeCount,
+            $"Exported type universe drift: computed {universe.Length}, pinned {ExpectedExportedTypeCount} - a type was added or removed; update the pins and the inventory deliberately");
+        Assert.True(nestedCount == ExpectedNestedTypeCount,
+            $"Nested exported type count drift: computed {nestedCount}, pinned {ExpectedNestedTypeCount}");
+
+        var simpleNames = universe.Select(FullNameSimpleName).ToArray();
+        var collisionGroups = simpleNames.GroupBy(s => s, StringComparer.Ordinal)
+            .Where(g => g.Count() > 1).Select(g => g.Key).OrderBy(s => s, StringComparer.Ordinal).ToArray();
+        Assert.True(collisionGroups.SequenceEqual(ExpectedCollisionGroups, StringComparer.Ordinal),
+            $"Simple-name collision groups drift: computed [{string.Join(", ", collisionGroups)}], pinned [{string.Join(", ", ExpectedCollisionGroups)}]");
+        var uniqueSimpleNames = new HashSet<string>(
+            simpleNames.GroupBy(s => s, StringComparer.Ordinal).Where(g => g.Count() == 1).Select(g => g.Key),
+            StringComparer.Ordinal);
 
         var texts = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Path.GetFileName(file) != "PublicApiSnapshotTests.cs" &&
@@ -61,10 +87,15 @@ public class NameReferencedCoverageInventoryTests
             .Select(file => StripCommentsAndStrings(File.ReadAllText(file)));
         var blob = string.Join("\n", texts);
 
-        var computed = typeNames
-            .Where(name => !Regex.IsMatch(blob, @"\b" + Regex.Escape(name) + @"\b"))
-            .OrderBy(name => name, StringComparer.Ordinal)
+        var snapshotOnly = universe
+            .Where(fullName => !IsReferenced(fullName, blob, uniqueSimpleNames))
+            .OrderBy(fullName => fullName, StringComparer.Ordinal)
             .ToArray();
+        Assert.True(snapshotOnly.Length == ExpectedSnapshotOnlyTypeCount,
+            $"Snapshot-only type count drift: computed {snapshotOnly.Length}, pinned {ExpectedSnapshotOnlyTypeCount}. First snapshot-only: [{string.Join(", ", snapshotOnly.Take(20))}]");
+
+        var computed = snapshotOnly.Select(FullNameSimpleName).Where(uniqueSimpleNames.Contains)
+            .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
 
         var docLines = File.ReadAllLines(Path.Combine(root, "docs", "EXECUTED-COVERAGE.md"));
         var start = Array.IndexOf(docLines, "## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)");
@@ -80,14 +111,45 @@ public class NameReferencedCoverageInventoryTests
         }
 
         Assert.True(pinned.SequenceEqual(computed, StringComparer.Ordinal),
-            $"Snapshot-only inventory drift (docs/EXECUTED-COVERAGE.md). Only in doc: [{string.Join(", ", pinned.Except(computed).Take(20))}]. Only computed: [{string.Join(", ", computed.Except(pinned).Take(20))}]. Counts: doc={pinned.Count}, computed={computed.Length}. Execute the type in a test or update the inventory deliberately.");
+            $"Snapshot-only inventory drift (docs/EXECUTED-COVERAGE.md). Only in doc: [{string.Join(", ", pinned.Except(computed).Take(20))}]. Only computed: [{string.Join(", ", computed.Except(pinned).Take(20))}]. Counts: doc={pinned.Count}, computed={computed.Length}. Execute the name-reference scan and update the doc deliberately");
         Assert.NotEmpty(computed);
     }
 
+    private static string NormalizeFullName(Type type)
+    {
+        var fullName = (type.FullName ?? type.Name).Replace('+', '.');
+        return Regex.Replace(fullName, @"`\d+", "");
+    }
+
+    private static string FullNameSimpleName(string fullName)
+    {
+        var separator = fullName.LastIndexOf('.');
+        return separator >= 0 ? fullName.Substring(separator + 1) : fullName;
+    }
+
+    private static bool IsReferenced(string fullName, string blob, HashSet<string> uniqueSimpleNames)
+    {
+        // Qualified mention (round-16 F16-QA-01): the full name or any suffix with at least
+        // two segments ("Outer.Inner" for a nested type) counts regardless of collisions.
+        var segments = fullName.Split('.');
+        for (var take = segments.Length; take >= 2; take--)
+        {
+            var candidate = string.Join(".", segments.Skip(segments.Length - take));
+            if (Regex.IsMatch(blob, @"\b" + Regex.Escape(candidate) + @"\b"))
+                return true;
+        }
+
+        var simpleName = FullNameSimpleName(fullName);
+        return uniqueSimpleNames.Contains(simpleName)
+               && Regex.IsMatch(blob, @"\b" + Regex.Escape(simpleName) + @"\b");
+    }
+
+
     // Removes C# comments and string/char literals (replaced by a space, newlines inside
     // block comments preserved) so a type name mentioned only in prose or a literal does
-    // not count as referenced (round-15 F15-QA-02). Handles interpolated/verbatim/raw
-    // string prefixes; names inside interpolation holes are dropped with the literal.
+    // not count as referenced (round-15 F15-QA-02). Interpolation holes are tracked
+    // (round-16 F16-QA-03) so a nested string, char literal or brace inside a hole cannot
+    // end the outer literal early; hole contents are still dropped with the literal.
     private static string StripCommentsAndStrings(string text)
     {
         var result = new StringBuilder(text.Length);
@@ -118,10 +180,10 @@ public class NameReferencedCoverageInventoryTests
                 continue;
             }
 
-            var stringStart = StringStart(text, i, out var verbatim, out var rawQuotes);
+            var stringStart = StringStart(text, i, out var verbatim, out var rawQuotes, out var dollars);
             if (stringStart >= 0)
             {
-                i = SkipString(text, stringStart, verbatim, rawQuotes);
+                i = SkipString(text, stringStart, verbatim, rawQuotes, dollars);
                 result.Append(' ');
                 continue;
             }
@@ -144,15 +206,18 @@ public class NameReferencedCoverageInventoryTests
         return result.ToString();
     }
 
-    private static int StringStart(string text, int i, out bool verbatim, out int rawQuotes)
+    private static int StringStart(string text, int i, out bool verbatim, out int rawQuotes, out int dollars)
     {
         verbatim = false;
         rawQuotes = 0;
+        dollars = 0;
         var j = i;
         while (j < text.Length && j - i < 3 && (text[j] == '$' || text[j] == '@'))
         {
             if (text[j] == '@')
                 verbatim = true;
+            if (text[j] == '$')
+                dollars++;
             j++;
         }
 
@@ -167,7 +232,7 @@ public class NameReferencedCoverageInventoryTests
         return j;
     }
 
-    private static int SkipString(string text, int quote, bool verbatim, int rawQuotes)
+    private static int SkipString(string text, int quote, bool verbatim, int rawQuotes, int dollars)
     {
         var i = quote;
         if (rawQuotes > 0)
@@ -175,11 +240,22 @@ public class NameReferencedCoverageInventoryTests
             i += rawQuotes;
             while (i < text.Length)
             {
+                if (dollars > 0 && text[i] == '{')
+                {
+                    var run = CountRun(text, i, '{');
+                    if (run >= dollars)
+                    {
+                        i = SkipInterpolationHole(text, i + dollars, dollars);
+                        continue;
+                    }
+
+                    i += run;
+                    continue;
+                }
+
                 if (text[i] == '"')
                 {
-                    var run = 0;
-                    while (i + run < text.Length && text[i + run] == '"')
-                        run++;
+                    var run = CountRun(text, i, '"');
                     if (run >= rawQuotes)
                         return i + run;
                     i += run;
@@ -209,7 +285,7 @@ public class NameReferencedCoverageInventoryTests
                     return i + 1;
                 }
 
-                i++;
+                i = SkipInterpolationBrace(text, i, dollars);
             }
 
             return text.Length;
@@ -218,33 +294,172 @@ public class NameReferencedCoverageInventoryTests
         while (i < text.Length)
         {
             if (text[i] == '\\')
+            {
                 i += 2;
+            }
             else if (text[i] == '"')
+            {
                 return i + 1;
+            }
             else if (text[i] == '\n')
+            {
                 return i;
+            }
             else
-                i++;
+            {
+                i = SkipInterpolationBrace(text, i, dollars);
+            }
         }
 
         return text.Length;
     }
 
+    // Advances past one literal character or one interpolation brace construct inside a
+    // (possibly interpolated) string body; returns the next unconsumed index.
+    private static int SkipInterpolationBrace(string text, int i, int dollars)
+    {
+        if (dollars > 0 && text[i] == '{')
+        {
+            var run = CountRun(text, i, '{');
+            if (dollars == 1)
+            {
+                var pairs = run / 2;
+                i += pairs * 2;
+                return run % 2 == 1 ? SkipInterpolationHole(text, i + 1, dollars) : i;
+            }
+
+            return run >= dollars ? SkipInterpolationHole(text, i + dollars, dollars) : i + run;
+        }
+
+        if (dollars == 1 && text[i] == '}')
+            return i + CountRun(text, i, '}');
+
+        return i + 1;
+    }
+
+    // Skips one interpolation hole (round-16 F16-QA-03): i sits just past the opening brace
+    // run; nested strings/chars/comments and brace depth are tracked so a closing brace or
+    // quote inside them cannot close the hole (or the outer literal) early.
+    private static int SkipInterpolationHole(string text, int i, int dollars)
+    {
+        var depth = 0;
+        while (i < text.Length)
+        {
+            var stringStart = StringStart(text, i, out var verbatim, out var rawQuotes, out var nestedDollars);
+            if (stringStart >= 0)
+            {
+                i = SkipString(text, stringStart, verbatim, rawQuotes, nestedDollars);
+                continue;
+            }
+
+            if (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                while (i < text.Length && text[i] != '\n')
+                    i++;
+                continue;
+            }
+
+            if (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '*')
+            {
+                i += 2;
+                while (i + 1 < text.Length && !(text[i] == '*' && text[i + 1] == '/'))
+                    i++;
+                i = Math.Min(i + 2, text.Length);
+                continue;
+            }
+
+            if (text[i] == '\'')
+            {
+                var end = SkipCharLiteral(text, i);
+                i = end > i ? end : i + 1;
+                continue;
+            }
+
+            if (text[i] == '{')
+            {
+                var run = CountRun(text, i, '{');
+                if (depth == 0 && run >= dollars)
+                    return i + dollars;
+                depth += run;
+                i += run;
+                continue;
+            }
+
+            if (text[i] == '}')
+            {
+                var run = CountRun(text, i, '}');
+                if (depth == 0 && run >= dollars)
+                    return i + dollars;
+                if (depth > 0)
+                    depth = Math.Max(0, depth - run);
+                i += run;
+                continue;
+            }
+
+            i++;
+        }
+
+        return text.Length;
+    }
+
+    private static int CountRun(string text, int i, char c)
+    {
+        var run = 0;
+        while (i + run < text.Length && text[i + run] == c)
+            run++;
+        return run;
+    }
+
     private static int SkipCharLiteral(string text, int start)
     {
+        // Unbounded scan to the closing quote (round-16 F16-QA-03): the old 4-char bound
+        // rejected escapes like '\\u0041' and leaked their contents as code.
         var j = start + 1;
-        while (j < text.Length && j - start <= 4)
+        while (j < text.Length && text[j] != '\n')
         {
             if (text[j] == '\\')
                 j += 2;
             else if (text[j] == '\'')
                 return j + 1;
-            else if (text[j] == '\n')
-                return -1;
             else
                 j++;
         }
 
         return -1;
+    }
+
+    [Fact]
+    public void Interpolated_hole_with_nested_string_is_stripped_whole()
+    {
+        var stripped = StripCommentsAndStrings("var x = $\"{Foo(\"CrystalWindow\")} tail\"; CrystalTheme theme;");
+        Assert.DoesNotContain("CrystalWindow", stripped);
+        Assert.DoesNotContain("Foo", stripped);
+        Assert.Contains("CrystalTheme", stripped);
+    }
+
+    [Fact]
+    public void Verbatim_interpolated_hole_with_nested_string_is_stripped_whole()
+    {
+        var stripped = StripCommentsAndStrings("var x = @$\"{Foo(\"CrystalWindow\")} tail\"; CrystalTheme theme;");
+        Assert.DoesNotContain("CrystalWindow", stripped);
+        Assert.DoesNotContain("Foo", stripped);
+        Assert.Contains("CrystalTheme", stripped);
+    }
+
+    [Fact]
+    public void Raw_interpolated_hole_with_indexer_string_is_stripped_whole()
+    {
+        var stripped = StripCommentsAndStrings("var x = $\"$\"$\"{dict[\"CrystalWindow\"]} tail\"\"\"; CrystalTheme theme;");
+        Assert.DoesNotContain("CrystalWindow", stripped);
+        Assert.DoesNotContain("dict", stripped);
+        Assert.Contains("CrystalTheme", stripped);
+    }
+
+    [Fact]
+    public void Unicode_escape_char_literal_does_not_swallow_following_code()
+    {
+        var stripped = StripCommentsAndStrings("var c = '\\u0041'; CrystalTheme theme;");
+        Assert.DoesNotContain("u0041", stripped);
+        Assert.Contains("CrystalTheme", stripped);
     }
 }

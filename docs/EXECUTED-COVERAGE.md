@@ -3,11 +3,15 @@
 Which public types of `Crystal.UI` are named by at least one test source outside comments
 and string literals, and which are guarded only by the public-API snapshot text
 (round-14 F14-QA-03, honestly relabelled round-15 F15-QA-02). This is a name-reference
-scan, not executed coverage: a type counts as referenced when its simple name appears as
-a whole word in comment/string-stripped `tests/**/*.cs` text (the snapshot generator and
-this inventory's own guard are excluded). Simple names collapse across namespaces and
-generic arity, nested types are outside the universe, and XAML-only usage (converters
-referenced from theme dictionaries) does not show in `.cs` text, so the scan can both
+scan, not executed coverage: a type counts as referenced when its simple name appears as a
+whole word in comment/string-stripped `tests/**/*.cs` text (the snapshot generator and
+this inventory's own guard are excluded), or, when simple names collide across the
+universe, when a qualified `Outer.Inner` (or fuller suffix) form appears instead. The
+universe is every exported type including nested ones; today no simple name collides, and
+the guard pins the universe, nested, collision and snapshot-only counts, so a new nested
+or colliding type breaks the pin instead of silently joining the tail. Simple names still
+collapse across namespaces and generic arity, and XAML-only usage (converters referenced
+from theme dictionaries) does not show in `.cs` text, so the scan can both
 over- and under-count real execution. The list is a triage inventory, not a coverage
 claim. Build output (`bin/`/`obj/`) is excluded from the scan on both sides so the set
 is identical locally and in CI.
@@ -88,6 +92,7 @@ DrawerClosingEventArgs
 DrawerHostOpenMode
 DrawerOffsetConverter
 DrawerOpenedEventArgs
+Easings
 ElevationMarginConverter
 ElevationRadiusConverter
 EmptyEnumerableToBoolConverter
@@ -99,6 +104,7 @@ ExpanderHeaderToggleButton
 ExpanderToggleKind
 ExpanderTogglePlacement
 FirstValidationErrorConverter
+Fonts
 GeneratedInternalTypeHelper
 GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
@@ -120,6 +126,7 @@ ListViewItemAssist
 Logo
 MathConverter
 MenuAssist
+Motion
 NavigationItemSelectedCallback
 NavigationItemSelectedEventArgs
 NavigationItemSelectedEventHandler
@@ -144,7 +151,10 @@ PackIconExtension
 PackIconFlipOrientation
 PackIconImageExtension
 PackIconKindExtensions
+Paddings
+Palette
 PaletteBrushExtension
+PaletteBrushes
 PasswordBoxAssist
 PopupBoxPlacementMode
 PopupBoxPopupMode
@@ -171,6 +181,8 @@ ScrollBarThumbThicknessConverter
 ScrollViewerAssist
 SecondLevelNavigationItem
 ShadowAssist
+Shadows
+Sizes
 SmartHint
 SnackbarActionButtonPlacementMode
 SnackbarActionButtonPlacementModeConverter
@@ -183,6 +195,8 @@ SnackbarOptions
 SnackbarPlacement
 SnackbarSlideDirection
 Snackbars
+Spacing
+Strokes
 TabCloseButtonDisplay
 TabItemClosedEventArgs
 TabItemClosingEventArgs
@@ -207,6 +221,7 @@ ToolTipAssist
 ToolTipMaxWidthResolverConverter
 ToolTipObjectResolverConverter
 ToolTipPlacement
+ToolTipTimings
 ToolTipVariant
 TransitionAssist
 TreeItemsCollapseDecorator

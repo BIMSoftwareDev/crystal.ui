@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -182,6 +182,10 @@ public sealed class TemplateHostCompletenessTests
         Assert.True(unaccountedHelpers.Length == 0, $"Pinned pure helpers not accounted for in TemplateHost: {string.Join(", ", unaccountedHelpers)}");
     }
 
+    private static bool HasCondition(XElement element) =>
+        element.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name.LocalName == "Condition");
+
+
     [Fact]
     public void Project_includes_are_unconditional_and_default_items_stay_opted_out()
     {
@@ -196,10 +200,21 @@ public sealed class TemplateHostCompletenessTests
                  })
         {
             var doc = XDocument.Load(project);
-            Assert.Equal("false", doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "EnableDefaultItems")?.Value);
+            // Exactly one unconditional opt-out (round-16 F16-QA-05): the old FirstOrDefault
+            // check passed when a second, conditional EnableDefaultItems=true re-enabled
+            // default items for a later group.
+            var optOuts = doc.Descendants().Where(e => e.Name.LocalName == "EnableDefaultItems").ToArray();
+            Assert.True(optOuts.Length == 1, $"{Path.GetFileName(project)} must carry exactly one EnableDefaultItems element, found {optOuts.Length}");
+            Assert.True(string.Equals(optOuts[0].Value.Trim(), "false", StringComparison.OrdinalIgnoreCase),
+                $"{Path.GetFileName(project)} EnableDefaultItems must be false, found '{optOuts[0].Value}'");
+            Assert.False(optOuts[0].Ancestors().Any(HasCondition),
+                $"{Path.GetFileName(project)} EnableDefaultItems sits in a conditioned group the inventory cannot see");
+            // Ancestor conditions count too (round-16 F16-QA-05): a conditioned ItemGroup
+            // hides every include inside it from the unconditional inventories above.
             var offenders = doc.Descendants()
                 .Where(e => e.Name.LocalName is "Compile" or "Page")
-                .Where(e => e.Attribute("Condition") is not null || e.Attribute("Remove") is not null || e.Attribute("Update") is not null)
+                .Where(e => e.Attribute("Condition") is not null || e.Attribute("Remove") is not null || e.Attribute("Update") is not null
+                            || e.Ancestors().Any(HasCondition))
                 .Select(e => e.Name.LocalName + " " + (e.Attribute("Include")?.Value ?? e.Attribute("Remove")?.Value ?? e.Attribute("Update")?.Value ?? "?"))
                 .ToArray();
             Assert.True(offenders.Length == 0, $"{Path.GetFileName(project)} carries conditional or removing Compile/Page items the inventories cannot see: {string.Join(", ", offenders)}");

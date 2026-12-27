@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Crystal.UI.Theming;
 using Xunit;
 
@@ -41,8 +43,8 @@ public class DirectionalMarginTokenCompletenessTests
     [Fact]
     public void Directional_margin_matrix_is_complete_in_metrics_and_theme_keys()
     {
-        var metrics = File.ReadAllText(Path.Combine(
-            RepoRoot(), "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(
+            RepoRoot(), "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
 
         foreach (var side in Sides)
         {
@@ -63,7 +65,11 @@ public class DirectionalMarginTokenCompletenessTests
         // the two non-matrix tokens, and the total Crystal.Margin.* key count.
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (Match match in Regex.Matches(metrics, "<Thickness\\s+x:Key=\"(Crystal\\.Margin\\.[^\"]+)\">\\s*([^<]+?)\\s*</Thickness>"))
-            values[match.Groups[1].Value] = match.Groups[2].Value.Trim();
+        {
+            var key = match.Groups[1].Value;
+            Assert.False(values.ContainsKey(key), $"Duplicate Crystal.Margin.* key {key} in Metrics.xaml (comment-stripped) - a duplicated x:Key breaks dictionary load");
+            values[key] = match.Groups[2].Value.Trim();
+        }
         Assert.Equal(36, values.Count);
         var stepValues = new Dictionary<string, int>(StringComparer.Ordinal)
         {
@@ -87,6 +93,12 @@ public class DirectionalMarginTokenCompletenessTests
 
         Assert.Equal("10,0,0,0", values["Crystal.Margin.Left.Dp10"]);
         Assert.Equal("2,0,2,0", values["Crystal.Margin.Horizontal.Dp2"]);
+        Assert.Equal("4", values["Crystal.Margin.Xs"]);
+        Assert.Equal("8", values["Crystal.Margin.Sm"]);
+        Assert.Equal("12", values["Crystal.Margin.Md"]);
+        Assert.Equal("16", values["Crystal.Margin.Lg"]);
+        Assert.Equal("24", values["Crystal.Margin.Xl"]);
+        Assert.Equal("-4,4,-4,4", values["Crystal.Margin.Menu.Separator"]);
     }
 
     private static IEnumerable<string> ThemeFilesExceptSchemes(string root)
@@ -112,7 +124,7 @@ public class DirectionalMarginTokenCompletenessTests
         // template consumes them; kept for consumers) and the matrix-completion steps added in
         // round 14 (Top.Xl, Right.Xl, Bottom.Dp6/Md/Xl) kept for parity.
         var root = RepoRoot();
-        var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
         // Real references only (round-15 F15-QA-07 + F15-DSGN-03): comments are stripped from
         // both corpora, XAML consumption must be an actual {Dynamic|Static}Resource reference,
         // and CS consumption a string literal or CrystalThemeKeys reference to the key. A key
@@ -187,26 +199,17 @@ public class DirectionalMarginTokenCompletenessTests
         // a spacing change reaches it. One-off alignment nudges (1, -1, 0) equal no such token
         // and stay literal by the Metrics policy.
         var root = RepoRoot();
-        var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
         var tokenValues = new HashSet<string>(StringComparer.Ordinal);
         foreach (Match match in Regex.Matches(metrics, "<Thickness\\s+x:Key=\"(Crystal\\.(?:Margin|Padding)\\.[^\"]+)\">\\s*([^<]+?)\\s*</Thickness>"))
         {
             tokenValues.Add(match.Groups[2].Value.Trim());
         }
 
-        // Thickness-normalized comparison (round-15 F15-DSGN-01): 1/2/4-component
-        // values expand to the same four sides, so "6,0" and "6,0,6,0" are one value.
-        static string? NormalizeThickness(string value)
-        {
-            var parts = value.Split(',').Select(part => part.Trim()).ToArray();
-            return parts.Length switch
-            {
-                1 => string.Join(",", parts[0], parts[0], parts[0], parts[0]),
-                2 => string.Join(",", parts[0], parts[1], parts[0], parts[1]),
-                4 => string.Join(",", parts),
-                _ => null,
-            };
-        }
+        // Thickness-normalized comparison (round-15 F15-DSGN-01, spelling-insensitive since
+        // round-16 F16-DSGN-01/02): the class-level NormalizeThickness helper expands
+        // 1/2/4-component values to the same four sides, so "6,0", "6 0" and "6,0,6,0" are
+        // one value, and "6.0" canonicalizes to "6".
 
         var normalizedTokenValues = new HashSet<string>(StringComparer.Ordinal);
         foreach (var tokenValue in tokenValues)
@@ -221,7 +224,8 @@ public class DirectionalMarginTokenCompletenessTests
         var offenders = new List<string>();
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var text = File.ReadAllText(file);
+            // Comment-stripped (round-16 F16-DSGN-02): a commented-out literal must not fire.
+            var text = StripXamlComments(File.ReadAllText(file));
             foreach (Match match in Regex.Matches(text, "\\b(?:Margin|Padding)=\"([^\"]+)\""))
             {
                 var value = match.Groups[1].Value;
@@ -237,26 +241,40 @@ public class DirectionalMarginTokenCompletenessTests
             }
         }
 
-        // Setter form (round-15 F15-DSGN-01): Property="Margin|Padding" Value="..."
-        // (including TargetName setters) bypassed the attribute-form guard above; the
-        // same token-equal rule now covers both spellings, on comment-stripped text.
-        var setterPattern = new Regex("<Setter\\b[^>]*Property=\"(Margin|Padding)\"[^>]*Value=\"([^\"]+)\"");
+        // Setter form (round-15 F15-DSGN-01, XML-parsed since round-16 F16-DSGN-02): the
+        // regex form only saw Property-before-Value attribute order on one line; walking
+        // the parsed tree covers every attribute order and the <Setter.Value> element
+        // form, and comments are not elements so commented-out setters cannot fire either.
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var text = StripXamlComments(File.ReadAllText(file));
-            foreach (Match match in setterPattern.Matches(text))
+            var document = XDocument.Load(file);
+            var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1);
+            foreach (var setter in document.Descendants().Where(e => e.Name.LocalName == "Setter"))
             {
-                var value = match.Groups[2].Value.Trim();
+                var property = setter.Attribute("Property")?.Value;
+                if (property is not ("Margin" or "Padding"))
+                {
+                    continue;
+                }
+
+                var value = setter.Attribute("Value")?.Value
+                            ?? setter.Elements().FirstOrDefault(e => e.Name.LocalName == "Setter.Value")?.Value;
+                if (value is null)
+                {
+                    continue;
+                }
+
+                value = value.Trim();
                 var normalized = NormalizeThickness(value);
                 if (value.Contains('{') || normalized is null || !normalizedTokenValues.Contains(normalized))
                 {
                     continue;
                 }
 
-                var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1);
-                offenders.Add($"{relative} setter {match.Groups[1].Value}=\"{value}\" equals a margin/padding token value - use the token");
+                offenders.Add($"{relative} setter {property}=\"{value}\" equals a margin/padding token value - use the token");
             }
         }
+
 
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
@@ -270,34 +288,50 @@ public class DirectionalMarginTokenCompletenessTests
         // would silently desync from the shared definition. Margin="-3" alone (switch/tag
         // overlap nudges) stays allowed.
         var root = RepoRoot();
-        var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
         Assert.Contains("x:Key=\"Crystal.FocusVisual.FrameThickness\">3<", metrics);
         Assert.Contains("x:Key=\"Crystal.FocusVisual.Offset\">-3<", metrics);
 
+        // XML walk (round-16 F16-DSGN-02): the old text/regex form missed spellings like
+        // BorderThickness="1,1", " 1" or "1.0" and the Setter.Value element form; parsed
+        // attributes plus numeric normalization cover every spelling, and commented-out
+        // markup is not an element so it cannot fire the guard either.
         var offenders = new List<string>();
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var text = File.ReadAllText(file);
             var relative = file.Substring(root.TrimEnd(Path.DirectorySeparatorChar).Length + 1);
-            if (text.Contains("Margin=\"-3\" BorderThickness=\"3\""))
+            var document = XDocument.Load(file);
+            foreach (var element in document.Descendants())
             {
-                offenders.Add(relative + ": literal focus frame Margin=\"-3\" BorderThickness=\"3\" - use the Crystal.FocusVisual tokens");
-            }
+                var borderValue = element.Attribute("BorderThickness")?.Value;
+                var borderNormalized = borderValue is not null && !borderValue.Contains('{')
+                    ? NormalizeThickness(borderValue.Trim())
+                    : null;
+                if (borderNormalized is "1,1,1,1" or "3,3,3,3")
+                {
+                    offenders.Add(relative + ": literal BorderThickness=\"" + borderValue + "\" - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
+                }
 
-            if (text.Contains("BorderThickness=\"1\"") || text.Contains("BorderThickness=\"3\""))
-            {
-                offenders.Add(relative + ": literal BorderThickness - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
-            }
+                var marginValue = element.Attribute("Margin")?.Value;
+                if (borderNormalized == "3,3,3,3" && marginValue is not null && !marginValue.Contains('{')
+                    && NormalizeThickness(marginValue.Trim()) == "-3,-3,-3,-3")
+                {
+                    offenders.Add(relative + ": literal focus frame Margin=\"" + marginValue + "\" BorderThickness=\"" + borderValue + "\" - use the Crystal.FocusVisual tokens");
+                }
 
-            // Setter form (round-15 F15-DSGN-02): Property="BorderThickness" Value="1"
-            // bypassed the attribute-form check above; both spellings are token-only now
-            // (uniform-1 variants included), on comment-stripped text.
-            var setterText = StripXamlComments(text);
-            foreach (Match match in Regex.Matches(setterText, "<Setter\\b[^>]*Property=\"BorderThickness\"[^>]*Value=\"(1|3|1\\.0|1,1,1,1)\""))
-            {
-                offenders.Add(relative + ": setter BorderThickness=\"" + match.Groups[1].Value + "\" - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
+                if (element.Name.LocalName == "Setter" && element.Attribute("Property")?.Value == "BorderThickness")
+                {
+                    var setterValue = element.Attribute("Value")?.Value
+                                      ?? element.Elements().FirstOrDefault(e => e.Name.LocalName == "Setter.Value")?.Value;
+                    if (setterValue is not null && !setterValue.Contains('{')
+                        && NormalizeThickness(setterValue.Trim()) is "1,1,1,1" or "3,3,3,3")
+                    {
+                        offenders.Add(relative + ": setter BorderThickness=\"" + setterValue.Trim() + "\" - use Crystal.BorderThickness / Crystal.FocusVisual.FrameThickness");
+                    }
+                }
             }
         }
+
 
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
@@ -421,7 +455,7 @@ public class DirectionalMarginTokenCompletenessTests
         // exists for them. The Width/Height ladder beside them is the container scale
         // definition (comment in PackIcon.xaml), not a token candidate.
         var root = RepoRoot();
-        var metrics = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
         var tokenValues = new HashSet<string>(StringComparer.Ordinal);
         foreach (Match match in Regex.Matches(metrics, "x:Key=\"Crystal\\.Icon\\.Size[^\"]*\"[^>]*>\\s*([^<]+?)\\s*<"))
         {
@@ -462,7 +496,7 @@ public class DirectionalMarginTokenCompletenessTests
             }
 
             var text = StripXamlComments(File.ReadAllText(file));
-            if (text.Contains("{DynamicResource Crystal.Motion."))
+            if (Regex.IsMatch(text, "\\{\\s*DynamicResource\\s+Crystal\\.Motion\\."))
             {
                 offenders.Add(name + " uses {DynamicResource Crystal.Motion.*} outside DialogHost/DrawerHost");
             }
@@ -470,6 +504,31 @@ public class DirectionalMarginTokenCompletenessTests
 
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
+
+    // Thickness normalization shared by the spacing-literal and BorderThickness guards:
+    // split on commas AND whitespace ("6 0" is the same thickness as "6,0"), canonicalize
+    // each component as an invariant number ("6.0" == "6"), expand 1/2/4 components to
+    // four sides; anything else (markup extensions, non-numbers) returns null.
+    private static string? NormalizeThickness(string value)
+    {
+        var parts = Regex.Split(value.Trim(), "[,\\s]+").Where(part => part.Length > 0).ToArray();
+        var numbers = new string[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+                return null;
+            numbers[i] = number.ToString("0.###", CultureInfo.InvariantCulture);
+        }
+
+        return numbers.Length switch
+        {
+            1 => string.Join(",", numbers[0], numbers[0], numbers[0], numbers[0]),
+            2 => string.Join(",", numbers[0], numbers[1], numbers[0], numbers[1]),
+            4 => string.Join(",", numbers),
+            _ => null,
+        };
+    }
+
 
     private static string StripXamlComments(string text)
         => Regex.Replace(text, "<!--[\\s\\S]*?-->", m => new string('\n', m.Value.Count(c => c == '\n')));

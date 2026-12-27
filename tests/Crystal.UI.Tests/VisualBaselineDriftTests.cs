@@ -1,4 +1,4 @@
-﻿using Crystal.UI.Tests.Visual;
+using Crystal.UI.Tests.Visual;
 using Xunit;
 
 namespace Crystal.UI.Tests;
@@ -34,14 +34,17 @@ public class VisualBaselineDriftTests
         var expected = RowRamp(20, 0);
         var actual = RowRamp(19, 1);
 
-        Assert.True(VisualBaseline.HeightDriftAllowedFor("treeview"));
-        Assert.False(VisualBaseline.HeightDriftAllowedFor("button"));
+        Assert.True(VisualBaseline.HeightDriftAllowedFor("views/treeview"));
+        Assert.True(VisualBaseline.HeightDriftAllowedFor("views-dark/treeview"));
+        Assert.False(VisualBaseline.HeightDriftAllowedFor("treeview"));
+        Assert.False(VisualBaseline.HeightDriftAllowedFor("scenes/treeview"));
+        Assert.False(VisualBaseline.HeightDriftAllowedFor("views/button"));
         Assert.False(VisualBaseline.HeightDriftAllowedFor("treeview2"));
 
-        var allowed = VisualBaseline.CompareFor("treeview", expected, 2, 20, actual, 19);
+        var allowed = VisualBaseline.CompareFor("views/treeview", expected, 2, 20, actual, 19);
         Assert.Equal(0, allowed.DiffPixels);
 
-        var denied = VisualBaseline.CompareFor("button", expected, 2, 20, actual, 19);
+        var denied = VisualBaseline.CompareFor("views/button", expected, 2, 20, actual, 19);
         Assert.True(denied.DiffPixels > 0, $"expected a strict mismatch, got {denied.DiffPixels} ({denied.Alignment})");
     }
 
@@ -51,7 +54,7 @@ public class VisualBaselineDriftTests
         var expected = RowRamp(20, 0);
         var actual = RowRamp(20, 1);
 
-        var result = VisualBaseline.CompareFor("treeview", expected, 2, 20, actual, 20);
+        var result = VisualBaseline.CompareFor("views/treeview", expected, 2, 20, actual, 20);
         Assert.True(result.DiffPixels > 0);
         Assert.Contains("strict", result.Alignment);
     }
@@ -65,24 +68,39 @@ public class VisualBaselineDriftTests
         var expected = RowRamp(20, 0);
         var actual = RowRamp(19, 0);
 
-        var result = VisualBaseline.CompareFor("button", expected, 2, 20, actual, 19);
+        var result = VisualBaseline.CompareFor("views/button", expected, 2, 20, actual, 19);
         Assert.Equal(2, result.DiffPixels);
         Assert.Equal(38, result.ComparedPixels);
     }
 
     [Fact]
-    public void Treeview_drift_crop_excludes_only_the_observed_delta()
+    public void Treeview_drift_change_near_the_bottom_is_examined()
     {
-        // Round-15 F15-QA-01: the trailing-crop candidate used to exclude a fixed bottom 32 rows
-        // even for a 1px drift, so a change at row 35 of a 40-row page passed whenever the top
-        // crop matched. The exclusion is now the observed delta (1 row), so row 35 is compared.
+        // Round-15 F15-QA-01 kept the bottom band compared (exclusion = observed delta);
+        // round-16 F16-QA-02 removed the trailing-crop candidate outright, so the full
+        // shared height - row 35 included - is compared at shift 0 and every shift.
         var expected = RowRampDistinct(40);
         var actual = RowRampDistinct(41);
         for (var i = 0; i < 8; i++)
             actual[(35 * 8) + i] = (byte)(actual[(35 * 8) + i] + 16);
 
-        var result = VisualBaseline.CompareFor("treeview", expected, 2, 40, actual, 41);
+        var result = VisualBaseline.CompareFor("views/treeview", expected, 2, 40, actual, 41);
         Assert.True(result.DiffPixels > 0, $"expected the changed row 35 to be examined, got {result.DiffPixels} ({result.Alignment})");
+    }
+
+    [Fact]
+    public void Treeview_drift_change_confined_to_the_last_shared_rows_is_examined()
+    {
+        // Round-16 F16-QA-02: with the trailing-crop candidate gone, a change confined to the
+        // last shared rows (the band the crop used to exclude from both images) must still
+        // surface as differing pixels at every candidate alignment.
+        var expected = RowRampDistinct(40);
+        var actual = RowRampDistinct(41);
+        for (var i = 0; i < 8; i++)
+            actual[(39 * 8) + i] = (byte)(actual[(39 * 8) + i] + 16);
+
+        var result = VisualBaseline.CompareFor("views/treeview", expected, 2, 40, actual, 41);
+        Assert.True(result.DiffPixels > 0, $"expected the changed last shared row to be examined, got {result.DiffPixels} ({result.Alignment})");
     }
 
     private static byte[] RowRampDistinct(int rows)

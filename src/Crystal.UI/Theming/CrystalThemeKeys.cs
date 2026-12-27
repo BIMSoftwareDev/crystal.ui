@@ -1,4 +1,4 @@
-﻿namespace Crystal.UI.Theming
+namespace Crystal.UI.Theming
 {
     /// <summary>Palette colours a theme can use as its accent hue.</summary>
     public enum CrystalPaletteColor
@@ -1135,6 +1135,10 @@
             public const string ToolTip = "Crystal.Padding.ToolTip";
             /// <summary>Theme key of the <c>Crystal.Padding.ToolTip.Extended</c> padding metric.</summary>
             public const string ToolTipExtended = "Crystal.Padding.ToolTip.Extended";
+            /// <summary>Theme key of the <c>Crystal.Padding.TextBox</c> padding metric.</summary>
+            public const string TextBox = "Crystal.Padding.TextBox";
+            /// <summary>Theme key of the <c>Crystal.Padding.TextBox.Textarea</c> padding metric.</summary>
+            public const string TextBoxTextarea = "Crystal.Padding.TextBox.Textarea";
             /// <summary>Obsolete alias of <see cref="Margins.Lg"/>; removal in 2.0.</summary>
             [System.Obsolete("Use Margins.Lg instead. Removal in 2.0.")]
             public const string MarginLg = "Crystal.Margin.Lg";

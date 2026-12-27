@@ -50,21 +50,21 @@ internal sealed class ClashSearchHandler : IExternalEventHandler
 
     private readonly object _eventLock = new();
 
-    private volatile bool _disposed;
+    private bool _disposed; // Volatile.Read/Write only - a volatile modifier adds CS0420 on the by-ref call (F17-CON-07)
 
     /// <summary>The event instance, created once and kept alive for the session.</summary>
     public ExternalEvent Event
     {
         get
         {
-            if (_disposed)
+            if (Volatile.Read(ref _disposed))
             {
                 throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
             }
 
             lock (_eventLock)
             {
-                if (_disposed)
+                if (Volatile.Read(ref _disposed))
                 {
                     throw new InvalidOperationException("ClashSearchHandler is disposed (the plugin stopped); its ExternalEvent no longer exists.");
                 }

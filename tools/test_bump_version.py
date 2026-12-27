@@ -13,6 +13,10 @@ from __future__ import annotations
 import datetime
 import pathlib
 import sys
+import os
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -323,6 +327,112 @@ class ThemeValueAndErrataTests(unittest.TestCase):
         b = bv._theme_key_fingerprints(f'<SolidColorBrush Opacity="0.5" Color="#FFFFFF" {ns} x:Key="Crystal.Brush.X"></SolidColorBrush>')
         self.assertEqual(a['Crystal.Brush.X'], b['Crystal.Brush.X'])
 
+
+
+class DeprecationFloorHelperTests(unittest.TestCase):
+    def test_bullet_states_removal_version(self):
+        body = "- `Tag.Click` is deprecated (removal version 2.0.0).\n"
+        self.assertTrue(bv._bullet_states_removal(body, "Tag.Click"))
+
+    def test_bullet_without_version_fails_and_next_bullet_does_not_leak(self):
+        body = "- `Tag.Click` is deprecated.\n- `Tag.Hover` goes away (removal version 2.0.0).\n"
+        self.assertFalse(bv._bullet_states_removal(body, "Tag.Click"))
+        self.assertTrue(bv._bullet_states_removal(body, "Tag.Hover"))
+
+    def test_bullet_wrapped_continuation_counts(self):
+        body = "- `Tag.Click` is deprecated and\n  will be removed in 2.0.0.\n"
+        self.assertTrue(bv._bullet_states_removal(body, "Tag.Click"))
+
+
+class CheckEndToEndTests(unittest.TestCase):
+    """Execute check() end-to-end on a cloned fixture tree (F17-PM-03)."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not shutil.which('git'):
+            raise unittest.SkipTest('git not available')
+        cls._tmp = tempfile.mkdtemp(prefix='bump-fixture-')
+        cls.addClassCleanup(shutil.rmtree, cls._tmp, True)
+        cls.base = cls._make_valid_fixture(pathlib.Path(cls._tmp) / 'base')
+
+    @staticmethod
+    def _git(cwd, *args):
+        subprocess.run(['git', '-c', 'user.email=fixture@example.com', '-c', 'user.name=Fixture', *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+    @classmethod
+    def _make_valid_fixture(cls, dest):
+        subprocess.run(['git', 'clone', '--local', str(bv.ROOT), str(dest)], check=True, capture_output=True, text=True)
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md'):
+            (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
+        release = dest / 'docs/RELEASE.md'
+        text = release.read_text(encoding='utf-8-sig')
+        stamp = '- **1.36.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.37.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #18 (since 1.19.0).\n'
+        anchor = '- **1.35.0** — reviewed'
+        at = text.index(anchor)
+        line_end = text.index('\n', at) + 1
+        text = text[:line_end] + stamp + text[line_end:]
+        waiver = '- **Waiver for 1.36.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.36.0 train continues under this waiver until 1.37.0.\n'
+        anchor = '- **Waiver for 1.35.0** — granted'
+        at = text.index(anchor)
+        line_end = text.index('\n', at) + 1
+        text = text[:line_end] + waiver + text[line_end:]
+        release.write_text(text, encoding='utf-8')
+        mig = dest / 'docs/MIGRATION.md'
+        mtext = mig.read_text(encoding='utf-8-sig')
+        bullet = '- **1.36.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
+        midx = mtext.index('- **1.35.0**')
+        mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
+        changelog = dest / 'CHANGELOG.md'
+        ctext = changelog.read_text(encoding='utf-8-sig')
+        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests.\n', 1)
+        changelog.write_text(ctext, encoding='utf-8')
+        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '1.36.0'], cwd=dest, check=True, capture_output=True, text=True)
+        (dest / 'docs/releases/1.36.0.md').write_text('# Crystal.UI 1.36.0\n\nFixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
+        cls._git(dest, 'add', '-A')
+        cls._git(dest, 'commit', '-m', 'fixture 1.36.0')
+        return dest
+
+    @staticmethod
+    def _run_check(root):
+        env = dict(os.environ)
+        env['CRYSTAL_SKIP_PERF_VERIFY'] = '1'
+        return subprocess.run([sys.executable, str(root / 'tools/bump_version.py'), '--check'], cwd=root, env=env, capture_output=True, text=True, timeout=300)
+
+    def _case_copy(self, name):
+        dest = pathlib.Path(self._tmp) / name
+        shutil.copytree(self.base, dest)
+        return dest
+
+    def test_valid_fixture_passes(self):
+        result = self._run_check(self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_missing_waiver_fails(self):
+        root = self._case_copy('nowaiver')
+        rel = root / 'docs/RELEASE.md'
+        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 1.36.0**')]
+        rel.write_text('\n'.join(kept) + '\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Waiver for 1.36.0', result.stdout + result.stderr)
+
+    def test_short_migration_bullet_fails(self):
+        root = self._case_copy('shortmig')
+        mig = root / 'docs/MIGRATION.md'
+        edited = [('- **1.36.0** ' + chr(8212) + ' short.') if l.startswith('- **1.36.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
+        mig.write_text('\n'.join(edited) + '\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('120', result.stdout + result.stderr)
+
+    def test_undated_section_fails(self):
+        root = self._case_copy('undated')
+        changelog = root / 'CHANGELOG.md'
+        edited = [('## [1.36.0]') if l.startswith('## [1.36.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
+        changelog.write_text('\n'.join(edited) + '\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('has no date', result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

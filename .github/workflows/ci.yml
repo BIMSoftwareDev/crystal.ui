@@ -655,6 +655,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0 # end-to-end checker fixtures clone this history incl. tags (F17-PM-03)
 
       # Tag-only release steps (SBOM generation, release creation, publish verification) never
       # execute on branch/PR CI, so their PowerShell was only ever parsed by a tag run - the
@@ -675,7 +676,8 @@ jobs:
           # Pinned count across all four workflows (round-15 F15-OPS-06; codeql.yml added
           # round-16 F16-OPS-06): a silently unextracted workflow (rename, drift) drops
           # blocks and must fail here.
-          if ($files.Count -ne 40) { throw "expected 40 pwsh run blocks across ci/publish/gen-locks/codeql, got $($files.Count) - update the pin deliberately" }
+          # 41 = 40 + the release-verifier tests step (round-17 F17-OPS-03); bash pin below is 11.
+          if ($files.Count -ne 41) { throw "expected 41 pwsh run blocks across ci/publish/gen-locks/codeql, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
             $tokens = $null
@@ -693,9 +695,27 @@ jobs:
           if ($failed -gt 0) { throw "$failed workflow pwsh block(s) failed to parse" }
           Write-Host "parsed $($files.Count) pwsh run block(s) clean"
 
+      # Complementary set (round-17 F17-OPS-03): bash run blocks (ubuntu jobs, plus this
+      # gate step itself) are extracted and syntax-checked with bash -n, so a broken
+      # release-critical bash step fails the PR that introduces it, not the tag run.
+      - name: Extract and syntax-check bash run blocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/bash-blocks"
+          python tools/extract_workflow_pwsh.py --bash "$RUNNER_TEMP/bash-blocks" .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml .github/workflows/codeql.yml
+          count=$(find "$RUNNER_TEMP/bash-blocks" -name '*.sh' | wc -l)
+          echo "extracted $count bash run block(s)"
+          if [ "$count" -ne 11 ]; then echo "::error::expected 11 bash run blocks across ci/publish/gen-locks/codeql (incl. this gate step), got $count - update the pin deliberately"; exit 1; fi
+          for f in "$RUNNER_TEMP"/bash-blocks/*.sh; do echo "bash -n $f"; bash -n "$f"; done
+
       - name: Release classifier unit tests
         shell: pwsh
         run: python tools/test_bump_version.py
+
+      - name: Release asset verifier unit tests
+        shell: pwsh
+        run: python tools/test_verify_release_assets.py
 
   build-test:
     name: Build and test (Windows)
@@ -1145,12 +1165,22 @@ jobs:
           # through $(RevitApiVersion), so expand that variable over every value the
           # template defines (one SBOM entry per generated variant pin).
           $revitVersions = @($templateDoc.SelectNodes("//*[local-name()='RevitApiVersion']") | ForEach-Object { $_.InnerText.Trim() } | Select-Object -Unique)
+          if ($revitVersions.Count -eq 0) { throw 'SBOM: template csproj defines no RevitApiVersion value - the generated RevitAPI graph would be silently dropped' }
+          foreach ($revitVersion in $revitVersions) {
+            if ($revitVersion -notmatch '^\d+\.\d+\.\d+$') { throw "SBOM: RevitApiVersion value '$revitVersion' in the template csproj is not a plain x.y.z version - refusing to attest a malformed generated graph" }
+          }
           $generatedList = @(
             foreach ($pkgRef in $templateDoc.SelectNodes("//*[local-name()='PackageReference']")) {
               $pkgId = $pkgRef.GetAttribute('Include')
               if ([string]::IsNullOrWhiteSpace($pkgId)) { throw 'SBOM: template csproj carries a PackageReference without an Include attribute' }
               if ($pkgId -eq 'BIMSoftwareDev.Crystal.UI') { continue }
               $pkgVersion = $pkgRef.GetAttribute('Version')
+              if ([string]::IsNullOrWhiteSpace($pkgVersion)) {
+                $versionNode = $pkgRef.SelectSingleNode("*[local-name()='Version']")
+                if ($versionNode) { $pkgVersion = $versionNode.InnerText.Trim() }
+              }
+              if ([string]::IsNullOrWhiteSpace($pkgVersion)) { $pkgVersion = $pkgRef.GetAttribute('VersionOverride') }
+              if ([string]::IsNullOrWhiteSpace($pkgVersion)) { throw "SBOM: template PackageReference $pkgId carries no resolvable Version (attribute, child element or VersionOverride) - refusing to attest a versionless dependency" }
               if ($pkgVersion -eq '$(RevitApiVersion)') {
                 foreach ($revitVersion in $revitVersions) {
                   @{ id = $pkgId; version = $revitVersion }
@@ -1161,6 +1191,10 @@ jobs:
             }
           )
           $generatedList = @($generatedList | Group-Object { "$($_.id)@$($_.version)" } | ForEach-Object { $_.Group[0] })
+          if ($generatedList.Count -lt 3) { throw "SBOM: derived generated dependency list has only $($generatedList.Count) entr(ies) - expected at least the RevitAPI pair(s) plus one pinned dependency (template derivation drifted silently)" }
+          foreach ($generatedEntry in $generatedList) {
+            if (([string]$generatedEntry.version) -notmatch '^\d+\.\d+\.\d+$') { throw "SBOM: derived generated dependency $($generatedEntry.id) resolved to malformed version '$($generatedEntry.version)' - refusing to attest it" }
+          }
           foreach ($generated in $generatedList) {
             $generatedPurl = "pkg:nuget/$(([string]$generated.id).ToLowerInvariant())@$($generated.version)"
             $generatedRefs += $generatedPurl

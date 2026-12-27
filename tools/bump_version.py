@@ -389,6 +389,18 @@ def _strip_html_comments(text: str) -> str:
     return re.sub(r"<!--.*?-->", "", text, flags=re.S)
 
 
+def _bullet_states_removal(body: str, name: str) -> bool:
+    """True when a bullet naming `name` also states a removal version (F17-PM-06)."""
+    for m in re.finditer(rf"(?<![A-Za-z0-9_.]){re.escape(name)}(?![A-Za-z0-9_.])", body):
+        window = body[m.end():m.end() + 400]
+        nxt = window.find("\n- ")
+        if nxt != -1:
+            window = window[:nxt]
+        if re.search(r"(removal version|removed in|earliest removal)\s*v?\d+\.\d+\.\d+", window, re.I):
+            return True
+    return False
+
+
 def _missing_names(names, texts) -> list:
     """Names not found (word-boundary) in the comment-stripped texts (F16-PM-07)."""
     haystack = _strip_html_comments("\n".join(texts))
@@ -455,6 +467,36 @@ def _merged_tag_versions() -> list[tuple[int, int, int]]:
         if m:
             out.append(tuple(int(x) for x in m.groups()))
     return out
+
+
+def _obsolete_bases(snapshot_text: str) -> set:
+    """Label bases carrying [Obsolete]: `Short.Short` for types, `Short.Member` for members (F17-PM-06)."""
+    headers, members = _parse_snapshot(snapshot_text)
+    bases = set()
+    for lhs, rhs in headers.items():
+        if _OBSOLETE_CAPTURE_RE.search(rhs):
+            short = lhs.rsplit(".", 1)[-1]
+            bases.add(f"{short}.{short}")
+    for lhs, member_lines in members.items():
+        for line in member_lines:
+            if _OBSOLETE_CAPTURE_RE.search(line):
+                bases.add(lhs.rsplit(".", 1)[-1] + "." + _member_name(_strip_obsolete(line), lhs))
+    return bases
+
+
+def _first_deprecated_versions(current_text=None, current_version=None) -> dict:
+    """First merged-tag version whose snapshot already carried each obsolete label (F17-PM-06)."""
+    found = {}
+    for ver in sorted(set(_merged_tag_versions())):
+        run = subprocess.run(["git", "show", f"v{ver[0]}.{ver[1]}.{ver[2]}:tests/Crystal.UI.Tests/PublicApi.snapshot.txt"], cwd=ROOT, capture_output=True, text=True)
+        if run.returncode != 0:
+            continue
+        for base in _obsolete_bases(run.stdout):
+            found.setdefault(base, f"{ver[0]}.{ver[1]}.{ver[2]}")
+    if current_text is not None and current_version:
+        for base in _obsolete_bases(current_text):
+            found.setdefault(base, current_version)
+    return found
 
 
 _XKEY_RE = re.compile(r"""x:Key\s*=\s*["']([^"']+)["']""")
@@ -792,6 +834,11 @@ def check() -> int:
     elif distinct:
         # The current version's section is dated (published or about to be tagged) while [Unreleased] still
         # carries notes: the next version has to be opened by a bump first (round-5 F5-ARCH-02).
+        _heading_m = re.search(r"^## \[" + re.escape(distinct[0]) + r"\].*$", changelog, re.M)
+        if _heading_m and not re.search(r"\d{4}-\d{2}-\d{2}\s*$", _heading_m.group(0)):
+            print(f"CHANGELOG.md section for [{distinct[0]}] has no date — heading must be '## [{distinct[0]}] — YYYY-MM-DD' (the tag job rejects undated sections, round-17 F17-PM-04)")
+            ok = False
+
         dated = re.search(r"^## \[" + re.escape(distinct[0]) + r"\] — \d{4}-\d{2}-\d{2}", changelog, re.M)
         if dated and section(changelog, "## [Unreleased]").strip():
             print(
@@ -887,6 +934,11 @@ def check() -> int:
                 if _dep_missing:
                     print(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] but not named under '### Deprecated' (F16-PM-05): {', '.join(_dep_missing[:8])} - name every newly deprecated member/type in the Deprecated subsection of CHANGELOG.md [{distinct[0]}]")
                     ok = False
+                _dep_body = _subsection_body(_section, r"^###\s+Deprecated\b.*$")
+                _dep_noremoval = [n for n in _result["deprecated_names"] if not _bullet_states_removal(_dep_body, n)]
+                if _dep_noremoval:
+                    print(f"public API snapshot vs {_prev_tag}: newly deprecated member(s)/type(s) whose '### Deprecated' bullet states no removal version (F17-PM-06): {', '.join(_dep_noremoval[:8])} - state the removal version in the bullet (for example 'removal version 2.0.0') so the two-MINOR deprecation floor in docs/SEMVER.md is checkable")
+                    ok = False
             _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
             _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
             if _kind == "patch":
@@ -905,7 +957,7 @@ def check() -> int:
                 _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
                 _gen_mod = _ilu.module_from_spec(_spec)
                 _spec.loader.exec_module(_gen_mod)
-                _expected_inv = _gen_mod.generate(_new_text)
+                _expected_inv = _gen_mod.generate(_new_text, _first_deprecated_versions(_new_text, distinct[0]))
                 _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
                 if _actual_inv != _expected_inv:
                     print("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
@@ -928,6 +980,26 @@ def check() -> int:
                 if _kind == "major" and not _breaking_diff and not (set(_result["removed_names"]) & _inventory_names(_actual_inv)):
                     print(f"MAJOR release {distinct[0]} carries no breaking diff vs {_prev_tag} (F16-PM-04): a 2.0.0 must remove inventoried [Obsolete] entries (docs/2.0-REMOVALS.md) or carry a breaking API diff")
                     ok = False
+                if _kind == "major":
+                    _dep_first = _first_deprecated_versions(_new_text, distinct[0])
+                    _trains = sorted({(t[0], t[1]) for t in _merged_tag_versions()} | {_cur_t[:2]})
+                    _inv_now = _inventory_names(_actual_inv)
+                    _removed_set = set(_result["removed_names"])
+                    _floor_bad = []
+                    for _inv_name in sorted(_inv_now):
+                        _base = _inv_name.split("(")[0]
+                        if _inv_name not in _removed_set and _base not in _removed_set and _base.rsplit(".", 1)[-1] not in _removed_set:
+                            continue
+                        _dep_s = _dep_first.get(_base)
+                        if not _dep_s:
+                            continue
+                        _dep_t = tuple(int(p) for p in _dep_s.split("."))[:2]
+                        _elapsed = sum(1 for _t in _trains if _dep_t < _t < _cur_t[:2])
+                        if _elapsed < 2:
+                            _floor_bad.append(_inv_name)
+                    if _floor_bad:
+                        print(f"MAJOR release {distinct[0]} removes inventoried entries deprecated for fewer than two MINOR trains (F17-PM-06): {', '.join(_floor_bad[:8])} - the deprecation floor in docs/SEMVER.md requires at least two MINOR releases between first deprecation and removal")
+                        ok = False
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
             print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:

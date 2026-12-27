@@ -91,51 +91,7 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.name, .digest] | @tsv' > release-assets.tsv
-          python3 - "$version" <<'PYEOF'
-          import hashlib, json, pathlib, sys, zipfile
-          version = sys.argv[1]
-          expected = {
-              f"BIMSoftwareDev.Crystal.UI.{version}.nupkg",
-              f"BIMSoftwareDev.Crystal.UI.{version}.snupkg",
-              f"BIMSoftwareDev.Crystal.UI.Templates.{version}.nupkg",
-              f"Crystal.UI-{version}-sbom.cdx.json",
-          }
-          digests = {}
-          for line in open('release-assets.tsv'):
-              name, _, digest = line.rstrip('\n').partition('\t')
-              assert name not in digests, f"duplicate release asset name: {name}"
-              assert digest.startswith('sha256:') and len(digest) == 71 and all(c in '0123456789abcdef' for c in digest[7:]), f"release asset {name} has no SHA-256 digest in the release record (got {digest!r})"
-              digests[name] = digest.removeprefix('sha256:')
-          assert set(digests) == expected, f"asset set mismatch (floor >= v1.3.7; keep in sync with ci.yml's release step): extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
-          for name in sorted(expected):
-              p = pathlib.Path('artifacts') / name
-              assert p.is_file(), f"missing downloaded asset {name}"
-              actual = hashlib.sha256(p.read_bytes()).hexdigest()
-              assert actual == digests[name], f"SHA-256 mismatch for {name} (release record {digests[name]}, downloaded {actual})"
-          # The SBOM file hashes must match the downloaded packages byte for byte.
-          sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
-          files = {}
-          for c in sbom.get('components', []):
-              if c.get('type') != 'file':
-                  continue
-              hashes = {h.get('alg'): h.get('content') for h in c.get('hashes', [])}
-              assert 'SHA-256' in hashes, f"SBOM file component {c.get('name')} has no SHA-256 hash"
-              files[c['name']] = hashes['SHA-256']
-          for name, digest in digests.items():
-              if name.endswith('.cdx.json'):
-                  continue
-              assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
-          third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
-          expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
-          assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
-          for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
-              if 'Templates' in path.name:
-                  continue
-              with zipfile.ZipFile(path) as z:
-                  libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
-              assert libs == ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0'], (path, libs)
-          print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
-          PYEOF
+          python3 tools/verify_release_assets.py "$version"
 
       - name: Verify attestations and the SBOM
         env:
@@ -297,9 +253,12 @@ jobs:
             expectedHex="$(printf '%s' "$expected512" | base64 -d | od -An -tx1 | tr -d ' \n')"
             if [ "$actual512" != "$expectedHex" ]; then
               echo "::error::nuget.org package hash mismatch for $id $version (flat-container .sha512 does not match the served package)"
-            # Bind remote bytes to the attested local artifact (round-16 F16-OPS-01):
+              exit 1
+            fi
+            # Bind remote bytes to the attested local artifact (round-16 F16-OPS-01, round-17 F17-OPS-01):
             # --skip-duplicate makes presence + sidecar match tautological when the version
-            # already exists on nuget.org with different bytes.
+            # already exists on nuget.org with different bytes, so the local release asset
+            # must hash to the same SHA-512 on every run, not only on mismatch.
             localPkg="$(find artifacts -iname "$id.$version.nupkg" | head -n 1)"
             if [ -z "$localPkg" ]; then
               echo "::error::release artifact $id.$version.nupkg not found in artifacts - cannot bind the nuget.org bytes to the attested local package"
@@ -308,8 +267,6 @@ jobs:
             local512="$(sha512sum "$localPkg" | cut -d' ' -f1)"
             if [ "$local512" != "$expectedHex" ]; then
               echo "::error::nuget.org serves different bytes than the release asset for $id $version - investigate, do not re-push this version"
-              exit 1
-            fi
               exit 1
             fi
           done

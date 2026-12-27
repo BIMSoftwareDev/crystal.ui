@@ -12,6 +12,7 @@ doc, so a new deprecation cannot merge without regenerating the inventory.
 """
 from __future__ import annotations
 
+import re
 import pathlib
 import sys
 
@@ -57,7 +58,7 @@ def _group(lhs: str) -> str:
     return "Other"
 
 
-def generate(snapshot_text: str) -> str:
+def generate(snapshot_text: str, deprecation_versions=None) -> str:
     entries = _entries(snapshot_text)
     grouped = {}
     for entry in entries:
@@ -108,13 +109,16 @@ def generate(snapshot_text: str) -> str:
             if title == "CrystalThemeKeys alias constants" and "=" in detail:
                 successor = detail.rsplit("=", 1)[-1].strip()
                 suffix = f" Successor key `{successor}` stays."
-            lines.append(f"- {label} - \"{message}\"{suffix}")
+            base = f"{owner}.{name}"
+            dep_suffix = f" (deprecated since {deprecation_versions[base]})" if deprecation_versions and base in deprecation_versions else ""
+            lines.append(f"- {label} - \"{message}\"{suffix}{dep_suffix}")
     return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str]) -> int:
     text = SNAPSHOT.read_text(encoding="utf-8-sig")
-    expected = generate(text)
+    _ver_m = re.search(r'<Version>([^<]+)</Version>', (ROOT / 'src/Crystal.UI/Crystal.UI.csproj').read_text(encoding='utf-8-sig'))
+    expected = generate(text, bv._first_deprecated_versions(text, _ver_m.group(1) if _ver_m else None))
     if len(argv) == 2 and argv[1] == "--check":
         actual = OUTPUT.read_text(encoding="utf-8-sig").replace("\r\n", "\n") if OUTPUT.exists() else ""
         if actual != expected:

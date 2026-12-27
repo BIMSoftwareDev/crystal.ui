@@ -119,7 +119,7 @@ them, and inventories that measured name-mentions instead of execution):
 
 ## Deprecation procedure
 
-1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`. The release gate requires a `### Deprecated` CHANGELOG entry for the transition, and every member promised removal in 2.0 is inventoried in [2.0-REMOVALS.md](2.0-REMOVALS.md).
+1. Mark the member `[Obsolete("Reason. Use <replacement>. Removal in 2.0.")]`. The release gate requires a `### Deprecated` CHANGELOG entry for the transition, and every member promised removal in 2.0 is inventoried in [2.0-REMOVALS.md](2.0-REMOVALS.md) with the version it was deprecated since; the Deprecated bullet must state the removal version, and the release gate refuses a MAJOR removal when fewer than two MINOR trains elapsed since the first deprecation (round-17 F17-PM-06).
 2. No `Crystal.Brush.Deprecated`-style markers exist: keep the old theme key in place.
 3. Keep it for at least two MINOR releases; the deprecation entry records the earliest version
    it may be removed in (the removal-version promise replaces any calendar term, which release

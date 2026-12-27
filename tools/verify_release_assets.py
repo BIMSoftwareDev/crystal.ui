@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Verify downloaded release assets against the release record.
+
+Moved out of publish.yml's inline heredoc (round-17 F17-OPS-03) so the verifier is covered by
+tools/test_verify_release_assets.py instead of first running at dispatch time. Contract unchanged:
+argv[1] is the version; release-assets.tsv and artifacts/ are read from the current directory.
+"""
+from __future__ import annotations
+
+
+def main() -> int:
+    import hashlib, json, pathlib, sys, zipfile
+    version = sys.argv[1]
+    expected = {
+        f"BIMSoftwareDev.Crystal.UI.{version}.nupkg",
+        f"BIMSoftwareDev.Crystal.UI.{version}.snupkg",
+        f"BIMSoftwareDev.Crystal.UI.Templates.{version}.nupkg",
+        f"Crystal.UI-{version}-sbom.cdx.json",
+    }
+    digests = {}
+    for line in open('release-assets.tsv'):
+        name, _, digest = line.rstrip('\n').partition('\t')
+        assert name not in digests, f"duplicate release asset name: {name}"
+        assert digest.startswith('sha256:') and len(digest) == 71 and all(c in '0123456789abcdef' for c in digest[7:]), f"release asset {name} has no SHA-256 digest in the release record (got {digest!r})"
+        digests[name] = digest.removeprefix('sha256:')
+    assert set(digests) == expected, f"asset set mismatch (floor >= v1.3.7; keep in sync with ci.yml's release step): extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
+    for name in sorted(expected):
+        p = pathlib.Path('artifacts') / name
+        assert p.is_file(), f"missing downloaded asset {name}"
+        actual = hashlib.sha256(p.read_bytes()).hexdigest()
+        assert actual == digests[name], f"SHA-256 mismatch for {name} (release record {digests[name]}, downloaded {actual})"
+    # The SBOM file hashes must match the downloaded packages byte for byte.
+    sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
+    files = {}
+    for c in sbom.get('components', []):
+        if c.get('type') != 'file':
+            continue
+        hashes = {h.get('alg'): h.get('content') for h in c.get('hashes', [])}
+        assert 'SHA-256' in hashes, f"SBOM file component {c.get('name')} has no SHA-256 hash"
+        files[c['name']] = hashes['SHA-256']
+    for name, digest in digests.items():
+        if name.endswith('.cdx.json'):
+            continue
+        assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
+    third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
+    expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
+    assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
+    for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
+        if 'Templates' in path.name:
+            continue
+        with zipfile.ZipFile(path) as z:
+            libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
+        assert libs == ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0'], (path, libs)
+    print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

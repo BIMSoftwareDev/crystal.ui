@@ -97,7 +97,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
 **Moving a tag (round-14 F14-PM-05):** a release tag may move only after a failed tag run and
 before any GitHub Release has been created for it — never after publication, because the release
 assets and attestations bind to the tag target. Record every move (old -> new target, failed run
-id) in the round progress entry and the version's CHANGELOG entry.
+id) in the round progress entry and the version's CHANGELOG entry. The CHANGELOG half applies to the version's section while it is still current; for older shipped versions append the one-line move note to that version's section (recorded for 1.34.0 and 1.35.0 in round 17, F17-PM-05).
 
 **Recovering a failed tag run (round-14 F14-OPS-02):** use a FULL rerun, never a `--failed`-only
 rerun across the pack-build -> pack-release artifact boundary (attempt-scoped artifacts would

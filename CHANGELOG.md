@@ -19,7 +19,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - CrystalWindow banner configure ordering (round-17 F17-CMP-05): the new banner configure callback now runs before the previous banner completion callback fires, so a throwing configure leaves the previous banner displayed with its callback still armed instead of completing it.
 - Converter culture contract (round-17 F17-I18N-01/02): `MathConverter` and `BrushOpacityConverter` parse their XAML-authored `ConverterParameter` invariantly, so `0.5` means one half in comma-decimal cultures too, while bound values keep the binding culture; `docs/LOCALIZATION.md` now documents that WPF supplies the element `Language` culture (en-US by default) and the library never overrides it.
 
-Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52132080169 (coverage 63.7/59.7/59.3; headrooms icons 2.6×, theme 2.0×, window 4.9×, cards-create 3.8×, cards-resize 2.3×, theme-switch 1.2×, geometry 11.4×, show 5.7×, treeview-settle 8.3×).
+Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52132080169 (coverage 63.7/59.7/59.3; headrooms icons 2.6×, theme 2.0×, window 4.9×, cards-create 3.8×, cards-resize 2.3×, theme-switch 1.2×, geometry 11.4×, show 5.7×, treeview-settle 8.3×). Tag `v1.35.0` was moved `461bd9f` -> `0d1ff9d` before any GitHub Release existed (first tag run 52133451424 failed in Pack on SBOM file licences; attempt 1 also hit the theme-switch flake at SetTheme-only 77.3/84.3 ms) - the shipped packages come from the moved tag.
 
 ## [1.34.0] — 2026-12-27
 
@@ -44,7 +44,7 @@ Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52132080169 (c
 - Preview and screenshot fidelity (round-16 F16-UXW-01..04): the sample previews, composites and rendered screenshots now match the live XAML tooltips verbatim, the canonical window titles and the actual button states (including the demo-only simulated-results disclosure), and the README screenshot alt texts name the actual demo pages, sample windows and composites in all 12 READMEs.
 - Provenance honesty (round-16 F16-UP-01/08/09, F16-I18N-01): NOTICE.md documents the manual Lucide snapshot procedure and the Feather-derived component rationale, UPSTREAM.md records the license completion, a missing icon now traces a one-time warning instead of rendering nothing silently, and the deferred template-localization decision is reaffirmed with a review date in the localization docs.
 
-Gate totals 622/571/548, LogicTests 66. PERF re-recorded from run 52088619922 (coverage 63.3/59.3/58.7; headrooms icons 2.4×, theme 2.9×, window 8.5×, cards-create 3.9×, cards-resize 2.6×, theme-switch 1.7×, geometry 8.3×, show 5.1×, treeview-settle 11.1×).
+Gate totals 622/571/548, LogicTests 66. PERF re-recorded from run 52088619922 (coverage 63.3/59.3/58.7; headrooms icons 2.4×, theme 2.9×, window 8.5×, cards-create 3.9×, cards-resize 2.6×, theme-switch 1.7×, geometry 8.3×, show 5.1×, treeview-settle 11.1×). Tag `v1.34.0` was moved `c80352f` -> `baab71b` before any GitHub Release existed (first tag run 52090212827 failed in SBOM with empty generated ids) - the shipped packages come from the moved tag.
 
 ## [1.33.1] — 2026-12-27
 

@@ -9,9 +9,10 @@ PowerShell parser, so a broken workflow script fails before a tag exists.
 Stdlib-only mini-parser: it understands the `jobs:` -> job -> steps shape of this repository's
 workflows (literal/folded block scalars and single-line runs, step/job indentation). A step is
 PowerShell when it says `shell: pwsh`, or when it has no shell and its job runs on a Windows
-runner (the GitHub default there). Bash steps are ignored.
+runner (the GitHub default there). With --bash, the complementary set
+(bash/sh steps and non-Windows defaults) is extracted as .sh instead (round-17 F17-OPS-03).
 
-Usage: python tools/extract_workflow_pwsh.py <output-dir> <workflow.yml> [<workflow2.yml> ...]
+Usage: python tools/extract_workflow_pwsh.py [--bash] <output-dir> <workflow.yml> [<workflow2.yml> ...]
 Writes <workflow-stem>-NNN.ps1 files plus manifest.txt; prints the extracted count.
 """
 from __future__ import annotations
@@ -108,38 +109,52 @@ def _is_pwsh(step_lines: list[str], runs_on: str) -> bool:
             return m.group(1).strip('\'"') == 'pwsh'
     return 'windows' in runs_on
 
+def _is_bash(step_lines: list[str], runs_on: str) -> bool:
+    for line in step_lines:
+        m = re.match(r'^\s*shell:\s*(\S+)', line)
+        if m:
+            return m.group(1).strip('\'"') in ('bash', 'sh')
+    return 'windows' not in runs_on
 
-def extract(workflow: Path, out_dir: Path) -> int:
+
+def extract(workflow: Path, out_dir: Path, bash: bool = False) -> int:
     lines = workflow.read_text(encoding='utf-8-sig').replace('\r\n', '\n').split('\n')
     count = 0
     manifest: list[str] = []
     for runs_on, step_lines in _steps(lines):
-        if not _is_pwsh(step_lines, runs_on):
+        if bash:
+            if not _is_bash(step_lines, runs_on):
+                continue
+        elif not _is_pwsh(step_lines, runs_on):
             continue
         block = _run_block(step_lines)
         if block is None or block.strip() == '':
             continue
         count += 1
-        name = f'{workflow.stem}-{count:03d}.ps1'
+        name = f'{workflow.stem}-{count:03d}.' + ('sh' if bash else 'ps1')
         (out_dir / name).write_text(block + '\n', encoding='utf-8')
         manifest.append(name)
     return count, manifest
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    bash = bool(args and args[0] == '--bash')
+    if bash:
+        args.pop(0)
+    if len(args) < 2:
         print(__doc__, file=sys.stderr)
         return 2
-    out_dir = Path(sys.argv[1])
+    out_dir = Path(args[0])
     out_dir.mkdir(parents=True, exist_ok=True)
     total = 0
     manifest: list[str] = []
-    for arg in sys.argv[2:]:
-        n, names = extract(Path(arg), out_dir)
+    for arg in args[1:]:
+        n, names = extract(Path(arg), out_dir, bash=bash)
         total += n
         manifest.extend(names)
     (out_dir / 'manifest.txt').write_text('\n'.join(manifest) + '\n', encoding='utf-8')
-    print(f'extracted {total} pwsh run block(s) to {out_dir}')
+    print(f'extracted {total} {"bash" if bash else "pwsh"} run block(s) to {out_dir}')
     return 0
 
 

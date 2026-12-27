@@ -458,7 +458,7 @@ def _migration_region(text: str):
 
 def _merged_tag_versions() -> list[tuple[int, int, int]]:
     run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
     if run.returncode != 0:
         return []
     out = []
@@ -488,7 +488,7 @@ def _first_deprecated_versions(current_text=None, current_version=None) -> dict:
     """First merged-tag version whose snapshot already carried each obsolete label (F17-PM-06)."""
     found = {}
     for ver in sorted(set(_merged_tag_versions())):
-        run = subprocess.run(["git", "show", f"v{ver[0]}.{ver[1]}.{ver[2]}:tests/Crystal.UI.Tests/PublicApi.snapshot.txt"], cwd=ROOT, capture_output=True, text=True)
+        run = subprocess.run(["git", "show", f"v{ver[0]}.{ver[1]}.{ver[2]}:tests/Crystal.UI.Tests/PublicApi.snapshot.txt"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
         if run.returncode != 0:
             continue
         for base in _obsolete_bases(run.stdout):
@@ -539,7 +539,7 @@ def _theme_key_fingerprints(text: str):
         return (local(elem.tag), attrs, body, children)
 
     try:
-        root = ET.fromstring(_strip_html_comments(text).encode('utf-8'))
+        root = ET.fromstring(_strip_html_comments(text).lstrip(chr(65279)).encode('utf-8'))
     except ET.ParseError:
         return {}
     values = {}
@@ -571,7 +571,7 @@ def _theme_key_diff(prev_tag: str):
     fingerprint differs (round-17 F17-PM-02: a recoloured token is consumer-observable,
     so it counts at bump level like an addition)."""
     listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", prev_tag, "--", "src/Crystal.UI/Themes"],
-                            cwd=ROOT, capture_output=True, text=True)
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
     if listed.returncode != 0:
         return None
     old_keys = set()
@@ -580,7 +580,7 @@ def _theme_key_diff(prev_tag: str):
         path = path.strip()
         if not path.endswith(".xaml"):
             continue
-        shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
         if shown.returncode == 0:
             old_keys |= _theme_keys_in(shown.stdout)
             _collect_fingerprints(old_values, _theme_key_fingerprints(shown.stdout))
@@ -795,12 +795,12 @@ def check() -> int:
             if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
                 print(f"note: published-stamp evidence for {_tname} not probed - CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 waiver (F16-PM-02)")
                 continue
-            _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True)
+            _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
             _expected_sha = _peeled.stdout.strip() if _peeled.returncode == 0 else ""
             _run_data = {}
             _gh_path = shutil.which("gh")
             if _gh_path and _run_id:
-                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName"], cwd=ROOT, capture_output=True, text=True)
+                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 if _gr.returncode == 0:
                     try:
                         _run_data = json.loads(_gr.stdout)
@@ -893,7 +893,7 @@ def check() -> int:
                     if re.match(r"\s*[-*]\s+\S", l)]
 
         _prev_tag = None
-        _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True)
+        _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
         if _tags_run.returncode == 0:
             _cands = []
             for _tag in _tags_run.stdout.splitlines():
@@ -905,7 +905,7 @@ def check() -> int:
             if _cands:
                 _prev_tag = max(_cands)[1]
         _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
-        _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True) if _prev_tag else None
+        _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig") if _prev_tag else None
         if _prev_tag and _show is not None and _show.returncode == 0:
             _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
             _new_text = (ROOT / _snap_path).read_text(encoding="utf-8-sig")
@@ -976,7 +976,7 @@ def check() -> int:
                 if _actual_inv != _expected_inv:
                     print("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
                     ok = False
-                _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True)
+                _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 if _old_inv_run.returncode != 0:
                     print(f"docs/2.0-REMOVALS.md at {_prev_tag} could not be read (F16-PM-05) - run --check from a full checkout with tags")
                     ok = False
@@ -1039,19 +1039,19 @@ def check() -> int:
     else:
         recorded = commit_match.group(1)
         verified = subprocess.run(["git", "rev-parse", "--verify", recorded + "^{commit}"],
-                                  cwd=ROOT, capture_output=True, text=True)
+                                  cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
         if verified.returncode != 0:
             print(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
             ok = False
         else:
             def _diff_names(*paths):
                 run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
-                                     cwd=ROOT, capture_output=True, text=True)
+                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 return [line for line in run.stdout.splitlines() if line]
 
             def _diff_lines(path):
                 run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
-                                     cwd=ROOT, capture_output=True, text=True)
+                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 return [line for line in run.stdout.splitlines()
                         if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
 
@@ -1103,13 +1103,13 @@ def check() -> int:
                 _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha"]
                 _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
                 if not _repo_slug:
-                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True)
+                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                     _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
                     if _slug_m:
                         _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
                 if _repo_slug:
                     _gh_args += ["--repo", _repo_slug]
-                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True)
+                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 _gh_ok = False
                 if _gh.returncode == 0:
                     try:

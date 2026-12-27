@@ -471,6 +471,12 @@ class ThemeDiffSetTests(unittest.TestCase):
         new = {"K": {("Brush", (("Color", "green"),), "", ())}}
         self.assertEqual(bv._theme_value_changes(old, new), ["K"])
 
+    def test_fingerprints_ignore_leading_bom(self):
+        ns = 'xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'
+        plain = f"<SolidColorBrush {ns} x:Key=\"K\" Color=\"#FFF\" />"
+        self.assertEqual(bv._theme_key_fingerprints(chr(65279) + plain), bv._theme_key_fingerprints(plain))
+        self.assertIn("K", bv._theme_key_fingerprints(chr(65279) + plain))
+
 
 if __name__ == "__main__":
     unittest.main()

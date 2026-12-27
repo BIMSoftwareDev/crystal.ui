@@ -16,7 +16,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Generated Revit plugin template warning (round-17 F17-CON-07): `ClashSearchHandler._disposed` is now accessed only through `Volatile.Read`/`Volatile.Write` (the `volatile` modifier itself caused CS0420 on the by-ref write), so generated projects build without the template's own warning. Regenerate the plugin project or port the declaration and read lines.
 - Release record completed (round-17 F17-PM-05): the `[1.34.0]` and `[1.35.0]` CHANGELOG sections now record their pre-publication tag moves as `docs/RELEASE.md` requires, alongside the round-report entries.
 
-Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52137318091 (coverage 63.7/59.8/59.3; headrooms icons 2.8×, theme 2.1×, window 7.6×, cards-create 4.1×, cards-resize 2.4×, theme-switch 1.2×, geometry 11.4×, show 7.5×, treeview-settle 8.8×).
+Gate totals 634/583/560, LogicTests 66. PERF re-recorded from run 52137318091 (coverage 63.7/59.8/59.3; headrooms icons 2.8×, theme 2.1×, window 7.6×, cards-create 4.1×, cards-resize 2.4×, theme-switch 1.2×, geometry 11.4×, show 7.5×, treeview-settle 8.8×). Tag `v1.35.1` was moved `9576ce2` before any GitHub Release existed (first tag run 52141168264 failed in Pack: the checker's git-show decoding followed the locale encoding in the pack job, so BOM-carrying scheme files fingerprinted empty; fixed by explicit utf-8-sig decoding) - the shipped packages come from the moved tag.
 
 ## [1.35.0] — 2026-12-27
 

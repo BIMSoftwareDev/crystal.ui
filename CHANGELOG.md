@@ -18,6 +18,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Contrast audit pinning (round-18 F18-DSGN-06): tools/contrast_audit.py now fails when a new pair enters the WARN headroom band or the paired/exempt counts drift from the pinned per-scheme counts, instead of only printing the drift.
 - Upstream record (round-18 F18-UP-01): docs/UPSTREAM.md last-checked date refreshed to 2026-12-28 (upstream re-verified by ls-remote at the db199fad3ea3 baseline, zero drift). The NuGet name-collision disclosure (F18-UP-02) stands until the fork id first publishes.
+- Tag `v1.37.3` points at `921ce9e` — moved twice from the Release commit `80eac36`: first to `813df62` after tag run 52246519955 failed in pack-publish Setup .NET (the job had no checkout for global.json; the incomplete GitHub Release was deleted before the move), then to `921ce9e` after tag run 52247419815 failed only the PERF currency check (the checkout lines are a measurement input; no GitHub Release existed at that move). The first move also recreated the tag lightweight by mistake, which tag run 52248126306 caught; the tag was recreated annotated at the same commit `921ce9e` before the final green tag run 52248760881.
 
 ## [1.37.2] — 2026-12-28
 

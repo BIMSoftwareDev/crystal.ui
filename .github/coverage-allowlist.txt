@@ -5,8 +5,6 @@ net8	Crystal.UI.Controls.CrystalWindows
 net8	Crystal.UI.Controls.DialogHost
 net8	Crystal.UI.Controls.DividerAutomationPeer
 net8	Crystal.UI.Controls.ElevationRadiusConverter
-net8	Crystal.UI.Controls.HintProxyFabric/PasswordBoxHintProxy
-net8	Crystal.UI.Controls.HintProxyFabric/TextBoxHintProxy
 net8	Crystal.UI.Controls.NotSelectableNavigationItem
 net8	Crystal.UI.Controls.PackIconImageExtension
 net8	Crystal.UI.Controls.PackIconKindExtensions
@@ -58,8 +56,6 @@ net10	Crystal.UI.Controls.CrystalWindows
 net10	Crystal.UI.Controls.DialogHost
 net10	Crystal.UI.Controls.DividerAutomationPeer
 net10	Crystal.UI.Controls.ElevationRadiusConverter
-net10	Crystal.UI.Controls.HintProxyFabric/PasswordBoxHintProxy
-net10	Crystal.UI.Controls.HintProxyFabric/TextBoxHintProxy
 net10	Crystal.UI.Controls.NotSelectableNavigationItem
 net10	Crystal.UI.Controls.PackIconImageExtension
 net10	Crystal.UI.Controls.PackIconKindExtensions
@@ -111,8 +107,6 @@ net48	Crystal.UI.Controls.CrystalWindows
 net48	Crystal.UI.Controls.DialogHost
 net48	Crystal.UI.Controls.DividerAutomationPeer
 net48	Crystal.UI.Controls.ElevationRadiusConverter
-net48	Crystal.UI.Controls.HintProxyFabric/PasswordBoxHintProxy
-net48	Crystal.UI.Controls.HintProxyFabric/TextBoxHintProxy
 net48	Crystal.UI.Controls.NotSelectableNavigationItem
 net48	Crystal.UI.Controls.PackIconExtension
 net48	Crystal.UI.Controls.PackIconImageExtension

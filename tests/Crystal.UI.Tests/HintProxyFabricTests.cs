@@ -55,6 +55,125 @@ public class HintProxyFabricTests
         }
     }
 
+    private sealed class ThrowingHintProxy : IHintProxy
+    {
+        public bool IsLoaded => true;
+
+        public bool IsVisible => throw new InvalidOperationException("poisoned IsVisible");
+
+        public bool IsEmpty() => throw new InvalidOperationException("poisoned IsEmpty");
+
+        public bool IsFocused() => throw new InvalidOperationException("poisoned IsFocused");
+
+        public void Dispose()
+        {
+        }
+
+        public event EventHandler? ContentChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? IsVisibleChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? Loaded
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? FocusedChanged
+        {
+            add { }
+            remove { }
+        }
+    }
+
+    private sealed class CountingDisposeProxy : IHintProxy
+    {
+        public int DisposeCount;
+
+        public bool IsLoaded => true;
+
+        public bool IsVisible => true;
+
+        public bool IsEmpty() => true;
+
+        public bool IsFocused() => false;
+
+        public void Dispose() => DisposeCount++;
+
+        public event EventHandler? ContentChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? IsVisibleChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? Loaded
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? FocusedChanged
+        {
+            add { }
+            remove { }
+        }
+    }
+
+    /// <summary>Round-19 F19-ARCH-05: a consumer proxy whose members throw is
+    /// traced and falls back to the fabric checks on the target.</summary>
+    [Fact]
+    public void SmartHint_tolerates_a_proxy_whose_members_throw()
+    {
+        StaRunner.Run(() =>
+        {
+            var target = new TextBox();
+            var hint = new SmartHint { Target = target, Hint = "hint" };
+
+            var ex = Record.Exception(() => hint.HintProxy = new ThrowingHintProxy());
+            Assert.Null(ex);
+            Assert.True(hint.IsContentNullOrEmpty);
+
+            target.Text = "x";
+            ex = Record.Exception(() => hint.HintProxy = new ThrowingHintProxy());
+            Assert.Null(ex);
+            Assert.False(hint.IsContentNullOrEmpty);
+        });
+    }
+
+    /// <summary>Round-19 F19-ARCH-06: SmartHint never disposes an externally
+    /// supplied proxy, on replacement or on clearing it.</summary>
+    [Fact]
+    public void SmartHint_never_disposes_an_externally_supplied_proxy()
+    {
+        StaRunner.Run(() =>
+        {
+            var hint = new SmartHint { Hint = "hint" };
+            var first = new CountingDisposeProxy();
+            var second = new CountingDisposeProxy();
+
+            hint.HintProxy = first;
+            hint.HintProxy = second;
+            hint.HintProxy = null;
+
+            Assert.Equal(0, first.DisposeCount);
+            Assert.Equal(0, second.DisposeCount);
+        });
+    }
+
     private static int BuilderCount()
     {
         var field = typeof(HintProxyFabric).GetField("_builders", BindingFlags.NonPublic | BindingFlags.Static);

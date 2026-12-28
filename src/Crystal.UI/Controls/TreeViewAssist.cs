@@ -89,8 +89,22 @@ namespace Crystal.UI.Controls
             internal static object? BoxNullable(bool? value) => value.HasValue ? (value.Value ? TrueBox : FalseBox) : null;
         }
 
-        [ThreadStatic]
-        private static bool _isCascadingCheckState;
+        // Round-19 F19-CMP-05: the cascade guard is per TreeView (keyed weakly),
+        // not process-wide: a cascade running in one tree must not silently drop
+        // a reentrant cascade or check command in another tree on this thread.
+        private sealed class CascadeGuardState
+        {
+            public bool IsCascading { get; set; }
+        }
+
+        private static readonly ConditionalWeakTable<TreeView, CascadeGuardState> _cascadeGuards = new();
+
+        private static readonly CascadeGuardState _detachedCascadeGuard = new();
+
+        private static CascadeGuardState GetCascadeGuard(TreeView? treeView)
+            => treeView is null
+                ? _detachedCascadeGuard
+                : _cascadeGuards.GetValue(treeView, static _ => new CascadeGuardState());
 
         [ThreadStatic]
         private static bool _isBringingHeaderIntoView;
@@ -606,6 +620,13 @@ namespace Crystal.UI.Controls
             // reference earns a fresh frontier pass like a collection change does.
             public object? LastItemsSource { get; set; }
 
+            // Signature of the last exhausted-frontier walk (round-19 F19-PERF-01):
+            // a LayoutUpdated retry while exhausted re-walks only when the
+            // realized container count or the ItemsSource changed since then.
+            public int LastExhaustedWalkContainerCount { get; set; } = -1;
+
+            public object? LastExhaustedWalkItemsSource { get; set; }
+
             public void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
             {
                 // New data may make the target reachable: allow one fresh frontier
@@ -799,6 +820,24 @@ namespace Crystal.UI.Controls
             // is a retry worthwhile (round-14 F14-CMP-05). No layout, no retry, no spin.
             if (sender is TreeView treeView && treeView.GetValue(_pendingSelectedItemProperty) is not null)
             {
+                // Round-19 F19-PERF-01: while the frontier is exhausted, a layout
+                // pass re-walks only when the realized container count or the
+                // ItemsSource changed since the last exhausted walk; collection
+                // and generator signals still drive fresh attempts directly.
+                if ((bool)treeView.GetValue(_pendingFrontierExhaustedProperty)
+                    && _pendingRetryHooks.TryGetValue(treeView, out var hook))
+                {
+                    var containerCount = EnumerateRealizedContainers(treeView).Count();
+                    if (containerCount == hook.LastExhaustedWalkContainerCount
+                        && ReferenceEquals(treeView.ItemsSource, hook.LastExhaustedWalkItemsSource))
+                    {
+                        return;
+                    }
+
+                    hook.LastExhaustedWalkContainerCount = containerCount;
+                    hook.LastExhaustedWalkItemsSource = treeView.ItemsSource;
+                }
+
                 TryApplyPendingSelection(treeView);
             }
         }

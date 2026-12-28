@@ -415,6 +415,14 @@ namespace Crystal.UI.Controls
                 oldItems.CollectionChanged -= ItemsCollectionChanged;
             }
 
+            // Round-19 F19-ARCH-02: while unloaded the new collection is neither
+            // observed nor materialized; LoadedHandler subscribes the current
+            // Items and inits on load, matching the unload-side unsubscribe.
+            if (!IsLoaded)
+            {
+                return;
+            }
+
             if (newValue is INotifyCollectionChanged newItems)
             {
                 newItems.CollectionChanged += ItemsCollectionChanged;

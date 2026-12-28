@@ -164,6 +164,21 @@ namespace Crystal.UI.Controls
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusPopup));
         }
 
+        // Round-19 F19-A11Y-03: focus returns only to an element that is still
+        // visible, enabled and focusable at dispatch time; a removed, hidden or
+        // disabled element falls back to the host instead of a bare Focus() call
+        // on a dead element.
+        private bool TryRestoreFocus(object elementToRestore)
+        {
+            if (elementToRestore is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } uiElement
+                && uiElement.Focus())
+            {
+                return true;
+            }
+
+            return Focus();
+        }
+
         private void HandleClosed()
         {
             _isCoverMouseDown = false;
@@ -238,7 +253,7 @@ namespace Crystal.UI.Controls
 
             if (!IsRestoreFocusDisabled && elementToRestore is not null)
             {
-                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => elementToRestore.Focus()));
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => TryRestoreFocus(elementToRestore)));
             }
 
             CommandManager.InvalidateRequerySuggested();

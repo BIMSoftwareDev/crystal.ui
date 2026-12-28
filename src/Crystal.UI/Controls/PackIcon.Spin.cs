@@ -45,7 +45,7 @@ namespace Crystal.UI.Controls
                 new FrameworkPropertyMetadata(1.0, OnSpinParameterChanged, CoerceSpinDuration),
                 IsValidFiniteDouble);
 
-        /// <summary>Duration of one full revolution in seconds (default <c>1.0</c>).</summary>
+        /// <summary>Duration of one full revolution in seconds (default <c>1.0</c>); coerced into the 0.05 to 3600 seconds range.</summary>
         public double SpinDuration
         {
             get => (double)GetValue(SpinDurationProperty);
@@ -90,10 +90,21 @@ namespace Crystal.UI.Controls
             set => SetValue(SpinEasingFunctionProperty, value);
         }
 
+        private const double MaxSpinDurationSeconds = 3600.0;
+
         private static object CoerceSpinDuration(DependencyObject d, object baseValue)
         {
             var val = (double)baseValue;
-            return val < 0.05 ? 0.05 : val;
+
+            // Round-19 F19-CMP-02: non-finite values are rejected by the
+            // registration validator before coercion, but a huge finite value
+            // would overflow TimeSpan.FromSeconds on first spin use; clamp it.
+            if (val < 0.05)
+            {
+                return 0.05;
+            }
+
+            return val > MaxSpinDurationSeconds ? MaxSpinDurationSeconds : val;
         }
 
         private static void OnSpinChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

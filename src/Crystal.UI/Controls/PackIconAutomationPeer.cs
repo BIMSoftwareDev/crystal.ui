@@ -8,11 +8,9 @@ using System.Windows.Shapes;
 
 namespace Crystal.UI.Controls
 {
-    /// <summary>Exposes a <c>PackIcon</c> to accessibility tools as an image named after the icon it shows.</summary>
+    /// <summary>Exposes a <c>PackIcon</c> to accessibility tools as an image; an unnamed icon is decorative and stays out of the control tree.</summary>
     public sealed class PackIconAutomationPeer(PackIcon owner) : FrameworkElementAutomationPeer(owner)
     {
-        private PackIcon IconOwner => (PackIcon)Owner;
-
         /// <summary>Returns the class name reported for the icon to accessibility tools.</summary>
         protected override string GetClassNameCore() => nameof(PackIcon);
 
@@ -23,16 +21,10 @@ namespace Crystal.UI.Controls
         /// <summary>Returns false, because the icon is not exposed as a content element of the automation tree.</summary>
         protected override bool IsContentElementCore() => false;
 
-        /// <summary>Returns the automation name of the icon: the explicitly set name, or the name of the icon kind it shows.</summary>
-        protected override string GetNameCore()
-        {
-            var name = base.GetNameCore();
-            if (!string.IsNullOrEmpty(name))
-                return name;
+        /// <summary>Returns true only when an explicit automation name is set (round-19 F19-A11Y-01: decorative by default).</summary>
+        protected override bool IsControlElementCore() => !string.IsNullOrEmpty(base.GetNameCore());
 
-            return IconOwner.Kind == PackIconKind.None
-                ? string.Empty
-                : IconOwner.Kind.ToString();
-        }
+        /// <summary>Returns the explicitly set automation name, or an empty name when none is set: an unnamed decorative icon never announces its English kind identifier.</summary>
+        protected override string GetNameCore() => base.GetNameCore() ?? string.Empty;
     }
 }

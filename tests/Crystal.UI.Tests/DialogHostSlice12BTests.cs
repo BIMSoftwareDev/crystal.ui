@@ -212,4 +212,44 @@ public class DialogHostSlice12BTests
             Assert.Null(showTask.Result);
         });
     }
+
+    /// <summary>Round-19 F19-A11Y-03: focus restore is judged at dispatch time;
+    /// when the invoking element was removed while the dialog was open, focus
+    /// falls back to the host instead of firing on the dead element.</summary>
+    [Fact]
+    public void Restore_focus_falls_back_to_the_host_when_the_invoker_was_removed()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var button = new Button { Content = "Invoke" };
+            var panel = new StackPanel { Children = { button } };
+            var host = new DialogHost();
+            panel.Children.Add(host);
+            var window = new Window { Content = panel, Width = 800, Height = 600 };
+            window.Show();
+            window.Activate();
+            try
+            {
+                PumpUntil(() => button.IsLoaded && host.IsLoaded, "the window content is loaded");
+                button.Focus();
+                Assert.Same(button, System.Windows.Input.Keyboard.FocusedElement);
+
+                var showTask = host.ShowInternalAsync("content", null, null, null, CancellationToken.None);
+                PumpUntil(() => host.IsOpen, "the dialog opens");
+
+                panel.Children.Remove(button);
+                host.CurrentSession!.Close("done");
+                PumpUntil(() => showTask.IsCompleted, "the dialog closes after the invoker was removed");
+                PumpUntil(
+                    () => ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, host),
+                    "focus falls back to the dialog host");
+                Assert.Same(host, System.Windows.Input.Keyboard.FocusedElement);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
 }

@@ -545,17 +545,7 @@ namespace Crystal.UI.Controls
             popupBox.CoerceValue(ToolTipService.IsEnabledProperty);
             popupBox.UpdateLayoutUpdatedSubscription();
 
-            if (popupBox.PopupMode == PopupBoxPopupMode.Click)
-            {
-                if (isOpen)
-                {
-                    Mouse.Capture(popupBox, CaptureMode.SubTree);
-                }
-                else if (ReferenceEquals(Mouse.Captured, popupBox))
-                {
-                    Mouse.Capture(null);
-                }
-            }
+            popupBox.SyncPopupMouseCapture();
 
             if (popupBox.IsUnfurlAnimationEnabled)
                 popupBox.AnimateChildrenIn(!isOpen);
@@ -618,7 +608,29 @@ namespace Crystal.UI.Controls
             => ((PopupBox)d)._popup?.RefreshPosition();
 
         private static void OnPopupModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-            => ((PopupBox)d).UpdateLayoutUpdatedSubscription();
+        {
+            var popupBox = (PopupBox)d;
+            popupBox.UpdateLayoutUpdatedSubscription();
+
+            // Round-19 F19-CMP-03: a mode switch while open reconciles the
+            // click-outside mouse capture with the new mode.
+            popupBox.SyncPopupMouseCapture();
+        }
+
+        private void SyncPopupMouseCapture()
+        {
+            if (IsPopupOpen && PopupMode == PopupBoxPopupMode.Click)
+            {
+                if (!ReferenceEquals(Mouse.Captured, this))
+                {
+                    Mouse.Capture(this, CaptureMode.SubTree);
+                }
+            }
+            else if (ReferenceEquals(Mouse.Captured, this))
+            {
+                Mouse.Capture(null);
+            }
+        }
 
         private static void OnClosePopupCommandExecuted(object sender, ExecutedRoutedEventArgs e)
         {

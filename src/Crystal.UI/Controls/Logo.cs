@@ -127,6 +127,15 @@ namespace Crystal.UI.Controls
             /// <summary>Returns the automation control type of the logo, which is an image.</summary>
             protected override AutomationControlType GetAutomationControlTypeCore() =>
                 AutomationControlType.Image;
+
+            /// <summary>Returns false: the logo is a decorative header mark, not a content element.</summary>
+            protected override bool IsContentElementCore() => false;
+
+            /// <summary>Returns true only when an explicit automation name is set (round-19 F19-A11Y-01 rule).</summary>
+            protected override bool IsControlElementCore() => !string.IsNullOrEmpty(base.GetNameCore());
+
+            /// <summary>Returns the explicitly set automation name, or an empty name when none is set (round-19 F19-A11Y-01 rule).</summary>
+            protected override string GetNameCore() => base.GetNameCore() ?? string.Empty;
         }
     }
 }

@@ -103,6 +103,8 @@ public class StartupPerformanceTests
     /// as the row budget.</summary>
     private const long TreeViewCharterMs = 250;
 
+    private const long TreeViewCascadeBudgetMs = 750;
+
     private readonly ITestOutputHelper _output;
 
     public StartupPerformanceTests(ITestOutputHelper output) => _output = output;
@@ -558,6 +560,116 @@ public class StartupPerformanceTests
     /// armed/quiescent state quickly on a tree whose target does not exist, instead of spinning
     /// passes; the bound value stays armed for late-arriving data (asserted in the functional
     /// suite), so this measures time-to-quiet only.</summary>
+    /// <summary>Round-19 F19-PERF-02: checking a realized tree root cascades through
+    /// every realized descendant (a SetCurrentValue plus events per item); the
+    /// cascade over the realized 10x10x5 shape carries a measured budget.</summary>
+    [Fact]
+    public void TreeView_checkbox_cascade_on_realized_tree_fits_budget()
+    {
+        var bestMs = double.MaxValue;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            CrystalTreeView? tree = null;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+
+                var roots = new System.Collections.ObjectModel.ObservableCollection<AbsentNode>();
+                for (var r = 0; r < 10; r++)
+                {
+                    var root = new AbsentNode($"root{r}");
+                    for (var c = 0; c < 10; c++)
+                    {
+                        var child = new AbsentNode($"child{r}-{c}");
+                        for (var l = 0; l < 5; l++)
+                        {
+                            child.Children.Add(new AbsentNode($"leaf{r}-{c}-{l}"));
+                        }
+
+                        root.Children.Add(child);
+                    }
+
+                    roots.Add(root);
+                }
+
+                var template = new DataTemplate(typeof(AbsentNode));
+                var factory = new FrameworkElementFactory(typeof(TextBlock));
+                factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(AbsentNode.Name)));
+                template.VisualTree = factory;
+                var style = new Style(typeof(TreeViewItem));
+                style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+                style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(AbsentNode.Children))));
+                style.Setters.Add(new Setter(TreeViewItemAssist.IsCheckBoxVisibleProperty, true));
+
+                tree = new CrystalTreeView { ItemsSource = roots, ItemContainerStyle = style };
+                TreeViewAssist.SetIsCheckBoxCascading(tree, true);
+                var host = new Border { Width = 900, Height = 600, Child = tree };
+                host.Measure(new Size(900, 600));
+                host.Arrange(new Rect(0, 0, 900, 600));
+                tree.ApplyTemplate();
+                if (tree.Template is null)
+                {
+                    tree.SetResourceReference(FrameworkElement.StyleProperty, "Crystal." + tree.GetType().Name);
+                    tree.ApplyTemplate();
+                }
+
+                host.UpdateLayout();
+
+                void ExpandAll(ItemsControl parent)
+                {
+                    for (var i = 0; i < parent.Items.Count; i++)
+                    {
+                        if (parent.ItemContainerGenerator.ContainerFromItem(parent.Items[i]) is TreeViewItem item)
+                        {
+                            item.IsExpanded = true;
+                            if (item.HasItems)
+                            {
+                                ExpandAll(item);
+                            }
+                        }
+                    }
+                }
+
+                for (var pass = 0; pass < 8; pass++)
+                {
+                    ExpandAll(tree);
+                    tree.UpdateLayout();
+                    PumpBackgroundOnce();
+                }
+
+                var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(roots[0]) as TreeViewItem;
+                Assert.NotNull(rootContainer);
+                var childContainer = rootContainer!.ItemContainerGenerator.ContainerFromItem(roots[0].Children[0]) as TreeViewItem;
+                var leafContainer = childContainer?.ItemContainerGenerator.ContainerFromItem(roots[0].Children[0].Children[0]) as TreeViewItem;
+                Assert.NotNull(leafContainer);
+
+                TreeViewItemAssist.SetIsChecked(rootContainer, true);
+                for (var run = 0; run < 3; run++)
+                {
+                    TreeViewItemAssist.SetIsChecked(rootContainer, false);
+                    var cascadeWatch = Stopwatch.StartNew();
+                    TreeViewItemAssist.SetIsChecked(rootContainer, true);
+                    cascadeWatch.Stop();
+                    bestMs = Math.Min(bestMs, cascadeWatch.Elapsed.TotalMilliseconds);
+                }
+
+                Assert.True(TreeViewItemAssist.GetIsChecked(leafContainer!) == true, "the cascade reached the realized leaf");
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        var cascadeLine = $"TreeView checkbox cascade: best {bestMs:F1} ms (budget {TreeViewCascadeBudgetMs} ms)";
+        _output.WriteLine(cascadeLine);
+        WriteSummary("treeview-cascade", cascadeLine);
+
+        Assert.True(bestMs < TreeViewCascadeBudgetMs, $"Cascading a check over the realized tree took best {bestMs:F1} ms (budget {TreeViewCascadeBudgetMs} ms)");
+    }
+
     [Fact]
     public void TreeView_absent_pending_selection_settles_fits_budget()
     {

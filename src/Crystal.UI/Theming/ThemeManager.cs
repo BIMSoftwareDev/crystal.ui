@@ -469,7 +469,8 @@ namespace Crystal.UI.Theming
                 // Partial failure is inconsistency, not a switch (round-11 F11-ARCH-01):
                 // roll the applied targets back to the old variant (best effort), keep
                 // reporting the old variant and raise nothing. Rollback failures are
-                // traced per theme; the next successful SetTheme/Register re-applies.
+                // traced per theme and flag the stale-repair retry below, so the
+                // next SetTheme re-applies the committed variant to stranded targets.
                 var rollbackFailures = 0;
                 foreach (var appliedTheme in applied)
                 {
@@ -482,6 +483,14 @@ namespace Crystal.UI.Theming
                         rollbackFailures++;
                         Trace.TraceError($"Crystal.UI: rolling back a registered theme to {old} failed: {ex}");
                     }
+                }
+
+                if (rollbackFailures > 0)
+                {
+                    // Round-19 F19-ARCH-01: a target that could not roll back stays
+                    // on the aborted variant; flag it so the next SetTheme lap
+                    // re-runs repair onto the still-committed variant.
+                    _staleRepairNeeded = true;
                 }
 
                 Trace.TraceError($"Crystal.UI: switching to {theme} was aborted because {failures} registered theme(s) failed to apply it; ThemeManager.Theme remains {old} ({rollbackFailures} rollback failure(s)).");

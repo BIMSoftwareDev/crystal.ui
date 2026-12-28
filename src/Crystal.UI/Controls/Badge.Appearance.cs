@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -48,7 +49,7 @@ namespace Crystal.UI.Controls
                 nameof(CornerRadius),
                 typeof(CornerRadius),
                 typeof(Badge),
-                new FrameworkPropertyMetadata(new CornerRadius(9), OnCornerPropertyChanged));
+                new FrameworkPropertyMetadata(new CornerRadius(9), OnCornerPropertyChanged, CoerceCornerRadius));
 
         /// <summary>Gets or sets the corner radius of the badge, used when the badge is not a pill.</summary>
         public CornerRadius CornerRadius
@@ -56,6 +57,22 @@ namespace Crystal.UI.Controls
             get => (CornerRadius)GetValue(CornerRadiusProperty);
             set => SetValue(CornerRadiusProperty, value);
         }
+
+        private static object CoerceCornerRadius(DependencyObject d, object baseValue)
+        {
+            // Round-19 F19-CMP-04: a negative, NaN or infinite component would
+            // otherwise flow verbatim into EffectiveCornerRadius on the
+            // non-pill path.
+            var radius = (CornerRadius)baseValue;
+            return new CornerRadius(
+                SanitizeCorner(radius.TopLeft),
+                SanitizeCorner(radius.TopRight),
+                SanitizeCorner(radius.BottomRight),
+                SanitizeCorner(radius.BottomLeft));
+        }
+
+        private static double SanitizeCorner(double value)
+            => double.IsNaN(value) || double.IsInfinity(value) || value < 0.0 ? 0.0 : value;
 
         /// <summary>Identifies the <c>ShowCutout</c> dependency property.</summary>
         public static readonly DependencyProperty ShowCutoutProperty =

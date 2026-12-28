@@ -1359,4 +1359,357 @@ public class Slice16ComponentTests
         });
     }
 
+    /// <summary>Round-19 F19-CMP-02: PackIcon.SpinDuration coercion clamps the
+    /// huge-finite range that would overflow TimeSpan.FromSeconds, and the
+    /// finite validator rejects NaN/infinity at set time.</summary>
+    [Fact]
+    public void PackIcon_SpinDuration_coerces_into_the_documented_range()
+    {
+        StaRunner.Run(() =>
+        {
+            var icon = new PackIcon { Kind = PackIconKind.Pin };
+            icon.SpinDuration = 1e12;
+            Assert.Equal(3600.0, icon.SpinDuration);
+            icon.SpinDuration = 0.001;
+            Assert.Equal(0.05, icon.SpinDuration);
+            icon.SpinDuration = -5;
+            Assert.Equal(0.05, icon.SpinDuration);
+            icon.SpinDuration = 2.5;
+            Assert.Equal(2.5, icon.SpinDuration);
+            Assert.Throws<ArgumentException>(() => icon.SpinDuration = double.NaN);
+            Assert.Throws<ArgumentException>(() => icon.SpinDuration = double.PositiveInfinity);
+        });
+    }
+
+    /// <summary>Round-19 F19-CMP-02: the container twin coerces and validates the
+    /// same way before forwarding to its surface icon.</summary>
+    [Fact]
+    public void PackIconContainer_SpinDuration_coerces_into_the_documented_range()
+    {
+        StaRunner.Run(() =>
+        {
+            var container = new PackIconContainer { Kind = PackIconKind.Pin };
+            container.SpinDuration = 1e12;
+            Assert.Equal(3600.0, container.SpinDuration);
+            container.SpinDuration = 0.001;
+            Assert.Equal(0.05, container.SpinDuration);
+            Assert.Throws<ArgumentException>(() => container.SpinDuration = double.NaN);
+        });
+    }
+
+    /// <summary>Round-19 F19-CMP-04: Badge CornerRadius coercion sanitizes
+    /// negative/NaN/infinite components on the non-pill path.</summary>
+    [Fact]
+    public void Badge_CornerRadius_coercion_sanitizes_invalid_components()
+    {
+        StaRunner.Run(() =>
+        {
+            var badge = new Badge();
+            badge.CornerRadius = new CornerRadius(-1, double.NaN, double.PositiveInfinity, 4);
+            Assert.Equal(new CornerRadius(0, 0, 0, 4), badge.CornerRadius);
+        });
+    }
+
+    /// <summary>Round-19 F19-CMP-03: switching PopupMode while open reconciles
+    /// the click-outside mouse capture with the new mode.</summary>
+    [Fact]
+    public void PopupBox_PopupMode_switch_while_open_reconciles_mouse_capture()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var box = new PopupBox();
+            var window = new Window { Content = box, Width = 400, Height = 300 };
+            window.Show();
+            window.Activate();
+            try
+            {
+                PumpUntil(
+                    () => box.IsLoaded && box.Template?.FindName(PopupBox.PopupPartName, box) is not null,
+                    "the popup part is realized");
+
+                box.PopupMode = PopupBoxPopupMode.Click;
+                box.IsPopupOpen = true;
+                PumpUntil(
+                    () => ReferenceEquals(Mouse.Captured, box),
+                    "click mode captures the mouse while open");
+
+                box.PopupMode = PopupBoxPopupMode.MouseOver;
+                PumpUntil(
+                    () => !ReferenceEquals(Mouse.Captured, box),
+                    "switching away from click mode releases the capture");
+
+                box.PopupMode = PopupBoxPopupMode.Click;
+                PumpUntil(
+                    () => ReferenceEquals(Mouse.Captured, box),
+                    "switching back to click mode while open captures again");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>Round-19 F19-ARCH-03: NoScrollingBehaviour detaches when turned
+    /// off instead of leaving the RequestBringIntoView handler attached.</summary>
+    [Fact]
+    public void Helpers_NoScrollingBehaviour_detaches_when_turned_off()
+    {
+        StaRunner.Run(() =>
+        {
+            var button = new Button();
+
+            RequestBringIntoViewEventArgs NewBringArgs()
+            {
+                // The usable constructors of RequestBringIntoViewEventArgs are
+                // not public (the framework creates the args internally);
+                // invoke the longest constructor by reflection instead.
+                var type = typeof(RequestBringIntoViewEventArgs);
+                var ctor = type
+                    .GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .OrderByDescending(candidate => candidate.GetParameters().Length)
+                    .First();
+                var parameters = ctor.GetParameters();
+                var arguments = new object[parameters.Length];
+                for (var i = 0; i < parameters.Length; i++)
+                {
+                    arguments[i] = parameters[i].ParameterType == typeof(Rect) ? new Rect() : button;
+                }
+
+                return (RequestBringIntoViewEventArgs)ctor.Invoke(arguments);
+            }
+
+            Helpers.SetNoScrollingBehaviour(button, true);
+            var turnedOn = NewBringArgs();
+            button.RaiseEvent(turnedOn);
+            Assert.True(turnedOn.Handled);
+
+            Helpers.SetNoScrollingBehaviour(button, false);
+            var turnedOff = NewBringArgs();
+            button.RaiseEvent(turnedOff);
+            Assert.False(turnedOff.Handled);
+
+            Helpers.SetNoScrollingBehaviour(button, true);
+            var turnedOnAgain = NewBringArgs();
+            button.RaiseEvent(turnedOnAgain);
+            Assert.True(turnedOnAgain.Handled);
+        });
+    }
+
+    /// <summary>Round-19 F19-ARCH-02: Items assigned while unloaded are neither
+    /// observed nor materialized until load; the load then inits the current
+    /// collection (including items added while unloaded).</summary>
+    [Fact]
+    public void SideNavigation_Items_assigned_while_unloaded_are_not_observed_until_load()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var navigation = new CountingSideNavigation();
+            var items = new System.Collections.ObjectModel.ObservableCollection<INavigationItem>
+            {
+                new FirstLevelNavigationItem { Label = "One" },
+            };
+            navigation.Items = items;
+            Assert.Equal(0, navigation.InitCount);
+
+            items.Add(new FirstLevelNavigationItem { Label = "Two" });
+            Assert.Equal(0, navigation.InitCount);
+
+            var window = new Window { Content = navigation, Width = 400, Height = 300 };
+            window.Show();
+            window.Activate();
+            try
+            {
+                PumpUntil(
+                    () => navigation.InitCount > 0 && navigation.MaterializedCount == 2,
+                    "the loaded navigation materializes the current items");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>Round-19 F19-ARCH-04: the rail unload resets the scheduled-retry
+    /// flag, so a retry queued before unload cannot linger as scheduled.</summary>
+    [Fact]
+    public void NavigationRail_unload_resets_the_scheduled_retry_flag()
+    {
+        StaRunner.Run(() =>
+        {
+            var rail = new NavigationRail();
+            var field = typeof(NavigationRail).GetField("_railRetryScheduled", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            field!.SetValue(rail, true);
+
+            rail.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+
+            Assert.False((bool)field.GetValue(rail)!);
+        });
+    }
+
+    /// <summary>Round-19 F19-A11Y-01: an unnamed PackIcon peer is decorative
+    /// (empty name, not a control element); an explicit name makes it informative.</summary>
+    [Fact]
+    public void PackIcon_peer_is_decorative_until_explicitly_named()
+    {
+        StaRunner.Run(() =>
+        {
+            var icon = new PackIcon { Kind = PackIconKind.Pin };
+            var peer = new PackIconAutomationPeer(icon);
+            Assert.Equal(string.Empty, peer.GetName());
+            Assert.False(peer.IsControlElement());
+
+            AutomationProperties.SetName(icon, "Search");
+            Assert.Equal("Search", peer.GetName());
+            Assert.True(peer.IsControlElement());
+        });
+    }
+
+    /// <summary>Round-19 F19-A11Y-01: the container peer follows the same
+    /// decorative-by-default rule.</summary>
+    [Fact]
+    public void PackIconContainer_peer_is_decorative_until_explicitly_named()
+    {
+        StaRunner.Run(() =>
+        {
+            var container = new PackIconContainer { Kind = PackIconKind.Pin };
+            var peer = new PackIconContainerAutomationPeer(container);
+            Assert.Equal(string.Empty, peer.GetName());
+            Assert.False(peer.IsControlElement());
+
+            AutomationProperties.SetName(container, "Home");
+            Assert.Equal("Home", peer.GetName());
+            Assert.True(peer.IsControlElement());
+        });
+    }
+
+    /// <summary>Round-19 F19-A11Y-04: the Logo peer applies the same rule, so a
+    /// CrystalWindow header no longer carries an unnamed Image node.</summary>
+    [Fact]
+    public void Logo_peer_is_decorative_until_explicitly_named()
+    {
+        StaRunner.Run(() =>
+        {
+            var logo = new Logo();
+            var window = new Window { Content = logo, Width = 200, Height = 100 };
+            window.Show();
+            window.Activate();
+            try
+            {
+                PumpUntil(() => logo.IsLoaded, "the logo is loaded");
+                var peer = UIElementAutomationPeer.FromElement(logo);
+                Assert.NotNull(peer);
+                Assert.Equal(string.Empty, peer!.GetName());
+                Assert.False(peer.IsControlElement());
+
+                AutomationProperties.SetName(logo, "Home");
+                Assert.Equal("Home", peer.GetName());
+                Assert.True(peer.IsControlElement());
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>Round-19 F19-I18N-03: the Banner peer joins header and content
+    /// through the localized BannerNameFormat key.</summary>
+    [Fact]
+    public void Banner_peer_name_uses_the_localized_name_format()
+    {
+        StaRunner.Run(() =>
+        {
+            var banner = new Banner { Header = "Saved", Content = "Done" };
+            var peer = new BannerAutomationPeer(banner);
+            Assert.Equal(
+                string.Format(System.Globalization.CultureInfo.CurrentUICulture, CrystalStrings.BannerNameFormat, "Saved", "Done"),
+                peer.GetName());
+        });
+    }
+
+    /// <summary>Round-19 F19-UXW-03: the snackbar close button speaks and
+    /// tooltips the one close term (the close-command text) by default.</summary>
+    [Fact]
+    public void Snackbar_close_button_speaks_and_tooltips_the_close_command_text()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var message = new SnackbarMessage { Content = "Body", IsClosable = true };
+            var host = new Border { Width = 800, Height = 600, Child = message };
+            host.Measure(new Size(800, 600));
+            host.Arrange(new Rect(0, 0, 800, 600));
+            message.ApplyTemplate();
+            if (message.Template is null)
+            {
+                message.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.SnackbarMessage");
+                message.ApplyTemplate();
+            }
+
+            host.UpdateLayout();
+
+            var closeButton = message.Template?.FindName("PART_CloseButton", message) as FrameworkElement;
+            Assert.NotNull(closeButton);
+            var peer = new FrameworkElementAutomationPeer(closeButton!);
+            Assert.Equal(CrystalStrings.SnackbarCloseCommand, peer.GetName());
+            Assert.Equal(CrystalStrings.SnackbarCloseCommand, closeButton!.ToolTip as string);
+        });
+    }
+
+    /// <summary>Round-19 F19-CMP-01: the never-effective ExpanderAssist motion
+    /// properties are obsolete with a 2.0 removal promise; defaults unchanged.</summary>
+    [Fact]
+    public void ExpanderAssist_motion_properties_are_obsolete_with_removal_in_2_0()
+    {
+        StaRunner.Run(() =>
+        {
+            var isAnimated = typeof(ExpanderAssist).GetField("IsAnimatedProperty", BindingFlags.Public | BindingFlags.Static);
+            var animationDuration = typeof(ExpanderAssist).GetField("AnimationDurationProperty", BindingFlags.Public | BindingFlags.Static);
+            Assert.NotNull(isAnimated);
+            Assert.NotNull(animationDuration);
+
+            foreach (var field in new[] { isAnimated!, animationDuration! })
+            {
+                var attribute = field.GetCustomAttribute<ObsoleteAttribute>();
+                Assert.NotNull(attribute);
+                Assert.Contains("Removal in 2.0", attribute!.Message);
+            }
+
+            foreach (var name in new[] { "GetIsAnimated", "SetIsAnimated", "GetAnimationDuration", "SetAnimationDuration" })
+            {
+                var method = typeof(ExpanderAssist).GetMethod(name, BindingFlags.Public | BindingFlags.Static);
+                Assert.NotNull(method);
+                var attribute = method!.GetCustomAttribute<ObsoleteAttribute>();
+                Assert.NotNull(attribute);
+                Assert.Contains("Removal in 2.0", attribute!.Message);
+            }
+
+            var element = new Border();
+            Assert.True((bool)element.GetValue((DependencyProperty)isAnimated!.GetValue(null)!));
+            Assert.Equal(
+                new Duration(TimeSpan.FromMilliseconds(200)),
+                (Duration)element.GetValue((DependencyProperty)animationDuration!.GetValue(null)!));
+        });
+    }
+
+}
+
+/// <summary>Round-19 F19-ARCH-02 fact helper: counts InitItems passes.</summary>
+file sealed class CountingSideNavigation : SideNavigation
+{
+    public int InitCount;
+
+    public int MaterializedCount => NavigationItemsControl?.Items.Count ?? 0;
+
+    /// <inheritdoc />
+    protected override void InitItems(System.Collections.IList? values)
+    {
+        InitCount++;
+        base.InitItems(values);
+    }
 }

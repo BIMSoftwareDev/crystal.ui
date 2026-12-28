@@ -240,4 +240,71 @@ public class ComboBoxAssistSearchTests
             }
         });
     }
+
+    /// <summary>Round-19 F19-UXW-05: both icon-only clear buttons carry a tooltip
+    /// matching their automation name (the search clear button lives in the
+    /// drop-down template, realized by opening the drop-down).</summary>
+    [Fact]
+    public void Clear_buttons_carry_tooltips_matching_their_names()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var comboBox = NewComboBox(new[] { "Alpha", "Beta" });
+            var host = new Border { Width = 400, Height = 200, Child = comboBox };
+            host.Measure(new Size(400, 200));
+            host.Arrange(new Rect(0, 0, 400, 200));
+            comboBox.ApplyTemplate();
+            if (comboBox.Template is null)
+            {
+                comboBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.ComboBox");
+                comboBox.ApplyTemplate();
+            }
+
+            host.UpdateLayout();
+
+            FrameworkElement? FindNamed(DependencyObject root, string name)
+            {
+                var count = VisualTreeHelper.GetChildrenCount(root);
+                for (var i = 0; i < count; i++)
+                {
+                    var child = VisualTreeHelper.GetChild(root, i);
+                    if (child is FrameworkElement element && element.Name == name)
+                    {
+                        return element;
+                    }
+
+                    var nested = FindNamed(child, name);
+                    if (nested is not null)
+                    {
+                        return nested;
+                    }
+                }
+
+                return null;
+            }
+
+            var clearButton = FindNamed(comboBox, "PART_ClearButton");
+            Assert.NotNull(clearButton);
+            Assert.Equal(Crystal.UI.Localization.CrystalStrings.ControlClear, clearButton!.ToolTip as string);
+
+            comboBox.IsDropDownOpen = true;
+            PumpBackground();
+            PumpBackground();
+            host.UpdateLayout();
+
+            var searchClearButton = FindNamed(comboBox, "PART_SearchClearButton");
+            if (searchClearButton is null
+                && comboBox.Template?.FindName("PART_Popup", comboBox) is System.Windows.Controls.Primitives.Popup popup)
+            {
+                searchClearButton = popup.Child is DependencyObject popupChild
+                    ? FindNamed(popupChild, "PART_SearchClearButton")
+                    : null;
+            }
+
+            Assert.NotNull(searchClearButton);
+            Assert.Equal(Crystal.UI.Localization.CrystalStrings.ComboBoxClearSearch, searchClearButton!.ToolTip as string);
+            comboBox.IsDropDownOpen = false;
+        });
+    }
 }

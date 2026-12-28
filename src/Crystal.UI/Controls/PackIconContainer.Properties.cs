@@ -202,13 +202,33 @@ namespace Crystal.UI.Controls
                 nameof(SpinDuration),
                 typeof(double),
                 typeof(PackIconContainer),
-                new FrameworkPropertyMetadata(1.0));
+                new FrameworkPropertyMetadata(1.0, null, CoerceSpinDuration),
+                IsValidFiniteDouble);
 
-        /// <summary>Gets or sets the duration of one spin turn in seconds; one second by default.</summary>
+        /// <summary>Gets or sets the duration of one spin turn in seconds; one second by default, coerced into the 0.05 to 3600 seconds range.</summary>
         public double SpinDuration
         {
             get => (double)GetValue(SpinDurationProperty);
             set => SetValue(SpinDurationProperty, value);
+        }
+
+        private const double MaxSpinDurationSeconds = 3600.0;
+
+        private static object CoerceSpinDuration(DependencyObject d, object baseValue)
+        {
+            var val = (double)baseValue;
+            if (val < 0.05)
+            {
+                return 0.05;
+            }
+
+            return val > MaxSpinDurationSeconds ? MaxSpinDurationSeconds : val;
+        }
+
+        private static bool IsValidFiniteDouble(object value)
+        {
+            var d = (double)value;
+            return !double.IsNaN(d) && !double.IsInfinity(d);
         }
 
         #endregion Icon Transforms & Spin Forwarding

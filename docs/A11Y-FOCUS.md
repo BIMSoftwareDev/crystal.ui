@@ -85,7 +85,7 @@ Icon-only buttons with no text content have no name for a screen reader unless
 | `Tag` close (in the `Crystal.Tag.CloseButton` style) | `CrystalStrings.TagRemove` (`Tag.Remove`) |
 | `DialogHost` close / copy details | `CrystalStrings.DialogClose` / `CrystalStrings.DialogCopyDetails` |
 
-Standalone `PackIcon` / `PackIconContainer` glyphs are the one documented exception to the localized-name column above: when no explicit automation name is set, their peers fall back to the English `PackIconKind` identifier (for example `Magnify`) in every culture. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly, so library chrome is unaffected; the fallback only reaches consumer content that relies on it (round-18 F18-I18N-02/F18-A11Y-04).
+Standalone `PackIcon` / `PackIconContainer` glyphs are decorative by default: without an explicit automation name their peers report no name and do not enter the control tree in any culture (round-19 F19-A11Y-01 — the pre-1.38.0 English `PackIconKind` identifier fallback is gone). Set an explicit name to make a standalone glyph informative. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly, so library chrome is unaffected.
 
 The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks that each of the
 listed `PART_*` buttons has a name in the markup, and

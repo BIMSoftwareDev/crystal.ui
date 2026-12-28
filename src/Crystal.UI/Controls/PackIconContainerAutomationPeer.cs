@@ -6,11 +6,9 @@ using System.Windows.Media;
 
 namespace Crystal.UI.Controls
 {
-    /// <summary>Automation peer of a <c>PackIconContainer</c>: reports it to accessibility tools as an image named after its icon.</summary>
+    /// <summary>Automation peer of a <c>PackIconContainer</c>: reports it to accessibility tools as an image; an unnamed container is decorative and stays out of the control tree.</summary>
     public sealed class PackIconContainerAutomationPeer(PackIconContainer owner) : FrameworkElementAutomationPeer(owner)
     {
-        private PackIconContainer ContainerOwner => (PackIconContainer)Owner;
-
         /// <summary>Returns the class name <c>PackIconContainer</c>.</summary>
         protected override string GetClassNameCore() => nameof(PackIconContainer);
 
@@ -21,16 +19,10 @@ namespace Crystal.UI.Controls
         /// <summary>Returns <c>false</c>: the icon container is not a content element of its own.</summary>
         protected override bool IsContentElementCore() => false;
 
-        /// <summary>Returns the automation name of the container: the explicit name when one is set, the name of its icon kind otherwise.</summary>
-        protected override string GetNameCore()
-        {
-            var name = base.GetNameCore();
-            if (!string.IsNullOrEmpty(name))
-                return name;
+        /// <summary>Returns true only when an explicit automation name is set (round-19 F19-A11Y-01: decorative by default).</summary>
+        protected override bool IsControlElementCore() => !string.IsNullOrEmpty(base.GetNameCore());
 
-            return ContainerOwner.Kind == PackIconKind.None
-                ? string.Empty
-                : ContainerOwner.Kind.ToString();
-        }
+        /// <summary>Returns the explicitly set automation name, or an empty name when none is set: an unnamed decorative container never announces its English kind identifier.</summary>
+        protected override string GetNameCore() => base.GetNameCore() ?? string.Empty;
     }
 }

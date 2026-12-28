@@ -166,6 +166,88 @@ public class TreeViewSelectionTests
         });
     }
 
+    /// <summary>Round-19 F19-CMP-05: a cascade in one tree must not silently drop a
+    /// reentrant cascade in another tree (the guard is per-tree, not process-wide).</summary>
+    [Fact]
+    public void Cascade_in_one_tree_does_not_block_a_reentrant_cascade_in_another_tree()
+    {
+        StaRunner.Run(() =>
+        {
+            var treeA = NewTree(out var rootA, out var childA, out _, checkboxes: true);
+            var treeB = NewTree(out var rootB, out var childB, out _, checkboxes: true);
+            TreeViewAssist.SetIsCheckBoxCascading(treeA, true);
+            TreeViewAssist.SetIsCheckBoxCascading(treeB, true);
+            Realize(treeA);
+            Realize(treeB);
+
+            TreeViewItem? rootAContainer = null;
+            TreeViewItem? rootBContainer = null;
+            PumpUntil(
+                () => (rootAContainer = treeA.ItemContainerGenerator.ContainerFromItem(rootA) as TreeViewItem) is not null,
+                "tree A root container is realized");
+            PumpUntil(
+                () => (rootBContainer = treeB.ItemContainerGenerator.ContainerFromItem(rootB) as TreeViewItem) is not null,
+                "tree B root container is realized");
+
+            var fired = false;
+            TreeViewAssist.AddItemCheckedChangedHandler(treeA, (_, _) =>
+            {
+                if (!fired)
+                {
+                    fired = true;
+                    TreeViewItemAssist.SetIsChecked(rootBContainer!, true);
+                }
+            });
+
+            TreeViewItemAssist.SetIsChecked(rootAContainer!, true);
+            rootAContainer!.IsExpanded = true;
+            rootBContainer!.IsExpanded = true;
+
+            PumpUntil(
+                () => treeA.ItemContainerGenerator.ContainerFromItem(childA) is TreeViewItem childAContainer &&
+                      TreeViewItemAssist.GetIsChecked(childAContainer) == true,
+                "tree A cascade checks its child");
+            PumpUntil(
+                () => treeB.ItemContainerGenerator.ContainerFromItem(childB) is TreeViewItem childBContainer &&
+                      TreeViewItemAssist.GetIsChecked(childBContainer) == true,
+                "tree B reentrant cascade checks its child");
+        });
+    }
+
+    /// <summary>Round-19 F19-PERF-01: an exhausted pending selection still picks
+    /// up a deep late-arriving target after layout passes ran (the collection
+    /// signal earns the fresh pass the layout signature skip defers).</summary>
+    [Fact]
+    public void Absent_pending_selection_resolves_deep_late_arrival_after_layout_passes()
+    {
+        StaRunner.Run(() =>
+        {
+            var leaf = new MutableNode("late-leaf");
+            var mid = new MutableNode("mid");
+            var root = new MutableNode("root");
+            root.Children.Add(mid);
+
+            var template = new DataTemplate(typeof(MutableNode));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(MutableNode.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
+            var tree = new CrystalTreeView { ItemsSource = new[] { root }, ItemContainerStyle = style };
+            Realize(tree);
+
+            tree.BindableSelectedItem = leaf;
+            PumpBackgroundPasses(35);
+            Assert.Null(tree.SelectedItem);
+
+            mid.Children.Add(leaf);
+            PumpUntil(
+                () => ReferenceEquals(tree.SelectedItem, leaf),
+                "the deep late-arriving item is selected after the exhausted layout passes");
+        });
+    }
+
     [Fact]
     public void Deep_selection_leaves_the_sibling_subtree_collapsed()
     {

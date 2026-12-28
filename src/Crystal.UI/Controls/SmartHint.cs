@@ -60,6 +60,8 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Explicit proxy for custom scenarios. When set, it takes priority over <see cref="Target"/>.
+        /// The consumer retains ownership: SmartHint unsubscribes but never disposes
+        /// an externally supplied proxy (round-19 F19-ARCH-06).
         /// </summary>
         public static readonly DependencyProperty HintProxyProperty =
             DependencyProperty.Register(
@@ -300,7 +302,9 @@ namespace Crystal.UI.Controls
             {
                 smartHint.UnsubscribeProxy(oldProxy);
                 smartHint._isSubscribedToExternalProxy = false;
-                oldProxy.Dispose();
+
+                // Round-19 F19-ARCH-06: an externally supplied proxy stays owned
+                // by the consumer; unsubscribing is all SmartHint may do with it.
             }
 
             if (e.NewValue is IHintProxy)
@@ -378,25 +382,49 @@ namespace Crystal.UI.Controls
                 return;
 
             UnsubscribeProxy(_autoProxy);
-            _autoProxy.Dispose();
+            try
+            {
+                _autoProxy.Dispose();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: disposing a hint proxy threw: {ex}");
+            }
+
             _autoProxy = null;
         }
 
         private void SubscribeProxy(IHintProxy proxy)
         {
             UnsubscribeProxy(proxy);
-            proxy.ContentChanged += OnProxyContentChanged;
-            proxy.IsVisibleChanged += OnProxyIsVisibleChanged;
-            proxy.Loaded += OnProxyLoaded;
-            proxy.FocusedChanged += OnProxyFocusedChanged;
+            try
+            {
+                proxy.ContentChanged += OnProxyContentChanged;
+                proxy.IsVisibleChanged += OnProxyIsVisibleChanged;
+                proxy.Loaded += OnProxyLoaded;
+                proxy.FocusedChanged += OnProxyFocusedChanged;
+            }
+            catch (Exception ex)
+            {
+                // Round-19 F19-ARCH-05: a consumer proxy whose event accessors
+                // throw is traced; hint state falls back to the target checks.
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: subscribing to a hint proxy threw: {ex}");
+            }
         }
 
         private void UnsubscribeProxy(IHintProxy proxy)
         {
-            proxy.ContentChanged -= OnProxyContentChanged;
-            proxy.IsVisibleChanged -= OnProxyIsVisibleChanged;
-            proxy.Loaded -= OnProxyLoaded;
-            proxy.FocusedChanged -= OnProxyFocusedChanged;
+            try
+            {
+                proxy.ContentChanged -= OnProxyContentChanged;
+                proxy.IsVisibleChanged -= OnProxyIsVisibleChanged;
+                proxy.Loaded -= OnProxyLoaded;
+                proxy.FocusedChanged -= OnProxyFocusedChanged;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: unsubscribing from a hint proxy threw: {ex}");
+            }
         }
 
         /// <summary>Refreshes the visible state of the hint when the content of the field changes.</summary>
@@ -440,8 +468,28 @@ namespace Crystal.UI.Controls
 
             if (ActiveProxy is IHintProxy proxy)
             {
-                isEmpty = proxy.IsEmpty();
-                isFocused = HideOnFocus && proxy.IsFocused();
+                // Round-19 F19-ARCH-05: a consumer proxy whose members throw is
+                // traced and falls back to the fabric checks on the target, the
+                // same isolation HintProxyFabric.Get applies to builders.
+                try
+                {
+                    isEmpty = proxy.IsEmpty();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a hint proxy threw from IsEmpty: {ex}");
+                    isEmpty = Target is Control emptyTarget ? HintProxyFabric.IsEmpty(emptyTarget) : true;
+                }
+
+                try
+                {
+                    isFocused = HideOnFocus && proxy.IsFocused();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a hint proxy threw from IsFocused: {ex}");
+                    isFocused = HideOnFocus && Target is Control focusedTarget && HintProxyFabric.IsFocused(focusedTarget);
+                }
             }
             else if (Target is Control target)
             {
@@ -462,10 +510,23 @@ namespace Crystal.UI.Controls
             if (!_isTemplateApplied)
                 return;
 
+            var activeProxyVisible = true;
+            if (ActiveProxy is IHintProxy activeProxy)
+            {
+                try
+                {
+                    activeProxyVisible = activeProxy.IsVisible;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a hint proxy threw from IsVisible: {ex}");
+                }
+            }
+
             if (useTransitions &&
                 (DesignerProperties.GetIsInDesignMode(this) ||
                  !IsVisible ||
-                 ActiveProxy is { IsVisible: false }))
+                 !activeProxyVisible))
             {
                 useTransitions = false;
             }

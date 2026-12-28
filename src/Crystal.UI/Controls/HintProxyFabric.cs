@@ -170,7 +170,17 @@ namespace Crystal.UI.Controls
         private static bool CheckEmptyWithTransientProxy(Control control)
         {
             using var proxy = Get(control);
-            return proxy?.IsEmpty() ?? true;
+            try
+            {
+                return proxy?.IsEmpty() ?? true;
+            }
+            catch (Exception ex)
+            {
+                // Round-19 F19-ARCH-05: construction-time isolation is not
+                // enough; a proxy that throws from IsEmpty falls back to empty.
+                Trace.TraceError($"Crystal.UI: a hint proxy threw from IsEmpty: {ex}");
+                return true;
+            }
         }
     }
 }

@@ -141,7 +141,7 @@
                             </Border>
 
                             <Button x:Name="PART_CloseButton"
-                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.SnackbarDismiss}"
+                                    AutomationProperties.Name="{x:Static loc:CrystalStrings.SnackbarCloseCommand}"
                                     Grid.Column="3"
                                     Margin="8,-2,-4,-2"
                                     VerticalAlignment="Center"

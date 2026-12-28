@@ -190,7 +190,13 @@ namespace Crystal.UI.Controls
                             new Action(() =>
                             {
                                 _railRetryScheduled = false;
-                                ApplySynthesizedRailNames();
+
+                                // Round-19 F19-ARCH-04: a retry queued before unload must not
+                                // re-observe items while unloaded; the next load earns a fresh pass.
+                                if (IsLoaded)
+                                {
+                                    ApplySynthesizedRailNames();
+                                }
                             }));
                     }
                     else if (!_railRetryScheduled && !_railRetryTracedMissingToggle)
@@ -319,6 +325,7 @@ namespace Crystal.UI.Controls
             _railSynthesizedItems.Clear();
             _railAppliedNames = new ConditionalWeakTable<ToggleButton, string>();
             _railRetryCount = 0;
+            _railRetryScheduled = false;
             _railRetryTracedMissingToggle = false;
         }
 

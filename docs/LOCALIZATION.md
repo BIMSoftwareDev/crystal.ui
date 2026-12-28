@@ -196,7 +196,7 @@ neutral English). Regional spellings without their own satellite resolve to the 
   pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
   English README.
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
-  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer exception: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name announces the English `PackIconKind` identifier in every culture (round-18 F18-I18N-02); the library templates always name their icon-only buttons explicitly from `CrystalStrings`.
+  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer rule: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name is decorative and announces nothing in any culture (round-19 F19-A11Y-01; the pre-1.38.0 kind-identifier fallback is gone); name it explicitly to make it informative. The library templates always name their icon-only buttons explicitly from `CrystalStrings`.
 - Values bound through converters follow the binding culture: the public numeric converters
   (`MathConverter`, `BrushOpacityConverter`) convert the bound value with the culture the
   binding supplies (round-16 F16-I18N-05). Converter parameters are XAML-authored and parse
@@ -207,7 +207,7 @@ neutral English). Regional spellings without their own satellite resolve to the 
   documented exception — it parses invariantly on purpose (see the template README).
   `CrystalStrings.Get` fails loud on a
   missing or whitespace key (round-16 F16-I18N-03) instead of returning the key itself.
-- The accessibility names of the library chrome are localized `CrystalStrings` values — the standalone `PackIcon` peer fallback above is the documented exception; see `docs/A11Y-FOCUS.md`.
+- The accessibility names of the library chrome are localized `CrystalStrings` values — a standalone `PackIcon` peer stays silent unless explicitly named (see the peer rule above and `docs/A11Y-FOCUS.md`).
 - Routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from
   `CrystalStrings` when the command's type is first touched (round-12 F12-I18N-03): set
   `CurrentCulture`/`CurrentUICulture` before first use. A later culture switch does not re-read

@@ -73,6 +73,9 @@
   <data name="Banner.Close" xml:space="preserve">
     <value>Zamknij banner</value>
   </data>
+  <data name="Banner.NameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Akceptuj</value>
   </data>

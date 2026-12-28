@@ -715,7 +715,7 @@ namespace Crystal.UI.Controls
 
             if (!string.IsNullOrWhiteSpace(header) && !string.IsNullOrWhiteSpace(content))
             {
-                return $"{header}: {content}";
+                return string.Format(System.Globalization.CultureInfo.CurrentUICulture, Crystal.UI.Localization.CrystalStrings.BannerNameFormat, header, content);
             }
 
             return header ?? content ?? base.GetNameCore();

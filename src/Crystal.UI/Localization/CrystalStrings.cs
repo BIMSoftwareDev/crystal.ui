@@ -44,6 +44,9 @@ public static class CrystalStrings
     /// <summary>Automation name of the Banner close button ("Close banner").</summary>
     public static string BannerClose => Get("Banner.Close");
 
+    /// <summary>Automation-name format joining a banner header and content ("{0}: {1}").</summary>
+    public static string BannerNameFormat => Get("Banner.NameFormat");
+
     /// <summary>Placeholder of the search box in the drop-down list.</summary>
     public static string ComboBoxSearchHint => Get("ComboBox.SearchHint");
     /// <summary>Automation name of the ComboBox search text box ("Search").</summary>
@@ -69,7 +72,7 @@ public static class CrystalStrings
 
     /// <summary>Close button of the error dialog ("Close").</summary>
     public static string DialogClose => Get("Dialog.Close");
-    /// <summary>Text of the snackbar close command ("Close Snackbar").</summary>
+    /// <summary>Text of the snackbar close command ("Close snackbar").</summary>
     public static string SnackbarCloseCommand => Get("Snackbar.CloseCommand");
 
     /// <summary>Fallback automation name for a rail item without a label or a meaningful icon name: <c>Navigation item {0} of {1}</c> (round-13 F13-A11Y-01).</summary>

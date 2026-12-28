@@ -127,11 +127,13 @@ namespace Crystal.UI.Controls
         {
             var ownerTree = FindAncestorTreeView(treeViewItem);
 
-            if (!_isCascadingCheckState && ownerTree is not null && GetIsCheckBoxCascading(ownerTree))
+            var cascadeGuard = GetCascadeGuard(ownerTree);
+
+            if (!cascadeGuard.IsCascading && ownerTree is not null && GetIsCheckBoxCascading(ownerTree))
             {
                 try
                 {
-                    _isCascadingCheckState = true;
+                    cascadeGuard.IsCascading = true;
 
                     if (newValue.HasValue)
                         SetDescendantsCheckedRecursive(treeViewItem, newValue.Value);
@@ -140,7 +142,7 @@ namespace Crystal.UI.Controls
                 }
                 finally
                 {
-                    _isCascadingCheckState = false;
+                    cascadeGuard.IsCascading = false;
                 }
             }
 
@@ -162,7 +164,7 @@ namespace Crystal.UI.Controls
                 System.Diagnostics.Trace.TraceError($"Crystal.UI: a TreeView ItemCheckedChanged handler threw: {ex}");
             }
 
-            if (!_isCascadingCheckState)
+            if (!cascadeGuard.IsCascading)
             {
                 var command = TreeViewItemAssist.GetCheckCommand(treeViewItem)
                               ?? (ownerTree is not null ? GetCheckCommand(ownerTree) : null);

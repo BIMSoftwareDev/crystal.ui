@@ -699,6 +699,45 @@ public class ThemeManagerTests
         });
     }
 
+    /// <summary>Round-19 F19-ARCH-01: a theme whose rollback to the outgoing
+    /// variant throws is stranded on the aborted variant, but the stale-repair
+    /// flag makes the next same-variant SetTheme retry repair onto the
+    /// still-committed variant instead of stranding it.</summary>
+    [Fact]
+    public void Failed_rollback_is_repaired_by_the_next_same_variant_SetTheme()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var target = initial == CrystalThemeVariant.Dark ? CrystalThemeVariant.Light : CrystalThemeVariant.Dark;
+            var good = new CrystalTheme(initial, includeControls: false);
+            var faulty = new CrystalTheme(initial, includeControls: false);
+            PoisonScheme(faulty, target);
+            PoisonScheme(good, initial);
+            try
+            {
+                ThemeManager.SetTheme(target);
+
+                Assert.Equal(initial, ThemeManager.Theme);
+                Assert.Equal(target, good.AppliedVariant);
+
+                ThemeCacheOf(good).Remove(initial);
+                ThemeCacheOf(faulty).Remove(target);
+                ThemeManager.SetTheme(initial);
+
+                Assert.Equal(initial, good.AppliedVariant);
+            }
+            finally
+            {
+                ThemeCacheOf(good).Remove(initial);
+                ThemeCacheOf(good).Remove(target);
+                ThemeCacheOf(faulty).Remove(target);
+                ThemeCacheOf(faulty).Remove(initial);
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
     /// <summary>Round-11 F11-ARCH-01: a theme whose first apply throws is not registered
     /// (registration happens after application), and registering it works once fixed.</summary>
     [Fact]

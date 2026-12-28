@@ -23,9 +23,16 @@ namespace Crystal.UI.Controls
 
         private static void OnScrollingBehaviourChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is Control control && GetNoScrollingBehaviour(control))
+            if (d is Control control)
             {
-                control.RequestBringIntoView += OnRequestBringIntoView;
+                // Round-19 F19-ARCH-03: turning the behaviour off (or re-setting
+                // it) unsubscribes first, so handlers never stack and false
+                // truly detaches instead of leaving the handler attached.
+                control.RequestBringIntoView -= OnRequestBringIntoView;
+                if (GetNoScrollingBehaviour(control))
+                {
+                    control.RequestBringIntoView += OnRequestBringIntoView;
+                }
             }
         }
 

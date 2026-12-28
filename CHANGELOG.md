@@ -20,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 ### Fixed
 
 - Obsolete converters (round-18 F18-I18N-04): MathConverter and BrushOpacityConverter parse operands with TryParse (binding culture for the value, invariant for the parameter) and return Binding.DoNothing for null, non-numeric, overflowing (for example "1e999") or non-finite operands instead of throwing Format/Overflow exceptions or silently producing an invisible brush.
+- Tag `v1.37.2` points at `c94ef95`, the Release commit; it was not moved after publication (round-18 F18-PM-04).
 
 ## [1.37.1] — 2026-12-28
 

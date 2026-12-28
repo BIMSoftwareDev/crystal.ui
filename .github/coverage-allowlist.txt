@@ -78,6 +78,7 @@ net10	Crystal.UI.Controls.ActionbarAutomationPeer
 net10	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net10	Crystal.UI.Controls.BadgeAssist/BadgeAdornerHost
 net10	Crystal.UI.Controls.CrystalTabControlAutomationPeer
+net10	Crystal.UI.Controls.CrystalWindow/ModalScope
 net10	Crystal.UI.Controls.CrystalWindows
 net10	Crystal.UI.Controls.DialogHost
 net10	Crystal.UI.Controls.DividerAutomationPeer

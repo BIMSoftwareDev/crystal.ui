@@ -33,6 +33,11 @@ namespace Crystal.UI.Controls
             if (sender is not PopupBox popupBox || !popupBox.IsPopupOpen || ReferenceEquals(Mouse.Captured, popupBox))
                 return;
 
+            // An intentional release from SyncPopupMouseCapture (mode switch or
+            // close) is not an outside click (round-19 F19-CMP-03).
+            if (popupBox._isSyncingMouseCapture)
+                return;
+
             var captured = Mouse.Captured as DependencyObject;
 
             if (ReferenceEquals(e.OriginalSource, popupBox))

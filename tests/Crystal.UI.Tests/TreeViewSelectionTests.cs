@@ -182,12 +182,25 @@ public class TreeViewSelectionTests
 
             TreeViewItem? rootAContainer = null;
             TreeViewItem? rootBContainer = null;
+            TreeViewItem? childAContainer = null;
+            TreeViewItem? childBContainer = null;
             PumpUntil(
                 () => (rootAContainer = treeA.ItemContainerGenerator.ContainerFromItem(rootA) as TreeViewItem) is not null,
                 "tree A root container is realized");
             PumpUntil(
                 () => (rootBContainer = treeB.ItemContainerGenerator.ContainerFromItem(rootB) as TreeViewItem) is not null,
                 "tree B root container is realized");
+
+            rootAContainer!.IsExpanded = true;
+            rootBContainer!.IsExpanded = true;
+            PumpUntil(
+                () => (childAContainer = treeA.ItemContainerGenerator.ContainerFromItem(childA) as TreeViewItem) is not null,
+                "tree A child container is realized");
+            PumpUntil(
+                () => (childBContainer = treeB.ItemContainerGenerator.ContainerFromItem(childB) as TreeViewItem) is not null,
+                "tree B child container is realized");
+            Assert.True(TreeViewItemAssist.GetIsChecked(childAContainer!) != true);
+            Assert.True(TreeViewItemAssist.GetIsChecked(childBContainer!) != true);
 
             var fired = false;
             TreeViewAssist.AddItemCheckedChangedHandler(treeA, (_, _) =>
@@ -200,19 +213,10 @@ public class TreeViewSelectionTests
             });
 
             TreeViewItemAssist.SetIsChecked(rootAContainer!, true);
-            rootAContainer!.IsExpanded = true;
-            rootBContainer!.IsExpanded = true;
 
             Assert.True(fired, "the tree A checked-changed handler ran during the cascade");
-            PumpUntil(
-                () => treeA.ItemContainerGenerator.ContainerFromItem(childA) is TreeViewItem childAContainer &&
-                      TreeViewItemAssist.GetIsChecked(childAContainer) == true,
-                "tree A cascade checks its child",
-                () => $"fired={fired} rootA={TreeViewItemAssist.GetIsChecked(rootAContainer!)} childA={(treeA.ItemContainerGenerator.ContainerFromItem(childA) is TreeViewItem c ? TreeViewItemAssist.GetIsChecked(c)?.ToString() : "none")} rootB={(rootBContainer is null ? null : TreeViewItemAssist.GetIsChecked(rootBContainer))}");
-            PumpUntil(
-                () => treeB.ItemContainerGenerator.ContainerFromItem(childB) is TreeViewItem childBContainer &&
-                      TreeViewItemAssist.GetIsChecked(childBContainer) == true,
-                "tree B reentrant cascade checks its child");
+            Assert.True(TreeViewItemAssist.GetIsChecked(childAContainer!) == true, "tree A cascade checks its realized child");
+            Assert.True(TreeViewItemAssist.GetIsChecked(childBContainer!) == true, "tree B reentrant cascade checks its realized child");
         });
     }
 

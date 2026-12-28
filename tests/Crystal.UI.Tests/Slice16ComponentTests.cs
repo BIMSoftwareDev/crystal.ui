@@ -1518,6 +1518,7 @@ public class Slice16ComponentTests
                     new FirstLevelNavigationItem { Label = "One" },
                 },
             };
+            navigation.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.SideNavigation");
             var panel = new StackPanel { Children = { navigation } };
             var window = new Window { Content = panel, Width = 400, Height = 300 };
             window.Show();
@@ -1617,12 +1618,11 @@ public class Slice16ComponentTests
             var logo = new Logo();
             var peerType = typeof(Logo).GetNestedType("LogoAutomationPeer", BindingFlags.NonPublic);
             Assert.NotNull(peerType);
-            var peer = (AutomationPeer)Activator.CreateInstance(
-                peerType!,
-                BindingFlags.Instance | BindingFlags.NonPublic,
-                binder: null,
-                args: new object[] { logo },
-                culture: null)!;
+            var ctor = peerType!
+                .GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .OrderByDescending(candidate => candidate.GetParameters().Length)
+                .First();
+            var peer = (AutomationPeer)ctor.Invoke(new object[] { logo });
             Assert.Equal(string.Empty, peer.GetName());
             Assert.False(peer.IsControlElement());
 

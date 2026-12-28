@@ -158,6 +158,11 @@ namespace Crystal.UI.Controls
         private Point _lastRelativePosition;
         private bool _isLayoutUpdatedSubscribed;
 
+        // Set while SyncPopupMouseCapture intentionally releases capture, so the
+        // LostMouseCapture close path does not treat a mode switch as an
+        // outside click (round-19 F19-CMP-03).
+        private bool _isSyncingMouseCapture;
+
         static PopupBox()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(typeof(PopupBox)));
@@ -628,7 +633,15 @@ namespace Crystal.UI.Controls
             }
             else if (ReferenceEquals(Mouse.Captured, this))
             {
-                Mouse.Capture(null);
+                _isSyncingMouseCapture = true;
+                try
+                {
+                    Mouse.Capture(null);
+                }
+                finally
+                {
+                    _isSyncingMouseCapture = false;
+                }
             }
         }
 

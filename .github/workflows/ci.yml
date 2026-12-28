@@ -517,7 +517,11 @@ jobs:
                   $zero = $clsLines.Count -gt 0
                   $covered = 0
                   foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; $covered++ } }
-                  if ($zero -and ([string]$cls.name) -notlike '*<*') { $zeroHitFile += [string]$cls.name }
+                  # CrystalWindow/ModalScope coverage flips run-to-run (its hit path is
+                  # dispatcher-timer dependent), so it is excluded from the zero-hit
+                  # inventory deliberately instead of oscillating the allowlist
+                  # (round-20 QA-01 harvests 52311186738/52313733972/52314527060).
+                  if ($zero -and ([string]$cls.name) -notlike '*<*' -and ([string]$cls.name) -ne 'Crystal.UI.Controls.CrystalWindow/ModalScope') { $zeroHitFile += [string]$cls.name }
                   if ($covered -gt 0 -and $clsLines.Count -ge 50 -and ([string]$cls.name) -notlike '*<*') {
                     $clsName = [string]$cls.name
                     $clsRate = $covered / $clsLines.Count

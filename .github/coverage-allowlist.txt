@@ -127,7 +127,6 @@ net48	Crystal.UI.Controls.ActionbarAutomationPeer
 net48	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net48	Crystal.UI.Controls.BadgeAssist/BadgeAdornerHost
 net48	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net48	Crystal.UI.Controls.CrystalWindow/ModalScope
 net48	Crystal.UI.Controls.CrystalWindows
 net48	Crystal.UI.Controls.DialogHost
 net48	Crystal.UI.Controls.DividerAutomationPeer

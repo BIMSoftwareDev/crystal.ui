@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.37.1] — 2026-12-28
+
+### Changed
+
+- Guard inventories now pin literal sites (file|line|value) instead of per-file counts for CornerRadius, KeyTime and the new Duration="0" inventory; PackIcon Width/Height fixed boxes are pinned per site, and the icon-size guard now covers literal Size on PackIcon elements in every theme file (the menu chevron is tokenized to Crystal.Icon.Size.Xs) (round-18 F18-DSGN-01/04).
+- Token liveness is generalized to every Metrics key: the thirteen demo-only keys are pinned in both directions (a library consumer or a lost demo consumer fails), and {StaticResource Crystal.Radius.*} use in templates is banned (round-18 F18-DSGN-02/03).
+- The coverage floors are ratcheted from 57.0/52.0/52.5 % to 60.0/57.0/56.5 % (recorded-minus-~3 points), and the release checker now asserts the floors stay within five points under the recorded coverage (round-18 F18-PERF-02).
+
+### Fixed
+
+- Visual goldens: views/input (light and dark) and docs/4.png are refreshed to the current render (helper text matches the source again), and golden actuals are now always written into CI artifacts so within-tolerance drift can be probed instead of passing silently; the compare tolerance itself is unchanged after the probe (round-18 F18-QA-01).
+- Release checker: the three remaining first-match PERF budget lookups (theme, icons, window rows) are fail-closed on zero or duplicate rows (round-18 F18-PERF-03).
+- Workflow gates: pwsh/bash extraction now globs every workflow file (pins unchanged at 41/11), the net48 template smoke asserts the exact output dll set instead of presence only, and both SHA-512 local-artifact bindings gained committed offline replay tests (round-18 F18-OPS-02/07, F18-CON-04).
+- Realized facts strengthened: the accordion sweep fact now asserts the deferred-collection intermediate state and a collected-target precondition on every leg, and the Banner live-region fact realizes through a shown window instead of the style-fallback path (round-18 F18-QA-02/04).
+
 ## [1.37.0] — 2026-12-27
 
 ### Added

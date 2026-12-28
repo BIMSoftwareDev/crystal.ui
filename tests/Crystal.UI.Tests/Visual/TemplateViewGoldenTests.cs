@@ -30,7 +30,7 @@ public class TemplateViewGoldenTests
     /// not the failing type, so the filtered set is pinned by count (round-21 F21-QA-03): a new
     /// load-failing view mentioning RevitAPI increments the count and fails here instead of
     /// silently dropping out of Every_template_view_has_a_golden behind the pinned baselines.</summary>
-    private const int ExpectedRevitApiFailureCount = 6;
+    private const int ExpectedRevitApiFailureCount = 4;
 
     [Fact]
     public void Every_template_view_has_a_golden()

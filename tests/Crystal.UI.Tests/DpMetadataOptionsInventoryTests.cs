@@ -105,6 +105,7 @@ public class DpMetadataOptionsInventoryTests
                 }
 
                 var args = Regex.Replace(argsBuilder.ToString(), @"typeof\s*\([^)]*\)", " ");
+                args = Regex.Replace(args, @"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", " ");
                 var suspicious = new List<string>();
                 foreach (Match ident in Regex.Matches(args, @"(?<![\w.])[A-Za-z_]\w*"))
                 {

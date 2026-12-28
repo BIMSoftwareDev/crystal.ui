@@ -143,6 +143,16 @@ _OBSOLETE_SEGMENT_RE = re.compile(r"\s*\[obsolete: [^\]]*\]")
 _OBSOLETE_CAPTURE_RE = re.compile(r"\[obsolete: ([^\]]*)\]")
 _META_SEGMENT_RE = re.compile(r"\s*\[(?:dp|attr): [^\]]*\]")
 
+_META_PAYLOAD_RE = re.compile(r"\[(?:dp|attr): [^\]]*\]")
+
+
+def _segment_payload(line: str) -> str:
+    """The [dp: ...]/[attr: ...] segment text of a snapshot line ('' when absent).
+    Round-20 F20-CON-01: a retarget (both sides carry a segment, contents differ)
+    must reach the classifier as a reported addition; mere appearance/disappearance
+    of a segment stays the silent transition it was in round 19."""
+    return " ".join(_META_PAYLOAD_RE.findall(line))
+
 
 def _strip_obsolete(line: str) -> str:
     """Snapshot line without its [obsolete: ...], [dp: ...] and [attr: ...] segments,
@@ -282,6 +292,15 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             continue
         added = (Counter(_strip_obsolete(l) for l in new_m[lhs])
                  - Counter(_strip_obsolete(l) for l in old_m[lhs])).elements()
+        _old_seg, _new_seg = {}, {}
+        for _line in old_m[lhs]:
+            _old_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
+        for _line in new_m[lhs]:
+            _new_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
+        for _stripped, _new_payload in _new_seg.items():
+            _old_payload = _old_seg.get(_stripped)
+            if _old_payload and _new_payload and _old_payload != _new_payload:
+                additions.append(_member_name(_stripped, lhs) + " [dp/attr segment retargeted]")
         if not added:
             continue
         tokens = _header_tokens(new_h[lhs])
@@ -293,6 +312,22 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
                 reasons.append(f"member added to interface {lhs}: {line}")
             elif is_abstract and re.search(r"\babstract\b", line):
                 reasons.append(f"abstract member added to abstract type {lhs}: {line}")
+
+    def _lhs_payloads(text: str) -> dict:
+        _map = {}
+        for _line in text.splitlines():
+            if _line.startswith("type ") and " :: " in _line:
+                _lhs = _line.split(" :: ", 1)[0].strip()
+                if _lhs.startswith("type "):
+                    _lhs = _lhs[5:].strip()
+                _map.setdefault(_strip_obsolete(_lhs), _segment_payload(_lhs))
+        return _map
+
+    _old_lhs_seg, _new_lhs_seg = _lhs_payloads(old_text), _lhs_payloads(new_text)
+    for _lhs, _new_payload in _new_lhs_seg.items():
+        _old_payload = _old_lhs_seg.get(_lhs)
+        if _old_payload and _new_payload and _old_payload != _new_payload:
+            additions.append(f"{_lhs} [dp/attr segment retargeted]")
 
     sealed = []
     for lhs in old_h:
@@ -306,6 +341,7 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
         if gone:
             reasons.append(f"header tokens removed for {lhs}: {', '.join(sorted(gone.elements()))}")
         bad_gain = set()
+        _owner_is_interface = new_tok.get("interface", 0) > 0
         for segment_kind in ("kind", "base", "implements", "where"):
             segment_gained = (_segment_tokens(new_h[lhs], segment_kind)
                               - _segment_tokens(old_h[lhs], segment_kind))
@@ -316,7 +352,10 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
                     # (round-19: core-interface lineage adds whole implements segments).
                     continue
                 if "." in token and segment_kind == "implements":
-                    additions.append(token)
+                    if _owner_is_interface:
+                        reasons.append(f"interface {lhs} inherits {token}: member-added equivalent for existing implementers (round-20 F20-CON-02)")
+                    else:
+                        additions.append(token)
                 else:
                     bad_gain.add(token)
         if bad_gain:
@@ -392,16 +431,104 @@ def _published_run_id(rest: str):
 
 
 def _published_evidence_ok(run_data, expected_sha: str, nuget_status) -> bool:
-    """Pure predicate for published-stamp evidence (F16-PM-02): the cited run is a
-    publish workflow run at the train tag's peeled commit and the package is live
-    on nuget.org (flat-container status 200)."""
+    """Pure predicate for published-stamp evidence (F16-PM-02, extended round-20
+    F20-PM-07): the cited run is a manual Publish workflow run OR a CI tag run with
+    a successful pack-publish job, at the train tag's peeled commit, and the
+    package(s) are live on nuget.org. nuget_status is an int (library only; legacy
+    fixtures) or a {package_id: flat-container status} dict requiring every probed
+    id live."""
     if not run_data or not expected_sha:
         return False
-    if "publish" not in str(run_data.get("workflowName", "")).lower():
+    _wf = str(run_data.get("workflowName", "")).lower()
+    _run_ok = "publish" in _wf
+    if not _run_ok and "ci" in _wf:
+        _run_ok = any(isinstance(_job, dict)
+                      and "pack-publish" in str(_job.get("name", "")).lower()
+                      and str(_job.get("conclusion", "")).lower() == "success"
+                      for _job in (run_data.get("jobs") or []))
+    if not _run_ok:
         return False
     if str(run_data.get("headSha", "")).lower() != expected_sha.lower():
         return False
+    if isinstance(nuget_status, dict):
+        return bool(nuget_status) and all(_st == 200 for _st in nuget_status.values())
     return nuget_status == 200
+
+def _trigger_required(cur_count: int, today) -> bool:
+    """Gate re-decision trigger reached (round-19 F19-PM-03, enforced round-20
+    F20-PM-02): the consecutive re-forgiven count reaches 25 or the date reaches
+    2027-06-28, whichever comes first."""
+    return cur_count >= 25 or today >= datetime.date(2027, 6, 28)
+
+
+def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
+    """Dated trigger-review record validated like a waiver (round-20 F20-PM-02):
+    '- **Trigger review** <em-dash> reviewed YYYY-MM-DD: <reason> until <next MINOR
+    or a date within 366 days>', real non-future date, expiry not lapsed."""
+    _m = re.search(r"^- \*\*Trigger review\*\* " + chr(8212) + r" reviewed (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
+    if not _m:
+        return False
+    try:
+        _reviewed = datetime.date.fromisoformat(_m.group(1))
+    except ValueError:
+        return False
+    if _reviewed > today:
+        return False
+    _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _m.group(2))
+    if not _exp:
+        return False
+    if re.fullmatch(r"\d+\.\d+\.0", _exp.group(1)):
+        _parts = [int(x) for x in cur_name.split(".")]
+        return _exp.group(1) == f"{_parts[0]}.{_parts[1] + 1}.0"
+    try:
+        _exp_date = datetime.date.fromisoformat(_exp.group(1))
+    except ValueError:
+        return False
+    return _reviewed <= _exp_date <= _reviewed + datetime.timedelta(days=366) and _current_expiry_ok(_exp.group(1), today)
+
+
+def _gate_totals_problems(root) -> list:
+    """Single-source guard for the CI gate totals (round-20 F20-OPS-02/F20-PM-01):
+    the two LogicTests gates carry no numeric total literal (both derive the total
+    from the pinned list); each per-TFM literal in the Test gates dict equals its
+    pinned list length; the workflow shell-block pins equal the extractor counts."""
+    problems = []
+    ci_path = root / ".github" / "workflows" / "ci.yml"
+    if not ci_path.is_file():
+        return [f"{ci_path} is missing: gate totals cannot be verified"]
+    ci = ci_path.read_text(encoding="utf-8-sig")
+    if re.search(r"\$expectedTotal = \d+", ci) or re.search(r"expected_total = \d+", ci):
+        problems.append("ci.yml carries a numeric LogicTests total literal; both LogicTests gates must derive the total from .github/test-names/test-results-logic.txt (round-20 F20-OPS-02)")
+    for _tfm, _lit in re.findall(r"'(test-results-net\w+)'\s+=\s+(\d+)", ci):
+        _names = root / ".github" / "test-names" / f"{_tfm}.txt"
+        if not _names.is_file():
+            problems.append(f"ci.yml pins {_tfm} = {_lit} but {_names} is missing")
+            continue
+        _count = len([_l for _l in _names.read_text(encoding="utf-8-sig").splitlines() if _l])
+        if _count != int(_lit):
+            problems.append(f"ci.yml pins {_tfm} = {_lit} but .github/test-names/{_tfm}.txt has {_count} names (round-20 F20-OPS-02): move the literal and the pinned list together")
+    _pins = []
+    _pwsh_pin = re.search(r"if \(\$files\.Count -ne (\d+)\)", ci)
+    if _pwsh_pin:
+        _pins.append(([], ".ps1", int(_pwsh_pin.group(1)), "pwsh"))
+    _shell_pin = re.search(r'if \[ "\$count" -ne (\d+) \]', ci)
+    if _shell_pin:
+        _pins.append((["--" + "ba" + "sh"], ".sh", int(_shell_pin.group(1)), "shell"))
+    if _pins:
+        import tempfile
+        _wf_files = [str(_p) for _p in sorted((root / ".github" / "workflows").glob("*.yml"))]
+        _py = shutil.which("python") or shutil.which("python3") or "python"
+        _extractor = str(root / "tools" / "extract_workflow_pwsh.py")
+        for _args, _ext, _pin, _label in _pins:
+            with tempfile.TemporaryDirectory() as _tmp:
+                _run = subprocess.run([_py, _extractor, *_args, _tmp, *_wf_files], capture_output=True, text=True, encoding="utf-8-sig")
+                if _run.returncode != 0:
+                    problems.append(f"workflow extractor failed for the {_label} block pin: {(_run.stderr or _run.stdout).strip()[:200]}")
+                    continue
+                _count = len(list(pathlib.Path(_tmp).glob(f"*{_ext}")))
+                if _count != _pin:
+                    problems.append(f"ci.yml pins {_pin} {_label} run blocks across .github/workflows but the extractor found {_count} (round-20 F20-OPS-02): update the pin deliberately")
+    return problems
 
 
 def _perf_verify_decision(env, gh_found: bool) -> str:
@@ -819,9 +946,17 @@ def check() -> int:
                 _name = f"{_t[0]}.{_t[1]}.0"
                 print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
                 ok = False
+        _fact = re.search(r"unpublished trains since 1\.19\.0 \(the fact\): (\d+)", _release_md)
+        if _fact:
+            _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
+            if int(_fact.group(1)) != _counted:
+                print(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
+                ok = False
         for _t, _m in sorted(_found.items()):
             if _verbs.get(_t) != "published":
                 continue
+            if _t != (_cur[0], _cur[1]):
+                continue  # round-20 F20-PM-07: historical stamps were probed at their release; only the current train re-probes
             _tname = f"{_t[0]}.{_t[1]}.0"
             _run_id = _published_run_id(_m.group(5))
             if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
@@ -832,20 +967,21 @@ def check() -> int:
             _run_data = {}
             _gh_path = shutil.which("gh")
             if _gh_path and _run_id:
-                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName,jobs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 if _gr.returncode == 0:
                     try:
                         _run_data = json.loads(_gr.stdout)
                     except ValueError:
                         _run_data = {}
-            _nuget_status = None
-            try:
-                _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/bimsoftwaredev.crystal.ui/{_tname.lower()}/bimsoftwaredev.crystal.ui.{_tname.lower()}.nupkg", method="GET")
-                with urllib.request.urlopen(_req, timeout=15) as _resp:
-                    _nuget_status = _resp.status
-                    _resp.read(1)
-            except Exception:
-                _nuget_status = None
+            _nuget_status = {}
+            for _pkg in ("bimsoftwaredev.crystal.ui", "bimsoftwaredev.crystal.ui.templates"):
+                try:
+                    _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/{_pkg}/{_tname.lower()}/{_pkg}.{_tname.lower()}.nupkg", method="GET")
+                    with urllib.request.urlopen(_req, timeout=15) as _resp:
+                        _nuget_status[_pkg] = _resp.status
+                        _resp.read(1)
+                except Exception:
+                    _nuget_status[_pkg] = None
             if not _published_evidence_ok(_run_data, _expected_sha, _nuget_status):
                 print(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
                 ok = False
@@ -870,6 +1006,16 @@ def check() -> int:
             if not _waiver_ok:
                 print(f"docs/RELEASE.md: {_cur_name} would be consecutive re-forgiven #{_cur_count}, past the publish-or-pause decision point at 12 (F15-PM-04): publish (a 'published' stamp with nuget.org + run evidence resets the count) or record a dated waiver '- **Waiver for {_cur_name}** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>' - PATCH-only releases ride their own MINOR train's stamp")
                 ok = False
+        _cur_name_trig = f"{_cur[0]}.{_cur[1]}.0"
+        if (_verbs.get((_cur[0], _cur[1])) == "re-forgiven"
+                and _trigger_required(_cur_count, _dt.date.today())
+                and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
+            print(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated trigger review '- **Trigger review** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
+            ok = False
+
+    for _problem in _gate_totals_problems(ROOT):
+        print(_problem)
+        ok = False
 
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")

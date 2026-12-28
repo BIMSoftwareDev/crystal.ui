@@ -55,7 +55,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    counters, per-TFM test totals, pinned test-name lists, per-leg line coverage floors)
    and template smoke. LogicTests also run locally on any OS:
    `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
-   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07).
+   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07; round-20 F20-PM-01: both LogicTests gates derive their expected total from that pinned list — no numeric LogicTests literals in `ci.yml` to update; per-TFM totals literals are asserted against the pinned lists by `--check`, round-20 F20-OPS-02).
    If the slice touched PERF measurement inputs (library sources, perf test sources, the
    CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
    currency guard in `--check` while the test legs still produce numbers — that is step
@@ -77,7 +77,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
    from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the
-   `Test gates` totals in `ci.yml` if they moved, and `PublicApi.snapshot.txt` from the
+   `Test gates` totals in `ci.yml` if they moved (both LogicTests totals derive from `.github/test-names/test-results-logic.txt` in their gates — update that list only, then grep `ci.yml` for a numeric `expectedTotal`/`expected_total` assignment to confirm none remains), and `PublicApi.snapshot.txt` from the
    net8 artifact's `PublicApi.snapshot.actual-net8.txt` (CRLF normalized, committed BOM
    presence kept) when the public API changed — the actual file exists only when the
    snapshot test produced one, so on a green leg the committed snapshot already matches
@@ -200,16 +200,16 @@ and verify liveness manually on nuget.org (the confirm step now probes the flat-
 stays green only by forgiveness — the confirm step logs forgiven releases distinctly and warns; review
 the variable at each release and remove it as soon as the secret lands.
 
-**Publish-or-pause decision (round-14 F14-PM-03, enforced round-15 F15-PM-04):** consecutive re-forgiven MINOR trains are counted in the stamp lines (mechanically checked from 1.29.0); the count reached 12 at 1.30.0 — the decision point. The gate fails a MINOR train whose count would exceed 12 unless the train publishes or carries its own dated waiver: `- **Waiver for X.Y.0** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>` (a waiver covers only its own train; a `published` stamp resets the count and is probed — publish run at the train tag commit plus a live nuget.org package — not taken on its wording). Trains #13 (1.31.0), #14 (1.32.0), #15 (1.33.0), #16 (1.34.0), #17 (1.35.0), #18 (1.36.0) and #19 (1.37.0) and #20 (1.38.0) each shipped under their own waiver; the 1.39.0 train must publish, carry a new waiver, or not happen — PATCH-only releases on the 1.38 train ride the #20 stamp until 1.39.0. Rolling past the decision point on form alone is what the counter exists to prevent. The #20 mixes 6 retroactively documented trains (1.19.0-1.24.0, labeled in their lines) with 14 contemporaneous full-contract trains (1.25.0-1.38.0); unpublished trains since 1.19.0 (the fact): 20.
+**Publish-or-pause decision (round-14 F14-PM-03, enforced round-15 F15-PM-04):** consecutive re-forgiven MINOR trains are counted in the stamp lines (mechanically checked from 1.29.0); the count reached 12 at 1.30.0 — the decision point. The gate fails a MINOR train whose count would exceed 12 unless the train publishes or carries its own dated waiver: `- **Waiver for X.Y.0** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>` (a waiver covers only its own train; a `published` stamp resets the count and is probed for the current train only — a manual Publish run or a CI tag run with a successful `pack-publish` job at the train tag commit, plus BOTH package ids (library and Templates) live on nuget.org — not taken on its wording (round-20 F20-PM-07)). Trains #13 (1.31.0) through #23 (1.41.0) each shipped under their own waiver; the 1.42.0 train must publish, carry a new waiver, or not happen — PATCH-only releases on the 1.41 train ride the #23 stamp until 1.42.0. Rolling past the decision point on form alone is what the counter exists to prevent. The #23 mixes 6 retroactively documented trains (1.19.0-1.24.0, labeled in their lines) with 17 contemporaneous full-contract trains (1.25.0-1.41.0); unpublished trains since 1.19.0 (the fact): 23.
 
 **Gate re-decision (round-19 F19-PM-03, 2026-12-28):** the decision point (12) was passed on form
-alone by trains #13–#22; this record replaces a further rubber stamp with a conscious one. The gate
+alone by trains #13–#23; this record replaces a further rubber stamp with a conscious one. The gate
 stays owner-waivable per train because publishing is blocked on provisioning `NUGET_API_KEY` (an
 owner action, not yet done) and the packages meanwhile ship as GitHub Release assets — pausing MINOR
 trains would freeze consumer-visible fixes for a credential that does not exist. Revisit triggers,
 whichever comes first: the first real nuget.org publish, a second maintainer joining, the counter
 reaching #25, or 2027-06-28. Until a trigger fires, each MINOR train continues to carry its own dated
-waiver line as above.
+waiver line as above. From train #25 or 2027-06-28 (whichever comes first), a re-forgiven train additionally requires a dated trigger-review line `- **Trigger review** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>` — checker-enforced (round-20 F20-PM-02) — unless the train publishes (a `published` stamp resets the count, trigger included).
 
 **Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
 exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).

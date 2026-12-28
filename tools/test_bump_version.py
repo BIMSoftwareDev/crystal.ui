@@ -145,6 +145,33 @@ class ClassifyTests(unittest.TestCase):
             "type Ns.Widget [attr: ContentProperty(\"Child\")] :: class"))
         self.assertFalse(result["breaking"], result["reasons"])
 
+    def test_dp_segment_retarget_is_reported_not_breaking(self):
+        # Round-20 F20-CON-01: a coerce retarget inside an existing [dp:] segment
+        # is level-visible (reported addition) without being breaking by itself.
+        old = self.variant(
+            "  prop System.Boolean Enabled { get; set; }\n",
+            "  prop System.Boolean Enabled { get; set; } [dp: changed=OnEnabled; coerce=CoerceA]\n")
+        result = self.classify(old.replace("coerce=CoerceA", "coerce=CoerceB", 1), old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment retargeted" in a for a in result["additions"]), result["additions"])
+
+    def test_attr_segment_retarget_is_reported_not_breaking(self):
+        old = self.variant(
+            "type Ns.Widget :: class",
+            "type Ns.Widget [attr: ContentProperty(\"Child\")] :: class")
+        result = self.classify(self.variant(
+            "ContentProperty(\"Child\")", "ContentProperty(\"Header\")", text=old), old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment retargeted" in a for a in result["additions"]), result["additions"])
+
+    def test_interface_inherits_is_breaking(self):
+        # Round-20 F20-CON-02: an interface gaining an inherited interface burdens
+        # existing implementers exactly like a member addition.
+        result = self.classify(self.variant(
+            "type Ns.IFoo :: interface abstract",
+            "type Ns.IFoo :: interface abstract | implements System.ICloneable"))
+        self.assertTrue(result["breaking"], result["reasons"])
+
     def test_operator_addition_is_reported_not_breaking(self):
         result = self.classify(self.variant(
             "  method System.Void Draw()\n",
@@ -283,6 +310,49 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._published_evidence_ok(good, "000000", 200))
         self.assertFalse(bv._published_evidence_ok(good, "abcdef", 404))
         self.assertFalse(bv._published_evidence_ok({}, "abcdef", 200))
+        # Round-20 F20-PM-07: a CI tag run with a successful pack-publish job
+        # counts; with per-id statuses every probed id must be live.
+        _ci_tag = {"workflowName": "CI", "headSha": "abcdef", "jobs": [{"name": "pack-publish", "conclusion": "success"}]}
+        self.assertTrue(bv._published_evidence_ok(_ci_tag, "abcdef", {"lib": 200, "templates": 200}))
+        _ci_tag_fail = {"workflowName": "CI", "headSha": "abcdef", "jobs": [{"name": "pack-publish", "conclusion": "failure"}]}
+        self.assertFalse(bv._published_evidence_ok(_ci_tag_fail, "abcdef", {"lib": 200, "templates": 200}))
+        self.assertFalse(bv._published_evidence_ok(good, "abcdef", {"lib": 200, "templates": 404}))
+        self.assertFalse(bv._published_evidence_ok(_ci_tag, "abcdef", {}))
+
+    def test_trigger_helpers(self):
+        # Round-20 F20-PM-02: triggers at count 25 or 2027-06-28; the review line
+        # validates like a waiver (real non-future date, sane expiry).
+        _today = bv.datetime.date(2026, 12, 28)
+        self.assertFalse(bv._trigger_required(24, _today))
+        self.assertTrue(bv._trigger_required(25, _today))
+        self.assertTrue(bv._trigger_required(3, bv.datetime.date(2027, 6, 28)))
+        _line = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
+        self.assertTrue(bv._trigger_review_ok(_line, "1.42.0", _today))
+        self.assertFalse(bv._trigger_review_ok("", "1.42.0", _today))
+        _future = "- **Trigger review** " + chr(8212) + " reviewed 2027-01-01: future-dated until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_future, "1.42.0", _today))
+        _lapsed = "- **Trigger review** " + chr(8212) + " reviewed 2026-01-01: lapsed until 2026-06-01\n"
+        self.assertFalse(bv._trigger_review_ok(_lapsed, "1.42.0", _today))
+        _wrong = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: wrong horizon until 1.44.0\n"
+        self.assertFalse(bv._trigger_review_ok(_wrong, "1.42.0", _today))
+
+    def test_gate_totals_problems(self):
+        # Round-20 F20-OPS-02: literals must equal pinned list lengths and no
+        # numeric LogicTests total may remain in ci.yml.
+        _root = pathlib.Path(tempfile.mkdtemp(prefix='gate-totals-'))
+        self.addCleanup(shutil.rmtree, _root, True)
+        (_root / ".github" / "workflows").mkdir(parents=True)
+        (_root / ".github" / "test-names").mkdir(parents=True)
+        (_root / ".github" / "test-names" / "test-results-net8.txt").write_text("a\nb\nc\n", encoding='utf-8')
+        _ci = _root / ".github" / "workflows" / "ci.yml"
+        _ci.write_text("'test-results-net8'  = 3\n$expectedTotal = $expectedNames.Count\n", encoding='utf-8')
+        self.assertEqual(bv._gate_totals_problems(_root), [])
+        _ci.write_text("'test-results-net8'  = 4\n$expectedTotal = $expectedNames.Count\n", encoding='utf-8')
+        _problems = bv._gate_totals_problems(_root)
+        self.assertTrue(any("test-results-net8" in _p for _p in _problems), _problems)
+        _ci.write_text("'test-results-net8'  = 3\n$expectedTotal = 3\n", encoding='utf-8')
+        _problems = bv._gate_totals_problems(_root)
+        self.assertTrue(any("LogicTests" in _p for _p in _problems), _problems)
 
     def test_perf_verify_decision(self):
         self.assertEqual(bv._perf_verify_decision({}, True), "verify")
@@ -421,7 +491,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md'):
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', '.github/workflows/ci.yml'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -443,6 +513,8 @@ class CheckEndToEndTests(unittest.TestCase):
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + waiver + text[line_end:]
+        _fact_count = len(re.findall(r"^- \*\*\d+\.\d+\.0\*\* " + chr(8212) + r" reviewed [^\n]*: re-forgiven", text, re.M))
+        text = re.sub(r"(unpublished trains since 1\.19\.0 \(the fact\): )\d+", rf"\g<1>{_fact_count}", text)
         release.write_text(text, encoding='utf-8')
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
@@ -501,6 +573,19 @@ class CheckEndToEndTests(unittest.TestCase):
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('has no date', result.stdout + result.stderr)
+
+    def test_wrong_gate_total_literal_fails(self):
+        # Round-20 F20-OPS-02: a per-TFM literal drifting from its pinned list
+        # must fail --check before it can fail a release run.
+        root = self._case_copy('wrongpin')
+        ci = root / '.github/workflows/ci.yml'
+        _text = ci.read_text(encoding='utf-8-sig')
+        _old = "'test-results-net8'  = 793"
+        self.assertEqual(_text.count(_old), 1)
+        ci.write_text(_text.replace(_old, "'test-results-net8'  = 792", 1), encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('test-results-net8', result.stdout + result.stderr)
 
 
 class ThemeDiffSetTests(unittest.TestCase):

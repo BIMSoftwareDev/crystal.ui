@@ -116,15 +116,15 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 76
+          $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
+          # Round-20 F20-OPS-02: derived from the pinned list (single source, mirrors the Linux gate).
+          $expectedTotal = $expectedNames.Count
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected ${expectedTotal}/${expectedTotal}: a counters/results disagreement must not pass the gate (F14-QA-11)"
           }
           [Array]::Sort($actual, [StringComparer]::Ordinal)
           if (@([Linq.Enumerable]::Distinct([string[]]$actual, [StringComparer]::Ordinal)).Count -ne $actual.Count) { throw "LogicTests trx contains duplicate test names (F15-QA-10)" }
-          $expectedNames = @(Get-Content $namesFile | Where-Object { $_ -ne '' })
-          if ($expectedNames.Count -ne $expectedTotal) { throw "Pinned LogicTests list has $($expectedNames.Count) names, expected $expectedTotal" }
           $sortedPins = @($expectedNames)
           [Array]::Sort($sortedPins, [StringComparer]::Ordinal)
           if ((Compare-Object $expectedNames $sortedPins -CaseSensitive).Count -gt 0) { throw 'Pinned LogicTests list is not in ordinal order (F13-QA-02)' }
@@ -213,14 +213,13 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 76
+          expected = [line for line in names_path.read_text(encoding='utf-8-sig').splitlines() if line]
+          # Round-20 F20-OPS-02: derived from the pinned list (single source, mirrors the pwsh gate).
+          expected_total = len(expected)
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
               raise SystemExit(f"LogicTests trx counters total={counters.get('total')} passed={counters.get('passed')}, expected {expected_total}/{expected_total} (F14-QA-11)")
-          expected = [line for line in names_path.read_text(encoding='utf-8-sig').splitlines() if line]
-          if len(expected) != expected_total:
-              raise SystemExit(f'Pinned LogicTests list has {len(expected)} names, expected {expected_total}')
           if expected != sorted(expected):
               raise SystemExit('Pinned LogicTests list is not in ordinal order (F13-QA-02)')
           if len(set(expected)) != len(expected):
@@ -394,7 +393,8 @@ jobs:
           # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
-          # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
+          # compensated by a new one keeps the total but not the names (round-10 F10-QA-05); `bump_version.py --check`
+          # asserts each literal equals its pinned list length (round-20 F20-OPS-02).
           $expected = @{
             'test-results-net8'  = 793
             'test-results-net10' = 793

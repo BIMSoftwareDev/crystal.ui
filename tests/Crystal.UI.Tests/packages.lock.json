@@ -223,7 +223,7 @@
       "crystal.ui.templatehost": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.19.0, )"
+          "BIMSoftwareDev.Crystal.UI": "[1.38.0, )"
         }
       }
     },
@@ -249,6 +249,18 @@
         "requested": "[18.13.4, )",
         "resolved": "18.13.4",
         "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
+      },
+      "Nice3point.Revit.Api.RevitAPI": {
+        "type": "Direct",
+        "requested": "[2025.4.60, )",
+        "resolved": "2025.4.60",
+        "contentHash": "B6P9/NjkgTcVwCSB/h8maLGdu+Ug9TEtGr4EuvSzxujDXMrmUQZLTlJTBkbNI/+YHbK62uEDePTY285sL2TVoQ=="
+      },
+      "Nice3point.Revit.Api.RevitAPIUI": {
+        "type": "Direct",
+        "requested": "[2025.4.60, )",
+        "resolved": "2025.4.60",
+        "contentHash": "3tFHJdgpJSGJjRoA7vXnz+XsjJzENepW7FbFZApXhAtITelzODosaTEXEGn/8oJ7mUIEIZmLnN+YYiZt89NCMw=="
       },
       "xunit": {
         "type": "Direct",
@@ -393,7 +405,7 @@
       "crystal.ui.demo": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.19.0, )",
+          "BIMSoftwareDev.Crystal.UI": "[1.38.0, )",
           "Microsoft.Extensions.DependencyInjection": "[8.0.1, )",
           "Microsoft.Xaml.Behaviors.Wpf": "[1.1.161, )",
           "Prism.Core": "[8.1.97, )",
@@ -406,13 +418,13 @@
       "crystal.ui.templatehost": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.19.0, )"
+          "BIMSoftwareDev.Crystal.UI": "[1.38.0, )"
         }
       },
       "crystalclashrevitdemo": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.19.0, )"
+          "BIMSoftwareDev.Crystal.UI": "[1.38.0, )"
         }
       }
     }

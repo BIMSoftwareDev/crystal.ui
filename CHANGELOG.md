@@ -21,6 +21,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Dialog defaults documented (round-19 F19-UXW-07): `DialogHostControlOptions.AcceptButtonLabel`/`RejectButtonLabel` document that the localized Accept/Reject defaults are placeholder verbs consumers should replace with specific action labels.
 - Design pins (round-19 F19-DSGN-05/06): the 13 literal CornerRadius sites that bypass the BaseRadius scale are pinned as an exact inventory by `CornerRadiusLiteralTests`, and the HighContrast shadow effects now reference the `Crystal.Shadow.Color` token they sit beside (still fully transparent, so rendered output is unchanged).
 
+- Tag `v1.40.0` points at `7ae2f4b`, the Release commit plus two release-fix commits; it was not moved after publication.
+
 ## [1.39.0] — 2026-12-28
 
 ### Changed

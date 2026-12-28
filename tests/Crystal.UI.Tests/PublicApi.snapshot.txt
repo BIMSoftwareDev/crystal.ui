@@ -5537,7 +5537,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String PopupBoxMoreActions { static get; }
   prop System.String ProgressCancel { static get; }
   prop System.String SnackbarCloseCommand { static get; }
-  prop System.String SnackbarDismiss { static get; }
+  prop [obsolete: Use SnackbarCloseCommand instead. Removal in 2.0.] System.String SnackbarDismiss { static get; }
   prop System.String TabCloseTab { static get; }
   prop System.String TabNewTab { static get; }
   prop System.String TabScrollBackward { static get; }

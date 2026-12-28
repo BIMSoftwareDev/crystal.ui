@@ -670,10 +670,7 @@ namespace Crystal.UI.Controls
                 // Live-region re-announce (round-20 F20-A11Y-01): the Collapsed-to-Visible
                 // flip alone is not reliably announced, so cycle the string text like the
                 // Snackbar message does.
-                if (!System.ComponentModel.DesignerProperties.GetIsInDesignMode(banner))
-                {
-                    banner.CycleTextForAnnouncement();
-                }
+                banner.CycleTextForAnnouncement();
 
                 return;
             }

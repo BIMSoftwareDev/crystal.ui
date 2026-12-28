@@ -112,7 +112,6 @@ ListSortDirectionIndicator
 ListViewAssist
 ListViewItemAssist
 MenuAssist
-Motion
 NavigationItemSelectedCallback
 NavigationItemSelectedEventArgs
 NavigationItemSelectedEventHandler

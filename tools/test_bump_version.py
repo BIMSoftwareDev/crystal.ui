@@ -593,9 +593,9 @@ class CheckEndToEndTests(unittest.TestCase):
         root = self._case_copy('wrongpin')
         ci = root / '.github/workflows/ci.yml'
         _text = ci.read_text(encoding='utf-8-sig')
-        _old = "'test-results-net8'  = 797"
+        _old = "'test-results-net8'  = 809"
         self.assertEqual(_text.count(_old), 1)
-        ci.write_text(_text.replace(_old, "'test-results-net8'  = 796", 1), encoding='utf-8')
+        ci.write_text(_text.replace(_old, "'test-results-net8'  = 808", 1), encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('test-results-net8', result.stdout + result.stderr)

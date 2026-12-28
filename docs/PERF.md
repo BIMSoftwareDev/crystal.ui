@@ -65,10 +65,10 @@ The `Test gates` CI step asserts per-TFM line coverage (duplicate reports for a 
 within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recorded
 62.3 % (net8.0-windows), 58.0 % (net10.0-windows) and 57.7 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
-post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12) and to 60.0/57.0/56.5 % in slice 18-B (round 18) and to 60.0/57.0/57.0 % in slice 20-B (round 20) and to 60.0/60.5/57.0 % in slice 20-C (round 20).
+post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12) and to 60.0/57.0/56.5 % in slice 18-B (round 18) and to 60.0/57.0/57.0 % in slice 20-B (round 20) and to 60.0/60.5/57.0 % in slice 20-C (round 20) and to 62.0/61.5/58.5 % in slice 21-A (round 21).
 The recording run for the table above measured
 65.6 % (net8.0-windows), 65.6 % (net10.0-windows)
-and 62.7 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (797 net8.0-windows / 797 net10.0-windows / 689 net48 at the slice 21-A recording, plus the plain-net8.0 LogicTests suite of 76 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens run on the net8 and net10 legs behind `CRYSTAL_GOLDENS`, each against its own baseline copies (round-20 F20-QA-03).
+and 62.7 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (809 net8.0-windows / 809 net10.0-windows / 701 net48 at the slice 21-A recording, plus the plain-net8.0 LogicTests suite of 76 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens run on the net8 and net10 legs behind `CRYSTAL_GOLDENS`, each against its own baseline copies (round-20 F20-QA-03).
 
 ## Virtualization
 

@@ -1058,7 +1058,7 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
-            var banner = new Banner { Header = "Saved", Content = "Body text" };
+            var banner = new Banner { IsOpen = false, Header = "Saved", Content = "Body text" };
             var window = new Window { Content = banner, Width = 600, Height = 300 };
             window.Show();
             try
@@ -1088,7 +1088,7 @@ public class Slice16ComponentTests
         {
             VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             var source = new BindingSource();
-            var banner = new Banner { Content = "Body text" };
+            var banner = new Banner { IsOpen = false, Content = "Body text" };
             banner.SetBinding(Banner.HeaderProperty, new Binding(nameof(BindingSource.Title)) { Source = source });
             var window = new Window { Content = banner, Width = 600, Height = 300 };
             window.Show();

@@ -5537,7 +5537,6 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String PopupBoxMoreActions { static get; }
   prop System.String ProgressCancel { static get; }
   prop System.String SnackbarCloseCommand { static get; }
-  prop [obsolete: Use SnackbarCloseCommand instead. Removal in 2.0.] System.String SnackbarDismiss { static get; }
   prop System.String TabCloseTab { static get; }
   prop System.String TabNewTab { static get; }
   prop System.String TabScrollBackward { static get; }
@@ -5554,6 +5553,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop [obsolete: Use DialogAccept instead. Removal in 2.0.] System.String DialogConfirm { static get; }
   prop [obsolete: Use DialogCopyText instead. Removal in 2.0.] System.String DialogCopyDetails { static get; }
   prop [obsolete: Use DialogCopyText instead. Removal in 2.0.] System.String DialogCopyTextToolTip { static get; }
+  prop [obsolete: Use SnackbarCloseCommand instead. Removal in 2.0.] System.String SnackbarDismiss { static get; }
 type Crystal.UI.Theming.CrystalDisplayPaletteColor :: enum : int sealed
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Auburn = 1
   field const Crystal.UI.Theming.CrystalDisplayPaletteColor Blue = 12

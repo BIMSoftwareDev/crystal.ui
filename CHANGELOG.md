@@ -4,6 +4,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.42.1] — 2026-12-28
+
 ### Fixed
 
 - Fixed: numeric validation honesty (round-21 F21-CMP-04..08, F21-ARCH-04): negative durations are rejected at set time on `ShadowAssist.ShadowAnimationDuration`, `DrawerHost.OpenDuration`/`CloseDuration` and `ProgressBarAssist.SmoothAnimationDuration` (Automatic stays allowed on the Duration properties and zero stays a legitimate instant/no-animation request); the four remaining `UniformCornerRadius` surfaces (`CrystalWindow`, `CrystalDialogBase`, `DialogHost.DialogContentUniformCornerRadius`, `DialogHostControlBase`) share the finite non-negative validator; the icon-size family (`ButtonAssist`, `ComboBoxAssist`, `TextBoxAssist`, `Banner`, `TabItemAssist`, `TreeViewItemAssist`, `Tag`) rejects negative/infinite sizes at set time with NaN still meaning Auto; `Snackbar.MaxToastWidth`/`MinToastWidth`, `MenuAssist.MaxDropDownHeight` and `DialogHost.OverlayOpacity` (0..1) are validated, `TabStripScrollViewer.ScrollStep` must be positive and finite and `Actionbar.SelectionCount` non-negative; `DrawerHost` advances its animation tokens on unload so completions captured before detach no longer raise `DrawerOpened`/`DrawerClosed` on a detached host.

@@ -76,6 +76,13 @@ namespace Crystal.UI.Theming
                 var previousSource = _source;
                 var previousMerged = _mergedCached;
 
+                // Round-20 F20-ARCH-07: remember where the previous copy sat so a failed
+                // switch rolls back into the same merged position instead of appending
+                // last and flipping precedence over dictionaries that overrode it.
+                var previousMergedIndex = previousMerged is not null
+                    ? MergedDictionaries.IndexOf(previousMerged)
+                    : -1;
+
                 // Switching sources replaces what this dictionary contributes: drop the
                 // previously merged copy first (snapshots stay private to the cache).
                 if (_mergedCached is not null)
@@ -141,7 +148,13 @@ namespace Crystal.UI.Theming
                     _source = previousSource;
                     _mergedCached = previousMerged;
                     if (previousMerged is not null && !MergedDictionaries.Contains(previousMerged))
-                        MergedDictionaries.Add(previousMerged);
+                    {
+                        MergedDictionaries.Insert(
+                            previousMergedIndex >= 0
+                                ? Math.Min(previousMergedIndex, MergedDictionaries.Count)
+                                : MergedDictionaries.Count,
+                            previousMerged);
+                    }
 
                     if (previousSource is not null
                         && DesignerProperties.GetIsInDesignMode(new DependencyObject()))

@@ -266,6 +266,18 @@ namespace Crystal.UI.Theming
         {
             VerifyAccess();
 
+            // Round-20 F20-ARCH-06: an undefined variant (a cast of a parsed or persisted
+            // integer, or a value from a newer library version) must fail fast instead of
+            // rendering with the Light scheme while reporting itself as the global theme
+            // and growing every per-variant cache without bound.
+            if (!Enum.IsDefined(typeof(CrystalThemeVariant), theme))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(theme),
+                    theme,
+                    "Crystal.UI: the value must be a defined CrystalThemeVariant.");
+            }
+
             if (Interlocked.CompareExchange(ref _themeSwitchInFlight, 1, 0) != 0)
             {
                 // Nested switch requested mid-flight (from a ThemeChanged handler or a

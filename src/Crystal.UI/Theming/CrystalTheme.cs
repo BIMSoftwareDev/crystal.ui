@@ -166,8 +166,19 @@ namespace Crystal.UI.Theming
 
                 VerifyOwnDispatcherAccess(nameof(IncludeControls));
                 _includeControls = value;
-                if (_isInitialized)
-                    UpdateControlsDictionary();
+                try
+                {
+                    if (_isInitialized)
+                        UpdateControlsDictionary();
+                }
+                catch
+                {
+                    // Round-20 F20-ARCH-03: a throwing controls load must not strand the
+                    // flag set with no controls dictionary (setting true again would
+                    // early-return forever); roll back and let the failure propagate.
+                    _includeControls = !value;
+                    throw;
+                }
             }
         }
 
@@ -202,6 +213,11 @@ namespace Crystal.UI.Theming
             _dispatcher ??= Dispatcher.CurrentDispatcher;
 
             MergedDictionaries.Clear();
+
+            // Round-20 F20-ARCH-03: a retry after a partial first initialization cleared
+            // the merged dictionaries, scheme included; drop the published pair so the
+            // registration below cannot early-return against a scheme that is gone.
+            _applied = null;
 
             MergedDictionaries.Add(new ResourceDictionary { Source = _metricsUri });
 
@@ -265,10 +281,35 @@ namespace Crystal.UI.Theming
                 EnsurePaletteBrushes(next);
                 _themeCache[theme] = next;
             }
+            else if (theme == CrystalThemeVariant.HighContrast)
+            {
+                // Round-20 F20-ARCH-04: a cache hit must not keep the palette synthesis
+                // of first-apply time forever; regenerated brushes replace entries whose
+                // frozen colour changed with the OS high-contrast scheme.
+                RefreshHighContrastPaletteBrushes(next);
+            }
 
             var current = _applied?.Scheme;
             if (ReferenceEquals(current, next))
+            {
+                // Round-20 F20-ARCH-03: the same-instance early return is only sound
+                // while the scheme is actually merged; a retrying initialization cleared
+                // it (see EnsureInitialized), so reinsert at the scheme position.
+                if (!MergedDictionaries.Contains(next))
+                {
+                    if (_controlsDictionary is not null)
+                    {
+                        var controlsIndex = MergedDictionaries.IndexOf(_controlsDictionary);
+                        MergedDictionaries.Insert(controlsIndex >= 0 ? controlsIndex : MergedDictionaries.Count, next);
+                    }
+                    else
+                    {
+                        MergedDictionaries.Add(next);
+                    }
+                }
+
                 return;
+            }
 
             // Preload before the commit point (round-14 F14-ARCH-02): an unreadable scheme
             // fails the apply while this instance still reports the old variant, so
@@ -330,6 +371,28 @@ namespace Crystal.UI.Theming
             }
         }
 
+        // Round-20 F20-ARCH-04: HighContrast palette brushes are synthesized from system
+        // colours and frozen, so a cache hit re-derives them from the CURRENT system
+        // colours and replaces only entries whose colour changed (in place, so
+        // DynamicResource consumers observe the update); unchanged entries keep their
+        // instances, so a plain away-and-back switch causes no churn.
+        private static void RefreshHighContrastPaletteBrushes(ResourceDictionary themeDictionary)
+        {
+            var generated = new List<(string Key, SolidColorBrush Brush)>();
+            CollectHighContrastPaletteBrushes(generated);
+
+            foreach (var (key, brush) in generated)
+            {
+                if (themeDictionary.Contains(key)
+                    && themeDictionary[key] is SolidColorBrush existing
+                    && existing.Color == brush.Color)
+                {
+                    continue;
+                }
+
+                themeDictionary[key] = brush;
+            }
+        }
 
         private static void TraceHighContrastPaletteSynthesisOnce()
         {

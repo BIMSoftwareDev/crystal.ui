@@ -397,33 +397,36 @@ namespace Crystal.UI.Controls
         private void SubscribeProxy(IHintProxy proxy)
         {
             UnsubscribeProxy(proxy);
+
+            // Round-20 F20-ARCH-05: isolate each accessor. One throwing subscribe must
+            // not strand the remaining handlers unsubscribed while the caller believes
+            // the proxy is fully wired; likewise one throwing removal must not skip
+            // the other three removals and root this hint in a long-lived proxy.
+            TryProxyEventOperation(() => proxy.ContentChanged += OnProxyContentChanged);
+            TryProxyEventOperation(() => proxy.IsVisibleChanged += OnProxyIsVisibleChanged);
+            TryProxyEventOperation(() => proxy.Loaded += OnProxyLoaded);
+            TryProxyEventOperation(() => proxy.FocusedChanged += OnProxyFocusedChanged);
+        }
+
+        private void UnsubscribeProxy(IHintProxy proxy)
+        {
+            TryProxyEventOperation(() => proxy.ContentChanged -= OnProxyContentChanged);
+            TryProxyEventOperation(() => proxy.IsVisibleChanged -= OnProxyIsVisibleChanged);
+            TryProxyEventOperation(() => proxy.Loaded -= OnProxyLoaded);
+            TryProxyEventOperation(() => proxy.FocusedChanged -= OnProxyFocusedChanged);
+        }
+
+        private static void TryProxyEventOperation(Action operation)
+        {
             try
             {
-                proxy.ContentChanged += OnProxyContentChanged;
-                proxy.IsVisibleChanged += OnProxyIsVisibleChanged;
-                proxy.Loaded += OnProxyLoaded;
-                proxy.FocusedChanged += OnProxyFocusedChanged;
+                operation();
             }
             catch (Exception ex)
             {
                 // Round-19 F19-ARCH-05: a consumer proxy whose event accessors
                 // throw is traced; hint state falls back to the target checks.
-                System.Diagnostics.Trace.TraceError($"Crystal.UI: subscribing to a hint proxy threw: {ex}");
-            }
-        }
-
-        private void UnsubscribeProxy(IHintProxy proxy)
-        {
-            try
-            {
-                proxy.ContentChanged -= OnProxyContentChanged;
-                proxy.IsVisibleChanged -= OnProxyIsVisibleChanged;
-                proxy.Loaded -= OnProxyLoaded;
-                proxy.FocusedChanged -= OnProxyFocusedChanged;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.TraceError($"Crystal.UI: unsubscribing from a hint proxy threw: {ex}");
+                System.Diagnostics.Trace.TraceError($"Crystal.UI: a hint proxy event accessor threw: {ex}");
             }
         }
 

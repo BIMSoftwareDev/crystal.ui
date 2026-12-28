@@ -191,7 +191,12 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    at their original duration — only `DialogHost`/`DrawerHost` storyboards pick the new durations up
    live via `DynamicResource` (round-15 F15-A11Y-04). An application reacting to the OS animation setting at runtime must therefore
    re-create its controls (rebuild the visual tree or re-apply the theme) for already-created controls
-   to pick the change up (round-19 F19-DSGN-02).
+   to pick the change up (round-19 F19-DSGN-02). Keyframe timelines (`KeyTime`/`BeginTime` in the
+   Expander, Badge, DialogHost and indeterminate-progress templates) are exempt from the zeroing:
+   they do not resolve `Crystal.Motion.*` tokens, so a control created after the runtime toggle still
+   runs those short keyframe fades (round-20 F20-DSGN-01). The timeline literals are pinned exactly
+   by `DirectionalMarginTokenCompletenessTests`; converting them to token-driven animations would be
+   a deliberate future rework, not an oversight.
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 

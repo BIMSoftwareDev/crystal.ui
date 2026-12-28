@@ -4,6 +4,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Theming engine residuals (round-20 slice 20-B): a retrying `CrystalTheme` initialization no longer strands a registered theme without its scheme (same-instance reapply reinserts the cleared scheme, the published pair resets on retry, and a throwing `IncludeControls` load rolls the flag back); HighContrast palette synthesis refreshes on cache hits when the OS high-contrast colours changed (unchanged entries keep their frozen instances); `ThemeManager.SetTheme` rejects undefined `CrystalThemeVariant` values with `ArgumentOutOfRangeException` instead of rendering Light under a bogus variant and growing the per-variant caches; `SmartHint` proxy subscribe/unsubscribe isolate each event accessor; a failed `SharedResourceDictionary` Source switch restores the previous merged copy at its original index; `DrawerHost` focus restore revalidates at dispatch time through the shared `FocusRestoreHelper` and falls back to the host, matching `DialogHost`. Timeline literals (`KeyTime`/`BeginTime`) and C# literal DP defaults are now pinned by exact inventories, and the keyframe reduced-motion exemption is documented in `docs/A11Y-FOCUS.md`.
+
 ## [1.41.0] — 2026-12-28
 
 ### Added

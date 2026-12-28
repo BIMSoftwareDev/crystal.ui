@@ -249,12 +249,16 @@ namespace Crystal.UI.Controls
             var targetRef = _restoreFocusElement;
             _restoreFocusElement = null;
 
-            if (targetRef.TryGetTarget(out var element) && element is UIElement uiElement && uiElement.IsVisible && uiElement.IsEnabled)
+            if (targetRef.TryGetTarget(out var element) && element is UIElement)
             {
                 Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
                 {
+                    // Round-20 F20-CMP-04 / F20-A11Y-03: revalidate visible, enabled and
+                    // focusable at dispatch time (a DrawerClosed handler may have
+                    // disabled, hidden or removed the opener meanwhile) and fall back
+                    // to this host instead of stranding keyboard focus on a dead element.
                     if (!IsAnyModalDrawerOpen)
-                        Keyboard.Focus(element);
+                        FocusRestoreHelper.TryRestoreFocus(element, this);
                 }));
             }
         }

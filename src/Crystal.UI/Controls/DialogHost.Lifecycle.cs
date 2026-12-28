@@ -167,17 +167,10 @@ namespace Crystal.UI.Controls
         // Round-19 F19-A11Y-03: focus returns only to an element that is still
         // visible, enabled and focusable at dispatch time; a removed, hidden or
         // disabled element falls back to the host instead of a bare Focus() call
-        // on a dead element.
+        // on a dead element. Round-20 F20-CMP-04 / F20-A11Y-03: the predicate and
+        // fallback now live in the shared FocusRestoreHelper, also used by DrawerHost.
         private bool TryRestoreFocus(object elementToRestore)
-        {
-            if (elementToRestore is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } uiElement
-                && uiElement.Focus())
-            {
-                return true;
-            }
-
-            return Focus();
-        }
+            => FocusRestoreHelper.TryRestoreFocus(elementToRestore, this);
 
         private void HandleClosed()
         {

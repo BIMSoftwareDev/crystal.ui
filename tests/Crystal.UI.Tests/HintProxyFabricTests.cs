@@ -94,6 +94,57 @@ public class HintProxyFabricTests
         }
     }
 
+    // Round-20 F20-ARCH-05 stub: the Loaded subscription and the IsVisibleChanged
+    // removal throw; the other accessors count their subscribers for real.
+    private sealed class SelectiveThrowingProxy : IHintProxy
+    {
+        private EventHandler? _contentChanged;
+        private EventHandler? _isVisibleChanged;
+        private EventHandler? _focusedChanged;
+
+        public int ContentSubscribers => _contentChanged?.GetInvocationList().Length ?? 0;
+
+        public int VisibleSubscribers => _isVisibleChanged?.GetInvocationList().Length ?? 0;
+
+        public int FocusedSubscribers => _focusedChanged?.GetInvocationList().Length ?? 0;
+
+        public bool IsLoaded => false;
+
+        public bool IsVisible => false;
+
+        public bool IsEmpty() => true;
+
+        public bool IsFocused() => false;
+
+        public void Dispose()
+        {
+        }
+
+        public event EventHandler? ContentChanged
+        {
+            add => _contentChanged += value;
+            remove => _contentChanged -= value;
+        }
+
+        public event EventHandler? IsVisibleChanged
+        {
+            add => _isVisibleChanged += value;
+            remove => throw new InvalidOperationException("poisoned IsVisibleChanged removal");
+        }
+
+        public event EventHandler? Loaded
+        {
+            add => throw new InvalidOperationException("poisoned Loaded subscription");
+            remove { }
+        }
+
+        public event EventHandler? FocusedChanged
+        {
+            add => _focusedChanged += value;
+            remove => _focusedChanged -= value;
+        }
+    }
+
     private sealed class CountingDisposeProxy : IHintProxy
     {
         public int DisposeCount;
@@ -171,6 +222,35 @@ public class HintProxyFabricTests
 
             Assert.Equal(0, first.DisposeCount);
             Assert.Equal(0, second.DisposeCount);
+        });
+    }
+
+    /// <summary>Round-20 F20-ARCH-05: proxy event accessors are isolated per accessor:
+    /// a throwing Loaded subscribe does not strand the FocusedChanged subscription,
+    /// and a throwing IsVisibleChanged removal does not skip the remaining removals.</summary>
+    [Fact]
+    public void SmartHint_isolates_throwing_proxy_event_accessors()
+    {
+        StaRunner.Run(() =>
+        {
+            var hint = new SmartHint { Hint = "hint" };
+            var proxy = new SelectiveThrowingProxy();
+
+            var subscribe = typeof(SmartHint).GetMethod("SubscribeProxy", BindingFlags.Instance | BindingFlags.NonPublic);
+            var unsubscribe = typeof(SmartHint).GetMethod("UnsubscribeProxy", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(subscribe);
+            Assert.NotNull(unsubscribe);
+
+            subscribe!.Invoke(hint, new object[] { proxy });
+            Assert.Equal(1, proxy.ContentSubscribers);
+            Assert.Equal(1, proxy.VisibleSubscribers);
+            Assert.Equal(1, proxy.FocusedSubscribers);
+
+            unsubscribe!.Invoke(hint, new object[] { proxy });
+            Assert.Equal(0, proxy.ContentSubscribers);
+            Assert.Equal(0, proxy.FocusedSubscribers);
+            // The throwing removal itself stays subscribed by definition.
+            Assert.Equal(1, proxy.VisibleSubscribers);
         });
     }
 

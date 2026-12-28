@@ -470,6 +470,22 @@ public class DirectionalMarginTokenCompletenessTests
     }
 
     [Fact]
+    public void BeginTime_literals_match_the_pinned_inventory()
+    {
+        // Round-20 F20-DSGN-01: keyframe timelines are exempt from the Motion duration
+        // tokens and from reduced-motion rewriting (RefreshMotionDurations rewrites the
+        // Crystal.Motion.* dictionary values, which Duration= animations resolve;
+        // KeyTime/BeginTime timelines do not); the exemption is documented in
+        // docs/A11Y-FOCUS.md. The sole BeginTime literal is the Expander collapse
+        // delay, pinned here so a new timeline delay cannot appear undocumented.
+        var expected = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Expander.xaml|54|0:0:0.15",
+        };
+        Assert.Equal(expected, LiteralSites("BeginTime"));
+    }
+
+    [Fact]
     public void Duration_zero_sites_match_the_pinned_inventory()
     {
         // Duration inventory (round-18 F18-DSGN-04): every literal Duration in the themes

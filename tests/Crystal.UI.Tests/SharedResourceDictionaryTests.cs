@@ -216,4 +216,40 @@ public class SharedResourceDictionaryTests
             Assert.NotEmpty(dictionary.MergedDictionaries);
         });
     }
+
+    /// <summary>Round-20 F20-ARCH-07: a failed Source switch rolls the previous merged
+    /// copy back at its original index, not appended last over the overriding
+    /// dictionary that followed it.</summary>
+    [Fact]
+    public void Failed_source_switch_restores_the_previous_merged_position()
+    {
+        StaRunner.Run(() =>
+        {
+            var shared = new SharedResourceDictionary { Source = LightSchemeUri };
+            var copy = Assert.Single(shared.MergedDictionaries);
+            var overriding = new ResourceDictionary();
+            shared.MergedDictionaries.Add(overriding);
+
+            var host = new ResourceDictionary();
+            host.MergedDictionaries.Add(shared);
+            var snapshot = new ResourceDictionary();
+            snapshot.MergedDictionaries.Add(host);
+
+            var uri = new Uri("pack://application:,,,/Crystal.UI;component/Themes/Schemes/__pos__.xaml", UriKind.Absolute);
+            CacheInsert(uri, snapshot);
+            try
+            {
+                Assert.Throws<InvalidOperationException>(() => shared.Source = uri);
+            }
+            finally
+            {
+                CacheRemove(uri);
+            }
+
+            Assert.Equal(LightSchemeUri, shared.Source);
+            Assert.Equal(2, shared.MergedDictionaries.Count);
+            Assert.Same(copy, shared.MergedDictionaries[0]);
+            Assert.Same(overriding, shared.MergedDictionaries[1]);
+        });
+    }
 }

@@ -967,4 +967,52 @@ public class ThemeManagerTests
             Assert.Same(expected, actual);
         });
     }
+
+    /// <summary>Round-20 F20-ARCH-06: an undefined variant value fails fast at the
+    /// SetTheme entry instead of becoming the global theme with Light rendering.</summary>
+    [Fact]
+    public void SetTheme_rejects_an_undefined_variant_value()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var ex = Assert.Throws<ArgumentOutOfRangeException>(
+                    () => ThemeManager.SetTheme((CrystalThemeVariant)999));
+
+                Assert.Equal("theme", ex.ParamName);
+                Assert.Equal(initial, ThemeManager.Theme);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
+
+    /// <summary>Round-20 F20-ARCH-06: the CrystalTheme constructor and the Theme
+    /// property setter forward to SetTheme, so the same entry validation covers them.</summary>
+    [Fact]
+    public void CrystalTheme_constructor_and_Theme_setter_reject_an_undefined_variant()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                Assert.Throws<ArgumentOutOfRangeException>(
+                    () => new CrystalTheme((CrystalThemeVariant)999, includeControls: false));
+
+                var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+                Assert.Equal(CrystalThemeVariant.Light, ThemeManager.Theme);
+                Assert.Throws<ArgumentOutOfRangeException>(() => theme.Theme = (CrystalThemeVariant)999);
+                Assert.Equal(CrystalThemeVariant.Light, ThemeManager.Theme);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+    }
 }

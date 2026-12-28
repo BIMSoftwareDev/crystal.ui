@@ -285,13 +285,14 @@ public class Slice21AnnouncementTests
 
     private static void TrackEmptyContent(ContentPresenter presenter, Action onEmpty)
     {
-        ((INotifyPropertyChanged)presenter).PropertyChanged += (_, e) =>
+        var descriptor = DependencyPropertyDescriptor.FromProperty(ContentPresenter.ContentProperty, typeof(ContentPresenter))!;
+        descriptor.AddValueChanged(presenter, (_, _) =>
         {
-            if (e.PropertyName == ContentPresenter.ContentProperty.Name && presenter.Content is null)
+            if (presenter.Content is null)
             {
                 onEmpty();
             }
-        };
+        });
     }
 
     private sealed class TextSource : INotifyPropertyChanged

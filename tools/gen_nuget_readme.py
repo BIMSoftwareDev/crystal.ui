@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -56,14 +58,32 @@ def find_missing_targets(generated: str) -> list[tuple[str, str]]:
     missing = []
     for path in paths:
         url = "https://raw.githubusercontent.com/BIMSoftwareDev/crystal.ui/main/" + path
+        error = _head_with_retries(url)
+        if error is not None:
+            missing.append((path, error))
+    return missing
+
+
+def _head_with_retries(url: str) -> str | None:
+    """HEAD with backoff: raw.githubusercontent.com answers 503 ("Backend.max_conn
+    reached") under a burst of fresh connections — a transient that must not fail
+    the check, while a persistent failure still fails closed after the retries."""
+    last = "no attempt made"
+    for attempt in range(5):
         request = urllib.request.Request(url, method="HEAD")
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
-                if response.status != 200:
-                    missing.append((path, f"HTTP {response.status}"))
-        except Exception as error:  # HTTPError, URLError, timeout — all mean "not reachable"
-            missing.append((path, str(error)))
-    return missing
+                return None if response.status == 200 else f"HTTP {response.status}"
+        except urllib.error.HTTPError as error:
+            last = f"HTTP Error {error.code}: {error.reason}"
+            if error.code not in (429, 503) or attempt == 4:
+                return last
+        except Exception as error:  # URLError, timeout, reset — retry, then fail closed
+            last = str(error)
+            if attempt == 4:
+                return last
+        time.sleep(2 ** attempt)
+    return last
 
 
 def main() -> int:

@@ -168,7 +168,7 @@ public class TreeViewSelectionTests
                 "the pending cascade reaches the child once its container generates");
             Assert.Equal(1, executions);
 
-            var hookedField = typeof(TreeViewAssist).GetField(
+            var hookedField = typeof(TreeViewItemAssist).GetField(
                 "_cascadeHookedProperty", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(hookedField);
             var hookedProperty = (DependencyProperty)hookedField!.GetValue(null)!;

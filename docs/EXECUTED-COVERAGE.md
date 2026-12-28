@@ -23,9 +23,7 @@ be named by a test or added here deliberately.
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
 ActionbarAutomationPeer
 Arc
-BadgeAssist
 BadgePlacementMode
-Badged
 BannerClosingEventArgs
 BannerClosingEventHandler
 BannerColor
@@ -152,7 +150,6 @@ PropertyChangeNotifier
 RadioButtonContentPlacement
 RadioButtonSize
 RangeLengthConverter
-RelayCommand
 ResizableTextBox
 ResizeDirection
 ResizeGripAssist

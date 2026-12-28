@@ -42,7 +42,7 @@ public class RelayCommandTests
             try
             {
                 new RelayCommand(_ => { }).RaiseCanExecuteChanged();
-                Assert.True(raised >= 1, "RaiseCanExecuteChanged must invalidate the global requery");
+                StaRunner.PumpUntil(() => raised >= 1, "the global requery reaches subscribers");
             }
             finally
             {

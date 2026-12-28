@@ -861,9 +861,22 @@ public class NavigationFunnelTests
                 closed = true;
                 Pump();
 
-                item.Label = "Second";
-                Pump();
-                Assert.Equal("First", AutomationProperties.GetName(toggle!));
+                // The queued resynthesis must not re-observe the item after unload:
+                // a leaked subscription would root the discarded rail for the item's
+                // lifetime (round-20 F20-ARCH-01).
+                var observedField = typeof(NavigationRail).GetField("_railObservedItems", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.NotNull(observedField);
+                var observed = (System.Collections.IEnumerable)observedField!.GetValue(rail)!;
+                var reobserved = false;
+                foreach (var observedItem in observed)
+                {
+                    if (ReferenceEquals(observedItem, item))
+                    {
+                        reobserved = true;
+                    }
+                }
+
+                Assert.False(reobserved, "the unload must leave the item unobserved");
             }
             finally
             {

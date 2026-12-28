@@ -905,11 +905,22 @@ namespace Crystal.UI.Controls
                     if (!(bool)treeView.GetValue(_pendingFrontierExhaustedProperty) && ExpandRealizedFrontier(treeView))
                     {
                         treeView.UpdateLayout();
+                        var wasLoadedAtQueue = treeView.IsLoaded;
                         treeView.Dispatcher.BeginInvoke(
                             DispatcherPriority.Background,
-                            // Round-20 F20-ARCH-02: a queued retry must not act after
-                            // unload re-hooked the external sources away.
-                            new Action(() => { if (treeView.IsLoaded) TryApplyPendingSelection(treeView); }));
+                            new Action(() =>
+                            {
+                                // Round-20 F20-ARCH-02: a retry queued while loaded must
+                                // not act after unload unhooked the external sources and
+                                // re-hook them from a detached tree. A never-loaded host
+                                // (measure-only realization) keeps its queued retries.
+                                if (wasLoadedAtQueue && !treeView.IsLoaded)
+                                {
+                                    return;
+                                }
+
+                                TryApplyPendingSelection(treeView);
+                            }));
                         return;
                     }
 
@@ -950,10 +961,19 @@ namespace Crystal.UI.Controls
                 if (attempts < 25)
                 {
                     treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
+                    var wasLoadedAtQueue = treeView.IsLoaded;
                     treeView.Dispatcher.BeginInvoke(
                         DispatcherPriority.Background,
-                        // Round-20 F20-ARCH-02: see the frontier-progress retry above.
-                        new Action(() => { if (treeView.IsLoaded) TryApplyPendingSelection(treeView); }));
+                        new Action(() =>
+                        {
+                            // Round-20 F20-ARCH-02: see the frontier-progress retry above.
+                            if (wasLoadedAtQueue && !treeView.IsLoaded)
+                            {
+                                return;
+                            }
+
+                            TryApplyPendingSelection(treeView);
+                        }));
                 }
                 else
                 {

@@ -3990,9 +3990,9 @@ type Crystal.UI.Controls.RadioButtonSize :: enum : int sealed
 type Crystal.UI.Controls.RelayCommand :: class | implements System.Windows.Input.ICommand
   ctor (System.Action<System.Object> execute, System.Func<System.Object, System.Boolean> canExecute = null)
   event virtual [remove: public virtual] System.EventHandler CanExecuteChanged
+  method System.Void RaiseCanExecuteChanged()
   method virtual System.Boolean CanExecute(System.Object parameter)
   method virtual System.Void Execute(System.Object parameter)
-  method System.Void RaiseCanExecuteChanged()
 type Crystal.UI.Controls.ResizableTextBox :: class [attr: ContentProperty("Text")] | base System.Windows.Controls.TextBox | implements System.ComponentModel.ISupportInitialize, System.Windows.Controls.ITextBoxViewHost, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field static readonly System.Windows.DependencyProperty ResizeDirectionProperty = default 0

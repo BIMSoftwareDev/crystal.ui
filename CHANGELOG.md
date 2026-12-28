@@ -18,6 +18,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Snapshot metadata pinning (round-19 F19-QA-01/F19-QA-06): the public-API snapshot generator now records dependency-property changed/coerce callbacks, type `ContentProperty`/`TypeConverter` attributes, core-library interfaces in lineage, operators, explicit implementations, indexers and nested-generic headers; the version classifier strips the metadata segments and whole-segment label gains when labelling breaks.
 - Startup budgets cover every leg (round-19 F19-QA-04/F19-PERF-04/F19-PERF-06): net48 asserts retained-memory deltas where the allocation API does not exist, the cold icon-search index build and full icon-set materialization carry their own budgets, and the window budget is capped at half the absolute ceiling as well as half the theme build.
 
+- Tag `v1.39.0` points at `a7efeca`, the Release commit; it was not moved after publication. (The Release commit was amended once before tagging (`e0b4a60` -> `a7efeca`) to fix the checker fixture stamp targets; no tag move occurred.)
+
 ## [1.38.0] — 2026-12-28
 
 ### Added

@@ -34,6 +34,14 @@ public class BaselineInventoryTests
         "net10" => VisualRegressionTests.Scenes
             .Select(c => VisualRegressionTests.CaseName((string)c[0], (CrystalThemeVariant)c[1], (int)c[2]))
             .ToArray(),
+        "views-narrow" => new[] { "input-narrow" },
+        "chrome" => CrystalWindowChromeGoldenTests.CaseNames,
+        "net10/views" => DemoViewGoldenTests.Views.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
+        "net10/views-dark" => DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
+        "net10/samples" => SampleWindowGoldenTests.BaselineNames,
+        "net10/template" => TemplateViewGoldenTests.Baselines,
+        "net10/views-narrow" => new[] { "input-narrow" },
+        "net10/chrome" => CrystalWindowChromeGoldenTests.CaseNames,
         _ => throw new ArgumentOutOfRangeException(nameof(folder), folder, "Unknown golden folder."),
     };
 
@@ -42,7 +50,9 @@ public class BaselineInventoryTests
     // stayed invisible to the pinned test-name gate. The key is short and stable.
     public static IEnumerable<object[]> FolderKeys => new[]
     {
-        "", "views", "views-dark", "samples", "template", "net10"
+        "", "views", "views-dark", "samples", "template", "net10",
+        "views-narrow", "chrome",
+        "net10/views", "net10/views-dark", "net10/samples", "net10/template", "net10/views-narrow", "net10/chrome"
     }.Select(f => new object[] { f });
 
     // Independent size pins (round-15 F15-QA-09): expected names are derived from the case
@@ -50,7 +60,10 @@ public class BaselineInventoryTests
     // are pinned here separately; growing a folder is a deliberate edit to this table.
     private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)
     {
-        [""] = 15, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2, ["net10"] = 15,
+        [""] = 21, ["views"] = 30, ["views-dark"] = 30, ["samples"] = 4, ["template"] = 2, ["net10"] = 21,
+        ["views-narrow"] = 1, ["chrome"] = 3,
+        ["net10/views"] = 30, ["net10/views-dark"] = 30, ["net10/samples"] = 4, ["net10/template"] = 2,
+        ["net10/views-narrow"] = 1, ["net10/chrome"] = 3,
     };
 
     [Fact]

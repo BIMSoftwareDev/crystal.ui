@@ -16,7 +16,11 @@ The public API snapshot is `tests/Crystal.UI.Tests/PublicApi.snapshot.txt`; the
 `PublicApiSnapshotTests` test fails on any divergence and shows the diff. The snapshot pins signatures,
 sealed/abstract modifiers, the base type and implemented interfaces (core-library interfaces excluded),
 dependency-property defaults and `[Obsolete]` markers — changing any of them is an API change even when
-no signature moves.
+no signature moves. It does not pin `FrameworkPropertyMetadataOptions` (`AffectsRender`,
+`BindsTwoWayByDefault`, `Inherits`, `Journal`, ...): those are consumed at registration and absent
+from the handed-out metadata on every target framework, so the snapshot generator cannot read them;
+they are pinned instead by the `DpMetadataOptionsInventoryTests` source inventory
+(round-20 F20-CON-05 / F20-QA-07).
 
 ## Version bump rules
 

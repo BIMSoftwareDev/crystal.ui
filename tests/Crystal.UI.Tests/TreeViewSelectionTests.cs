@@ -212,16 +212,8 @@ public class TreeViewSelectionTests
                 window.Close();
                 closed = true;
 
-                void PumpBackground()
-                {
-                    var frame = new DispatcherFrame();
-                    Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
-                    Dispatcher.PushFrame(frame);
-                    frame.Continue = true;
-                }
-
-                PumpBackground();
-                PumpBackground();
+                StaRunner.PumpBackgroundPasses(1);
+                StaRunner.PumpBackgroundPasses(1);
 
                 var hooksField = typeof(TreeViewAssist).GetField("_pendingRetryHooks", BindingFlags.NonPublic | BindingFlags.Static);
                 Assert.NotNull(hooksField);

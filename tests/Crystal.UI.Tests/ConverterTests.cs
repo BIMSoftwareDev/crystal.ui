@@ -156,7 +156,7 @@ public class ConverterTests
 
                 window.Show();
                 window.Activate();
-                Pump();
+                StaRunner.PumpBackgroundPasses(1);
 
                 // de-DE: "1,5" is one and a half, plus the invariant 0.5 parameter = 2.
                 Assert.Equal("2", blocks[0].Text);
@@ -170,14 +170,6 @@ public class ConverterTests
         });
     }
 
-    private static void Pump()
-    {
-        var frame = new System.Windows.Threading.DispatcherFrame();
-        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
-            System.Windows.Threading.DispatcherPriority.Background,
-            new Action(() => frame.Continue = false));
-        System.Windows.Threading.Dispatcher.PushFrame(frame);
-    }
 
     // The CountToVisibility/BooleanAnd/BooleanOr converter tests were removed with their
     // obsoletion (round-7 F7-ARCH-06): those APIs are removal-bound, and the public-api

@@ -35,11 +35,6 @@ public class Slice12BControlTests
         return control;
     }
 
-    private static void Pump()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-    }
-
     [Fact]
     public void Cancel_caption_resolves_localized_default_and_explicit_content()
     {
@@ -52,11 +47,11 @@ public class Slice12BControlTests
             Assert.Equal(CrystalStrings.ProgressCancel, cancelButton!.Content);
 
             control.CancelButtonContent = "Custom";
-            Pump();
+            StaRunner.PumpBackgroundPasses(1);
             Assert.Equal("Custom", cancelButton.Content);
 
             control.CancelButtonContent = null;
-            Pump();
+            StaRunner.PumpBackgroundPasses(1);
             Assert.Equal(CrystalStrings.ProgressCancel, cancelButton.Content);
         });
     }
@@ -111,7 +106,7 @@ public class Slice12BControlTests
             var grid = new DataGrid();
             DataGridAssist.SetShowEmptyWhenNoItems(grid, true);
             Realize(grid);
-            Pump();
+            StaRunner.PumpBackgroundPasses(1);
 
             var scrollViewer = grid.Template?.FindName("PART_ScrollViewer", grid) as ScrollViewer;
             Assert.NotNull(scrollViewer);

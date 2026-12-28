@@ -1,0 +1,290 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>
+/// Round-20 F20-CON-05 / F20-QA-07: FrameworkPropertyMetadataOptions are consumed at
+/// registration time and absent from the handed-out metadata on every target framework,
+/// so the public API snapshot cannot pin them (see docs/SEMVER.md). This inventory pins
+/// them from source text instead: every FrameworkPropertyMetadataOptions member at every
+/// registration site, keyed by file, dependency-property name (the Register name, or the
+/// declaring field name minus its Property suffix as fallback) and option member, as a
+/// sorted multiset. Flipping an option (AffectsRender, BindsTwoWayByDefault, Inherits,
+/// Journal, ...) fails here until the inventory is updated deliberately. Comments are
+/// stripped (string literals preserved) before scanning, mirroring the other literal
+/// inventories.
+/// </summary>
+public class DpMetadataOptionsInventoryTests
+{
+    [Fact]
+    public void FrameworkPropertyMetadataOptions_match_the_pinned_inventory()
+    {
+        var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            var text = StripComments(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, @"FrameworkPropertyMetadataOptions\.(\w+)"))
+            {
+                var name = "?";
+                var windowStart = Math.Max(0, match.Index - 700);
+                var window = text.Substring(windowStart, match.Index - windowStart);
+                var regs = Regex.Matches(window, @"Register(?:Attached|ReadOnly)?\s*\(\s*(?:nameof\((\w+)\)|""(\w+)"")");
+                if (regs.Count > 0)
+                {
+                    var last = regs[regs.Count - 1];
+                    name = last.Groups[1].Success ? last.Groups[1].Value : last.Groups[2].Value;
+                }
+                else
+                {
+                    var fields = Regex.Matches(window, @"(\w+)Property\s*=");
+                    if (fields.Count > 0)
+                    {
+                        name = fields[fields.Count - 1].Groups[1].Value;
+                    }
+                }
+
+                found.Add(Path.GetFileName(file) + "|" + name + "|" + match.Groups[1].Value);
+            }
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        Assert.DoesNotContain(found, entry => entry.Contains("|?|"));
+        Assert.Equal(Expected, found);
+    }
+
+    private static readonly string[] Expected =
+    [
+        "Actionbar.Properties.cs|IsOpen|BindsTwoWayByDefault",
+        "Arc.cs|Maximum|AffectsRender",
+        "Arc.cs|Minimum|AffectsRender",
+        "Arc.cs|StartAngle|AffectsRender",
+        "Arc.cs|StrokeLineCap|AffectsRender",
+        "Arc.cs|StrokeThickness|AffectsRender",
+        "Arc.cs|Stroke|AffectsRender",
+        "Arc.cs|Stroke|SubPropertiesDoNotAffectRender",
+        "Arc.cs|SweepAngle|AffectsRender",
+        "Arc.cs|TrackStroke|AffectsRender",
+        "Arc.cs|TrackStroke|SubPropertiesDoNotAffectRender",
+        "Arc.cs|Value|AffectsRender",
+        "Banner.cs|IsOpen|BindsTwoWayByDefault",
+        "Card.cs|ClipContent|AffectsRender",
+        "Card.cs|EffectiveCornerRadius|AffectsRender",
+        "Card.cs|FooterPadding|AffectsMeasure",
+        "Card.cs|HeaderPadding|AffectsMeasure",
+        "Card.cs|IsFooterDividerVisible|AffectsMeasure",
+        "Card.cs|IsHeaderDividerVisible|AffectsMeasure",
+        "Card.cs|UniformCornerRadius|AffectsMeasure",
+        "Card.cs|UniformCornerRadius|AffectsRender",
+        "ComboBoxAssist.States.cs|SearchText|BindsTwoWayByDefault",
+        "ComboBoxAssist.States.cs|ShowCheckMark|Inherits",
+        "CrystalTreeView.cs|BindableSelectedItem|BindsTwoWayByDefault",
+        "CrystalWindow.Banner.cs|IsBannerOpen|BindsTwoWayByDefault",
+        "DataGridAssist.Chrome.cs|EmptyContent|Inherits",
+        "DataGridAssist.Chrome.cs|EmptyText|Inherits",
+        "DataGridAssist.Chrome.cs|IsLoading|Inherits",
+        "DataGridAssist.Chrome.cs|LoadingText|Inherits",
+        "DataGridAssist.Properties.cs|CellPadding|Inherits",
+        "DataGridAssist.Properties.cs|ColumnHeaderMinHeight|Inherits",
+        "DataGridAssist.Properties.cs|ColumnHeaderPadding|Inherits",
+        "DataGridAssist.Properties.cs|HeaderBackground|Inherits",
+        "DataGridAssist.Properties.cs|HoverBackground|Inherits",
+        "DataGridAssist.Properties.cs|SelectedBackground|Inherits",
+        "DataGridAssist.Properties.cs|SelectedCellBorderBrush|Inherits",
+        "DataGridAssist.Properties.cs|SelectedForeground|Inherits",
+        "DataGridAssist.Properties.cs|SelectionIndicatorBrush|Inherits",
+        "DataGridAssist.Properties.cs|ShowRowHover|Inherits",
+        "DataGridAssist.Properties.cs|ShowSelectionIndicator|Inherits",
+        "DataGridAssist.Properties.cs|UniformCornerRadius|AffectsRender",
+        "DataGridAssist.cs|PreventHorizontalJumpOnClick|Inherits",
+        "DialogHost.Properties.cs|IsOpen|BindsTwoWayByDefault",
+        "DividerLine.cs|LineStyle|AffectsRender",
+        "DividerLine.cs|LineThickness|AffectsMeasure",
+        "DividerLine.cs|LineThickness|AffectsRender",
+        "DividerLine.cs|Orientation|AffectsMeasure",
+        "DividerLine.cs|Orientation|AffectsRender",
+        "DividerLine.cs|Stroke|AffectsRender",
+        "DividerPanel.cs|EdgeLineLength|AffectsArrange",
+        "DividerPanel.cs|EdgeLineLength|AffectsMeasure",
+        "DividerPanel.cs|HasHeader|AffectsArrange",
+        "DividerPanel.cs|HasHeader|AffectsMeasure",
+        "DividerPanel.cs|HeaderGap|AffectsArrange",
+        "DividerPanel.cs|HeaderGap|AffectsMeasure",
+        "DividerPanel.cs|HeaderPlacement|AffectsArrange",
+        "DividerPanel.cs|HeaderPlacement|AffectsMeasure",
+        "DividerPanel.cs|Inset|AffectsArrange",
+        "DividerPanel.cs|Inset|AffectsMeasure",
+        "DividerPanel.cs|Orientation|AffectsArrange",
+        "DividerPanel.cs|Orientation|AffectsMeasure",
+        "DrawerHost.Drawer.Bottom.cs|IsBottomDrawerOpen|BindsTwoWayByDefault",
+        "DrawerHost.Drawer.Left.cs|IsLeftDrawerOpen|BindsTwoWayByDefault",
+        "DrawerHost.Drawer.Right.cs|IsRightDrawerOpen|BindsTwoWayByDefault",
+        "DrawerHost.Drawer.Top.cs|IsTopDrawerOpen|BindsTwoWayByDefault",
+        "ElevationAssist.cs|Elevation|AffectsRender",
+        "ExpanderAssist.Description.cs|DescriptionFontSize|AffectsMeasure",
+        "ExpanderAssist.Description.cs|DescriptionForeground|AffectsRender",
+        "ExpanderAssist.Description.cs|DescriptionMargin|AffectsMeasure",
+        "ExpanderAssist.Header.cs|HasLeadingIcon|AffectsMeasure",
+        "ExpanderAssist.Header.cs|IconForeground|AffectsRender",
+        "ExpanderAssist.Header.cs|IconMargin|AffectsMeasure",
+        "ExpanderAssist.Header.cs|IconSize|AffectsMeasure",
+        "ExpanderAssist.HeaderAction.cs|HeaderActionMargin|AffectsMeasure",
+        "ExpanderAssist.HeaderDivider.cs|HeaderDividerBrush|AffectsRender",
+        "ExpanderAssist.HeaderDivider.cs|HeaderDividerMargin|AffectsMeasure",
+        "ExpanderAssist.HeaderDivider.cs|IsHeaderDividerVisible|AffectsMeasure",
+        "ExpanderAssist.Indicator.cs|ToggleForeground|AffectsRender",
+        "ExpanderAssist.Indicator.cs|ToggleKind|AffectsMeasure",
+        "ExpanderAssist.Indicator.cs|TogglePlacement|AffectsMeasure",
+        "ExpanderAssist.Indicator.cs|ToggleSize|AffectsMeasure",
+        "ExpanderAssist.Properties.cs|CornerRadius|AffectsMeasure",
+        "ExpanderAssist.Properties.cs|CornerRadius|AffectsRender",
+        "ExpanderAssist.Properties.cs|UniformCornerRadius|AffectsMeasure",
+        "ExpanderAssist.Properties.cs|UniformCornerRadius|AffectsRender",
+        "ExpanderAssist.Surface.cs|HeaderBackground|AffectsRender",
+        "ExpanderAssist.Surface.cs|HeaderFontFamily|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|HeaderFontSize|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|HeaderFontWeight|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|HeaderForeground|AffectsRender",
+        "ExpanderAssist.Surface.cs|HeaderHoverBackground|AffectsRender",
+        "ExpanderAssist.Surface.cs|HeaderPressedBackground|AffectsRender",
+        "ExpanderAssist.Surface.cs|HorizontalHeaderPadding|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|RotateVerticalHeader|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|StretchHeader|AffectsMeasure",
+        "ExpanderAssist.Surface.cs|VerticalHeaderPadding|AffectsMeasure",
+        "GroupBoxAssist.Action.cs|HeaderActionMargin|AffectsMeasure",
+        "GroupBoxAssist.Action.cs|HeaderDividerBrush|AffectsRender",
+        "GroupBoxAssist.Action.cs|HeaderDividerMargin|AffectsMeasure",
+        "GroupBoxAssist.Action.cs|IsHeaderDividerVisible|AffectsMeasure",
+        "GroupBoxAssist.Description.cs|DescriptionFontSize|AffectsMeasure",
+        "GroupBoxAssist.Description.cs|DescriptionForeground|AffectsRender",
+        "GroupBoxAssist.Description.cs|DescriptionMargin|AffectsMeasure",
+        "GroupBoxAssist.Header.cs|HeaderBackground|AffectsRender",
+        "GroupBoxAssist.Header.cs|HeaderFontFamily|AffectsMeasure",
+        "GroupBoxAssist.Header.cs|HeaderFontSize|AffectsMeasure",
+        "GroupBoxAssist.Header.cs|HeaderFontWeight|AffectsMeasure",
+        "GroupBoxAssist.Header.cs|HeaderForeground|AffectsRender",
+        "GroupBoxAssist.Header.cs|HeaderPadding|AffectsMeasure",
+        "GroupBoxAssist.Header.cs|HorizontalHeaderAlignment|AffectsArrange",
+        "GroupBoxAssist.Icon.cs|IconForeground|AffectsRender",
+        "GroupBoxAssist.Icon.cs|IconMargin|AffectsMeasure",
+        "GroupBoxAssist.Icon.cs|IconSize|AffectsMeasure",
+        "GroupBoxAssist.Properties.cs|CornerRadius|AffectsMeasure",
+        "GroupBoxAssist.Properties.cs|CornerRadius|AffectsRender",
+        "GroupBoxAssist.Properties.cs|UniformCornerRadius|AffectsMeasure",
+        "GroupBoxAssist.Properties.cs|UniformCornerRadius|AffectsRender",
+        "ListViewAssist.cs|CornerRadius|AffectsRender",
+        "ListViewAssist.cs|HeaderRowBackground|Inherits",
+        "ListViewAssist.cs|ListViewItemMargin|Inherits",
+        "ListViewAssist.cs|ListViewItemPadding|Inherits",
+        "ListViewAssist.cs|SelectionIndicatorBrush|Inherits",
+        "ListViewAssist.cs|ShowHover|Inherits",
+        "ListViewAssist.cs|ShowSelected|Inherits",
+        "ListViewAssist.cs|ShowSelectionIndicator|Inherits",
+        "ListViewAssist.cs|UniformCornerRadius|AffectsRender",
+        "ListViewItemAssist.cs|CornerRadius|Inherits",
+        "ListViewItemAssist.cs|HoverBackground|Inherits",
+        "ListViewItemAssist.cs|SelectedBackground|Inherits",
+        "ListViewItemAssist.cs|SelectedFontWeight|Inherits",
+        "ListViewItemAssist.cs|SelectedForeground|Inherits",
+        "ListViewItemAssist.cs|SelectionIndicatorCornerRadius|Inherits",
+        "ListViewItemAssist.cs|SelectionIndicatorHeight|Inherits",
+        "ListViewItemAssist.cs|SelectionIndicatorMargin|Inherits",
+        "ListViewItemAssist.cs|SelectionIndicatorWidth|Inherits",
+        "MenuAssist.cs|IconSize|Inherits",
+        "MenuAssist.cs|MaxDropDownHeight|Inherits",
+        "MenuAssist.cs|UseKbdShortcut|Inherits",
+        "PackIcon.Properties.cs|DefaultSize|AffectsMeasure",
+        "PackIcon.Properties.cs|DefaultSize|Inherits",
+        "PackIcon.Properties.cs|Size|AffectsMeasure",
+        "PasswordBoxAssist.Properties.cs|BindablePassword|BindsTwoWayByDefault",
+        "PasswordBoxAssist.Properties.cs|IsPasswordRevealed|BindsTwoWayByDefault",
+        "PopupBox.Properties.cs|IsPopupOpen|BindsTwoWayByDefault",
+        "ShadowAssist.cs|CacheMode|Inherits",
+        "ShadowAssist.cs|Darken|AffectsRender",
+        "ShadowAssist.cs|ShadowAnimationDuration|Inherits",
+        "TabPrimitives.cs|IsFullWidth|AffectsArrange",
+        "TabPrimitives.cs|IsFullWidth|AffectsMeasure",
+        "TabPrimitives.cs|ItemSpacing|AffectsArrange",
+        "TabPrimitives.cs|ItemSpacing|AffectsMeasure",
+        "TabPrimitives.cs|Placement|AffectsArrange",
+        "TabPrimitives.cs|Placement|AffectsMeasure",
+        "Tag.Interactive.cs|IsSelected|BindsTwoWayByDefault",
+        "TransitionAssist.cs|DisableTransitions|Inherits",
+        "TreeItemsCollapseDecorator.cs|Progress|AffectsMeasure",
+        "TreeViewAssist.cs|SelectedItem|BindsTwoWayByDefault",
+        "TreeViewItemAssist.CheckBox.cs|IsChecked|BindsTwoWayByDefault",
+        "TreeViewPrimitives.cs|ExpanderColumnWidth|AffectsRender",
+        "TreeViewPrimitives.cs|IndentGuideBrush|AffectsRender",
+        "TreeViewPrimitives.cs|IndentGuideThickness|AffectsRender",
+        "TreeViewPrimitives.cs|IndentSize|AffectsMeasure",
+        "TreeViewPrimitives.cs|IndentSize|AffectsRender",
+        "TreeViewPrimitives.cs|ShowIndentGuides|AffectsRender",
+        "ValidationAssist.cs|OnlyShowOnFocus|Inherits",
+        "ValidationAssist.cs|PopupPlacement|Inherits",
+        "ValidationAssist.cs|Suppress|Inherits",
+        "ValidationAssist.cs|UsePopup|Inherits"
+    ];
+
+    // Comment stripper preserving string literals (their text can carry DP names):
+    // mirrors the state machine of the round-20 prototype inventory exactly.
+    private static string StripComments(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        var state = 0; // 0 code, 1 line comment, 2 block comment, 3 string, 4 verbatim string, 5 char
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            var next = i + 1 < text.Length ? text[i + 1] : '\0';
+            switch (state)
+            {
+                case 0:
+                    if (c == '/' && next == '/') { state = 1; result.Append("  "); i++; }
+                    else if (c == '/' && next == '*') { state = 2; result.Append("  "); i++; }
+                    else if (c == '@' && next == '"') { state = 4; result.Append(c); }
+                    else if (c == '"') { state = 3; result.Append(c); }
+                    else if (c == '\'') { state = 5; result.Append(c); }
+                    else result.Append(c);
+                    break;
+                case 1:
+                    if (c == '\n') { state = 0; result.Append(c); }
+                    else result.Append(' ');
+                    break;
+                case 2:
+                    if (c == '*' && next == '/') { state = 0; result.Append("  "); i++; }
+                    else result.Append(c == '\n' ? '\n' : ' ');
+                    break;
+                case 3:
+                    result.Append(c);
+                    if (c == '\\' && i + 1 < text.Length) result.Append(text[++i]);
+                    else if (c == '"') state = 0;
+                    break;
+                case 4:
+                    result.Append(c);
+                    if (c == '"')
+                    {
+                        if (next == '"') { result.Append(next); i++; }
+                        else state = 0;
+                    }
+                    break;
+                case 5:
+                    result.Append(c);
+                    if (c == '\\' && i + 1 < text.Length) result.Append(text[++i]);
+                    else if (c == '\'') state = 0;
+                    break;
+            }
+        }
+
+        return result.ToString();
+    }
+}

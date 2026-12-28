@@ -10,7 +10,8 @@ namespace Crystal.UI.Tests.Visual;
 /// <summary>
 /// Visual regression of the demo application pages: every page of src/Crystal.UI.Demo is rendered
 /// offscreen in the light theme and compared with a golden image in VisualBaselines/views.
-/// The demo application is net8.0-windows only, so these cases exist on that target framework alone.
+/// The demo application is net8.0-windows only; the goldens run on the net8 and net10 legs,
+/// each against its own baseline copies (round-20 F20-QA-03).
 /// </summary>
 public class DemoViewGoldenTests
 {
@@ -38,19 +39,17 @@ public class DemoViewGoldenTests
         });
 
         VisualBaseline.AssertMatches(
-            Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "views"),
+            VisualBaseline.FolderDir("views"),
             name.ToLowerInvariant(),
             png!);
     }
 
     /// <summary>
-    /// The pages rendered in the dark theme as well: one of each control family (the same six pages as the
-    /// README screenshots). A dark-theme regression is caught there without a golden for every page.
+    /// Every page rendered in the dark theme as well (round-20 F20-QA-05 widened this from
+    /// the six README-screenshot pages to all views): a dark-theme regression in any page
+    /// now fails a golden instead of passing unseen.
     /// </summary>
-    public static IEnumerable<object[]> DarkViews => new[]
-    {
-        "Home", "Button", "Card", "Input", "TreeView", "Snackbar"
-    }.Select(name => new object[] { name });
+    public static IEnumerable<object[]> DarkViews => Views;
 
     [Theory]
     [MemberData(nameof(DarkViews))]
@@ -76,8 +75,37 @@ public class DemoViewGoldenTests
         });
 
         VisualBaseline.AssertMatches(
-            Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "views-dark"),
+            VisualBaseline.FolderDir("views-dark"),
             name.ToLowerInvariant(),
+            png!);
+    }
+
+    /// <summary>Round-20 F20-QA-05: one narrow-width render guards small-window layout
+    /// (the standard goldens all use the 1160px host width).</summary>
+    [Theory]
+    [InlineData("Input")]
+    public void Narrow_view_matches_baseline(string name)
+    {
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var root = DemoViewScene.Build(name, CrystalThemeVariant.Light, 480);
+                var bitmap = VisualTestHost.Render(root, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(
+            VisualBaseline.FolderDir("views-narrow"),
+            name.ToLowerInvariant() + "-narrow",
             png!);
     }
 

@@ -62,8 +62,9 @@ internal static class DemoViewScene
     /// <summary>Names of the pages that have a golden image; the same names are the baseline file names.</summary>
     public static IReadOnlyList<string> Names { get; } = [.. _factories.Keys];
 
-    /// <summary>Builds the page hosted in a fixed-width border, with the height the page asks for.</summary>
-    public static FrameworkElement Build(string name, CrystalThemeVariant variant)
+    /// <summary>Builds the page hosted in a fixed-width border, with the height the page asks for.
+    /// The width parameter (round-20 F20-QA-05) defaults to the standard golden width.</summary>
+    public static FrameworkElement Build(string name, CrystalThemeVariant variant, double width = HostWidth)
     {
         // App.OnStartup calls it for the entry assembly; in the test host the entry assembly is the test
         // host itself, so the demo assembly that carries the generated XAML dictionary is passed in.
@@ -77,7 +78,7 @@ internal static class DemoViewScene
             Source = new Uri("pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml", UriKind.Absolute),
         });
 
-        var host = new Border { Width = HostWidth };
+        var host = new Border { Width = width };
         host.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
         host.Child = new ContentControl
         {
@@ -85,7 +86,7 @@ internal static class DemoViewScene
             Margin = new Thickness(ContentMargin),
         };
 
-        host.Measure(new Size(HostWidth, double.PositiveInfinity));
+        host.Measure(new Size(width, double.PositiveInfinity));
         host.Height = Math.Ceiling(host.DesiredSize.Height);
 
         return host;

@@ -139,12 +139,6 @@ public class Slice16ComponentTests
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 
-    private static void Pump()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-    }
-
 
     private static DialogHost RealizeDialogHost(DialogHost host)
     {
@@ -206,7 +200,7 @@ public class Slice16ComponentTests
         }
 
         host.UpdateLayout();
-        Pump();
+        StaRunner.PumpBackgroundPasses(2);
         return box;
     }
 
@@ -811,7 +805,7 @@ public class Slice16ComponentTests
                     "the dialog content receives focus after open");
 
                 outside.Focus();
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.False(IsInside(Keyboard.FocusedElement as UIElement, content));
 
                 var template = host.Template;
@@ -1005,7 +999,7 @@ public class Slice16ComponentTests
                     "the bound title is restored after the announcement cycle");
 
                 source.Title = "Changed title";
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.Equal("Changed title", message.Title);
             }
@@ -1036,7 +1030,7 @@ public class Slice16ComponentTests
                 window = new Window { Width = 800, Height = 600, Content = banner };
                 window.Show();
                 window.Activate();
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 banner.UpdateLayout();
 
                 var root = banner.Template?.FindName("PART_Root", banner) as FrameworkElement;
@@ -1264,13 +1258,13 @@ public class Slice16ComponentTests
                 window = new Window { Width = 400, Height = 300, Content = expander };
                 window.Show();
                 window.Activate();
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 expander.UpdateLayout();
                 Assert.True(expander.IsLoaded);
                 Assert.True(Map()!.Contains("arch02-loaded-group"), "a loaded expander registers its group");
 
                 window.Content = null;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 var mapAfterUnload = Map();
                 Assert.True(
                     mapAfterUnload is null || !mapAfterUnload.Contains("arch02-loaded-group"),
@@ -1347,19 +1341,19 @@ public class Slice16ComponentTests
                 window = new Window { Width = 500, Height = 400, Content = panel };
                 window.Show();
                 window.Activate();
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 panel.UpdateLayout();
                 Assert.True(first.IsLoaded && second.IsLoaded);
 
                 second.Collapsed += (_, _) => ExpanderAssist.SetGroupName(second, null);
 
                 second.IsExpanded = true;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.True(second.IsExpanded);
                 Assert.False(first.IsExpanded);
 
                 var ex = Record.Exception(() => first.IsExpanded = true);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.Null(ex);
                 Assert.True(first.IsExpanded);

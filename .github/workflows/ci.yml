@@ -235,11 +235,22 @@ jobs:
           if not _cov_files:
               raise SystemExit('LogicTests coverage report missing: no coverage.cobertura.xml under TestResults (round-19 F19-QA-07)')
           _cov_root = ET.parse(_cov_files[0]).getroot()
-          _linked = ('ToleranceValidation', 'ClashCsvExport', 'RaiseQueue', 'RaiseFailureClassifier', 'FiniteDoubleParsing')
+          # Round-20 F20-QA-06: derive the linked class set from the LogicCore project
+          # itself (Compile links -> top-level class declarations in those files, plus
+          # any nested names that appear in coverage) so a new pure helper cannot escape
+          # the branch floor by staying out of a hand-kept tuple.
+          _raw_linked = set()
+          _top_linked = set()
+          for _inc in _re.finditer(r'Compile Include="([^"]+)"', Path('tests/Crystal.UI.LogicCore/Crystal.UI.LogicCore.csproj').read_text(encoding='utf-8-sig')):
+              _src = Path('tests/Crystal.UI.LogicCore') / _inc.group(1).replace('\\', '/')
+              _text = _src.read_text(encoding='utf-8-sig')
+              _raw_linked.update(_re.findall(r'\b(?:class|record|struct)\s+(\w+)', _text))
+              _top_linked.update(_re.findall(r'(?m)^[ ]{0,4}(?:public |internal |sealed |static |abstract |partial )*(?:class|record|struct)\s+(\w+)', _text))
           _by_base = {}
           for _cls in _cov_root.iter('class'):
               _base = (_cls.get('name', '') or '').split('`')[0].split('+')[0]
               _by_base.setdefault(_base, []).append(_cls)
+          _linked = sorted(_top_linked | { _n for _n in _raw_linked if any(_b.endswith(_n) for _b in _by_base) })
           _covered = 0
           _valid = 0
           for _want in _linked:
@@ -494,6 +505,7 @@ jobs:
             $rates = @()
             $branchRates = @()
             $zeroSets = @()
+            $classMin = @{}
             foreach ($file in $files) {
               [xml]$cov = Get-Content $file.FullName
               $rates += [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
@@ -503,8 +515,16 @@ jobs:
                 foreach ($cls in @($pkg.classes.class)) {
                   $clsLines = @($cls.lines.line | Where-Object { $_ -ne $null })
                   $zero = $clsLines.Count -gt 0
-                  foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; break } }
+                  $covered = 0
+                  foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; $covered++ } }
                   if ($zero -and ([string]$cls.name) -notlike '*<*') { $zeroHitFile += [string]$cls.name }
+                  if ($covered -gt 0 -and $clsLines.Count -ge 50 -and ([string]$cls.name) -notlike '*<*') {
+                    $clsName = [string]$cls.name
+                    $clsRate = $covered / $clsLines.Count
+                    if (-not $classMin.ContainsKey($clsName) -or $clsRate -lt $classMin[$clsName].Rate) {
+                      $classMin[$clsName] = @{ Rate = $clsRate; Valid = $clsLines.Count }
+                    }
+                  }
                 }
               }
               $zeroSets += ,@($zeroHitFile | Sort-Object -Unique)
@@ -512,6 +532,28 @@ jobs:
             $zeroHit = @($zeroSets[0])
             if ($zeroSets.Count -gt 1) {
               foreach ($s in $zeroSets[1..($zeroSets.Count - 1)]) { $zeroHit = @($zeroHit | Where-Object { $_ -in $s }) }
+            }
+            # Per-class line floor (round-20 F20-QA-01): a large class collapsing toward
+            # zero hits keeps the aggregate green while every per-class rate is unfloored;
+            # classes at >= 50 lines with any hits must stay at >= 0.10 unless pinned in
+            # the allowlist 'low' section (stale exceptions fail like stale zero-hit entries).
+            $lowExceptions = @()
+            foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
+              if ($allowLine -like "low`t*") { $lowExceptions += $allowLine.Substring(4) }
+            }
+            $belowFloor = @($classMin.GetEnumerator() | Where-Object { $_.Value.Rate -lt 0.10 -and $_.Key -cnotin $lowExceptions } | ForEach-Object { "$($_.Key) ($([math]::Round($_.Value.Rate, 3)), $($_.Value.Valid) lines)" })
+            $usedExceptions = @($lowExceptions | Where-Object { $classMin.ContainsKey($_) -and $classMin[$_].Rate -lt 0.10 })
+            $staleExceptions = @($lowExceptions | Where-Object { $_ -cnotin $usedExceptions })
+            if ($belowFloor.Count -gt 0) {
+              $summary += "coverage-$short per-class line floor drift: below 0.10 = [$($belowFloor -join ', ')] - restore coverage or pin deliberately in .github/coverage-allowlist.txt 'low' section (round-20 F20-QA-01)"
+              $failed = $true
+            }
+            if ($staleExceptions.Count -gt 0) {
+              $summary += "coverage-$short stale low-coverage exceptions: [$($staleExceptions -join ', ')] - remove them from .github/coverage-allowlist.txt (round-20 F20-QA-01)"
+              $failed = $true
+            }
+            if ($belowFloor.Count -eq 0 -and $staleExceptions.Count -eq 0) {
+              $summary += "coverage-$short per-class floor ok (exceptions used: $($usedExceptions.Count))"
             }
             $min = ($rates | Measure-Object -Minimum).Minimum
             $max = ($rates | Measure-Object -Maximum).Maximum
@@ -538,9 +580,25 @@ jobs:
             if ($missingFromAllow.Count -gt 0) {
               $summary += "coverage-$short zero-hit class inventory drift: unlisted=[$($missingFromAllow -join ', ')] - update .github/coverage-allowlist.txt deliberately (round-19 F19-QA-02)"
               $failed = $true
-            } else {
-              $summary += ("{0} zero-hit classes {1} allowlisted (stale tolerated: [{2}])" -f $short, $zeroHit.Count, ($staleInAllow -join ', '))
             }
+            if ($staleInAllow.Count -gt 0) {
+              $summary += "coverage-$short stale zero-hit allowlist entries: [$($staleInAllow -join ', ')] - remove them from .github/coverage-allowlist.txt deliberately (round-20 F20-QA-01)"
+              $failed = $true
+            } else {
+              $summary += ("{0} zero-hit classes {1} allowlisted" -f $short, $zeroHit.Count)
+            }
+          }
+          # Snapshot leg actuals cross-check (round-20 F20-QA-11): when >= 2 legs produced
+          # a suffixed actual, they must agree after CRLF normalization - a harvester must
+          # never refresh the baseline from the wrong leg's divergent actual.
+          $snapActuals = @(Get-ChildItem TestResults -Recurse -Filter 'PublicApi.snapshot.actual-*.txt' -ErrorAction SilentlyContinue)
+          if ($snapActuals.Count -ge 2) {
+            $norm = @($snapActuals | ForEach-Object { (Get-Content $_.FullName -Raw) -replace "`r`n", "`n" })
+            $distinct = @($norm | Sort-Object -Unique)
+            $summary += ("snapshot leg actuals: {0} files, {1} distinct normalized contents" -f $snapActuals.Count, $distinct.Count)
+            if ($distinct.Count -gt 1) { $failed = $true }
+          } else {
+            $summary += "snapshot leg actuals: fewer than 2 leg files present, cross-check skipped"
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
           if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its coverage floor or its zero-hit inventory drifted (see the summary).' }

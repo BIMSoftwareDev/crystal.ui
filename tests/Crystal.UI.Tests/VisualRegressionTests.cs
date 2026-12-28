@@ -10,7 +10,8 @@ namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
 /// Visual regression: a fixed scene of controls is rendered offscreen to PNG
-/// (Light/Dark at 100%/150% DPI, plus a HighContrast subset at 100% — round-19 F19-DSGN-01)
+/// (Light/Dark at 100%/150% DPI for showcase/inputs/content, plus a HighContrast subset
+/// at 100% including the disabled and error scenes — round-19 F19-DSGN-01, widened round-20 F20-QA-05)
 /// and compared against the baseline in VisualBaselines.
 /// The baseline is updated deliberately — with the contents of *.actual.png, written on a mismatch.
 /// </summary>
@@ -54,6 +55,12 @@ public class VisualRegressionTests
         new object[] { "disabled", CrystalThemeVariant.Dark, 96 },
         new object[] { "error", CrystalThemeVariant.Light, 96 },
         new object[] { "error", CrystalThemeVariant.Dark, 96 },
+        new object[] { "inputs", CrystalThemeVariant.Light, 144 },
+        new object[] { "inputs", CrystalThemeVariant.Dark, 144 },
+        new object[] { "content", CrystalThemeVariant.Light, 144 },
+        new object[] { "content", CrystalThemeVariant.Dark, 144 },
+        new object[] { "disabled", CrystalThemeVariant.HighContrast, 96 },
+        new object[] { "error", CrystalThemeVariant.HighContrast, 96 },
     };
 
     /// <summary>The baseline file name of a scene case, without the extension.</summary>

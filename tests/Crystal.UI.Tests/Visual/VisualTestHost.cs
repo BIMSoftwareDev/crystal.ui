@@ -33,6 +33,27 @@ internal static class VisualTestHost
     /// <summary>Channel threshold below which a difference counts as anti-aliasing noise.</summary>
     public const int ChannelNoiseThreshold = 4;
 
+    /// <summary>
+    /// Mean per-pixel maximum channel deviation cap (round-20 F20-QA-02): the diff-pixel
+    /// fraction alone lets a global tint shift at or below <see cref="ChannelNoiseThreshold"/>
+    /// (or a broad-area recolor) pass everywhere, so the mean deviation is gated too.
+    /// Calibrated 2026-12-28 from CI actuals: the worst observed golden mean was 0.083
+    /// (net48 scenes against the net8 baselines); 0.5 keeps a wide margin over runner
+    /// anti-aliasing variance while a uniform delta-4 tint (mean 4.0) fails loudly.
+    /// </summary>
+    public const double MaxMeanDelta = 0.5;
+
+    /// <summary>Per-pixel maximum channel deviation above which a pixel counts as high-delta.</summary>
+    public const int HighDeltaThreshold = 64;
+
+    /// <summary>
+    /// Allowed fraction of high-delta pixels (round-20 F20-QA-02). Calibrated 2026-12-28
+    /// from CI actuals over every committed golden: worst observed fractions were 0.00072
+    /// (net8 views/samples) and 0.00059 (net48 scenes); 0.001 keeps roughly a third of
+    /// headroom over runner variance while a small control recolored outright trips it.
+    /// </summary>
+    public const double HighDeltaFraction = 0.001;
+
     public static BitmapSource Render(FrameworkElement root, int dpi)
     {
         var scale = dpi / 96.0;
@@ -80,10 +101,25 @@ internal static class VisualTestHost
     /// </summary>
     public static (long DiffPixels, int MaxDelta) Compare(byte[] a, int aw, int ah, byte[] b, int bw, int bh)
     {
+        var detailed = CompareDetailed(a, aw, ah, b, bw, bh);
+        return (detailed.DiffPixels, detailed.MaxDelta);
+    }
+
+    /// <summary>
+    /// Compare with delta-magnitude statistics (round-20 F20-QA-02): the diff-pixel count
+    /// at <see cref="ChannelNoiseThreshold"/>, the maximum channel deviation, the mean
+    /// per-pixel maximum channel deviation, and the count of pixels deviating by more
+    /// than <see cref="HighDeltaThreshold"/>. Returns (-1, 255, 255, 0) when sizes differ.
+    /// </summary>
+    public static (long DiffPixels, int MaxDelta, double MeanDelta, long HighDeltaPixels) CompareDetailed(
+        byte[] a, int aw, int ah, byte[] b, int bw, int bh)
+    {
         if (aw != bw || ah != bh)
-            return (-1, 255);
+            return (-1, 255, 255.0, 0);
 
         long diff = 0;
+        long high = 0;
+        long deltaSum = 0;
         var max = 0;
 
         for (var i = 0; i < a.Length; i += 4)
@@ -98,8 +134,13 @@ internal static class VisualTestHost
                 max = d;
             if (d > ChannelNoiseThreshold)
                 diff++;
+            if (d > HighDeltaThreshold)
+                high++;
+            deltaSum += d;
         }
 
-        return (diff, max);
+        var pixels = (long)aw * ah;
+        var mean = pixels > 0 ? (double)deltaSum / pixels : 0.0;
+        return (diff, max, mean, high);
     }
 }

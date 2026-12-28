@@ -862,15 +862,7 @@ public class ThemeManagerTests
 
                 StaRunner.PumpUntil(() => notified >= 1, "the latest generation announces");
 
-                for (var i = 0; i < 50; i++)
-                {
-                    var frame = new System.Windows.Threading.DispatcherFrame();
-                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
-                        System.Windows.Threading.DispatcherPriority.Background,
-                        () => frame.Continue = false);
-                    System.Windows.Threading.Dispatcher.PushFrame(frame);
-                    frame.Continue = true;
-                }
+                StaRunner.PumpBackgroundPasses(50);
 
                 Assert.Equal(1, notified);
             }

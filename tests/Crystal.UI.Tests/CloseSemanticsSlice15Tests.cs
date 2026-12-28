@@ -50,12 +50,6 @@ public class CloseSemanticsSlice15Tests
         }
     }
 
-    private static void Pump()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-    }
-
 
     private static DialogHost RealizeDialogHost(DialogHost host)
     {
@@ -357,7 +351,7 @@ public class CloseSemanticsSlice15Tests
                 StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 InvokeAccept(control);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.True(host.IsOpen);
                 Assert.False(showTask.IsCompleted);
@@ -421,7 +415,7 @@ public class CloseSemanticsSlice15Tests
                 Assert.NotNull(onAccept);
 
                 onAccept!.Invoke(dialog, null);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.True(dialog.IsVisible);
                 Assert.Equal(CrystalDialogResult.Canceled, dialog.Result);
@@ -514,7 +508,7 @@ public class CloseSemanticsSlice15Tests
                 StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 host.CurrentSession!.Close("first");
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.True(host.IsOpen);
                 Assert.False(showTask.IsCompleted);

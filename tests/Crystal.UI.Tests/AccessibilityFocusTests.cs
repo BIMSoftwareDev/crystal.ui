@@ -1752,16 +1752,6 @@ public class AccessibilityFocusTests
                 var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 VisualTestHost.UseTheme(theme);
 
-                void PumpBackground()
-                {
-                    var frame = new System.Windows.Threading.DispatcherFrame();
-                    System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
-                        System.Windows.Threading.DispatcherPriority.Background,
-                        () => frame.Continue = false);
-                    System.Windows.Threading.Dispatcher.PushFrame(frame);
-                    frame.Continue = true;
-                }
-
                 var popupBox = new Crystal.UI.Controls.PopupBox { ToggleContent = "Settings" };
                 popupBox.Style = theme[typeof(Crystal.UI.Controls.PopupBox)] as Style;
                 popupBox.ApplyTemplate();
@@ -1772,14 +1762,14 @@ public class AccessibilityFocusTests
                     System.Windows.Automation.AutomationProperties.GetName(toggle)));
 
                 popupBox.ToggleContent = null;
-                PumpBackground();
-                PumpBackground();
+                StaRunner.PumpBackgroundPasses(1);
+                StaRunner.PumpBackgroundPasses(1);
                 Assert.Equal(Crystal.UI.Localization.CrystalStrings.PopupBoxMoreActions,
                     System.Windows.Automation.AutomationProperties.GetName(toggle));
 
                 popupBox.ToggleContent = new System.Windows.Controls.TextBlock { Text = "Export" };
-                PumpBackground();
-                PumpBackground();
+                StaRunner.PumpBackgroundPasses(1);
+                StaRunner.PumpBackgroundPasses(1);
                 Assert.True(string.IsNullOrWhiteSpace(
                     System.Windows.Automation.AutomationProperties.GetName(toggle)));
             }

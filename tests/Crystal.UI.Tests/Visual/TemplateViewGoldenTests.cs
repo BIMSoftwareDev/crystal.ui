@@ -205,7 +205,6 @@ public class TemplateViewGoldenTests
         VisualBaseline.AssertMatches(TemplateBaselinesDir(), Baselines[1], png!);
     }
 
-    private static string TemplateBaselinesDir() =>
-        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "template");
+    private static string TemplateBaselinesDir() => VisualBaseline.FolderDir("template");
 }
 #endif

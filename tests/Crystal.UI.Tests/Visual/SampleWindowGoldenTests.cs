@@ -14,7 +14,8 @@ namespace Crystal.UI.Tests.Visual;
 /// Visual regression of the clash-detection sample windows (samples/CrystalClashRevitDemo): the content of
 /// every window is rendered offscreen in the light theme at the size the window declares and compared with a
 /// golden image in VisualBaselines/samples. The window chrome (CrystalWindow header) is the template of the
-/// library and is covered by the scene goldens; these goldens guard the page content of the sample itself.
+/// library and is covered by the dedicated CrystalWindow chrome goldens (round-20 F20-QA-04); these goldens
+/// guard the page content of the sample itself.
 /// </summary>
 public class SampleWindowGoldenTests
 {
@@ -101,7 +102,7 @@ public class SampleWindowGoldenTests
         });
 
         VisualBaseline.AssertMatches(
-            Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", "samples"),
+            VisualBaseline.FolderDir("samples"),
             name.ToLowerInvariant(),
             png!);
     }

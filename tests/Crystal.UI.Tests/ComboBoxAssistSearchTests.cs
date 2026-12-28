@@ -34,15 +34,6 @@ public class ComboBoxAssistSearchTests
     }
 
 
-    private static void PumpBackground()
-    {
-        var frame = new DispatcherFrame();
-        Dispatcher.CurrentDispatcher.BeginInvoke(
-            DispatcherPriority.Background,
-            () => frame.Continue = false);
-        Dispatcher.PushFrame(frame);
-        frame.Continue = true;
-    }
 
     private static TextBlock? FindEmptyState(ComboBox comboBox)
     {
@@ -270,8 +261,8 @@ public class ComboBoxAssistSearchTests
                 Assert.Equal(Crystal.UI.Localization.CrystalStrings.ControlClear, clearButton!.ToolTip as string);
 
                 comboBox.IsDropDownOpen = true;
-                PumpBackground();
-                PumpBackground();
+                StaRunner.PumpBackgroundPasses(1);
+                StaRunner.PumpBackgroundPasses(1);
                 comboBox.UpdateLayout();
 
                 var searchClearButton = FindNamed(comboBox, "PART_SearchClearButton");

@@ -46,12 +46,6 @@ public class NavigationFunnelTests
         public void Execute(object? parameter) => _execute?.Invoke(parameter);
     }
 
-    private static void Pump()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Render, () => { });
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-    }
-
 
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
@@ -235,7 +229,7 @@ public class NavigationFunnelTests
                         && thirdToggle.IsChecked == true && secondToggle.IsChecked == false,
                     "the latched latest request is applied last",
                     () => $"calls={calls}, selectedIsSecond={ReferenceEquals(navigation.SelectedItem, second)}, selectedIsThird={ReferenceEquals(navigation.SelectedItem, third)}, secondIsSelected={second.IsSelected}, thirdIsSelected={third.IsSelected}, secondChecked={secondToggle.IsChecked}, thirdChecked={thirdToggle.IsChecked}, selecting={navigation.GetType().GetField("_isSelectingNavigationItem", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(navigation)}, pending={navigation.GetType().GetField("_hasPendingNavigationRequest", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(navigation)}");
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.True(third.IsSelected);
                 Assert.False(second.IsSelected);
                 Assert.True(thirdToggle.IsChecked);
@@ -288,7 +282,7 @@ public class NavigationFunnelTests
             try
             {
                 var toggle = FindToggle(host, item);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 // No meaningful name exists: the toggle falls back to the localized generic
                 // positional name (round-13 F13-A11Y-01) and the model is not mutated.
@@ -347,7 +341,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 inner.IsChecked = true;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.Same(first, navigation.SelectedItem);
                 Assert.True(first.IsSelected);
@@ -375,7 +369,7 @@ public class NavigationFunnelTests
                 navigation.WillSelectNavigationItem += (_, _) => willSelectCount++;
 
                 SideNavigationCommands.SelectNavigationItemCommand.Execute(header, navigation);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.Same(first, navigation.SelectedItem);
                 Assert.Equal(0, willSelectCount);
@@ -450,7 +444,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 navigation.SelectedItem = header;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Same(first, navigation.SelectedItem);
             }
             finally
@@ -477,13 +471,13 @@ public class NavigationFunnelTests
                     ReferenceEquals(next, second) ? gate.Task : Task.FromResult(true);
 
                 SideNavigationCommands.SelectNavigationItemCommand.Execute(second, navigation);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Same(first, navigation.SelectedItem);
 
                 // Latched behind the in-flight veto check: must not apply immediately
                 // (the pre-fix command path applied it, then the slow first click won last).
                 SideNavigationCommands.SelectNavigationItemCommand.Execute(third, navigation);
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Same(first, navigation.SelectedItem);
 
                 gate.SetResult(true);
@@ -567,7 +561,7 @@ public class NavigationFunnelTests
                 // Benign restore: assigning the header keeps the selection and must not
                 // re-fire NavigationItemSelected for the restored previous item.
                 navigation.SelectedItem = header;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Same(first, navigation.SelectedItem);
                 Assert.Equal(0, selections);
 
@@ -577,7 +571,7 @@ public class NavigationFunnelTests
                 first.IsSelectable = false;
                 StaRunner.PumpUntil(() => navigation.SelectedItem is null, "the runtime-disabled selection clears");
                 navigation.SelectedItem = header;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Null(navigation.SelectedItem);
                 Assert.False(header.IsSelected);
                 Assert.Equal(0, selections);
@@ -604,7 +598,7 @@ public class NavigationFunnelTests
                 // Host() reassigns a realized copy; put the live collection back so the
                 // INotifyCollectionChanged subscription path is the one under test.
                 navigation.Items = items;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.Same(first, navigation.SelectedItem);
                 Assert.NotNull(TryFindToggle(host, first));
 
@@ -637,7 +631,7 @@ public class NavigationFunnelTests
             try
             {
                 rail.Items = items;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
                 StaRunner.PumpUntil(
                     () => AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 1",
                     "initial generic name");
@@ -758,7 +752,7 @@ public class NavigationFunnelTests
 
                 var third = new FirstLevelNavigationItem { Label = "Third" };
                 navigation.Items = new object[] { first, second, third };
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 Assert.Same(second, navigation.SelectedItem);
                 Assert.True(second.IsSelected);
@@ -859,7 +853,7 @@ public class NavigationFunnelTests
                 item.Icon = PackIconKind.Settings;
                 window.Close();
                 closed = true;
-                Pump();
+                StaRunner.PumpBackgroundPasses(2);
 
                 // The queued resynthesis must not re-observe the item after unload:
                 // a leaked subscription would root the discarded rail for the item's

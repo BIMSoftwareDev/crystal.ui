@@ -22,12 +22,6 @@ namespace Crystal.UI.Tests;
 /// </summary>
 public class Slice15DComponentTests
 {
-    private static void Pump()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Render, () => { });
-        Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
-    }
-
 
     private static Border Host(SideNavigation navigation)
     {
@@ -155,8 +149,8 @@ public class Slice15DComponentTests
 
             AutomationProperties.SetName(toggle, "Authored name");
             item.Icon = "Settings";
-            Pump();
-            Pump();
+            StaRunner.PumpBackgroundPasses(2);
+            StaRunner.PumpBackgroundPasses(2);
 
             Assert.Equal("Authored name", AutomationProperties.GetName(toggle));
         });
@@ -178,7 +172,7 @@ public class Slice15DComponentTests
 
             AutomationProperties.SetName(toggle, "Authored name");
             item.Label = "Second label";
-            Pump();
+            StaRunner.PumpBackgroundPasses(2);
 
             Assert.Equal("Authored name", AutomationProperties.GetName(toggle));
         });

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.3" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.4" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.41.4** — PATCH with no public API change and no consumer action required: demo, sample and template corrections only (sample windows compute their counts from the shown rows and follow the selected clash in the detail body, demo showcase actions are wired with real feedback and shortcuts, Refresh really recreates the page, theme and page persist across restarts, the template honours the documented revit2027 LangVersion precedence and renders unknown severities Neutral). If you consume only the packages, upgrading is optional.
 - **1.41.3** — PATCH with no public API or consumer-visible change and no consumer action required: this train hardens only the release machinery (the bump classifier now reports metadata-segment retargets and interface-inheritance gains instead of passing them silently, CI gate totals derive from the pinned test lists, and the publish-or-pause triggers gained checker enforcement). If you only consume the packages, upgrading is optional; nothing in your XAML, code or package references needs to change.
 - **1.41.2** — No action needed: no public API changes. This is a detection-layer release (CI gates and test coverage only); projects pinned to 1.41.1 upgrade without code changes.
 - **1.41.1** — No action needed: no public API changes. Behaviour is tightened in edge cases only: `ThemeManager.SetTheme` now throws `ArgumentOutOfRangeException` for undefined `CrystalThemeVariant` values instead of silently rendering Light, and `DrawerHost` focus restore falls back to the host when the opener died while a modal drawer was open; projects pinned to 1.41.0 upgrade without code changes.

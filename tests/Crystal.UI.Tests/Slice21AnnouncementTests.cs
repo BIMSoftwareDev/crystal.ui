@@ -220,8 +220,12 @@ public class Slice21AnnouncementTests
 
     private static ContentPresenter FindValidationPresenter(Control control)
     {
-        var presenter = control.Template?.FindName("PART_ValidationError", control) as ContentPresenter;
-        Assert.NotNull(presenter);
+        // The template is applied on the first layout pass, which a bare Show
+        // does not guarantee; pump until the presenter is in the namescope.
+        ContentPresenter? presenter = null;
+        StaRunner.PumpUntil(
+            () => (presenter = control.Template?.FindName("PART_ValidationError", control) as ContentPresenter) is not null,
+            "the validation presenter exists in the applied template");
         return presenter!;
     }
 

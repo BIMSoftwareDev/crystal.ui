@@ -1405,6 +1405,11 @@ jobs:
       contents: read
       attestations: read
     steps:
+      # The checkout exists only to put global.json in the workspace for the
+      # global-json-file pin below (round-18 F18-OPS-05 follow-up: the first
+      # 1.37.3 tag run failed in Setup .NET because this job never checked out).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
       # This job only runs `dotnet nuget push`, so it pins the SDK through global.json
       # like pack-build instead of floating 8.0.x/10.0.x (round-18 F18-OPS-05). The
       # non-release test legs float both SDKs deliberately (dual-SDK coverage).

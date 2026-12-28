@@ -23,6 +23,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - `ExpanderAssist.IsAnimated` (`IsAnimatedProperty`, `GetIsAnimated`, `SetIsAnimated`) and `ExpanderAssist.AnimationDuration` (`AnimationDurationProperty`, `GetAnimationDuration`, `SetAnimationDuration`) are obsolete and never had an observable effect: the expander template always animated from the `Crystal.Motion.*` theme tokens, so the supported migration is removing uses now (removal version 2.0.0) and tuning motion at theme level via the `Crystal.Motion` tokens.
 
+### Fixed
+
+- Tag `v1.38.0` points at `87b9c91`, the Release commit; it was not moved after publication.
+
 ## [1.37.3] — 2026-12-28
 
 ### Changed

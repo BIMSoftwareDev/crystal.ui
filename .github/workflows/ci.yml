@@ -213,7 +213,7 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 72
+          expected_total = 73
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
@@ -385,9 +385,9 @@ jobs:
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05).
           $expected = @{
-            'test-results-net8'  = 715
-            'test-results-net10' = 663
-            'test-results-net48' = 640
+            'test-results-net8'  = 718
+            'test-results-net10' = 666
+            'test-results-net48' = 643
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {

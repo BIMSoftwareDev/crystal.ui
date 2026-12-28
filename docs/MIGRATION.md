@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.5" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.6" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.41.6** — Performance measurement integrity (round 20-G): no API or behavior change for library consumers; the perf probes in the test suite now hold their measured graphs alive, take minima of three allocation probes, assert the pumped theme-switch worst-of-reps under a 300 ms tripwire, and the currency gate counts the Demo, sample and root nuget.config inputs, so the recorded PERF numbers stay trustworthy.
 - **1.41.5** — PATCH whose only consumer-visible change is a deprecation marking: `CrystalStrings.SnackbarDismiss` is now obsolete (removal in 2.0) because the snackbar close button never spoke it — switch any binding to `SnackbarCloseCommand`, which is what the button actually announces; `Banner` screen-reader announcements now cycle on open and reduced-motion token behavior is unchanged, so no XAML or code migration is needed beyond the string rename.
 - **1.41.4** — PATCH with no public API change and no consumer action required: demo, sample and template corrections only (sample windows compute their counts from the shown rows and follow the selected clash in the detail body, demo showcase actions are wired with real feedback and shortcuts, Refresh really recreates the page, theme and page persist across restarts, the template honours the documented revit2027 LangVersion precedence and renders unknown severities Neutral). If you consume only the packages, upgrading is optional.
 - **1.41.3** — PATCH with no public API or consumer-visible change and no consumer action required: this train hardens only the release machinery (the bump classifier now reports metadata-segment retargets and interface-inheritance gains instead of passing them silently, CI gate totals derive from the pinned test lists, and the publish-or-pause triggers gained checker enforcement). If you only consume the packages, upgrading is optional; nothing in your XAML, code or package references needs to change.

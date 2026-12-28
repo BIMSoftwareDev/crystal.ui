@@ -61,8 +61,13 @@
     <!-- TemplateViewGoldenTests enumerates every TemplateHost type (round-19 F19-OPS-07):
          the Revit-facing template types need their reference assemblies loadable in the
          test output, or GetTypes() drops them behind a ReflectionTypeLoadException. -->
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" />
+    <!-- The packages ship reference assemblies only (no runtime assets), so copy the
+         ref dlls next to the test dll explicitly: without them the Revit-facing
+         TemplateHost types fail to load during the golden type enumeration. -->
+    <None Include="$(NuGetPackageRoot)nice3point.revit.api.revitapi\2025.4.60\ref\net8.0-windows7.0\RevitAPI.dll" Link="RevitAPI.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)nice3point.revit.api.revitapiui\2025.4.60\ref\net8.0-windows7.0\RevitAPIUI.dll" Link="RevitAPIUI.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">

@@ -106,6 +106,25 @@ identical digest is skipped, a changed one is replaced with `--clobber`. If a pa
 exists that the workflow cannot recover, delete the stale assets by hand
 (`gh release delete-asset <tag> <name>`), confirm the exact four-asset set, then full-rerun.
 
+**Immutable releases (round-18 F18-OPS-06):** GitHub's immutable-releases repository setting is
+currently **off** for this repository, by deliberate choice for now: the `pack-release` rerun
+logic above is digest-aware (an identical asset is skipped, a changed one replaced with
+`--clobber`), which requires a mutable release. The setting cannot be flipped through the API —
+it is a repository Settings UI toggle owned by the repository owner — and enabling it without
+reworking the rerun logic would break reruns of a failed tag run in an unplanned way. Migration,
+when the owner decides to enable it:
+
+1. Rework the `pack-release` rerun logic in `ci.yml` to create-only: keep the same-digest skip,
+   but a different-digest upload must fail the job with the manual recovery steps above instead
+   of `--clobber`. Exercise the reworked path on a PATCH tag run before relying on it.
+2. The repository owner enables **Settings -> General -> Immutable releases** (UI only).
+3. Verify: a rerun of the next tag keeps the exact four-asset set and attestations, and a
+   deliberately changed asset now fails instead of replacing.
+
+Until then the compensating controls are the tag ruleset (tag deletion and non-fast-forward
+moves blocked), the digest-checked rerun path, and the SHA-512 binding in `pack-publish` before
+any push. Tags are never moved after publication either way (see above).
+
 ## NuGet
 
 The `pack-publish` job pushes the `.nupkg` and `.snupkg` to nuget.org (`--skip-duplicate`) **only when the

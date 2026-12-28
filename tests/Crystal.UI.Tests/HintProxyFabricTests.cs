@@ -12,6 +12,7 @@ namespace Crystal.UI.Tests;
 /// Round-16 F16-ARCH-10 facts for the hint-proxy builder registry: callbacks run
 /// outside the registry lock, identical delegate pairs deduplicate, unregistration
 /// removes the single entry, and the process-global registry is capped.
+/// Round-18 F18-ARCH-03 adds: a throwing CanBuild/Build is skipped, not propagated.
 /// </summary>
 public class HintProxyFabricTests
 {
@@ -131,6 +132,81 @@ public class HintProxyFabricTests
                 Assert.True(HintProxyFabric.UnregisterBuilder(canBuild, build));
                 Assert.False(HintProxyFabric.UnregisterBuilder(canBuild, build));
                 Assert.Equal(before, BuilderCount());
+            }
+        });
+    }
+
+    [Fact]
+    public void Get_skips_a_builder_whose_CanBuild_throws()
+    {
+        StaRunner.Run(() =>
+        {
+            var marker = new Button();
+            var builds = 0;
+            Func<Control, bool> goodCanBuild = control => ReferenceEquals(control, marker);
+            Func<Control, IHintProxy> goodBuild = _ =>
+            {
+                builds++;
+                return new StubHintProxy();
+            };
+            Func<Control, bool> throwingCanBuild = control =>
+            {
+                if (ReferenceEquals(control, marker))
+                {
+                    throw new InvalidOperationException("poisoned CanBuild");
+                }
+
+                return false;
+            };
+            Func<Control, IHintProxy> build = static _ => new StubHintProxy();
+
+            // Registration inserts at the front, so the throwing builder takes
+            // precedence over the good one; the lookup must skip it (traced) and
+            // fall through instead of letting the throw escape into template code.
+            HintProxyFabric.RegisterBuilder(goodCanBuild, goodBuild);
+            HintProxyFabric.RegisterBuilder(throwingCanBuild, build);
+            try
+            {
+                using var proxy = HintProxyFabric.Get(marker);
+                Assert.NotNull(proxy);
+                Assert.Equal(1, builds);
+            }
+            finally
+            {
+                HintProxyFabric.UnregisterBuilder(throwingCanBuild, build);
+                HintProxyFabric.UnregisterBuilder(goodCanBuild, goodBuild);
+            }
+        });
+    }
+
+    [Fact]
+    public void Get_skips_a_builder_whose_Build_throws()
+    {
+        StaRunner.Run(() =>
+        {
+            var marker = new Button();
+            var builds = 0;
+            Func<Control, bool> goodCanBuild = control => ReferenceEquals(control, marker);
+            Func<Control, IHintProxy> goodBuild = _ =>
+            {
+                builds++;
+                return new StubHintProxy();
+            };
+            Func<Control, bool> throwingCanBuild = control => ReferenceEquals(control, marker);
+            Func<Control, IHintProxy> throwingBuild = _ => throw new InvalidOperationException("poisoned Build");
+
+            HintProxyFabric.RegisterBuilder(goodCanBuild, goodBuild);
+            HintProxyFabric.RegisterBuilder(throwingCanBuild, throwingBuild);
+            try
+            {
+                using var proxy = HintProxyFabric.Get(marker);
+                Assert.NotNull(proxy);
+                Assert.Equal(1, builds);
+            }
+            finally
+            {
+                HintProxyFabric.UnregisterBuilder(throwingCanBuild, throwingBuild);
+                HintProxyFabric.UnregisterBuilder(goodCanBuild, goodBuild);
             }
         });
     }

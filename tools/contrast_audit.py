@@ -270,6 +270,8 @@ def audit(name: str, palette: dict[str, str], scheme: dict[str, tuple[str, float
         # log before it becomes a failure; WARN never fails the audit.
         headroom = threshold + (0.1 if threshold >= AA_TEXT else 0.2)
         status = "FAIL" if ratio < threshold else ("WARN" if ratio < headroom else "ok")
+        if status == "WARN":
+            _OBSERVED_WARN_PAIRS.add((name.split()[0], fg, bg))
         rows.append((ratio, status, fg, bg, color_fg, color_bg))
         if ratio < threshold:
             problems.append(
@@ -417,6 +419,22 @@ _EXEMPT_BRUSHES = frozenset({
 })
 
 
+# Pinned WARN headroom set + per-scheme paired/exempt counts (round-18 F18-DSGN-06):
+# WARN rows still pass on ratio alone, but a NEW WARN pair (or one leaving the
+# band) and any paired/exempt count drift fail the audit until these pins are
+# deliberately updated - the approach to the floor is gated, not just the floor.
+_PINNED_WARN_PAIRS = {
+    ("Light", "Accent.Foreground", "Accent"),
+    ("Light", "Tab.Indicator", "Muted"),
+    ("Light", "Tab.Indicator", "Secondary"),
+    ("Dark", "Tag.Pink.Filled.Foreground", "Tag.Pink.Filled"),
+    ("Dark", "Tag.Coral.Filled.Foreground", "Tag.Coral.Filled"),
+}
+_PINNED_COVERAGE = {"Light": (141, 82), "Dark": (141, 82)}
+_OBSERVED_WARN_PAIRS: set[tuple[str, str, str]] = set()
+_OBSERVED_COVERAGE: dict[str, tuple[int, int]] = {}
+
+
 def _is_exempt(key: str) -> bool:
     """Named-exemption membership (round-11 F11-DSGN-02): see _EXEMPT_BRUSHES."""
     return key in _EXEMPT_BRUSHES
@@ -428,6 +446,7 @@ def audit_coverage(name: str, scheme: dict[str, tuple[str, float]], used: set[st
     keys = {k.removeprefix("Crystal.Brush.") for k in scheme}
     uncovered = sorted(k for k in keys - used if not _is_exempt(k))
     exempt = sum(1 for k in keys if _is_exempt(k))
+    _OBSERVED_COVERAGE[name] = (len(used & keys), exempt)
     print(f"== {name} coverage: {len(keys) - len(uncovered)} of {len(keys)} brushes in an audited pair or exempt "
           f"({len(used & keys)} paired, {exempt} exempt)")
     return [f"[{name}] brush in no audited pair and not exempt: {k}" for k in uncovered]
@@ -774,6 +793,18 @@ def main() -> int:
         problems.extend(audit_coverage(name, scheme, used))
 
     problems.extend(audit_high_contrast())
+
+    # Pinned drift gates (round-18 F18-DSGN-06): a new WARN pair or coverage-count
+    # drift fails here until the pins above are deliberately updated.
+    if sorted(_OBSERVED_WARN_PAIRS) != sorted(_PINNED_WARN_PAIRS):
+        problems.append(
+            f"WARN headroom pin drift: observed {sorted(_OBSERVED_WARN_PAIRS)} != pinned {sorted(_PINNED_WARN_PAIRS)} "
+            "(update _PINNED_WARN_PAIRS deliberately when a palette change intends the new/removed WARN pair)")
+    for scheme_name in ("Light", "Dark"):
+        if _OBSERVED_COVERAGE.get(scheme_name) != _PINNED_COVERAGE[scheme_name]:
+            problems.append(
+                f"[{scheme_name}] paired/exempt counts drifted: observed {_OBSERVED_COVERAGE.get(scheme_name)} "
+                f"!= pinned {_PINNED_COVERAGE[scheme_name]} (update _PINNED_COVERAGE deliberately)")
 
     if problems:
         print("\nCONTRAST FAILURES:")

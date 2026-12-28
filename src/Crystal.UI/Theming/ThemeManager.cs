@@ -256,7 +256,10 @@ namespace Crystal.UI.Theming
         /// (best effort), <see cref="Theme"/> stays unchanged and <c>ThemeChanged</c> is not raised.
         /// A switch requested from a <see cref="ThemeChanged"/> handler (round-16 F16-ARCH-04)
         /// does not run nested: the newest requested variant is applied after the in-flight
-        /// switch completes, so notifications stay in (old, new) order.
+        /// switch completes, so notifications stay in (old, new) order. A request published
+        /// while the in-flight switch is settling is reconciled after the release instead of
+        /// being lost (round-18 F18-ARCH-04), and a pending request discarded by a failed
+        /// switch is traced (round-18 F18-ARCH-05).
         /// </summary>
         /// <param name="theme">The theme variant to switch to.</param>
         public static void SetTheme(CrystalThemeVariant theme)
@@ -267,11 +270,14 @@ namespace Crystal.UI.Theming
             {
                 // Nested switch requested mid-flight (from a ThemeChanged handler or a
                 // theme constructor it triggers): record the newest request and let the
-                // outer call apply it after its own notifications (F16-ARCH-04).
-                Volatile.Write(ref _pendingTheme, (int)theme);
+                // outer call apply it after its own notifications (F16-ARCH-04). The
+                // publish is a CAS loop (round-18 F18-ARCH-04) so it cannot be lost
+                // against the outer loop's exchange.
+                PublishPendingTheme(theme);
                 return;
             }
 
+            var ownsSwitch = true;
             try
             {
                 var requested = theme;
@@ -289,7 +295,15 @@ namespace Crystal.UI.Theming
                     var generationBefore = Volatile.Read(ref _registrationGeneration);
                     if (!ApplyThemeSwitch(requested))
                     {
-                        Volatile.Write(ref _pendingTheme, -1);
+                        // A failed switch discards whatever pending request landed
+                        // during the doomed apply; trace the discard instead of
+                        // dropping it silently (round-18 F18-ARCH-05).
+                        var discardedBits = Interlocked.Exchange(ref _pendingTheme, -1);
+                        if (discardedBits >= 0)
+                        {
+                            Trace.TraceError($"Crystal.UI: switching to {requested} failed; discarding the coalesced pending request for {(CrystalThemeVariant)discardedBits} (see the abort trace above).");
+                        }
+
                         break;
                     }
 
@@ -300,24 +314,83 @@ namespace Crystal.UI.Theming
 
                     var pendingBits = Interlocked.Exchange(ref _pendingTheme, -1);
                     CrystalThemeVariant? pending = pendingBits < 0 ? null : (CrystalThemeVariant)pendingBits;
-                    if (pending is null || pending.Value == Theme)
-                        break;
-
-                    // Settle bound (round-17 F17-ARCH-03): subscribers forcing a
-                    // different variant on every notification must not spin the UI
-                    // thread forever applying full switches lap after lap.
-                    if (++laps > 4)
+                    if (pending is not null && pending.Value != Theme)
                     {
-                        Trace.TraceError($"Crystal.UI: theme switching did not settle after 4 coalesced rounds (last requested {pending.Value}, current {Theme}); stopping with {Theme}.");
-                        break;
+                        // Settle bound (round-17 F17-ARCH-03): subscribers forcing a
+                        // different variant on every notification must not spin the UI
+                        // thread forever applying full switches lap after lap.
+                        if (++laps > 4)
+                        {
+                            Trace.TraceError($"Crystal.UI: theme switching did not settle after 4 coalesced rounds (last requested {pending.Value}, current {Theme}); stopping with {Theme}.");
+                            break;
+                        }
+
+                        requested = pending.Value;
+                        continue;
                     }
 
-                    requested = pending.Value;
+                    // Reconcile after the release (round-18 F18-ARCH-04): a request
+                    // published between the exchange above and the in-flight release
+                    // would otherwise sit stale in the slot and be consumed as an
+                    // extra lap by the next unrelated call. Release ownership,
+                    // re-check the slot, and re-acquire to apply a late request in
+                    // this same call; if another outer call took ownership meanwhile,
+                    // hand the request back to the slot (its owner reconciles the
+                    // same way when it settles).
+                    Interlocked.Exchange(ref _themeSwitchInFlight, 0);
+                    ownsSwitch = false;
+                    var lateBits = Interlocked.Exchange(ref _pendingTheme, -1);
+                    if (lateBits < 0 || (CrystalThemeVariant)lateBits == Theme)
+                    {
+                        return;
+                    }
+
+                    var late = (CrystalThemeVariant)lateBits;
+                    if (Interlocked.CompareExchange(ref _themeSwitchInFlight, 1, 0) != 0)
+                    {
+                        PublishPendingTheme(late);
+                        return;
+                    }
+
+                    ownsSwitch = true;
+                    if (++laps > 4)
+                    {
+                        Trace.TraceError($"Crystal.UI: theme switching did not settle after 4 coalesced rounds (last requested {late}, current {Theme}); stopping with {Theme}.");
+                        return;
+                    }
+
+                    requested = late;
                 }
             }
             finally
             {
-                Interlocked.Exchange(ref _themeSwitchInFlight, 0);
+                if (ownsSwitch)
+                {
+                    Interlocked.Exchange(ref _themeSwitchInFlight, 0);
+                }
+            }
+        }
+
+        // Pending publish (round-18 F18-ARCH-04): a bare volatile store can lose a
+        // request that lands across the outer loop's exchange. The CAS loop retries
+        // whenever the slot changed under it (a competing publish or the consumer's
+        // exchange), so the write either lands for the in-flight loop's next exchange
+        // or is reconciled after its release.
+        private static void PublishPendingTheme(CrystalThemeVariant theme)
+        {
+            var bits = (int)theme;
+            while (true)
+            {
+                var current = Volatile.Read(ref _pendingTheme);
+                if (current == bits)
+                {
+                    return;
+                }
+
+                if (Interlocked.CompareExchange(ref _pendingTheme, bits, current) == current)
+                {
+                    return;
+                }
             }
         }
 

@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics;
+using System.Reflection;
 using System.Windows;
 using Crystal.UI.Controls;
 using Crystal.UI.Theming;
@@ -488,6 +489,81 @@ public class ThemeManagerTests
         protected override Size ArrangeOverride(Size finalSize) => finalSize;
     }
 
+    private sealed class PendingPublishingHost : FrameworkElement
+    {
+        public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
+            "Marker", typeof(object), typeof(PendingPublishingHost), new PropertyMetadata(null, OnMarkerChanged));
+
+        public static bool Armed;
+
+        public static bool Requested;
+
+        private static void OnMarkerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (Armed && e.NewValue is not null)
+            {
+                Armed = false;
+                Requested = true;
+                // Nested request published while the doomed apply is in flight: the
+                // pending slot holds Light when the switch fails and discards it.
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize) => new Size(10, 10);
+
+        protected override Size ArrangeOverride(Size finalSize) => finalSize;
+    }
+
+    private sealed class CollectingTraceListener : TraceListener
+    {
+        private readonly List<string> _messages = new();
+
+        public IReadOnlyList<string> Messages
+        {
+            get
+            {
+                lock (_messages)
+                {
+                    return _messages.ToArray();
+                }
+            }
+        }
+
+        public override void Write(string? message)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+
+        public override void WriteLine(string? message)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+
+        public override void WriteLine(string? message, string? category)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+    }
+
     private sealed class RepairPoisonHost : FrameworkElement
     {
         public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
@@ -510,6 +586,58 @@ public class ThemeManagerTests
         protected override Size MeasureOverride(Size availableSize) => new Size(10, 10);
 
         protected override Size ArrangeOverride(Size finalSize) => finalSize;
+    }
+
+    /// <summary>Round-18 F18-ARCH-05: a pending request published during a doomed apply
+    /// is discarded with a trace naming it, instead of being cleared silently.</summary>
+    [Fact]
+    public void Failed_switch_traces_the_discarded_coalesced_pending_request()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var good = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+            var faulty = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+            PoisonScheme(faulty, CrystalThemeVariant.Dark);
+            Visual.VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            PendingPublishingHost.Armed = false;
+            PendingPublishingHost.Requested = false;
+            var host = new PendingPublishingHost();
+            host.SetResourceReference(PendingPublishingHost.MarkerProperty, "Crystal.Brush.Background");
+            var window = new Window { Content = host, Width = 200, Height = 100 };
+            var listener = new CollectingTraceListener();
+            try
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                window.Show();
+                window.Activate();
+                window.UpdateLayout();
+                PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+
+                PendingPublishingHost.Armed = true;
+                Trace.Listeners.Add(listener);
+                try
+                {
+                    ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                }
+                finally
+                {
+                    Trace.Listeners.Remove(listener);
+                }
+
+                Assert.Equal(CrystalThemeVariant.Light, ThemeManager.Theme);
+                Assert.True(PendingPublishingHost.Requested, "the host must publish its nested request during the doomed apply");
+                Assert.Contains(listener.Messages, m => m.Contains("discarding the coalesced pending request for Light"));
+            }
+            finally
+            {
+                PendingPublishingHost.Armed = false;
+                window.Close();
+                ThemeCacheOf(faulty).Remove(CrystalThemeVariant.Dark);
+                ThemeCacheOf(faulty).Remove(CrystalThemeVariant.Light);
+                ThemeManager.SetTheme(initial);
+            }
+        });
     }
 
     private static Dictionary<CrystalThemeVariant, ResourceDictionary> ThemeCacheOf(CrystalTheme theme)

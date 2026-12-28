@@ -1,4 +1,5 @@
-﻿using System.Windows.Controls;
+﻿using System.Diagnostics;
+using System.Windows.Controls;
 
 namespace Crystal.UI.Controls
 {
@@ -99,6 +100,8 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Returns a new hint proxy for the given control, or <c>null</c> when the control is null or no registered builder accepts it.
+        /// Builders are tried in registration precedence order; a builder whose predicate or factory throws is
+        /// traced and skipped, and a builder returning <c>null</c> falls through the same way (round-18 F18-ARCH-03).
         /// </summary>
         /// <param name="control">The control a hint proxy is looked up for; may be <c>null</c>.</param>
         public static IHintProxy? Get(Control? control)
@@ -111,8 +114,31 @@ namespace Crystal.UI.Controls
             // run under the registry lock.
             foreach (var builder in _snapshot)
             {
-                if (builder.CanBuild(control))
-                    return builder.Build(control);
+                IHintProxy? proxy;
+                try
+                {
+                    if (!builder.CanBuild(control))
+                    {
+                        continue;
+                    }
+
+                    proxy = builder.Build(control);
+                }
+                catch (Exception ex)
+                {
+                    // Fault isolation (round-18 F18-ARCH-03): a consumer builder whose
+                    // CanBuild/Build throws is traced and skipped, matching the
+                    // theme-subscriber policy elsewhere in the library - one faulty
+                    // builder must not break hint/label behaviour process-wide from
+                    // inside template application.
+                    Trace.TraceError($"Crystal.UI: a hint-proxy builder threw for a {control.GetType().Name}: {ex}");
+                    continue;
+                }
+
+                if (proxy is not null)
+                {
+                    return proxy;
+                }
             }
 
             return null;

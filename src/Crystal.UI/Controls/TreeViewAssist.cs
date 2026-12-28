@@ -699,6 +699,58 @@ namespace Crystal.UI.Controls
             }
         }
 
+        // Fresh-pass subscription rebuild (round-18 F18-CMP-06): when the ItemsSource
+        // replacement signal is consumed, unsubscribe everything the hook still holds
+        // that is no longer reachable from the current source or the realized
+        // containers. A detached old source must neither clear the frontier latch
+        // (churn against the new source) nor root the old source and the tree until
+        // the pending selection clears; dead generators accumulate the same way.
+        private static void PruneAndResubscribePendingRetrySources(TreeView treeView, PendingRetryHook hook)
+        {
+            var reachableSources = new HashSet<INotifyCollectionChanged>();
+            var reachableGenerators = new HashSet<ItemContainerGenerator>();
+
+            void Collect(ItemsControl parent)
+            {
+                if (parent.ItemContainerGenerator is { } generator)
+                {
+                    reachableGenerators.Add(generator);
+                }
+
+                if (parent.ItemsSource is INotifyCollectionChanged observable)
+                {
+                    reachableSources.Add(observable);
+                }
+            }
+
+            Collect(treeView);
+            foreach (var container in EnumerateRealizedContainers(treeView))
+            {
+                Collect(container);
+            }
+
+            for (var i = hook.Sources.Count - 1; i >= 0; i--)
+            {
+                if (!reachableSources.Contains(hook.Sources[i]))
+                {
+                    hook.Sources[i].CollectionChanged -= hook.OnCollectionChanged;
+                    hook.Sources.RemoveAt(i);
+                }
+            }
+
+            foreach (var generator in hook.Generators)
+            {
+                if (!reachableGenerators.Contains(generator))
+                {
+                    generator.StatusChanged -= hook.OnGeneratorStatusChanged;
+                }
+            }
+
+            hook.Generators.IntersectWith(reachableGenerators);
+
+            SubscribePendingRetrySources(treeView, hook);
+        }
+
         private static void UnhookPendingRetry(TreeView treeView)
         {
             if (!(bool)treeView.GetValue(_pendingRetryHookedProperty))
@@ -780,7 +832,7 @@ namespace Crystal.UI.Controls
             {
                 hook.LastItemsSource = treeView.ItemsSource;
                 treeView.SetValue(_pendingFrontierExhaustedProperty, BooleanBoxes.FalseBox);
-                SubscribePendingRetrySources(treeView, hook);
+                PruneAndResubscribePendingRetrySources(treeView, hook);
             }
 
             treeView.SetValue(_isApplyingPendingProperty, BooleanBoxes.TrueBox);

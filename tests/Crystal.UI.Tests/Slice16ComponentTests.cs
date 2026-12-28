@@ -177,6 +177,35 @@ public class Slice16ComponentTests
         return host;
     }
 
+    /// <summary>Round-18 F18-CMP-05: assigning a good template after a partless one must
+    /// not classify the awaiting-apply window as known-missing: a deferred open is not
+    /// reverted and Expand() does not throw while the new template is not yet applied.</summary>
+    [Fact]
+    public void PopupBox_template_swap_window_defers_the_open_until_apply()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = RealizePopupBox(new PopupBox());
+            var goodTemplate = box.Template;
+            Assert.NotNull(goodTemplate);
+
+            box.Template = new ControlTemplate(typeof(PopupBox));
+            box.ApplyTemplate();
+            Assert.Null(box.Template!.FindName(PopupBox.PopupPartName, box));
+
+            box.Template = goodTemplate;
+            box.IsPopupOpen = true;
+            Assert.True(box.IsPopupOpen, "the deferred open must not be reverted in the template-swap window");
+
+            var peer = new PopupBoxAutomationPeer(box);
+            Assert.Null(Record.Exception(() => peer.Expand()));
+
+            box.ApplyTemplate();
+            Assert.NotNull(box.Template!.FindName(PopupBox.PopupPartName, box));
+            Assert.True(box.IsPopupOpen);
+        });
+    }
+
     private static PopupBox RealizePopupBox(PopupBox box)
     {
         VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
@@ -325,6 +354,66 @@ public class Slice16ComponentTests
             Assert.Null(ex);
             Assert.Equal(1, stub.ExecuteCount);
             Assert.False(banner.IsOpen);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-08: a DP-driven close executes CloseCommand exactly
+    /// once (after the Closing veto, before Closed raises).</summary>
+    [Fact]
+    public void Banner_dp_driven_close_executes_the_close_command_once()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true);
+            var banner = new Banner { IsOpen = true, CloseCommand = stub };
+            var closed = 0;
+            var executionsAtClosed = -1;
+            banner.Closed += (_, _) =>
+            {
+                closed++;
+                executionsAtClosed = stub.ExecuteCount;
+            };
+
+            banner.IsOpen = false;
+
+            Assert.False(banner.IsOpen);
+            Assert.Equal(1, stub.ExecuteCount);
+            Assert.Equal(1, closed);
+            Assert.Equal(1, executionsAtClosed);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-08: Close() still executes the command exactly once
+    /// (the DP path must not double-execute under the _closingViaClose guard).</summary>
+    [Fact]
+    public void Banner_close_still_executes_the_close_command_exactly_once()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(true);
+            var banner = new Banner { IsOpen = true, CloseCommand = stub };
+
+            banner.Close();
+
+            Assert.False(banner.IsOpen);
+            Assert.Equal(1, stub.ExecuteCount);
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-08: on the DP path CanExecute gates the execution, not
+    /// the close: a cannot-execute command is not run, the banner still closes.</summary>
+    [Fact]
+    public void Banner_dp_driven_close_skips_a_command_that_cannot_execute()
+    {
+        StaRunner.Run(() =>
+        {
+            var stub = new StubCommand(false);
+            var banner = new Banner { IsOpen = true, CloseCommand = stub };
+
+            banner.IsOpen = false;
+
+            Assert.False(banner.IsOpen);
+            Assert.Equal(0, stub.ExecuteCount);
         });
     }
 
@@ -1128,40 +1217,140 @@ public class Slice16ComponentTests
 
             System.Collections.IDictionary? Map() => field!.GetValue(null) as System.Collections.IDictionary;
 
+            // Round-18 F18-ARCH-06: registration is lazy now - a never-loaded expander
+            // never enters the group map, so the abandoned probe (created, group-named
+            // and dropped without ever loading) leaves no entry behind, even after
+            // collection. The round-17/18-QA-02 form asserted the deferred-collection
+            // intermediate state of the old eager registration; that shape is retired.
             RegisterAccordionProbe();
-            Assert.NotNull(Map());
-            Assert.True(Map()!.Contains("arch02-probe-group"));
+            var mapAfterProbe = Map();
+            Assert.True(
+                mapAfterProbe is null || !mapAfterProbe.Contains("arch02-probe-group"),
+                "a never-loaded expander must not register its group (lazy registration)");
 
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
 
-            // Intermediate state (round-18 F18-QA-02): the dead probe entry is still present
-            // until the next registration sweeps it (deferred collection), and its weak
-            // target really is dead on this leg. The round-17 form asserted only the end
-            // state, which passed pre-fix on the net48 leg without proving collection or
-            // the sweep; the precondition assert turns that silent pass into a loud one.
-            var mapBeforeSweep = Map();
-            Assert.NotNull(mapBeforeSweep);
-            Assert.True(mapBeforeSweep!.Contains("arch02-probe-group"), "the dead probe entry must still be present before the sweep (deferred collection)");
-            var entries = (System.Collections.IEnumerable)mapBeforeSweep!["arch02-probe-group"];
-            foreach (var item in entries)
+            var mapAfterCollect = Map();
+            Assert.True(
+                mapAfterCollect is null || !mapAfterCollect.Contains("arch02-probe-group"),
+                "the abandoned probe must stay out of the map after collection");
+
+            // A loaded expander registers on load, and leaving the tree (Unloaded)
+            // unregisters it again, so shown-then-removed expanders do not
+            // accumulate entries either.
+            var initial = ThemeManager.Theme;
+            Window? window = null;
+            try
             {
-                var weak = (WeakReference<Expander>)item;
-                Assert.False(weak.TryGetTarget(out _), "the accordion probe must be collected before the sweep asserts (leg precondition)");
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                var expander = new Expander { Header = "probe" };
+                ExpanderAssist.SetGroupName(expander, "arch02-loaded-group");
+                window = new Window { Width = 400, Height = 300, Content = expander };
+                window.Show();
+                window.Activate();
+                Pump();
+                expander.UpdateLayout();
+                Assert.True(expander.IsLoaded);
+                Assert.True(Map()!.Contains("arch02-loaded-group"), "a loaded expander registers its group");
+
+                window.Content = null;
+                Pump();
+                var mapAfterUnload = Map();
+                Assert.True(
+                    mapAfterUnload is null || !mapAfterUnload.Contains("arch02-loaded-group"),
+                    "unloading the expander must unregister its group entry");
+            }
+            finally
+            {
+                window?.Close();
+                ThemeManager.SetTheme(initial);
             }
 
-            // Touch the map through a register/unregister cycle: registration sweeps the
-            // dead probe entry (round-17 F17-ARCH-02) instead of leaving it for the
-            // process life.
-            var probe = new Expander();
-            ExpanderAssist.SetGroupName(probe, "arch02-touch-group");
-            ExpanderAssist.SetGroupName(probe, null);
-
             var map = Map();
-            Assert.NotNull(map);
-            Assert.False(map!.Contains("arch02-probe-group"), "the sweep must prune the dead probe group");
-            Assert.Empty(map);
+            Assert.True(map is null || map.Count == 0, "no dead group entries may remain");
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-09: a Tag whose content is a TextBlock reports the
+    /// element's text as its automation name instead of an empty name.</summary>
+    [Fact]
+    public void Tag_peer_name_falls_back_to_textblock_content_text()
+    {
+        StaRunner.Run(() =>
+        {
+            var tag = new Tag { Content = new TextBlock { Text = "Release 1.37" } };
+            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(tag);
+            Assert.NotNull(peer);
+            Assert.Equal("Release 1.37", peer!.GetName());
+        });
+    }
+
+    /// <summary>Round-18 F18-CMP-09: a Banner whose header and content are TextBlocks
+    /// builds its automation name from their text.</summary>
+    [Fact]
+    public void Banner_peer_name_falls_back_to_textblock_header_and_content_text()
+    {
+        StaRunner.Run(() =>
+        {
+            var banner = new Banner
+            {
+                Header = new TextBlock { Text = "Saved" },
+                Content = new TextBlock { Text = "Clash search finished" },
+            };
+            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(banner);
+            Assert.NotNull(peer);
+            Assert.Equal("Saved: Clash search finished", peer!.GetName());
+        });
+    }
+
+    /// <summary>Round-18 F18-ARCH-07: CollapsePeers iterates a snapshot of the group
+    /// list, so a peer handler that clears its group (unregistering itself) while the
+    /// collapse loop runs cannot shrink the live list under the iteration.</summary>
+    [Fact]
+    public void Accordion_collapse_tolerates_a_peer_handler_clearing_its_group()
+    {
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            Window? window = null;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+                var first = new Expander { Header = "first" };
+                var second = new Expander { Header = "second" };
+                ExpanderAssist.SetGroupName(first, "arch07-group");
+                ExpanderAssist.SetGroupName(second, "arch07-group");
+                var panel = new StackPanel();
+                panel.Children.Add(first);
+                panel.Children.Add(second);
+                window = new Window { Width = 500, Height = 400, Content = panel };
+                window.Show();
+                window.Activate();
+                Pump();
+                panel.UpdateLayout();
+                Assert.True(first.IsLoaded && second.IsLoaded);
+
+                second.Collapsed += (_, _) => ExpanderAssist.SetGroupName(second, null);
+
+                second.IsExpanded = true;
+                Pump();
+                Assert.True(second.IsExpanded);
+                Assert.False(first.IsExpanded);
+
+                var ex = Record.Exception(() => first.IsExpanded = true);
+                Pump();
+
+                Assert.Null(ex);
+                Assert.True(first.IsExpanded);
+                Assert.False(second.IsExpanded);
+            }
+            finally
+            {
+                window?.Close();
+                ThemeManager.SetTheme(initial);
+            }
         });
     }
 

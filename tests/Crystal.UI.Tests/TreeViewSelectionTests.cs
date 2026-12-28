@@ -327,6 +327,95 @@ public class TreeViewSelectionTests
         return (bool)tree.GetValue(property);
     }
 
+    /// <summary>Round-18 F18-CMP-06: consuming the fresh-pass signal for a replaced
+    /// ItemsSource unsubscribes the detached old source from the retry hook, so a
+    /// later change on the old collection cannot churn against the new source; the
+    /// replacement source stays subscribed and still earns the selection.</summary>
+    [Fact]
+    public void Replaced_items_source_unsubscribes_the_detached_source_from_the_retry_hook()
+    {
+        StaRunner.Run(() =>
+        {
+            var leaf = new MutableNode("late-leaf");
+            var mid = new MutableNode("mid");
+            mid.Children.Add(leaf);
+            var root1 = new MutableNode("root1");
+            var root2 = new MutableNode("root2");
+
+            var firstSource = new System.Collections.ObjectModel.ObservableCollection<MutableNode> { root1 };
+            var secondSource = new System.Collections.ObjectModel.ObservableCollection<MutableNode> { root2 };
+
+            var template = new DataTemplate(typeof(MutableNode));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(MutableNode.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
+            var tree = new CrystalTreeView { ItemsSource = firstSource, ItemContainerStyle = style };
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var window = new Window { Content = tree, Width = 900, Height = 600 };
+            try
+            {
+                window.Show();
+                window.Activate();
+                PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
+
+                tree.BindableSelectedItem = leaf;
+                PumpBackgroundPasses(35);
+
+                Assert.Same(leaf, tree.BindableSelectedItem);
+                Assert.Null(tree.SelectedItem);
+                Assert.True(PendingFrontierExhausted(tree), "frontier exhausted against the first source");
+                Assert.Contains(firstSource, PendingRetryHookSources(tree));
+
+                tree.ItemsSource = secondSource;
+
+                // The fresh-pass signal is consumed against the replacement source
+                // while the target stays unreachable, so the hook stays armed and
+                // its subscription set is inspectable: the detached first source
+                // must be gone, the replacement must be present.
+                PumpUntil(
+                    () => PendingRetryHookSources(tree).Contains(secondSource) && !PendingRetryHookSources(tree).Contains(firstSource),
+                    "the fresh pass prunes the detached source and subscribes the replacement");
+
+                // A change on the detached old source must not select anything.
+                firstSource.Add(new MutableNode("stale-root"));
+                PumpBackgroundPasses(10);
+                Assert.Null(tree.SelectedItem);
+
+                // The replacement source is still subscribed: adding the path there
+                // earns the selection without re-setting the bound value.
+                root2.Children.Add(mid);
+                PumpUntil(
+                    () => ReferenceEquals(tree.SelectedItem, leaf),
+                    "the armed pending selection picks up the late-arriving item from the replacement source",
+                    () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem} exhausted={PendingFrontierExhausted(tree)}");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    private static object PendingRetryHook(TreeView tree)
+    {
+        var field = typeof(TreeViewAssist).GetField("_pendingRetryHooks", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        var hooks = (System.Collections.IDictionary)field!.GetValue(null)!;
+        Assert.True(hooks.Contains(tree), "an armed pending selection must hold a retry hook");
+        return hooks[tree]!;
+    }
+
+    private static System.Collections.Generic.List<System.Collections.Specialized.INotifyCollectionChanged> PendingRetryHookSources(TreeView tree)
+    {
+        var hook = PendingRetryHook(tree);
+        var property = hook.GetType().GetProperty("Sources");
+        Assert.NotNull(property);
+        return (System.Collections.Generic.List<System.Collections.Specialized.INotifyCollectionChanged>)property!.GetValue(hook)!;
+    }
+
     /// <summary>Round-14 F14-CMP-06: a TreeViewItem realized in another tree must not be
     /// selected through this tree's BindableSelectedItem (no cross-tree contamination).</summary>
     [Fact]

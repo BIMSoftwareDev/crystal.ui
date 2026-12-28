@@ -1,6 +1,6 @@
 ﻿# CrystalRevitPlugin — a Revit plugin template on Crystal.UI
 
-`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (default: .NET 10 hosts — Revit 2027 and the 2025.5 / 2026.5 point releases — on `net10.0-windows` with the Revit 2025 API packages; `--revit2027` for Revit 2027 with the 2027 API; `--net8` for Revit 2025 / 2026 on .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8): Precedence when flags combine: `--revit2027` > `--revit2024` > `--net8` > `--net10` (with no flags, the default `--net10` variant is generated).
+`dotnet new crystal-revit-plugin` scaffolds a Revit plugin (default: .NET 10 hosts — the 2025.5 / 2026.5 point releases — on `net10.0-windows` with the Revit 2025 API packages; `--revit2027` for Revit 2027 with the 2027 API; `--net8` for Revit 2025 / 2026 on .NET 8; `--revit2024` for Revit 2024 / .NET Framework 4.8): Precedence when flags combine: `--revit2027` > `--revit2024` > `--net8` > `--net10` (with no flags, the default `--net10` variant is generated).
 
 - `PluginApplication` — `IExternalApplication`: registers the DockablePane and the ribbon button;
 - `ClashPaneProvider` + `ClashPaneView` — a DockablePane with Crystal.UI content
@@ -93,9 +93,9 @@ generated csproj (the template does not set it), restore once (this generates
     `System.Numerics.Vectors.dll`,
    `System.Runtime.CompilerServices.Unsafe.dll`, `System.Threading.Tasks.Extensions.dll`).
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
-   The default (.NET 10) build targets Revit 2027 and the 2025.5 / 2026.5 hosts; the `--net8`
+   The default (.NET 10) build targets the 2025.5 / 2026.5 hosts (it compiles against the `2025.4.60` API packages; Revit 2027 uses the `--revit2027` variant): the `--net8`
    build additionally loads in Revit 2025 / 2026 when placed in `Addins\2025\` / `Addins\2026\`
-   (the 2025 API is forward-compatible for this template).
+   (build-checked in CI against the 2025.4.60 API; not executed in a Revit host).
 
 The template's own pane and window text is English-only (the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0): localize it via
 `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`, and the root element's `Language` (for example `Language="de-DE"` on the window) so bound numbers follow your culture (round-18 F18-I18N-01)

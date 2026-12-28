@@ -104,7 +104,16 @@ namespace Crystal.UI.Controls
 
             if (!string.IsNullOrEmpty(newName))
             {
-                RegisterInGroup(newName!, expander);
+                // Lazy registration (round-18 F18-ARCH-06): a never-loaded expander
+                // never enters the group map, so minting group names for expanders
+                // that are never shown cannot accumulate entries for the process
+                // life. Loading registers (OnGroupedExpanderLoaded), and the
+                // Expanded handler registers on first expansion.
+                if (expander.IsLoaded)
+                {
+                    RegisterInGroup(newName!, expander);
+                }
+
                 expander.Expanded -= OnGroupedExpanderExpanded;
                 expander.Expanded += OnGroupedExpanderExpanded;
                 expander.Loaded -= OnGroupedExpanderLoaded;
@@ -146,7 +155,13 @@ namespace Crystal.UI.Controls
 
             var groupName = GetGroupName(expander);
             if (!string.IsNullOrEmpty(groupName))
+            {
+                // Registration on first expansion (round-18 F18-ARCH-06): an expander
+                // expanded before it loaded still joins its group here; the
+                // registration itself is deduplicated.
+                RegisterInGroup(groupName!, expander);
                 CollapsePeers(expander, groupName!);
+            }
         }
 
         private static void OnGroupedExpanderUnloaded(object sender, RoutedEventArgs e)
@@ -231,13 +246,14 @@ namespace Crystal.UI.Controls
             SweepDeadGroups();
             var activeScope = GetRootScope(active);
 
-            for (var i = list.Count - 1; i >= 0; i--)
+            // Iterate a snapshot (round-18 F18-ARCH-07): collapsing a peer runs its
+            // change handlers synchronously, and a handler may clear the peer's group
+            // (unregister) or unload it, mutating the live list under the loop.
+            var snapshot = list.ToArray();
+            for (var i = snapshot.Length - 1; i >= 0; i--)
             {
-                if (!list[i].TryGetTarget(out var peer))
-                {
-                    list.RemoveAt(i);
+                if (!snapshot[i].TryGetTarget(out var peer))
                     continue;
-                }
 
                 if (ReferenceEquals(peer, active) || !peer.IsExpanded)
                     continue;
@@ -248,8 +264,15 @@ namespace Crystal.UI.Controls
 
             // A group whose peers all died is dropped here too (round-15 F15-ARCH-07),
             // not only on unregister: the static map must not accumulate empty keys.
-            if (list.Count == 0)
-                _accordionGroups.Remove(groupName);
+            // Re-fetch the live list: a handler may have replaced it during the loop.
+            if (_accordionGroups.TryGetValue(groupName, out var current))
+            {
+                current.RemoveAll(static entry => !entry.TryGetTarget(out _));
+                if (current.Count == 0)
+                {
+                    _accordionGroups.Remove(groupName);
+                }
+            }
         }
 
         private static DependencyObject GetRootScope(DependencyObject element)

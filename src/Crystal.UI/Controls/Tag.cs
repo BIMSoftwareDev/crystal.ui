@@ -221,7 +221,12 @@ namespace Crystal.UI.Controls
             if (!string.IsNullOrEmpty(name))
                 return name;
 
-            return Owner is Tag { Content: string text } ? text : string.Empty;
+            if (Owner is Tag { Content: string text })
+                return text;
+
+            // Round-18 F18-CMP-09: a TextBlock content contributes its text, so a tag
+            // whose content is an element (not a bare string) still announces its label.
+            return Owner is Tag { Content: TextBlock textBlock } ? textBlock.Text : string.Empty;
         }
     }
 }

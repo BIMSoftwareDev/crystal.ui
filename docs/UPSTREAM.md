@@ -14,7 +14,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   `BIMSoftwareDev.Crystal.UI` is not yet on nuget.org (GitHub Release assets only until
   a publish key is provisioned) — always reference the qualified id, never `Crystal.UI`.
 - **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors (completion recorded 2026-12-27); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
-- **Last checked 2026-12-25 (re-verified by ls-remote):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
+- **Last checked 2026-12-28 (re-verified by ls-remote):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
 - **Tiny-fix offers (round-14 F14-UP-10):** two upstream-worthy fixes have been carried in audit
   notes since round 12 without ever being identified in this repository; upstream remains
   byte-static at the baseline, so the carry is dropped with this recorded rationale. Any future

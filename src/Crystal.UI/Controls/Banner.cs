@@ -446,7 +446,10 @@ namespace Crystal.UI.Controls
             new PropertyMetadata(null));
 
         /// <summary>
-        /// Gets or sets the command executed when the banner is closed.
+        /// Gets or sets the command executed when the banner is closed. <see cref="Close"/>
+        /// refuses the close while the command cannot execute; a binding-driven
+        /// <c>IsOpen = false</c> close cannot be refused, so there the command runs after
+        /// the <c>Closing</c> veto only when it can execute (round-18 F18-CMP-08).
         /// </summary>
         public ICommand? CloseCommand
         {
@@ -509,7 +512,7 @@ namespace Crystal.UI.Controls
         private bool _closingViaClose;
 
         /// <summary>
-        /// Closes the banner: executes <c>CloseCommand</c> when one is set and sets <c>IsOpen</c> to <c>false</c>, raising <c>Closing</c> on the way. Nothing happens when the banner is already closed, when the close command cannot execute, or when a closing handler cancels the close. Setting <c>IsOpen</c> to <c>false</c> directly runs the same vetoable <c>Closing</c> check (round-15 F15-CMP-08).
+        /// Closes the banner: executes <c>CloseCommand</c> when one is set and sets <c>IsOpen</c> to <c>false</c>, raising <c>Closing</c> on the way. Nothing happens when the banner is already closed, when the close command cannot execute, or when a closing handler cancels the close. Setting <c>IsOpen</c> to <c>false</c> directly runs the same vetoable <c>Closing</c> check (round-15 F15-CMP-08) and executes <c>CloseCommand</c> after that check when it can execute (round-18 F18-CMP-08); the CanExecute refusal itself applies to <see cref="Close"/> only.
         /// </summary>
         public void Close()
         {
@@ -523,25 +526,9 @@ namespace Crystal.UI.Controls
 
             // Refusal vetoes the close (round-15 F15-CMP-08): a CloseCommand that
             // cannot execute keeps the banner open and raises no Closing at all.
-            if (command is not null)
+            if (!CanExecuteCloseCommand(command, parameter))
             {
-                // A throwing CanExecute is traced and treated as a refusal (round-18
-                // F18-CMP-01): the close must not escape a library API as an exception.
-                bool canExecute;
-                try
-                {
-                    canExecute = command.CanExecute(parameter);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Trace.TraceError($"Crystal.UI: a Banner CloseCommand CanExecute threw: {ex}");
-                    return;
-                }
-
-                if (!canExecute)
-                {
-                    return;
-                }
+                return;
             }
 
             _closingViaClose = true;
@@ -562,22 +549,52 @@ namespace Crystal.UI.Controls
                     return;
                 }
 
-                try
-                {
-                    command?.Execute(parameter);
-                }
-                catch (Exception ex)
-                {
-                    // A throwing close command is traced and the close still completes
-                    // (round-16 F16-CMP-01): _closingViaClose resets in finally either way.
-                    Trace.TraceError($"Crystal.UI: a Banner close command threw: {ex}");
-                }
+                ExecuteCloseCommand(command, parameter);
 
                 SetCurrentValue(IsOpenProperty, BooleanBoxes.FalseBox);
             }
             finally
             {
                 _closingViaClose = false;
+            }
+        }
+
+        // Shared close-command plumbing (round-18 F18-CMP-08). A throwing CanExecute
+        // is traced and treated as a refusal (round-18 F18-CMP-01): the close must not
+        // escape a library API as an exception. A throwing Execute is traced and the
+        // close still completes (round-16 F16-CMP-01).
+        private static bool CanExecuteCloseCommand(ICommand? command, object? parameter)
+        {
+            if (command is null)
+            {
+                return true;
+            }
+
+            try
+            {
+                return command.CanExecute(parameter);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a Banner CloseCommand CanExecute threw: {ex}");
+                return false;
+            }
+        }
+
+        private static void ExecuteCloseCommand(ICommand? command, object? parameter)
+        {
+            if (command is null)
+            {
+                return;
+            }
+
+            try
+            {
+                command.Execute(parameter);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Crystal.UI: a Banner close command threw: {ex}");
             }
         }
 
@@ -618,6 +635,17 @@ namespace Crystal.UI.Controls
                 {
                     banner.SetCurrentValue(IsOpenProperty, BooleanBoxes.TrueBox);
                     return;
+                }
+
+                // DP-driven close (round-18 F18-CMP-08): the command runs here too,
+                // after the Closing veto and before Closed, so binding-driven closes
+                // get the same side effects as Close(). CanExecute gates the execution
+                // (a cannot-execute command is not run) but not the close itself,
+                // which has already happened on this path.
+                var command = banner.CloseCommand;
+                if (command is not null && CanExecuteCloseCommand(command, banner.CloseCommandParameter))
+                {
+                    ExecuteCloseCommand(command, banner.CloseCommandParameter);
                 }
             }
 
@@ -666,8 +694,10 @@ namespace Crystal.UI.Controls
             if (Owner is not Banner banner)
                 return string.Empty;
 
-            var header = banner.Header as string;
-            var content = banner.Content as string;
+            // Round-18 F18-CMP-09: TextBlock header/content contribute their text, so an
+            // element-shaped header or body still announces instead of going unnamed.
+            var header = banner.Header as string ?? (banner.Header as TextBlock)?.Text;
+            var content = banner.Content as string ?? (banner.Content as TextBlock)?.Text;
 
             if (!string.IsNullOrWhiteSpace(header) && !string.IsNullOrWhiteSpace(content))
             {

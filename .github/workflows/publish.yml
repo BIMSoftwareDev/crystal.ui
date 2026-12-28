@@ -100,11 +100,12 @@ jobs:
         run: |
           set -euo pipefail
           # Build provenance: every package about to be pushed was attested by the pack job (F7-OPS-02).
-          for pkg in artifacts/*.nupkg artifacts/*.snupkg; do
+          # The SBOM is attestation-verified too (round-18 F18-OPS-04): the tag path verifies
+          # all four assets, and the manual path must not ship an unattested SBOM.
+          for pkg in artifacts/*.nupkg artifacts/*.snupkg "artifacts/Crystal.UI-${TAG#v}-sbom.cdx.json"; do
             gh attestation verify "$pkg" --repo "$GITHUB_REPOSITORY"
           done
-          # The SBOM ships with the release alongside the packages; it must be present
-          # before anything is pushed (the digest loop above covers only the packages).
+          # Presence check with a clearer error than the attestation failure above.
           test -f "artifacts/Crystal.UI-${TAG#v}-sbom.cdx.json"
 
       - name: Verify embedded third-party hashes against the SBOM

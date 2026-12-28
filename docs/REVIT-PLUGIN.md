@@ -56,9 +56,11 @@ The template creates: `PluginApplication` (IExternalApplication), `ClashPaneProv
 (window position), the `.addin` manifest.
 
 The default project targets .NET 10 Revit hosts (`net10.0-windows`, `Nice3point.Revit.Api.*` 2025.4.60
-packages) — Revit 2027 and the 2025.5 / 2026.5 point releases run on .NET 10, so the default plugin binary
-loads there. `--revit2027` generates the Revit 2027 variant instead (`net10.0-windows`,
-`Nice3point.Revit.Api.*` 2027.4.0 — the Revit API is .NET 10 there); `--net8` keeps the same
+packages) — the 2025.5 / 2026.5 point releases run on .NET 10, so the default plugin binary
+loads there. Revit 2027 runs on .NET 10 as well, but its supported build is the
+`--revit2027` variant (`net10.0-windows`, `Nice3point.Revit.Api.*` 2027.4.0 — the Revit
+API is .NET 10 there): the default compiles against the 2025.4.60 API surface, so this
+guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). `--net8` keeps the same
 2025.4.60 API packages and targets `net8.0-windows` — a plugin for a Revit 2025 / 2026 host that
 runs on .NET 8 (`--net10` states the default target explicitly); `--revit2024` generates the
 Revit 2024 variant (`net48`, `Nice3point.Revit.Api.*` 2024.3.60). Flag precedence:

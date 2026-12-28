@@ -157,9 +157,9 @@ order, the drawer, the dialog action row and the control paddings stay left-to-r
 satellite (`Strings.<culture>.resx` such as Arabic or Hebrew) is deliberately not shipped. A few
 surfaces do follow `FlowDirection`: the `TextBox` template parts flip their editing glyphs,
 `ResizeGrip` has right-to-left conditions, `PopupBox` placement and `ComboBoxAssist` read
-`FlowDirection`, and `PackIcon` deliberately stays left-to-right. Setting
+`FlowDirection`, and `PackIcon` deliberately stays left-to-right (its base style forces `FlowDirection="LeftToRight"`; mirror a directional glyph yourself with its `Flip` property). The directional margin tokens (`Crystal.Margin.Left.*` and friends) are physical as well, so token names give no RTL guidance. Setting
 `FlowDirection="RightToLeft"` on your own content therefore adapts those pieces only — right-to-left
-library chrome is unsupported, and an RTL add-in is out of scope of this library (round-18 F18-I18N-05).
+library chrome is unsupported, and an RTL add-in is out of scope of this library (round-18 F18-I18N-05, F18-DSGN-08).
 
 ## Adding another language
 

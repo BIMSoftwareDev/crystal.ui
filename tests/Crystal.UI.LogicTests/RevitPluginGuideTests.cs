@@ -49,6 +49,15 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("DefaultOwnerHandle", guide);
         Assert.Contains("RestorePackagesWithLockFile", guide);
 
+        // Round-18 F18-CON-01 pins: the default variant must not claim Revit 2027 support
+        // (it compiles against the 2025.4.60 API; Revit 2027 uses --revit2027).
+        Assert.Contains("does not claim it as the Revit 2027 build (round-18 F18-CON-01)", guide);
+        Assert.DoesNotContain("so the default plugin binary\nloads there. `--revit2027` generates", guide);
+
+        var pluginReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "README.md"));
+        Assert.DoesNotContain("The default (.NET 10) build targets Revit 2027", pluginReadme);
+        Assert.Contains("2025.4.60` API packages; Revit 2027 uses the `--revit2027` variant", pluginReadme);
+
         var templatesReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "README.md"));
         Assert.Contains("--revit2027` > `--revit2024` > `--net8` > `--net10`", templatesReadme);
         Assert.DoesNotContain("default Revit 2025/2026 (.NET 8)", templatesReadme);

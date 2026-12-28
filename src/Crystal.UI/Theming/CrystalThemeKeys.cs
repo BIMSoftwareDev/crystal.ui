@@ -67,6 +67,26 @@ namespace Crystal.UI.Theming
     }
 
     /// <summary>Names of the theme resource keys the library resolves brushes,
+    /// <para>Classification of the nested key classes (where each class keys are
+    /// defined; per-class const counts are pinned by ThemeTokenParityTests):</para>
+    /// <list type="bullet">
+    /// <item><c>Brushes</c> (212) and <c>Shadows</c> (5): defined in the Light, Dark
+    /// and High Contrast scheme dictionaries.</item>
+    /// <item><c>PaletteBrushes</c> (101): 11 keys live in the schemes; the rest are built
+    /// at runtime by <c>Get</c>/<c>GetDisplay</c> for the selected accent palette.</item>
+    /// <item><c>Palette</c> (2): defined in Palette.Light.xaml / Palette.Dark.xaml.</item>
+    /// <item><c>Radius</c> (39): built at runtime from the radius scale; no XAML
+    /// <c>x:Key</c> exists for these keys.</item>
+    /// <item><c>Fonts</c> (30), <c>Spacing</c> (6), <c>Margins</c> (6) with
+    /// <c>Left</c>/<c>Top</c>/<c>Right</c>/<c>Bottom</c>, <c>Paddings</c> (28),
+    /// <c>Sizes</c> (24), <c>Windows</c> (3), <c>Strokes</c> (10),
+    /// <c>FocusVisual</c> (2), <c>Opacity</c> (1), <c>Motion</c> (11),
+    /// <c>Easings</c> (5) and <c>ToolTipTimings</c> (3): defined in
+    /// Themes/Tokens/Metrics.xaml.</item>
+    /// </list>
+    /// <para>All classes are consumer-facing token keys. The 29 obsolete alias consts
+    /// (removal in 2.0) intentionally duplicate their replacements values; spacing and
+    /// demo-showcase scale steps are classified in the Metrics.xaml comment block.</para>
     /// metrics and timings with. Every key is a string constant grouped by kind.</summary>
     public static class CrystalThemeKeys
     {

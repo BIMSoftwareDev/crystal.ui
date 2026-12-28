@@ -17,6 +17,17 @@
     <FontWeight x:Key="Crystal.FontWeight.SemiBold">600</FontWeight>
     <FontWeight x:Key="Crystal.FontWeight.Bold">700</FontWeight>
 
+    <!--
+      Font-size naming generations (round-18 F18-DSGN-07): generation A is semantic
+      (Caption 12, Body 13, Title 15, Heading 20 above) and canonical for new work;
+      generation B is a numeric scale (Micro 9.5, Xs 11, Small 14, Large 16,
+      Display 30, further below). Names are not orderable across generations
+      (Small 14 > Body 13), so pick by value, not by name alone. Component sizes
+      alias the semantic steps today and must move together when rebalanced:
+      Body = Button = Button.Sm (13), Caption = Button.Xs (12), Xs = Kbd = Badge (11);
+      the FontSizeAliasGroups fact pins the equalities.
+    -->
+
     <!-- Spacing scale -->
     <sys:Double x:Key="Crystal.Spacing.Xs">4</sys:Double>
     <sys:Double x:Key="Crystal.Spacing.Sm">8</sys:Double>

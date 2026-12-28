@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -52,14 +53,92 @@ public class ThemeTokenParityTests
         Assert.Equal(light.OrderBy(x => x), dark.OrderBy(x => x));
     }
 
+    /// <summary>Round-18 F18-DSGN-05: per-class const counts of CrystalThemeKeys pinned
+    /// to the classification table in its XML documentation, so the table cannot drift.</summary>
+    [Fact]
+    public void CrystalThemeKeys_per_class_const_counts_match_the_classification_table()
+    {
+        var expected = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Brushes"] = 212,
+            ["PaletteBrushes"] = 101,
+            ["Palette"] = 2,
+            ["Radius"] = 39,
+            ["Fonts"] = 30,
+            ["Spacing"] = 6,
+            ["Margins"] = 6,
+            ["Left"] = 8,
+            ["Top"] = 7,
+            ["Right"] = 7,
+            ["Bottom"] = 7,
+            ["Paddings"] = 28,
+            ["Sizes"] = 24,
+            ["Windows"] = 3,
+            ["Strokes"] = 10,
+            ["FocusVisual"] = 2,
+            ["Opacity"] = 1,
+            ["Shadows"] = 5,
+            ["Motion"] = 11,
+            ["Easings"] = 5,
+            ["ToolTipTimings"] = 3,
+        };
+        var actual = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        void Collect(Type type)
+        {
+            var count = type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Count(f => f.IsLiteral && f.FieldType == typeof(string));
+            if (type != typeof(CrystalThemeKeys))
+            {
+                actual[type.Name] = count;
+            }
+
+            foreach (var nested in type.GetNestedTypes(BindingFlags.Public))
+            {
+                Collect(nested);
+            }
+        }
+
+        Collect(typeof(CrystalThemeKeys));
+        Assert.Equal(expected, actual);
+        Assert.Equal(517, actual.Values.Sum());
+    }
+
+    /// <summary>Round-18 F18-DSGN-07: the two font-size naming generations alias each
+    /// other in fixed groups (semantic Body = component Button/Button.Sm, Caption =
+    /// Button.Xs, scale Xs = Kbd/Badge); a rebalance must move a group together.</summary>
+    [Fact]
+    public void Font_size_alias_groups_keep_equal_values()
+    {
+        var text = File.ReadAllText(RepoPaths.ThemesFile("Tokens/Metrics.xaml"));
+        var regex = new Regex(@"x:Key=""Crystal\.FontSize\.([A-Za-z0-9.]+)"">([\d.]+)<", RegexOptions.Compiled);
+        var sizes = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (Match match in regex.Matches(text))
+        {
+            Assert.True(
+                double.TryParse(match.Groups[2].Value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var value),
+                match.Groups[1].Value);
+            sizes[match.Groups[1].Value] = value;
+        }
+
+        Assert.Equal(sizes["Body"], sizes["Button"]);
+        Assert.Equal(sizes["Body"], sizes["Button.Sm"]);
+        Assert.Equal(sizes["Caption"], sizes["Button.Xs"]);
+        Assert.Equal(sizes["Xs"], sizes["Kbd"]);
+        Assert.Equal(sizes["Xs"], sizes["Badge"]);
+    }
+
     [Fact]
     public void High_contrast_scheme_has_the_same_keys_as_light()
     {
-        // The High Contrast scheme also carries the logo palette colours; the parity that matters is the
-        // semantic brushes every theme must define. Crystal.Shadow.* is included since round-15
-        // F15-DSGN-08 so HC cannot silently drop a shadow effect or its tint.
-        var light = Keys("Schemes/Light.xaml").Where(k => (k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal)) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
-        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => (k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) && !k.StartsWith("Crystal.Brush.Palette.", StringComparison.Ordinal)) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
+        // Full Crystal.Brush.* + Crystal.Shadow.* parity including the palette keys
+        // (round-18 F18-DSGN-05 tail): the filter that used to exempt
+        // Crystal.Brush.Palette.* is gone - HC defines the same 11 palette keys (mapped
+        // to SystemColors), so the whole brush/shadow set must match Light exactly.
+        // Crystal.Shadow.* joined in round-15 F15-DSGN-08 so HC cannot silently drop
+        // a shadow effect or its tint.
+        var light = Keys("Schemes/Light.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
+        var highContrast = Keys("Schemes/HighContrast.xaml").Where(k => k.StartsWith("Crystal.Brush.", StringComparison.Ordinal) || k.StartsWith("Crystal.Shadow.", StringComparison.Ordinal));
 
         Assert.NotEmpty(highContrast);
         Assert.Equal(light.OrderBy(x => x), highContrast.OrderBy(x => x));

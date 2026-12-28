@@ -396,10 +396,29 @@ namespace Crystal.UI.Controls
             // template's parts here and revert a now-impossible open.
             if (Template is not null)
             {
+                // Template swap (round-18 F18-CMP-05): the new template has not been
+                // applied yet, so the previous template's parts are stale and this
+                // awaiting-apply window must not be classified as a known-missing
+                // part (which would revert a legitimate open or make Expand() throw).
+                // Drop the stale parts; OnApplyTemplate re-establishes them and
+                // applies any deferred open state.
+                _templateApplied = false;
+                ClearTemplateParts();
                 return;
             }
 
             _templateApplied = true;
+            ClearTemplateParts();
+
+            if (IsPopupOpen)
+            {
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox template changed to a partless template while open; IsPopupOpen is reverted.");
+                SetCurrentValue(IsPopupOpenProperty, false);
+            }
+        }
+
+        private void ClearTemplateParts()
+        {
             if (_toggleButton is not null)
             {
                 _toggleButton.PreviewMouseLeftButtonUp -= ToggleButtonOnPreviewMouseLeftButtonUp;
@@ -414,12 +433,6 @@ namespace Crystal.UI.Controls
             }
 
             _popupContentControl = null;
-
-            if (IsPopupOpen)
-            {
-                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox template changed to a partless template while open; IsPopupOpen is reverted.");
-                SetCurrentValue(IsPopupOpenProperty, false);
-            }
         }
 
         /// <summary>

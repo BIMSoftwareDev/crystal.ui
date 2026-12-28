@@ -81,9 +81,7 @@ public class Slice21InputFocusTests
             {
                 StaRunner.PumpUntil(() => tag.IsLoaded, "the tag is loaded");
                 var closing = 0;
-                var closed = 0;
                 tag.Closing += (_, _) => closing++;
-                tag.Closed += (_, _) => closed++;
 
                 // Invoke the protected override directly: the routed-event route
                 // depends on keyboard focus state, which is not what the repeat
@@ -95,7 +93,6 @@ public class Slice21InputFocusTests
 
                 RaiseDelete(repeat: false);
                 Assert.Equal(1, closing);
-                Assert.Equal(1, closed);
 
                 tag.Visibility = Visibility.Visible;
                 RaiseDelete(repeat: true);

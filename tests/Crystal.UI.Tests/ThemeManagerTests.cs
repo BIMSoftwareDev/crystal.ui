@@ -874,6 +874,35 @@ public class ThemeManagerTests
     }
 
     [Fact]
+    public void Reduced_motion_zeroes_the_finite_tokens_but_keeps_the_indeterminate_duration()
+    {
+        StaRunner.Run(() =>
+        {
+            var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+            Crystal.UI.Tests.Visual.VisualTestHost.UseTheme(theme);
+            try
+            {
+                var indeterminateBefore = Assert.IsType<System.Windows.Duration>(
+                    theme[CrystalThemeKeys.Motion.ProgressIndeterminate]);
+
+                theme.RefreshMotionDurations(reducedMotion: true);
+
+                Assert.Equal(new System.Windows.Duration(System.TimeSpan.Zero), Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.Instant]));
+                Assert.Equal(new System.Windows.Duration(System.TimeSpan.Zero), Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.Fast]));
+                Assert.Equal(new System.Windows.Duration(System.TimeSpan.Zero), Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.Normal]));
+                Assert.Equal(new System.Windows.Duration(System.TimeSpan.Zero), Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.Slow]));
+                Assert.Equal(new System.Windows.Duration(System.TimeSpan.Zero), Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.Long]));
+                Assert.Equal(indeterminateBefore, Assert.IsType<System.Windows.Duration>(theme[CrystalThemeKeys.Motion.ProgressIndeterminate]));
+            }
+            finally
+            {
+                // Re-sync the token state with the OS setting for later facts.
+                theme.RefreshMotionDurations();
+            }
+        });
+    }
+
+    [Fact]
     public void Elevation_snapshot_factory_failure_is_evicted_and_retried()
     {
         StaRunner.Run(() =>

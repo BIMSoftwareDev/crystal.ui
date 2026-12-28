@@ -1052,6 +1052,65 @@ public class Slice16ComponentTests
         });
     }
 
+    [Fact]
+    public void Banner_opening_cycles_header_and_content_for_the_live_region()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var banner = new Banner { Header = "Saved", Content = "Body text" };
+            var window = new Window { Content = banner, Width = 600, Height = 300 };
+            window.Show();
+            try
+            {
+                banner.SetCurrentValue(Banner.IsOpenProperty, true);
+
+                // The cycle empties synchronously, then restores on a Background tick
+                // (the ComboBox/DataGrid/Snackbar live-region pattern, F20-A11Y-01).
+                Assert.Equal(string.Empty, banner.Header);
+                Assert.Equal(string.Empty, banner.Content);
+
+                StaRunner.PumpUntil(
+                    () => Equals(banner.Header, "Saved") && Equals(banner.Content, "Body text"),
+                    "the banner text is restored after the announcement cycle");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Banner_announcement_cycle_preserves_the_header_binding()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var source = new BindingSource();
+            var banner = new Banner { Content = "Body text" };
+            banner.SetBinding(Banner.HeaderProperty, new Binding(nameof(BindingSource.Title)) { Source = source });
+            var window = new Window { Content = banner, Width = 600, Height = 300 };
+            window.Show();
+            try
+            {
+                banner.SetCurrentValue(Banner.IsOpenProperty, true);
+                StaRunner.PumpUntil(
+                    () => Equals(banner.Header, "Bound title"),
+                    "the bound header is restored after the announcement cycle");
+
+                source.Title = "Changed title";
+                StaRunner.PumpBackgroundPasses(2);
+
+                Assert.Equal("Changed title", banner.Header);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     /// <summary>Round-18 F18-CMP-01: a CloseCommand whose CanExecute throws is traced
     /// and treated as a refusal; Close() does not throw and the banner stays open.</summary>
     [Fact]

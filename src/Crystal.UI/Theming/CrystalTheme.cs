@@ -243,7 +243,11 @@ namespace Crystal.UI.Theming
         /// </summary>
         internal void RefreshMotionDurations()
         {
-            var reducedMotion = !SystemParameters.ClientAreaAnimation;
+            RefreshMotionDurations(!SystemParameters.ClientAreaAnimation);
+        }
+
+        internal void RefreshMotionDurations(bool reducedMotion)
+        {
             if (_motionDurationsApplied && _lastReducedMotion == reducedMotion)
                 return;
 

@@ -128,7 +128,8 @@ public static class CrystalStrings
     /// <summary>Screen-reader name of the password reveal button ("Hide password").</summary>
     public static string PasswordBoxHidePassword => Get("PasswordBox.HidePassword");
 
-    /// <summary>Screen-reader name of the close button of a snackbar message ("Dismiss").</summary>
+    /// <summary>Screen-reader name of the close button of a snackbar message ("Dismiss"). Retained for source compatibility: the snackbar close button speaks <see cref="SnackbarCloseCommand" />, and this property is scheduled for removal in 2.0 (round-20 F20-I18N-01).</summary>
+    [System.Obsolete("Use SnackbarCloseCommand instead. Removal in 2.0.")]
     public static string SnackbarDismiss => Get("Snackbar.Dismiss");
 
     /// <summary>Screen-reader name of the close button of a tab ("Close tab").</summary>

@@ -22,8 +22,10 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
 `DialogHost`, `DrawerHost`, `CrystalWindowCommands`, `DialogHosts`, `Divider`, `PackIcon` work.
 
 Scope of the literal-name guard: `Screen_reader_names_come_from_CrystalStrings_not_literals` covers the
-library theme dictionaries only (`src/Crystal.UI/Themes`) — every library automation name binds
-`CrystalStrings`. The demo application (`src/Crystal.UI.Demo`) and the Revit sample
+library theme dictionaries only (`src/Crystal.UI/Themes`) — no library theme name is a typed literal: names are `{x:Static loc:CrystalStrings.*}` or a
+control's own localized/consumer property (`{TemplateBinding CloseButtonToolTip}` on the
+Actionbar close button, `{Binding Label}` on navigation items, the PopupBox toggle name
+set in code). The demo application (`src/Crystal.UI.Demo`) and the Revit sample
 (`samples/CrystalClashRevitDemo`) are English-only showcase apps: their `AutomationProperties.Name`
 literals are hardcoded English, outside the guard's scope and not localized; a consumer who needs a
 localized host renames those controls in their own application. (Round-19 F19-A11Y-05.)
@@ -67,8 +69,9 @@ they keep the platform look and are not covered by the focus/contrast guards abo
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
 - The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
   `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA), the
-  non-text pairs — `Input`, `Border.Control`, `Ring` and the opaque `FocusRing*` brushes on
-  `Background`/`Card` — at 3:1 (WCAG 1.4.11), and the state pairs: the text on a translucent hover /
+  non-text pairs (34 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders, rings and
+  focus rings on their surfaces, the scrollbar thumb, the banner icons and the tab indicators)
+  at 3:1 (WCAG 1.4.11), and the state pairs: the text on a translucent hover /
   pressed overlay is composited over its base surface (`Primary.Foreground` on `Primary.Hover` over
   `Primary`, `Foreground` on `Hover` over `Card`, …). The `FocusRing*` brushes are opaque; at
   `Opacity=0.5` the ring measured 2.16:1 in Light and 1.88:1 in Dark, below the 3:1 the audit enforces.
@@ -83,14 +86,17 @@ Icon-only buttons with no text content have no name for a screen reader unless
 | `Actionbar` close (`PART_CloseButton`) | `{TemplateBinding CloseButtonToolTip}` (`Actionbar.CloseButtonToolTip`) |
 | `TextBox` clear (`PART_ClearButton`) | `CrystalStrings.ControlClear` (`Control.Clear`) |
 | `ComboBox` clear / search clear | `CrystalStrings.ControlClear` / `CrystalStrings.ComboBoxClearSearch` |
-| `PasswordBox` clear / reveal | `CrystalStrings.ControlClear` / `CrystalStrings.PasswordBoxShowPassword` |
-| `Snackbar` close (`PART_CloseButton`) | `CrystalStrings.SnackbarDismiss` (`Snackbar.Dismiss`) |
+| `PasswordBox` clear / reveal / hide | `CrystalStrings.ControlClear` / `CrystalStrings.PasswordBoxShowPassword` / `CrystalStrings.PasswordBoxHidePassword` |
+| `Snackbar` close (`PART_CloseButton`) | `CrystalStrings.SnackbarCloseCommand` (`Snackbar.CloseCommand`) |
 | `TabItem` close (`PART_CloseButton`) | `CrystalStrings.TabCloseTab` (`Tab.CloseTab`) |
 | `TabControl` scroll back / scroll forward / add | `TabScrollBackward` / `TabScrollForward` / `TabNewTab` |
 | `CrystalWindow` pin / minimize / maximize / restore / close | `WindowPinName` / `WindowMinimize` / `WindowMaximize` / `WindowRestore` / `WindowClose` |
 | `Banner` close (in the `Crystal.Banner.CloseButton` style) | `CrystalStrings.BannerClose` (`Banner.Close`) |
 | `Tag` close (in the `Crystal.Tag.CloseButton` style) | `CrystalStrings.TagRemove` (`Tag.Remove`) |
-| `DialogHost` close / copy details | `CrystalStrings.DialogClose` / `CrystalStrings.DialogCopyDetails` |
+| `DialogHost` close / copy details | `CrystalStrings.DialogClose` / `CrystalStrings.DialogCopyText` (`Dialog.CopyText`) |
+| `ComboBox` search box | `CrystalStrings.ComboBoxSearchTextBox` (`ComboBox.SearchTextBox`) |
+| `DataGrid` select-all checkbox | `CrystalStrings.DataGridSelectAll` (`DataGrid.SelectAll`) |
+| `PopupBox` toggle (no text) | `CrystalStrings.PopupBoxMoreActions` (`PopupBox.MoreActions`), set in code |
 
 Standalone `PackIcon` / `PackIconContainer` glyphs are decorative by default: without an explicit automation name their peers report no name and do not enter the control tree in any culture (round-19 F19-A11Y-01 — the pre-1.38.0 English `PackIconKind` identifier fallback is gone). Set an explicit name to make a standalone glyph informative. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly, so library chrome is unaffected.
 
@@ -141,7 +147,7 @@ in HC defines their own brushes on top of the HC scheme. The synthesis traces on
 
 ## Manual pass on Windows (checklist)
 
-The automated tests cover the contrast pairs (text, non-text and the composited state pairs), the
+The automated coverage includes the contrast pairs (text, non-text and the composited state pairs, computed by `tools/contrast_audit.py` in CI rather than by the C# suite) and the
 screen-reader names of the icon-only buttons, the names that come from the resource strings, and the rule
 that a tabbable style cannot hide its focus visual. The tab order of the header and the dialogs and the
 rendered focus ring are checked by hand — that is what this pass is for. What the tests cannot judge is how
@@ -172,7 +178,9 @@ release that touches the chrome, the dialogs, the inputs or a theme:
       The `Snackbar` message now cycles its text through empty on activation (round-15 F15-A11Y-02,
       the ComboBox pattern) instead of relying on the reveal flip alone, but confirm its announcement
       by ear here and record the outcome — until this pass records it, treat Snackbar announcement as
-      unverified, not guaranteed.
+      unverified, not guaranteed. The `Banner` message cycles its string header/content through empty on
+      open the same way (round-20 F20-A11Y-01); confirm its announcement by ear here too — until
+      this pass records it, treat Banner announcement as unverified, not guaranteed.
    - no element is read twice and no decorative icon is read at all.
 2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
    `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,
@@ -197,6 +205,10 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    runs those short keyframe fades (round-20 F20-DSGN-01). The timeline literals are pinned exactly
    by `DirectionalMarginTokenCompletenessTests`; converting them to token-driven animations would be
    a deliberate future rework, not an oversight.
+   A spinning `PackIcon` is the second keeps-moving exception: its spin is consumer-driven
+   (`SpinDuration`), not a `Crystal.Motion.*` token, so the refresh never touches it and it
+   keeps rotating under reduced motion by design; stop the spin in consumer code when the
+   user prefers no motion (round-20 F20-A11Y-04).
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 
@@ -205,8 +217,8 @@ automated part of the checklist is `AccessibilityFocusTests` and `tools/contrast
 
 ### Manual-pass log
 
-Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar`
-message (step 1) and legibility in a real user High Contrast scheme (step 3) — remain scoped to
+Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar` and `Banner`
+messages (step 1) and legibility in a real user High Contrast scheme (step 3) — remain scoped to
 automated verification and are unverified by hand (round-19 F19-A11Y-02).
 
 | Date | Windows build | Theme | Runner | Result |

@@ -613,9 +613,72 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>
+        /// Re-announces the string header/content through the Polite live region on
+        /// <c>PART_ContentGrid</c> (round-20 F20-A11Y-01): empties the string header and
+        /// content and restores them on a Background tick, the same cycle the Snackbar
+        /// message uses, instead of relying on the Collapsed-to-Visible flip screen
+        /// readers may miss. Only string header/content cycle: element content and
+        /// templated text are not emptied, so they rely on the visibility flip.
+        /// The cycle uses SetCurrentValue so an existing binding on Header/Content
+        /// survives the announcement.
+        /// </summary>
+        internal void CycleTextForAnnouncement()
+        {
+            var header = Header as string;
+            var content = Content as string;
+            if (string.IsNullOrEmpty(header) && string.IsNullOrEmpty(content))
+            {
+                return;
+            }
+
+            // SetCurrentValue cycles without destroying an existing binding, the same
+            // reason as SnackbarMessage.CycleTextForAnnouncement (round-16 F16-A11Y-02).
+            if (!string.IsNullOrEmpty(header))
+            {
+                SetCurrentValue(HeaderProperty, string.Empty);
+            }
+
+            if (!string.IsNullOrEmpty(content))
+            {
+                SetCurrentValue(ContentProperty, string.Empty);
+            }
+
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new System.Action(() =>
+                {
+                    if (!string.IsNullOrEmpty(header))
+                    {
+                        SetCurrentValue(HeaderProperty, header);
+                    }
+
+                    if (!string.IsNullOrEmpty(content))
+                    {
+                        SetCurrentValue(ContentProperty, content);
+                    }
+                }));
+        }
+
         private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is not Banner banner || e.NewValue is not false)
+            if (d is not Banner banner)
+                return;
+
+            if (e.NewValue is true)
+            {
+                // Live-region re-announce (round-20 F20-A11Y-01): the Collapsed-to-Visible
+                // flip alone is not reliably announced, so cycle the string text like the
+                // Snackbar message does.
+                if (!System.ComponentModel.DesignerProperties.GetIsInDesignMode(banner))
+                {
+                    banner.CycleTextForAnnouncement();
+                }
+
+                return;
+            }
+
+            if (e.NewValue is not false)
                 return;
 
             if (!banner._closingViaClose)

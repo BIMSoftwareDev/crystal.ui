@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using Crystal.UI.Controls;
 using Crystal.UI.Theming;
 using Crystal.UI.Tests.Visual;
@@ -220,13 +222,37 @@ public class Slice21AnnouncementTests
 
     private static ContentPresenter FindValidationPresenter(Control control)
     {
-        // The template is applied on the first layout pass, which a bare Show
-        // does not guarantee; pump until the presenter is in the namescope.
+        // Template.FindName does not search this dictionary-loaded template
+        // namescope; walk the realized template tree and pump until the
+        // template is applied.
         ContentPresenter? presenter = null;
         StaRunner.PumpUntil(
-            () => (presenter = control.Template?.FindName("PART_ValidationError", control) as ContentPresenter) is not null,
+            () => (presenter = FindNamedPresenter(control)) is not null,
             "the validation presenter exists in the applied template");
         return presenter!;
+    }
+
+    private static ContentPresenter? FindNamedPresenter(DependencyObject root)
+    {
+        var pending = new Stack<DependencyObject>();
+        pending.Push(root);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            var count = VisualTreeHelper.GetChildrenCount(current);
+            for (var i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(current, i);
+                if (child is ContentPresenter candidate && candidate.Name == "PART_ValidationError")
+                {
+                    return candidate;
+                }
+
+                pending.Push(child);
+            }
+        }
+
+        return null;
     }
 
     private static void AddError(DependencyObject control, string text)

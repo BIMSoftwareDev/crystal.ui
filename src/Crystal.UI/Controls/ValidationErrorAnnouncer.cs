@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Crystal.UI.Controls
@@ -100,10 +102,36 @@ namespace Crystal.UI.Controls
                 new Action(() => CycleValidationError(control)));
         }
 
+        private static ContentPresenter? FindValidationPresenter(DependencyObject root)
+        {
+            // Template.FindName does not reliably search this dictionary-loaded
+            // template namescope (the same reason the accessibility facts walk
+            // the realized tree), so walk the visual tree instead.
+            var pending = new Stack<DependencyObject>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var current = pending.Pop();
+                var count = VisualTreeHelper.GetChildrenCount(current);
+                for (var i = 0; i < count; i++)
+                {
+                    var child = VisualTreeHelper.GetChild(current, i);
+                    if (child is ContentPresenter candidate && candidate.Name == ValidationErrorPartName)
+                    {
+                        return candidate;
+                    }
+
+                    pending.Push(child);
+                }
+            }
+
+            return null;
+        }
+
         private static void CycleValidationError(DependencyObject control)
         {
             if (control is not Control templated
-                || templated.Template?.FindName(ValidationErrorPartName, templated) is not ContentPresenter presenter
+                || FindValidationPresenter(templated) is not { } presenter
                 || presenter.Visibility != Visibility.Visible)
             {
                 return;

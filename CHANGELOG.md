@@ -4,6 +4,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed: screen-reader announcements for validation errors and banner text (round-21 F21-A11Y-01, F21-A11Y-03, F21-A11Y-04, F21-A11Y-05, F21-ARCH-05): the `PART_ValidationError` presenters in the TextBox, PasswordBox and ComboBox templates are now Polite live regions and cycle the first error text through empty when an error appears or changes (staying silent while `ShowValidationError` hides the presenter), so a submitted form is announced instead of silently flipping visibility; a default-open Banner cycles once on its first Loaded instead of never; the Banner and SnackbarMessage announcement restores prefer the fresh value of a binding over the captured string so a source update landing during the empty window is not overwritten with stale text; the screen-reader-name summary in docs/A11Y-FOCUS.md now matches the guard scope sentence (consumer-bound navigation labels, the code-set PopupBox name, the coerced Actionbar name) and the manual-pass log scope sentence names the step 2, 4 and 6 hand checks; the non-text contrast audit gains the Popover, Muted and Background.Inset surface pairs (38 pairs).
+
 ## [1.42.2] — 2026-12-28
 
 ### Fixed

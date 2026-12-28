@@ -29,6 +29,8 @@ namespace Crystal.UI.Controls
                     OnClearCommandExecuted,
                     OnClearCommandCanExecute));
 
+            ValidationErrorAnnouncer.RegisterPasswordBox();
+
             EventManager.RegisterClassHandler(
                 typeof(PasswordBox),
                 FrameworkElement.LoadedEvent,

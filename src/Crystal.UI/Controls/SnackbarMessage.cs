@@ -43,7 +43,8 @@ namespace Crystal.UI.Controls
         /// Only string title/content cycle (round-16 F16-A11Y-02): element content
         /// and templated text are not emptied, so they rely on the Visibility flip.
         /// The cycle uses SetCurrentValue so an existing binding on Title/Content
-        /// survives the announcement.
+        /// survives the announcement. The restore prefers the fresh value of a
+        /// binding over the captured string (round-21 F21-ARCH-05).
         /// </summary>
         internal void CycleTextForAnnouncement()
         {
@@ -74,14 +75,40 @@ namespace Crystal.UI.Controls
                 {
                     if (!string.IsNullOrEmpty(title))
                     {
-                        SetCurrentValue(TitleProperty, title);
+                        RestoreAfterAnnouncement(TitleProperty, title);
                     }
 
                     if (!string.IsNullOrEmpty(content))
                     {
-                        SetCurrentValue(ContentProperty, content);
+                        RestoreAfterAnnouncement(ContentProperty, content);
                     }
                 }));
+        }
+
+        // Restore freshness (round-21 F21-ARCH-05): prefer the current value of
+        // the binding over the captured string so a source update landing during
+        // the empty window is not overwritten with stale text; the captured
+        // string is the fallback only when the current value is still empty.
+        private void RestoreAfterAnnouncement(DependencyProperty property, string captured)
+        {
+            var binding = GetBindingExpression(property);
+            if (binding is not null)
+            {
+                try
+                {
+                    binding.UpdateTarget();
+                }
+                catch (System.InvalidOperationException)
+                {
+                    // The binding detached with the element; the captured fallback below applies.
+                }
+            }
+
+            var current = GetValue(property);
+            if (current is null || (current is string text && text.Length == 0))
+            {
+                SetCurrentValue(property, captured);
+            }
         }
 
         #region Title & HasTitle

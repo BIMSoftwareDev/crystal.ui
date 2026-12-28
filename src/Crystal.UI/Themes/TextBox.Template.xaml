@@ -233,6 +233,7 @@
 
                 <ContentPresenter x:Name="PART_ValidationError"
                                   Grid.Column="0"
+                                  AutomationProperties.LiveSetting="Polite"
                                   Margin="{TemplateBinding controls:TextBoxAssist.HelperTextMargin}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                   TextElement.FontWeight="{TemplateBinding controls:TextBoxAssist.HelperTextFontWeight}"

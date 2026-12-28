@@ -512,12 +512,22 @@ namespace Crystal.UI.Controls
             CommandManager.RegisterClassCommandBinding(
                 typeof(Banner),
                 new CommandBinding(DismissCommand, OnDismissExecuted, OnDismissCanExecute));
+
+            EventManager.RegisterClassHandler(
+                typeof(Banner),
+                FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(OnBannerLoaded));
         }
 
         // True while Close() itself is raising Closing / setting IsOpen, so the DP
         // callback can tell a Close()-driven close from a binding-driven one and run
         // the vetoable Closing check only for the latter (round-15 F15-CMP-08).
         private bool _closingViaClose;
+
+        // Set once the announcement cycle has run (an open flip or the first
+        // Loaded), so a default-open banner cycles exactly once on first
+        // realization instead of never or on every reload (round-21 F21-A11Y-03).
+        private bool _announcementCycled;
 
         /// <summary>
         /// Closes the banner: executes <c>CloseCommand</c> when one is set and sets <c>IsOpen</c> to <c>false</c>, raising <c>Closing</c> on the way. Nothing happens when the banner is already closed, when the close command cannot execute, or when a closing handler cancels the close. Setting <c>IsOpen</c> to <c>false</c> directly runs the same vetoable <c>Closing</c> check (round-15 F15-CMP-08) and executes <c>CloseCommand</c> after that check when it can execute (round-18 F18-CMP-08); the CanExecute refusal itself applies to <see cref="Close"/> only.
@@ -621,6 +631,14 @@ namespace Crystal.UI.Controls
             }
         }
 
+        private static void OnBannerLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Banner banner && banner.IsOpen && !banner._announcementCycled)
+            {
+                banner.CycleTextForAnnouncement();
+            }
+        }
+
         /// <summary>
         /// Re-announces the string header/content through the Polite live region on
         /// <c>PART_ContentGrid</c> (round-20 F20-A11Y-01): empties the string header and
@@ -629,7 +647,10 @@ namespace Crystal.UI.Controls
         /// readers may miss. Only string header/content cycle: element content and
         /// templated text are not emptied, so they rely on the visibility flip.
         /// The cycle uses SetCurrentValue so an existing binding on Header/Content
-        /// survives the announcement.
+        /// survives the announcement. A banner open at first realization cycles
+        /// once on its first Loaded (round-21 F21-A11Y-03); the restore prefers
+        /// the fresh value of a binding over the captured string (round-21
+        /// F21-ARCH-05).
         /// </summary>
         internal void CycleTextForAnnouncement()
         {
@@ -639,6 +660,8 @@ namespace Crystal.UI.Controls
             {
                 return;
             }
+
+            _announcementCycled = true;
 
             // SetCurrentValue cycles without destroying an existing binding, the same
             // reason as SnackbarMessage.CycleTextForAnnouncement (round-16 F16-A11Y-02).
@@ -658,14 +681,40 @@ namespace Crystal.UI.Controls
                 {
                     if (!string.IsNullOrEmpty(header))
                     {
-                        SetCurrentValue(HeaderProperty, header);
+                        RestoreAfterAnnouncement(HeaderProperty, header);
                     }
 
                     if (!string.IsNullOrEmpty(content))
                     {
-                        SetCurrentValue(ContentProperty, content);
+                        RestoreAfterAnnouncement(ContentProperty, content);
                     }
                 }));
+        }
+
+        // Restore freshness (round-21 F21-ARCH-05): prefer the current value of
+        // the binding over the captured string so a source update landing during
+        // the empty window is not overwritten with stale text; the captured
+        // string is the fallback only when the current value is still empty.
+        private void RestoreAfterAnnouncement(DependencyProperty property, string captured)
+        {
+            var binding = GetBindingExpression(property);
+            if (binding is not null)
+            {
+                try
+                {
+                    binding.UpdateTarget();
+                }
+                catch (InvalidOperationException)
+                {
+                    // The binding detached with the element; the captured fallback below applies.
+                }
+            }
+
+            var current = GetValue(property);
+            if (current is null || (current is string text && text.Length == 0))
+            {
+                SetCurrentValue(property, captured);
+            }
         }
 
         private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

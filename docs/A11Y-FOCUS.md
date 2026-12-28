@@ -69,7 +69,7 @@ they keep the platform look and are not covered by the focus/contrast guards abo
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
 - The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
   `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA), the
-  non-text pairs (34 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders, rings and
+  non-text pairs (38 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders, rings and
   focus rings on their surfaces, the scrollbar thumb, the banner icons and the tab indicators)
   at 3:1 (WCAG 1.4.11), and the state pairs: the text on a translucent hover /
   pressed overlay is composited over its base surface (`Primary.Foreground` on `Primary.Hover` over
@@ -98,13 +98,12 @@ Icon-only buttons with no text content have no name for a screen reader unless
 | `DataGrid` select-all checkbox | `CrystalStrings.DataGridSelectAll` (`DataGrid.SelectAll`) |
 | `PopupBox` toggle (no text) | `CrystalStrings.PopupBoxMoreActions` (`PopupBox.MoreActions`), set in code |
 
-Standalone `PackIcon` / `PackIconContainer` glyphs are decorative by default: without an explicit automation name their peers report no name and do not enter the control tree in any culture (round-19 F19-A11Y-01 — the pre-1.38.0 English `PackIconKind` identifier fallback is gone). Set an explicit name to make a standalone glyph informative. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly, so library chrome is unaffected.
+Standalone `PackIcon` / `PackIconContainer` glyphs are decorative by default: without an explicit automation name their peers report no name and do not enter the control tree in any culture (round-19 F19-A11Y-01 — the pre-1.38.0 English `PackIconKind` identifier fallback is gone). Set an explicit name to make a standalone glyph informative. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly except the cases the scope sentence above names: navigation items bind the consumer text (`{Binding Label}`, localized by the consumer), the PopupBox toggle name is set in code, and the Actionbar name is localized by a default coercion rather than a template literal, so library chrome is unaffected.
 
 The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks that each of the
 listed `PART_*` buttons has a name in the markup, and
 `Screen_reader_names_come_from_CrystalStrings_not_literals` fails on any name typed as a literal in a
-theme file: every name is `{x:Static loc:CrystalStrings.*}` (built from `AutomationProperties.Name`,
-not only `ToolTip`) or a control's own localized property (`{TemplateBinding CloseButtonToolTip}`).
+theme file: names in markup are `{x:Static loc:CrystalStrings.*}` (built from `AutomationProperties.Name`, not only `ToolTip`), `{TemplateBinding CloseButtonToolTip}` on the Actionbar close button, or the consumer-bound `{Binding Label}` on navigation items; outside markup, the PopupBox toggle name is set in code (`CrystalStrings.PopupBoxMoreActions`, test-pinned) and the Actionbar name is localized by its default coercion, not by a template literal.
 
 ## Windows High Contrast
 
@@ -180,8 +179,14 @@ release that touches the chrome, the dialogs, the inputs or a theme:
       the ComboBox pattern) instead of relying on the reveal flip alone, but confirm its announcement
       by ear here and record the outcome — until this pass records it, treat Snackbar announcement as
       unverified, not guaranteed. The `Banner` message cycles its string header/content through empty on
-      open the same way (round-20 F20-A11Y-01); confirm its announcement by ear here too — until
-      this pass records it, treat Banner announcement as unverified, not guaranteed.
+      open, and once on its first Loaded when it starts open, the same way (round-20
+      F20-A11Y-01, round-21 F21-A11Y-03); confirm its announcement by ear here too — until
+      this pass records it, treat Banner announcement as unverified, not guaranteed. The
+      `TextBox`, `PasswordBox` and `ComboBox` validation error text cycles through empty on
+      the `PART_ValidationError` Polite live region when an error appears or changes
+      (round-21 F21-A11Y-01); confirm a validation announcement by ear here too. Element
+      (non-string) `Banner` header/content and `SnackbarMessage` title/content do not cycle
+      and rely on the visibility flip alone.
    - no element is read twice and no decorative icon is read at all.
 2. **Keyboard only** (no mouse): reach every command of the header, the drawer, the dialog buttons, the
    `ComboBox` popup, the `DataGrid` and the `Snackbar` dismiss; Escape closes a dialog, Enter confirms it,
@@ -218,9 +223,7 @@ automated part of the checklist is `AccessibilityFocusTests` and `tools/contrast
 
 ### Manual-pass log
 
-Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar` and `Banner`
-messages (step 1) and legibility in a real user High Contrast scheme (step 3) — remain scoped to
-automated verification and are unverified by hand (round-19 F19-A11Y-02).
+Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar`, `Banner` and validation messages (step 1), keyboard reach and the rendered focus ring (step 2), legibility in a real user High Contrast scheme (step 3), text scaling and DPI clipping (step 4) and Magnifier focus following (step 6) — remain scoped to automated verification and are unverified by hand (round-19 F19-A11Y-02, round-21 F21-A11Y-02).
 
 | Date | Windows build | Theme | Runner | Result |
 | :--- | :--- | :--- | :--- | :--- |

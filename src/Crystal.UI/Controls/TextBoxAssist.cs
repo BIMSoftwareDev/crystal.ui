@@ -99,6 +99,8 @@ namespace Crystal.UI.Controls
                 typeof(TextBox),
                 new CommandBinding(ClearCommand, OnClearCommandExecuted, OnClearCommandCanExecute));
 
+            ValidationErrorAnnouncer.RegisterTextBox();
+
             EventManager.RegisterClassHandler(
                 typeof(TextBox),
                 Thumb.DragDeltaEvent,

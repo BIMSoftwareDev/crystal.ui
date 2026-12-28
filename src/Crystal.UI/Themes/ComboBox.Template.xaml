@@ -395,6 +395,7 @@
                                   Visibility="{Binding (controls:ComboBoxAssist.HelperText), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:ObjectNotNullOrEmptyToVisibilityConverter.Instance}}" />
 
                 <ContentPresenter x:Name="PART_ValidationError"
+                                  AutomationProperties.LiveSetting="Polite"
                                   Margin="{TemplateBinding controls:ComboBoxAssist.HelperTextMargin}"
                                   TextElement.FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                   TextElement.FontWeight="{TemplateBinding controls:ComboBoxAssist.HelperTextFontWeight}"

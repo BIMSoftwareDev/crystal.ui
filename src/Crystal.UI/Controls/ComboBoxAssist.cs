@@ -115,6 +115,8 @@ namespace Crystal.UI.Controls
                 typeof(ComboBox),
                 new CommandBinding(ClearSearchCommand, OnClearSearchCommandExecuted, OnClearSearchCommandCanExecute));
 
+            ValidationErrorAnnouncer.RegisterComboBox();
+
             EventManager.RegisterClassHandler(
                 typeof(ComboBox),
                 FrameworkElement.LoadedEvent,

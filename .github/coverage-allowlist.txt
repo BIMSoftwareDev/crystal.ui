@@ -1,7 +1,6 @@
 net8	Crystal.UI.Controls.ActionbarAutomationPeer
 net8	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net8	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net8	Crystal.UI.Controls.CrystalWindow/ModalScope
 net8	Crystal.UI.Controls.CrystalWindows
 net8	Crystal.UI.Controls.DialogHost
 net8	Crystal.UI.Controls.DividerAutomationPeer
@@ -184,5 +183,4 @@ net48	XamlGeneratedNamespace.GeneratedInternalTypeHelper
 low	Crystal.UI.Controls.ComboBoxAssist
 low	Crystal.UI.Controls.ToolTipAssist
 low	Crystal.UI.Controls.PopupBox
-net10	Crystal.UI.Controls.CrystalWindow/ModalScope
 net10	CrystalClashRevitDemo.App

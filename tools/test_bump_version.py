@@ -84,6 +84,15 @@ class ClassifyTests(unittest.TestCase):
         result = self.classify(self.variant("implements Ns.IFoo", "implements Ns.IFoo, Ns.IBar"))
         self.assertFalse(result["breaking"], result["reasons"])
 
+    def test_new_implements_segment_is_clean(self):
+        # Round-19: gaining a whole implements segment (segment label plus a dotted
+        # interface token) is a pure interface addition, not a header token gain.
+        old = self.variant("type Ns.Widget :: class | base Ns.Base | implements Ns.IFoo",
+                           "type Ns.Widget :: class | base Ns.Base")
+        result = self.classify(BASE, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertIn("Ns.IFoo", result["additions"])
+
     def test_abstractizing_is_breaking(self):
         result = self.classify(self.variant(":: class | base Ns.Base", ":: class abstract | base Ns.Base"))
         self.assertTrue(result["breaking"])

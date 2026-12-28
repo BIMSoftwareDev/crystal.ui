@@ -310,6 +310,11 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             segment_gained = (_segment_tokens(new_h[lhs], segment_kind)
                               - _segment_tokens(old_h[lhs], segment_kind))
             for token in segment_gained.elements():
+                if token == segment_kind:
+                    # Segment labels are structural: a whole segment appearing or
+                    # disappearing is judged by its dotted tokens, not its label
+                    # (round-19: core-interface lineage adds whole implements segments).
+                    continue
                 if "." in token and segment_kind == "implements":
                     additions.append(token)
                 else:

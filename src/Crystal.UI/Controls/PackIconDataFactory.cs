@@ -188,17 +188,19 @@ namespace Crystal.UI.Controls
             {
                 try
                 {
-                    // Transform and freeze the parsed geometry in place (round-19 F19-PERF-03):
-                    // the previous Clone() allocated a second geometry per kind and discarded
-                    // the parsed original.
                     var parsed = Geometry.Parse(rawData);
                     if (!parsed.IsEmpty())
                     {
-                        parsed.Transform = _flipYTransform;
-                        if (parsed.CanFreeze)
-                            parsed.Freeze();
+                        // Clone first (round-19 F19-PERF-03 correction): Parse returns a
+                        // StreamGeometry, which rejects property sets such as Transform;
+                        // the clone is a writable PathGeometry that takes the flip and
+                        // freezes. One clone per kind, retained by the bounded cache.
+                        var flipped = parsed.Clone();
+                        flipped.Transform = _flipYTransform;
+                        if (flipped.CanFreeze)
+                            flipped.Freeze();
 
-                        geometry = parsed;
+                        geometry = flipped;
                     }
                 }
                 catch (FormatException)

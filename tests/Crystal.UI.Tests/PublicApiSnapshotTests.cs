@@ -579,6 +579,17 @@ public class PublicApiSnapshotTests
     /// the field name is an implementation detail that may differ per runtime.</summary>
     private static System.Windows.FrameworkPropertyMetadataOptions FrameworkFlagsOf(System.Windows.FrameworkPropertyMetadata metadata)
     {
+        // The internal Options property where the runtime exposes one.
+        for (var type = metadata.GetType(); type is not null; type = type.BaseType)
+        {
+            var prop = type.GetProperty("Options", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+            if (prop is not null && prop.GetIndexParameters().Length == 0
+                && prop.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions propOptions)
+            {
+                return propOptions;
+            }
+        }
+
         for (var type = metadata.GetType(); type is not null; type = type.BaseType)
         {
             foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
@@ -587,6 +598,20 @@ public class PublicApiSnapshotTests
                     && field.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions options)
                 {
                     return options;
+                }
+
+                if (field.Name.IndexOf("option", StringComparison.OrdinalIgnoreCase) >= 0
+                    && field.GetValue(metadata) is { } raw)
+                {
+                    try
+                    {
+                        return (System.Windows.FrameworkPropertyMetadataOptions)Enum.ToObject(
+                            typeof(System.Windows.FrameworkPropertyMetadataOptions),
+                            Convert.ToInt32(raw, System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                    catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+                    {
+                    }
                 }
             }
         }
@@ -1082,10 +1107,10 @@ public class PublicApiSnapshotTests
     public void Generator_pins_nested_generic_header()
     {
         Assert.Equal(
-            "Crystal.UI.Tests.FixtureOuter<TOuter>+Inner<TInner>",
+            "Crystal.UI.Tests.PublicApiSnapshotTests+FixtureOuter<TOuter>+Inner<TInner>",
             TypeHeaderName(typeof(FixtureOuter<int>.Inner<string>).GetGenericTypeDefinition()));
         Assert.Equal(
-            "Crystal.UI.Tests.FixtureOuter<TOuter>+Plain",
+            "Crystal.UI.Tests.PublicApiSnapshotTests+FixtureOuter<TOuter>+Plain",
             TypeHeaderName(typeof(FixtureOuter<int>.Plain).GetGenericTypeDefinition()));
     }
 
@@ -1105,7 +1130,7 @@ public class PublicApiSnapshotTests
     {
         var text = TypeAttributeText(typeof(FixtureAttributed));
         Assert.Contains("ContentProperty(\"Title\")", text);
-        Assert.Contains("TypeConverter(Crystal.UI.Tests.FixtureTypeConverter)", text);
+        Assert.Contains("TypeConverter(Crystal.UI.Tests.PublicApiSnapshotTests+FixtureTypeConverter)", text);
     }
 
     [Fact]

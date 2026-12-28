@@ -68,11 +68,6 @@ public class DialogEntryPointsTests
     {
         StaRunner.Run(() =>
         {
-            if (Application.Current is null)
-            {
-                _ = new Application();
-            }
-
             var owner = new Window { Width = 320, Height = 220, Left = 100, Top = 100 };
             owner.Show();
             owner.Activate();
@@ -116,11 +111,6 @@ public class DialogEntryPointsTests
     {
         StaRunner.Run(() =>
         {
-            if (Application.Current is null)
-            {
-                _ = new Application();
-            }
-
             Window? seen = null;
             var attempts = 0;
             void CloseWhenShown()
@@ -153,7 +143,18 @@ public class DialogEntryPointsTests
                 DispatcherPriority.Input,
                 new Action(CloseWhenShown));
 
-            var result = CrystalWindows.ShowCrystalDialog("probe message");
+            bool? result;
+            try
+            {
+                result = CrystalWindows.ShowCrystalDialog("probe message");
+            }
+            finally
+            {
+                if (seen is { IsVisible: true })
+                {
+                    seen.Close();
+                }
+            }
 
             Assert.NotNull(seen);
             Assert.False(result);

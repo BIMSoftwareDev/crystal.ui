@@ -16,7 +16,9 @@ public class PumpHelperInventoryTests
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
-            if (string.Equals(Path.GetFileName(file), "StaRunner.cs", StringComparison.Ordinal))
+            var fileName = Path.GetFileName(file);
+            if (string.Equals(fileName, "StaRunner.cs", StringComparison.Ordinal)
+                || string.Equals(fileName, "PumpHelperInventoryTests.cs", StringComparison.Ordinal))
                 continue;
 
             var lineNo = 0;

@@ -647,15 +647,18 @@ Crystal.UI.Tests.Visual.ControlSmokeTests.TemplatePart_attributes_match_realized
 Crystal.UI.Tests.Visual.ControlSmokeTests.Template_parts_exist_on_their_controls
 Crystal.UI.Tests.Visual.ControlSmokeTests.Virtualizing_grid_renders_a_thousand_rows
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: HighContrast, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Light, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Light, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Light, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: HighContrast, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Light, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Dark, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Dark, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: HighContrast, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "showcase", variant: Light, dpi: 96)
 Crystal.UI.Tests.VisualBaselineDriftTests.Drift_search_is_allowlisted_to_treeview_cases

@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.37.2] — 2026-12-28
+
+### Changed
+
+- Template wording unified (round-18 F18-UXW-03/F18-UXW-08): a cancelled search now reads the same Status from both entry paths (the queue-removal path used the short fragment "Clash search cancelled" before; both now read "Clash search cancelled — no results were updated."), the already-running and Revit-busy warning snackbars are two sentences matching their Status lines, the results window title is plain "Clash search results", the no-subscriber rescan fallback reads "Reopen the search from the clash pane.", and the sets-must-differ message reads "must be different sets" instead of the coined "clashed against itself".
+- Soft-clash severity renamed (round-18 F18-UXW-05): the grade is now "Minor" instead of "Needs review" in the template stub, the sample data and windows and the demo rules editor — update code matching on the old string. The sample detail window's "New" status tag is now Neutral, matching every results-grid status tag (it was Destructive red beside Critical).
+- Localization recipe (round-18 F18-I18N-01): docs/LOCALIZATION.md and the template README now set the root element's `Language` alongside the thread cultures, because WPF takes converter culture from the element Language (en-US by default) — bound numeric strings in comma-decimal cultures parse as documented only when both are set; a realized fact pins the journey.
+- README quick-start (round-18 F18-CON-03): the not-on-nuget.org-yet note now leads the install step instead of following the `dotnet add package` command that answers "not found" today; the 11 translated READMEs gained the install sentence and the 1.1.0 migration-notes mention (round-18 F18-I18N-03), pinned by a new count fact.
+- Sample previews (round-18 F18-CON-02) draw the by-default window pin button the live sample windows show (plus re-rendered screenshots), and the demo Input hints are complete phrases instead of ellipsis fragments (round-18 F18-UXW-07: "Inset background", "Filled — no border", "Transparent — no fill"); the multi-line TextBox sections settle on one prose name.
+- Docs accuracy (round-18 F18-UXW-02/F18-UXW-06/F18-DOCS-04): A11Y-FOCUS narrates the pin's constant "Pin window" name with its toggle state (tooltips "Keep on top"/"Remove from top") and the Banner close row names `Banner.Close`; shared button names are quoted en-US (minimize/maximize) across A11Y-FOCUS, REVIT-PLUGIN and LOCALIZATION.
+- Localization guide (round-18 F18-I18N-02/F18-I18N-05): the standalone PackIcon/PackIconContainer peer-name fallback (the English kind identifier in every culture) is now the documented exception to localized accessibility names in both guides — peer output itself is unchanged, and any change is a separate a11y-reviewed slice; the RTL section enumerates the surfaces that do follow FlowDirection (TextBox parts, ResizeGrip, popup placement) against the non-mirrored chrome.
+- Release hygiene (round-18 F18-PM-02/F18-PM-03/F18-PM-04/F18-DOCS-02): the 1.31.0 waiver sits in chronological order in docs/RELEASE.md, the numbered release checklist now carries the publish-or-pause step before tagging, and the [1.36.0]/[1.37.0] entries record their tag targets (`06003dc` / `72e5ed5`, neither moved).
+
+### Fixed
+
+- Obsolete converters (round-18 F18-I18N-04): MathConverter and BrushOpacityConverter parse operands with TryParse (binding culture for the value, invariant for the parameter) and return Binding.DoNothing for null, non-numeric, overflowing (for example "1e999") or non-finite operands instead of throwing Format/Overflow exceptions or silently producing an invisible brush.
+
 ## [1.37.1] — 2026-12-28
 
 ### Changed

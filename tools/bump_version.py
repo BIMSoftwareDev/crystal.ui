@@ -1233,12 +1233,18 @@ def check() -> int:
                 return [line for line in run.stdout.splitlines()
                         if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
 
-            def _csproj_content_changed(path):
-                # A pure <Version> bump (the release commit) must not force a re-record;
-                # anything else in a csproj (defines, references, packages) changes what
-                # is measured.
-                return any("<Version>" not in line and "<VersionPrefix>" not in line
-                           and "<VersionSuffix>" not in line for line in _diff_lines(path))
+            def _pin_only_changed(path):
+                # A pure version bump (the release commit) rewrites version pins -
+                # <Version> elements, PackageReference Version attributes, the Demo
+                # announcement strings - and must not force a re-record; anything
+                # else in a counted file changes what is measured. Pin-only means
+                # the removed and added lines are identical once every semver
+                # literal is normalized away (round-20 F20-PERF-06 follow-up: with
+                # Demo/sample counted as inputs, the bump itself tripped the gate).
+                def _normalized(marker):
+                    return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
+                                  for line in _diff_lines(path) if line.startswith(marker))
+                return _normalized("-") == _normalized("+")
 
             changed = []
             for name in _diff_names():
@@ -1260,8 +1266,9 @@ def check() -> int:
                     if (name.endswith((".cs", ".xaml", ".resx"))
                             or "/Themes/Resources/" in name
                             or name.endswith((".props", ".targets"))):
-                        changed.append(name)
-                    elif name.endswith(".csproj") and _csproj_content_changed(name):
+                        if not _pin_only_changed(name):
+                            changed.append(name)
+                    elif name.endswith(".csproj") and not _pin_only_changed(name):
                         changed.append(name)
             # ci.yml counts only through its measurement-defining lines: totals/floors edits
             # in the harvest commit must not invalidate the recording they describe, but the

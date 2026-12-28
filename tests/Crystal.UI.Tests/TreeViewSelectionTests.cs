@@ -401,11 +401,18 @@ public class TreeViewSelectionTests
 
     private static object PendingRetryHook(TreeView tree)
     {
+        // _pendingRetryHooks is a ConditionalWeakTable (not an IDictionary): read it
+        // back through its TryGetValue method via reflection.
         var field = typeof(TreeViewAssist).GetField("_pendingRetryHooks", BindingFlags.Static | BindingFlags.NonPublic);
         Assert.NotNull(field);
-        var hooks = (System.Collections.IDictionary)field!.GetValue(null)!;
-        Assert.True(hooks.Contains(tree), "an armed pending selection must hold a retry hook");
-        return hooks[tree]!;
+        var hooks = field!.GetValue(null)!;
+        Assert.NotNull(hooks);
+        var tryGet = hooks.GetType().GetMethod("TryGetValue");
+        Assert.NotNull(tryGet);
+        var args = new object?[] { tree, null };
+        var found = (bool)tryGet!.Invoke(hooks, args)!;
+        Assert.True(found, "an armed pending selection must hold a retry hook");
+        return args[1]!;
     }
 
     private static System.Collections.Generic.List<System.Collections.Specialized.INotifyCollectionChanged> PendingRetryHookSources(TreeView tree)

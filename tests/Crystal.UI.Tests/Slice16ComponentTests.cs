@@ -1281,9 +1281,10 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             var tag = new Tag { Content = new TextBlock { Text = "Release 1.37" } };
-            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(tag);
-            Assert.NotNull(peer);
-            Assert.Equal("Release 1.37", peer!.GetName());
+            // Direct peer construction: FromElement returns null for an element that
+            // is not in an automation tree (the CMP-05 PopupBox peer fact pattern).
+            var peer = new TagAutomationPeer(tag);
+            Assert.Equal("Release 1.37", peer.GetName());
         });
     }
 
@@ -1299,9 +1300,9 @@ public class Slice16ComponentTests
                 Header = new TextBlock { Text = "Saved" },
                 Content = new TextBlock { Text = "Clash search finished" },
             };
-            var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(banner);
-            Assert.NotNull(peer);
-            Assert.Equal("Saved: Clash search finished", peer!.GetName());
+            // Direct peer construction (see the Tag fact above).
+            var peer = new BannerAutomationPeer(banner);
+            Assert.Equal("Saved: Clash search finished", peer.GetName());
         });
     }
 

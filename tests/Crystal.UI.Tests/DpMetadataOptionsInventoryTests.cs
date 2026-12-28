@@ -35,10 +35,12 @@ public class DpMetadataOptionsInventoryTests
             }
 
             var text = StripComments(File.ReadAllText(file));
-            // Construction-site accounting (round-21 F21-QA-06): every metadata construction
-            // must carry a literal FrameworkPropertyMetadataOptions member nearby; options
-            // spelled via a shared variable, an alias using or a cast escape the pinned
-            // inventory and fail here instead of silently missing from `found`.
+            // Construction-site accounting (round-21 F21-QA-06): a metadata construction is
+            // accounted when a literal FrameworkPropertyMetadataOptions member sits nearby, or
+            // when its argument list carries no variable at all (OverrideMetadata-style
+            // constructions such as new FrameworkPropertyMetadata(false) pin no options).
+            // Options spelled via a shared variable, an alias using or a cast escape the
+            // pinned inventory and fail here instead of silently missing from `found`.
             var optionMatches = Regex.Matches(text, @"FrameworkPropertyMetadataOptions\.(\w+)");
             foreach (Match construction in Regex.Matches(text, @"new\s+FrameworkPropertyMetadata(?:<[^>]+>)?\s*\("))
             {
@@ -52,7 +54,67 @@ public class DpMetadataOptionsInventoryTests
                     }
                 }
 
-                Assert.True(accounted, Path.GetFileName(file) + ": FrameworkPropertyMetadata construction at offset " + construction.Index + " has no literal FrameworkPropertyMetadataOptions member within 700 chars (round-21 F21-QA-06)");
+                if (accounted)
+                {
+                    continue;
+                }
+
+                var open = text.IndexOf('(', construction.Index + construction.Length - 1);
+                var depth = 0;
+                var close = open;
+                for (; close < text.Length; close++)
+                {
+                    if (text[close] == '(')
+                    {
+                        depth++;
+                    }
+                    else if (text[close] == ')' && --depth == 0)
+                    {
+                        break;
+                    }
+                }
+
+                var argsText = text.Substring(open + 1, Math.Max(0, close - open - 1));
+                var argsBuilder = new StringBuilder();
+                var inString = false;
+                for (var k = 0; k < argsText.Length; k++)
+                {
+                    var ch = argsText[k];
+                    if (inString)
+                    {
+                        if (ch == '\\')
+                        {
+                            k++;
+                        }
+                        else if (ch == '"')
+                        {
+                            inString = false;
+                        }
+
+                        continue;
+                    }
+
+                    if (ch == '"')
+                    {
+                        inString = true;
+                        argsBuilder.Append(' ');
+                        continue;
+                    }
+
+                    argsBuilder.Append(ch);
+                }
+
+                var args = Regex.Replace(argsBuilder.ToString(), @"typeof\s*\([^)]*\)", " ");
+                var suspicious = new List<string>();
+                foreach (Match ident in Regex.Matches(args, @"(?<![\w.])[A-Za-z_]\w*"))
+                {
+                    if (ident.Value is not ("true" or "false" or "null"))
+                    {
+                        suspicious.Add(ident.Value);
+                    }
+                }
+
+                Assert.True(suspicious.Count == 0, Path.GetFileName(file) + ": FrameworkPropertyMetadata construction at offset " + construction.Index + " passes non-literal argument(s) [" + string.Join(", ", suspicious) + "] with no literal FrameworkPropertyMetadataOptions member within 700 chars - options spelled via a variable escape the pinned inventory (round-21 F21-QA-06)");
             }
 
             Assert.True(Regex.Matches(text, @"\(\s*FrameworkPropertyMetadataOptions\s*\)").Count == 0,

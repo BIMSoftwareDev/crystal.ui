@@ -1307,7 +1307,7 @@ def check() -> int:
                 print("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
                 ok = False
             if _run_m and _perf_decision == "verify":
-                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,conclusion,workflowName"]
+                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,workflowName,jobs"]
                 _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
                 if not _repo_slug:
                     _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
@@ -1321,14 +1321,16 @@ def check() -> int:
                 if _gh.returncode == 0:
                     try:
                         _gh_data = json.loads(_gh.stdout)
+                        _test_jobs = [j for j in (_gh_data.get("jobs") or []) if str(j.get("name", "")).startswith("Test (")]
                         _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
                                   and str(_gh_data.get("headSha", "")).startswith(recorded)
-                                  and str(_gh_data.get("conclusion", "")).lower() == "success"
-                                  and "CI" in str(_gh_data.get("workflowName", "")))
+                                  and "CI" in str(_gh_data.get("workflowName", ""))
+                                  and len(_test_jobs) >= 3
+                                  and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
                     except ValueError:
                         _gh_ok = False
                 if not _gh_ok:
-                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/conclusion/workflowName (F15-PM-11; a non-success or non-CI run is refused since round-21 F21-PERF-04): {(_gh.stderr or _gh.stdout).strip()[:200]}")
+                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/workflowName/Test-jobs (F15-PM-11; the per-leg Test jobs of the cited run must be green since round-21 F21-PERF-04 - the workflow conclusion itself is red by design on harvest runs): {(_gh.stderr or _gh.stdout).strip()[:200]}")
                     ok = False
             if changed:
                 print("docs/PERF.md performance table predates measurement-input changes since the recording commit:")

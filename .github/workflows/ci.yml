@@ -239,49 +239,54 @@ jobs:
           import glob as _glob
           import re as _re
           _cov_files = _glob.glob('TestResults/**/coverage.cobertura.xml', recursive=True)
-          if len(_cov_files) != 1:
-              raise SystemExit(f'LogicTests coverage: expected exactly 1 coverage.cobertura.xml under TestResults, found {len(_cov_files)}: {_cov_files} (round-21 F21-OPS-04, round-19 F19-QA-07)')
-          _cov_root = ET.parse(_cov_files[0]).getroot()
-          # Round-20 F20-QA-06: derive the linked class set from the LogicCore project
-          # itself (Compile links -> top-level class declarations in those files, plus
-          # any nested names that appear in coverage) so a new pure helper cannot escape
-          # the branch floor by staying out of a hand-kept tuple.
-          _raw_linked = set()
-          _top_linked = set()
-          for _inc in _re.finditer(r'Compile Include="([^"]+)"', Path('tests/Crystal.UI.LogicCore/Crystal.UI.LogicCore.csproj').read_text(encoding='utf-8-sig')):
-              _src = Path('tests/Crystal.UI.LogicCore') / _inc.group(1).replace('\\', '/')
-              _text = _src.read_text(encoding='utf-8-sig')
-              _raw_linked.update(_re.findall(r'\b(?:class|record|struct)\s+(\w+)', _text))
-              _top_linked.update(_re.findall(r'(?m)^[ ]{0,4}(?:public |internal |sealed |static |abstract |partial )*(?:class|record|struct)\s+(\w+)', _text))
-          _by_base = {}
-          for _cls in _cov_root.iter('class'):
-              _base = (_cls.get('name', '') or '').split('`')[0].split('+')[0]
-              _by_base.setdefault(_base, []).append(_cls)
-          _linked = sorted(_top_linked | { _n for _n in _raw_linked if any(_b.endswith(_n) for _b in _by_base) })
-          _covered = 0
-          _valid = 0
-          for _want in _linked:
-              _found = [c for base, cs in _by_base.items() if base.endswith(_want) for c in cs]
-              if len(_found) != 1:
-                  raise SystemExit(f'LogicTests coverage: linked class {_want} found {len(_found)} times (expected exactly 1) (round-19 F19-QA-07)')
-              _cls = _found[0]
-              _c = 0
-              _v = 0
-              for _line in _cls.iter('line'):
-                  if _line.get('branch') == 'True':
-                      _m = _re.search(r'\((\d+)/(\d+)\)', _line.get('condition-coverage') or '')
-                      if _m:
-                          _c += int(_m.group(1))
-                          _v += int(_m.group(2))
-              _covered += _c
-              _valid += _v
-              print(f'LogicTests coverage {_want}: branch-rate={_cls.get("branch-rate")} branches={_c}/{_v}')
-          if _valid == 0:
-              raise SystemExit('LogicTests coverage: linked classes report no branches (round-19 F19-QA-07)')
-          _agg = _covered / _valid
-          print(f'LogicTests coverage: linked-class aggregate branch-rate={_agg:.3f} ({_covered}/{_valid}), floor 0.60')
-          if _agg < 0.60:
-              raise SystemExit(f'LogicTests coverage: linked-class aggregate branch-rate {_agg:.3f} is below the 0.60 floor (round-19 F19-QA-07)')
+          if not _cov_files:
+              raise SystemExit('LogicTests coverage report missing: no coverage.cobertura.xml under TestResults (round-19 F19-QA-07)')
+          _aggs = []
+          for _cov_path in _cov_files:
+              _cov_root = ET.parse(_cov_path).getroot()
+              # Round-20 F20-QA-06: derive the linked class set from the LogicCore project
+              # itself (Compile links -> top-level class declarations in those files, plus
+              # any nested names that appear in coverage) so a new pure helper cannot escape
+              # the branch floor by staying out of a hand-kept tuple.
+              _raw_linked = set()
+              _top_linked = set()
+              for _inc in _re.finditer(r'Compile Include="([^"]+)"', Path('tests/Crystal.UI.LogicCore/Crystal.UI.LogicCore.csproj').read_text(encoding='utf-8-sig')):
+                  _src = Path('tests/Crystal.UI.LogicCore') / _inc.group(1).replace('\\', '/')
+                  _text = _src.read_text(encoding='utf-8-sig')
+                  _raw_linked.update(_re.findall(r'\b(?:class|record|struct)\s+(\w+)', _text))
+                  _top_linked.update(_re.findall(r'(?m)^[ ]{0,4}(?:public |internal |sealed |static |abstract |partial )*(?:class|record|struct)\s+(\w+)', _text))
+              _by_base = {}
+              for _cls in _cov_root.iter('class'):
+                  _base = (_cls.get('name', '') or '').split('`')[0].split('+')[0]
+                  _by_base.setdefault(_base, []).append(_cls)
+              _linked = sorted(_top_linked | { _n for _n in _raw_linked if any(_b.endswith(_n) for _b in _by_base) })
+              _covered = 0
+              _valid = 0
+              for _want in _linked:
+                  _found = [c for base, cs in _by_base.items() if base.endswith(_want) for c in cs]
+                  if len(_found) != 1:
+                      raise SystemExit(f'LogicTests coverage: linked class {_want} found {len(_found)} times (expected exactly 1) (round-19 F19-QA-07)')
+                  _cls = _found[0]
+                  _c = 0
+                  _v = 0
+                  for _line in _cls.iter('line'):
+                      if _line.get('branch') == 'True':
+                          _m = _re.search(r'\((\d+)/(\d+)\)', _line.get('condition-coverage') or '')
+                          if _m:
+                              _c += int(_m.group(1))
+                              _v += int(_m.group(2))
+                  _covered += _c
+                  _valid += _v
+                  print(f'LogicTests coverage {_want}: branch-rate={_cls.get("branch-rate")} branches={_c}/{_v}')
+              if _valid == 0:
+                  raise SystemExit('LogicTests coverage: linked classes report no branches (round-19 F19-QA-07)')
+              _agg = _covered / _valid
+              print(f'LogicTests coverage: linked-class aggregate branch-rate={_agg:.3f} ({_covered}/{_valid}), floor 0.60')
+              _aggs.append(_agg)
+          if max(_aggs) - min(_aggs) > 0.001:
+              raise SystemExit(f'LogicTests coverage duplicates disagree: {_aggs} (round-21 F21-OPS-04)')
+          if min(_aggs) < 0.60:
+              raise SystemExit(f'LogicTests coverage: linked-class aggregate branch-rate {min(_aggs):.3f} is below the 0.60 floor (round-19 F19-QA-07)')
           print(f'LogicTests gate (Linux): total={len(actual)}, counters clean, names match the pinned list')
           PYEOF
 

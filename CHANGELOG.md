@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.40.1] — 2026-12-28
+
+### Added
+
+- High Contrast visual-regression goldens: the `showcase`, `inputs` and `content` scenes now also render in High Contrast (15 scene cases per test leg, baselines in `VisualBaselines` and `VisualBaselines/net10`), so an HC-only visual regression is caught (round-19 F19-DSGN-01).
+- The High Contrast palette synthesis now traces once per process (`Trace.TraceWarning` when the first HC theme is built), so the system-colour collapse of `Crystal.Brush.Palette.*` hues is discoverable at runtime instead of silent (round-19 F19-DSGN-03).
+
+### Changed
+
+- `CrystalTheme.RefreshMotionDurations` documentation and `docs/A11Y-FOCUS.md` (step 5) now state that already-created controls keep their animated durations after the OS animation setting changes and must be re-created (visual tree rebuild or theme re-apply) to pick the change up (round-19 F19-DSGN-02).
+- The `CrystalThemeKeys` classification table now lists the nested `Left` (8), `Top` (7), `Right` (7) and `Bottom` (7) counts and the 90 runtime-generated palette brushes, reconciling the documented counts to the pinned total of 517 (round-19 F19-DSGN-04).
+- Documentation and governance records of round 19 slice 19-D: labelling errata and worked MINOR examples in the release checklist (F19-PM-01/02), a conscious stamp-gate re-decision with revisit triggers (F19-PM-03), the pre-push annotated-tag verification step (F19-PM-04), the hotfix path rewritten for newest-only support (F19-PM-05), revisit triggers for the solo/unsigned maintainer risk and the immutable-releases migration (F19-PM-06), a manual-pass log and matched claims scope in `docs/A11Y-FOCUS.md` (F19-A11Y-02), the demo/sample English-only scope statement (F19-A11Y-05), the upstream `Latest` anomaly and the licence-completion basis (F19-UP-02/03) in `docs/UPSTREAM.md` and `NOTICE.md`, and the collision disclosure carried until first publish (F19-UP-01). The manual Windows accessibility pass itself remains a human action on a Windows machine; until it is recorded in the log, Snackbar announcement and real-scheme High Contrast legibility stay unverified by hand.
+- Gate totals now 721 net8.0-windows / 669 net10.0-windows / 646 net48, LogicTests 73; the PERF table was re-recorded from run 52288330707.
+
 ## [1.40.0] — 2026-12-28
 
 ### Changed

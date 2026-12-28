@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.40.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.40.1" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.40.1** — No action needed: PATCH with no public API or behaviour change. Projects pinned to 1.40.0 upgrade without code changes; the release adds High Contrast visual-regression goldens, a one-time trace when HC palette synthesis engages, a reconciled `CrystalThemeKeys` classification table (517), and governance documentation (see `docs/A11Y-FOCUS.md` step 5 for reduced-motion re-creation and the manual-pass log).
 - **1.40.0** — No action needed: no public API removals and no XAML changes. One build change to know about: generated Revit plugin templates now use `LangVersion` 12 for the net8 and Revit 2024 (net48) variants, so the .NET 8 SDK suffices where a .NET 9 SDK was previously required; existing generated projects keep their own csproj and are unaffected unless regenerated.
 - **1.39.0** — No action needed: no public API removals and no XAML changes. Icon geometries are now kept in a bounded 512-entry cache (evicted kinds transparently re-parse on next use), shadow masks quantize to device pixels so sub-pixel resizes reuse the cached blur mask, and the release SBOM resolves dependency licences fail-closed; otherwise only test and CI gates changed.
 - **1.38.0** — Accessibility and behaviour release: unnamed PackIcon, PackIconContainer and Logo peers are now silent instead of announcing their kind name — set an automation name explicitly on instances that must stay informative. `PackIcon.SpinDuration` values are clamped to the 0.05-3600 second range (non-finite values are rejected) on both icon controls, and Badge `CornerRadius` components are sanitized instead of reaching the renderer unchecked. The Snackbar close button announces "Close snackbar" in the neutral culture and carries that text as its default tooltip, and the ComboBox clear buttons gained matching tooltips; the Banner peer name follows the new localized `Banner.NameFormat` key. `ExpanderAssist.IsAnimated` and `ExpanderAssist.AnimationDuration` are obsolete and never had an effect (the template animates from the `Crystal.Motion` tokens) — remove uses ahead of the 2.0.0 removal. Switching `PopupBox.PopupMode` while open no longer closes the popup through the capture release. Gate totals now 693/642/619; the snapshot-only inventory is 197.

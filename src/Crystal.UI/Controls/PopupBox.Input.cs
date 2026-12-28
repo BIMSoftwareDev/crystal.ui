@@ -38,7 +38,13 @@ namespace Crystal.UI.Controls
             }
             else if ((e.Key == Key.F4 || (e.Key == Key.System && e.SystemKey is Key.Down or Key.Up)) && IsEnabled)
             {
-                SetCurrentValue(IsPopupOpenProperty, !IsPopupOpen);
+                // Round-21 F21-CMP-01: a held F4/Alt+Arrow repeats key-downs; toggling
+                // on every repeat storm-toggles the popup at the OS repeat rate.
+                if (!e.IsRepeat)
+                {
+                    SetCurrentValue(IsPopupOpenProperty, !IsPopupOpen);
+                }
+
                 e.Handled = true;
             }
         }

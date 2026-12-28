@@ -897,7 +897,17 @@ namespace Crystal.UI.Controls
                 System.Diagnostics.Trace.TraceError($"Crystal.UI: a WillSelectNavigationItem command threw: {ex}");
             }
 
-            if (!eventArgs.Cancel && (WillSelectNavigationItemCallbackAsync == null || (await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect))))
+            var canSelect = !eventArgs.Cancel;
+            if (canSelect && WillSelectNavigationItemCallbackAsync != null)
+            {
+                canSelect = await WillSelectNavigationItemCallbackAsync(SelectedItem, navigationItemToSelect);
+            }
+
+            // Round-21 F21-ARCH-03: the control may have unloaded while the callback
+            // was awaited; applying the selection then fires selection events on a
+            // detached control. _isUnloadedSuspended (not IsLoaded) keeps the
+            // pre-first-load path intact.
+            if (canSelect && !_isUnloadedSuspended)
             {
                 SelectedItem = navigationItemToSelect;
             }

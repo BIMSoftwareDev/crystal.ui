@@ -84,6 +84,11 @@ namespace Crystal.UI.Controls
         private Window? _subscribedWindow;
 
         private TaskCompletionSource<object?>? _dialogTaskCompletionSource;
+
+        // Round-21 F21-ARCH-01: bumped on each open; a close-restore queued by an
+        // earlier HandleClosed must not steal focus from a dialog reopened by a
+        // DialogClosed handler (a generation mismatch skips the stale restore).
+        private int _openGeneration;
         private DialogOpenedEventHandler? _asyncShowOpenedEventHandler;
         private DialogClosingEventHandler? _asyncShowClosingEventHandler;
         private DialogClosedEventHandler? _asyncShowClosedEventHandler;

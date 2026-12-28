@@ -210,11 +210,21 @@ namespace Crystal.UI.Controls
                 if (!_statusUpdatePending)
                 {
                     _statusUpdatePending = true;
+                    var statusVersion = _animationVersion;
                     Dispatcher.BeginInvoke(
                         DispatcherPriority.DataBind,
                         new Action(() =>
                         {
                             _statusUpdatePending = false;
+
+                            // Round-21 F21-ARCH-07: a visual-state change (open/close
+                            // animation version bump) since queueing supersedes this
+                            // deferred clear; running it would reopen stale status.
+                            if (statusVersion != _animationVersion)
+                            {
+                                return;
+                            }
+
                             UpdateStatusState();
                         }));
                 }
@@ -397,6 +407,9 @@ namespace Crystal.UI.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            // Round-21 F21-ARCH-07: a DataBind-deferred status update queued before
+            // unload must not leave the pending flag latched across the unload.
+            _statusUpdatePending = false;
             DetachWindowKeySubscription();
 
             if (!IsOpen && _isClosingAnimationRunning)

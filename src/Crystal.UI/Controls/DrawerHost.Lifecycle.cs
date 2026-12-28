@@ -85,6 +85,14 @@ namespace Crystal.UI.Controls
             if (e.Handled || e.Key != Key.Escape || !CloseOnEscape)
                 return;
 
+            // Round-21 F21-CMP-02: a held Escape repeats key-downs; without the
+            // guard each repeat tick closes another stacked modal drawer.
+            if (e.IsRepeat)
+            {
+                e.Handled = true;
+                return;
+            }
+
             // Close the topmost open Modal panel (bubbling guarantees that the ones opened inside a ComboBox/Popup close first)
             if (TryGetTopmostOpenDrawer(modalOnly: true, out var topModalDock))
             {

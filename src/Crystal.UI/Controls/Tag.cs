@@ -1,7 +1,9 @@
 ﻿using Crystal.UI.Theming;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -196,7 +198,7 @@ namespace Crystal.UI.Controls
     }
 
     /// <summary>Exposes a <c>Tag</c> to accessibility tools as a button when the tag is interactive and as text otherwise.</summary>
-    public class TagAutomationPeer : FrameworkElementAutomationPeer
+    public class TagAutomationPeer : FrameworkElementAutomationPeer, IInvokeProvider
     {
         /// <summary>Initializes a new instance of the <c>TagAutomationPeer</c> class for the given tag.</summary>
         /// <param name="owner">The tag the automation peer is created for.</param>
@@ -213,6 +215,26 @@ namespace Crystal.UI.Controls
             => Owner is Tag { IsInteractive: true }
                 ? AutomationControlType.Button
                 : AutomationControlType.Text;
+
+        /// <summary>Returns this peer as the Invoke pattern provider for an interactive tag, so automation clients can activate it (round-21 F21-CMP-03).</summary>
+        /// <param name="patternInterface">The pattern to provide.</param>
+        public override object? GetPattern(PatternInterface patternInterface)
+            => patternInterface == PatternInterface.Invoke && Owner is Tag { IsInteractive: true }
+                ? this
+                : base.GetPattern(patternInterface);
+
+        /// <summary>Raises the tag's click path; a disabled tag throws, per automation peer convention.</summary>
+        public void Invoke()
+        {
+            if (Owner is not Tag tag)
+                return;
+
+            if (!tag.IsEnabled)
+                throw new ElementNotEnabledException();
+
+            if (tag.IsInteractive && tag.IsVisible)
+                tag.RaiseClickFromAutomationPeer();
+        }
 
         /// <summary>Returns the automation name of the tag: the explicitly set name, or the text content of the tag.</summary>
         protected override string GetNameCore()

@@ -156,6 +156,14 @@ namespace Crystal.UI.Controls
             if (e.Handled || e.Key != Key.Escape)
                 return;
 
+            // Round-21 F21-CMP-02: a held Escape repeats key-downs; when a Closing
+            // handler vetoes, unguarded repeats re-fire CloseWithResult at repeat rate.
+            if (e.IsRepeat)
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (ShowCloseButton || ShowCancelButton)
             {
                 e.Handled = true;

@@ -4,6 +4,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Input and focus residuals (round-21 slice 21-A): held-key repeats no longer storm the keyboard paths they were never guarded on: PopupBox F4/Alt+Arrow toggles once per press instead of per repeat tick, and Escape/Delete repeats are ignored in DrawerHost, DialogHost, CrystalDialogBase and the Tag close keys, so a vetoed close is not re-fired at repeat rate (F21-CMP-01, F21-CMP-02). `TagAutomationPeer` now implements the Invoke pattern its Button control type advertises, gated on interactive, visible and enabled, so assistive technology can activate a tag (F21-CMP-03). DrawerHost focus-in revalidates visible/enabled/focusable at dispatch time through the shared FocusRestoreHelper instead of bare Focus/MoveFocus calls (F21-CMP-09). DialogHost close-restore is generation-guarded so a dialog reopened by a DialogClosed handler keeps focus inside the new dialog (F21-ARCH-01), and a permanently unloaded host cancels its pending async show at Input priority instead of stranding the awaiter forever, while a temporary detach that reloads keeps the reload-survival contract (F21-ARCH-06). TreeView pending selection no longer re-hooks its external retry sources from synchronous entries while the tree is detached after unload (the discarded tree stays unrooted and the pending selection rejoins on reload) (F21-ARCH-02); SideNavigation revalidates its unloaded suspension after the awaited WillSelect callback before applying the selection (F21-ARCH-03); and the Actionbar deferred status update is generation-guarded with its pending flag reset on unload (F21-ARCH-07).
+
 ## [1.41.7] — 2026-12-28
 
 ### Fixed

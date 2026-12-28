@@ -199,7 +199,13 @@ namespace Crystal.UI.Controls
 
             var drawer = GetDrawerElement(dock);
             if (drawer is not null && !drawer.IsKeyboardFocusWithin)
-                drawer.Focus();
+            {
+                // Round-21 F21-CMP-09: the focus-in entry paths revalidate with the
+                // same visible/enabled/focusable contract as the restore path
+                // (FocusRestoreHelper) instead of a bare Focus() on a drawer the
+                // view-model may have disabled or hidden while it slid in.
+                FocusRestoreHelper.TryRestoreFocus(drawer, this);
+            }
         }
 
         private void CompleteDrawerOpenFocus(Dock dock)
@@ -214,8 +220,17 @@ namespace Crystal.UI.Controls
             // If the user did not click a specific field while it slid in — move focus to the first control
             if (!drawer.IsKeyboardFocusWithin || ReferenceEquals(Keyboard.FocusedElement, drawer))
             {
-                if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
-                    drawer.Focus();
+                // Round-21 F21-CMP-09: revalidate at completion time; a drawer root
+                // disabled or hidden while opening must not swallow the focus move.
+                if (drawer.IsVisible && drawer.IsEnabled)
+                {
+                    if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+                        FocusRestoreHelper.TryRestoreFocus(drawer, this);
+                }
+                else
+                {
+                    FocusRestoreHelper.TryRestoreFocus(drawer, this);
+                }
             }
         }
 
@@ -235,8 +250,17 @@ namespace Crystal.UI.Controls
 
                 if (!drawer.IsKeyboardFocusWithin)
                 {
-                    if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
-                        drawer.Focus();
+                    // Round-21 F21-CMP-09: revalidate visible/enabled at dispatch
+                    // time (see CompleteDrawerOpenFocus).
+                    if (drawer.IsVisible && drawer.IsEnabled)
+                    {
+                        if (!drawer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+                            FocusRestoreHelper.TryRestoreFocus(drawer, this);
+                    }
+                    else
+                    {
+                        FocusRestoreHelper.TryRestoreFocus(drawer, this);
+                    }
                 }
             }));
         }

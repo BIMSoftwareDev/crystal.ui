@@ -130,6 +130,7 @@ namespace Crystal.UI.Controls
 
         private void HandleOpened()
         {
+            _openGeneration++;
             CurrentSession = new DialogSession(this);
 
             var window = Window.GetWindow(this);
@@ -174,6 +175,7 @@ namespace Crystal.UI.Controls
 
         private void HandleClosed()
         {
+            var openGeneration = _openGeneration;
             _isCoverMouseDown = false;
             DetachWindowClosedHook();
 
@@ -252,7 +254,16 @@ namespace Crystal.UI.Controls
 
             if (!IsRestoreFocusDisabled && elementToRestore is not null)
             {
-                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => TryRestoreFocus(elementToRestore)));
+                // Round-21 F21-ARCH-01: the closed handlers above already ran; one may
+                // have reopened a dialog (HandleOpened bumped the generation). The queued
+                // restore must then not steal focus out of the new dialog.
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                {
+                    if (openGeneration == _openGeneration && !IsOpen)
+                    {
+                        TryRestoreFocus(elementToRestore);
+                    }
+                }));
             }
 
             CommandManager.InvalidateRequerySuggested();

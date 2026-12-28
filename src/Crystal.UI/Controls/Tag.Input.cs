@@ -109,6 +109,13 @@ namespace Crystal.UI.Controls
             }
         }
 
+        /// <summary>Runs the same click path as Space/Enter for the automation peer's Invoke pattern (round-21 F21-CMP-03).</summary>
+        internal void RaiseClickFromAutomationPeer()
+        {
+            IsPressed = false;
+            OnClick();
+        }
+
         /// <summary>Raises the <c>Click</c> event, toggles the selected state of a checkable tag and executes the command of the tag.</summary>
         protected virtual void OnClick()
         {
@@ -239,7 +246,13 @@ namespace Crystal.UI.Controls
             }
             else if (ShowCloseButton && e.Key is Key.Delete or Key.Back)
             {
-                Close();
+                // Round-21 F21-CMP-02: mirror the Space/Enter repeat guard above; a
+                // held Delete/Back otherwise re-fires the closing pipeline per tick.
+                if (!e.IsRepeat)
+                {
+                    Close();
+                }
+
                 e.Handled = true;
             }
         }

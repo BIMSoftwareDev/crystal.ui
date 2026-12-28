@@ -26,6 +26,14 @@ namespace Crystal.UI.Controls
 
         private void TryHandleEscapeKey(KeyEventArgs e)
         {
+            // Round-21 F21-CMP-02: a held Escape repeats key-downs; when a closing
+            // handler vetoes, unguarded repeats re-fire InternalClose at repeat rate.
+            if (!e.Handled && e.Key == Key.Escape && e.IsRepeat)
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (!e.Handled &&
                 e.Key == Key.Escape &&
                 CloseOnEscape &&
@@ -177,6 +185,25 @@ namespace Crystal.UI.Controls
             {
                 _loadedInstances.RemoveWhere(weakRef =>
                     !weakRef.TryGetTarget(out var target) || ReferenceEquals(target, this));
+            }
+
+            // Round-21 F21-ARCH-06: a permanently detached open host gets a terminal
+            // path for the pending async show instead of stranding the awaiter (and
+            // rooting the dialog graph) forever. The check runs at Input priority: a
+            // temporary detach that reloads first keeps the reload-survival contract
+            // (the popup reopens on Loaded), and a window close completes the task
+            // through HandleClosed first, so the identity check preserves that path.
+            var pendingShow = _dialogTaskCompletionSource;
+            if (pendingShow is not null)
+            {
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                {
+                    if (ReferenceEquals(_dialogTaskCompletionSource, pendingShow) && !IsLoaded)
+                    {
+                        _dialogTaskCompletionSource = null;
+                        pendingShow.TrySetCanceled();
+                    }
+                }));
             }
         }
 

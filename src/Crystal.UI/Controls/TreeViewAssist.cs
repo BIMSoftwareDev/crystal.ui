@@ -620,6 +620,14 @@ namespace Crystal.UI.Controls
             // reference earns a fresh frontier pass like a collection change does.
             public object? LastItemsSource { get; set; }
 
+            // Round-21 F21-ARCH-02: set once the tree has been loaded while armed;
+            // synchronous entries while detached must neither re-hook the external
+            // sources (rooting the discarded tree) nor run frontier work on it.
+            // A never-loaded measure-only host keeps WasLoaded false and its retries.
+            public bool WasLoaded { get; set; }
+
+            public bool LoadedSubscribed { get; set; }
+
             // Signature of the last exhausted-frontier walk (round-19 F19-PERF-01):
             // a LayoutUpdated retry while exhausted re-walks only when the
             // realized container count or the ItemsSource changed since then.
@@ -684,11 +692,31 @@ namespace Crystal.UI.Controls
                 _pendingRetryHooks.Add(treeView, hook);
             }
 
+            if (treeView.IsLoaded)
+            {
+                hook.WasLoaded = true;
+            }
+            else if (hook.WasLoaded)
+            {
+                // Round-21 F21-ARCH-02: detached after unload, stay unhooked from the
+                // external sources until a reload re-arms through the Loaded handler
+                // below (subscribing the tree to itself roots nothing).
+                if (!hook.LoadedSubscribed)
+                {
+                    treeView.Loaded += OnPendingRetryTreeLoaded;
+                    hook.LoadedSubscribed = true;
+                }
+
+                return;
+            }
+
             if (!(bool)treeView.GetValue(_pendingRetryHookedProperty))
             {
                 treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.TrueBox);
                 treeView.LayoutUpdated += OnPendingRetryLayoutUpdated;
                 treeView.Unloaded += OnPendingRetryTreeUnloaded;
+                treeView.Loaded += OnPendingRetryTreeLoaded;
+                hook.LoadedSubscribed = true;
             }
 
             // (Re)subscribe sources of containers realized since the last arm: a
@@ -781,6 +809,15 @@ namespace Crystal.UI.Controls
 
             treeView.LayoutUpdated -= OnPendingRetryLayoutUpdated;
             treeView.Unloaded -= OnPendingRetryTreeUnloaded;
+            if (_pendingRetryHooks.TryGetValue(treeView, out var loadedHook))
+            {
+                if (loadedHook.LoadedSubscribed)
+                {
+                    treeView.Loaded -= OnPendingRetryTreeLoaded;
+                    loadedHook.LoadedSubscribed = false;
+                }
+            }
+
             treeView.SetValue(_pendingRetryHookedProperty, BooleanBoxes.FalseBox);
 
             if (_pendingRetryHooks.TryGetValue(treeView, out var hook))
@@ -801,6 +838,17 @@ namespace Crystal.UI.Controls
             }
         }
 
+        private static void OnPendingRetryTreeLoaded(object? sender, RoutedEventArgs e)
+        {
+            // Round-21 F21-ARCH-02: a tree reloaded after a detached re-arm rejoins
+            // here: re-hook the external sources (now loaded) and run the pending apply.
+            if (sender is TreeView treeView && treeView.GetValue(_pendingSelectedItemProperty) is not null)
+            {
+                HookPendingRetry(treeView);
+                TryApplyPendingSelection(treeView);
+            }
+        }
+
         private static void OnPendingRetryTreeUnloaded(object? sender, RoutedEventArgs e)
         {
             // Unhook on unload (round-16 F16-ARCH-08): an abandoned pending selection
@@ -809,6 +857,11 @@ namespace Crystal.UI.Controls
             // re-setting PendingSelectedItem re-arms through HookPendingRetry.
             if (sender is TreeView treeView)
             {
+                if (_pendingRetryHooks.TryGetValue(treeView, out var hook))
+                {
+                    hook.WasLoaded = true;
+                }
+
                 UnhookPendingRetry(treeView);
             }
         }
@@ -850,6 +903,25 @@ namespace Crystal.UI.Controls
         {
             if ((bool)treeView.GetValue(_isApplyingPendingProperty))
             {
+                return;
+            }
+
+            // Round-21 F21-ARCH-02: synchronous entries (a DP push while detached,
+            // collection/generator signals) must not act or re-hook external sources
+            // on a tree that was loaded and has since unloaded; the pending state
+            // stays armed for the reload. Never-loaded hosts are exempt.
+            if (!treeView.IsLoaded
+                && _pendingRetryHooks.TryGetValue(treeView, out var pendingHook)
+                && pendingHook.WasLoaded)
+            {
+                // Stay subscribed to the tree's own Loaded (roots nothing) so the
+                // pending apply rejoins on reload instead of stranding armed.
+                if (!pendingHook.LoadedSubscribed)
+                {
+                    treeView.Loaded += OnPendingRetryTreeLoaded;
+                    pendingHook.LoadedSubscribed = true;
+                }
+
                 return;
             }
 

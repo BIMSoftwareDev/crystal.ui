@@ -1288,7 +1288,7 @@ def check() -> int:
 
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
-    # binds at min(theme/share, ceiling) per leg, not at the absolute ceiling alone).
+    # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
     def _row(marker):
         rows = [line.split("|") for line in perf.splitlines()
                 if line.strip().startswith("|") and marker in line]
@@ -1324,7 +1324,7 @@ def check() -> int:
 
     _window_timings = _timings("created and templated")
     if len(_window_timings) == 3 and len(_theme_timings) == 3 and _window_share:
-        _binding = min(min(t / _window_share, c) / w
+        _binding = min(min(t / _window_share, c / 2) / w
                        for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
         if not _check_headroom("window", "created and templated", _binding):
             ok = False

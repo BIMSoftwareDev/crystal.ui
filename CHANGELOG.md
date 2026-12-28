@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.39.0] — 2026-12-28
+
+### Changed
+
+- Icon geometry cache bounded (round-19 F19-PERF-03): `PackIconDataFactory` keeps at most 512 parsed geometries in an LRU cache instead of retaining every kind ever shown for the process lifetime; an evicted kind transparently re-parses on next use, and the parse clone is retained because `Geometry.Parse` returns a `StreamGeometry` that rejects property sets such as the flip transform.
+- Shadow mask sizes device-pixel quantized (round-19 F19-PERF-05): the shadow opacity mask cache key and built rectangle round width/height to whole device pixels, so sub-pixel size changes during a drag reuse the cached mask instead of rebuilding per frame; the rendered difference stays under half a device pixel under the blur.
+- Release pipeline hardening (round-19 F19-OPS-01..04): SBOM generation resolves every dependency version through the restored assets graph (a nuspec version is a minimum range, not an exact pin) and maps compound licence expressions explicitly, failing closed instead of shipping licence-less; the pack-release job re-asserts the exact four-file asset set after download before attesting; the pack-build job no longer uses the setup-dotnet cache on the release path; the publish job checkout does not persist credentials.
+- CI gates strengthened (round-19 F19-QA-02/F19-QA-07/F19-OPS-07): per-TFM branch-coverage floors (0.36/0.31/0.29) beside the line floors, a zero-hit class inventory allowlist, and a Linux branch-coverage gate over the pure-logic classes (now compiled in the `Crystal.UI.LogicCore` library so the collector can instrument them); TemplateHost compiles the full template including the Revit-facing sources against the reference-only Revit API packages, and CodeQL runs the security-extended queries over them.
+
+### Fixed
+
+- Snapshot metadata pinning (round-19 F19-QA-01/F19-QA-06): the public-API snapshot generator now records dependency-property changed/coerce callbacks, type `ContentProperty`/`TypeConverter` attributes, core-library interfaces in lineage, operators, explicit implementations, indexers and nested-generic headers; the version classifier strips the metadata segments and whole-segment label gains when labelling breaks.
+- Startup budgets cover every leg (round-19 F19-QA-04/F19-PERF-04/F19-PERF-06): net48 asserts retained-memory deltas where the allocation API does not exist, the cold icon-search index build and full icon-set materialization carry their own budgets, and the window budget is capped at half the absolute ceiling as well as half the theme build.
+
 ## [1.38.0] — 2026-12-28
 
 ### Added

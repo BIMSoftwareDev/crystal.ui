@@ -4,6 +4,30 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.41.0] — 2026-12-28
+
+### Added
+
+- `RelayCommand.RaiseCanExecuteChanged()` raises the global requery so availability changes made outside input events reach bound controls (round-20 F20-CMP-09).
+
+### Changed
+
+- `RelayCommand.Execute` now honors `CanExecute` for direct callers, not only for bound controls (round-20 F20-CMP-09).
+- `PopupBox` refuses to open while disabled and closes when disabled while open, matching its automation peer's enabled gate (round-20 F20-CMP-02).
+- `Tag` no longer executes its click on Space/Enter key-repeat or with Ctrl held (round-20 F20-CMP-03).
+- Snackbar message durations are validated like the queue constructor (positive or `Timeout.InfiniteTimeSpan`); negative values throw `ArgumentOutOfRangeException` instead of silently becoming persistent, and `ActivateDuration`/`DeactivateDuration` reject negative values (round-20 F20-CMP-05).
+- `Badge`/`Badged`/`BadgeAssist` `MaxValue` is a literal cap validated to be zero or greater; zero caps every positive number at "0+" and negatives are rejected instead of disabling the cap (round-20 F20-CMP-06).
+- `ButtonAssist.UniformCornerRadius` and `SnackbarMessage.ContentMaxHeight` reject NaN, infinite and negative values instead of propagating them into layout; `DoubleToCornerRadiusConverter` sanitizes non-finite binding results to a zero radius (round-20 F20-CMP-07).
+- The ComboBox clear-search command honors the same enabled/readonly gating as the clear command (round-20 F20-CMP-08).
+
+### Fixed
+
+- TreeView deferred cascading check no longer replays `CheckCommand` per descendant when containers generate; the originating cascade still executes it once, and the pending-cascade generator handler is now unsubscribed when the pending state clears (round-20 F20-CMP-01, F20-CMP-11).
+- Pending-selection and NavigationRail icon retries queued before unload no longer act or re-hook external sources after unload, while never-loaded hosts keep their queued retries (round-20 F20-ARCH-01, F20-ARCH-02); an already-armed absent TreeView selection no longer recounts realized containers on every layout pass (round-20 F20-PERF-04).
+- `TreeItemsCollapseDecorator` suppression resets are generation-guarded so an earlier queued reset cannot disarm a later recycle's suppression (round-20 F20-ARCH-08).
+- `DialogHost` focus-in retry stays armed across a visibility toggle of the popup target and unsubscribes the target actually subscribed on close (round-20 F20-CMP-10).
+- Gate totals now 742 net8.0-windows / 690 net10.0-windows / 667 net48, LogicTests 73; the snapshot-only inventory pin moved 195 to 192 because the new tests now reference `BadgeAssist`, `Badged` and `RelayCommand`; the PERF table was re-recorded from run 52297884015.
+
 ## [1.40.1] — 2026-12-28
 
 ### Added

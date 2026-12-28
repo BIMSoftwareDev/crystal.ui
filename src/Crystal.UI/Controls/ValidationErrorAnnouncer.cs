@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -16,17 +14,15 @@ namespace Crystal.UI.Controls
     /// readers do not reliably announce, so the cycle empties the bound error
     /// text and restores it on a Background tick (the ComboBox/DataGrid
     /// empty-state pattern). Registered once from the TextBox, PasswordBox and
-    /// ComboBox assist static constructors: on Loaded the announcer subscribes
-    /// to the attached validation errors collection (and announces at once
-    /// when the control already carries an error), on Unloaded it unsubscribes.
+    /// ComboBox assist static constructors: the Validation.Error routed event
+    /// (raised when an error is added or removed) schedules the cycle, and a
+    /// Loaded control that already carries an error announces once.
     /// A presenter hidden by ShowValidationError stays silent because the
     /// cycle only runs while the presenter is visible.
     /// </summary>
     internal static class ValidationErrorAnnouncer
     {
         internal const string ValidationErrorPartName = "PART_ValidationError";
-
-        private static readonly ConditionalWeakTable<DependencyObject, NotifyCollectionChangedEventHandler> _collectionHandlers = new();
 
         internal static void RegisterTextBox()
         {
@@ -47,49 +43,27 @@ namespace Crystal.UI.Controls
         {
             EventManager.RegisterClassHandler(
                 controlType,
-                FrameworkElement.LoadedEvent,
-                new RoutedEventHandler(OnElementLoaded));
+                Validation.ErrorEvent,
+                new RoutedEventHandler(OnValidationError));
             EventManager.RegisterClassHandler(
                 controlType,
-                FrameworkElement.UnloadedEvent,
-                new RoutedEventHandler(OnElementUnloaded));
+                FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(OnElementLoaded));
         }
 
-        private static void OnElementLoaded(object sender, RoutedEventArgs e)
+        private static void OnValidationError(object sender, RoutedEventArgs e)
         {
-            if (sender is not DependencyObject control)
-            {
-                return;
-            }
-
-            Subscribe(control);
-            if (Validation.GetHasError(control))
+            if (sender is DependencyObject control)
             {
                 AnnounceValidationError(control);
             }
         }
 
-        private static void OnElementUnloaded(object sender, RoutedEventArgs e)
+        private static void OnElementLoaded(object sender, RoutedEventArgs e)
         {
-            if (sender is DependencyObject control)
+            if (sender is DependencyObject control && Validation.GetHasError(control))
             {
-                Unsubscribe(control);
-            }
-        }
-
-        private static void Subscribe(DependencyObject control)
-        {
-            var handler = _collectionHandlers.GetValue(
-                control,
-                target => new NotifyCollectionChangedEventHandler((_, _) => AnnounceValidationError(target)));
-            ((INotifyCollectionChanged)Validation.GetErrors(control)).CollectionChanged += handler;
-        }
-
-        private static void Unsubscribe(DependencyObject control)
-        {
-            if (_collectionHandlers.TryGetValue(control, out var handler))
-            {
-                ((INotifyCollectionChanged)Validation.GetErrors(control)).CollectionChanged -= handler;
+                AnnounceValidationError(control);
             }
         }
 

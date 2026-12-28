@@ -118,7 +118,11 @@ namespace Crystal.UI.Controls
         /// <param name="e">The event data of the mouse leave event.</param>
         protected override void OnMouseLeave(MouseEventArgs e)
         {
-            if (PopupMode is PopupBoxPopupMode.MouseOverEager or PopupBoxPopupMode.MouseOver)
+            // A release issued by SyncPopupMouseCapture during a mode switch
+            // re-evaluates the hover state with the pointer elsewhere; that
+            // synthetic leave must not close the popup (round-19 F19-CMP-03).
+            if (!_isSyncingMouseCapture
+                && (PopupMode is PopupBoxPopupMode.MouseOverEager or PopupBoxPopupMode.MouseOver))
                 Close();
 
             base.OnMouseLeave(e);

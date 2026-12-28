@@ -52,23 +52,6 @@ public class NavigationFunnelTests
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
-    {
-        // A real frame pump, not same-thread Invoke (which runs inline and never
-        // drains the queue): each pass processes continuations and binding updates
-        // (DataBind priority) until the condition holds or the budget runs out.
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
-    }
 
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
@@ -123,7 +106,7 @@ public class NavigationFunnelTests
         // Realization is dispatcher-mediated: a just-shown window may not have its
         // template items yet (the same-thread Pump in Host does not drain the queue),
         // so wait with a real frame pump instead of asserting on a half-built tree.
-        PumpUntil(
+        StaRunner.PumpUntil(
             () => TryFindToggle(root, item) != null,
             "the navigation item toggle is realized");
         return TryFindToggle(root, item)!;
@@ -162,7 +145,7 @@ public class NavigationFunnelTests
                 // must hand the visual state back to the one-way binding, not freeze a
                 // local value over it (F11-CMP-01).
                 secondToggle.IsChecked = true;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => secondToggle.ReadLocalValue(ToggleButton.IsCheckedProperty) == DependencyProperty.UnsetValue,
                     "the re-assert clears the local value written by the click");
                 Assert.False(secondToggle.IsChecked);
@@ -172,7 +155,7 @@ public class NavigationFunnelTests
                 // ...so a later, allowed move still pushes through the binding.
                 navigation.WillSelectNavigationItemCallbackAsync = null;
                 navigation.SelectedItem = second;
-                PumpUntil(() => secondToggle.IsChecked == true, "the binding push lands after the veto");
+                StaRunner.PumpUntil(() => secondToggle.IsChecked == true, "the binding push lands after the veto");
                 Assert.True(second.IsSelected);
             }
             finally
@@ -201,7 +184,7 @@ public class NavigationFunnelTests
             var secondToggle = FindToggle(host, second);
             secondToggle.IsChecked = true;
 
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => second.IsSelected,
                 "the selection proceeds despite the throwing WillSelect handler and command",
                 () => $"commandRan={commandRan}");
@@ -246,7 +229,7 @@ public class NavigationFunnelTests
                 // Binding pushes are dispatcher-mediated and can lag the SelectedItem
                 // change by a queue cycle: wait for the whole final visual state, not
                 // just the selection, or the toggle asserts race the binding engine.
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(navigation.SelectedItem, third)
                         && third.IsSelected && !second.IsSelected
                         && thirdToggle.IsChecked == true && secondToggle.IsChecked == false,
@@ -280,7 +263,7 @@ public class NavigationFunnelTests
             try
             {
                 var toggle = FindToggle(host, item);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
                     "the rail toggle name is the localized generic name, not the raw enum identifier",
                     () => $"name='{AutomationProperties.GetName(toggle)}' label='{item.Label}'");
@@ -333,12 +316,12 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 second.IsSelected = true;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(navigation.SelectedItem, second) && !first.IsSelected,
                     "selecting an item directly adopts it and unselects the previous one");
 
                 second.IsSelected = false;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => navigation.SelectedItem is null,
                     "deselecting the selected item directly clears the selection");
             }
@@ -418,7 +401,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, rail.SelectedItem);
 
                 second.IsSelected = true;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(rail.SelectedItem, second) && !first.IsSelected,
                     "a direct IsSelected write on the rail adopts the item and unselects the previous one");
             }
@@ -463,7 +446,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 header.IsSelected = true;
-                PumpUntil(() => !header.IsSelected, "the stray IsSelected write on a non-selectable item is cleared");
+                StaRunner.PumpUntil(() => !header.IsSelected, "the stray IsSelected write on a non-selectable item is cleared");
                 Assert.Same(first, navigation.SelectedItem);
 
                 navigation.SelectedItem = header;
@@ -504,7 +487,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 gate.SetResult(true);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(navigation.SelectedItem, third),
                     "the latched latest request applies after the in-flight one settles");
             }
@@ -530,7 +513,7 @@ public class NavigationFunnelTests
                 Assert.True(toggle.IsEnabled);
 
                 second.IsSelectable = false;
-                PumpUntil(() => !toggle.IsEnabled, "the toggle follows the IsSelectable change");
+                StaRunner.PumpUntil(() => !toggle.IsEnabled, "the toggle follows the IsSelectable change");
             }
             finally
             {
@@ -554,7 +537,7 @@ public class NavigationFunnelTests
                 Assert.Same(first, navigation.SelectedItem);
 
                 first.IsSelectable = false;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => navigation.SelectedItem is null && !first.IsSelected,
                     "disabling the selected item clears the selection instead of holding a disabled selected item");
                 Assert.NotEqual(true, FindToggle(host, first).IsChecked);
@@ -592,7 +575,7 @@ public class NavigationFunnelTests
                 // header again: the previous value is now non-selectable too, so the restore
                 // must clear instead of ping-ponging between the two (round-13 F13-CMP-01).
                 first.IsSelectable = false;
-                PumpUntil(() => navigation.SelectedItem is null, "the runtime-disabled selection clears");
+                StaRunner.PumpUntil(() => navigation.SelectedItem is null, "the runtime-disabled selection clears");
                 navigation.SelectedItem = header;
                 Pump();
                 Assert.Null(navigation.SelectedItem);
@@ -626,11 +609,11 @@ public class NavigationFunnelTests
                 Assert.NotNull(TryFindToggle(host, first));
 
                 items.Add(second);
-                PumpUntil(() => TryFindToggle(host, second) is not null, "the added concrete-type item appears without rebuilding the host");
+                StaRunner.PumpUntil(() => TryFindToggle(host, second) is not null, "the added concrete-type item appears without rebuilding the host");
                 Assert.Same(first, navigation.SelectedItem);
 
                 items.Remove(first);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => navigation.SelectedItem is null && TryFindToggle(host, first) is null,
                     "removing the selected item clears the selection and the toggle");
             }
@@ -655,19 +638,19 @@ public class NavigationFunnelTests
             {
                 rail.Items = items;
                 Pump();
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 1",
                     "initial generic name");
 
                 items.Add(second);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => TryFindToggle(host, second) is not null
                         && AutomationProperties.GetName(TryFindToggle(host, second)!) == "Navigation item 2 of 2"
                         && AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 2",
                     "add re-runs InitItems and renumbers the positional names");
 
                 items.Remove(second);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => AutomationProperties.GetName(FindToggle(host, first)) == "Navigation item 1 of 1",
                     "remove renumbers back");
             }
@@ -689,24 +672,24 @@ public class NavigationFunnelTests
             try
             {
                 var toggle = FindToggle(host, item);
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "initial generic name for the enum icon");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "initial generic name for the enum icon");
 
                 item.Label = "Home page";
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Home page", "a real label supersedes the synthesized name");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Home page", "a real label supersedes the synthesized name");
 
                 item.Label = null;
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "clearing the label re-synthesizes the generic name");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "clearing the label re-synthesizes the generic name");
 
                 item.Icon = "Dashboard";
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Dashboard", "an icon change re-synthesizes (authored string icon wins)");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Dashboard", "an icon change re-synthesizes (authored string icon wins)");
 
                 var namedIcon = new Border();
                 AutomationProperties.SetName(namedIcon, "Cases");
                 item.Icon = namedIcon;
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Cases", "a named element icon wins after the swap");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Cases", "a named element icon wins after the swap");
 
                 item.Icon = null;
-                PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "removing the icon falls back to the generic name");
+                StaRunner.PumpUntil(() => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1", "removing the icon falls back to the generic name");
             }
             finally
             {
@@ -737,7 +720,7 @@ public class NavigationFunnelTests
                 {
                     var toggle = FindToggle(host, items[i]);
                     var expected = $"Navigation item {i + 1} of 4";
-                    PumpUntil(
+                    StaRunner.PumpUntil(
                         () => AutomationProperties.GetName(toggle) == expected,
                         $"shape {i} falls back to the generic positional name");
                 }
@@ -771,7 +754,7 @@ public class NavigationFunnelTests
                 Assert.False(first.IsSelected);
 
                 var toggle = FindToggle(host, second);
-                PumpUntil(() => toggle.IsChecked == true, "the preset item's toggle is checked");
+                StaRunner.PumpUntil(() => toggle.IsChecked == true, "the preset item's toggle is checked");
 
                 var third = new FirstLevelNavigationItem { Label = "Third" };
                 navigation.Items = new object[] { first, second, third };

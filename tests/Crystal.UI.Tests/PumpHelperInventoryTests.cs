@@ -1,0 +1,38 @@
+﻿using System.IO;
+using Xunit;
+
+namespace Crystal.UI.Tests;
+
+/// <summary>Round-19 F19-QA-03: every Dispatcher pump helper lives in StaRunner - no test
+/// file may reintroduce a local PumpUntil/PumpFrames/PumpBackgroundPasses copy or a
+/// frame-count-only pump loop (250 instantly-pumped frames elapse in ~0 ms of wall-clock
+/// time and outrun timer/Task.Delay-gated conditions).</summary>
+public class PumpHelperInventoryTests
+{
+    [Fact]
+    public void Pump_helpers_are_centralized_in_StaRunner()
+    {
+        var root = Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests");
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        {
+            if (string.Equals(Path.GetFileName(file), "StaRunner.cs", StringComparison.Ordinal))
+                continue;
+
+            var lineNo = 0;
+            foreach (var line in File.ReadLines(file))
+            {
+                lineNo++;
+                if (line.Contains("void PumpUntil")
+                    || line.Contains("void PumpFrames")
+                    || line.Contains("void PumpBackgroundPasses")
+                    || line.Contains("i < 250 && !condition()"))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}:{lineNo}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "Per-file pump helpers reappeared: " + string.Join(", ", offenders));
+    }
+}

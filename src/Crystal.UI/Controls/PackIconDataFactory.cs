@@ -1,5 +1,4 @@
 ﻿using Crystal.UI.Internal;
-using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
@@ -37,23 +36,72 @@ namespace Crystal.UI.Controls
             }
         }
 
-        private static readonly ConcurrentDictionary<PackIconKind, Geometry?> _geometryCache =
-            new(EqualityComparer<PackIconKind>.Default);
+        // Bounded LRU geometry cache (round-19 F19-PERF-03): the previous unbounded
+        // ConcurrentDictionary retained every kind ever shown for the process lifetime.
+        // Eviction only drops the cache's reference - geometries consumers hold stay
+        // alive and an evicted kind simply re-parses on next use.
+        private const int MaxCachedGeometries = 512;
+        private static readonly object _geometryCacheLock = new();
+        private static readonly Dictionary<PackIconKind, Geometry?> _geometryCache = new(EqualityComparer<PackIconKind>.Default);
+        private static readonly LinkedList<PackIconKind> _geometryOrder = new();
+        private static readonly Dictionary<PackIconKind, LinkedListNode<PackIconKind>> _geometryNodes = new(EqualityComparer<PackIconKind>.Default);
 
         private static readonly ScaleTransform _flipYTransform = CreateFrozenFlipYTransform();
 
         private static Lazy<KeyValuePair<PackIconKind, string>[]>? _searchIndex;
 
+        // The all-kinds array handed out for empty queries (round-19 F19-PERF-04): built once
+        // with the search index instead of allocating a fresh copy per call.
+        private static volatile Lazy<PackIconKind[]> _allKinds = new(BuildAllKinds, LazyThreadSafetyMode.ExecutionAndPublication);
+
+        /// <summary>Drops the search index and the cached all-kinds array: the test hook for
+        /// cold first-search measurement (round-19 F19-PERF-04).</summary>
+        internal static void ClearSearchIndexForTests()
+        {
+            _searchIndex = null;
+            _allKinds = new Lazy<PackIconKind[]>(BuildAllKinds, LazyThreadSafetyMode.ExecutionAndPublication);
+        }
+
+        private static PackIconKind[] BuildAllKinds()
+        {
+            var index = EnsureSearchIndex();
+            var all = new PackIconKind[index.Length];
+            for (var i = 0; i < index.Length; i++)
+                all[i] = index[i].Key;
+
+            return all;
+        }
+
+        // One wrapper for the process (round-19 F19-PERF-03): the view allocates nothing per access.
+        private static readonly Lazy<IReadOnlyDictionary<PackIconKind, string>> _iconsView =
+            new(() => new System.Collections.ObjectModel.ReadOnlyDictionary<PackIconKind, string>(GetDataIndex()), LazyThreadSafetyMode.ExecutionAndPublication);
+
         /// <summary>Path data of every icon, keyed by icon kind; the index is loaded on first use.</summary>
-        public static IReadOnlyDictionary<PackIconKind, string> Icons =>
-            new System.Collections.ObjectModel.ReadOnlyDictionary<PackIconKind, string>(GetDataIndex());
+        public static IReadOnlyDictionary<PackIconKind, string> Icons => _iconsView.Value;
 
         /// <summary>Drops every cached geometry: the test hook for cold-cache measurement (round-8 F8-PERF-03).</summary>
-        internal static void ClearGeometryCache() => _geometryCache.Clear();
+        internal static void ClearGeometryCache()
+        {
+            lock (_geometryCacheLock)
+            {
+                _geometryCache.Clear();
+                _geometryOrder.Clear();
+                _geometryNodes.Clear();
+            }
+        }
 
         /// <summary>Current geometry-cache size (round-15 F15-PERF-06 observability:
         /// mirrors the mask/clone counters so cache growth is measurable in tests).</summary>
-        internal static int CachedGeometryCount => _geometryCache.Count;
+        internal static int CachedGeometryCount
+        {
+            get
+            {
+                lock (_geometryCacheLock)
+                {
+                    return _geometryCache.Count;
+                }
+            }
+        }
 
         // One-time missing-icon diagnostic (round-16 F16-UP-09): a subset Icons.json
         // that lacks a kind renders blank glyphs silently; warn once per process.
@@ -120,29 +168,70 @@ namespace Crystal.UI.Controls
             if (kind == PackIconKind.None)
                 return null;
 
-            return _geometryCache.GetOrAdd(kind, static k =>
+            lock (_geometryCacheLock)
             {
-                if (!TryGetPathData(k, out var rawData) || string.IsNullOrWhiteSpace(rawData))
-                    return null;
+                if (_geometryCache.TryGetValue(kind, out var cached))
+                {
+                    // LRU hit-refresh (round-19 F19-PERF-03): kinds in active use survive eviction.
+                    if (_geometryNodes.TryGetValue(kind, out var node))
+                    {
+                        _geometryOrder.Remove(node);
+                        _geometryOrder.AddLast(node);
+                    }
 
+                    return cached;
+                }
+            }
+
+            Geometry? geometry = null;
+            if (TryGetPathData(kind, out var rawData) && !string.IsNullOrWhiteSpace(rawData))
+            {
                 try
                 {
+                    // Transform and freeze the parsed geometry in place (round-19 F19-PERF-03):
+                    // the previous Clone() allocated a second geometry per kind and discarded
+                    // the parsed original.
                     var parsed = Geometry.Parse(rawData);
-                    if (parsed.IsEmpty())
-                        return null;
+                    if (!parsed.IsEmpty())
+                    {
+                        parsed.Transform = _flipYTransform;
+                        if (parsed.CanFreeze)
+                            parsed.Freeze();
 
-                    var flipped = parsed.Clone();
-                    flipped.Transform = _flipYTransform;
-                    if (flipped.CanFreeze)
-                        flipped.Freeze();
-
-                    return flipped;
+                        geometry = parsed;
+                    }
                 }
                 catch (FormatException)
                 {
-                    return null;
+                    geometry = null;
                 }
-            });
+            }
+
+            lock (_geometryCacheLock)
+            {
+                if (_geometryCache.TryGetValue(kind, out var raced))
+                {
+                    if (_geometryNodes.TryGetValue(kind, out var racedNode))
+                    {
+                        _geometryOrder.Remove(racedNode);
+                        _geometryOrder.AddLast(racedNode);
+                    }
+
+                    return raced;
+                }
+
+                _geometryNodes[kind] = _geometryOrder.AddLast(kind);
+                _geometryCache[kind] = geometry;
+                while (_geometryCache.Count > MaxCachedGeometries && _geometryOrder.Count > 0)
+                {
+                    var evicted = _geometryOrder.First!.Value;
+                    _geometryOrder.RemoveFirst();
+                    _geometryNodes.Remove(evicted);
+                    _geometryCache.Remove(evicted);
+                }
+            }
+
+            return geometry;
         }
 
         /// <summary>
@@ -154,12 +243,7 @@ namespace Crystal.UI.Controls
             var index = EnsureSearchIndex();
 
             if (string.IsNullOrWhiteSpace(query))
-            {
-                var all = new PackIconKind[index.Length];
-                for (var i = 0; i < index.Length; i++)
-                    all[i] = index[i].Key;
-                return all;
-            }
+                return _allKinds.Value;
 
             var trimmed = query!.Trim();
             var matches = new List<PackIconKind>();

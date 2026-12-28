@@ -316,7 +316,7 @@ public class ThemeManagerTests
                     window.Show();
                     window.Activate();
                     window.UpdateLayout();
-                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+                    StaRunner.PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
 
                     ThemeConstructingHost.Armed = true;
                     ThemeManager.SetTheme(CrystalThemeVariant.Dark);
@@ -361,7 +361,7 @@ public class ThemeManagerTests
                     window.Show();
                     window.Activate();
                     window.UpdateLayout();
-                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+                    StaRunner.PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
 
                     var pairs = new List<(CrystalThemeVariant, CrystalThemeVariant)>();
                     void Handler(object? sender, CrystalThemeChangedEventArgs e) => pairs.Add((e.OldTheme, e.NewTheme));
@@ -418,7 +418,7 @@ public class ThemeManagerTests
                     window.Show();
                     window.Activate();
                     window.UpdateLayout();
-                    PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+                    StaRunner.PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
 
                     RepairPoisonHost.Armed = true;
                     ThemeManager.SetTheme(CrystalThemeVariant.Dark);
@@ -612,7 +612,7 @@ public class ThemeManagerTests
                 window.Show();
                 window.Activate();
                 window.UpdateLayout();
-                PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
+                StaRunner.PumpUntil(() => host.IsVisible, "the marker host is visible before the switch");
 
                 PendingPublishingHost.Armed = true;
                 Trace.Listeners.Add(listener);
@@ -803,20 +803,6 @@ public class ThemeManagerTests
     }
 
 
-    private static void PumpUntil(System.Func<bool> condition, string because)
-    {
-        var frame = new System.Windows.Threading.DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
-                System.Windows.Threading.DispatcherPriority.Background,
-                () => frame.Continue = false);
-            System.Windows.Threading.Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     [Fact]
     public void Motion_refresh_announces_inline_immediately_and_queued_only_after_completion()
@@ -843,7 +829,7 @@ public class ThemeManagerTests
                 System.Threading.Tasks.Task.Run(() => ThemeManager.RefreshAllMotionDurations()).Wait();
                 Assert.Equal(0, notified);
 
-                PumpUntil(() => notified == 1, "the announcement fires after the queued refresh completes");
+                StaRunner.PumpUntil(() => notified == 1, "the announcement fires after the queued refresh completes");
             }
             finally
             {
@@ -874,7 +860,7 @@ public class ThemeManagerTests
                     ThemeManager.RefreshAllMotionDurations();
                 }).Wait();
 
-                PumpUntil(() => notified >= 1, "the latest generation announces");
+                StaRunner.PumpUntil(() => notified >= 1, "the latest generation announces");
 
                 for (var i = 0; i < 50; i++)
                 {

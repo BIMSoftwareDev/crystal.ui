@@ -116,7 +116,7 @@ jobs:
             throw "LogicTests trx counters report failed=$($c.failed) notExecuted=$($c.notExecuted) timeout=$($c.timeout) aborted=$($c.aborted): a skipped case must not pass the gate (F13-QA-01)"
           }
           $actual = @($trx.TestRun.Results.UnitTestResult | ForEach-Object { $_.testName })
-          $expectedTotal = 68
+          $expectedTotal = 72
           if ($actual.Count -ne $expectedTotal) { throw "LogicTests total $($actual.Count) is not the expected $expectedTotal" }
           if ([int]$c.total -ne $expectedTotal -or [int]$c.passed -ne $expectedTotal) {
             throw "LogicTests trx counters total=$($c.total) passed=$($c.passed), expected ${expectedTotal}/${expectedTotal}: a counters/results disagreement must not pass the gate (F14-QA-11)"
@@ -194,7 +194,7 @@ jobs:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           dotnet restore tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj --locked-mode
-          dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release --no-restore --logger "trx;LogFileName=test-results-logic.trx" --results-directory TestResults
+          dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release --no-restore --logger "trx;LogFileName=test-results-logic.trx" --collect:"XPlat Code Coverage" --settings tests/Crystal.UI.LogicTests/coverlet.runsettings --results-directory TestResults
 
       - name: Logic tests gate (pinned total, counters and names)
         run: |
@@ -213,7 +213,7 @@ jobs:
           if any(bad.values()):
               raise SystemExit(f'LogicTests trx counters report {bad}: a skipped case must not pass the gate (F13-QA-01)')
           actual = sorted(e.get('testName') for e in root.iter() if e.tag.endswith('UnitTestResult'))
-          expected_total = 68
+          expected_total = 72
           if len(actual) != expected_total:
               raise SystemExit(f'LogicTests total {len(actual)} is not the expected {expected_total}')
           if int(counters.get('total', 0)) != expected_total or int(counters.get('passed', 0)) != expected_total:
@@ -229,6 +229,29 @@ jobs:
               raise SystemExit('Pinned LogicTests names contain truncated display names (round-12 F12-QA-01)')
           if actual != expected:
               raise SystemExit('LogicTests names differ from the pinned list (.github/test-names/test-results-logic.txt)')
+          import glob as _glob
+          _cov_files = _glob.glob('TestResults/**/coverage.cobertura.xml', recursive=True)
+          if not _cov_files:
+              raise SystemExit('LogicTests coverage report missing: no coverage.cobertura.xml under TestResults (round-19 F19-QA-07)')
+          _cov_root = ET.parse(_cov_files[0]).getroot()
+          _linked = ('ToleranceValidation', 'ClashCsvExport', 'PendingRaiseQueue', 'RaiseOutcome', 'FiniteDoubleParsing')
+          _by_class = {c.get('name', ''): c for c in _cov_root.iter('class')}
+          _covered = 0
+          _valid = 0
+          for _want in _linked:
+              _found = [c for n, c in _by_class.items() if n.endswith(_want)]
+              if len(_found) != 1:
+                  raise SystemExit(f'LogicTests coverage: linked class {_want} found {len(_found)} times (expected exactly 1) (round-19 F19-QA-07)')
+              _cls = _found[0]
+              _valid += int(_cls.get('branches-valid', 0))
+              _covered += int(_cls.get('branches-covered', 0))
+              print(f'LogicTests coverage {_want}: branch-rate={_cls.get("branch-rate")} branches-valid={_cls.get("branches-valid")}')
+          if _valid == 0:
+              raise SystemExit('LogicTests coverage: linked classes report no branches (round-19 F19-QA-07)')
+          _agg = _covered / _valid
+          print(f'LogicTests coverage: linked-class aggregate branch-rate={_agg:.3f} ({_covered}/{_valid}), floor 0.60')
+          if _agg < 0.60:
+              raise SystemExit(f'LogicTests coverage: linked-class aggregate branch-rate {_agg:.3f} is below the 0.60 floor (round-19 F19-QA-07)')
           print(f'LogicTests gate (Linux): total={len(actual)}, counters clean, names match the pinned list')
           PYEOF
 
@@ -444,6 +467,11 @@ jobs:
           # against the recording run's 63.8/60.0/59.6 % (recorded-minus-~3 points; the
           # checker asserts floors stay within five points under the recording).
           $floors = @{ 'net8' = 0.60; 'net10' = 0.57; 'net48' = 0.565 }
+          # Branch-rate floors (round-19 F19-QA-02): the recording run measured
+          # 41.6/36.1/34.9 % branch coverage; floors sit ~5 points under. A distinct
+          # name and unquoted keys keep the line-floor parser in tools/bump_version.py
+          # matching only the $floors hashtable above.
+          $branchFloors = @{ net8 = 0.36; net10 = 0.31; net48 = 0.29 }
           foreach ($short in @('net8', 'net10', 'net48')) {
             $files = @(Get-ChildItem TestResults -Filter "coverage-$short.xml") + @(Get-ChildItem TestResults -Filter "coverage-$short-*.xml")
             if (-not $files) {
@@ -452,9 +480,26 @@ jobs:
               continue
             }
             $rates = @()
+            $branchRates = @()
+            $zeroSets = @()
             foreach ($file in $files) {
               [xml]$cov = Get-Content $file.FullName
               $rates += [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
+              $branchRates += [double]::Parse($cov.coverage.'branch-rate', [Globalization.CultureInfo]::InvariantCulture)
+              $zeroHitFile = @()
+              foreach ($pkg in @($cov.coverage.packages.package)) {
+                foreach ($cls in @($pkg.classes.class)) {
+                  $clsLines = @($cls.lines.line | Where-Object { $_ -ne $null })
+                  $zero = $clsLines.Count -gt 0
+                  foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; break } }
+                  if ($zero) { $zeroHitFile += [string]$cls.name }
+                }
+              }
+              $zeroSets += ,@($zeroHitFile | Sort-Object -Unique)
+            }
+            $zeroHit = @($zeroSets[0])
+            if ($zeroSets.Count -gt 1) {
+              foreach ($s in $zeroSets[1..($zeroSets.Count - 1)]) { $zeroHit = @($zeroHit | Where-Object { $_ -in $s }) }
             }
             $min = ($rates | Measure-Object -Minimum).Minimum
             $max = ($rates | Measure-Object -Maximum).Maximum
@@ -464,9 +509,29 @@ jobs:
             }
             $summary += ("{0} line coverage {1:P1}, floor {2:P1}" -f $short, $min, $floors[$short])
             if ($min -lt $floors[$short]) { $failed = $true }
+            $bmin = ($branchRates | Measure-Object -Minimum).Minimum
+            $bmax = ($branchRates | Measure-Object -Maximum).Maximum
+            if (($bmax - $bmin) -gt 0.001) {
+              $summary += "coverage-$short branch duplicates disagree: min $bmin vs max $bmax"
+              $failed = $true
+            }
+            $summary += ("{0} branch coverage {1:P1}, floor {2:P1}" -f $short, $bmin, $branchFloors[$short])
+            if ($bmin -lt $branchFloors[$short]) { $failed = $true }
+            $expectedZero = @()
+            foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
+              if ($allowLine -like "$short`t*") { $expectedZero += $allowLine.Substring($short.Length + 1) }
+            }
+            $missingFromAllow = @($zeroHit | Where-Object { $_ -cnotin $expectedZero })
+            $staleInAllow = @($expectedZero | Where-Object { $_ -cnotin $zeroHit })
+            if ($missingFromAllow.Count -gt 0 -or $staleInAllow.Count -gt 0) {
+              $summary += "coverage-$short zero-hit class inventory drift: unlisted=[$($missingFromAllow -join ', ')] stale=[$($staleInAllow -join ', ')] - update .github/coverage-allowlist.txt deliberately (round-19 F19-QA-02)"
+              $failed = $true
+            } else {
+              $summary += ("{0} zero-hit classes {1} match the allowlist" -f $short, $zeroHit.Count)
+            }
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
-          if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its line coverage floor (see the summary).' }
+          if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its coverage floor or its zero-hit inventory drifted (see the summary).' }
 
       - name: Startup performance summary
         if: always()
@@ -687,8 +752,8 @@ jobs:
           # Pinned count across every workflow file (globbed, round-18 F18-OPS-07; codeql.yml added
           # round-16 F16-OPS-06): a silently unextracted workflow (rename, drift) drops
           # blocks and must fail here.
-          # 41 = 40 + the release-verifier tests step (round-17 F17-OPS-03); bash pin below is 11.
-          if ($files.Count -ne 41) { throw "expected 41 pwsh run blocks across .github/workflows, got $($files.Count) - update the pin deliberately" }
+          # 42 = 41 + the pack-release exact-set assert step (round-19 F19-OPS-03); bash pin below is 11.
+          if ($files.Count -ne 42) { throw "expected 42 pwsh run blocks across .github/workflows, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
             $tokens = $null
@@ -772,16 +837,12 @@ jobs:
           # step for its gh perf probe (round-16 F16-OPS-07).
           persist-credentials: false
 
+      # No setup-dotnet cache here (round-19 F19-OPS-04): this job restores locked and
+      # rebuilds from scratch; a glob-keyed cache masked lock drift on the release path.
       - name: Setup .NET (pinned by global.json; build-only job - no test run needs the net8 runtime)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
-          cache: true
-          cache-dependency-path: |
-            **/*.csproj
-            **/packages.lock.json
-            global.json
-            **/Directory.Build.props
 
       - name: Resolve version from tag
         id: version
@@ -972,19 +1033,17 @@ jobs:
                   if ($dep) {
                     $depId = [string]$dep.id
                     $depVersion = [string]$dep.version
-                    $exact = $depVersion -match '^\d+\.\d+\.\d+'
-                    if (-not $exact) {
-                      # Ranged nuspec versions carry no exact package to read a licence from:
-                      # resolve the restored exact version instead of shipping licence-less
-                      # (round-16 F16-OPS-02; the library is multi-target, so any TFM entry in
-                      # the assets graph names the same restored version).
-                      $assetsPath = 'src/Crystal.UI/obj/project.assets.json'
-                      if (-not (Test-Path $assetsPath)) { throw "SBOM: ranged dependency $depId ($depVersion) cannot be resolved - project.assets.json not found (was restore run?)" }
-                      $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
-                      $libKey = @($assets.libraries.PSObject.Properties.Name) | Where-Object { $_ -like "$depId/*" } | Select-Object -First 1
-                      if (-not $libKey) { throw "SBOM: ranged dependency $depId ($depVersion) not found in the restored assets graph - refusing to ship it licence-less" }
-                      $depVersion = $libKey.Substring($libKey.IndexOf('/') + 1)
-                    }
+                    # Resolve through the restored assets graph for every dependency
+                    # (round-19 F19-OPS-02): a nuspec version is a minimum range, not an
+                    # exact package, even when it happens to look exact. Exactly one
+                    # distinct restored version per id must exist across all TFMs.
+                    $assetsPath = 'src/Crystal.UI/obj/project.assets.json'
+                    if (-not (Test-Path $assetsPath)) { throw "SBOM: dependency $depId ($depVersion) cannot be resolved - project.assets.json not found (was restore run?)" }
+                    $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
+                    $libVersions = @($assets.libraries.PSObject.Properties.Name) | Where-Object { $_ -like "$depId/*" } | ForEach-Object { $_.Substring($_.IndexOf('/') + 1) } | Sort-Object -Unique
+                    if ($libVersions.Count -ne 1) { throw "SBOM: dependency $depId ($depVersion) resolves to $($libVersions.Count) distinct restored versions [$($libVersions -join ', ')] - refusing to guess an exact version" }
+                    $depVersion = $libVersions[0]
+                    if ($depVersion -notmatch '^\d+\.\d+\.\d+$') { throw "SBOM: dependency $depId resolved to a non-exact version '$depVersion' - refusing to ship it" }
                     $purl = "pkg:nuget/$([System.Uri]::EscapeDataString($depId.ToLowerInvariant()))@$([System.Uri]::EscapeDataString($depVersion))"
                     if ($seenPurls.ContainsKey($purl)) { continue }
                     $seenPurls[$purl] = $true
@@ -1002,7 +1061,16 @@ jobs:
                       # no expression/url member on the element. An unmappable licence fails the
                       # step instead of shipping licence-less (no pinned table on this branch).
                       if ($lic -and $lic.type -eq 'expression' -and $lic.InnerText) {
-                        $entry.licenses = @(@{ license = @{ id = $lic.InnerText.Trim() } })
+                        $licText = $lic.InnerText.Trim()
+                        if ($licText -match '^[A-Za-z0-9.-]+$') {
+                          $entry.licenses = @(@{ license = @{ id = $licText } })
+                        }
+                        elseif ($licText -match ' (OR|AND|WITH) ' -or $licText.Contains('(')) {
+                          $entry.licenses = @(@{ expression = $licText })
+                        }
+                        else {
+                          throw "SBOM: dependency $depId licence '$licText' is neither a single SPDX id nor a compound SPDX expression - refusing to ship it licence-less"
+                        }
                       }
                       elseif ($lic) {
                         throw "SBOM: dependency $depId has a '$($lic.type)' licence in its nuspec that this step cannot map to an SPDX id - pin a licence mapping instead of shipping licence-less"
@@ -1011,7 +1079,7 @@ jobs:
                       if ($_.Exception.Message -like 'SBOM:*') { throw }
                       # Exact-version dependencies must carry a licence (round-15 F15-OPS-07):
                       # a failed lookup fails the step instead of shipping licence-less.
-                      # Ranged versions were resolved to exact above (round-16 F16-OPS-02).
+                      # Every version was resolved to exact via the assets graph above (round-19 F19-OPS-02).
                       throw "SBOM: licence lookup failed for exact-version dependency $depId $depVersion - refusing to ship it licence-less: $($_.Exception.Message)"
                     }
                     # A nuspec without a licence element (or with an unmappable one that fell
@@ -1355,6 +1423,28 @@ jobs:
         with:
           name: release-assets
 
+      # Re-assert the exact release asset set after the download (round-19 F19-OPS-03):
+      # pack-build asserted on the producer side; the bytes attested and released here
+      # must still be exactly the four expected files.
+      - name: Assert the exact release asset set (downloaded)
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.pack-build.outputs.version }}
+        run: |
+          $expected = @(
+            "BIMSoftwareDev.Crystal.UI.$env:VERSION.nupkg"
+            "BIMSoftwareDev.Crystal.UI.$env:VERSION.snupkg"
+            "BIMSoftwareDev.Crystal.UI.Templates.$env:VERSION.nupkg"
+            "Crystal.UI-$env:VERSION-sbom.cdx.json"
+          )
+          $actual = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          $extra = @($actual | Where-Object { $_ -notin $expected })
+          $missing = @($expected | Where-Object { $_ -notin $actual })
+          if ($extra.Count -gt 0 -or $missing.Count -gt 0) {
+            throw "release asset set mismatch: extra=[$($extra -join ', ')] missing=[$($missing -join ', ')] (expected exactly: $($expected -join ', '))"
+          }
+          Write-Host "release asset set: exactly the expected $($expected.Count) files"
+
       - name: Attest build provenance (NuGet packages)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
@@ -1409,6 +1499,8 @@ jobs:
       # global-json-file pin below (round-18 F18-OPS-05 follow-up: the first
       # 1.37.3 tag run failed in Setup .NET because this job never checked out).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # This job only runs `dotnet nuget push`, so it pins the SDK through global.json
       # like pack-build instead of floating 8.0.x/10.0.x (round-18 F18-OPS-05). The

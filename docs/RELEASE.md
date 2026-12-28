@@ -23,6 +23,11 @@ The version is the single source of truth in the csprojs; the tag must match it.
 2. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
    visuals, defaults, state, announced text — is a MINOR even for XAML/test-only diffs; PATCH is
    for changes no consumer can observe. Removals go through `[Obsolete]` first.
+   Analyzer-pin duty (round-19 F19-OPS-08): Dependabot coverage of the
+   `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props` is unverified
+   (the root nuget entry is its intended coverage; the dependency-graph snapshots API answered
+   404, so no manifest proof exists). At each release, check nuget.org for a newer analyzer
+   version and bump the pin manually if one exists; do not assume a Dependabot PR will come.
 3. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date

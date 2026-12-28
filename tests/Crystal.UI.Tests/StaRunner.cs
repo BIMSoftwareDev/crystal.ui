@@ -1,6 +1,7 @@
 using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Threading;
+using Xunit;
 
 namespace Crystal.UI.Tests;
 
@@ -28,6 +29,64 @@ internal static class StaRunner
 
         if (error is not null)
             ExceptionDispatchInfo.Capture(error).Throw();
+    }
+
+    /// <summary>Pumps the Dispatcher on a wall-clock budget (round-19 F19-QA-03): a pure
+    /// frame-count budget elapses in ~0 ms of real time and outruns conditions gated on
+    /// timers or Task.Delay, so the deadline is wall-clock (15 s, generous frame cap).</summary>
+    public static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
+    {
+        var frame = new DispatcherFrame();
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        for (var i = 0; i < 5000 && !condition() && DateTime.UtcNow < deadline; i++)
+        {
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+            if (!condition())
+                System.Threading.Thread.Sleep(5);
+        }
+
+        Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
+    }
+
+    /// <summary>Pumps a fixed number of Background frames (settle waits; round-19 F19-QA-03:
+    /// the one shared implementation, replacing the per-file copies).</summary>
+    public static void PumpFrames(int count)
+    {
+        var frame = new DispatcherFrame();
+        var remaining = count;
+        void Tick()
+        {
+            if (--remaining <= 0)
+            {
+                frame.Continue = false;
+                return;
+            }
+
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+        }
+
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+        Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>Pumps a fixed number of Background passes, optionally acting after each pass
+    /// (round-19 F19-QA-03: the one shared implementation).</summary>
+    public static void PumpBackgroundPasses(int passes, Action? afterPass = null)
+    {
+        for (var i = 0; i < passes; i++)
+        {
+            var frame = new DispatcherFrame();
+            Dispatcher.CurrentDispatcher.BeginInvoke(
+                DispatcherPriority.Background,
+                () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+            frame.Continue = true;
+            afterPass?.Invoke();
+        }
     }
 
     private static Dispatcher Start()

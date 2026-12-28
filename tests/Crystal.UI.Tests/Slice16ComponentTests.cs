@@ -145,20 +145,6 @@ public class Slice16ComponentTests
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     private static DialogHost RealizeDialogHost(DialogHost host)
     {
@@ -238,7 +224,7 @@ public class Slice16ComponentTests
         window.Show();
         window.Activate();
         tabs.UpdateLayout();
-        PumpUntil(() => first.IsLoaded && second.IsLoaded, "tabs are realized");
+        StaRunner.PumpUntil(() => first.IsLoaded && second.IsLoaded, "tabs are realized");
         return (window, tabs, first, second);
     }
 
@@ -494,9 +480,9 @@ public class Slice16ComponentTests
             var control = new DialogHostControl { AcceptCommand = stub };
             var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
 
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
             InvokeDialogControlMethod(control, "AcceptButtonClick");
-            PumpUntil(() => showTask.IsCompleted, "the show completes after the accepted close");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes after the accepted close");
 
             Assert.Equal(1, stub.ExecuteCount);
             Assert.Equal(true, showTask.Result);
@@ -513,9 +499,9 @@ public class Slice16ComponentTests
             var control = new DialogHostControl { RejectCommand = stub };
             var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
 
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
             InvokeDialogControlMethod(control, "RejectButtonClick");
-            PumpUntil(() => showTask.IsCompleted, "the show completes after the rejected close");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes after the rejected close");
 
             Assert.Equal(1, stub.ExecuteCount);
             Assert.Equal(false, showTask.Result);
@@ -791,8 +777,8 @@ public class Slice16ComponentTests
 
                 layout.UpdateLayout();
                 var showTask = host.ShowInternalAsync(content, null, null, null, CancellationToken.None);
-                PumpUntil(() => host.IsOpen, "the dialog opens");
-                PumpUntil(
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
+                StaRunner.PumpUntil(
                     () => IsInside(Keyboard.FocusedElement as UIElement, content),
                     "the dialog content receives focus after open");
 
@@ -806,12 +792,12 @@ public class Slice16ComponentTests
                 host.Template = template;
                 host.ApplyTemplate();
 
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => IsInside(Keyboard.FocusedElement as UIElement, content),
                     "the dialog content is refocused after the template reapplies");
 
                 host.CurrentSession!.Close();
-                PumpUntil(() => showTask.IsCompleted, "the show completes after the close");
+                StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes after the close");
             }
             finally
             {
@@ -892,7 +878,7 @@ public class Slice16ComponentTests
 
             tree.BindableSelectedItem = absent;
 
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => AllCollapsed(tree) && ReferenceEquals(tree.BindableSelectedItem, absent),
                 "the frontier expansion is restored while the pending target stays armed");
             Assert.Null(tree.SelectedItem);
@@ -946,17 +932,17 @@ public class Slice16ComponentTests
             window.Show();
             try
             {
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => icon.IsLoaded && SpinIconSubscribedToMotionEvent(icon),
                     "the spinning icon subscribes while loaded");
 
                 panel.Children.Remove(icon);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => !SpinIconSubscribedToMotionEvent(icon),
                     "the unloaded spinning icon detaches from the static motion event");
 
                 panel.Children.Add(icon);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => icon.IsLoaded && SpinIconSubscribedToMotionEvent(icon),
                     "the reloaded spinning icon re-subscribes");
             }
@@ -986,7 +972,7 @@ public class Slice16ComponentTests
             try
             {
                 snackbar.SetCurrentValue(Snackbar.IsActiveProperty, true);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => Equals(message.Title, "Bound title"),
                     "the bound title is restored after the announcement cycle");
 
@@ -1424,24 +1410,24 @@ public class Slice16ComponentTests
             window.Activate();
             try
             {
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => box.IsLoaded && box.Template?.FindName(PopupBox.PopupPartName, box) is not null,
                     "the popup part is realized");
 
                 box.PopupMode = PopupBoxPopupMode.Click;
                 box.IsPopupOpen = true;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(Mouse.Captured, box),
                     "click mode captures the mouse while open");
 
                 box.PopupMode = PopupBoxPopupMode.MouseOver;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => !ReferenceEquals(Mouse.Captured, box),
                     "switching away from click mode releases the capture");
                 Assert.True(box.IsPopupOpen, "the popup is still open for the switch back");
 
                 box.PopupMode = PopupBoxPopupMode.Click;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(Mouse.Captured, box),
                     "switching back to click mode while open captures again");
             }
@@ -1527,14 +1513,14 @@ public class Slice16ComponentTests
             window.Activate();
             try
             {
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => navigation.IsLoaded && navigation.MaterializedCount == 1,
                     "the loaded navigation materializes the initial items");
                 var initCountAfterLoad = navigation.InitCount;
                 Assert.True(initCountAfterLoad > 0);
 
                 panel.Children.Remove(navigation);
-                PumpUntil(() => !navigation.IsLoaded, "the navigation unloads");
+                StaRunner.PumpUntil(() => !navigation.IsLoaded, "the navigation unloads");
 
                 navigation.Items = new System.Collections.ObjectModel.ObservableCollection<INavigationItem>
                 {
@@ -1545,7 +1531,7 @@ public class Slice16ComponentTests
                 Assert.Equal(1, navigation.MaterializedCount);
 
                 panel.Children.Add(navigation);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => navigation.IsLoaded && navigation.MaterializedCount == 2,
                     "the reloaded navigation materializes the current items");
             }

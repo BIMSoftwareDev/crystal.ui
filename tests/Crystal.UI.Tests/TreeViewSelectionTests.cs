@@ -48,34 +48,7 @@ public class TreeViewSelectionTests
         public override string ToString() => Name;
     }
 
-    private static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
 
-        Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
-    }
-
-    private static void PumpBackgroundPasses(int passes, Action? afterPass = null)
-    {
-        for (var i = 0; i < passes; i++)
-        {
-            var frame = new DispatcherFrame();
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-            afterPass?.Invoke();
-        }
-    }
 
     private static CrystalTreeView Realize(CrystalTreeView tree)
     {
@@ -130,7 +103,7 @@ public class TreeViewSelectionTests
 
             tree.BindableSelectedItem = leaf;
 
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),
                 "the deep item becomes selected after its collapsed ancestors expand",
                 () =>
@@ -152,14 +125,14 @@ public class TreeViewSelectionTests
             Realize(tree);
 
             TreeViewItem? rootContainer = null;
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem) is not null,
                 "the root container is realized");
 
             TreeViewItemAssist.SetIsChecked(rootContainer!, true);
             rootContainer!.IsExpanded = true;
 
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => rootContainer.ItemContainerGenerator.ContainerFromItem(child) is TreeViewItem childContainer &&
                       TreeViewItemAssist.GetIsChecked(childContainer) == true,
                 "the pending cascade reaches the child once its container generates");
@@ -184,10 +157,10 @@ public class TreeViewSelectionTests
             TreeViewItem? rootBContainer = null;
             TreeViewItem? childAContainer = null;
             TreeViewItem? childBContainer = null;
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (rootAContainer = treeA.ItemContainerGenerator.ContainerFromItem(rootA) as TreeViewItem) is not null,
                 "tree A root container is realized");
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (rootBContainer = treeB.ItemContainerGenerator.ContainerFromItem(rootB) as TreeViewItem) is not null,
                 "tree B root container is realized");
 
@@ -195,11 +168,11 @@ public class TreeViewSelectionTests
             rootBContainer!.IsExpanded = true;
             treeA.UpdateLayout();
             treeB.UpdateLayout();
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (childAContainer = rootAContainer!.ItemContainerGenerator.ContainerFromItem(childA) as TreeViewItem) is not null,
                 "tree A child container is realized",
                 () => $"rootAExpanded={rootAContainer!.IsExpanded} rootAGen={rootAContainer.ItemContainerGenerator.Status} rootAItems={rootAContainer.Items.Count} childA={(rootAContainer.ItemContainerGenerator.ContainerFromItem(childA) is null ? "none" : "ok")} rootBExpanded={rootBContainer!.IsExpanded}");
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (childBContainer = rootBContainer!.ItemContainerGenerator.ContainerFromItem(childB) as TreeViewItem) is not null,
                 "tree B child container is realized");
             Assert.True(TreeViewItemAssist.GetIsChecked(childAContainer!) != true);
@@ -247,11 +220,11 @@ public class TreeViewSelectionTests
             Realize(tree);
 
             tree.BindableSelectedItem = leaf;
-            PumpBackgroundPasses(35);
+            StaRunner.PumpBackgroundPasses(35);
             Assert.Null(tree.SelectedItem);
 
             mid.Children.Add(leaf);
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),
                 "the deep late-arriving item is selected after the exhausted layout passes");
         });
@@ -279,7 +252,7 @@ public class TreeViewSelectionTests
             Realize(tree);
 
             tree.BindableSelectedItem = leaf;
-            PumpUntil(() => ReferenceEquals(tree.SelectedItem, leaf), "the deep item becomes selected");
+            StaRunner.PumpUntil(() => ReferenceEquals(tree.SelectedItem, leaf), "the deep item becomes selected");
 
             var rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem;
             Assert.True(rootContainer!.IsExpanded);
@@ -303,19 +276,19 @@ public class TreeViewSelectionTests
             Realize(tree);
 
             TreeViewItem? rootContainer = null;
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem) is not null,
                 "the root container is realized");
 
             var absent = new Node("absent");
             tree.BindableSelectedItem = absent;
-            PumpBackgroundPasses(35);
+            StaRunner.PumpBackgroundPasses(35);
 
             Assert.Same(absent, tree.BindableSelectedItem);
             Assert.Null(tree.SelectedItem);
 
             tree.BindableSelectedItem = null;
-            PumpBackgroundPasses(2);
+            StaRunner.PumpBackgroundPasses(2);
             Assert.False(rootContainer!.IsExpanded, "clearing the pending selection restores the pre-attempt collapsed state");
         });
     }
@@ -341,14 +314,14 @@ public class TreeViewSelectionTests
             Realize(tree);
 
             tree.BindableSelectedItem = leaf;
-            PumpBackgroundPasses(35);
+            StaRunner.PumpBackgroundPasses(35);
 
             Assert.Same(leaf, tree.BindableSelectedItem);
             Assert.Null(tree.SelectedItem);
 
             root.Children.Add(leaf);
 
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => ReferenceEquals(tree.SelectedItem, leaf),
                 "the armed pending selection picks up the late-arriving item without re-setting the bound value",
                 () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem}");
@@ -386,10 +359,10 @@ public class TreeViewSelectionTests
             {
                 window.Show();
                 window.Activate();
-                PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
+                StaRunner.PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
 
                 tree.BindableSelectedItem = leaf;
-                PumpBackgroundPasses(35);
+                StaRunner.PumpBackgroundPasses(35);
 
                 Assert.Same(leaf, tree.BindableSelectedItem);
                 Assert.Null(tree.SelectedItem);
@@ -397,7 +370,7 @@ public class TreeViewSelectionTests
 
                 tree.ItemsSource = new[] { root2 };
 
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(tree.SelectedItem, leaf),
                     "the armed pending selection expands the replacement source's frontier without re-setting the bound value",
                     () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem} exhausted={PendingFrontierExhausted(tree)}");
@@ -450,10 +423,10 @@ public class TreeViewSelectionTests
             {
                 window.Show();
                 window.Activate();
-                PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
+                StaRunner.PumpUntil(() => tree.IsVisible, "the tree is visible in the shown window");
 
                 tree.BindableSelectedItem = leaf;
-                PumpBackgroundPasses(35);
+                StaRunner.PumpBackgroundPasses(35);
 
                 Assert.Same(leaf, tree.BindableSelectedItem);
                 Assert.Null(tree.SelectedItem);
@@ -466,19 +439,19 @@ public class TreeViewSelectionTests
                 // while the target stays unreachable, so the hook stays armed and
                 // its subscription set is inspectable: the detached first source
                 // must be gone, the replacement must be present.
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => PendingRetryHookSources(tree).Contains(secondSource) && !PendingRetryHookSources(tree).Contains(firstSource),
                     "the fresh pass prunes the detached source and subscribes the replacement");
 
                 // A change on the detached old source must not select anything.
                 firstSource.Add(new MutableNode("stale-root"));
-                PumpBackgroundPasses(10);
+                StaRunner.PumpBackgroundPasses(10);
                 Assert.Null(tree.SelectedItem);
 
                 // The replacement source is still subscribed: adding the path there
                 // earns the selection without re-setting the bound value.
                 root2.Children.Add(mid);
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(tree.SelectedItem, leaf),
                     "the armed pending selection picks up the late-arriving item from the replacement source",
                     () => $"bindable={tree.BindableSelectedItem} selected={tree.SelectedItem} exhausted={PendingFrontierExhausted(tree)}");
@@ -527,12 +500,12 @@ public class TreeViewSelectionTests
             Realize(treeB);
 
             TreeViewItem? foreign = null;
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => (foreign = treeB.ItemContainerGenerator.ContainerFromItem(rootB) as TreeViewItem) is not null,
                 "the foreign container is realized in tree B");
 
             treeA.BindableSelectedItem = foreign;
-            PumpBackgroundPasses(5);
+            StaRunner.PumpBackgroundPasses(5);
 
             Assert.Null(treeA.SelectedItem);
             Assert.Null(treeB.SelectedItem);

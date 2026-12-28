@@ -7,7 +7,9 @@ version on nuget.org cannot pass as a fresh publication. That binding was once p
 unreachable on the happy path (round-17 F17-OPS-01), and only bash -n / pwsh parse covered
 it - these tests extract the exact workflow snippets and replay them offline with stubbed
 transport: matching bytes pass, served-vs-sidecar mismatch fails, local-vs-served mismatch
-fails, and a missing local artifact fails. Run by the pwsh-parse CI job.
+fails, and a missing local artifact fails. Run by the pwsh-parse CI job. The stubs are id-aware (round-19 F19-OPS-06):
+distinct served/sidecar bytes per package id, every requested id recorded and asserted
+in order, and the index-never-lists-the-version liveness branch replayed on both shells.
 """
 from __future__ import annotations
 
@@ -88,41 +90,56 @@ def _sidecar(data: bytes) -> str:
     return base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
 
 
-def _make_case(case_dir: Path, *, served: bytes, sidecar_for: bytes, local: bytes | None) -> None:
-    (case_dir / "served").write_bytes(served)
-    (case_dir / "sidecar").write_text(_sidecar(sidecar_for), encoding="ascii")
-    if local is not None:
-        artifacts = case_dir / "artifacts"
-        artifacts.mkdir()
-        for pkg_id in IDS:
-            (artifacts / f"{pkg_id}.{VERSION}.nupkg").write_bytes(local)
+def _per_id(value, pkg_id):
+    return value[pkg_id] if isinstance(value, dict) else value
+
+
+def _make_case(case_dir: Path, *, served, sidecar_for, local, index_versions=None) -> None:
+    for pkg_id in IDS:
+        (case_dir / f"served-{pkg_id}").write_bytes(_per_id(served, pkg_id))
+        (case_dir / f"sidecar-{pkg_id}").write_text(_sidecar(_per_id(sidecar_for, pkg_id)), encoding="ascii")
+    versions = [VERSION] if index_versions is None else index_versions
+    (case_dir / "index-versions").write_text(",".join(f'"{v}"' for v in versions), encoding="ascii")
+    artifacts = case_dir / "artifacts"
+    artifacts.mkdir()
+    for pkg_id in IDS:
+        data = _per_id(local, pkg_id)
+        if data is not None:
+            (artifacts / f"{pkg_id}.{VERSION}.nupkg").write_bytes(data)
 
 
 # The stub is a bash FUNCTION, not a PATH shim: Git Bash prepends its own /usr/bin to
 # PATH at startup, so a stub `curl` in a prepended directory loses to the real curl
 # (observed in CI: the release-run replay hit nuget.org for real). A function wins.
 CURL_FUNCTION = """curl() {
-  local out="" url="" prev="" a=""
+  local out="" url="" prev="" a="" rest="" pkg_id=""
   for a in "$@"; do
     if [ "$prev" = "-o" ]; then out="$a"; fi
     case "$a" in http*) url="$a" ;; esac
     prev="$a"
   done
   case "$url" in
-    *index.json*) printf '{"versions":["%s"]}' "$STUB_VERSION" ;;
-    *.sha512) cat "$STUB_DIR/sidecar" ;;
-    *) cp "$STUB_DIR/served" "$out" ;;
+    *index.json*) printf '{"versions":[%s]}' "$(cat "$STUB_DIR/index-versions")" ;;
+    *.sha512)
+      rest="${url##*flatcontainer/}"; pkg_id="${rest%%/*}"
+      printf '%s\n' "$pkg_id" >> "$STUB_DIR/requested.log"
+      cat "$STUB_DIR/sidecar-$pkg_id" ;;
+    *)
+      rest="${url##*flatcontainer/}"; pkg_id="${rest%%/*}"
+      printf '%s\n' "$pkg_id" >> "$STUB_DIR/requested.log"
+      cp "$STUB_DIR/served-$pkg_id" "$out" ;;
   esac
 }
+sleep() { :; }
 """
 
 
 @unittest.skipUnless(BASH_EXE, "bash not available")
 class PublishBashBindingReplayTests(unittest.TestCase):
-    def _run(self, *, served, sidecar_for, local):
+    def _run(self, *, served, sidecar_for, local, index_versions=None):
         with tempfile.TemporaryDirectory() as td:
             case_dir = Path(td)
-            _make_case(case_dir, served=served, sidecar_for=sidecar_for, local=local)
+            _make_case(case_dir, served=served, sidecar_for=sidecar_for, local=local, index_versions=index_versions)
             for pkg_id in IDS:
                 try:
                     Path(f"/tmp/{pkg_id}.{VERSION}.nupkg").unlink()
@@ -133,37 +150,48 @@ class PublishBashBindingReplayTests(unittest.TestCase):
             env["STUB_VERSION"] = VERSION
             env["STUB_DIR"] = str(case_dir).replace(chr(92), "/")
             result = subprocess.run(
-                [BASH_EXE, "-c", CURL_FUNCTION + _extract_bash_snippet()],
+                [BASH_EXE, "-c", "set -euo pipefail\n" + CURL_FUNCTION + _extract_bash_snippet()],
                 cwd=str(case_dir), env=env, capture_output=True, text=True, timeout=120)
-            try:
-                Path(f"/tmp/{IDS[0]}.{VERSION}.nupkg").unlink()
-            except FileNotFoundError:
-                pass
-            return result
+            for pkg_id in IDS:
+                try:
+                    Path(f"/tmp/{pkg_id}.{VERSION}.nupkg").unlink()
+                except FileNotFoundError:
+                    pass
+            log = case_dir / "requested.log"
+            requested = log.read_text(encoding="ascii").splitlines() if log.exists() else []
+            return result, requested
 
     def test_bash_binding_accepts_matching_bytes(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=SERVED)
+        served = {IDS[0]: SERVED + IDS[0].encode(), IDS[1]: SERVED + IDS[1].encode()}
+        result, requested = self._run(served=served, sidecar_for=served, local=served)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(requested, [IDS[0], IDS[0], IDS[1], IDS[1]])
 
     def test_bash_binding_rejects_sidecar_mismatch(self):
-        result = self._run(served=SERVED, sidecar_for=OTHER, local=SERVED)
+        result, _requested = self._run(served=SERVED, sidecar_for=OTHER, local=SERVED)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("package hash mismatch", result.stdout + result.stderr)
 
     def test_bash_binding_rejects_local_mismatch(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=OTHER)
+        result, _requested = self._run(served=SERVED, sidecar_for=SERVED, local=OTHER)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("different bytes than the release asset", result.stdout + result.stderr)
 
     def test_bash_binding_rejects_missing_local_artifact(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=None)
+        result, _requested = self._run(served=SERVED, sidecar_for=SERVED, local=None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("not found in artifacts", result.stdout + result.stderr)
 
+    def test_bash_binding_rejects_unlisted_version(self):
+        result, requested = self._run(served=SERVED, sidecar_for=SERVED, local=SERVED, index_versions=[])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not list version", result.stdout + result.stderr)
+        self.assertEqual(requested, [])
+
 
 PWSH_HARNESS = """$ErrorActionPreference = 'Stop'
-function Invoke-RestMethod { param($Uri, $TimeoutSec) if ($Uri -like '*index.json') { return [pscustomobject]@{ versions = @($env:STUB_VERSION) } } elseif ($Uri -like '*.sha512') { return (Get-Content -Raw (Join-Path $env:STUB_DIR 'sidecar')).Trim() } else { throw "unexpected uri $Uri" } }
-function Invoke-WebRequest { param($Uri, $OutFile, $TimeoutSec) Copy-Item (Join-Path $env:STUB_DIR 'served') $OutFile -Force }
+function Invoke-RestMethod { param($Uri, $TimeoutSec) if ($Uri -like '*index.json') { $versions = @(); if ($env:STUB_INDEX_VERSIONS) { $versions = @($env:STUB_INDEX_VERSIONS -split ';') }; return [pscustomobject]@{ versions = $versions } } elseif ($Uri -like '*.sha512') { $pkgId = ($Uri -split '/')[-3]; Add-Content -Path (Join-Path $env:STUB_DIR 'requested.log') -Value $pkgId; return (Get-Content -Raw (Join-Path $env:STUB_DIR "sidecar-$pkgId")).Trim() } else { throw "unexpected uri $Uri" } }
+function Invoke-WebRequest { param($Uri, $OutFile, $TimeoutSec) $pkgId = ($Uri -split '/')[-3]; Add-Content -Path (Join-Path $env:STUB_DIR 'requested.log') -Value $pkgId; Copy-Item (Join-Path $env:STUB_DIR "served-$pkgId") $OutFile -Force }
 function Start-Sleep { param($Seconds) }
 $env:RUNNER_TEMP = $env:STUB_DIR
 $env:GITHUB_REF_NAME = 'v' + $env:STUB_VERSION
@@ -174,38 +202,50 @@ Write-Host 'REPLAY_OK'
 
 @unittest.skipUnless(shutil.which("pwsh"), "pwsh not available")
 class CiPwshBindingReplayTests(unittest.TestCase):
-    def _run(self, *, served, sidecar_for, local):
+    def _run(self, *, served, sidecar_for, local, index_versions=None):
         with tempfile.TemporaryDirectory() as td:
             case_dir = Path(td)
-            _make_case(case_dir, served=served, sidecar_for=sidecar_for, local=local)
+            _make_case(case_dir, served=served, sidecar_for=sidecar_for, local=local, index_versions=index_versions)
             harness = case_dir / "harness.ps1"
             harness.write_text(PWSH_HARNESS.replace("__SNIPPET__", _extract_pwsh_snippet()), encoding="utf-8")
             env = dict(os.environ)
             env["STUB_VERSION"] = VERSION
+            env["STUB_INDEX_VERSIONS"] = VERSION if index_versions is None else ";".join(index_versions)
             env["STUB_DIR"] = str(case_dir).replace(chr(92), "/")
-            return subprocess.run(
+            result = subprocess.run(
                 ["pwsh", "-NoProfile", "-File", str(harness)],
                 cwd=str(case_dir), env=env, capture_output=True, text=True, timeout=180)
+            log = case_dir / "requested.log"
+            requested = log.read_text(encoding="ascii").splitlines() if log.exists() else []
+            return result, requested
 
     def test_pwsh_binding_accepts_matching_bytes(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=SERVED)
+        served = {IDS[0]: SERVED + IDS[0].encode(), IDS[1]: SERVED + IDS[1].encode()}
+        result, requested = self._run(served=served, sidecar_for=served, local=served)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("REPLAY_OK", result.stdout)
+        self.assertEqual(requested, [IDS[0], IDS[0], IDS[1], IDS[1]])
 
     def test_pwsh_binding_rejects_sidecar_mismatch(self):
-        result = self._run(served=SERVED, sidecar_for=OTHER, local=SERVED)
+        result, _requested = self._run(served=SERVED, sidecar_for=OTHER, local=SERVED)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("package hash mismatch", result.stdout + result.stderr)
 
     def test_pwsh_binding_rejects_local_mismatch(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=OTHER)
+        result, _requested = self._run(served=SERVED, sidecar_for=SERVED, local=OTHER)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("different bytes than the release asset", result.stdout + result.stderr)
 
     def test_pwsh_binding_rejects_missing_local_artifact(self):
-        result = self._run(served=SERVED, sidecar_for=SERVED, local=None)
+        result, _requested = self._run(served=SERVED, sidecar_for=SERVED, local=None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("not found", result.stdout + result.stderr)
+
+    def test_pwsh_binding_rejects_unlisted_version(self):
+        result, requested = self._run(served=SERVED, sidecar_for=SERVED, local=SERVED, index_versions=[])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not list", result.stdout + result.stderr)
+        self.assertEqual(requested, [])
 
 
 if __name__ == "__main__":

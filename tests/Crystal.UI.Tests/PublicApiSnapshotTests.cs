@@ -105,6 +105,7 @@ public class PublicApiSnapshotTests
             }
             if (type.GetCustomAttribute<ObsoleteAttribute>() is not null)
                 sb.Append(ObsoleteSuffix(type));
+            sb.Append(TypeAttributeText(type));
             sb.Append(Lineage(type));
             sb.Append(GenericConstraints(type));
             sb.Append('\n');
@@ -113,14 +114,12 @@ public class PublicApiSnapshotTests
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
             foreach (var ctor in type.GetConstructors(flags).Where(c => c.IsPublic || c.IsFamily || c.IsFamilyOrAssembly))
-            {
-                var prefix = ctor.IsPublic ? "" : ctor.IsFamilyOrAssembly ? "protected internal " : "protected ";
-                members.Add($"  {prefix}ctor ({Parameters(ctor.GetParameters())})");
-            }
+                members.Add(CtorLine(ctor));
 
             foreach (var prop in type.GetProperties(flags))
             {
-                if (!IsVisibleAccessor(prop.GetMethod) && !IsVisibleAccessor(prop.SetMethod))
+                if (!IsVisibleAccessor(prop.GetMethod) && !IsVisibleAccessor(prop.SetMethod)
+                    && !IsExplicitImpl(prop.GetMethod) && !IsExplicitImpl(prop.SetMethod))
                     continue;
 
                 members.Add(PropertyLine(prop));
@@ -153,7 +152,7 @@ public class PublicApiSnapshotTests
                         var metadata = owner is not null && typeof(System.Windows.DependencyObject).IsAssignableFrom(owner)
                             ? dp.GetMetadata(owner)
                             : dp.DefaultMetadata;
-                        value = " = default " + FormatValue(metadata.DefaultValue);
+                        value = " = default " + FormatValue(metadata.DefaultValue) + DpMetadataSegment(dp, metadata);
                     }
                 }
                 var mods = FieldModifierText(field) + ObsoleteSuffix(field);
@@ -171,13 +170,16 @@ public class PublicApiSnapshotTests
 
             foreach (var method in type.GetMethods(flags))
             {
-                if (method.IsSpecialName || !(method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly))
+                // Operators are special-name methods too (round-19 F19-QA-06): render op_*
+                // operators and explicit interface implementations; the accessors the
+                // property/event lines already render stay skipped.
+                var isOperator = method.IsSpecialName && method.Name.StartsWith("op_", StringComparison.Ordinal);
+                var isExplicit = IsExplicitImpl(method);
+                if ((!isOperator && !isExplicit && method.IsSpecialName)
+                    || !(method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly || isOperator || isExplicit))
                     continue;
 
-                var prefix = method.IsPublic ? "" : method.IsFamilyOrAssembly ? "protected internal " : "protected ";
-                var methodMods = ModsOf(method);
-                var mods = (methodMods.Length > 0 ? " " + methodMods : "") + ObsoleteSuffix(method);
-                members.Add($"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}");
+                members.Add(MethodLine(method, isExplicit));
             }
 
             members.Sort(StringComparer.Ordinal);
@@ -221,9 +223,11 @@ public class PublicApiSnapshotTests
     {
         var get = prop.GetMethod;
         var set = prop.SetMethod;
-        var prefix = get?.IsPublic == true || set?.IsPublic == true ? "" : (get?.IsFamilyOrAssembly == true || set?.IsFamilyOrAssembly == true) ? "protected internal " : "protected ";
+        var prefix = IsExplicitImpl(get) || IsExplicitImpl(set) || get?.IsPublic == true || set?.IsPublic == true ? "" : (get?.IsFamilyOrAssembly == true || set?.IsFamilyOrAssembly == true) ? "protected internal " : "protected ";
         var accessors = AccessorText(get) + AccessorText(set);
-        return $"  {prefix}prop{ObsoleteSuffix(prop)} {PropertyTypeText(prop)} {prop.Name} {{{accessors} }}";
+        var indexParameters = prop.GetIndexParameters();
+        var indexText = indexParameters.Length == 0 ? "" : $"[{Parameters(indexParameters)}]";
+        return $"  {prefix}prop{ObsoleteSuffix(prop)} {PropertyTypeText(prop)} {prop.Name}{indexText} {{{accessors} }}";
     }
 
     /// <summary>Property type text: dynamic (seen through the getter's return modifiers) and
@@ -288,22 +292,58 @@ public class PublicApiSnapshotTests
     /// name (their argument list spans the outer parameters too).</summary>
     private static string TypeHeaderName(Type type)
     {
+        if (type.IsNested)
+        {
+            // Each level renders its own parameters (round-19 F19-QA-06) joined with '+'
+            // (the FullName separator, so existing nested headers are unchanged).
+            var levels = new List<Type>();
+            for (var level = type; level is not null; level = level.DeclaringType)
+                levels.Add(level);
+            levels.Reverse();
+
+            var sb = new StringBuilder();
+            if (type.Namespace is not null)
+                sb.Append(type.Namespace).Append('.');
+
+            var consumed = 0;
+            for (var i = 0; i < levels.Count; i++)
+            {
+                if (i > 0)
+                    sb.Append('+');
+
+                var level = levels[i];
+                var segment = level.Name;
+                var segmentTick = segment.IndexOf('`');
+                if (segmentTick >= 0)
+                    segment = segment.Substring(0, segmentTick);
+                sb.Append(segment);
+
+                var own = level.GetGenericArguments().Skip(consumed).ToArray();
+                consumed += own.Length;
+                if (own.Length > 0)
+                    sb.Append('<').Append(string.Join(", ", own.Select(ParameterWithVariance))).Append('>');
+            }
+
+            return sb.ToString();
+        }
+
         var name = type.FullName ?? type.Name;
-        if (!type.IsGenericType || type.IsNested)
+        if (!type.IsGenericType)
             return name;
 
         var tick = name.IndexOf('`');
         if (tick >= 0)
             name = name.Substring(0, tick);
 
-        var parameters = type.GetGenericArguments().Select(p =>
-        {
-            var variance = p.GenericParameterAttributes & GenericParameterAttributes.VarianceMask;
-            var prefix = variance == GenericParameterAttributes.Covariant ? "out "
-                : variance == GenericParameterAttributes.Contravariant ? "in " : "";
-            return prefix + p.Name;
-        });
-        return name + "<" + string.Join(", ", parameters) + ">";
+        return name + "<" + string.Join(", ", type.GetGenericArguments().Select(ParameterWithVariance)) + ">";
+    }
+
+    private static string ParameterWithVariance(Type parameter)
+    {
+        var variance = parameter.GenericParameterAttributes & GenericParameterAttributes.VarianceMask;
+        var prefix = variance == GenericParameterAttributes.Covariant ? "out "
+            : variance == GenericParameterAttributes.Contravariant ? "in " : "";
+        return prefix + parameter.Name;
     }
 
     /// <summary>Generic parameter constraints (round-8 F8-QA-04): dropping a constraint is a binary
@@ -435,10 +475,10 @@ public class PublicApiSnapshotTests
     /// <summary>The snapshot text of one accessor: <c> get;</c> when public, <c> protected get;</c> for an extension point.</summary>
     private static string AccessorText(MethodInfo? accessor)
     {
-        if (!IsVisibleAccessor(accessor))
+        if (!IsVisibleAccessor(accessor) && !IsExplicitImpl(accessor))
             return "";
 
-        var name = accessor!.Name.StartsWith("get_", StringComparison.Ordinal) ? "get" : "set";
+        var name = accessor!.Name.StartsWith("get_", StringComparison.Ordinal) || accessor.Name.Contains(".get_") ? "get" : "set";
         if (name == "set"
             && accessor.ReturnParameter.GetRequiredCustomModifiers().Any(m => m.FullName == "System.Runtime.CompilerServices.IsExternalInit"))
         {
@@ -447,7 +487,7 @@ public class PublicApiSnapshotTests
 
         var mods = ModsOf(accessor);
         var text = (mods.Length > 0 ? mods + " " : "") + name + ";";
-        return accessor.IsPublic ? $" {text}" : accessor.IsFamilyOrAssembly ? $" protected internal {text}" : $" protected {text}";
+        return accessor.IsPublic || IsExplicitImpl(accessor) ? $" {text}" : accessor.IsFamilyOrAssembly ? $" protected internal {text}" : $" protected {text}";
     }
 
     /// <summary>
@@ -462,7 +502,7 @@ public class PublicApiSnapshotTests
             sb.Append(" | base ").Append(TypeName(baseType));
 
         var interfaces = type.GetInterfaces()
-            .Where(i => !IsCoreLibrary(i))
+            .Where(i => !IsCoreLibrary(i) || IsAllowlistedCoreInterface(i))
             .Select(TypeName)
             .Distinct()
             .OrderBy(n => n, StringComparer.Ordinal)
@@ -482,6 +522,157 @@ public class PublicApiSnapshotTests
         var name = type.Assembly.GetName().Name;
         return name == "mscorlib" || name == "System.Runtime" || name == "System.Private.CoreLib" || name == "netstandard";
     }
+
+    /// <summary>Whether a method is an explicit interface implementation (round-19 F19-QA-06):
+    /// private, final, virtual and dotted (InterfaceName.Member).</summary>
+    private static bool IsExplicitImpl(MethodInfo? method)
+        => method is not null && method.IsPrivate && method.IsFinal && method.IsVirtual && method.Name.Contains('.');
+
+    /// <summary>Snapshot line of a constructor (round-19 F19-QA-06): the obsolete marker rides
+    /// the ctor line like every other member (previously dropped).</summary>
+    private static string CtorLine(ConstructorInfo ctor)
+    {
+        var prefix = ctor.IsPublic ? "" : ctor.IsFamilyOrAssembly ? "protected internal " : "protected ";
+        return $"  {prefix}ctor ({Parameters(ctor.GetParameters())}){ObsoleteSuffix(ctor)}";
+    }
+
+    private static string MethodLine(MethodInfo method, bool isExplicit = false)
+    {
+        var prefix = isExplicit || method.IsPublic ? "" : method.IsFamilyOrAssembly ? "protected internal " : "protected ";
+        var methodMods = ModsOf(method);
+        var mods = (methodMods.Length > 0 ? " " + methodMods : "") + ObsoleteSuffix(method);
+        return $"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}";
+    }
+
+    /// <summary>The [dp: ...] metadata segment of a dependency-property field (round-19
+    /// F19-QA-01): FrameworkPropertyMetadata flags plus the changed/coerce callback method
+    /// names, so a metadata flip (BindsTwoWayByDefault, AffectsMeasure, ...) cannot ship
+    /// behind an unchanged snapshot. The classifier strips this segment for break-labelling
+    /// (the snapshot test itself compares it verbatim).</summary>
+    private static string DpMetadataSegment(System.Windows.DependencyProperty dp, System.Windows.PropertyMetadata metadata)
+    {
+        var parts = new List<string>();
+        if (metadata is System.Windows.FrameworkPropertyMetadata framework)
+        {
+            var options = FrameworkFlagsOf(framework);
+            var flags = new List<string>();
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsMeasure)) flags.Add("AffectsMeasure");
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsArrange)) flags.Add("AffectsArrange");
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsRender)) flags.Add("AffectsRender");
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)) flags.Add("BindsTwoWayByDefault");
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.Inherits)) flags.Add("Inherits");
+            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.Journal)) flags.Add("Journal");
+            if (flags.Count > 0)
+                parts.Add(string.Join("+", flags));
+        }
+
+        if (metadata.PropertyChangedCallback is not null)
+            parts.Add("changed=" + CallbackName(metadata.PropertyChangedCallback));
+        if (metadata.CoerceValueCallback is not null)
+            parts.Add("coerce=" + CallbackName(metadata.CoerceValueCallback));
+
+        return parts.Count == 0 ? "" : " [dp: " + string.Join("; ", parts) + "]";
+    }
+
+    /// <summary>The FrameworkPropertyMetadataOptions of a metadata instance (round-19
+    /// F19-QA-01): WPF exposes no getter, so the private options field is read by type -
+    /// the field name is an implementation detail that may differ per runtime.</summary>
+    private static System.Windows.FrameworkPropertyMetadataOptions FrameworkFlagsOf(System.Windows.FrameworkPropertyMetadata metadata)
+    {
+        for (var type = metadata.GetType(); type is not null; type = type.BaseType)
+        {
+            foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
+            {
+                if (field.FieldType == typeof(System.Windows.FrameworkPropertyMetadataOptions)
+                    && field.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions options)
+                {
+                    return options;
+                }
+            }
+        }
+
+        return default;
+    }
+
+    private static string CallbackName(System.Windows.PropertyChangedCallback callback)
+    {
+        var name = callback.Method.Name;
+        // Compiler-generated (lambda) names embed build-specific numbering; pin the shape.
+        return name.StartsWith("<", StringComparison.Ordinal) ? "lambda" : name;
+    }
+
+    private static string CallbackName(System.Windows.CoerceValueCallback callback)
+    {
+        var name = callback.Method.Name;
+        return name.StartsWith("<", StringComparison.Ordinal) ? "lambda" : name;
+    }
+
+    /// <summary>The [dp: ...] segment for a DP field, resolving the registered metadata the
+    /// way the field loop does (owner metadata for DependencyObjects, else DefaultMetadata).</summary>
+    private static string DpMetadataSegmentForField(FieldInfo field)
+    {
+        if (field.GetValue(null) is not System.Windows.DependencyProperty dp)
+            return "";
+
+        var owner = dp.OwnerType;
+        var metadata = owner is not null && typeof(System.Windows.DependencyObject).IsAssignableFrom(owner)
+            ? dp.GetMetadata(owner)
+            : dp.DefaultMetadata;
+        return DpMetadataSegment(dp, metadata);
+    }
+
+    /// <summary>The [attr: ...] segment of a type header (round-19 F19-QA-01): the XAML-facing
+    /// ContentProperty and TypeConverter attributes, whose retargeting is invisible to the
+    /// member snapshot otherwise.</summary>
+    private static string TypeAttributeText(Type type)
+    {
+        var parts = new List<string>();
+        var content = type.GetCustomAttribute<System.Windows.Markup.ContentPropertyAttribute>();
+        if (content is not null)
+        {
+            if (content.Name is not null)
+            {
+                parts.Add($"ContentProperty(\"{content.Name}\")");
+            }
+            else
+            {
+                // PropertyType is absent on the net48 ContentPropertyAttribute (round-19
+                // F19-QA-01 follow-up): read it by reflection where the runtime has it.
+                var propertyType = content.GetType().GetProperty("PropertyType")?.GetValue(content) as Type;
+                parts.Add(propertyType is not null ? $"ContentProperty({TypeName(propertyType)})" : "ContentProperty(unnamed)");
+            }
+        }
+        var converter = type.GetCustomAttribute<System.ComponentModel.TypeConverterAttribute>();
+        if (converter is not null)
+        {
+            var converterType = Type.GetType(converter.ConverterTypeName ?? "");
+            parts.Add($"TypeConverter({(converterType is not null ? TypeName(converterType) : converter.ConverterTypeName)})");
+        }
+
+        return parts.Count == 0 ? "" : " [attr: " + string.Join("; ", parts) + "]";
+    }
+
+    /// <summary>Core-library interfaces pinned in lineage despite TFM drift (round-19
+    /// F19-QA-01): dropping IDisposable from a type must show in the snapshot; the list
+    /// stays to interfaces present on every shipping TFM with identical spelling.</summary>
+    private static bool IsAllowlistedCoreInterface(Type iface)
+    {
+        var key = iface.IsGenericType ? iface.GetGenericTypeDefinition().FullName : iface.FullName;
+        return key is not null && CoreInterfaceAllowlist.Contains(key, StringComparer.Ordinal);
+    }
+
+    private static readonly string[] CoreInterfaceAllowlist =
+    {
+        "System.IDisposable",
+        "System.Collections.IEnumerable",
+        "System.Collections.IEnumerator",
+        "System.Collections.Generic.IEnumerable`1",
+        "System.Collections.Generic.IEnumerator`1",
+        "System.ComponentModel.INotifyPropertyChanged",
+        "System.ComponentModel.INotifyPropertyChanging",
+        "System.IEquatable`1",
+        "System.IComparable`1",
+    };
 
     private static string EnumUnderlyingName(Type type) => type.FullName switch
     {
@@ -655,6 +846,104 @@ public class PublicApiSnapshotTests
         }
     }
 
+    private class FixtureOperators
+    {
+        public static FixtureOperators operator +(FixtureOperators a, FixtureOperators b) => a;
+
+        public static implicit operator int(FixtureOperators a) => 0;
+    }
+
+    private class FixtureIndexer
+    {
+        public int this[int index] => index;
+    }
+
+    private sealed class FixtureExplicit : IFixtureKind
+    {
+        string IFixtureKind.Kind => "";
+    }
+
+    private sealed class FixtureObsoleteCtor
+    {
+        [Obsolete("Use the parameterless constructor.")]
+        public FixtureObsoleteCtor(int value)
+        {
+        }
+
+        public FixtureObsoleteCtor()
+        {
+        }
+    }
+
+    private class FixtureOuter<TOuter>
+    {
+        public sealed class Inner<TInner>
+        {
+        }
+
+        public sealed class Plain
+        {
+        }
+    }
+
+    private sealed class FixtureDpOwner : System.Windows.DependencyObject
+    {
+        public static readonly System.Windows.DependencyProperty FlagsProperty =
+            System.Windows.DependencyProperty.Register(
+                nameof(Flags),
+                typeof(int),
+                typeof(FixtureDpOwner),
+                new System.Windows.FrameworkPropertyMetadata(
+                    0,
+                    System.Windows.FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | System.Windows.FrameworkPropertyMetadataOptions.AffectsMeasure,
+                    OnFlagsChanged,
+                    CoerceFlags));
+
+        public static readonly System.Windows.DependencyProperty PlainProperty =
+            System.Windows.DependencyProperty.Register(nameof(Plain), typeof(int), typeof(FixtureDpOwner), new System.Windows.PropertyMetadata(0));
+
+        private static void OnFlagsChanged(System.Windows.DependencyObject d, System.Windows.DependencyPropertyChangedEventArgs e)
+        {
+        }
+
+        private static object CoerceFlags(System.Windows.DependencyObject d, object value) => value;
+
+        public int Flags
+        {
+            get => (int)GetValue(FlagsProperty);
+            set => SetValue(FlagsProperty, value);
+        }
+
+        public int Plain
+        {
+            get => (int)GetValue(PlainProperty);
+            set => SetValue(PlainProperty, value);
+        }
+    }
+
+    [System.Windows.Markup.ContentProperty(nameof(Title))]
+    [System.ComponentModel.TypeConverter(typeof(FixtureTypeConverter))]
+    private class FixtureAttributed
+    {
+        public string Title { get; set; } = "";
+    }
+
+    private sealed class FixtureTypeConverter : System.ComponentModel.TypeConverter
+    {
+    }
+
+    private sealed class FixtureDisposable : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class FixtureFormattable : IFormattable
+    {
+        public string ToString(string? format, IFormatProvider? formatProvider) => "";
+    }
+
     private static class FixtureMethods
     {
         public static (int A, string B, long C, long D, long E, long F, long G, long H) Eight(
@@ -753,6 +1042,77 @@ public class PublicApiSnapshotTests
         Assert.Equal(DynamicWord, FieldTypeText(FixtureField(statics, nameof(FixtureStatics.Field))));
         Assert.Equal(DynamicWord, PropertyTypeText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Anything))));
         Assert.Equal("(System.Int32 A, System.String B)", PropertyTypeText(FixtureProperty(typeof(FixtureBase), nameof(FixtureBase.Pair))));
+    }
+
+    [Fact]
+    public void Generator_pins_operator_shapes()
+    {
+        var addLine = MethodLine(FixtureMethod(typeof(FixtureOperators), "op_Addition"));
+        Assert.Contains("op_Addition", addLine);
+        Assert.Contains("static", addLine);
+        Assert.Contains("op_Implicit", MethodLine(FixtureMethod(typeof(FixtureOperators), "op_Implicit")));
+    }
+
+    [Fact]
+    public void Generator_pins_indexer_shape()
+    {
+        var line = PropertyLine(FixtureProperty(typeof(FixtureIndexer), "Item"));
+        Assert.Contains("Item[System.Int32 index]", line);
+    }
+
+    [Fact]
+    public void Generator_pins_explicit_impl_shapes()
+    {
+        var prop = typeof(FixtureExplicit)
+            .GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+            .First(p => p.Name.EndsWith(".Kind", StringComparison.Ordinal));
+        var line = PropertyLine(prop);
+        Assert.Contains("IFixtureKind.Kind", line);
+        Assert.Contains("get;", line);
+    }
+
+    [Fact]
+    public void Generator_pins_obsolete_ctor()
+    {
+        var ctor = typeof(FixtureObsoleteCtor).GetConstructor(new[] { typeof(int) })!;
+        Assert.Contains("[obsolete: Use the parameterless constructor.]", CtorLine(ctor));
+    }
+
+    [Fact]
+    public void Generator_pins_nested_generic_header()
+    {
+        Assert.Equal(
+            "Crystal.UI.Tests.FixtureOuter<TOuter>+Inner<TInner>",
+            TypeHeaderName(typeof(FixtureOuter<int>.Inner<string>).GetGenericTypeDefinition()));
+        Assert.Equal(
+            "Crystal.UI.Tests.FixtureOuter<TOuter>+Plain",
+            TypeHeaderName(typeof(FixtureOuter<int>.Plain).GetGenericTypeDefinition()));
+    }
+
+    [Fact]
+    public void Generator_pins_dp_metadata_segment()
+    {
+        var flags = DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.FlagsProperty)));
+        Assert.Contains("BindsTwoWayByDefault", flags);
+        Assert.Contains("AffectsMeasure", flags);
+        Assert.Contains("changed=OnFlagsChanged", flags);
+        Assert.Contains("coerce=CoerceFlags", flags);
+        Assert.Equal("", DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.PlainProperty))));
+    }
+
+    [Fact]
+    public void Generator_pins_type_attribute_segment()
+    {
+        var text = TypeAttributeText(typeof(FixtureAttributed));
+        Assert.Contains("ContentProperty(\"Title\")", text);
+        Assert.Contains("TypeConverter(Crystal.UI.Tests.FixtureTypeConverter)", text);
+    }
+
+    [Fact]
+    public void Generator_pins_core_interface_allowlist()
+    {
+        Assert.Contains("IDisposable", Lineage(typeof(FixtureDisposable)));
+        Assert.DoesNotContain("IFormattable", Lineage(typeof(FixtureFormattable)));
     }
 
     private static string TypeName(Type type)

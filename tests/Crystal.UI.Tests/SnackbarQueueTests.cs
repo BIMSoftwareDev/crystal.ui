@@ -215,46 +215,7 @@ public class SnackbarQueueTests
         Assert.Throws<ArgumentNullException>(() => normal.IsDuplicate(null!));
     }
 
-    private static void PumpFrames(int count)
-    {
-        var frame = new DispatcherFrame();
-        var remaining = count;
-        void Tick()
-        {
-            if (--remaining <= 0)
-            {
-                frame.Continue = false;
-                return;
-            }
 
-            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
-        }
-
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
-        Dispatcher.PushFrame(frame);
-    }
-
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        // Wall-clock budget as well as frames: queue processing involves real timers
-        // (snackbar availability polling), which a pure frame loop can outrun.
-        var frame = new DispatcherFrame();
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        for (var i = 0; i < 500 && !condition() && DateTime.UtcNow < deadline; i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-            if (!condition())
-            {
-                System.Threading.Thread.Sleep(10);
-            }
-        }
-
-        Assert.True(condition(), because);
-    }
 
     private static bool HasText(DependencyObject root, string text)
     {
@@ -289,18 +250,18 @@ public class SnackbarQueueTests
             window.Show();
             try
             {
-                PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
+                StaRunner.PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
 
                 using (queue.PauseScope())
                 {
                     queue.Enqueue("held");
-                    PumpFrames(40);
+                    StaRunner.PumpFrames(40);
 
                     Assert.Single(queue.QueuedMessages);
                     Assert.False(HasText(snackbar, "held"));
                 }
 
-                PumpUntil(() => HasText(snackbar, "held"), "the held message shows once the pause scope is released");
+                StaRunner.PumpUntil(() => HasText(snackbar, "held"), "the held message shows once the pause scope is released");
             }
             finally
             {
@@ -326,14 +287,14 @@ public class SnackbarQueueTests
                 var pause = queue.PauseScope();
                 window.Show();
 
-                PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
-                PumpFrames(60);
+                StaRunner.PumpUntil(() => snackbar.IsLoaded, "the snackbar is loaded");
+                StaRunner.PumpFrames(60);
 
                 Assert.Single(queue.QueuedMessages);
                 Assert.False(HasText(snackbar, "held-race"));
 
                 pause.Dispose();
-                PumpUntil(() => HasText(snackbar, "held-race"), "the held message shows once the pause scope is released");
+                StaRunner.PumpUntil(() => HasText(snackbar, "held-race"), "the held message shows once the pause scope is released");
             }
             finally
             {
@@ -352,11 +313,11 @@ public class SnackbarQueueTests
             var queue = NewQueue(TimeSpan.FromSeconds(30));
             var pause = queue.PauseScope();
             queue.Enqueue("never shown");
-            PumpFrames(20);
+            StaRunner.PumpFrames(20);
 
             queue.Dispose();
 
-            PumpUntil(() => !IsProcessing(queue), "the processing loop exits after dispose while paused");
+            StaRunner.PumpUntil(() => !IsProcessing(queue), "the processing loop exits after dispose while paused");
             pause.Dispose();
         });
     }

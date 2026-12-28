@@ -143,6 +143,146 @@ internal static class VisualScene
         return root;
     }
 
+    /// <summary>Disabled-controls scene: input, choice and button states with IsEnabled off (round-19 F19-QA-05).</summary>
+    public static FrameworkElement BuildDisabled()
+    {
+        var root = new Border
+        {
+            Width = DisabledWidth,
+            Height = DisabledHeight,
+            Padding = new Thickness(20),
+        };
+        root.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+
+        var stack = new StackPanel { Orientation = Orientation.Vertical };
+        root.Child = stack;
+
+        var heading = new TextBlock { Text = "Crystal.UI - disabled" };
+        heading.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBlock.Heading");
+        stack.Children.Add(heading);
+
+        var textBox = new TextBox
+        {
+            Width = 260,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Text = "Duct 200",
+            IsEnabled = false,
+        };
+        TextBoxAssist.SetLabel(textBox, "Element name");
+        stack.Children.Add(textBox);
+
+        var toggles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        toggles.Children.Add(new CheckBox
+        {
+            Content = "Checked",
+            IsChecked = true,
+            IsEnabled = false,
+            Margin = new Thickness(0, 0, 12, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        toggles.Children.Add(new CheckBox
+        {
+            Content = "Unchecked",
+            IsChecked = false,
+            IsEnabled = false,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        stack.Children.Add(toggles);
+
+        var combo = new ComboBox
+        {
+            Width = 200,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            IsEnabled = false,
+        };
+        combo.Items.Add("Revit");
+        combo.Items.Add("IFC");
+        combo.SelectedIndex = 0;
+        stack.Children.Add(combo);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(new Button
+        {
+            Content = "Apply",
+            Style = (Style)root.FindResource("Crystal.Button.Primary"),
+            IsEnabled = false,
+            Margin = new Thickness(0, 0, 8, 0),
+        });
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            Style = (Style)root.FindResource("Crystal.Button.Primary"),
+            IsEnabled = false,
+        });
+        stack.Children.Add(buttons);
+
+        return root;
+    }
+
+    /// <summary>Error-state scene: destructive-accented input border, message and action (round-19 F19-QA-05).</summary>
+    public static FrameworkElement BuildError()
+    {
+        var root = new Border
+        {
+            Width = ErrorWidth,
+            Height = ErrorHeight,
+            Padding = new Thickness(20),
+        };
+        root.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+
+        var stack = new StackPanel { Orientation = Orientation.Vertical };
+        root.Child = stack;
+
+        var heading = new TextBlock { Text = "Crystal.UI - error" };
+        heading.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBlock.Heading");
+        stack.Children.Add(heading);
+
+        var textBox = new TextBox
+        {
+            Width = 260,
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Text = "Duct ##",
+            BorderThickness = new Thickness(2),
+        };
+        TextBoxAssist.SetLabel(textBox, "Element name");
+        textBox.SetResourceReference(TextBox.BorderBrushProperty, CrystalThemeKeys.Brushes.Destructive);
+        stack.Children.Add(textBox);
+
+        var message = new TextBlock
+        {
+            Text = "Element name already exists.",
+            Margin = new Thickness(0, 6, 0, 0),
+        };
+        message.SetResourceReference(TextBlock.ForegroundProperty, CrystalThemeKeys.Brushes.Destructive);
+        stack.Children.Add(message);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+        var delete = new Button
+        {
+            Content = "Delete",
+            Style = (Style)root.FindResource("Crystal.Button.Primary"),
+            Margin = new Thickness(0, 0, 8, 0),
+        };
+        delete.SetResourceReference(Button.ForegroundProperty, CrystalThemeKeys.Brushes.Destructive);
+        buttons.Children.Add(delete);
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            Style = (Style)root.FindResource("Crystal.Button.Primary"),
+        });
+        stack.Children.Add(buttons);
+
+        return root;
+    }
+
+    public const double DisabledWidth = 640;
+    public const double DisabledHeight = 350;
+    public const double ErrorWidth = 640;
+    public const double ErrorHeight = 350;
+
     public const double InputsWidth = 640;
     public const double InputsHeight = 350;
     public const double ContentWidth = 640;

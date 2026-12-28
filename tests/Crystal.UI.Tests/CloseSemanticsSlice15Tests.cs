@@ -56,20 +56,6 @@ public class CloseSemanticsSlice15Tests
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     private static DialogHost RealizeDialogHost(DialogHost host)
     {
@@ -104,7 +90,7 @@ public class CloseSemanticsSlice15Tests
         window.Show();
         window.Activate();
         tabs.UpdateLayout();
-        PumpUntil(() => first.IsLoaded && second.IsLoaded, "tabs are realized");
+        StaRunner.PumpUntil(() => first.IsLoaded && second.IsLoaded, "tabs are realized");
         return (window, tabs, first, second);
     }
 
@@ -368,7 +354,7 @@ public class CloseSemanticsSlice15Tests
             var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
             try
             {
-                PumpUntil(() => host.IsOpen, "the dialog opens");
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 InvokeAccept(control);
                 Pump();
@@ -395,9 +381,9 @@ public class CloseSemanticsSlice15Tests
             var control = new DialogHostControl { AcceptCommand = stub };
             var showTask = host.ShowInternalAsync(control, null, null, null, CancellationToken.None);
 
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
             InvokeAccept(control);
-            PumpUntil(() => showTask.IsCompleted, "the show completes after the accepted close");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes after the accepted close");
 
             Assert.Equal(1, stub.ExecuteCount);
             Assert.Equal(true, showTask.Result);
@@ -417,7 +403,7 @@ public class CloseSemanticsSlice15Tests
             {
                 dialog.Show();
                 dialog.Activate();
-                PumpUntil(() => dialog.IsLoaded && dialog.IsVisible, "the dialog is shown");
+                StaRunner.PumpUntil(() => dialog.IsLoaded && dialog.IsVisible, "the dialog is shown");
 
                 var cancelNext = true;
                 dialog.Closing += (_, args) =>
@@ -441,7 +427,7 @@ public class CloseSemanticsSlice15Tests
                 Assert.Equal(CrystalDialogResult.Canceled, dialog.Result);
 
                 onAccept.Invoke(dialog, null);
-                PumpUntil(() => !dialog.IsVisible, "the second accept closes the dialog");
+                StaRunner.PumpUntil(() => !dialog.IsVisible, "the second accept closes the dialog");
                 Assert.Equal(CrystalDialogResult.Accepted, dialog.Result);
             }
             finally
@@ -492,9 +478,9 @@ public class CloseSemanticsSlice15Tests
                 null,
                 CancellationToken.None);
 
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
             host.CurrentSession!.Close("done");
-            PumpUntil(() => showTask.IsCompleted, "the show completes");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes");
 
             Assert.False(endedInHandler);
             Assert.True(updateOk);
@@ -525,7 +511,7 @@ public class CloseSemanticsSlice15Tests
                 CancellationToken.None);
             try
             {
-                PumpUntil(() => host.IsOpen, "the dialog opens");
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 host.CurrentSession!.Close("first");
                 Pump();
@@ -535,7 +521,7 @@ public class CloseSemanticsSlice15Tests
 
                 veto = false;
                 host.CurrentSession!.Close("second");
-                PumpUntil(() => showTask.IsCompleted, "the second close completes the show");
+                StaRunner.PumpUntil(() => showTask.IsCompleted, "the second close completes the show");
 
                 Assert.Equal("second", showTask.Result);
             }
@@ -567,10 +553,10 @@ public class CloseSemanticsSlice15Tests
                 CancellationToken.None);
             try
             {
-                PumpUntil(() => host.IsOpen, "the dialog opens");
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 host.CurrentSession!.Close("outer");
-                PumpUntil(() => showTask.IsCompleted, "the show completes");
+                StaRunner.PumpUntil(() => showTask.IsCompleted, "the show completes");
 
                 Assert.Equal("inner", showTask.Result);
             }

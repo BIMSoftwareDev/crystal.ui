@@ -49,30 +49,7 @@ namespace Crystal.UI.Converters
         }
 
         private static bool TryConvertToDouble(object? value, CultureInfo culture, out double result)
-        {
-            result = 0.0;
-            if (value is null)
-            {
-                return false;
-            }
-
-            if (value is string text)
-            {
-                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out result)
-                       && !double.IsNaN(result) && !double.IsInfinity(result);
-            }
-
-            try
-            {
-                result = System.Convert.ToDouble(value, culture);
-            }
-            catch (Exception ex) when (ex is FormatException || ex is OverflowException || ex is InvalidOperationException || ex is ArgumentException)
-            {
-                return false;
-            }
-
-            return !double.IsNaN(result) && !double.IsInfinity(result);
-        }
+            => FiniteDoubleParsing.TryParseFinite(value, culture, out result);
 
         /// <summary>
         /// Always does nothing; the conversion is one way only.

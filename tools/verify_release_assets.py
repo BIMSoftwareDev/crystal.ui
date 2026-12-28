@@ -32,12 +32,20 @@ def main() -> int:
     # The SBOM file hashes must match the downloaded packages byte for byte.
     sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
     files = {}
+    seen_refs = set()
     for c in sbom.get('components', []):
+        ref = c.get('bom-ref')
+        if ref is not None:
+            assert ref not in seen_refs, f"duplicate SBOM component bom-ref: {ref}"
+            seen_refs.add(ref)
         if c.get('type') != 'file':
             continue
         hashes = {h.get('alg'): h.get('content') for h in c.get('hashes', [])}
         assert 'SHA-256' in hashes, f"SBOM file component {c.get('name')} has no SHA-256 hash"
+        assert c['name'] not in files, f"duplicate SBOM file component: {c['name']}"
         files[c['name']] = hashes['SHA-256']
+    expected_files = {name for name in digests if not name.endswith('.cdx.json')}
+    assert set(files) == expected_files, f"SBOM file component set mismatch: extra={sorted(set(files)-expected_files)} missing={sorted(expected_files-set(files))}"
     for name, digest in digests.items():
         if name.endswith('.cdx.json'):
             continue

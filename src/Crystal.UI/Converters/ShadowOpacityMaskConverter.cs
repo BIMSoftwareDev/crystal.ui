@@ -17,10 +17,12 @@ namespace Crystal.UI.Converters
 
         // Frozen mask brushes by (width, height, blur radius): a card resize used to rebuild the
         // drawing brush per element per size (round-9 F9-PERF-03). A frozen brush is shareable, so
-        // cards of the same size and elevation reuse one instance; the cache is keyed by exact
-        // doubles (no rounding), so a stale-size mask can never be served. Eviction is LRU
-        // (hit-refresh, round-15 F15-PERF-07): hot sizes survive a long resize instead of
-        // ageing out FIFO; exact-double keys stay (a same-size dedupe, not a resize cache).
+        // cards of the same size and elevation reuse one instance. Sizes are quantized to whole
+        // device pixels (round-19 F19-PERF-05): an interactive drag produces a new fractional
+        // size per frame, and exact-double keys made every frame a cache miss; a mask built for
+        // the rounded size differs from the requested size by under half a pixel, which the blur
+        // makes invisible. Eviction is LRU (hit-refresh, round-15 F15-PERF-07): hot sizes
+        // survive a long resize instead of ageing out FIFO.
         private static readonly Dictionary<(double Width, double Height, double BlurRadius), DrawingBrush> MaskCache = new();
         private static readonly LinkedList<(double Width, double Height, double BlurRadius)> _maskOrder = new();
         private static readonly Dictionary<(double Width, double Height, double BlurRadius), LinkedListNode<(double Width, double Height, double BlurRadius)>> _maskNodes = new();
@@ -75,6 +77,11 @@ namespace Crystal.UI.Converters
             var height = GetValidSize(values[1]);
 
             var blurRadius = dropShadow.BlurRadius;
+
+            // Device-pixel quantization (round-19 F19-PERF-05): the key and the built mask
+            // both use the rounded size, so sub-pixel drag frames hit the cache.
+            width = Math.Round(width);
+            height = Math.Round(height);
 
             var cacheKey = (width, height, blurRadius);
             lock (MaskCache)

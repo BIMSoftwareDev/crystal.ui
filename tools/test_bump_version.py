@@ -123,6 +123,26 @@ class ClassifyTests(unittest.TestCase):
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertEqual(result["deprecated_transitions"], 1)
 
+    def test_dp_metadata_transition_is_clean(self):
+        result = self.classify(self.variant(
+            "  prop System.Boolean Enabled { get; set; }\n",
+            "  prop System.Boolean Enabled { get; set; } [dp: AffectsMeasure; changed=OnEnabled]\n"))
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertEqual(result["removed_names"], [])
+
+    def test_type_attribute_transition_is_clean(self):
+        result = self.classify(self.variant(
+            "type Ns.Widget :: class",
+            "type Ns.Widget [attr: ContentProperty(\"Child\")] :: class"))
+        self.assertFalse(result["breaking"], result["reasons"])
+
+    def test_operator_addition_is_reported_not_breaking(self):
+        result = self.classify(self.variant(
+            "  method System.Void Draw()\n",
+            "  method System.Void Draw()\n  method static Ns.Widget op_Addition(Ns.Widget a, Ns.Widget b)\n"))
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertIn("op_Addition", result["additions"])
+
     def test_obsolete_reword_is_clean_and_not_counted(self):
         old = self.variant("  method System.Void Draw()\n",
                            "  method [obsolete: Use Other. Removal in 2.0.] System.Void Draw()\n")

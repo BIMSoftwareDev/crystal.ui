@@ -33,20 +33,6 @@ public class ComboBoxAssistSearchTests
         return comboBox;
     }
 
-    private static void PumpUntil(System.Func<bool> condition, string because)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     private static void PumpBackground()
     {
@@ -212,25 +198,25 @@ public class ComboBoxAssistSearchTests
             window.Activate();
             try
             {
-                PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
+                StaRunner.PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
                 comboBox.Focus();
 
                 comboBox.IsDropDownOpen = true;
 
                 TextBlock? emptyState = null;
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => (emptyState = FindEmptyState(comboBox)) is not null,
                     "the empty state is realized in the open popup");
 
                 var notFoundText = Crystal.UI.Localization.CrystalStrings.ComboBoxNotFoundText;
-                PumpUntil(() => emptyState!.Text == notFoundText, "the empty state text is bound before typing");
+                StaRunner.PumpUntil(() => emptyState!.Text == notFoundText, "the empty state text is bound before typing");
 
                 ComboBoxAssist.SetSearchText(comboBox, "zzz");
 
                 Assert.Empty(comboBox.Items);
                 Assert.Equal(string.Empty, emptyState.Text);
 
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => emptyState.Visibility == Visibility.Visible && emptyState.Text == notFoundText,
                     "the empty state text is restored on the Background tick");
             }
@@ -256,7 +242,7 @@ public class ComboBoxAssistSearchTests
             window.Activate();
             try
             {
-                PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
+                StaRunner.PumpUntil(() => comboBox.IsLoaded, "the combo box is loaded");
 
                 FrameworkElement? FindNamed(DependencyObject root, string name)
                 {

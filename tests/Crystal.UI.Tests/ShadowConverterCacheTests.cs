@@ -39,4 +39,26 @@ public class ShadowConverterCacheTests
         Assert.Equal(first.BlurRadius, recloned.BlurRadius);
         Assert.NotSame(clonedFirst, recloned);
     }
+
+    /// <summary>Round-19 F19-PERF-05: mask sizes are quantized to whole device pixels, so
+    /// sub-pixel drag frames (100.2 vs 100.4) share one cached brush while a size rounding
+    /// to a different pixel (100.6) builds its own.</summary>
+    [Fact]
+    public void Mask_cache_quantizes_sizes_to_device_pixels()
+    {
+        StaRunner.Run(() =>
+        {
+            ShadowOpacityMaskConverter.ClearMaskCache();
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var first = ShadowOpacityMaskConverter.Instance.Convert(
+                new object[] { 100.2, 50.2, Crystal.UI.Controls.Elevation.Medium }, typeof(System.Windows.Media.Brush), new object(), culture);
+            var sameBucket = ShadowOpacityMaskConverter.Instance.Convert(
+                new object[] { 100.4, 50.4, Crystal.UI.Controls.Elevation.Medium }, typeof(System.Windows.Media.Brush), new object(), culture);
+            Assert.Same(first, sameBucket);
+
+            var otherBucket = ShadowOpacityMaskConverter.Instance.Convert(
+                new object[] { 100.6, 50.2, Crystal.UI.Controls.Elevation.Medium }, typeof(System.Windows.Media.Brush), new object(), culture);
+            Assert.NotSame(first, otherBucket);
+        });
+    }
 }

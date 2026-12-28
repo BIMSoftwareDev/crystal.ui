@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coverage for the Linux LogicTests leg (round-19 F19-QA-07): the pure-logic
+     classes under test are linked INTO this test assembly, so the collector
+     must include the test assembly itself or the report comes back empty. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Include>[Crystal.UI.LogicTests]*</Include>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

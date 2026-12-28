@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -19,11 +20,17 @@ public class VisualRegressionTests
         "showcase" => VisualScene.BuildShowcase(),
         "inputs" => VisualScene.BuildInputs(),
         "content" => VisualScene.BuildContent(),
+        "disabled" => VisualScene.BuildDisabled(),
+        "error" => VisualScene.BuildError(),
         _ => throw new ArgumentOutOfRangeException(nameof(scene), scene, "Unknown visual scene."),
     };
 
+    // net10 renders text slightly differently, so it keeps its own baseline copies
+    // (round-19 F19-QA-05): the net10 leg must match the net10 renders, not ride the
+    // net8 tolerance quietly.
     private static string BaselinesDir =>
-        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
+        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines",
+            Environment.Version.Major >= 10 ? "net10" : "");
 
     /// <summary>
     /// The scene cases: scene, theme variant, DPI. Read by the theory below and by the baseline inventory test,
@@ -39,6 +46,10 @@ public class VisualRegressionTests
         new object[] { "inputs", CrystalThemeVariant.Dark, 96 },
         new object[] { "content", CrystalThemeVariant.Light, 96 },
         new object[] { "content", CrystalThemeVariant.Dark, 96 },
+        new object[] { "disabled", CrystalThemeVariant.Light, 96 },
+        new object[] { "disabled", CrystalThemeVariant.Dark, 96 },
+        new object[] { "error", CrystalThemeVariant.Light, 96 },
+        new object[] { "error", CrystalThemeVariant.Dark, 96 },
     };
 
     /// <summary>The baseline file name of a scene case, without the extension.</summary>

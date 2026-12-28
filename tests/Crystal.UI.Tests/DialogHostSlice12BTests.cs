@@ -37,20 +37,6 @@ public class DialogHostSlice12BTests
         return host;
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     [Fact]
     public void Cancelled_show_is_canceled_not_completed_with_null()
@@ -61,10 +47,10 @@ public class DialogHostSlice12BTests
             using var cts = new CancellationTokenSource();
 
             var showTask = host.ShowInternalAsync("content", null, null, null, cts.Token);
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
             cts.Cancel();
-            PumpUntil(() => showTask.IsCompleted, "the cancelled show completes");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the cancelled show completes");
 
             Assert.True(showTask.IsCanceled);
             Assert.False(host.IsOpen);
@@ -85,7 +71,7 @@ public class DialogHostSlice12BTests
                 null,
                 CancellationToken.None);
 
-            PumpUntil(() => showTask.IsCompleted, "the faulted show completes");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the faulted show completes");
 
             Assert.True(showTask.IsFaulted);
             Assert.Equal("boom", showTask.Exception!.InnerException!.Message);
@@ -106,11 +92,11 @@ public class DialogHostSlice12BTests
                 (_, _) => throw new InvalidOperationException("close-boom"),
                 null,
                 CancellationToken.None);
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
             host.CurrentSession!.Close("done");
-            PumpUntil(() => !host.IsOpen, "the dialog closes despite the throwing closing handler");
-            PumpUntil(() => showTask.IsCompleted, "the show task completes after the close");
+            StaRunner.PumpUntil(() => !host.IsOpen, "the dialog closes despite the throwing closing handler");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show task completes after the close");
 
             Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
             Assert.Equal("done", showTask.Result);
@@ -130,10 +116,10 @@ public class DialogHostSlice12BTests
                 null,
                 (_, _) => throw new InvalidOperationException("closed-boom"),
                 CancellationToken.None);
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
             host.CurrentSession!.Close("done");
-            PumpUntil(() => showTask.IsCompleted, "the show task completes despite the throwing closed handler");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show task completes despite the throwing closed handler");
 
             Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
             Assert.Equal("done", showTask.Result);
@@ -142,9 +128,9 @@ public class DialogHostSlice12BTests
 
             // The host stays reusable: the stranded TCS must not leak into the next show.
             var secondTask = host.ShowInternalAsync("again", null, null, null, CancellationToken.None);
-            PumpUntil(() => host.IsOpen, "the dialog opens again");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens again");
             host.CurrentSession!.Close("two");
-            PumpUntil(() => secondTask.IsCompleted, "the second show completes");
+            StaRunner.PumpUntil(() => secondTask.IsCompleted, "the second show completes");
             Assert.Equal("two", secondTask.Result);
         });
     }
@@ -159,7 +145,7 @@ public class DialogHostSlice12BTests
             var host = Realize(new DialogHost());
 
             DialogHost.OpenDialogCommand.Execute("A", host);
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
             var session = host.CurrentSession;
 
             Assert.False(DialogHost.OpenDialogCommand.CanExecute("B", host));
@@ -198,15 +184,15 @@ public class DialogHostSlice12BTests
                 (_, args) => args.Cancel(),
                 null,
                 CancellationToken.None);
-            PumpUntil(() => host.IsOpen, "the dialog opens");
+            StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
             host.CurrentSession!.Close("vetoed");
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => host.IsOpen && host.CurrentSession is { IsEnded: false },
                 "the dialog stays open after the veto");
 
             host.IsOpen = false;
-            PumpUntil(() => showTask.IsCompleted, "the show task completes on the bypass close");
+            StaRunner.PumpUntil(() => showTask.IsCompleted, "the show task completes on the bypass close");
 
             Assert.True(showTask.Status == TaskStatus.RanToCompletion, $"status={showTask.Status} exception={showTask.Exception}");
             Assert.Null(showTask.Result);
@@ -231,17 +217,17 @@ public class DialogHostSlice12BTests
             window.Activate();
             try
             {
-                PumpUntil(() => button.IsLoaded && host.IsLoaded, "the window content is loaded");
+                StaRunner.PumpUntil(() => button.IsLoaded && host.IsLoaded, "the window content is loaded");
                 button.Focus();
                 Assert.Same(button, System.Windows.Input.Keyboard.FocusedElement);
 
                 var showTask = host.ShowInternalAsync("content", null, null, null, CancellationToken.None);
-                PumpUntil(() => host.IsOpen, "the dialog opens");
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
 
                 panel.Children.Remove(button);
                 host.CurrentSession!.Close("done");
-                PumpUntil(() => showTask.IsCompleted, "the dialog closes after the invoker was removed");
-                PumpUntil(
+                StaRunner.PumpUntil(() => showTask.IsCompleted, "the dialog closes after the invoker was removed");
+                StaRunner.PumpUntil(
                     () => ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, host),
                     "focus falls back to the dialog host");
                 Assert.Same(host, System.Windows.Input.Keyboard.FocusedElement);

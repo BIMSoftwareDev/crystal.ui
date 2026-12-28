@@ -2,8 +2,10 @@
 # (Microsoft.VisualStudio.Threading.Analyzers, inherited by every project): the root "/"
 # entry is its intended coverage (corrected round-16 F16-OPS-05 - the previous "props
 # carries no package references" claim was stale); whether Dependabot resolves a root
-# props pin from that entry is unverified in-repo, and CI's vulnerability scan lists the
-# inherited analyzer per csproj meanwhile. The template projects' Revit API pins are
+# props pin from that entry is still unverified (round-19 F19-OPS-08: the dependency-graph
+# snapshots API answered 404 for this repo, so no manifest proof was available); CI's
+# vulnerability scan lists the inherited analyzer per csproj meanwhile, and the release
+# checklist in docs/RELEASE.md carries the manual bump duty for the pin. The template projects' Revit API pins are
 # covered by the /templates entries (round-15 F15-OPS-13).
 version: 2
 updates:

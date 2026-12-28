@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Crystal.UI.Tests.Visual;
 using Xunit;
 
@@ -57,6 +61,32 @@ public class VisualBaselineDriftTests
         var result = VisualBaseline.CompareFor("views/treeview", expected, 2, 20, actual, 20);
         Assert.True(result.DiffPixels > 0);
         Assert.Contains("strict", result.Alignment);
+    }
+
+    [Fact]
+    public void Height_drift_allowlist_is_exactly_the_treeview_view_cases()
+    {
+        // The allowlist must stay minimal (round-19 F19-QA-05): scanning every committed
+        // views/views-dark baseline id, exactly the two treeview cases may opt into the
+        // height-drift alignment search - a third entry is a deliberate edit here.
+        var root = Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
+        var allowed = new List<string>();
+        foreach (var folder in new[] { "views", "views-dark" })
+        {
+            var directory = Path.Combine(root, folder);
+            foreach (var file in Directory.GetFiles(directory, "*.png"))
+            {
+                var id = folder + "/" + Path.GetFileNameWithoutExtension(file);
+                if (VisualBaseline.HeightDriftAllowedFor(id))
+                {
+                    allowed.Add(id);
+                }
+            }
+        }
+
+        Assert.Equal(
+            new[] { "views-dark/treeview", "views/treeview" },
+            allowed.OrderBy(n => n, StringComparer.Ordinal).ToArray());
     }
 
     [Fact]

@@ -141,16 +141,20 @@ def section(changelog: str, header: str) -> str:
 
 _OBSOLETE_SEGMENT_RE = re.compile(r"\s*\[obsolete: [^\]]*\]")
 _OBSOLETE_CAPTURE_RE = re.compile(r"\[obsolete: ([^\]]*)\]")
+_META_SEGMENT_RE = re.compile(r"\s*\[(?:dp|attr): [^\]]*\]")
 
 
 def _strip_obsolete(line: str) -> str:
-    """Snapshot line without its [obsolete: ...] segment, whitespace-normalized.
+    """Snapshot line without its [obsolete: ...], [dp: ...] and [attr: ...] segments,
+    whitespace-normalized.
 
-    The segment sits mid-line (after the modifiers), so removing it must also
-    collapse the gap it leaves, or a pure deprecation transition reads as a
-    removal plus an addition (round-15 F15-PM-02).
+    The segments sit mid-line (after the modifiers), so removing them must also
+    collapse the gap they leave, or a pure deprecation/metadata transition reads as a
+    removal plus an addition (round-15 F15-PM-02; the [dp:]/[attr:] segments are
+    round-19 F19-QA-01 - the snapshot test compares them verbatim, this strip only
+    governs break-labelling).
     """
-    return " ".join(_OBSOLETE_SEGMENT_RE.sub("", line).split())
+    return " ".join(_META_SEGMENT_RE.sub("", _OBSOLETE_SEGMENT_RE.sub("", line)).split())
 
 
 def _parse_snapshot(text: str):
@@ -164,6 +168,9 @@ def _parse_snapshot(text: str):
             current = lhs.strip()
             if current.startswith("type "):
                 current = current[5:].strip()
+            # Type identity ignores the mid-line segments ([obsolete:]/[attr:] sit in the
+            # LHS), or a pure deprecation/annotation transition reads as remove+add type.
+            current = _strip_obsolete(current)
             headers[current] = rhs
             members.setdefault(current, [])
         elif current is not None and line.strip():

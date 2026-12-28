@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Compiles the UI part of the Revit plugin template (templates/crystal-revit-plugin) for the test host
-       WITHOUT the Revit API: the two views and their code-behind, the view model, the scan stub, the shared
-       theme holder and the window placement. The Revit-only files (PluginApplication, ClashPaneProvider, ClashSearchHandler,
-       PaneIds, RevitThemeSync, ShowClashPaneCommand, NetFrameworkShims) are left out, so the project
-       references the library sources only and the template golden tests can render the views (net8) and the template ViewModel tests execute on the net8 and net10 legs. -->
+  <!-- Compiles the Revit plugin template (templates/crystal-revit-plugin) in full for the test host:
+       every template .cs file is linked, including the Revit-API-facing ones (PluginApplication,
+       ClashPaneProvider, ClashSearchHandler, PaneIds, RevitThemeSync, ShowClashPaneCommand,
+       NetFrameworkShims), against the same reference-only Nice3point Revit API packages and version
+       the template itself uses for the net8/net10 variants (round-19 F19-OPS-07). That keeps the
+       template golden tests rendering the views (net8), the ViewModel tests executing on the net8
+       and net10 legs, and CodeQL analyzing the Revit-facing code instead of skipping it. -->
   <PropertyGroup>
     <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWPF>true</UseWPF>
@@ -22,6 +24,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Same reference-only Revit API packages and version as the template's net8/net10 variants. -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Crystal.UI.Tests" />
   </ItemGroup>
 
@@ -33,6 +41,13 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashCsvExport.cs" Link="ClashCsvExport.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\RaiseOutcome.cs" Link="RaiseOutcome.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\PluginApplication.cs" Link="PluginApplication.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashPaneProvider.cs" Link="ClashPaneProvider.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashSearchHandler.cs" Link="ClashSearchHandler.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\PaneIds.cs" Link="PaneIds.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\RevitThemeSync.cs" Link="RevitThemeSync.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ShowClashPaneCommand.cs" Link="ShowClashPaneCommand.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\NetFrameworkShims.cs" Link="NetFrameworkShims.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />

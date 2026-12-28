@@ -31,6 +31,9 @@ public class BaselineInventoryTests
         "views-dark" => DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
         "samples" => SampleWindowGoldenTests.BaselineNames,
         "template" => TemplateViewGoldenTests.Baselines,
+        "net10" => VisualRegressionTests.Scenes
+            .Select(c => VisualRegressionTests.CaseName((string)c[0], (CrystalThemeVariant)c[1], (int)c[2]))
+            .ToArray(),
         _ => throw new ArgumentOutOfRangeException(nameof(folder), folder, "Unknown golden folder."),
     };
 
@@ -39,7 +42,7 @@ public class BaselineInventoryTests
     // stayed invisible to the pinned test-name gate. The key is short and stable.
     public static IEnumerable<object[]> FolderKeys => new[]
     {
-        "", "views", "views-dark", "samples", "template"
+        "", "views", "views-dark", "samples", "template", "net10"
     }.Select(f => new object[] { f });
 
     // Independent size pins (round-15 F15-QA-09): expected names are derived from the case
@@ -47,7 +50,7 @@ public class BaselineInventoryTests
     // are pinned here separately; growing a folder is a deliberate edit to this table.
     private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)
     {
-        [""] = 8, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2,
+        [""] = 12, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2, ["net10"] = 12,
     };
 
     [Fact]

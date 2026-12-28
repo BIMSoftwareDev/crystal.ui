@@ -37,7 +37,9 @@ def _zip_bytes(names: list[str]) -> bytes:
 
 
 def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0', 'net10.0-windows7.0'),
-                  third_party=THIRD_PARTY, extra_asset=False, corrupt_lib_digest=False) -> None:
+                  third_party=THIRD_PARTY, extra_asset=False, corrupt_lib_digest=False,
+                  corrupt_sbom_hash=False, duplicate_file_component=False,
+                  extra_file_component=False, missing_downloaded=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     payloads = {
@@ -53,6 +55,13 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
         {'type': 'file', 'name': name, 'hashes': [{'alg': 'SHA-256', 'content': digests[name]}]}
         for name in (LIB, SNUPKG, TEMPLATES)
     ]
+    if corrupt_sbom_hash:
+        file_components[0] = {'type': 'file', 'name': LIB, 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]}
+    if duplicate_file_component:
+        file_components.append(dict(file_components[0]))
+    if extra_file_component:
+        file_components.append({'type': 'file', 'name': 'phantom.nupkg',
+                                'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]})
     third = [{'type': 'library', 'bom-ref': ref} for ref in sorted(third_party)]
     sbom = {'components': file_components + third}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
@@ -62,6 +71,8 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
     lines = [f'{name}\tsha256:{digest}' for name, digest in sorted(digests.items())]
     if extra_asset:
         lines.append('BIMSoftwareDev.Crystal.UI.9.9.9.nupkg\tsha256:' + 'a' * 64)
+    if missing_downloaded:
+        (artifacts / LIB).unlink()
     (root / 'release-assets.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
@@ -101,6 +112,26 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(third_party=THIRD_PARTY - {'third-party/inter-font'})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('third-party', result.stderr)
+
+    def test_sbom_hash_mismatch_fails(self):
+        result = self.run_case(corrupt_sbom_hash=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('SBOM hash mismatch', result.stderr)
+
+    def test_duplicate_sbom_file_component_fails(self):
+        result = self.run_case(duplicate_file_component=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('duplicate SBOM file component', result.stderr)
+
+    def test_extra_sbom_file_component_fails(self):
+        result = self.run_case(extra_file_component=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('SBOM file component set mismatch', result.stderr)
+
+    def test_missing_downloaded_asset_fails(self):
+        result = self.run_case(missing_downloaded=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('missing downloaded asset', result.stderr)
 
 
 if __name__ == '__main__':

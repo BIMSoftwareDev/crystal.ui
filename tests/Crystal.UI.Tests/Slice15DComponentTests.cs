@@ -28,20 +28,6 @@ public class Slice15DComponentTests
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, () => { });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        var frame = new DispatcherFrame();
-        for (var i = 0; i < 250 && !condition(); i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 
     private static Border Host(SideNavigation navigation)
     {
@@ -81,7 +67,7 @@ public class Slice15DComponentTests
 
     private static ToggleButton FindToggle(DependencyObject root, INavigationItem item)
     {
-        PumpUntil(
+        StaRunner.PumpUntil(
             () => TryFindToggle(root, item) != null,
             "the navigation item toggle is realized");
         return TryFindToggle(root, item)!;
@@ -163,7 +149,7 @@ public class Slice15DComponentTests
             var host = Host(rail);
 
             var toggle = FindToggle(host, item);
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => AutomationProperties.GetName(toggle) == "Home",
                 "the synthesized string-icon name is applied first");
 
@@ -186,7 +172,7 @@ public class Slice15DComponentTests
             var host = Host(rail);
 
             var toggle = FindToggle(host, item);
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => AutomationProperties.GetName(toggle) == "First label",
                 "the label name is applied first");
 
@@ -217,7 +203,7 @@ public class Slice15DComponentTests
                 Assert.Equal(string.Empty, message.Title);
                 Assert.Equal(string.Empty, message.Content);
 
-                PumpUntil(
+                StaRunner.PumpUntil(
                     () => Equals(message.Title, "Saved") && Equals(message.Content, "Body text"),
                     "the message text is restored after the announcement cycle");
             }

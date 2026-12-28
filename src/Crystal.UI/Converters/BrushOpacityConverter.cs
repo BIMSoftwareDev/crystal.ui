@@ -36,30 +36,7 @@ namespace Crystal.UI.Converters
         }
 
         private static bool TryParseOpacity(object? parameter, out double opacity)
-        {
-            opacity = 0.0;
-            if (parameter is null)
-            {
-                return false;
-            }
-
-            if (parameter is string text)
-            {
-                return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out opacity)
-                       && !double.IsNaN(opacity) && !double.IsInfinity(opacity);
-            }
-
-            try
-            {
-                opacity = System.Convert.ToDouble(parameter, CultureInfo.InvariantCulture);
-            }
-            catch (Exception ex) when (ex is FormatException || ex is OverflowException || ex is InvalidOperationException || ex is ArgumentException)
-            {
-                return false;
-            }
-
-            return !double.IsNaN(opacity) && !double.IsInfinity(opacity);
-        }
+            => FiniteDoubleParsing.TryParseFinite(parameter, CultureInfo.InvariantCulture, out opacity);
 
         /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
         /// <param name="value">The value that the binding target produces.</param>

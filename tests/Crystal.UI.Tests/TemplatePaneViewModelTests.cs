@@ -105,7 +105,7 @@ public class TemplatePaneViewModelTests
         {
             var viewModel = new ClashPaneViewModel();
             var running = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
-            PumpUntil(() => viewModel.IsBusy, "the first search owns the busy state");
+            StaRunner.PumpUntil(() => viewModel.IsBusy, "the first search owns the busy state");
 
             // Duplicate entry (round-12 F12-CON-01): ignored, the runner keeps ownership.
             var duplicate = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
@@ -113,7 +113,7 @@ public class TemplatePaneViewModelTests
             Assert.True(viewModel.IsBusy);
 
             viewModel.CancelSearch();
-            PumpUntil(() => running.IsCompleted, "the cancelled first search finishes");
+            StaRunner.PumpUntil(() => running.IsCompleted, "the cancelled first search finishes");
             Assert.False(viewModel.IsBusy);
             Assert.Equal("Clash search cancelled — no results were updated.", viewModel.Status);
             Assert.Empty(viewModel.Results);
@@ -127,12 +127,12 @@ public class TemplatePaneViewModelTests
         {
             var viewModel = new ClashPaneViewModel();
             var running = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
-            PumpUntil(() => viewModel.IsBusy, "the search owns the busy state");
+            StaRunner.PumpUntil(() => viewModel.IsBusy, "the search owns the busy state");
 
             var window = viewModel.Teardown();
             Assert.Null(window);
 
-            PumpUntil(() => running.IsCompleted, "the torn-down search finishes");
+            StaRunner.PumpUntil(() => running.IsCompleted, "the torn-down search finishes");
             Assert.False(viewModel.IsBusy);
             Assert.Empty(viewModel.Results);
         });
@@ -148,7 +148,7 @@ public class TemplatePaneViewModelTests
             // Entered from a threadpool thread: the construction-captured STA dispatcher
             // is used instead of touching UI-bound state here or stranding busy.
             var running = System.Threading.Tasks.Task.Run(() => viewModel.ExecuteSearchAsync(viewModel.CaptureInput()));
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => running.IsCompleted && !viewModel.IsBusy && viewModel.Status.Contains("complete"),
                 "the off-thread entry completes on the captured dispatcher");
         });
@@ -191,7 +191,7 @@ public class TemplatePaneViewModelTests
             };
 
             viewModel.ScanCommand.Execute(null);
-            PumpUntil(() => viewModel.Status == "Clash search failed — no results were updated.", "the launch fault announces a failure outcome");
+            StaRunner.PumpUntil(() => viewModel.Status == "Clash search failed — no results were updated.", "the launch fault announces a failure outcome");
             Assert.True(mutated);
             Assert.False(viewModel.IsBusy);
         });
@@ -215,11 +215,11 @@ public class TemplatePaneViewModelTests
             };
 
             var running = viewModel.ExecuteSearchAsync(viewModel.CaptureInput());
-            PumpUntil(() => viewModel.IsBusy, "the search owns the busy state");
+            StaRunner.PumpUntil(() => viewModel.IsBusy, "the search owns the busy state");
             Assert.False(viewModel.CanEditInputs);
 
             viewModel.CancelSearch();
-            PumpUntil(() => running.IsCompleted && !viewModel.IsBusy, "the cancelled search releases busy");
+            StaRunner.PumpUntil(() => running.IsCompleted && !viewModel.IsBusy, "the cancelled search releases busy");
             Assert.True(viewModel.CanEditInputs);
             Assert.True(canEditNotifications >= 2);
         });
@@ -247,7 +247,7 @@ public class TemplatePaneViewModelTests
             Assert.False(second.IsTornDown);
 
             second.ScanCommand.Execute(null);
-            PumpUntil(
+            StaRunner.PumpUntil(
                 () => !second.IsBusy && second.Status.Contains("complete"),
                 "the re-armed pane runs a search again");
         });
@@ -401,24 +401,5 @@ public class TemplatePaneViewModelTests
         });
     }
 
-    private static void PumpUntil(Func<bool> condition, string because)
-    {
-        // A real frame pump (like NavigationFunnelTests): same-thread Invoke would run
-        // inline and never drain the queue the async continuations land on. The budget is
-        // time-based, not frame-count-based: the simulated service takes ~2.15 s of real
-        // Task.Delay time, which a few hundred instantly-pumped frames elapse far under.
-        var frame = new DispatcherFrame();
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(15);
-        for (var i = 0; !condition() && DateTime.UtcNow < deadline; i++)
-        {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Background,
-                () => frame.Continue = false);
-            Dispatcher.PushFrame(frame);
-            frame.Continue = true;
-        }
-
-        Assert.True(condition(), because);
-    }
 }
 #endif

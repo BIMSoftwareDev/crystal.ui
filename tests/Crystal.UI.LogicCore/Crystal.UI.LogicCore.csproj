@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure-logic sources under Linux coverage measurement (round-19 F19-QA-07): the
+       template helpers and FiniteDoubleParsing live in this plain net8.0 library, not
+       in the test assembly, so coverlet can instrument them (the collector cannot
+       cover the test assembly itself). Crystal.UI.LogicTests references this project. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>13.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crystal.UI.LogicTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\templates\crystal-revit-plugin\ToleranceValidation.cs" Link="ToleranceValidation.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\ClashCsvExport.cs" Link="ClashCsvExport.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
+    <Compile Include="..\..\templates\crystal-revit-plugin\RaiseOutcome.cs" Link="RaiseOutcome.cs" />
+    <Compile Include="..\..\src\Crystal.UI\Converters\FiniteDoubleParsing.cs" Link="FiniteDoubleParsing.cs" />
+  </ItemGroup>
+
+</Project>

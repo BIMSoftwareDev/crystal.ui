@@ -30,15 +30,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\templates\crystal-revit-plugin\ToleranceValidation.cs" Link="ToleranceValidation.cs" />
+    <ProjectReference Include="..\Crystal.UI.LogicCore\Crystal.UI.LogicCore.csproj" />
     <Compile Include="ToleranceValidationTests.cs" />
-    <Compile Include="..\..\src\Crystal.UI\Converters\FiniteDoubleParsing.cs" Link="FiniteDoubleParsing.cs" />
     <Compile Include="FiniteDoubleParsingTests.cs" />
-    <Compile Include="..\..\templates\crystal-revit-plugin\ClashCsvExport.cs" Link="ClashCsvExport.cs" />
-    <Compile Include="..\..\templates\crystal-revit-plugin\PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
     <Compile Include="ClashCsvExportTests.cs" />
     <Compile Include="PendingRaiseQueueTests.cs" />
-    <Compile Include="..\..\templates\crystal-revit-plugin\RaiseOutcome.cs" Link="RaiseOutcome.cs" />
     <Compile Include="RaiseOutcomeTests.cs" />
     <Compile Include="TemplateHostCompletenessTests.cs" />
     <Compile Include="RevitPluginGuideTests.cs" />

@@ -28,21 +28,15 @@ public sealed class TemplateHostCompletenessTests
     [
     ];
 
-    // Template files deliberately NOT compiled by TemplateHost: Revit-API-bound sources
-    // (the host references no Autodesk.Revit.* assembly) plus the net48-only shims.
+    // Template files deliberately NOT compiled by TemplateHost: none since round-19
+    // F19-OPS-07 - TemplateHost compiles the Revit-facing sources against the same
+    // reference-only Nice3point packages as the template (CodeQL analyzes them too).
     // Relative to the template root.
     private static readonly string[] RevitOnlyFiles =
     [
-        "ClashPaneProvider.cs",
-        "ClashSearchHandler.cs",
-        "NetFrameworkShims.cs",
-        "PaneIds.cs",
-        "PluginApplication.cs",
-        "RevitThemeSync.cs",
-        "ShowClashPaneCommand.cs",
     ];
 
-    // Template helpers linked into LogicTests for plain-net8.0 execution: exactly these,
+    // Template helpers linked into LogicCore (referenced by LogicTests) for plain-net8.0 execution: exactly these,
     // pinned (round-14 F14-QA-01). A new pure helper joins the Linux suite only by being
     // added here deliberately; each pinned helper must also be accounted for in TemplateHost.
     private static readonly string[] PureTemplateHelpers =
@@ -161,20 +155,22 @@ public sealed class TemplateHostCompletenessTests
         var templateDir = Path.Combine(root, "templates", "crystal-revit-plugin");
         var logicDir = Path.Combine(root, "tests", "Crystal.UI.LogicTests");
         var logicProject = Path.Combine(logicDir, "Crystal.UI.LogicTests.csproj");
+        var coreProject = Path.Combine(root, "tests", "Crystal.UI.LogicCore", "Crystal.UI.LogicCore.csproj");
         var hostDir = Path.Combine(root, "tests", "Crystal.UI.TemplateHost");
         var hostProject = Path.Combine(hostDir, "Crystal.UI.TemplateHost.csproj");
 
         // Self-inclusion (round-14 F14-QA-01): both test projects set EnableDefaultItems=false,
         // so a new .cs file in either folder is invisible to every guard unless included.
         AssertSetsEqual("LogicTests", OnDiskRelative(logicDir, "*.cs"), IncludesUnder(logicProject, "Compile", logicDir));
+        AssertSetsEqual("LogicCore", OnDiskRelative(Path.Combine(root, "tests", "Crystal.UI.LogicCore"), "*.cs"), IncludesUnder(coreProject, "Compile", Path.Combine(root, "tests", "Crystal.UI.LogicCore")));
         AssertSetsEqual("TemplateHost (sources)", OnDiskRelative(hostDir, "*.cs"), IncludesUnder(hostProject, "Compile", hostDir));
         AssertSetsEqual("TemplateHost (markup)", OnDiskRelative(hostDir, "*.xaml"), IncludesUnder(hostProject, "Page", hostDir));
 
         // Pure-helper pin: the template files LogicTests executes are exactly the pinned set,
         // and each is accounted for in TemplateHost (linked or Revit-only), never invisible.
-        var logicTemplateLinks = IncludesUnder(logicProject, "Compile", templateDir);
-        Assert.True(logicTemplateLinks.SetEquals(PureTemplateHelpers),
-            $"LogicTests template links differ from the pinned pure-helper set. Linked: [{string.Join(", ", logicTemplateLinks.OrderBy(n => n, StringComparer.Ordinal))}]; pinned: [{string.Join(", ", PureTemplateHelpers)}]");
+        var coreTemplateLinks = IncludesUnder(coreProject, "Compile", templateDir);
+        Assert.True(coreTemplateLinks.SetEquals(PureTemplateHelpers),
+            $"LogicCore template links differ from the pinned pure-helper set. Linked: [{string.Join(", ", coreTemplateLinks.OrderBy(n => n, StringComparer.Ordinal))}]; pinned: [{string.Join(", ", PureTemplateHelpers)}]");
 
         var hostAccounted = IncludesUnder(hostProject, "Compile", templateDir);
         hostAccounted.UnionWith(RevitOnlyFiles);
@@ -195,6 +191,7 @@ public sealed class TemplateHostCompletenessTests
         var root = RepoRoot();
         foreach (var project in new[]
                  {
+                     Path.Combine(root, "tests", "Crystal.UI.LogicCore", "Crystal.UI.LogicCore.csproj"),
                      Path.Combine(root, "tests", "Crystal.UI.LogicTests", "Crystal.UI.LogicTests.csproj"),
                      Path.Combine(root, "tests", "Crystal.UI.TemplateHost", "Crystal.UI.TemplateHost.csproj"),
                  })

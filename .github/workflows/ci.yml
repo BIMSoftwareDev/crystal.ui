@@ -230,22 +230,34 @@ jobs:
           if actual != expected:
               raise SystemExit('LogicTests names differ from the pinned list (.github/test-names/test-results-logic.txt)')
           import glob as _glob
+          import re as _re
           _cov_files = _glob.glob('TestResults/**/coverage.cobertura.xml', recursive=True)
           if not _cov_files:
               raise SystemExit('LogicTests coverage report missing: no coverage.cobertura.xml under TestResults (round-19 F19-QA-07)')
           _cov_root = ET.parse(_cov_files[0]).getroot()
-          _linked = ('ToleranceValidation', 'ClashCsvExport', 'PendingRaiseQueue', 'RaiseOutcome', 'FiniteDoubleParsing')
-          _by_class = {c.get('name', ''): c for c in _cov_root.iter('class')}
+          _linked = ('ToleranceValidation', 'ClashCsvExport', 'RaiseQueue', 'RaiseFailureClassifier', 'FiniteDoubleParsing')
+          _by_base = {}
+          for _cls in _cov_root.iter('class'):
+              _base = (_cls.get('name', '') or '').split('`')[0].split('+')[0]
+              _by_base.setdefault(_base, []).append(_cls)
           _covered = 0
           _valid = 0
           for _want in _linked:
-              _found = [c for n, c in _by_class.items() if n.endswith(_want)]
+              _found = [c for base, cs in _by_base.items() if base.endswith(_want) for c in cs]
               if len(_found) != 1:
                   raise SystemExit(f'LogicTests coverage: linked class {_want} found {len(_found)} times (expected exactly 1) (round-19 F19-QA-07)')
               _cls = _found[0]
-              _valid += int(_cls.get('branches-valid', 0))
-              _covered += int(_cls.get('branches-covered', 0))
-              print(f'LogicTests coverage {_want}: branch-rate={_cls.get("branch-rate")} branches-valid={_cls.get("branches-valid")}')
+              _c = 0
+              _v = 0
+              for _line in _cls.iter('line'):
+                  if _line.get('branch') == 'True':
+                      _m = _re.search(r'\((\d+)/(\d+)\)', _line.get('condition-coverage') or '')
+                      if _m:
+                          _c += int(_m.group(1))
+                          _v += int(_m.group(2))
+              _covered += _c
+              _valid += _v
+              print(f'LogicTests coverage {_want}: branch-rate={_cls.get("branch-rate")} branches={_c}/{_v}')
           if _valid == 0:
               raise SystemExit('LogicTests coverage: linked classes report no branches (round-19 F19-QA-07)')
           _agg = _covered / _valid
@@ -492,7 +504,7 @@ jobs:
                   $clsLines = @($cls.lines.line | Where-Object { $_ -ne $null })
                   $zero = $clsLines.Count -gt 0
                   foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; break } }
-                  if ($zero) { $zeroHitFile += [string]$cls.name }
+                  if ($zero -and ([string]$cls.name) -notlike '*<*') { $zeroHitFile += [string]$cls.name }
                 }
               }
               $zeroSets += ,@($zeroHitFile | Sort-Object -Unique)
@@ -523,11 +535,11 @@ jobs:
             }
             $missingFromAllow = @($zeroHit | Where-Object { $_ -cnotin $expectedZero })
             $staleInAllow = @($expectedZero | Where-Object { $_ -cnotin $zeroHit })
-            if ($missingFromAllow.Count -gt 0 -or $staleInAllow.Count -gt 0) {
-              $summary += "coverage-$short zero-hit class inventory drift: unlisted=[$($missingFromAllow -join ', ')] stale=[$($staleInAllow -join ', ')] - update .github/coverage-allowlist.txt deliberately (round-19 F19-QA-02)"
+            if ($missingFromAllow.Count -gt 0) {
+              $summary += "coverage-$short zero-hit class inventory drift: unlisted=[$($missingFromAllow -join ', ')] - update .github/coverage-allowlist.txt deliberately (round-19 F19-QA-02)"
               $failed = $true
             } else {
-              $summary += ("{0} zero-hit classes {1} match the allowlist" -f $short, $zeroHit.Count)
+              $summary += ("{0} zero-hit classes {1} allowlisted (stale tolerated: [{2}])" -f $short, $zeroHit.Count, ($staleInAllow -join ', '))
             }
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }

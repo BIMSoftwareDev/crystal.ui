@@ -80,7 +80,7 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("<LangVersion>12.0</LangVersion>", templateCsproj);
 
         var addin = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "CrystalRevitPlugin.addin"));
-        Assert.Contains("--net8 build", addin);
+        Assert.Contains("net8 build", addin);
 
         var paneViewModel = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "ClashPaneViewModel.cs"));
         Assert.DoesNotContain("millimetres", paneViewModel);

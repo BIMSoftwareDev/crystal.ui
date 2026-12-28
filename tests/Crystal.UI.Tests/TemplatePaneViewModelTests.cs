@@ -43,7 +43,7 @@ public class TemplatePaneViewModelTests
             var viewModel = new ClashPaneViewModel { Tolerance = tolerance };
 
             Assert.False(viewModel.TryValidateInput());
-            Assert.Equal($"Tolerance must be a finite non-negative number in millimetres, got \"{tolerance}\".", viewModel.Status);
+            Assert.Equal($"Tolerance must be a finite non-negative number in millimeters, got \"{tolerance}\".", viewModel.Status);
         });
     }
 

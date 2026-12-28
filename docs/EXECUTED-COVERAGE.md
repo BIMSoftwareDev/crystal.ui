@@ -26,7 +26,6 @@ Arc
 BadgeAssist
 BadgePlacementMode
 Badged
-BannerAutomationPeer
 BannerClosingEventArgs
 BannerClosingEventHandler
 BannerColor
@@ -196,7 +195,6 @@ TabItemClosedEventArgs
 TabItemClosingEventArgs
 TabItemExAutomationPeer
 TabStripScrollViewer
-TagAutomationPeer
 TagClosingEventArgs
 TagClosingEventHandler
 TagSize

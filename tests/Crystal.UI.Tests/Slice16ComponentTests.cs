@@ -1300,6 +1300,10 @@ public class Slice16ComponentTests
                 Header = new TextBlock { Text = "Saved" },
                 Content = new TextBlock { Text = "Clash search finished" },
             };
+            Assert.IsType<TextBlock>(banner.Header);
+            Assert.IsType<TextBlock>(banner.Content);
+            Assert.Equal("Clash search finished", ((TextBlock)banner.Content).Text);
+
             // Direct peer construction (see the Tag fact above).
             var peer = new BannerAutomationPeer(banner);
             Assert.Equal("Saved: Clash search finished", peer.GetName());

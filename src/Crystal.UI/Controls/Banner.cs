@@ -696,8 +696,18 @@ namespace Crystal.UI.Controls
 
             // Round-18 F18-CMP-09: TextBlock header/content contribute their text, so an
             // element-shaped header or body still announces instead of going unnamed.
-            var header = banner.Header as string ?? (banner.Header as TextBlock)?.Text;
-            var content = banner.Content as string ?? (banner.Content as TextBlock)?.Text;
+            var header = banner.Header switch
+            {
+                string s => s,
+                TextBlock tb => tb.Text,
+                _ => null,
+            };
+            var content = banner.Content switch
+            {
+                string s => s,
+                TextBlock tb => tb.Text,
+                _ => null,
+            };
 
             if (!string.IsNullOrWhiteSpace(header) && !string.IsNullOrWhiteSpace(content))
             {

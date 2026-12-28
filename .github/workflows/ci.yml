@@ -624,10 +624,17 @@ jobs:
           $files = @(Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue) + @(Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue)
           # Fail closed per leg (round-20 F20-OPS-07): perf files vanishing from a leg must
           # fail CI here, not silently stop the PERF record from updating.
-          $missingLegs = @('net8', 'net10', 'net48') | Where-Object { $leg = $_; -not ($files | Where-Object { $_.Name -like "startup-perf-$leg-*" }) }
+          $missingLegs = @('net8', 'net10') | Where-Object { $leg = $_; -not ($files | Where-Object { $_.Name -like "startup-perf-$leg-*" }) }
           if ($missingLegs) {
             throw "startup-perf files missing for leg(s): $($missingLegs -join ', ') - the PERF record would silently stop updating"
           }
+          # net48 emits no startup-perf-*.md files (its leg's collector finds none; the
+          # recorder reads net48 perf values from TRX StdOut), so its fail-closed presence
+          # check is the TRX summary markers instead (round-20 F20-OPS-07).
+          $trx48 = Get-ChildItem TestResults, tests -Recurse -Filter 'test-results-net48.trx' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $trx48) { throw 'startup-perf net48 TRX missing in gates workspace (round-20 F20-OPS-07)' }
+          $trx48Text = Get-Content $trx48.FullName -Raw
+          if ($trx48Text -notmatch 'Icons\.json:' -or $trx48Text -notmatch 'CrystalTheme \+ controls:') { throw 'startup-perf summary lines missing from net48 TRX StdOut (round-20 F20-OPS-07)' }
           "## Startup performance" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($file in $files) {
             "**$($file.BaseName)**" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

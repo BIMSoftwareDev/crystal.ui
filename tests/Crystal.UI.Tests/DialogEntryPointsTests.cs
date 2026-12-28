@@ -111,32 +111,54 @@ public class DialogEntryPointsTests
     {
         StaRunner.Run(() =>
         {
+            // Snapshot-diff search (round-19): only a window that appears after this
+            // call is ours - a stale dialog left by an earlier test must not absorb
+            // the close. Retry the modal close every tick while it stays visible
+            // (DialogResult first, Close as fallback): a single Close attempt raced
+            // the modal loop startup on the net8/net48 hosts and hung them.
+            var before = new System.Collections.Generic.HashSet<Window>();
+            foreach (Window existing in Application.Current!.Windows)
+            {
+                before.Add(existing);
+            }
+
             Window? seen = null;
-            // Wall-clock retry (not an Input attempt count): the modal loop can burn
-            // hundreds of Input turns before the dialog window registers, which
-            // starved the close action and hung the net8/net48 hosts (round-19).
-            var deadline = DateTime.UtcNow.AddSeconds(20);
             var timer = new DispatcherTimer(DispatcherPriority.Normal)
             {
                 Interval = TimeSpan.FromMilliseconds(50),
             };
             timer.Tick += (_, _) =>
             {
-                if (seen is not null || DateTime.UtcNow > deadline)
+                if (seen is null)
+                {
+                    foreach (Window window in Application.Current!.Windows)
+                    {
+                        if (!before.Contains(window) && window.IsVisible)
+                        {
+                            seen = window;
+                            break;
+                        }
+                    }
+
+                    if (seen is null)
+                    {
+                        return;
+                    }
+                }
+
+                if (!seen.IsVisible)
                 {
                     timer.Stop();
                     return;
                 }
 
-                foreach (Window window in Application.Current!.Windows)
+                try
                 {
-                    if (window.GetType().Name.Contains("CrystalDialog"))
-                    {
-                        seen = window;
-                        timer.Stop();
-                        window.Close();
-                        return;
-                    }
+                    seen.DialogResult = false;
+                }
+                catch (InvalidOperationException)
+                {
+                    seen.Close();
                 }
             };
             timer.Start();

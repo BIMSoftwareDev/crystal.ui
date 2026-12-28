@@ -48,7 +48,6 @@ CornerRadiusOffsetConverter
 CountToVisibilityConverter
 CrystalButtonSize
 CrystalDisplayPaletteColor
-CrystalPaletteColor
 CrystalProgressSize
 CrystalProgressVariant
 CrystalTabControl
@@ -83,7 +82,6 @@ DividerLineStyle
 DividerPanel
 DrawerClosedEventArgs
 DrawerClosingEventArgs
-DrawerHostOpenMode
 DrawerOffsetConverter
 DrawerOpenedEventArgs
 Easings
@@ -139,7 +137,6 @@ PackIconKindExtensions
 Paddings
 Palette
 PaletteBrushExtension
-PaletteBrushes
 PasswordBoxAssist
 PopupBoxPlacementMode
 PopupEx

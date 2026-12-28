@@ -47,6 +47,89 @@ public sealed class CSharpLiteralDefaultsTests
         Assert.Equal("40", FieldValue(text, "_shadowFadeTimeSpan"));
     }
 
+    [Fact]
+    public void Motion_literals_whole_src_census_matches_the_pinned_inventory()
+    {
+        // Round-21 F21-DSGN-01: classified whole-src census of every numeric
+        // TimeSpan.FromMilliseconds/FromSeconds literal. Kinds by file: DP-defaults
+        // (ProgressBarAssist, Snackbar.Animation, the DrawerHost static fields and
+        // the field-indirected ExpanderAssist default asserted below),
+        // token-fallbacks (Actionbar, ToolTipAssist, TreeItemsCollapseDecorator,
+        // PopupBox.Placement), feedback-timers (CrystalDialogBase,
+        // DialogHostControlBase.Template) and queue-timers (SnackbarMessageQueue*).
+        // A new numeric literal anywhere fails here until it is classified above.
+        var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        {
+            var normalized = file.Replace('\\', '/');
+            if (normalized.Contains("/obj/") || normalized.Contains("/bin/"))
+                continue;
+
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, @"TimeSpan\.FromMilliseconds\((\d+(?:\.\d+)?)\)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"TimeSpan\.FromSeconds\((\d+(?:\.\d+)?)\)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, true));
+            }
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        Assert.Equal(ExpectedMotionLiterals, found);
+
+        // The field-indirected DP default the regexes above cannot see through:
+        // the identifier inside FrameworkPropertyMetadata must stay wired.
+        var expanderMotion = File.ReadAllText(Path.Combine(root, "Controls", "ExpanderAssist.Motion.cs"));
+        Assert.Contains("FrameworkPropertyMetadata(_defaultAnimationDuration)", expanderMotion);
+    }
+
+    private static string NormalizeMs(string value, bool seconds)
+    {
+        var ms = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture) * (seconds ? 1000.0 : 1.0);
+        return ms.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    [Fact]
+    public void UniformCornerRadius_double_defaults_match_the_pinned_inventory()
+    {
+        // Round-21 F21-DSGN-02: the double-typed UniformCornerRadius population
+        // (validators landed in round-21 slice 21-B) pinned exactly. Classification:
+        // 12.0 literal optical exemptions (ButtonAssist matches no BaseRadius scale
+        // step at the default base 6 and is consciously pinned here; the two dialog
+        // surfaces use the same 12), 8.4 consts coinciding with Crystal.Radius.Xl at
+        // base radius 6 (a retune must update them together), 0 unset-sync defaults,
+        // double.NaN documented unset sentinels (Tag, ExpanderAssist), and
+        // token-linked fields resolved from CrystalTheme.DefaultBaseRadius.
+        var found = Scan(@"(?:DialogContentUniformCornerRadius|PopupUniformCornerRadius|UniformCornerRadius)Property\s*=[\s\S]{0,300}?PropertyMetadata\(\s*([^,)\s]+)");
+        found.Sort(StringComparer.Ordinal);
+        Assert.Equal(ExpectedUniformDefaults, found);
+
+        AssertConst("Card.cs", "_defaultUniformCornerRadius", "8.4");
+        AssertConst("DataGridAssist.cs", "_uniformCornerRadiusDefault", "8.4");
+        AssertConst("Actionbar.cs", "DefaultUniformCornerRadius", "8.4");
+        AssertContains("CrystalWindow.Properties.cs", "_uniformCornerRadiusDefault = CrystalTheme.DefaultBaseRadius");
+        AssertContains("CrystalDialogBase.Properties.cs", "_uniformCornerRadiusDefault = CrystalTheme.DefaultBaseRadius");
+        AssertContains("ButtonAssist.cs", "_defaultCornerRadius = new(CrystalTheme.DefaultBaseRadius)");
+        AssertContains("Tag.cs", "_defaultCornerRadius = new(CrystalTheme.DefaultBaseRadius * 0.8)");
+    }
+
+    private static void AssertConst(string fileName, string field, string expected)
+    {
+        var text = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Crystal.UI", "Controls", fileName));
+        var match = Regex.Match(text, Regex.Escape(field) + @"\s*=\s*([\d.]+)");
+        Assert.True(match.Success, field + " declaration not found in " + fileName);
+        Assert.Equal(expected, match.Groups[1].Value);
+    }
+
+    private static void AssertContains(string fileName, string expected)
+    {
+        var text = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Crystal.UI", "Controls", fileName));
+        Assert.Contains(expected, text);
+    }
+
     private static string FieldValue(string text, string field)
     {
         var match = Regex.Match(text, Regex.Escape(field) + @"\s*=\s*TimeSpan\.FromMilliseconds\((\d+)\)");
@@ -99,6 +182,49 @@ public sealed class CSharpLiteralDefaultsTests
         "Snackbar.Animation.cs=250",
         "Snackbar.Animation.cs=250",
     ];
+
+    private static readonly string[] ExpectedMotionLiterals =
+    {
+        "Actionbar.cs=150",
+        "Actionbar.cs=220",
+        "CrystalDialogBase.cs=1500",
+        "DialogHostControlBase.Template.cs=1500",
+        "DrawerHost.cs=250",
+        "DrawerHost.cs=300",
+        "DrawerHost.cs=40",
+        "ExpanderAssist.cs=200",
+        "PopupBox.Placement.cs=200",
+        "ProgressBarAssist.cs=200",
+        "Snackbar.Animation.cs=250",
+        "Snackbar.Animation.cs=250",
+        "SnackbarMessageQueue.Processing.cs=2000",
+        "SnackbarMessageQueue.cs=1000",
+        "SnackbarMessageQueue.cs=3500",
+        "SnackbarMessageQueue.cs=50",
+        "ToolTipAssist.cs=150",
+        "ToolTipAssist.cs=200",
+        "TreeItemsCollapseDecorator.cs=110",
+        "TreeItemsCollapseDecorator.cs=140",
+        "TreeItemsCollapseDecorator.cs=140",
+        "TreeItemsCollapseDecorator.cs=160",
+    };
+
+    private static readonly string[] ExpectedUniformDefaults =
+    {
+        "Actionbar.Properties.cs=DefaultUniformCornerRadius",
+        "ButtonAssist.cs=12.0",
+        "Card.cs=_defaultUniformCornerRadius",
+        "CrystalDialogBase.Properties.cs=_uniformCornerRadiusDefault",
+        "CrystalWindow.Properties.cs=_uniformCornerRadiusDefault",
+        "DataGridAssist.Properties.cs=_uniformCornerRadiusDefault",
+        "DialogHost.Properties.cs=12.0",
+        "DialogHostControlBase.Properties.cs=12.0",
+        "ExpanderAssist.Properties.cs=double.NaN",
+        "GroupBoxAssist.Properties.cs=0.0",
+        "ListViewAssist.cs=0.0",
+        "PopupBox.Properties.cs=0d",
+        "Tag.Properties.cs=double.NaN",
+    };
 
     private static string RepoRoot()
     {

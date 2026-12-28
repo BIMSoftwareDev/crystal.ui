@@ -87,30 +87,41 @@ namespace Crystal.UI.Controls
 
         private static TimeSpan ResolveOpenAnimationDuration(ToolTip toolTip)
         {
-            var resolved = TryResolveThemeDuration(toolTip);
-            return resolved > TimeSpan.Zero ? resolved : _fallbackOpenDuration;
+            // Round-21 F21-DSGN-01: a zeroed Fast token (reduced motion) is a resolved
+            // zero, not an unresolved resource; only an absent token falls back. The
+            // Lifecycle GetReducedAware wrap stays as defense in depth (now idempotent).
+            return TryResolveThemeDuration(toolTip) ?? _fallbackOpenDuration;
         }
 
         private static TimeSpan ResolveCloseAnimationDuration(ToolTip toolTip)
         {
             var resolved = TryResolveThemeDuration(toolTip);
-            if (resolved > TimeSpan.Zero)
+            if (resolved is null)
             {
-                // Per the shadcn / Material guidelines the closing animation is always a bit faster than the opening one (~70%)
-                return TimeSpan.FromMilliseconds(Math.Max(60.0, resolved.TotalMilliseconds * 0.7));
+                return _fallbackCloseDuration;
             }
 
-            return _fallbackCloseDuration;
+            if (resolved.Value <= TimeSpan.Zero)
+            {
+                // Round-21 F21-DSGN-01: a zeroed token (reduced motion) resolves to zero.
+                return TimeSpan.Zero;
+            }
+
+            // Per the shadcn / Material guidelines the closing animation is always a bit faster than the opening one (~70%)
+            return TimeSpan.FromMilliseconds(Math.Max(60.0, resolved.Value.TotalMilliseconds * 0.7));
         }
 
-        private static TimeSpan TryResolveThemeDuration(ToolTip toolTip)
+        private static TimeSpan? TryResolveThemeDuration(ToolTip toolTip)
         {
             var resource = toolTip.TryFindResource(CrystalThemeKeys.Motion.Fast);
             return resource switch
             {
                 Duration { HasTimeSpan: true } duration => duration.TimeSpan,
+                // Round-21 F21-DSGN-01: distinguishes an absent token (null, the caller
+                // falls back) from a present zeroed token (TimeSpan.Zero, reduced motion).
+                Duration => null,
                 TimeSpan timeSpan => timeSpan,
-                _ => TimeSpan.Zero
+                _ => null
             };
         }
 

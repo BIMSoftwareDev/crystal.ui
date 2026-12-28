@@ -49,7 +49,7 @@
                         <TextBlock x:Name="IntersectionText" Margin="0,0,0,10"
                                    Text="Level 3 · Walls vs Pipes · depth 42 mm"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                        <Border CornerRadius="8" BorderThickness="1" Height="240"
+                        <Border CornerRadius="{DynamicResource Crystal.Radius.Xl}" BorderThickness="1" Height="240"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 Background="{DynamicResource Crystal.Brush.Background.Inset}">
                             <Canvas>

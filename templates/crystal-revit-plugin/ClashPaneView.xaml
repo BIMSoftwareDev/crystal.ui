@@ -81,7 +81,7 @@
                   BorderThickness="1"
                   Padding="6"
                   Background="{DynamicResource Crystal.Brush.Background}"
-                  controls:ListViewAssist.UniformCornerRadius="8">
+                  controls:ListViewAssist.CornerRadius="{DynamicResource Crystal.Radius.Xl}">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="8,6">

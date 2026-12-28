@@ -25,7 +25,7 @@
             </StackPanel>
         </DockPanel>
 
-        <Border DockPanel.Dock="Bottom" CornerRadius="8" Padding="12" Margin="0,12,0,0"
+        <Border DockPanel.Dock="Bottom" CornerRadius="{DynamicResource Crystal.Radius.Xl}" Padding="12" Margin="0,12,0,0"
                 Background="{DynamicResource Crystal.Brush.Accent}"
                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                 BorderThickness="1">

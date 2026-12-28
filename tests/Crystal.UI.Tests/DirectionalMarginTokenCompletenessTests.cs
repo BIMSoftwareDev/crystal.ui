@@ -22,6 +22,75 @@ public class DirectionalMarginTokenCompletenessTests
     private static readonly string[] Sides = ["Left", "Top", "Right", "Bottom"];
     private static readonly string[] Steps = ["Dp2", "Dp6", "Xs", "Sm", "Md", "Lg", "Xl"];
 
+    private static readonly string[] ExpectedMarginPaddingLiterals =
+    [
+        "Actionbar.xaml|Margin|8,0,6,0",
+        "Actionbar.xaml|Margin|8,0,6,0",
+        "Card.xaml|Margin|1",
+        "CheckBox.Primitives.xaml|Margin|-2.5",
+        "CheckBox.Switch.xaml|Margin|-3",
+        "CheckBox.Switch.xaml|Margin|2",
+        "CheckBox.SwitchGH.xaml|Margin|-3",
+        "CheckBox.SwitchGH.xaml|Margin|2",
+        "ComboBox.Template.xaml|Margin|-1",
+        "ComboBox.Template.xaml|Margin|16,20",
+        "ComboBox.Template.xaml|Margin|16,20",
+        "ComboBox.Template.xaml|Margin|4,0,8,0",
+        "ComboBox.Template.xaml|Padding|10,7",
+        "DataGrid.Cells.xaml|Margin|0,3",
+        "DataGrid.Cells.xaml|Margin|4,0,8,0",
+        "DataGrid.Headers.xaml|Margin|-4,0,0,0",
+        "DataGrid.Headers.xaml|Margin|0,0,-4,0",
+        "DataGrid.Headers.xaml|Margin|0,0,3,3",
+        "DataGrid.Headers.xaml|Padding|3,7,4,7",
+        "DataGrid.ScrollViewer.xaml|Padding|24,32",
+        "DataGrid.xaml|Margin|0,3,0,0",
+        "DialogHost.Control.xaml|Margin|0,14,0,0",
+        "DialogHost.Control.xaml|Margin|0,20,0,0",
+        "DialogHost.Control.xaml|Margin|8,-6,-6,0",
+        "Expander.Header.xaml|Margin|1",
+        "Expander.xaml|Margin|1",
+        "GroupBox.xaml|Margin|1",
+        "ListView.Columns.xaml|Padding|3,6,4,6",
+        "ListView.Item.xaml|Margin|-1",
+        "ListView.Item.xaml|Margin|0,6,0,6",
+        "Navigation.xaml|Margin|12,0,12,12",
+        "PasswordBox.Template.xaml|Margin|-1",
+        "RadioButton.Card.xaml|Margin|-2.5",
+        "RadioButton.xaml|Margin|-2.5",
+        "Snackbar.Message.xaml|Margin|0,1,10,0",
+        "Snackbar.Message.xaml|Margin|8,-2,-4,-2",
+        "Snackbar.Parts.xaml|Margin|-2",
+        "Snackbar.xaml|Margin|1",
+        "Snackbar.xaml|Padding|14,10",
+        "Tab.Item.Template.xaml|Margin|0,2,0,6",
+        "Tab.Item.Template.xaml|Margin|6,0,-4,0",
+        "Tab.Parts.xaml|Margin|-1",
+        "Tab.xaml|Margin|0,0,2,4",
+        "Tab.xaml|Margin|0,0,8,4",
+        "Tab.xaml|Margin|2,0,0,4",
+        "Tab.xaml|Margin|4,0,0,4",
+        "Tab.xaml|Margin|8,0,0,4",
+        "Tag.Parts.xaml|Margin|-3",
+        "Tag.Template.xaml|Margin|0,0,5,0",
+        "Tag.Template.xaml|Margin|4,0,-2,0",
+        "Tag.Template.xaml|Margin|5,0,0,0",
+        "TextBox.Template.xaml|Margin|-1",
+        "TextBox.Template.xaml|Margin|1",
+        "ToolTip.xaml|Margin|0,0,8,4",
+        "ToolTip.xaml|Margin|0.5",
+        "ToolTip.xaml|Margin|8,0,0,4",
+        "TreeView.Item.xaml|Margin|0,5,4,5",
+        "Window.Dialog.xaml|Margin|0,0,4,4",
+        "Window.Dialog.xaml|Margin|0,1,8,0",
+        "Window.Dialog.xaml|Margin|0,2,12,0",
+        "Window.Dialog.xaml|Margin|0,20,0,0",
+        "Window.Dialog.xaml|Padding|8 10",
+        "Window.xaml|Margin|0,0,4,4",
+        "Window.xaml|Margin|0,1,0,0",
+        "Window.xaml|Margin|16,0,12,0",
+    ];
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
@@ -370,6 +439,36 @@ public class DirectionalMarginTokenCompletenessTests
     }
 
 
+
+    [Fact]
+    public void Margin_padding_literals_match_the_pinned_optical_nudge_inventory()
+    {
+        // Round-21 F21-DSGN-06: novel-value Margin/Padding literals are a deliberate
+        // optical-nudge class (the token-equal guard above still forces token use
+        // when a literal equals a token value). The nudges themselves are now
+        // pinned exactly: any new or re-valued literal fails here until it is
+        // tokenized or consciously added with a reason.
+        var root = RepoRoot();
+        var found = new List<string>();
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, "\\b(Margin|Padding)=\"([^\"]+)\""))
+            {
+                var value = match.Groups[2].Value;
+                var normalized = NormalizeThickness(value);
+                if (value.Contains('{') || normalized is null || normalized == "0,0,0,0")
+                {
+                    continue;
+                }
+
+                found.Add(Path.GetFileName(file) + "|" + match.Groups[1].Value + "|" + value);
+            }
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        Assert.Equal(ExpectedMarginPaddingLiterals, found);
+    }
 
     [Fact]
     public void CornerRadius_literals_match_the_pinned_optical_exemption_inventory()

@@ -442,6 +442,327 @@ public class ThemeTokenParityTests
 
 
     [Fact]
+    public void Shadow_entries_match_the_pinned_per_scheme_table()
+    {
+        // Round-21 F21-DSGN-04: the five scheme-local shadow entries are pinned
+        // exactly per scheme (colour, blur, direction, opacity, depth). Light and
+        // Dark share the BlurRadius/ShadowDepth ladder and differ in colour and
+        // opacity; HighContrast keeps the ladder with every opacity at zero.
+        Assert.Equal(
+            "#000000|Sm:4,270,0.05,1|Md:10,270,0.07,3|Lg:20,270,0.09,6|Xl:32,270,0.14,10",
+            ShadowTable("Schemes/Light.xaml"));
+        Assert.Equal(
+            "#FFFFFF|Sm:4,270,0.10,1|Md:10,270,0.14,3|Lg:20,270,0.20,6|Xl:32,270,0.26,10",
+            ShadowTable("Schemes/Dark.xaml"));
+        Assert.Equal(
+            "#000000|Sm:4,270,0,1|Md:10,270,0,3|Lg:20,270,0,6|Xl:32,270,0,10",
+            ShadowTable("Schemes/HighContrast.xaml"));
+    }
+
+    private static string ShadowTable(string schemeRelativePath)
+    {
+        var document = XDocument.Load(RepoPaths.ThemesFile(schemeRelativePath));
+        var xamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        var parts = new List<string> { PaletteColors(schemeRelativePath)["Crystal.Shadow.Color"] };
+        foreach (var name in new[] { "Sm", "Md", "Lg", "Xl" })
+        {
+            var element = document.Descendants()
+                .Single(e => e.Name.LocalName == "DropShadowEffect"
+                    && e.Attribute(xamlNamespace + "Key")?.Value == "Crystal.Shadow." + name);
+            string Attr(string localName) => element.Attributes().Single(a => a.Name.LocalName == localName).Value;
+            parts.Add(name + ":" + Attr("BlurRadius") + "," + Attr("Direction") + "," + Attr("Opacity") + "," + Attr("ShadowDepth"));
+        }
+
+        return string.Join("|", parts);
+    }
+
+    [Fact]
+    public void High_contrast_hot_track_gray_text_window_frame_and_control_groups_match_the_documented_table()
+    {
+        // Round-21 F21-DSGN-05: the remaining rows of the HighContrast mapping table
+        // in docs/A11Y-FOCUS.md pinned by exact key group, mirroring the HighlightText
+        // assertion above. A remap in HighContrast.xaml now fails here instead of
+        // silently falsifying the documented row.
+        var highContrast = Colors("Schemes/HighContrast.xaml");
+
+        string[] Group(string systemColor) => highContrast
+            .Where(pair => pair.Value == "{x:Static SystemColors." + systemColor + "Color}")
+            .Select(pair => pair.Key)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Actionbar.Destructive.Foreground",
+            "Crystal.Brush.Chart.2",
+            "Crystal.Brush.Destructive.Text",
+            "Crystal.Brush.Link",
+        }, Group("HotTrack"));
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Actionbar.MutedForeground",
+            "Crystal.Brush.Banner.Description",
+            "Crystal.Brush.Border.Muted",
+            "Crystal.Brush.Chart.4",
+            "Crystal.Brush.Muted.Foreground",
+            "Crystal.Brush.Pale.Foreground",
+            "Crystal.Brush.Palette.Neutral.4",
+            "Crystal.Brush.Palette.Neutral.5",
+            "Crystal.Brush.ScrollBar.Separator",
+            "Crystal.Brush.ScrollBar.Thumb",
+            "Crystal.Brush.ToolTip.MutedForeground",
+        }, Group("GrayText"));
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Accent.Border",
+            "Crystal.Brush.Actionbar.Border",
+            "Crystal.Brush.Banner.Border",
+            "Crystal.Brush.Banner.Done.Filled.Border",
+            "Crystal.Brush.Banner.Done.Subtle.Border",
+            "Crystal.Brush.Banner.Error.Filled.Border",
+            "Crystal.Brush.Banner.Error.Subtle.Border",
+            "Crystal.Brush.Banner.Filled.Border",
+            "Crystal.Brush.Banner.Info.Filled.Border",
+            "Crystal.Brush.Banner.Info.Subtle.Border",
+            "Crystal.Brush.Banner.Success.Filled.Border",
+            "Crystal.Brush.Banner.Success.Subtle.Border",
+            "Crystal.Brush.Banner.Warning.Filled.Border",
+            "Crystal.Brush.Banner.Warning.Subtle.Border",
+            "Crystal.Brush.Border",
+            "Crystal.Brush.Border.Control",
+            "Crystal.Brush.Border.Primary",
+            "Crystal.Brush.Chart.5",
+            "Crystal.Brush.Input",
+            "Crystal.Brush.Sidebar.Border",
+            "Crystal.Brush.Success.Emphasis.Border",
+            "Crystal.Brush.Tag.Coral.Filled.Border",
+            "Crystal.Brush.Tag.Coral.Subtle.Border",
+            "Crystal.Brush.Tag.Destructive.Filled.Border",
+            "Crystal.Brush.Tag.Destructive.Subtle.Border",
+            "Crystal.Brush.Tag.Done.Filled.Border",
+            "Crystal.Brush.Tag.Done.Subtle.Border",
+            "Crystal.Brush.Tag.Filled.Border",
+            "Crystal.Brush.Tag.Orange.Filled.Border",
+            "Crystal.Brush.Tag.Orange.Subtle.Border",
+            "Crystal.Brush.Tag.Outline.Border",
+            "Crystal.Brush.Tag.Pink.Filled.Border",
+            "Crystal.Brush.Tag.Pink.Subtle.Border",
+            "Crystal.Brush.Tag.Primary.Filled.Border",
+            "Crystal.Brush.Tag.Primary.Subtle.Border",
+            "Crystal.Brush.Tag.Subtle.Border",
+            "Crystal.Brush.Tag.Success.Filled.Border",
+            "Crystal.Brush.Tag.Success.Subtle.Border",
+            "Crystal.Brush.Tag.Warning.Filled.Border",
+            "Crystal.Brush.Tag.Warning.Subtle.Border",
+            "Crystal.Brush.ToolTip.Border",
+            "Crystal.Brush.ToolTip.Kbd.Border",
+        }, Group("WindowFrame"));
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Skeleton",
+        }, Group("Control"));
+    }
+
+    [Fact]
+    public void Resolved_brushes_across_all_theme_files_keep_the_light_dark_identical_set_and_high_contrast_diverges()
+    {
+        // Round-21 F21-QA-11: the resolved-parity pin widened from the two scheme
+        // files to every SolidColorBrush definition under Themes. Today every brush
+        // key still lives in the scheme files (asserted below), so the identical set
+        // is the scheme pin's 18; a brush defined outside the schemes enters this
+        // fact instead of escaping it. Code-created brushes are censused separately.
+        var light = ResolvedSolidBrushesEverywhere("Palette/Palette.Light.xaml", "Schemes/Light.xaml");
+        var dark = ResolvedSolidBrushesEverywhere("Palette/Palette.Dark.xaml", "Schemes/Dark.xaml");
+        Assert.Equal(
+            light.Keys.OrderBy(k => k, StringComparer.Ordinal),
+            dark.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        var identical = light.Keys.Where(k => light[k] == dark[k]).OrderBy(k => k, StringComparer.Ordinal).ToArray();
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Banner.Done.Filled.Foreground",
+            "Crystal.Brush.Banner.Error.Filled.Foreground",
+            "Crystal.Brush.Banner.Info.Filled.Foreground",
+            "Crystal.Brush.Banner.Success.Filled.Foreground",
+            "Crystal.Brush.Destructive.Foreground",
+            "Crystal.Brush.Palette.Neutral.8",
+            "Crystal.Brush.Primary.Foreground",
+            "Crystal.Brush.ScrollBar.Thumb",
+            "Crystal.Brush.ScrollBar.Track",
+            "Crystal.Brush.Sidebar.Primary.Foreground",
+            "Crystal.Brush.Tag.Coral.Filled.Foreground",
+            "Crystal.Brush.Tag.Destructive.Filled.Foreground",
+            "Crystal.Brush.Tag.Done.Filled.Foreground",
+            "Crystal.Brush.Tag.Orange.Filled.Foreground",
+            "Crystal.Brush.Tag.Pink.Filled.Foreground",
+            "Crystal.Brush.Tag.Primary.Filled.Foreground",
+            "Crystal.Brush.Tag.Success.Filled.Foreground",
+            "Crystal.Brush.Tag.Warning.Filled.Foreground",
+        }, identical);
+
+        // The non-scheme brush population is currently empty by design.
+        Assert.Equal(0, NonSchemeBrushKeys().Length);
+
+        // HighContrast must diverge from Light on exactly the keys Light and Dark
+        // share: every HC value there is a SystemColors reference, never the
+        // resolved Light hex, so a Light-valued HC brush fails here.
+        var highContrast = Colors("Schemes/HighContrast.xaml");
+        foreach (var key in identical)
+        {
+            Assert.True(highContrast.TryGetValue(key, out var hcValue), key + " missing from the HighContrast scheme");
+            Assert.NotEqual(light[key], hcValue);
+        }
+    }
+
+    private static Dictionary<string, string> ResolvedSolidBrushesEverywhere(string paletteRelativePath, string schemeRelativePath)
+    {
+        var colors = PaletteColors(paletteRelativePath);
+        foreach (var pair in PaletteColors(schemeRelativePath))
+        {
+            colors[pair.Key] = pair.Value;
+        }
+
+        var themesRoot = Path.GetDirectoryName(Path.GetDirectoryName(RepoPaths.ThemesFile(schemeRelativePath)));
+        Assert.NotNull(themesRoot);
+        var schemeFullPath = Path.GetFullPath(RepoPaths.ThemesFile(schemeRelativePath));
+        var xamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        var brushes = new Dictionary<string, (XElement Element, string File)>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(themesRoot!, "*.xaml", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var document = XDocument.Load(file);
+            var isScheme = string.Equals(Path.GetFullPath(file), schemeFullPath, StringComparison.OrdinalIgnoreCase);
+            foreach (var element in document.Descendants().Where(e => e.Name.LocalName == "SolidColorBrush"))
+            {
+                var key = element.Attribute(xamlNamespace + "Key")?.Value;
+                if (key is null)
+                {
+                    continue;
+                }
+
+                if (isScheme || !brushes.ContainsKey(key))
+                {
+                    brushes[key] = (element, file);
+                }
+            }
+        }
+
+        string Resolve(string spec, int depth)
+        {
+            Assert.True(depth < 8, $"resource reference chain too deep at '{spec}'");
+            spec = spec.Trim();
+            if (spec.StartsWith("{", StringComparison.Ordinal))
+            {
+                var match = Regex.Match(spec, @"\{(?:Static|Dynamic)Resource\s+([^\s}]+)\s*\}");
+                Assert.True(match.Success, $"unparseable resource reference '{spec}'");
+                var referenced = match.Groups[1].Value;
+                if (colors.TryGetValue(referenced, out var colorSpec))
+                {
+                    return Resolve(colorSpec, depth + 1);
+                }
+
+                Assert.True(brushes.TryGetValue(referenced, out var referencedBrush), $"unresolvable brush reference '{referenced}'");
+                var referencedColor = referencedBrush.Element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Color")?.Value;
+                Assert.True(referencedColor is not null, $"brush '{referenced}' has no Color");
+                return Resolve(referencedColor!, depth + 1);
+            }
+
+            return spec == "Transparent" ? "#00000000" : spec;
+        }
+
+        var resolved = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in brushes)
+        {
+            var element = pair.Value.Element;
+            var color = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Color")?.Value;
+            Assert.True(color is not null, $"{pair.Value.File}: SolidColorBrush '{pair.Key}' without Color");
+            var opacity = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Opacity")?.Value;
+            var opacityText = opacity is null ? "1" : double.Parse(opacity, CultureInfo.InvariantCulture).ToString("R", CultureInfo.InvariantCulture);
+            resolved[pair.Key] = NormalizeHex(Resolve(color!, 0)) + "@" + opacityText;
+        }
+
+        return resolved;
+    }
+
+    private static string[] NonSchemeBrushKeys()
+    {
+        var themesRoot = Path.GetDirectoryName(Path.GetDirectoryName(RepoPaths.ThemesFile("Schemes/Light.xaml")));
+        Assert.NotNull(themesRoot);
+        var schemesDir = Path.GetFullPath(Path.Combine(themesRoot!, "Schemes"));
+        var paletteDir = Path.GetFullPath(Path.Combine(themesRoot!, "Palette"));
+        var xamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        var keys = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(themesRoot!, "*.xaml", SearchOption.AllDirectories))
+        {
+            var full = Path.GetFullPath(file);
+            if (full.StartsWith(schemesDir, StringComparison.OrdinalIgnoreCase)
+                || full.StartsWith(paletteDir, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var document = XDocument.Load(file);
+            foreach (var element in document.Descendants().Where(e => e.Name.LocalName == "SolidColorBrush"))
+            {
+                var key = element.Attribute(xamlNamespace + "Key")?.Value;
+                if (key is not null)
+                {
+                    keys.Add(key);
+                }
+            }
+        }
+
+        return keys.ToArray();
+    }
+
+    [Fact]
+    public void Code_created_solid_color_brush_sites_match_the_pinned_census()
+    {
+        // Round-21 F21-QA-11: brushes created in code never enter the resolved
+        // maps above. The four sites are pinned by file: the runtime PackIcon tint,
+        // the opacity converter clone and the two CrystalTheme palette synthesis
+        // loops. A new code-created brush fails here until it is classified.
+        var dir = new DirectoryInfo(Path.GetDirectoryName(RepoPaths.ThemesFile("Schemes/Light.xaml")));
+        string? root = null;
+        for (var i = 0; i < 10 && dir is not null; i++, dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Crystal.UI.slnx")))
+            {
+                root = dir.FullName;
+                break;
+            }
+        }
+
+        Assert.NotNull(root);
+        var srcDir = Path.Combine(root!, "src", "Crystal.UI");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            var normalized = file.Replace('\\', '/');
+            if (normalized.Contains("/obj/") || normalized.Contains("/bin/"))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, "new SolidColorBrush\\("))
+            {
+                found.Add(Path.GetFileName(file));
+            }
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        Assert.Equal(new[]
+        {
+            "BrushOpacityConverter.cs",
+            "CrystalTheme.cs",
+            "CrystalTheme.cs",
+            "PackIconContainerSurface.cs",
+        }, found);
+    }
+
+    [Fact]
     public void High_contrast_theme_instantiates_and_resolves_system_colors()
     {
         var expected = new Dictionary<string, string>(StringComparer.Ordinal);

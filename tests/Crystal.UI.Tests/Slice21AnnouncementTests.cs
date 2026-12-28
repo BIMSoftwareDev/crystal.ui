@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -35,7 +34,7 @@ public class Slice21AnnouncementTests
                 Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(presenter));
                 var sawEmpty = false;
                 TrackEmptyContent(presenter, () => sawEmpty = true);
-                AddError(textBox, "Required value missing");
+                BindAlwaysInvalid(textBox, TextBox.TextProperty, nameof(InvalidVm.Text));
                 StaRunner.PumpUntil(
                     () => sawEmpty && Equals(presenter.Content, "Required value missing"),
                     "the validation error cycles through empty and is restored");
@@ -63,7 +62,9 @@ public class Slice21AnnouncementTests
                 Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(presenter));
                 var sawEmpty = false;
                 TrackEmptyContent(presenter, () => sawEmpty = true);
-                AddError(passwordBox, "Required value missing");
+                // Password has no dependency property to bind, so a stand-in bindable
+                // property carries the validation demonstration on the PasswordBox.
+                BindAlwaysInvalid(passwordBox, FrameworkElement.TagProperty, nameof(InvalidVm.Text));
                 StaRunner.PumpUntil(
                     () => sawEmpty && Equals(presenter.Content, "Required value missing"),
                     "the validation error cycles through empty and is restored");
@@ -91,7 +92,7 @@ public class Slice21AnnouncementTests
                 Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(presenter));
                 var sawEmpty = false;
                 TrackEmptyContent(presenter, () => sawEmpty = true);
-                AddError(comboBox, "Required value missing");
+                BindAlwaysInvalid(comboBox, ComboBox.SelectedItemProperty, nameof(InvalidVm.SelectedItem));
                 StaRunner.PumpUntil(
                     () => sawEmpty && Equals(presenter.Content, "Required value missing"),
                     "the validation error cycles through empty and is restored");
@@ -119,7 +120,7 @@ public class Slice21AnnouncementTests
                 var presenter = FindValidationPresenter(textBox);
                 var sawEmpty = false;
                 TrackEmptyContent(presenter, () => sawEmpty = true);
-                AddError(textBox, "Required value missing");
+                BindAlwaysInvalid(textBox, TextBox.TextProperty, nameof(InvalidVm.Text));
                 StaRunner.PumpBackgroundPasses(3);
                 Assert.Equal(Visibility.Collapsed, presenter.Visibility);
                 Assert.False(sawEmpty);
@@ -255,15 +256,28 @@ public class Slice21AnnouncementTests
         return null;
     }
 
-    private static void AddError(DependencyObject control, string text)
+    private static void BindAlwaysInvalid(FrameworkElement target, DependencyProperty property, string path)
     {
-        // The errors collection is read-only publicly; the validation broker
-        // entry point that binding validation uses is internal, so reach it
-        // by reflection (PresentationFramework grants no InternalsVisibleTo).
-        var error = new ValidationError(new ExceptionValidationRule(), control, text, null);
-        var markInvalid = typeof(Validation).GetMethod("MarkInvalid", BindingFlags.NonPublic | BindingFlags.Static);
-        Assert.NotNull(markInvalid);
-        markInvalid!.Invoke(null, new object[] { control, error });
+        // A public-API validation error: an IDataErrorInfo source that always
+        // reports the same message, so the binding validation broker adds it
+        // to the attached errors collection on the initial transfer.
+        target.SetBinding(property, new Binding(path)
+        {
+            Source = new InvalidVm(),
+            ValidatesOnDataErrors = true,
+            NotifyOnValidationError = true,
+        });
+    }
+
+    private sealed class InvalidVm : IDataErrorInfo
+    {
+        public string Text => string.Empty;
+
+        public object? SelectedItem => null;
+
+        public string Error => "Required value missing";
+
+        public string this[string columnName] => "Required value missing";
     }
 
     private static void TrackEmptyContent(ContentPresenter presenter, Action onEmpty)

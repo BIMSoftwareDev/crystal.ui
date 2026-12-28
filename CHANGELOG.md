@@ -4,10 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.41.5] — 2026-12-28
+
 ### Fixed
 
 - Screen-reader announcements and a11y documentation truthfulness (round-20 slice 20-F): `Banner` now cycles its string `Header`/`Content` through empty when it opens, so assistive technology announces the message through its Polite live region instead of relying on the Collapsed-to-Visible flip (F20-A11Y-01). The reduced-motion token split is pinned under test: the five finite `Crystal.Motion.*` durations zero while `ProgressIndeterminate` keeps its value, and the PackIcon spin exception (consumer-driven, not a motion token) is documented as the second keeps-moving case (F20-A11Y-04). `docs/A11Y-FOCUS.md` now matches the templates: the Snackbar close name and the DialogHost copy name are the keys the templates actually bind (`SnackbarCloseCommand`, `DialogCopyText`), the literal-name guard scope is stated honestly with its consumer/label-binding and code-set exceptions named, the omitted DataGrid/ComboBox/PasswordBox names are listed, and the contrast prose counts all 34 non-text pairs in `UI_PAIRS` instead of listing a subset (F20-A11Y-02, F20-A11Y-05).
 - `CrystalStrings.SnackbarDismiss` is obsolete in favour of `SnackbarCloseCommand` (removal scheduled for 2.0); the dead localized string no longer reads as the shipped announcer term (round-20 F20-I18N-01).
+
+### Deprecated
+
+- `SnackbarDismiss` (`CrystalStrings.SnackbarDismiss`) is obsolete and was never the term the shipped snackbar close button speaks (it uses `SnackbarCloseCommand`): switch any binding or lookup to `SnackbarCloseCommand` now (removal version 2.0.0, round-20 F20-I18N-01).
 
 ## [1.41.4] — 2026-12-28
 

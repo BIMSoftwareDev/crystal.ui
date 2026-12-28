@@ -67,7 +67,8 @@ public class Slice21AnnouncementTests
                 BindAlwaysInvalid(passwordBox, FrameworkElement.TagProperty, nameof(InvalidVm.Text));
                 StaRunner.PumpUntil(
                     () => sawEmpty && Equals(presenter.Content, "Required value missing"),
-                    "the validation error cycles through empty and is restored");
+                    "the validation error cycles through empty and is restored",
+                    () => $"content={presenter.Content}, visible={presenter.Visibility}, hasError={Validation.GetHasError(passwordBox)}");
                 Assert.Equal(Visibility.Visible, presenter.Visibility);
             }
             finally
@@ -264,9 +265,11 @@ public class Slice21AnnouncementTests
         target.SetBinding(property, new Binding(path)
         {
             Source = new InvalidVm(),
+            Mode = BindingMode.OneWay,
             ValidatesOnDataErrors = true,
             NotifyOnValidationError = true,
         });
+        target.GetBindingExpression(property)?.UpdateTarget();
     }
 
     private sealed class InvalidVm : IDataErrorInfo

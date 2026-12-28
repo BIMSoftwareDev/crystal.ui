@@ -39,8 +39,14 @@ public class TemplateViewGoldenTests
             // A template type that fails to load must not silently drop out of the derivation
             // (round-15 F15-QA-04): any loader failure mentioning a CrystalRevitPlugin type
             // fails here instead of shrinking the derived set behind the pinned baselines.
+            // Exception (round-19 F19-OPS-07): the Revit-facing template types compiled into
+            // TemplateHost reference the Revit API assemblies, which ship as reference-only
+            // packages and cannot load outside Revit at all - their loader failures are
+            // expected and filtered out; views never reference the Revit API, and the set of
+            // compiled template files is pinned by the LogicTests completeness inventory.
             var templateFailures = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
                 .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
+                .Where(e => !e!.ToString().Contains("RevitAPI", StringComparison.Ordinal))
                 .Select(e => e!.GetType().Name + ": " + e!.Message)
                 .ToArray();
             Assert.True(templateFailures.Length == 0,

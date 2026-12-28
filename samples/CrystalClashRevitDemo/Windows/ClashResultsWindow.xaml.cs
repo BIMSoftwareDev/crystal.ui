@@ -14,6 +14,14 @@ public partial class ClashResultsWindow : CrystalWindow
 {
     private readonly List<ClashRow> _allRows;
 
+    // Round-20 F20-UXW-08 follow-up: the golden inventory gate requires an explicit
+    // public parameterless constructor (GetConstructor(Type.EmptyTypes)); the
+    // optional-parameter constructor alone does not count as one.
+    public ClashResultsWindow()
+        : this(null, null)
+    {
+    }
+
     public ClashResultsWindow(IReadOnlyList<ClashRow>? rows = null, string? runCaption = null)
     {
         InitializeComponent();

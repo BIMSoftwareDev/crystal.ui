@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Fixed: design-literal and parity pin completeness (round-21 F21-DSGN-01..06, F21-QA-11): the C# motion literals are now a classified whole-src census (DP defaults including the field-indirected ExpanderAssist default, token fallbacks, feedback timers and queue timers) and `ToolTipAssist.ResolveOpen/CloseAnimationDuration` themselves resolve a zeroed Motion.Fast token to zero under reduced motion instead of relying on the Lifecycle rescue wrap, which stays as defense in depth; the double-typed `UniformCornerRadius` defaults are pinned exactly (12.0 optical exemptions, 8.4 consts coinciding with Crystal.Radius.Xl at the default base radius, documented NaN unset sentinels and token-linked fields); the sample windows and the shipped template bind `Crystal.Radius.Xl` instead of literal 8 and the demo literals are pinned as a conscious inventory; the five scheme shadow entries are pinned per scheme (Light/Dark tables, HighContrast all-zero opacity), the HighContrast HotTrack/GrayText/WindowFrame/Control key groups from the documented mapping table are pinned exactly, resolved Light/Dark parity now enumerates every SolidColorBrush under Themes with code-created brush sites censused by file, and novel-value Margin/Padding literals are pinned as the deliberate optical-nudge inventory.
 
+- Tag `v1.42.2` points at `dea7a5f`, the Release commit; it was not moved after publication.
+
 ## [1.42.1] — 2026-12-28
 
 ### Fixed

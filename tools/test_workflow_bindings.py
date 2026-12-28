@@ -98,20 +98,22 @@ def _make_case(case_dir: Path, *, served: bytes, sidecar_for: bytes, local: byte
             (artifacts / f"{pkg_id}.{VERSION}.nupkg").write_bytes(local)
 
 
-CURL_STUB = """#!/bin/bash
-out=""
-url=""
-prev=""
-for a in "$@"; do
-  if [ "$prev" = "-o" ]; then out="$a"; fi
-  case "$a" in http*) url="$a" ;; esac
-  prev="$a"
-done
-case "$url" in
-  *index.json*) printf '{"versions":["%s"]}' "$STUB_VERSION" ;;
-  *.sha512) cat "$STUB_DIR/sidecar" ;;
-  *) cp "$STUB_DIR/served" "$out" ;;
-esac
+# The stub is a bash FUNCTION, not a PATH shim: Git Bash prepends its own /usr/bin to
+# PATH at startup, so a stub `curl` in a prepended directory loses to the real curl
+# (observed in CI: the release-run replay hit nuget.org for real). A function wins.
+CURL_FUNCTION = """curl() {
+  local out="" url="" prev="" a=""
+  for a in "$@"; do
+    if [ "$prev" = "-o" ]; then out="$a"; fi
+    case "$a" in http*) url="$a" ;; esac
+    prev="$a"
+  done
+  case "$url" in
+    *index.json*) printf '{"versions":["%s"]}' "$STUB_VERSION" ;;
+    *.sha512) cat "$STUB_DIR/sidecar" ;;
+    *) cp "$STUB_DIR/served" "$out" ;;
+  esac
+}
 """
 
 
@@ -121,23 +123,17 @@ class PublishBashBindingReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             case_dir = Path(td)
             _make_case(case_dir, served=served, sidecar_for=sidecar_for, local=local)
-            bin_dir = case_dir / "bin"
-            bin_dir.mkdir()
-            curl = bin_dir / "curl"
-            curl.write_text(CURL_STUB, encoding="utf-8")
-            curl.chmod(0o755)
             for pkg_id in IDS:
                 try:
                     Path(f"/tmp/{pkg_id}.{VERSION}.nupkg").unlink()
                 except FileNotFoundError:
                     pass
             env = dict(os.environ)
-            env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
             env["TAG"] = "v" + VERSION
             env["STUB_VERSION"] = VERSION
             env["STUB_DIR"] = str(case_dir).replace(chr(92), "/")
             result = subprocess.run(
-                [BASH_EXE, "-c", _extract_bash_snippet()],
+                [BASH_EXE, "-c", CURL_FUNCTION + _extract_bash_snippet()],
                 cwd=str(case_dir), env=env, capture_output=True, text=True, timeout=120)
             try:
                 Path(f"/tmp/{IDS[0]}.{VERSION}.nupkg").unlink()

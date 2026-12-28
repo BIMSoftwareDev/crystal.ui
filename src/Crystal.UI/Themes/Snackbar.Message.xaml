@@ -146,7 +146,7 @@
                                     Margin="8,-2,-4,-2"
                                     VerticalAlignment="Center"
                                     Command="{x:Static controls:Snackbar.CloseCommand}"
-                                    ToolTip="{TemplateBinding CloseToolTip}"
+                                    ToolTip="{Binding CloseToolTip, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static loc:CrystalStrings.SnackbarCloseCommand}}"
                                     Visibility="{TemplateBinding IsClosable, Converter={StaticResource BooleanToVisibilityConverter}}"
                                     Style="{Binding CloseButtonStyle, RelativeSource={RelativeSource AncestorType={x:Type controls:Snackbar}}}" />
                         </Grid>

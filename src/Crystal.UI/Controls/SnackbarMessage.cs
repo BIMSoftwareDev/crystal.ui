@@ -449,9 +449,9 @@ namespace Crystal.UI.Controls
                 nameof(CloseToolTip),
                 typeof(object),
                 typeof(SnackbarMessage),
-                new PropertyMetadata(Crystal.UI.Localization.CrystalStrings.SnackbarCloseCommand));
+                new PropertyMetadata(null));
 
-        /// <summary>Gets or sets the tooltip shown on the close button of the message; defaults to the localized close text.</summary>
+        /// <summary>Gets or sets the tooltip shown on the close button of the message; when null, the template falls back to the localized close text.</summary>
         public object? CloseToolTip
         {
             get => GetValue(CloseToolTipProperty);

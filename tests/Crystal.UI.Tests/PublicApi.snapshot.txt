@@ -4299,7 +4299,7 @@ type Crystal.UI.Controls.SnackbarMessage :: class | base System.Windows.Controls
   field static readonly System.Windows.DependencyProperty ActionContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty ActionContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty AppearanceProperty = default 0
-  field static readonly System.Windows.DependencyProperty CloseToolTipProperty = default "Close snackbar"
+  field static readonly System.Windows.DependencyProperty CloseToolTipProperty = default null
   field static readonly System.Windows.DependencyProperty ContentMaxHeightProperty = default 120
   field static readonly System.Windows.DependencyProperty EffectiveActionPlacementProperty = default 1
   field static readonly System.Windows.DependencyProperty HasActionProperty = default false

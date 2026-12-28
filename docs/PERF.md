@@ -60,7 +60,8 @@ The `Test gates` CI step asserts per-TFM line coverage (duplicate reports for a 
 within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recorded
 62.3 % (net8.0-windows), 58.0 % (net10.0-windows) and 57.7 % (net48); the floors were raised
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
-post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12). The recording run for the table above measured
+post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12) and to 60.0/57.0/56.5 % in slice 18-B (round 18).
+The recording run for the table above measured
 63.8 % (net8.0-windows), 60.0 % (net10.0-windows)
 and 59.6 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (648 net8.0-windows / 597 net10.0-windows / 574 net48 at the slice 18-A recording, plus the plain-net8.0 LogicTests suite of 68 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens stay net8-only behind `CRYSTAL_GOLDENS`.
 

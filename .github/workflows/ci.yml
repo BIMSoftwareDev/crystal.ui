@@ -622,7 +622,7 @@ jobs:
               # required copy list plus the plugin's own dll - a new transitive dependency
               # entering the output must not pass presence-only while consumers copy the list.
               $actualD24 = @(Get-ChildItem $out -Recurse -Filter '*.dll' | ForEach-Object { $_.FullName.Substring($out.Length + 1).Replace('\', '/') } | Sort-Object)
-              $expectedD24 = @(($required + @("$name.dll")) | Sort-Object)
+              $expectedD24 = @(($required + @("$name.dll")) | ForEach-Object { $_.Replace('\', '/') } | Sort-Object)
               if (($actualD24 -join ',') -ne ($expectedD24 -join ',')) { throw "net48 template output dll set drifted from the required copy list:`nactual:   $($actualD24 -join ', ')`nexpected: $($expectedD24 -join ', ')" }
             }
           }

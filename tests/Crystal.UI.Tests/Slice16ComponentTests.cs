@@ -1161,7 +1161,7 @@ public class Slice16ComponentTests
             var map = Map();
             Assert.NotNull(map);
             Assert.False(map!.Contains("arch02-probe-group"), "the sweep must prune the dead probe group");
-            Assert.Equal(0, map.Count);
+            Assert.Empty(map);
         });
     }
 

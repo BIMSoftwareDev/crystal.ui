@@ -735,7 +735,7 @@ public class DirectionalMarginTokenCompletenessTests
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
             var relative = file.Substring(themesRoot.Length + 1).Replace('\\', '/');
-            foreach (var element in XDocument.Load(file).Descendants())
+            foreach (var element in XDocument.Load(file, LoadOptions.SetLineInfo).Descendants())
             {
                 if (element.Name.LocalName != "PackIcon")
                 {

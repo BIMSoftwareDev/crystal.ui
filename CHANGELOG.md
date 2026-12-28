@@ -15,6 +15,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - `SnackbarDismiss` (`CrystalStrings.SnackbarDismiss`) is obsolete and was never the term the shipped snackbar close button speaks (it uses `SnackbarCloseCommand`): switch any binding or lookup to `SnackbarCloseCommand` now (removal version 2.0.0, round-20 F20-I18N-01).
 
+- Tag `v1.41.5` points at `611dfa4`, the Release commit; it was not moved after publication.
+
 ## [1.41.4] — 2026-12-28
 
 ### Fixed

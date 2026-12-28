@@ -29,11 +29,12 @@ The version is the single source of truth in the csprojs; the tag must match it.
    announced text), command-execution changes (when a command runs relative to events), and emitted
    string literals other code matches on are MINOR even when the diff is XAML- or template-only. Those
    releases are tagged and are not relabelled; the examples apply prospectively.
-   Analyzer-pin duty (round-19 F19-OPS-08): Dependabot coverage of the
-   `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props` is unverified
-   (the root nuget entry is its intended coverage; the dependency-graph snapshots API answered
-   404, so no manifest proof exists). At each release, check nuget.org for a newer analyzer
-   version and bump the pin manually if one exists; do not assume a Dependabot PR will come.
+   Analyzer-pin duty (round-19 F19-OPS-08, settled round-20 F20-OPS-04): Dependabot does not
+   rewrite the `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props`
+   (the dependency-graph snapshots API answers 404 for this repo, so no manifest proof
+   exists; the pin is manual-only by design). At each release, check nuget.org for a newer
+   analyzer version and bump the pin manually if one exists; do not assume a Dependabot PR
+   will come.
 3. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
@@ -44,6 +45,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    now and require it green — it fails a dated release whose version (or any earlier released
    version from 1.3.0 upward) has no bullet; versions before 1.3.0 predate the walkthrough
    and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file. Draft the bullet from the release's CHANGELOG `### Breaking` / `### Changed` / `### Removed` headings explicitly, so consumer-visible items are not undercounted (F13-PM-07).
+   Draft absolutes ("no XAML/behavior change") only after checking the slice's `src/` diff for theme-XAML or trace/output touches (round-20 F20-PM-06).
 5. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
    it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
    release whose summary file is missing, so there is no fallback body. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only (F13-DOCS-06).
@@ -227,12 +229,23 @@ workflow (`workflow_dispatch`, input `tag`): it downloads the existing release a
 ## Hotfix
 
 Only the newest release is supported (`.github/SUPPORT.md`, `SECURITY.md`), so a hotfix never
-branches from an old tag in a way that downgrades version pins. If the affected version is still the
-newest release, branch from its tag (`fix/vX.Y.Z`), cherry-pick the fix onto `develop` too, bump the
-patch version and tag as above. If a newer train has already shipped, land the fix on `develop`
-(cherry-picking from the old tag only as a patch source) and let it ride the newest train's next
-release — never tag a backport train behind a newer one. `docs/SEMVER.md` describes the compatibility
-promises. (Rewritten round-19 F19-PM-05.)
+branches from an old tag in a way that downgrades version pins. One topology (round-20 F20-PM-03):
+
+1. Author the fix on a branch from the affected release's tag (`fix/vX.Y.Z`).
+2. Cherry-pick the fix commit(s) only onto `develop` (the branch is a patch source, never tagged).
+3. Run the full checklist steps 1-7 on `develop` (label, bump, notes, MIGRATION bullet, PERF
+   re-record if the currency gate demands it, release commit) — the bump, the dated CHANGELOG
+   section, the MIGRATION bullet and `docs/releases/<v>.md` all land on `develop`, exactly like a
+   normal train.
+4. Tag from `develop` via steps 8-10 (fast-forward `main`, tag, watch the tag run), so the tagged
+   tree is the same tree step 8 produces from `develop`.
+5. Delete the fix branch once the cherry-pick on `develop` is verified (no fix content remains
+   reachable only from the branch).
+
+If a newer train has already shipped, land the fix on `develop` the same way (cherry-picking from
+the old tag only as a patch source) and let it ride the newest train's next release — never tag a
+backport train behind a newer one. `docs/SEMVER.md` describes the compatibility promises.
+(Rewritten round-19 F19-PM-05; topology made executable round-20 F20-PM-03.)
 
 ## Documentation touched by a release
 

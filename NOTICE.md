@@ -27,9 +27,9 @@ https://opensource.org/license/isc-license-txt and https://openfontlicense.org r
 Upstream's `LICENSE.txt` at the pinned base `db199fa` ships the unfilled MIT placeholder
 (`[year] [fullname]`). This fork's `LICENSE.txt` asserts `Copyright (c) 2026 andreev777 (Crystal.UI)`
 for the upstream base on the basis of upstream's own csproj Company/Authors metadata and its
-2026-12-14/15 commit history (recorded 2026-12-28); the MIT permission text itself is unchanged.
+2026-12-14/15 commit history (fork completion line added to `LICENSE.txt` 2026-12-17; basis recorded here 2026-12-28, round-20 F20-UP-04); the MIT permission text itself is unchanged.
 
-The Lucide `Icons.json` snapshot was vendored with the upstream repository; no upstream Lucide
+The Lucide `Icons.json` snapshot was vendored with the upstream repository; the fork file is that vendored snapshot after `tools/trim_icons.py` coordinate rounding (all 1,540 keys identical to upstream, path coordinates rounded to one decimal; round-20 F20-UP-05), and it is the rounded file the SBOM hashes; no upstream Lucide
 release identifier was recorded at vendoring time, so the SBOM identifies it by content hash
 (`snapshot-<first 12 of the SHA-256>`). There is no importer in this tree: refreshing the snapshot
 is a manual procedure. Download the current `Icons.json` export from https://lucide.dev (the exact

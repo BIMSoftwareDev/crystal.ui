@@ -39,7 +39,8 @@ def _zip_bytes(names: list[str]) -> bytes:
 def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0', 'net10.0-windows7.0'),
                   third_party=THIRD_PARTY, extra_asset=False, corrupt_lib_digest=False,
                   corrupt_sbom_hash=False, duplicate_file_component=False,
-                  extra_file_component=False, missing_downloaded=False) -> None:
+                  extra_file_component=False, missing_downloaded=False,
+                  drop_third_party_licence=False, drop_third_party_copyright=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     payloads = {
@@ -62,7 +63,29 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
     if extra_file_component:
         file_components.append({'type': 'file', 'name': 'phantom.nupkg',
                                 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]})
-    third = [{'type': 'library', 'bom-ref': ref} for ref in sorted(third_party)]
+    def _third(ref):
+        node = {'type': 'library', 'bom-ref': ref}
+        if ref == 'third-party/lucide-icons':
+            node['licenses'] = [{'license': {'id': 'ISC'}}, {'license': {'id': 'MIT'}}]
+            node['copyright'] = 'Copyright Lucide Contributors'
+            node['description'] = 'Feather-derived icon paths Copyright Cole Bemis (MIT)'
+            if drop_third_party_licence:
+                node['licenses'] = [{'license': {'id': 'ISC'}}]
+            if drop_third_party_copyright:
+                node['copyright'] = ''
+                node['description'] = ''
+        else:
+            node['licenses'] = [{'license': {'id': 'OFL-1.1'}}]
+            node['copyright'] = {'third-party/inter-font': 'Copyright \u00a9 2020 The Inter Project Authors',
+                                 'third-party/comfortaa-font': 'Copyright 2011 The Comfortaa Project Authors',
+                                 'third-party/geist-mono-font': 'Copyright 2024 The Geist Project Authors'}[ref]
+            if drop_third_party_licence:
+                node['licenses'] = []
+            if drop_third_party_copyright:
+                node['copyright'] = ''
+        return node
+
+    third = [_third(ref) for ref in sorted(third_party)]
     sbom = {'components': file_components + third}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
@@ -112,6 +135,16 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(third_party=THIRD_PARTY - {'third-party/inter-font'})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('third-party', result.stderr)
+
+    def test_dropped_third_party_licence_fails(self):
+        result = self.run_case(drop_third_party_licence=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('licence', result.stderr)
+
+    def test_dropped_third_party_copyright_fails(self):
+        result = self.run_case(drop_third_party_copyright=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('copyright', result.stderr)
 
     def test_sbom_hash_mismatch_fails(self):
         result = self.run_case(corrupt_sbom_hash=True)

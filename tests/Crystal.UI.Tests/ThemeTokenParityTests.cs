@@ -181,6 +181,95 @@ public class ThemeTokenParityTests
         Assert.Equal(light.OrderBy(x => x), dark.OrderBy(x => x));
     }
 
+    /// <summary>Round-20 F20-DSGN-02: key-level Light/Dark parity is pinned by
+    /// Scheme_keys_are_identical_in_light_and_dark; this pins the resolved-value level.
+    /// The set of solid brushes whose resolved color (through the palettes, including
+    /// opacity) is identical in Light and Dark must be exactly the pinned allowlist:
+    /// 15 white text-on-fill foregrounds, the transparent ScrollBar.Track, and
+    /// Brush.Palette.Neutral.8 + ScrollBar.Thumb, which resolve through Neutral.8, the
+    /// sole palette-identical value (#656C76). A copy-paste Dark-equals-Light accident
+    /// on any other brush fails here even when no audited contrast pair covers it.</summary>
+    [Fact]
+    public void Resolved_solid_brushes_identical_between_light_and_dark_are_exactly_the_pinned_set()
+    {
+        var light = ResolvedSolidBrushes("Palette/Palette.Light.xaml", "Schemes/Light.xaml");
+        var dark = ResolvedSolidBrushes("Palette/Palette.Dark.xaml", "Schemes/Dark.xaml");
+        var identical = light.Keys.Intersect(dark.Keys)
+            .Where(k => light[k] == dark[k])
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToArray();
+        var expected = new[]
+        {
+            "Crystal.Brush.Banner.Done.Filled.Foreground",
+            "Crystal.Brush.Banner.Error.Filled.Foreground",
+            "Crystal.Brush.Banner.Info.Filled.Foreground",
+            "Crystal.Brush.Banner.Success.Filled.Foreground",
+            "Crystal.Brush.Destructive.Foreground",
+            "Crystal.Brush.Palette.Neutral.8",
+            "Crystal.Brush.Primary.Foreground",
+            "Crystal.Brush.ScrollBar.Thumb",
+            "Crystal.Brush.ScrollBar.Track",
+            "Crystal.Brush.Sidebar.Primary.Foreground",
+            "Crystal.Brush.Tag.Coral.Filled.Foreground",
+            "Crystal.Brush.Tag.Destructive.Filled.Foreground",
+            "Crystal.Brush.Tag.Done.Filled.Foreground",
+            "Crystal.Brush.Tag.Orange.Filled.Foreground",
+            "Crystal.Brush.Tag.Pink.Filled.Foreground",
+            "Crystal.Brush.Tag.Primary.Filled.Foreground",
+            "Crystal.Brush.Tag.Success.Filled.Foreground",
+            "Crystal.Brush.Tag.Warning.Filled.Foreground",
+        };
+        Assert.Equal(expected, identical);
+    }
+
+    private static Dictionary<string, string> ResolvedSolidBrushes(string paletteRelativePath, string schemeRelativePath)
+    {
+        // Palette entries carry hex as element text (PaletteColors); scheme Color
+        // resources (e.g. Crystal.Shadow.Color) use the same text form, while scheme
+        // brushes carry a Color attribute that is a literal or a resource reference
+        // into either map. Resolve references recursively with a depth bound.
+        var colors = PaletteColors(paletteRelativePath);
+        foreach (var pair in PaletteColors(schemeRelativePath))
+        {
+            colors[pair.Key] = pair.Value;
+        }
+
+        string Resolve(string spec, int depth)
+        {
+            Assert.True(depth < 8, $"resource reference chain too deep at '{spec}'");
+            spec = spec.Trim();
+            if (spec.StartsWith("{", StringComparison.Ordinal))
+            {
+                var match = Regex.Match(spec, @"\{(?:Static|Dynamic)Resource\s+([^\s}]+)\s*\}");
+                Assert.True(match.Success, $"unparseable resource reference '{spec}'");
+                return Resolve(colors[match.Groups[1].Value], depth + 1);
+            }
+
+            return spec == "Transparent" ? "#00000000" : spec;
+        }
+
+        var document = XDocument.Load(RepoPaths.ThemesFile(schemeRelativePath));
+        var xamlNamespace = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        var resolved = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var element in document.Descendants().Where(e => e.Name.LocalName == "SolidColorBrush"))
+        {
+            var key = element.Attribute(xamlNamespace + "Key")?.Value;
+            var color = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Color")?.Value;
+            Assert.True(key is not null && color is not null, $"{schemeRelativePath}: SolidColorBrush without key/Color");
+            var opacity = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Opacity")?.Value;
+            var opacityText = opacity is null ? "1" : double.Parse(opacity, CultureInfo.InvariantCulture).ToString("R", CultureInfo.InvariantCulture);
+            resolved[key!] = NormalizeHex(Resolve(color!, 0)) + "@" + opacityText;
+        }
+
+        return resolved;
+    }
+
+    private static string NormalizeHex(string hex)
+    {
+        var digits = hex.TrimStart('#').ToUpperInvariant();
+        return digits.Length == 6 ? "FF" + digits : digits;
+    }
+
     [Fact]
     public void Light_palette_families_decrease_in_luminance_by_step()
     {

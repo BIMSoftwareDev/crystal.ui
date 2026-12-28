@@ -118,9 +118,10 @@ not only `ToolTip`) or a control's own localized property (`{TemplateBinding Clo
 | text (`Foreground`, `*.Foreground`, the text of outlined/subtle tags, the inverted banner icons) | `WindowText` |
 | fills, states, icons, dots, focus rings (`Primary`, `Accent`, `Success`, `Destructive`, `Hover`, `Selected`, `FocusRing*`, `Banner.*.Icon`, `Tag.*.Dot`, `Chart.1`) | `Highlight` |
 | text on a fill (`Primary.Foreground`, `*.Filled.Foreground`, `Tag.*.Filled.Foreground`, …) | `HighlightText` |
-| links and accent text (`Link`, `HotTrack`, `Destructive.Text`, `Actionbar.Destructive.Foreground`) | `HotTrack` |
+| links and accent text (`Link`, `Chart.2`, `Destructive.Text`, `Actionbar.Destructive.Foreground`) | `HotTrack` |
 | muted text (`Muted.Foreground`, `Pale.Foreground`, `Banner.Description`, `Border.Muted`, scroll bar thumb, `Chart.4`) | `GrayText` |
-| borders (`Input`, `Border`, `Border.Primary`, `Border.Control`, every `*.Border`) | `WindowFrame` |
+| borders (`Input`, `Border`, `Border.Primary`, `Border.Control`, every `*.Border` except `Border.Muted` below) | `WindowFrame` |
+| skeleton placeholder (`Skeleton`) | `Control` |
 
 `Crystal.Brush.Overlay` stays black at 50% opacity. To follow the Windows setting on startup:
 
@@ -131,13 +132,13 @@ ThemeManager.SetTheme(ThemeManager.GetSystemTheme());   // HighContrast while Sy
 The scheme is static: the brushes are read when the theme dictionary is created, so a High Contrast switch made
 while the application runs needs `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())` again (the
 `SystemParameters.StaticPropertyChanged` event is the place to listen). `docs/TOKENS.md` and
-`tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has no hex values of
-its own (`High_contrast_scheme_uses_only_system_colors`). This check is structural: it pins SystemColors-only membership plus the Window, WindowText, Highlight and HighlightText mappings,
+`tools/contrast_audit.py` describe the Light and Dark hex values; the High Contrast scheme has essentially no hex values of
+its own — the two `#000000` exemptions are `Crystal.Brush.Overlay` and `Crystal.Shadow.Color` (`High_contrast_scheme_uses_only_system_colors`). This check is structural: it pins SystemColors-only membership plus the Window, WindowText, Highlight and HighlightText mappings,
 not legibility in any real user scheme — muted text deliberately follows
 `GrayText`. Legibility in the user's own contrast theme stays a manual-pass item (step 3 below).
 
-Palette synthesis in High Contrast: the HC scheme defines no `Crystal.Palette.*` colours, so
-`EnsurePaletteBrushes` synthesizes every `Crystal.Brush.Palette.*` brush from system colours when an
+Palette synthesis in High Contrast: the HC scheme defines no `Crystal.Palette.*` colors, so
+`EnsurePaletteBrushes` synthesizes every `Crystal.Brush.Palette.*` brush from system colors when an
 HC theme is built — `Neutral` shades 6 and above map to `WindowText`, `Neutral` shades below 6 to
 `GrayText`, and every other hue and shade collapses to `Highlight` (`HighContrastPaletteColor`).
 Distinct palette hues therefore disappear in HC by design; a consumer who needs distinguishable hues
@@ -187,7 +188,7 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    Space toggles the pin and the check boxes; the focus ring is always visible on the focused element.
 3. **Windows High Contrast** (Settings → Accessibility → Contrast themes, "High Contrast Black" and
    "High Contrast White", then "Night sky"): start the demo with `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())`,
-   repeat steps 1–2, check that no text disappears on a same-coloured fill (the "text on a fill" keys map to
+   repeat steps 1–2, check that no text disappears on a same-colored fill (the "text on a fill" keys map to
    `HighlightText`, the muted text to `GrayText`) and that the focus ring stays visible.
 4. **Text scaling**: 200% (Settings → Accessibility → Text size) and WPF DPI 150%/200% — the header, the
    dialog buttons and the `ComboBox` dropdown hold their content, nothing clips.

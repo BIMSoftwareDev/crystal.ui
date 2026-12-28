@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Per-event groups (round-20 F20-OPS-08, mirroring codeql.yml F15-OPS-14): a manual
+  # dispatch on a ref never cancels or queues behind the push run it meant to observe.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   # a tag run packs and releases; an ordinary push supersedes an older run of the same ref
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
@@ -26,7 +28,7 @@ jobs:
   # 'Build and test (Windows)' aggregator at the bottom keeps the required status-check context.
   build:
     name: Build
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     permissions:
       contents: read
@@ -47,6 +49,7 @@ jobs:
             **/*.csproj
             **/packages.lock.json
             global.json
+            **/nuget.config
             **/Directory.Build.props
 
       - name: Contrast audit (WCAG AA)
@@ -160,6 +163,11 @@ jobs:
             if ($output -match 'has the following vulnerable packages') {
               $vulnerable = $true
             }
+            elseif ($output -match '(?i)vulnerable' -and $output -notmatch 'has no vulnerable packages|does not have any vulnerable packages') {
+              # Any other vulnerable wording is an unparsed scan result (round-20 F20-OPS-09):
+              # an SDK wording change must fail closed here, not silently pass.
+              throw "vulnerability scan output for $project matched 'vulnerable' outside the known-clean shapes - inspect the wording above"
+            }
           }
           if ($projects.Count -eq 0) { throw 'vulnerability scan found no projects - the csproj glob drifted (round-15 F15-OPS-10)' }
           if ($vulnerable) {
@@ -172,7 +180,7 @@ jobs:
   # helpers (path separators, culture-sensitive formatting) fails here, not only locally.
   logic:
     name: Logic tests (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -279,7 +287,7 @@ jobs:
 
   test:
     name: Test (${{ matrix.tfm }})
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     permissions:
       contents: read
@@ -309,6 +317,7 @@ jobs:
             **/*.csproj
             **/packages.lock.json
             global.json
+            **/nuget.config
             **/Directory.Build.props
 
       - name: Restore (locked)
@@ -366,7 +375,7 @@ jobs:
   gates:
     name: Test gates
     needs: [test]
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 15
     permissions:
       contents: read
@@ -613,9 +622,11 @@ jobs:
         shell: pwsh
         run: |
           $files = @(Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue) + @(Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue)
-          if (-not $files) {
-            Write-Host 'No startup-perf files found.'
-            exit 0
+          # Fail closed per leg (round-20 F20-OPS-07): perf files vanishing from a leg must
+          # fail CI here, not silently stop the PERF record from updating.
+          $missingLegs = @('net8', 'net10', 'net48') | Where-Object { $leg = $_; -not ($files | Where-Object { $_.Name -like "startup-perf-$leg-*" }) }
+          if ($missingLegs) {
+            throw "startup-perf files missing for leg(s): $($missingLegs -join ', ') - the PERF record would silently stop updating"
           }
           "## Startup performance" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($file in $files) {
@@ -625,7 +636,7 @@ jobs:
 
   smoke:
     name: Template smoke
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     permissions:
       contents: read
@@ -645,6 +656,7 @@ jobs:
             **/*.csproj
             **/packages.lock.json
             global.json
+            **/nuget.config
             **/Directory.Build.props
 
       - name: Check the template pins the library version
@@ -803,7 +815,7 @@ jobs:
 
   pwsh-parse:
     name: Workflow PowerShell parse
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 10
     permissions:
       contents: read
@@ -873,14 +885,22 @@ jobs:
       - name: Release asset verifier and workflow binding replay tests
         shell: pwsh
         run: |
-          python tools/test_verify_release_assets.py
-          python tools/test_workflow_bindings.py
+          # Every native command goes through Invoke-Checked: a pwsh step's exit code is only
+          # the last command's (F13-OPS-01), so the verifier suite must not be masked by the
+          # bindings replay passing after it (round-20 F20-OPS-01).
+          function Invoke-Checked {
+            param([Parameter(Mandatory = $true)][scriptblock]$Body)
+            & $Body
+            if ($LASTEXITCODE -ne 0) { throw "native command failed with exit code ${LASTEXITCODE}: $($Body.ToString().Trim())" }
+          }
+          Invoke-Checked { python tools/test_verify_release_assets.py }
+          Invoke-Checked { python tools/test_workflow_bindings.py }
 
   build-test:
     name: Build and test (Windows)
     needs: [build, logic, test, gates, smoke, pwsh-parse]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -897,7 +917,7 @@ jobs:
     name: Pack and verify
     needs: build-test
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     # Read-only build job (F11-OPS-02, wording corrected round-16 F16-OPS-07): building,
     # verifying and generating the SBOM runs no code with write permissions (contents: read,
@@ -1097,7 +1117,9 @@ jobs:
             $nuspecEntry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
             $reader = New-Object System.IO.StreamReader($nuspecEntry.Open())
             try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
-          $libraryLicences = @(@{ license = @{ id = 'MIT' } }, @{ license = @{ id = 'ISC' } }, @{ license = @{ id = 'OFL-1.1' } })
+          $licenceExpr = $nuspec.package.metadata.license
+          if (-not $licenceExpr -or $licenceExpr.type -ne 'expression' -or -not $licenceExpr.InnerText) { throw 'SBOM: library nuspec carries no licence expression - refusing to hard-code the library licences' }
+          $libraryLicences = @(([string]$licenceExpr.InnerText -split '[\s,()]+' | Where-Object { $_ -notin @('AND', 'OR', 'WITH') } | ForEach-Object { @{ license = @{ id = $_ } } }))
             $components += @{
               type = 'library'
               'bom-ref' = $libraryRef
@@ -1492,7 +1514,7 @@ jobs:
     name: GitHub release and attestations
     needs: pack-build
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 15
     permissions:
       contents: write
@@ -1570,7 +1592,7 @@ jobs:
     name: Publish to NuGet
     needs: pack-release
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 15
     permissions:
       contents: read

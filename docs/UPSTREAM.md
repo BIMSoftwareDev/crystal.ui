@@ -15,12 +15,13 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   a publish key is provisioned) — always reference the qualified id, never `Crystal.UI`. Disclosure carried until first publish:
   re-checked 2026-12-28 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
   1.0.0 is live; this bullet closes on the first successful publish (round-19 F19-UP-01).
-- **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors (completion recorded 2026-12-27); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
+- **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors in `LICENSE.txt` itself (fork line added 2026-12-17; completion basis recorded in `NOTICE.md` 2026-12-28 — the two records previously disagreed on the date, round-20 F20-UP-04); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
 - **Last checked 2026-12-28 (re-verified by ls-remote):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
 - **Upstream `Latest` anomaly (round-19 F19-UP-02):** upstream's single GitHub Release `1.0.0`
-  carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 11 commits behind the pinned
+  carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 10 commits behind the pinned
   base `db199fa`. Never sync from `Latest`: the baseline is the pinned commit `db199fa` (tag
   `upstream-v1.0.0`), and `Latest` is a wrong-base trap for a future sync done by release name.
+- **Package provenance vs pinned base (round-20 F20-UP-02):** the upstream nuget package `Crystal.UI` 1.0.0 carries nuspec repository commit `8d1bbecd374d047025d988f4bbaccf2b52ab81eb`, which is not an ancestor of `db199fa` and whose object is absent locally (an orphaned release-branch commit). A recursive tree compare of `8d1bbec` against `db199fa` shows differences only outside `src/` (docs PNGs, `.gitignore`, `Crystal.UI.slnx`, `README.md`) — zero `src/` differences — so the pinned base remains `db199fa`; never "correct" the baseline to the unreachable provenance commit.
 - **Tiny-fix offers (round-14 F14-UP-10):** two upstream-worthy fixes have been carried in audit
   notes since round 12 without ever being identified in this repository; upstream remains
   byte-static at the baseline, so the carry is dropped with this recorded rationale. Any future
@@ -38,7 +39,8 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 3. After a sync lands, move the baseline tag deliberately (record the sync in `CHANGELOG.md` and
    the audit progress first), then recreate it annotated and force-push the move (record the sync in the commit message):
    `git tag -d upstream-v1.0.0 && git tag -a upstream-v1.0.0 <new-base> -m "Upstream baseline: <upstream-ref> (<short-sha>)" && git push -f origin upstream-v1.0.0`.
-   An annotated tag keeps a peeled-ref audit trail a lightweight move loses. Update the "last checked" date below in the same commit.
+   Verify the move landed before continuing: `git ls-remote origin upstream-v1.0.0` must print the new base sha with the `^{}` peeled suffix — a rejected or interrupted force-push otherwise leaves the local baseline tag silently diverged from `origin` and the next sync diffs against the wrong base (round-20 F20-UP-07). The tag move lands in the same commit as the "last checked" date update below.
+   An annotated tag keeps a peeled-ref audit trail a lightweight move loses.
 
 Fork PRs #3 and #4 to upstream were opened during the early rounds and withdrawn/closed without
 review (2026-12); no upstream PR is open and none is planned by default (see the rules above).

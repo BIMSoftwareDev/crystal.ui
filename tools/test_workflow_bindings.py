@@ -248,5 +248,27 @@ class CiPwshBindingReplayTests(unittest.TestCase):
         self.assertEqual(requested, [])
 
 
+class PwshParseVerifierGuardTests(unittest.TestCase):
+    """The pwsh-parse step must run both suites under Invoke-Checked (round-20 F20-OPS-01):
+    a pwsh step's exit code is only the last command's, so a bare verifier invocation
+    followed by a passing bindings replay would mask a verifier regression."""
+
+    def test_release_asset_step_runs_both_suites_under_invoke_checked(self):
+        lines = _read_lines(".github/workflows/ci.yml")
+        starts = [i for i, l in enumerate(lines) if "Release asset verifier and workflow binding replay tests" in l]
+        self.assertEqual(len(starts), 1, starts)
+        block = []
+        for line in lines[starts[0] + 1:]:
+            if line.startswith("      - name:"):
+                break
+            block.append(line)
+        text = "\n".join(block)
+        self.assertIn("function Invoke-Checked", text)
+        self.assertIn("Invoke-Checked { python tools/test_verify_release_assets.py }", text)
+        self.assertIn("Invoke-Checked { python tools/test_workflow_bindings.py }", text)
+        bare = [l.strip() for l in block if l.strip().startswith("python tools/test_")]
+        self.assertEqual(bare, [], bare)
+
+
 if __name__ == "__main__":
     unittest.main()

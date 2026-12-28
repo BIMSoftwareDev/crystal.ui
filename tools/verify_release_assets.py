@@ -53,6 +53,34 @@ def main() -> int:
     third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
     expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
     assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
+    # Per-ref licence/copyright pins (round-20 F20-UP-01): a dropped licence or copyright in
+    # the attested SBOM must fail verification, not just generation. Lucide is a superset
+    # pin ({ISC, MIT} minimum); fonts are exact single-licence pins. Copyright bits are
+    # checked against copyright+description combined (the Lucide Cole Bemis credit rides
+    # in the description, the fonts in the copyright field).
+    expected_licences = {
+        'third-party/lucide-icons': {'ISC', 'MIT'},
+        'third-party/inter-font': {'OFL-1.1'},
+        'third-party/comfortaa-font': {'OFL-1.1'},
+        'third-party/geist-mono-font': {'OFL-1.1'},
+    }
+    expected_copyright_bits = {
+        'third-party/lucide-icons': ('Lucide Contributors', 'Cole Bemis'),
+        'third-party/inter-font': ('Inter Project Authors',),
+        'third-party/comfortaa-font': ('Comfortaa Project Authors',),
+        'third-party/geist-mono-font': ('Geist Project Authors',),
+    }
+    by_ref = {c.get('bom-ref'): c for c in sbom.get('components', [])}
+    for ref, expected_ids in expected_licences.items():
+        comp = by_ref[ref]
+        ids = {(e.get('license') or {}).get('id') for e in comp.get('licenses', [])}
+        if ref == 'third-party/lucide-icons':
+            assert expected_ids <= ids, f"SBOM component {ref} licence ids {sorted(str(i) for i in ids)} do not cover {sorted(expected_ids)}"
+        else:
+            assert ids == expected_ids, f"SBOM component {ref} licence ids {sorted(str(i) for i in ids)} != expected {sorted(expected_ids)}"
+        text = (comp.get('copyright') or '') + ' ' + (comp.get('description') or '')
+        for bit in expected_copyright_bits[ref]:
+            assert bit in text, f"SBOM component {ref} copyright missing {bit!r}"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             continue

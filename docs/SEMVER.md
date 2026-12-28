@@ -50,6 +50,8 @@ shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as
 "guards/internal" label; under the forward rule above that was a MINOR. Before bumping a PATCH, ask
 whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR.
 
+Detector counts never label a train (round-20 F20-PM-05): the snapshot classifier's additions/removals are evidence for step 2 of `docs/RELEASE.md`, not the label itself — name the consumer-observable item(s) that justify the bump (1.39.0: rendered shadow masks and bounded geometry-cache memory; 1.40.0: generated template shape and emitted validation copy). The 1.39.0/1.40.0 records that cite classifier counts as the reason for their labels are superseded by this paragraph; the shipped labels stand.
+
 New behavior that changes what existing code observes — while keeping every public signature, key
 and default — is a feature, not a fix: it ships as MINOR (the round-7 control revamps shipped as
 1.4.0). PATCH stays for fixes that restore documented behavior, contrast/documentation fixes and

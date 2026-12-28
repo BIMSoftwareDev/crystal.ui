@@ -203,10 +203,12 @@ public class TreeViewSelectionTests
             rootAContainer!.IsExpanded = true;
             rootBContainer!.IsExpanded = true;
 
+            Assert.True(fired, "the tree A checked-changed handler ran during the cascade");
             PumpUntil(
                 () => treeA.ItemContainerGenerator.ContainerFromItem(childA) is TreeViewItem childAContainer &&
                       TreeViewItemAssist.GetIsChecked(childAContainer) == true,
-                "tree A cascade checks its child");
+                "tree A cascade checks its child",
+                () => $"fired={fired} rootA={TreeViewItemAssist.GetIsChecked(rootAContainer!)} childA={(treeA.ItemContainerGenerator.ContainerFromItem(childA) is TreeViewItem c ? TreeViewItemAssist.GetIsChecked(c)?.ToString() : "none")} rootB={(rootBContainer is null ? null : TreeViewItemAssist.GetIsChecked(rootBContainer))}");
             PumpUntil(
                 () => treeB.ItemContainerGenerator.ContainerFromItem(childB) is TreeViewItem childBContainer &&
                       TreeViewItemAssist.GetIsChecked(childBContainer) == true,

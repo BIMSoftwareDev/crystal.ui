@@ -106,7 +106,6 @@ Fonts
 GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
 HeightToUniformCornerRadiusConverter
-Helpers
 HintProxyFabricConverter
 HorizontalThicknessConverter
 IModalHost
@@ -118,7 +117,6 @@ LabelPlacement
 ListSortDirectionIndicator
 ListViewAssist
 ListViewItemAssist
-Logo
 MenuAssist
 Motion
 NavigationItemSelectedCallback
@@ -133,9 +131,6 @@ NullableToVisibilityConverter
 ObjectCollectionToVisibilityConverter
 ObjectNotNullOrEmptyToVisibilityConverter
 OverscrollBehavior
-PackIconAutomationPeer
-PackIconContainer
-PackIconContainerAutomationPeer
 PackIconContainerColor
 PackIconContainerShape
 PackIconContainerSize
@@ -176,7 +171,6 @@ SecondLevelNavigationItem
 ShadowAssist
 Shadows
 Sizes
-SmartHint
 SnackbarActionButtonPlacementMode
 SnackbarActionButtonPlacementModeConverter
 SnackbarAppearance

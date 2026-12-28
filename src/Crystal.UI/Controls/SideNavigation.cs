@@ -380,6 +380,7 @@ namespace Crystal.UI.Controls
 
         private void LoadedHandler(object sender, RoutedEventArgs args)
         {
+            _isUnloadedSuspended = false;
             // Subscribe through INotifyCollectionChanged, not the exact generic instantiation
             // (round-13 F13-CMP-06): an ObservableCollection<FirstLevelNavigationItem> (the rail's
             // natural shape) must re-run InitItems on Add/Remove just like
@@ -395,6 +396,7 @@ namespace Crystal.UI.Controls
 
         private void UnloadedHandler(object sender, RoutedEventArgs args)
         {
+            _isUnloadedSuspended = true;
             if (Items is INotifyCollectionChanged items)
             {
                 items.CollectionChanged -= ItemsCollectionChanged;
@@ -415,10 +417,10 @@ namespace Crystal.UI.Controls
                 oldItems.CollectionChanged -= ItemsCollectionChanged;
             }
 
-            // Round-19 F19-ARCH-02: while unloaded the new collection is neither
-            // observed nor materialized; LoadedHandler subscribes the current
-            // Items and inits on load, matching the unload-side unsubscribe.
-            if (!IsLoaded)
+            // Round-19 F19-ARCH-02: after an unload (until the next load) the
+            // new collection is neither observed nor materialized;
+            // LoadedHandler subscribes the current Items and inits on load.
+            if (_isUnloadedSuspended)
             {
                 return;
             }
@@ -902,6 +904,12 @@ namespace Crystal.UI.Controls
         }
 
 #pragma warning restore VSTHRD100
+
+        // Round-19 F19-ARCH-02: set on unload, cleared on load; while set, Items
+        // changes are neither observed nor materialized (LoadedHandler re-inits
+        // the current Items on the next load). Before the first load the flag
+        // is clear, preserving the pre-load init behaviour.
+        private bool _isUnloadedSuspended;
 
         /// <summary>
         /// Fills the navigation items control with the given items and hooks their selection callback.

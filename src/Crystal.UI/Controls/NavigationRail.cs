@@ -27,6 +27,10 @@ namespace Crystal.UI.Controls
 
         private bool _railRetryScheduled;
 
+        // Advanced on every unload (round-19 F19-ARCH-04): a scheduled retry
+        // captures the generation and applies only if no unload intervened.
+        private int _railRetryGeneration;
+
         // Bounded synthesized-name retry (round-15 F15-CMP-15): generations can lag
         // layout, but polling Background forever for a toggle that never realizes
         // (detached host, virtualized-away container) must stop and trace once.
@@ -185,15 +189,16 @@ namespace Crystal.UI.Controls
                     {
                         _railRetryScheduled = true;
                         _railRetryCount++;
+                        var retryGeneration = _railRetryGeneration;
                         NavigationItemsControl.Dispatcher.BeginInvoke(
                             System.Windows.Threading.DispatcherPriority.Background,
                             new Action(() =>
                             {
                                 _railRetryScheduled = false;
 
-                                // Round-19 F19-ARCH-04: a retry queued before unload must not
-                                // re-observe items while unloaded; the next load earns a fresh pass.
-                                if (IsLoaded)
+                                // Round-19 F19-ARCH-04: a retry queued before an unload
+                                // (generation advanced) must not re-observe items.
+                                if (retryGeneration == _railRetryGeneration)
                                 {
                                     ApplySynthesizedRailNames();
                                 }
@@ -326,6 +331,7 @@ namespace Crystal.UI.Controls
             _railAppliedNames = new ConditionalWeakTable<ToggleButton, string>();
             _railRetryCount = 0;
             _railRetryScheduled = false;
+            _railRetryGeneration++;
             _railRetryTracedMissingToggle = false;
         }
 

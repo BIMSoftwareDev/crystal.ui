@@ -35,7 +35,7 @@ public class NameReferencedCoverageInventoryTests
     // list and the full count coincide.
     private const int ExpectedExportedTypeCount = 287;
     private const int ExpectedNestedTypeCount = 21;
-    private const int ExpectedSnapshotOnlyTypeCount = 203;
+    private const int ExpectedSnapshotOnlyTypeCount = 197;
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {

@@ -391,6 +391,25 @@ public class LocalizationTests
             "tr:TextBox.CharacterCounterFormat",
             "zh-Hans:TextBox.CharacterCounterFormat",
             "zh-Hant:TextBox.CharacterCounterFormat",
+            // Punctuation-only banner name format "{0}: {1}" (round-19 F19-I18N-03):
+            // identical in these cultures by design; fr/ja/zh carry their own
+            // colon typography and are not copies.
+            "cs:Banner.NameFormat",
+            "da:Banner.NameFormat",
+            "de:Banner.NameFormat",
+            "es:Banner.NameFormat",
+            "fi:Banner.NameFormat",
+            "hu:Banner.NameFormat",
+            "it:Banner.NameFormat",
+            "ko:Banner.NameFormat",
+            "nb:Banner.NameFormat",
+            "nl:Banner.NameFormat",
+            "pl:Banner.NameFormat",
+            "pt-BR:Banner.NameFormat",
+            "pt:Banner.NameFormat",
+            "ru:Banner.NameFormat",
+            "sv:Banner.NameFormat",
+            "tr:Banner.NameFormat",
         };
         var neutral = ReadResx("Strings.resx");
         var copies = new List<string>();

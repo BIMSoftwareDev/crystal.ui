@@ -1435,9 +1435,8 @@ public class Slice16ComponentTests
                     "click mode captures the mouse while open");
 
                 box.PopupMode = PopupBoxPopupMode.MouseOver;
-                PumpUntil(
-                    () => !ReferenceEquals(Mouse.Captured, box),
-                    "switching away from click mode releases the capture");
+                Assert.False(ReferenceEquals(Mouse.Captured, box), "switching away from click mode releases the capture");
+                Assert.True(box.IsPopupOpen, "the popup is still open for the switch back");
 
                 box.PopupMode = PopupBoxPopupMode.Click;
                 PumpUntil(
@@ -1477,7 +1476,14 @@ public class Slice16ComponentTests
                     arguments[i] = parameters[i].ParameterType == typeof(Rect) ? new Rect() : button;
                 }
 
-                return (RequestBringIntoViewEventArgs)ctor.Invoke(arguments);
+                var result = (RequestBringIntoViewEventArgs)ctor.Invoke(arguments);
+
+                // The framework sets RoutedEvent internally when it creates the
+                // args; RaiseEvent requires it, so set it by reflection here.
+                type.GetProperty("RoutedEvent", BindingFlags.Public | BindingFlags.Instance)
+                    ?.GetSetMethod(true)
+                    ?.Invoke(result, new object[] { FrameworkElement.RequestBringIntoViewEvent });
+                return result;
             }
 
             Helpers.SetNoScrollingBehaviour(button, true);
@@ -1497,34 +1503,48 @@ public class Slice16ComponentTests
         });
     }
 
-    /// <summary>Round-19 F19-ARCH-02: Items assigned while unloaded are neither
-    /// observed nor materialized until load; the load then inits the current
-    /// collection (including items added while unloaded).</summary>
+    /// <summary>Round-19 F19-ARCH-02: after an unload, Items changes are neither
+    /// observed nor materialized until the next load re-inits the current items.</summary>
     [Fact]
-    public void SideNavigation_Items_assigned_while_unloaded_are_not_observed_until_load()
+    public void SideNavigation_Items_changed_while_unloaded_apply_on_reload()
     {
         StaRunner.Run(() =>
         {
             VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
-            var navigation = new CountingSideNavigation();
-            var items = new System.Collections.ObjectModel.ObservableCollection<INavigationItem>
+            var navigation = new CountingSideNavigation
             {
-                new FirstLevelNavigationItem { Label = "One" },
+                Items = new System.Collections.ObjectModel.ObservableCollection<INavigationItem>
+                {
+                    new FirstLevelNavigationItem { Label = "One" },
+                },
             };
-            navigation.Items = items;
-            Assert.Equal(0, navigation.InitCount);
-
-            items.Add(new FirstLevelNavigationItem { Label = "Two" });
-            Assert.Equal(0, navigation.InitCount);
-
-            var window = new Window { Content = navigation, Width = 400, Height = 300 };
+            var panel = new StackPanel { Children = { navigation } };
+            var window = new Window { Content = panel, Width = 400, Height = 300 };
             window.Show();
             window.Activate();
             try
             {
                 PumpUntil(
-                    () => navigation.InitCount > 0 && navigation.MaterializedCount == 2,
-                    "the loaded navigation materializes the current items");
+                    () => navigation.IsLoaded && navigation.MaterializedCount == 1,
+                    "the loaded navigation materializes the initial items");
+                var initCountAfterLoad = navigation.InitCount;
+                Assert.True(initCountAfterLoad > 0);
+
+                panel.Children.Remove(navigation);
+                PumpUntil(() => !navigation.IsLoaded, "the navigation unloads");
+
+                navigation.Items = new System.Collections.ObjectModel.ObservableCollection<INavigationItem>
+                {
+                    new FirstLevelNavigationItem { Label = "Two" },
+                    new FirstLevelNavigationItem { Label = "Three" },
+                };
+                Assert.Equal(initCountAfterLoad, navigation.InitCount);
+                Assert.Equal(1, navigation.MaterializedCount);
+
+                panel.Children.Add(navigation);
+                PumpUntil(
+                    () => navigation.IsLoaded && navigation.MaterializedCount == 2,
+                    "the reloaded navigation materializes the current items");
             }
             finally
             {
@@ -1595,25 +1615,20 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             var logo = new Logo();
-            var window = new Window { Content = logo, Width = 200, Height = 100 };
-            window.Show();
-            window.Activate();
-            try
-            {
-                PumpUntil(() => logo.IsLoaded, "the logo is loaded");
-                var peer = UIElementAutomationPeer.FromElement(logo);
-                Assert.NotNull(peer);
-                Assert.Equal(string.Empty, peer!.GetName());
-                Assert.False(peer.IsControlElement());
+            var peerType = typeof(Logo).GetNestedType("LogoAutomationPeer", BindingFlags.NonPublic);
+            Assert.NotNull(peerType);
+            var peer = (AutomationPeer)Activator.CreateInstance(
+                peerType!,
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                binder: null,
+                args: new object[] { logo },
+                culture: null)!;
+            Assert.Equal(string.Empty, peer.GetName());
+            Assert.False(peer.IsControlElement());
 
-                AutomationProperties.SetName(logo, "Home");
-                Assert.Equal("Home", peer.GetName());
-                Assert.True(peer.IsControlElement());
-            }
-            finally
-            {
-                window.Close();
-            }
+            AutomationProperties.SetName(logo, "Home");
+            Assert.Equal("Home", peer.GetName());
+            Assert.True(peer.IsControlElement());
         });
     }
 

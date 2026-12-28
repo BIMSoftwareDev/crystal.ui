@@ -211,14 +211,39 @@ namespace Crystal.UI.Controls
         private static bool? GetPendingDescendantCheckState(DependencyObject element)
             => (bool?)element.GetValue(TreeViewItemAssist._pendingDescendantCheckStateProperty);
 
+        // Round-20 F20-CMP-11: the pending-cascade StatusChanged handler is named and
+        // stored per parent so it can be unsubscribed when the pending state clears;
+        // the anonymous lambda it replaces leaked a delegate call into every later
+        // generator status change for the parent's lifetime.
+        private sealed class CascadeStatusSubscription
+        {
+            public EventHandler? Handler { get; set; }
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ItemsControl, CascadeStatusSubscription> _cascadeStatusSubscriptions = new();
+
         private static void SetPendingDescendantCheckState(DependencyObject element, bool? value)
         {
             element.SetValue(TreeViewItemAssist._pendingDescendantCheckStateProperty, value);
 
-            if (value is not null && element is ItemsControl parent && !(bool)parent.GetValue(TreeViewItemAssist._cascadeHookedProperty))
+            if (element is ItemsControl parent)
             {
-                parent.SetValue(TreeViewItemAssist._cascadeHookedProperty, BooleanBoxes.TrueBox);
-                parent.ItemContainerGenerator.StatusChanged += (_, _) => ApplyPendingDescendantCheckState(parent);
+                if (value is not null && !(bool)parent.GetValue(TreeViewItemAssist._cascadeHookedProperty))
+                {
+                    parent.SetValue(TreeViewItemAssist._cascadeHookedProperty, BooleanBoxes.TrueBox);
+                    var subscription = _cascadeStatusSubscriptions.GetValue(parent, static _ => new CascadeStatusSubscription());
+                    subscription.Handler = (_, _) => ApplyPendingDescendantCheckState(parent);
+                    parent.ItemContainerGenerator.StatusChanged += subscription.Handler;
+                }
+                else if (value is null && (bool)parent.GetValue(TreeViewItemAssist._cascadeHookedProperty))
+                {
+                    parent.SetValue(TreeViewItemAssist._cascadeHookedProperty, BooleanBoxes.FalseBox);
+                    if (_cascadeStatusSubscriptions.TryGetValue(parent, out var subscription) && subscription.Handler is not null)
+                    {
+                        parent.ItemContainerGenerator.StatusChanged -= subscription.Handler;
+                        subscription.Handler = null;
+                    }
+                }
             }
         }
 
@@ -242,7 +267,22 @@ namespace Crystal.UI.Controls
 
                 if (TreeViewItemAssist.GetIsChecked(child) != pending)
                 {
-                    child.SetCurrentValue(TreeViewItemAssist.IsCheckedProperty, BooleanBoxes.BoxNullable(pending));
+                    // Round-20 F20-CMP-01: deferred application runs under the cascade
+                    // guard. The originating cascade already executed the check command
+                    // once for the parent; setting the value unguarded here replayed the
+                    // command (and its parameter resolution) per descendant as containers
+                    // generated, as if each had been ticked individually.
+                    var cascadeGuard = GetCascadeGuard(FindAncestorTreeView(parent));
+                    var wasCascading = cascadeGuard.IsCascading;
+                    cascadeGuard.IsCascading = true;
+                    try
+                    {
+                        child.SetCurrentValue(TreeViewItemAssist.IsCheckedProperty, BooleanBoxes.BoxNullable(pending));
+                    }
+                    finally
+                    {
+                        cascadeGuard.IsCascading = wasCascading;
+                    }
                 }
 
                 if (child.HasItems && GetPendingDescendantCheckState(child) is not null)

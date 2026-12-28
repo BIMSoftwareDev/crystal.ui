@@ -168,6 +168,7 @@ namespace Crystal.UI.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(typeof(PopupBox)));
             TemplateProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(OnTemplateChanged));
             ToolTipService.IsEnabledProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, CoerceToolTipIsEnabled));
+            IsEnabledProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(OnPopupBoxIsEnabledChanged));
             ContentProperty.OverrideMetadata(typeof(PopupBox), new FrameworkPropertyMetadata(null, OnPopupBoxContentChanged));
 
             CommandManager.RegisterClassCommandBinding(
@@ -543,6 +544,17 @@ namespace Crystal.UI.Controls
                 // the callback again with false; the transition-state guard in
                 // RaisePopupTransition keeps that from raising a phantom Closed.
                 System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox IsPopupOpen was set to true but the template has no PART_Popup part; the open is reverted.");
+                popupBox.SetCurrentValue(IsPopupOpenProperty, false);
+                return;
+            }
+
+            if (isOpen && !popupBox.IsEnabled)
+            {
+                // Round-20 F20-CMP-02: the DP path honors the same enabled gate as the
+                // peer's Expand/Collapse. Opening while disabled would show interactive
+                // content whose UIA Expand/Collapse then throw ElementNotEnabledException,
+                // leaving an assistive-tech user unable to dismiss a visible popup.
+                System.Diagnostics.Trace.TraceWarning("Crystal.UI: PopupBox IsPopupOpen was set to true while the control is disabled; the open is reverted.");
                 popupBox.SetCurrentValue(IsPopupOpenProperty, false);
                 return;
             }

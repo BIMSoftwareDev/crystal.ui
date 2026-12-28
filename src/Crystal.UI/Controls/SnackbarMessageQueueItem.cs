@@ -36,6 +36,12 @@
                     actionContent is null ? nameof(actionContent) : nameof(actionHandler));
             }
 
+            // Round-20 F20-CMP-05: the queue constructor has always demanded a
+            // positive duration (or Timeout.InfiniteTimeSpan); a negative per-message
+            // duration silently became "persistent" and blocked the queue head.
+            if (duration <= TimeSpan.Zero && duration != Timeout.InfiniteTimeSpan)
+                throw new ArgumentOutOfRangeException(nameof(duration), "Message duration must be positive or Timeout.InfiniteTimeSpan.");
+
             Duration = duration;
             Kind = kind;
             Title = title;
@@ -145,8 +151,7 @@
         public bool IsPersistent =>
             Kind == SnackbarKind.Persistent ||
             Duration == Timeout.InfiniteTimeSpan ||
-            Duration == TimeSpan.MaxValue ||
-            Duration < TimeSpan.Zero;
+            Duration == TimeSpan.MaxValue;
 
         /// <summary>
         /// Whether this notification duplicates the other one: same content, action and indicators, and one of them is not required to be shown.

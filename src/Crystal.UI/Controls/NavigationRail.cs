@@ -295,10 +295,19 @@ namespace Crystal.UI.Controls
                     _railSynthesizedItems.Remove(changedItem);
                     ApplySynthesizedRailNames();
                     var itemToResynthesize = changedItem;
+                    var retryGeneration = _railRetryGeneration;
                     Dispatcher.BeginInvoke(
                         System.Windows.Threading.DispatcherPriority.Background,
                         new Action(() =>
                         {
+                            // Round-20 F20-ARCH-01: an unload before this drains advances
+                            // the generation; re-applying would re-subscribe the rail to
+                            // long-lived items and root this discarded rail.
+                            if (retryGeneration != _railRetryGeneration)
+                            {
+                                return;
+                            }
+
                             _railSynthesizedItems.Remove(itemToResynthesize);
                             ApplySynthesizedRailNames();
                         }));

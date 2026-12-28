@@ -238,4 +238,50 @@ public class DialogHostSlice12BTests
             }
         });
     }
+
+    /// <summary>Round-20 F20-CMP-10: the focus-in retry stays armed across a
+    /// visible->collapsed->visible toggle of the popup target instead of being
+    /// consumed by the first visibility notification.</summary>
+    [Fact]
+    public void Focus_retry_survives_a_visibility_toggle_of_the_popup_target()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var button = new Button { Content = "Inside" };
+            var host = new DialogHost();
+            var panel = new StackPanel { Children = { host } };
+            var window = new Window { Content = panel, Width = 800, Height = 600 };
+            window.Show();
+            var showTask = host.ShowInternalAsync(button, null, null, null, CancellationToken.None);
+            try
+            {
+                StaRunner.PumpUntil(() => host.IsOpen, "the dialog opens");
+                var part = host.Template?.FindName(DialogHost.PopupContentPartName, host) as UIElement;
+                Assert.NotNull(part);
+
+                // Re-arm the retry against a collapsed target, then toggle it
+                // visible->collapsed->visible across the Input dispatch: the first
+                // notification must not consume the one-shot retry.
+                part!.Visibility = System.Windows.Visibility.Collapsed;
+                host.FocusPopup();
+                part.Visibility = System.Windows.Visibility.Visible;
+                part.Visibility = System.Windows.Visibility.Collapsed;
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
+                    System.Windows.Threading.DispatcherPriority.Input, () => { });
+                part.Visibility = System.Windows.Visibility.Visible;
+
+                StaRunner.PumpUntil(
+                    () => ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, button)
+                          || ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, part),
+                    "focus lands in the dialog after the visibility toggle");
+                host.CurrentSession!.Close("done");
+                StaRunner.PumpUntil(() => showTask.IsCompleted, "the dialog closes");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
 }

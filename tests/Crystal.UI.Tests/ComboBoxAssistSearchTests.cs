@@ -293,4 +293,29 @@ public class ComboBoxAssistSearchTests
             }
         });
     }
+
+    /// <summary>Round-20 F20-CMP-08: the clear-search command honors the same
+    /// enabled/readonly gating as the clear command.</summary>
+    [Fact]
+    public void Clear_search_command_is_gated_when_disabled_or_readonly()
+    {
+        StaRunner.Run(() =>
+        {
+            var comboBox = NewComboBox(new[] { "alpha", "beta" });
+            ComboBoxAssist.SetSearchText(comboBox, "alp");
+
+            comboBox.IsEnabled = false;
+            ComboBoxAssist.ClearSearchCommand.Execute(null, comboBox);
+            Assert.Equal("alp", ComboBoxAssist.GetSearchText(comboBox));
+
+            comboBox.IsEnabled = true;
+            comboBox.IsReadOnly = true;
+            ComboBoxAssist.ClearSearchCommand.Execute(null, comboBox);
+            Assert.Equal("alp", ComboBoxAssist.GetSearchText(comboBox));
+
+            comboBox.IsReadOnly = false;
+            ComboBoxAssist.ClearSearchCommand.Execute(null, comboBox);
+            Assert.Equal(string.Empty, ComboBoxAssist.GetSearchText(comboBox));
+        });
+    }
 }

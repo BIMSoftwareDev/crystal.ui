@@ -458,13 +458,22 @@ namespace Crystal.UI.Controls
             set => SetValue(CloseToolTipProperty, value);
         }
 
+        // Round-20 F20-CMP-07: a negative/non-finite bound value clipped the message
+        // content to an empty bar that still consumed its queue slot and timer.
+        private static bool IsValidContentMaxHeight(object value)
+        {
+            var height = (double)value;
+            return !double.IsNaN(height) && !double.IsInfinity(height) && height >= 0.0;
+        }
+
         /// <summary>Identifies the <c>ContentMaxHeight</c> attached property.</summary>
         public static readonly DependencyProperty ContentMaxHeightProperty =
             DependencyProperty.RegisterAttached(
                 "ContentMaxHeight",
                 typeof(double),
                 typeof(SnackbarMessage),
-                new PropertyMetadata(120d));
+                new PropertyMetadata(120d),
+                IsValidContentMaxHeight);
 
         /// <summary>Sets the value of the <c>ContentMaxHeight</c> attached property, the maximum height of the message content before it is clipped or scrolled; 120 device independent pixels by default.</summary>
         /// <param name="element">The element whose attached property value is set.</param>

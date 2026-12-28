@@ -827,14 +827,18 @@ namespace Crystal.UI.Controls
                 if ((bool)treeView.GetValue(_pendingFrontierExhaustedProperty)
                     && _pendingRetryHooks.TryGetValue(treeView, out var hook))
                 {
-                    var containerCount = EnumerateRealizedContainers(treeView).Count();
-                    if (containerCount == hook.LastExhaustedWalkContainerCount
+                    // Round-20 F20-PERF-04: the exhausted signature is cached at exhaust
+                    // time (in TryApplyPendingSelection below); collection, generator and
+                    // ItemsSource signals clear the exhausted flag and drive fresh
+                    // attempts, so a layout pass while exhausted must not recount the
+                    // realized containers on every pass.
+                    if (hook.LastExhaustedWalkContainerCount >= 0
                         && ReferenceEquals(treeView.ItemsSource, hook.LastExhaustedWalkItemsSource))
                     {
                         return;
                     }
 
-                    hook.LastExhaustedWalkContainerCount = containerCount;
+                    hook.LastExhaustedWalkContainerCount = EnumerateRealizedContainers(treeView).Count();
                     hook.LastExhaustedWalkItemsSource = treeView.ItemsSource;
                 }
 
@@ -903,7 +907,9 @@ namespace Crystal.UI.Controls
                         treeView.UpdateLayout();
                         treeView.Dispatcher.BeginInvoke(
                             DispatcherPriority.Background,
-                            new Action(() => TryApplyPendingSelection(treeView)));
+                            // Round-20 F20-ARCH-02: a queued retry must not act after
+                            // unload re-hooked the external sources away.
+                            new Action(() => { if (treeView.IsLoaded) TryApplyPendingSelection(treeView); }));
                         return;
                     }
 
@@ -921,6 +927,15 @@ namespace Crystal.UI.Controls
                     }
 
                     HookPendingRetry(treeView);
+
+                    // Round-20 F20-PERF-04: cache the exhausted signature once here so
+                    // LayoutUpdated passes while exhausted do not recount containers.
+                    if (_pendingRetryHooks.TryGetValue(treeView, out var exhaustedHook))
+                    {
+                        exhaustedHook.LastExhaustedWalkContainerCount = EnumerateRealizedContainers(treeView).Count();
+                        exhaustedHook.LastExhaustedWalkItemsSource = treeView.ItemsSource;
+                    }
+
                     return;
                 }
 
@@ -937,7 +952,8 @@ namespace Crystal.UI.Controls
                     treeView.SetValue(_pendingSelectionAttemptsProperty, attempts + 1);
                     treeView.Dispatcher.BeginInvoke(
                         DispatcherPriority.Background,
-                        new Action(() => TryApplyPendingSelection(treeView)));
+                        // Round-20 F20-ARCH-02: see the frontier-progress retry above.
+                        new Action(() => { if (treeView.IsLoaded) TryApplyPendingSelection(treeView); }));
                 }
                 else
                 {

@@ -22,6 +22,7 @@ namespace Crystal.UI.Controls
         private int _animationVersion;
         private TreeViewItem? _hookedOwner;
         private bool _suppressNextAnimation;
+        private int _suppressionGeneration;
 
         /// <summary>Initializes a new instance of the <c>TreeItemsCollapseDecorator</c> class in the collapsed state and subscribes it to the lifetime events of the visual tree.</summary>
         public TreeItemsCollapseDecorator()
@@ -116,6 +117,9 @@ namespace Crystal.UI.Controls
 
         private void DetachOwner()
         {
+            // Round-20 F20-ARCH-08: invalidate suppression resets queued by this attach.
+            _suppressionGeneration++;
+
             if (_hookedOwner is not null)
             {
                 _hookedOwner.DataContextChanged -= OnOwnerDataContextChanged;
@@ -127,9 +131,18 @@ namespace Crystal.UI.Controls
         {
             // Do not play the data change animation when a container is recycled
             _suppressNextAnimation = true;
+            var generation = ++_suppressionGeneration;
             Dispatcher.BeginInvoke(
                 System.Windows.Threading.DispatcherPriority.Loaded,
-                new Action(() => _suppressNextAnimation = false));
+                new Action(() =>
+                {
+                    // Round-20 F20-ARCH-08: only the latest recycle's reset may clear
+                    // the flag; an earlier queued reset must not disarm a later one.
+                    if (generation == _suppressionGeneration)
+                    {
+                        _suppressNextAnimation = false;
+                    }
+                }));
         }
 
         private static void OnIsExpandedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

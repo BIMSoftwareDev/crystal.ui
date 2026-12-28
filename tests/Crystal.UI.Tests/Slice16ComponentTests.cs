@@ -689,6 +689,34 @@ public class Slice16ComponentTests
         });
     }
 
+    /// <summary>Round-20 F20-CMP-02: IsPopupOpen=true on a disabled PopupBox reverts
+    /// instead of opening interactive content whose peer Expand/Collapse throw.</summary>
+    [Fact]
+    public void PopupBox_open_while_disabled_reverts()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = RealizePopupBox(new PopupBox());
+            box.IsEnabled = false;
+            box.IsPopupOpen = true;
+            Assert.False(box.IsPopupOpen);
+        });
+    }
+
+    /// <summary>Round-20 F20-CMP-02: disabling an open PopupBox closes it.</summary>
+    [Fact]
+    public void PopupBox_disabling_while_open_closes()
+    {
+        StaRunner.Run(() =>
+        {
+            var box = RealizePopupBox(new PopupBox());
+            box.IsPopupOpen = true;
+            Assert.True(box.IsPopupOpen);
+            box.IsEnabled = false;
+            Assert.False(box.IsPopupOpen);
+        });
+    }
+
     /// <summary>Round-17 F17-CMP-01: an open requested before the first template is
     /// applied is a legitimate initial state - it must survive realization instead of
     /// being reverted by the no-part gate (which cannot yet know whether a part exists).</summary>

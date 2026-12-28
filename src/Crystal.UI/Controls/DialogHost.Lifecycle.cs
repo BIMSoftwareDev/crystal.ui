@@ -184,7 +184,13 @@ namespace Crystal.UI.Controls
             _isCoverMouseDown = false;
             DetachWindowClosedHook();
 
-            if (_popupContentControl is not null)
+            // Round-20 F20-CMP-10: unsubscribe the target actually subscribed (which
+            // may be _popup.Child in a partless template), not only the content part.
+            if (_focusPopupTarget is not null)
+            {
+                DetachFocusPopupTarget(_focusPopupTarget);
+            }
+            else if (_popupContentControl is not null)
             {
                 _popupContentControl.IsVisibleChanged -= OnPopupTargetIsVisibleChanged;
             }
@@ -418,39 +424,70 @@ namespace Crystal.UI.Controls
 
             if (target.IsVisible)
             {
+                if (_focusPopupTarget is not null && !ReferenceEquals(_focusPopupTarget, target))
+                {
+                    DetachFocusPopupTarget(_focusPopupTarget);
+                }
+
                 MoveFocusInto(target);
             }
             else
             {
+                // Round-20 F20-CMP-10: remember the subscribed target so HandleClosed
+                // unsubscribes exactly it; a _popup.Child target (partless template)
+                // is not covered by the _popupContentControl unsubscribe.
+                if (_focusPopupTarget is not null && !ReferenceEquals(_focusPopupTarget, target))
+                {
+                    DetachFocusPopupTarget(_focusPopupTarget);
+                }
+
+                _focusPopupTarget = target;
                 target.IsVisibleChanged -= OnPopupTargetIsVisibleChanged;
                 target.IsVisibleChanged += OnPopupTargetIsVisibleChanged;
             }
         }
 
-        private void OnPopupTargetIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private void DetachFocusPopupTarget(UIElement target)
         {
-            if (sender is UIElement target && e.NewValue is true)
+            target.IsVisibleChanged -= OnPopupTargetIsVisibleChanged;
+
+            if (ReferenceEquals(_focusPopupTarget, target))
             {
-                target.IsVisibleChanged -= OnPopupTargetIsVisibleChanged;
-                if (IsOpen)
-                {
-                    MoveFocusInto(target);
-                }
+                _focusPopupTarget = null;
             }
         }
 
-        private static void MoveFocusInto(UIElement target)
+        private void OnPopupTargetIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            // Round-20 F20-CMP-10: stay subscribed until focus actually lands. The
+            // Input-priority recheck in MoveFocusInto can still find the target
+            // invisible; unsubscribing here (the old flow) lost focus for the whole
+            // dialog lifetime after a visible->collapsed->visible toggle.
+            if (sender is UIElement target && e.NewValue is true && IsOpen)
+            {
+                MoveFocusInto(target);
+            }
+        }
+
+        private void MoveFocusInto(UIElement target)
         {
             target.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
             {
+                if (!IsOpen)
+                {
+                    DetachFocusPopupTarget(target);
+                    return;
+                }
+
                 if (!target.IsVisible)
                 {
                     return;
                 }
 
-                if (!target.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+                var moved = target.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)) || target.Focus();
+                if (moved)
                 {
-                    target.Focus();
+                    DetachFocusPopupTarget(target);
                 }
 
                 CommandManager.InvalidateRequerySuggested();

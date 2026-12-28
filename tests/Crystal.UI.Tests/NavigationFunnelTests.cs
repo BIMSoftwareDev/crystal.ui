@@ -835,4 +835,43 @@ public class NavigationFunnelTests
             }
         });
     }
+
+    /// <summary>Round-20 F20-ARCH-01: an icon-change retry queued before unload must
+    /// not re-observe items after the unload generation advances.</summary>
+    [Fact]
+    public void Rail_icon_retry_queued_before_unload_does_not_reobserve_items()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var item = new FirstLevelNavigationItem { Label = "First", Icon = PackIconKind.Accessibility };
+            var rail = new NavigationRail { Items = new[] { item } };
+            var window = new Window { Content = rail, Width = 400, Height = 400 };
+            var closed = false;
+            window.Show();
+            try
+            {
+                ToggleButton? toggle = null;
+                StaRunner.PumpUntil(
+                    () => (toggle = TryFindToggle(rail, item)) is not null && AutomationProperties.GetName(toggle) == "First",
+                    "the toggle shows the label name");
+
+                item.Icon = PackIconKind.Settings;
+                window.Close();
+                closed = true;
+                Pump();
+
+                item.Label = "Second";
+                Pump();
+                Assert.Equal("First", AutomationProperties.GetName(toggle!));
+            }
+            finally
+            {
+                if (!closed)
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
 }

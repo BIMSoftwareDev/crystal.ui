@@ -57,16 +57,20 @@ namespace Crystal.UI.Controls
             set => SetValue(ValueStringFormatProperty, value);
         }
 
+        // Round-20 F20-CMP-06: literal cap semantics, same validation as Badged/BadgeAssist.
+        private static bool IsValidMaxValue(object value) => value is int maxValue && maxValue >= 0;
+
         /// <summary>Identifies the <c>MaxValue</c> dependency property.</summary>
         public static readonly DependencyProperty MaxValueProperty =
             DependencyProperty.Register(
                 nameof(MaxValue),
                 typeof(int),
                 typeof(Badge),
-                new FrameworkPropertyMetadata(99, OnFormattingPropertyChanged));
+                new FrameworkPropertyMetadata(99, OnFormattingPropertyChanged),
+                IsValidMaxValue);
 
         /// <summary>
-        /// Maximum number before shortening to "{MaxValue}+". A value &lt;= 0 disables the limit.
+        /// Maximum number before shortening to "{MaxValue}+". Must be zero or greater; zero caps every positive number at "0+".
         /// </summary>
         public int MaxValue
         {

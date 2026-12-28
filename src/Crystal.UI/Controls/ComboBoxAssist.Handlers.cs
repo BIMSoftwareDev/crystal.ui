@@ -234,12 +234,13 @@ namespace Crystal.UI.Controls
 
         private static void OnClearSearchCommandCanExecute(object sender, CanExecuteRoutedEventArgs e)
         {
-            e.CanExecute = sender is ComboBox comboBox && GetSearchText(comboBox).Length > 0;
+            // Round-20 F20-CMP-08: mirror the clear command's enabled/readonly gating.
+            e.CanExecute = sender is ComboBox { IsEnabled: true, IsReadOnly: false } comboBox && GetSearchText(comboBox).Length > 0;
         }
 
         private static void OnClearSearchCommandExecuted(object sender, ExecutedRoutedEventArgs e)
         {
-            if (sender is not ComboBox comboBox)
+            if (sender is not ComboBox { IsEnabled: true, IsReadOnly: false } comboBox)
                 return;
 
             comboBox.SetCurrentValue(SearchTextProperty, string.Empty);

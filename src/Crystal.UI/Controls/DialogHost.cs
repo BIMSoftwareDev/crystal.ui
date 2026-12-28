@@ -79,6 +79,7 @@ namespace Crystal.UI.Controls
 
         private Popup? _popup;
         private ContentControl? _popupContentControl;
+        private UIElement? _focusPopupTarget;
         private Grid? _contentCoverGrid;
         private Window? _subscribedWindow;
 

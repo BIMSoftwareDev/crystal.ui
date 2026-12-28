@@ -313,11 +313,19 @@ namespace Crystal.UI.Controls
 
         #endregion Interactive States (Hover, Pressed, Underline)
 
+        // Round-20 F20-CMP-07: the last unguarded UniformCornerRadius registration;
+        // NaN/negative/infinite radii are rejected like Card.UniformCornerRadius does.
+        private static bool IsValidUniformCornerRadius(object value)
+        {
+            var radius = (double)value;
+            return !double.IsNaN(radius) && !double.IsInfinity(radius) && radius >= 0.0;
+        }
+
         #region UniformCornerRadius
 
         /// <summary>Identifies the <c>UniformCornerRadius</c> attached property.</summary>
         public static readonly DependencyProperty UniformCornerRadiusProperty
-            = DependencyProperty.RegisterAttached("UniformCornerRadius", typeof(double), typeof(ButtonAssist), new PropertyMetadata(12.0));
+            = DependencyProperty.RegisterAttached("UniformCornerRadius", typeof(double), typeof(ButtonAssist), new PropertyMetadata(12.0), IsValidUniformCornerRadius);
 
         /// <summary>Gets the value of the <c>UniformCornerRadius</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

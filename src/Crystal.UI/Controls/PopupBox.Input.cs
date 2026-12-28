@@ -43,6 +43,17 @@ namespace Crystal.UI.Controls
             }
         }
 
+        // Round-20 F20-CMP-02: closes the popup when the control is disabled while
+        // open (wired through OverrideMetadata in the PopupBox static constructor;
+        // UIElement has no OnIsEnabledChanged virtual).
+        private static void OnPopupBoxIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is PopupBox popupBox && !popupBox.IsEnabled && popupBox.IsPopupOpen)
+            {
+                popupBox.SetCurrentValue(IsPopupOpenProperty, false);
+            }
+        }
+
         private void PopupOnPreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape && IsPopupOpen)

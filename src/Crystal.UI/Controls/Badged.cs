@@ -42,14 +42,19 @@ namespace Crystal.UI.Controls
             set => SetValue(BadgeProperty, value);
         }
 
+        // Round-20 F20-CMP-06: MaxValue is a literal cap now (0 caps every positive
+        // number at "0+"); negatives are rejected instead of silently disabling the cap.
+        private static bool IsValidMaxValue(object value) => value is int maxValue && maxValue >= 0;
+
         /// <summary>
         /// Identifies the <c>MaxValue</c> dependency property.
         /// </summary>
         public static readonly DependencyProperty MaxValueProperty =
-            DependencyProperty.Register(nameof(MaxValue), typeof(int), typeof(Badged), new PropertyMetadata(99));
+            DependencyProperty.Register(nameof(MaxValue), typeof(int), typeof(Badged), new PropertyMetadata(99), IsValidMaxValue);
 
         /// <summary>
         /// Largest number shown as is; larger numbers are displayed as "<c>MaxValue+</c>".
+        /// Must be zero or greater; zero displays every positive number as "0+".
         /// </summary>
         public int MaxValue
         {

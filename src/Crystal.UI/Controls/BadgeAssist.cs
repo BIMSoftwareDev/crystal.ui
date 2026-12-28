@@ -34,13 +34,17 @@ namespace Crystal.UI.Controls
         /// <param name="value">The value to set on the attached property.</param>
         public static void SetValue(DependencyObject element, object? value) => Validate(element).SetValue(ValueProperty, value);
 
+        // Round-20 F20-CMP-06: literal cap semantics, see Badged.MaxValue.
+        private static bool IsValidMaxValue(object value) => value is int maxValue && maxValue >= 0;
+
         /// <summary>Identifies the <c>MaxValue</c> attached property.</summary>
         public static readonly DependencyProperty MaxValueProperty =
             DependencyProperty.RegisterAttached(
                 "MaxValue",
                 typeof(int),
                 typeof(BadgeAssist),
-                new PropertyMetadata(99, OnAssistPropertyChanged));
+                new PropertyMetadata(99, OnAssistPropertyChanged),
+                IsValidMaxValue);
 
         /// <summary>Gets the value of the <c>MaxValue</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

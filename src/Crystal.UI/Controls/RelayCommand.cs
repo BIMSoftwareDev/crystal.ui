@@ -16,8 +16,17 @@ namespace Crystal.UI.Controls
         /// <param name="parameter">The command parameter passed by the bound control.</param>
         public bool CanExecute(object? parameter) => canExecute == null || canExecute(parameter);
 
-        /// <summary>Invokes the execute delegate with the given parameter.</summary>
+        /// <summary>Invokes the execute delegate with the given parameter when the command can execute for it (round-20 F20-CMP-09).</summary>
         /// <param name="parameter">The command parameter passed by the bound control.</param>
-        public void Execute(object? parameter) => execute(parameter);
+        public void Execute(object? parameter)
+        {
+            if (CanExecute(parameter))
+            {
+                execute(parameter);
+            }
+        }
+
+        /// <summary>Raises <c>CanExecuteChanged</c> through the global requery, so availability changes made outside input events reach bound controls (round-20 F20-CMP-09).</summary>
+        public void RaiseCanExecuteChanged() => CommandManager.InvalidateRequerySuggested();
     }
 }

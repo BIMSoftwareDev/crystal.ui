@@ -222,13 +222,19 @@ namespace Crystal.UI.Controls
             if (e.Handled || !IsEnabled)
                 return;
 
-            if ((e.KeyboardDevice.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+            if ((e.KeyboardDevice.Modifiers & (ModifierKeys.Alt | ModifierKeys.Control)) != ModifierKeys.None)
                 return;
 
             if (IsInteractive && e.Key is Key.Space or Key.Enter)
             {
-                IsPressed = false;
-                OnClick();
+                // Round-20 F20-CMP-03: a held Space/Enter repeats key-downs; clicking on
+                // every repeat storm-toggles a checkable tag and re-executes its command.
+                if (!e.IsRepeat)
+                {
+                    IsPressed = false;
+                    OnClick();
+                }
+
                 e.Handled = true;
             }
             else if (ShowCloseButton && e.Key is Key.Delete or Key.Back)

@@ -159,7 +159,8 @@ namespace Crystal.UI.Controls
                 }
 
                 var max = MaxValue;
-                DisplayValue = max > 0 && number > max
+                // Round-20 F20-CMP-06: MaxValue is validated >= 0, so 0 is a literal cap.
+                DisplayValue = number > max
                     ? string.Concat(max.ToString(CultureInfo.CurrentCulture), "+")
                     : number.ToString(CultureInfo.CurrentCulture);
                 IsBadgeVisible = true;

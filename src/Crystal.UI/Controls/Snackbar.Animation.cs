@@ -38,7 +38,13 @@ namespace Crystal.UI.Controls
                 nameof(ActivateDuration),
                 typeof(TimeSpan),
                 typeof(Snackbar),
-                new PropertyMetadata(TimeSpan.FromMilliseconds(250)));
+                new PropertyMetadata(TimeSpan.FromMilliseconds(250)),
+                IsValidDuration);
+
+        // Round-20 F20-CMP-05: a negative activation/deactivation duration shrank the
+        // effective display time toward instant dismissal; both are now validated.
+        private static bool IsValidDuration(object value)
+            => value is TimeSpan duration && duration >= TimeSpan.Zero;
 
         /// <summary>Gets or sets how long the snackbar takes to appear; 250 ms by default.</summary>
         public TimeSpan ActivateDuration
@@ -53,7 +59,8 @@ namespace Crystal.UI.Controls
                 nameof(DeactivateDuration),
                 typeof(TimeSpan),
                 typeof(Snackbar),
-                new PropertyMetadata(TimeSpan.FromMilliseconds(250)));
+                new PropertyMetadata(TimeSpan.FromMilliseconds(250)),
+                IsValidDuration);
 
         /// <summary>Gets or sets how long the snackbar takes to disappear; 250 ms by default.</summary>
         public TimeSpan DeactivateDuration

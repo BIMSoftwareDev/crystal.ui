@@ -139,6 +139,108 @@ public class TreeViewSelectionTests
         });
     }
 
+    /// <summary>Round-20 F20-CMP-01/11: applying a deferred cascade when a container
+    /// generates must not replay the check command per descendant, and clearing the
+    /// pending state unsubscribes the generator handler (hooked flag reset).</summary>
+    [Fact]
+    public void Deferred_cascade_application_does_not_replay_the_check_command()
+    {
+        StaRunner.Run(() =>
+        {
+            var tree = NewTree(out var root, out var child, out _, checkboxes: true);
+            TreeViewAssist.SetIsCheckBoxCascading(tree, true);
+            var executions = 0;
+            TreeViewAssist.SetCheckCommand(tree, new RelayCommand(_ => executions++));
+            Realize(tree);
+
+            TreeViewItem? rootContainer = null;
+            StaRunner.PumpUntil(
+                () => (rootContainer = tree.ItemContainerGenerator.ContainerFromItem(root) as TreeViewItem) is not null,
+                "the root container is realized");
+
+            TreeViewItemAssist.SetIsChecked(rootContainer!, true);
+            Assert.Equal(1, executions);
+
+            rootContainer!.IsExpanded = true;
+            StaRunner.PumpUntil(
+                () => rootContainer.ItemContainerGenerator.ContainerFromItem(child) is TreeViewItem childContainer &&
+                      TreeViewItemAssist.GetIsChecked(childContainer) == true,
+                "the pending cascade reaches the child once its container generates");
+            Assert.Equal(1, executions);
+
+            var hookedField = typeof(TreeViewAssist).GetField(
+                "_cascadeHookedProperty", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(hookedField);
+            var hookedProperty = (DependencyProperty)hookedField!.GetValue(null)!;
+            Assert.False((bool)rootContainer.GetValue(hookedProperty));
+        });
+    }
+
+    /// <summary>Round-20 F20-ARCH-02: a pending-selection retry queued before unload
+    /// must not act or re-hook external sources after the tree unloads.</summary>
+    [Fact]
+    public void Pending_selection_retry_queued_before_unload_does_not_rehook_sources()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var absent = new MutableNode("absent");
+            var root = new MutableNode("root");
+            root.Children.Add(new MutableNode("child"));
+
+            var template = new DataTemplate(typeof(MutableNode));
+            var factory = new FrameworkElementFactory(typeof(TextBlock));
+            factory.SetBinding(TextBlock.TextProperty, new Binding(nameof(MutableNode.Name)));
+            template.VisualTree = factory;
+            var style = new Style(typeof(TreeViewItem));
+            style.Setters.Add(new Setter(TreeViewItem.HeaderTemplateProperty, template));
+            style.Setters.Add(new Setter(TreeViewItem.ItemsSourceProperty, new Binding(nameof(MutableNode.Children))));
+
+            var tree = new CrystalTreeView { ItemsSource = new[] { root }, ItemContainerStyle = style };
+            var window = new Window { Content = tree, Width = 900, Height = 600 };
+            var closed = false;
+            window.Show();
+            try
+            {
+                StaRunner.PumpUntil(
+                    () => tree.ItemContainerGenerator.ContainerFromItem(root) is not null,
+                    "the root container is realized");
+
+                // An absent deep target: the first attempt expands the frontier and
+                // queues a Background-priority retry instead of settling synchronously.
+                tree.BindableSelectedItem = absent;
+                window.Close();
+                closed = true;
+
+                void PumpBackground()
+                {
+                    var frame = new DispatcherFrame();
+                    Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
+                    Dispatcher.PushFrame(frame);
+                    frame.Continue = true;
+                }
+
+                PumpBackground();
+                PumpBackground();
+
+                var hooksField = typeof(TreeViewAssist).GetField("_pendingRetryHooks", BindingFlags.NonPublic | BindingFlags.Static);
+                Assert.NotNull(hooksField);
+                var hooks = hooksField!.GetValue(null);
+                var args = new object?[] { tree, null };
+                var found = (bool)hooks!.GetType().GetMethod("TryGetValue")!.Invoke(hooks, args)!;
+                Assert.False(found, "a queued retry after unload must not re-hook the pending-retry sources");
+                Assert.Same(absent, tree.BindableSelectedItem);
+            }
+            finally
+            {
+                if (!closed)
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
+
     /// <summary>Round-19 F19-CMP-05: a cascade in one tree must not silently drop a
     /// reentrant cascade in another tree (the guard is per-tree, not process-wide).</summary>
     [Fact]

@@ -316,7 +316,7 @@ def main():
                  f"Dark->Light {f1(data['net8']['settheme'][1])}/{f1(data['net10']['settheme'][1])}/{f1(data['net48']['settheme'][1])} ms per leg "
                  f"(round-21 F21-PERF-05)")
     pat = (r'recorded beside the minima in the summary'
-           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\); SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms per leg \(round-21 F21-PERF-05\))?'
+           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\)(?:; SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms per leg \(round-21 F21-PERF-05\))?)?'
            r'\)(, the sanctioned response)')
     t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1)
     assert n == 1, 'switch worst segment'
@@ -332,7 +332,7 @@ def main():
     # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
     spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the five probed scenarios): "
                   f"net8 {f1(data['net8']['spread_max'])} MB / net10 {f1(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
-    pat_spread = r'(headroom recorded in the allocation table\.)(?: Allocation probe spreads at the .*?\(report only, round-21 F21-PERF-05\)\.)?'
+    pat_spread = r'(headroom recorded in the allocation table\)\.)(?: Allocation probe spreads at the .*?\(report only, round-21 F21-PERF-05\.)?'
     t, n = re.subn(pat_spread, lambda mm: mm.group(1) + spread_seg, t, count=1)
     assert n == 1, 'alloc spread segment'
 

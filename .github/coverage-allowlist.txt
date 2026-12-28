@@ -1,14 +1,11 @@
 net8	Crystal.UI.Controls.ActionbarAutomationPeer
 net8	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net8	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net8	Crystal.UI.Controls.CrystalWindows
-net8	Crystal.UI.Controls.DialogHost
 net8	Crystal.UI.Controls.DividerAutomationPeer
 net8	Crystal.UI.Controls.ElevationRadiusConverter
 net8	Crystal.UI.Controls.NotSelectableNavigationItem
 net8	Crystal.UI.Controls.PackIconImageExtension
 net8	Crystal.UI.Controls.PackIconKindExtensions
-net8	Crystal.UI.Controls.ResizeGripAssist
 net8	Crystal.UI.Controls.ResizeGripAssist/ElementDragSession
 net8	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverter
 net8	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
@@ -52,14 +49,11 @@ net8	XamlGeneratedNamespace.GeneratedInternalTypeHelper
 net10	Crystal.UI.Controls.ActionbarAutomationPeer
 net10	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net10	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net10	Crystal.UI.Controls.CrystalWindows
-net10	Crystal.UI.Controls.DialogHost
 net10	Crystal.UI.Controls.DividerAutomationPeer
 net10	Crystal.UI.Controls.ElevationRadiusConverter
 net10	Crystal.UI.Controls.NotSelectableNavigationItem
 net10	Crystal.UI.Controls.PackIconImageExtension
 net10	Crystal.UI.Controls.PackIconKindExtensions
-net10	Crystal.UI.Controls.ResizeGripAssist
 net10	Crystal.UI.Controls.ResizeGripAssist/ElementDragSession
 net10	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverter
 net10	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
@@ -103,15 +97,12 @@ net48	Crystal.UI.Controls.ActionbarAutomationPeer
 net48	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net48	Crystal.UI.Controls.BadgeAssist/BadgeAdornerHost
 net48	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net48	Crystal.UI.Controls.CrystalWindows
-net48	Crystal.UI.Controls.DialogHost
 net48	Crystal.UI.Controls.DividerAutomationPeer
 net48	Crystal.UI.Controls.ElevationRadiusConverter
 net48	Crystal.UI.Controls.NotSelectableNavigationItem
 net48	Crystal.UI.Controls.PackIconExtension
 net48	Crystal.UI.Controls.PackIconImageExtension
 net48	Crystal.UI.Controls.PackIconKindExtensions
-net48	Crystal.UI.Controls.ResizeGripAssist
 net48	Crystal.UI.Controls.ResizeGripAssist/ElementDragSession
 net48	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverter
 net48	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
@@ -152,10 +143,12 @@ net48	Crystal.UI.Theming.CrystalThemeKeys/Palette
 net48	Crystal.UI.Theming.DisplayPaletteBrushExtension
 net48	Crystal.UI.Theming.PaletteBrushExtension
 net48	XamlGeneratedNamespace.GeneratedInternalTypeHelper
-low	Crystal.UI.Controls.ComboBoxAssist
-low	Crystal.UI.Controls.ToolTipAssist
-low	Crystal.UI.Controls.PopupBox
 net10	CrystalClashRevitDemo.App
+low	Crystal.UI.Controls.DialogHostControl
+low	Crystal.UI.Converters.DrawerOffsetConverter
+low	Crystal.UI.Controls.PropertyChangeNotifier
+low	Crystal.UI.Controls.TextBlockAssist
+low	net48	Crystal.UI.Controls.CornerRadiusOffsetConverter
 # Exact flaky zero-hit exclusions (round-21 F21-QA-09): these classes flip between
 # zero-hit and covered run-to-run (dispatcher-timer dependent), so they leave the
 # zero-hit inventory. The list is exact on purpose - a future template class is
@@ -176,7 +169,7 @@ flaky	CrystalRevitPlugin.PaneIds
 flaky	CrystalRevitPlugin.PluginApplication
 flaky	CrystalRevitPlugin.RaiseFailureClassifier
 flaky	CrystalRevitPlugin.RaiseOutcome
-flaky	CrystalRevitPlugin.RaiseQueue
+flaky	CrystalRevitPlugin.RaiseQueue`2
 flaky	CrystalRevitPlugin.RevitThemeSync
 flaky	CrystalRevitPlugin.ShowClashPaneCommand
 flaky	CrystalRevitPlugin.ToleranceValidation

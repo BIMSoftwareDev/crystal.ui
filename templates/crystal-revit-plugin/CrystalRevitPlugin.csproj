@@ -11,7 +11,7 @@
     <!-- Revit 2025 / 2026 = .NET 8 (net8.0-windows) -->
     <TargetFramework>net8.0-windows</TargetFramework>
     <!--#else-->
-    <!-- Default: .NET 10 hosts (Revit 2027 and the 2025.5 / 2026.5 point releases) -->
+    <!-- Default: .NET 10 hosts (Revit 2025.5 / 2026.5 point releases; Revit 2027 uses --revit2027) -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <!--#endif-->
     <!--#if (revit2027)-->
@@ -24,7 +24,11 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!--#if (net8 || revit2024)-->
+    <LangVersion>12.0</LangVersion>
+    <!--#else-->
     <LangVersion>13.0</LangVersion>
+    <!--#endif-->
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -29,5 +30,21 @@ namespace Crystal.UI.Demo
 
             MenuToggleButton.IsChecked = false;
         }
+
+        private void OnRefreshClick(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.MainWindowViewModel viewModel && viewModel.SelectedItem is { } current)
+            {
+                viewModel.SelectedItem = null;
+                viewModel.SelectedItem = current;
+            }
+        }
+
+        private void OnDocumentationClick(object sender, RoutedEventArgs e)
+        {
+            Process.Start(new ProcessStartInfo(DocumentationUrl) { UseShellExecute = true });
+        }
+
+        private const string DocumentationUrl = "https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/README.md";
     }
 }

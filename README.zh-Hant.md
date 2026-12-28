@@ -50,6 +50,12 @@
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — 第11輪稽核：平均6.54，157項發現（P0 1 · P1 11 · P2 55 · P3 90）及後續計畫（切片11-A至11-D）。
 - [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — 第 12 輪稽核：平均 6.77，155 項發現（P0 0 · P1 17 · P2 64 · P3 74）及後續計劃（切片 12-A 至 12-D，已隨 1.20.0–1.22.0 發布）。
 - [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — 第 13 輪稽核：平均 7.62，134 項發現（P0 0 · P1 6 · P2 32 · P3 96）及後續計劃（切片 13-A 至 13-D）。
+- [docs/AUDIT-2026-12-round14.md](docs/AUDIT-2026-12-round14.md) — 第 14 輪稽核：平均 7.77，131 項發現（P0 0 · P1 2 · P2 29 · P3 100）及後續計畫（切片 14-A 至 14-D）。
+- [docs/AUDIT-2026-12-round15.md](docs/AUDIT-2026-12-round15.md) — 第 15 輪稽核：平均 7.15，140 項發現（P0 0 · P1 20 · P2 47 · P3 73）及後續計畫（切片 15-A 至 15-D）。
+- [docs/AUDIT-2026-12-round16.md](docs/AUDIT-2026-12-round16.md) — 第 16 輪稽核：平均 7.15，135 項發現（P0 0 · P1 19 · P2 55 · P3 61）及後續計畫（切片 16-A 至 16-D）。
+- [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — 第 17 輪稽核：平均 7.08，52 項發現（P0 0 · P1 4 · P2 19 · P3 29）及後續計畫（切片 17-A 至 17-D）。
+- [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — 第 18 輪稽核：平均 7.23，69 項發現（P0 0 · P1 0 · P2 17 · P3 52）及後續計畫（切片 18-A 至 18-D）。
+- [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — 第 19 輪稽核：平均 6.92，73 項發現（P0 0 · P1 6 · P2 27 · P3 40）及後續計畫（切片 19-A 至 19-D）。
 
 ## 關於專案
 
@@ -71,14 +77,26 @@
 - **開箱即用的效能** — 筆刷凍結（`po:Freeze="True"`）、自動為調色盤產生凍結的 `SolidColorBrush`，以及向量圖示幾何的延遲快取。
 - **Lucide 向量圖示（`PackIcon`）** — 內建圖示集，附尺寸預設、`{crystal:PackIcon}` 標記延伸、變換（`Flip`、`Rotation`、硬體加速的 `Spin`）以及語意底色容器 `PackIconContainer`。
 - **完整的視窗基礎設施（`CrystalWindow`）** — 自訂視窗，內建系統 `Banner`、`Snackbar` 通知佇列、視窗內 `DialogHost` 與模態視窗 `CrystalDialog` / `CrystalErrorDialog` 的插槽。
+- **為 Revit 外掛而建** — 一個套件涵蓋 `net48`（Revit 2024）、`net8.0-windows`（Revit 2025/2026）和 `net10.0-windows`（Revit 2027 / .NET 10 宿主），附帶 `dotnet new` Revit 範本，並為手動建立的窗格和視窗套用主題（`UserControl.Resources` 中的 `CrystalTheme`；對話框使用共用的後援主題）。
+- **開箱即用的高對比度和 21 種語言** — 第三種遵循 Windows 設定的系統色彩方案，以及以英文為首、含 20 種衛星語言的介面字串（見 `docs/LOCALIZATION.md`）。
+
+為何 fork？上游 1.0.0 是主題核心；此 fork 新增了 Revit 宿主、高對比度方案、在地化、範本和上述測試關卡。與成熟的工具包相比，它適合 Revit 外掛開發：
+
+|  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
+| --- | --- | --- | --- | --- | --- |
+| Revit 宿主（net48 + net8 + net10 預設） | yes | — | — | — | — |
+| Light / Dark / 高對比度方案 | yes | — | — | — | — |
+| 21 種介面語言 | yes | — | — | — | — |
+| `dotnet new` Revit 外掛範本 | yes | — | — | — | — |
+| 套件相依性 | 無 | — | — | — | — |
+
+— 表示「不是該工具包的重點」，而不是「缺失」：它們各自在其領域都很出色。
 
 ---
 
 ## 快速開始
 
 ### 1. 安裝套件
-
-透過 .NET CLI 或 NuGet 套件管理員安裝 `Crystal.UI`（目標框架 `net48` 或 `net8.0-windows` 或 `net10.0-windows` 會自動選擇）：
 
 透過 .NET CLI 或 NuGet 套件管理員安裝 `BIMSoftwareDev.Crystal.UI` 套件（目標框架 `net48`、`net8.0-windows` 或 `net10.0-windows` 會自動選擇）:
 

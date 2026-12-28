@@ -31,8 +31,8 @@ dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 
 **Prerequisites (round-13 F13-CON-06).** Windows (x64) plus the .NET SDK matching the variant:
 the default / `--net10` / `--revit2027` variants target `net10.0-windows` with `LangVersion` 13,
-so they need the **.NET 10 SDK**; `--net8` and `--revit2024` also carry `LangVersion` 13.0, so
-they need at least the **.NET 9 SDK** compiler (the .NET 8 SDK cannot compile C# 13);
+so they need the **.NET 10 SDK**; `--net8` and `--revit2024` carry `LangVersion` 12.0 (round-19 F19-CON-04), so the
+**.NET 8 SDK** compiler suffices for them;
 `--revit2024` (`net48`) additionally needs the **.NET Framework 4.8 Developer Pack** targeting
 pack installed. The repository `global.json` SDK pin does not travel into a generated project \u2014
 install the SDK above on the build machine. CI runners mask all three gaps (current SDK and
@@ -60,7 +60,7 @@ packages) — the 2025.5 / 2026.5 point releases run on .NET 10, so the default 
 loads there. Revit 2027 runs on .NET 10 as well, but its supported build is the
 `--revit2027` variant (`net10.0-windows`, `Nice3point.Revit.Api.*` 2027.4.0 — the Revit
 API is .NET 10 there): the default compiles against the 2025.4.60 API surface, so this
-guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). `--net8` keeps the same
+guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). The `--revit2027` build is build-checked in CI but not executed in a Revit host — its runtime paths are the consumer's Revit 2027 smoke test (round-19 F19-CON-02). `--net8` keeps the same
 2025.4.60 API packages and targets `net8.0-windows` — a plugin for a Revit 2025 / 2026 host that
 runs on .NET 8 (`--net10` states the default target explicitly); `--revit2024` generates the
 Revit 2024 variant (`net48`, `Nice3point.Revit.Api.*` 2024.3.60). Flag precedence:

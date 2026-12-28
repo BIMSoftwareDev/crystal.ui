@@ -424,6 +424,7 @@ namespace Crystal.UI.Theming
         // Fixed optical corner sizes stay literal in templates by design (round-8 F8-DSGN-03):
         // sub-2dp micro radii (switch tracks, splitter grips), the 8/10dp tag and tab accents and
         // the PopupBox 24dp corner below are optical sizes, not scale steps; they do not follow BaseRadius.
+        // The literal inventory is pinned by CornerRadiusLiteralTests (round-19 F19-DSGN-05).
         private void ApplyRadiusScale(double r)
         {
             var sm = r * 0.6;

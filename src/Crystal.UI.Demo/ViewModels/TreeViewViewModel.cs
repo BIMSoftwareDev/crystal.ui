@@ -98,10 +98,23 @@ namespace Crystal.UI.Demo.ViewModels
                     LastCheckedText = $"{node.Name}: {state}";
                 }
             });
+
+            AdvancedActionsCommand = new DelegateCommand<object?>(param =>
+            {
+                if (param is string fileName)
+                {
+                    LastAdvancedText = $"Advanced actions for {fileName} — in a real app this opens the item menu.";
+                }
+            });
+
+            AddFileCommand = new DelegateCommand(() =>
+                LastAdvancedText = "Add a file — in a real app this opens a file picker.");
         }
 
         private DemoTreeNode? _selectedNode;
         private string _lastCheckedText = "Check a node in the tree…";
+
+        private string _lastAdvancedText = "Use a trailing button on a file above.";
 
         public ObservableCollection<DemoTreeNode> Nodes { get; }
 
@@ -117,8 +130,16 @@ namespace Crystal.UI.Demo.ViewModels
             set => SetProperty(ref _lastCheckedText, value);
         }
 
+        public string LastAdvancedText
+        {
+            get => _lastAdvancedText;
+            set => SetProperty(ref _lastAdvancedText, value);
+        }
+
         public DelegateCommand SelectReadmeCommand { get; }
         public DelegateCommand ClearSelectionCommand { get; }
         public DelegateCommand<object?> NodeCheckedCommand { get; }
+        public DelegateCommand<object?> AdvancedActionsCommand { get; }
+        public DelegateCommand AddFileCommand { get; }
     }
 }

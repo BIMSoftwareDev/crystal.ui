@@ -78,7 +78,7 @@ public partial class ClashResultsWindow : CrystalWindow
     private void OpenDetail()
     {
         // In a real plugin the card opens for the selected pair (the ElementId from SelectedItem).
-        _ = ResultsGrid.SelectedItem as ClashRow;
-        new ClashDetailWindow { Owner = this }.ShowDialog();
+        var row = ResultsGrid.SelectedItem as ClashRow;
+        new ClashDetailWindow(row) { Owner = this }.ShowDialog();
     }
 }

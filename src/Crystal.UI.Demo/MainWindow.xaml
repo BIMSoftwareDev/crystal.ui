@@ -19,6 +19,7 @@
             <Button Style="{StaticResource Crystal.Button.Ghost}"
                     ToolTip="Refresh"
                     AutomationProperties.Name="Refresh"
+                    Click="OnRefreshClick"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="RefreshCcw" />
@@ -30,16 +31,11 @@
             <Button Style="{StaticResource Crystal.Button.Ghost}"
                     ToolTip="Documentation"
                     AutomationProperties.Name="Documentation"
+                    Click="OnDocumentationClick"
                     controls:ButtonAssist.Size="IconSm"
                     controls:ButtonAssist.HasLeadingIcon="True"
                     controls:ButtonAssist.LeadingIcon="BookOpen" />
 
-            <Button Style="{StaticResource Crystal.Button.Ghost}"
-                    ToolTip="Settings"
-                    AutomationProperties.Name="Settings"
-                    controls:ButtonAssist.Size="IconSm"
-                    controls:ButtonAssist.HasLeadingIcon="True"
-                    controls:ButtonAssist.LeadingIcon="Settings" />
         </controls:CrystalWindowCommands>
     </controls:CrystalWindow.RightCommands>
 

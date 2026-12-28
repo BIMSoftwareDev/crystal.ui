@@ -194,7 +194,7 @@
                         <Button Style="{StaticResource Home.GitHubActionButtonStyle}"
                                 Click="OnOpenGitHubClick"
                                 ToolTip="https://github.com/BIMSoftwareDev/crystal.ui"
-                                AutomationProperties.Name="https://github.com/BIMSoftwareDev/crystal.ui">
+                                AutomationProperties.Name="GitHub repository">
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
                                     <Path Width="24"

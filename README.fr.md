@@ -50,6 +50,12 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — L'audit du round 11 : moyenne 6,54, 157 constats (P0 1 · P1 11 · P2 55 · P3 90) et le plan de suivi (slices 11-A à 11-D).
 - [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — L'audit du round 12 : moyenne 6,77, 155 constats (P0 0 · P1 17 · P2 64 · P3 74) et le plan de suivi (slices 12-A à 12-D, livrées en 1.20.0–1.22.0).
 - [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — L'audit du round 13 : moyenne 7,62, 134 constats (P0 0 · P1 6 · P2 32 · P3 96) et le plan de suivi (slices 13-A à 13-D).
+- [docs/AUDIT-2026-12-round14.md](docs/AUDIT-2026-12-round14.md) — L'audit de la ronde 14 : moyenne 7,77, 131 constats (P0 0 · P1 2 · P2 29 · P3 100) et le plan de suivi (tranches 14-A à 14-D).
+- [docs/AUDIT-2026-12-round15.md](docs/AUDIT-2026-12-round15.md) — L'audit de la ronde 15 : moyenne 7,15, 140 constats (P0 0 · P1 20 · P2 47 · P3 73) et le plan de suivi (tranches 15-A à 15-D).
+- [docs/AUDIT-2026-12-round16.md](docs/AUDIT-2026-12-round16.md) — L'audit de la ronde 16 : moyenne 7,15, 135 constats (P0 0 · P1 19 · P2 55 · P3 61) et le plan de suivi (tranches 16-A à 16-D).
+- [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — L'audit de la ronde 17 : moyenne 7,08, 52 constats (P0 0 · P1 4 · P2 19 · P3 29) et le plan de suivi (tranches 17-A à 17-D).
+- [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — L'audit de la ronde 18 : moyenne 7,23, 69 constats (P0 0 · P1 0 · P2 17 · P3 52) et le plan de suivi (tranches 18-A à 18-D).
+- [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — L'audit de la ronde 19 : moyenne 6,92, 73 constats (P0 0 · P1 6 · P2 27 · P3 40) et le plan de suivi (tranches 19-A à 19-D).
 
 ## À propos du projet
 
@@ -71,14 +77,26 @@ Le dépôt contient trois projets :
 - **Performance immédiate** — gel des pinceaux (`po:Freeze="True"`), génération automatique de `SolidColorBrush` gelés pour les palettes et mise en cache paresseuse de la géométrie des icônes vectorielles.
 - **Icônes vectorielles Lucide (`PackIcon`)** — un jeu d'icônes intégré avec préréglages de taille, l'extension de balisage `{crystal:PackIcon}`, des transformations (`Flip`, `Rotation`, `Spin` accéléré par le matériel) et les fonds sémantiques `PackIconContainer`.
 - **Une infrastructure complète de fenêtres (`CrystalWindow`)** — une fenêtre personnalisée avec des emplacements intégrés pour le `Banner` système, la file de notifications `Snackbar`, un `DialogHost` dans la fenêtre et les fenêtres modales `CrystalDialog` / `CrystalErrorDialog`.
+- **Conçue pour les plugins Revit** — cible `net48` (Revit 2024), `net8.0-windows` (Revit 2025/2026) et `net10.0-windows` (Revit 2027 / hôtes .NET 10) depuis un seul package, fournit un modèle Revit `dotnet new` et applique le thème aux volets et fenêtres créés à la main (`CrystalTheme` dans `UserControl.Resources` ; les dialogues reçoivent le thème de repli partagé).
+- **Contraste élevé et 21 langues dès la sortie de la boîte** — un troisième schéma aux couleurs système qui suit le réglage Windows, et des chaînes d'interface en anglais d'abord avec 20 langues satellites (voir `docs/LOCALIZATION.md`).
+
+Pourquoi un fork ? L'amont 1.0.0 était le noyau de thèmes ; ce fork ajoute les hôtes Revit, le schéma Contraste élevé, la localisation, le modèle et les portes de test ci-dessus. Un bon choix pour le travail sur les plugins Revit, comparé aux kits établis :
+
+|  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
+| --- | --- | --- | --- | --- | --- |
+| Hôtes Revit (préréglages net48 + net8 + net10) | yes | — | — | — | — |
+| Schémas Light / Dark / Contraste élevé | yes | — | — | — | — |
+| 21 langues d'interface | yes | — | — | — | — |
+| Modèle de plugin Revit `dotnet new` | yes | — | — | — | — |
+| Dépendances du package | aucune | — | — | — | — |
+
+— signifie « ce n'est pas l'objet de ce kit », pas « absent » : chacun excelle dans son domaine.
 
 ---
 
 ## Démarrage rapide
 
 ### 1. Installation du package
-
-Installez le package `Crystal.UI` via la CLI .NET ou le gestionnaire de packages NuGet (la cible `net48` ou `net8.0-windows` ou `net10.0-windows` est choisie automatiquement) :
 
 Installez le package `BIMSoftwareDev.Crystal.UI` via la CLI .NET ou le Gestionnaire de packages NuGet (le framework cible `net48`, `net8.0-windows` ou `net10.0-windows` est choisi automatiquement) :
 

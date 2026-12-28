@@ -7,13 +7,15 @@ Differences to the repository readme:
   because on nuget.org the relative paths point at the package page, not at the repository.
 
 Usage: python3 tools/gen_nuget_readme.py [--check]
-  --check  exits with code 1 if README-nuget-eng.md is not the generated output.
+  --check  exits with code 1 if README-nuget-eng.md is not the generated output, or if a
+           rewritten link/image target does not exist on the main branch (round-19 F19-I18N-02).
 """
 
 from __future__ import annotations
 
 import re
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +48,24 @@ def generate(readme: str) -> str:
     return text
 
 
+def find_missing_targets(generated: str) -> list[tuple[str, str]]:
+    """Every rewritten blob/raw target must exist on main — the generated file ships on
+    nuget.org, where a target that exists only on develop is a dead link (F19-I18N-02)."""
+    paths = sorted({p.split("#", 1)[0] for p in re.findall(
+        r"https://github\.com/BIMSoftwareDev/crystal\.ui/(?:blob|raw)/main/([^)\s\"']+)", generated)})
+    missing = []
+    for path in paths:
+        url = "https://raw.githubusercontent.com/BIMSoftwareDev/crystal.ui/main/" + path
+        request = urllib.request.Request(url, method="HEAD")
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                if response.status != 200:
+                    missing.append((path, f"HTTP {response.status}"))
+        except Exception as error:  # HTTPError, URLError, timeout — all mean "not reachable"
+            missing.append((path, str(error)))
+    return missing
+
+
 def main() -> int:
     generated = generate(SOURCE.read_text(encoding="utf-8-sig"))
     if "--check" in sys.argv:
@@ -53,7 +73,13 @@ def main() -> int:
         if current.replace("\r\n", "\n") != generated:
             print("README-nuget-eng.md is stale: run python3 tools/gen_nuget_readme.py")
             return 1
-        print("README-nuget-eng.md is up to date")
+        missing = find_missing_targets(generated)
+        if missing:
+            print("README-nuget-eng.md links to targets that do not exist on main:")
+            for path, error in missing:
+                print(f"  {path}: {error}")
+            return 1
+        print("README-nuget-eng.md is up to date and every linked target exists on main")
         return 0
     TARGET.write_text(generated, encoding="utf-8")
     print("wrote %s (%d chars)" % (TARGET.name, len(generated)))

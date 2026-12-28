@@ -29,12 +29,16 @@ namespace Crystal.UI.Controls
         /// <summary>Gets or sets a value indicating whether the dialog asks for a destructive action, which styles the accept button as destructive.</summary>
         public bool IsDestructive { get; set; }
 
-        /// <summary>Gets or sets the text of the accept button; the localized Accept label by default.</summary>
+        /// <summary>Gets or sets the text of the accept button; the localized Accept label by default.
+        /// The default is a placeholder verb — real dialogs should set a specific action label
+        /// (for example "Delete") through this property.</summary>
         public string AcceptButtonLabel { get; set; } = CrystalStrings.DialogAccept;
         /// <summary>Gets or sets a value indicating whether the accept button is shown; enabled by default.</summary>
         public bool ShowAcceptButton { get; set; } = true;
 
-        /// <summary>Gets or sets the text of the reject button; the localized Reject label by default.</summary>
+        /// <summary>Gets or sets the text of the reject button; the localized Reject label by default.
+        /// The default is a placeholder verb — real dialogs should set a specific action label
+        /// (for example "Keep") through this property.</summary>
         public string RejectButtonLabel { get; set; } = CrystalStrings.DialogReject;
         /// <summary>Gets or sets a value indicating whether the reject button is shown; disabled by default.</summary>
         public bool ShowRejectButton { get; set; }

@@ -247,7 +247,7 @@
                       Opacity="0"
                       RenderingBias="Performance"
                       ShadowDepth="1"
-                      Color="{x:Static SystemColors.WindowTextColor}"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Md"
                       BlurRadius="10"
@@ -255,7 +255,7 @@
                       Opacity="0"
                       RenderingBias="Performance"
                       ShadowDepth="3"
-                      Color="{x:Static SystemColors.WindowTextColor}"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Lg"
                       BlurRadius="20"
@@ -263,7 +263,7 @@
                       Opacity="0"
                       RenderingBias="Performance"
                       ShadowDepth="6"
-                      Color="{x:Static SystemColors.WindowTextColor}"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
     <DropShadowEffect x:Key="Crystal.Shadow.Xl"
                       BlurRadius="32"
@@ -271,6 +271,6 @@
                       Opacity="0"
                       RenderingBias="Performance"
                       ShadowDepth="10"
-                      Color="{x:Static SystemColors.WindowTextColor}"
+                      Color="{StaticResource Crystal.Shadow.Color}"
                       po:Freeze="True" />
 </ResourceDictionary>

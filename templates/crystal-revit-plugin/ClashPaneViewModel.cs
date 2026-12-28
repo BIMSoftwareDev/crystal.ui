@@ -253,15 +253,15 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         if (string.Equals(NormalizeSetName(SetA), NormalizeSetName(SetB), StringComparison.OrdinalIgnoreCase))
         {
-            Status = "Element sets A and B must be different  sets.";
-            MessageQueue.Enqueue("Element sets A and B must be different  sets.", SnackbarKind.Error);
+            Status = "Element sets A and B must be different sets.";
+            MessageQueue.Enqueue("Element sets A and B must be different sets.", SnackbarKind.Error);
             return false;
         }
 
         if (!ToleranceValidation.TryParseTolerance(Tolerance, out var tolerance))
         {
-            Status = $"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".";
-            MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimetres, got \"{Tolerance}\".", SnackbarKind.Error);
+            Status = $"Tolerance must be a finite non-negative number in millimeters, got \"{Tolerance}\".";
+            MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimeters, got \"{Tolerance}\".", SnackbarKind.Error);
             return false;
         }
 

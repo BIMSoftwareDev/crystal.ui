@@ -95,7 +95,7 @@ generated csproj (the template does not set it), restore once (this generates
    Simplest: copy every `*.dll` (and the satellite folders) from `bin\Release`.
    The default (.NET 10) build targets the 2025.5 / 2026.5 hosts (it compiles against the `2025.4.60` API packages; Revit 2027 uses the `--revit2027` variant): the `--net8`
    build additionally loads in Revit 2025 / 2026 when placed in `Addins\2025\` / `Addins\2026\`
-   (build-checked in CI against the 2025.4.60 API; not executed in a Revit host).
+   (build-checked in CI against the 2025.4.60 API; not executed in a Revit host). The `--revit2027` build is likewise build-checked in CI but not executed in a Revit host — its runtime paths are your Revit 2027 smoke test.
 
 The template's own pane and window text is English-only (the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0): localize it via
 `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`, and the root element's `Language` (for example `Language="de-DE"` on the window) so bound numbers follow your culture (round-18 F18-I18N-01)

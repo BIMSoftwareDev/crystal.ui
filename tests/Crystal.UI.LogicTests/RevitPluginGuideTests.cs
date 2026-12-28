@@ -62,6 +62,32 @@ public sealed class RevitPluginGuideTests
         Assert.Contains("--revit2027` > `--revit2024` > `--net8` > `--net10`", templatesReadme);
         Assert.DoesNotContain("default Revit 2025/2026 (.NET 8)", templatesReadme);
         Assert.Contains("--net8", templatesReadme);
+
+        // Round-19 CON/UXW pins: the --revit2027 execution caveat (guide and generated
+        // README), the per-variant LangVersion 12 for net8/net48 (guide + template csproj),
+        // the templates README not-on-nuget.org lead, the .addin comment scope, the en-US
+        // template validation copy and the sample severity naming.
+        Assert.Contains("consumer's Revit 2027 smoke test", guide);
+        Assert.Contains("`LangVersion` 12.0", guide);
+        Assert.Contains("your Revit 2027 smoke test", pluginReadme);
+        Assert.DoesNotContain("Revit 2027 and the 2025.5", templatesReadme);
+        Assert.True(
+            templatesReadme.IndexOf("Not on nuget.org yet", StringComparison.Ordinal) <
+            templatesReadme.IndexOf("dotnet new install .\\templates\\crystal-revit-plugin", StringComparison.Ordinal));
+
+        var templateCsproj = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "CrystalRevitPlugin.csproj"));
+        Assert.DoesNotContain("Revit 2027 and the 2025.5", templateCsproj);
+        Assert.Contains("<LangVersion>12.0</LangVersion>", templateCsproj);
+
+        var addin = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "CrystalRevitPlugin.addin"));
+        Assert.Contains("--net8 build", addin);
+
+        var paneViewModel = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "ClashPaneViewModel.cs"));
+        Assert.DoesNotContain("millimetres", paneViewModel);
+        Assert.DoesNotContain("different  sets", paneViewModel);
+
+        var sampleReadme = File.ReadAllText(Path.Combine(RepoRoot(), "samples", "CrystalClashRevitDemo", "README.md"));
+        Assert.DoesNotContain("Needs review", sampleReadme);
     }
 
     private static string RepoRoot()

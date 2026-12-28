@@ -240,6 +240,7 @@
                                     <Button Style="{StaticResource Crystal.Button.Ghost}"
                                             ToolTip="Add a file"
                                             AutomationProperties.Name="Add a file"
+                                            Command="{Binding AddFileCommand}"
                                             controls:ButtonAssist.Size="IconXs"
                                             controls:ButtonAssist.HasLeadingIcon="True"
                                             controls:ButtonAssist.LeadingIcon="Plus" />
@@ -251,7 +252,9 @@
                                     <controls:TreeViewItemAssist.TrailingContent>
                                         <Button Style="{StaticResource Crystal.Button.Ghost}"
                                                 ToolTip="Advanced"
-                                                AutomationProperties.Name="Advanced"
+                                                AutomationProperties.Name="Advanced actions for BadgeView.xaml"
+                                                Command="{Binding AdvancedActionsCommand}"
+                                                CommandParameter="BadgeView.xaml"
                                                 controls:ButtonAssist.Size="IconXs"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Ellipsis" />
@@ -263,7 +266,9 @@
                                     <controls:TreeViewItemAssist.TrailingContent>
                                         <Button Style="{StaticResource Crystal.Button.Ghost}"
                                                 ToolTip="Advanced"
-                                                AutomationProperties.Name="Advanced"
+                                                AutomationProperties.Name="Advanced actions for TreeViewView.xaml"
+                                                Command="{Binding AdvancedActionsCommand}"
+                                                CommandParameter="TreeViewView.xaml"
                                                 controls:ButtonAssist.Size="IconXs"
                                                 controls:ButtonAssist.HasLeadingIcon="True"
                                                 controls:ButtonAssist.LeadingIcon="Ellipsis" />
@@ -272,6 +277,11 @@
                             </TreeViewItem>
                         </TreeView>
                     </smtx:XamlDisplay>
+
+                    <TextBlock Text="{Binding LastAdvancedText}"
+                               Style="{StaticResource DemoTreeLabelStyle}"
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap" />
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>

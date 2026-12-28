@@ -186,6 +186,86 @@ public class ReadmeLocalizationTests
         }
     }
 
+    [Fact]
+    public void Every_readme_names_only_the_fork_package_in_the_install_instruction()
+    {
+        // Round-19 F19-DOCS-01/F19-I18N-01: the translated quick-starts carried a stale
+        // sentence installing the upstream `Crystal.UI` package next to the correct
+        // BIMSoftwareDev.Crystal.UI one. The backticked `Crystal.UI` mentions are pinned
+        // to the English count (the migration line and the project list) in every README.
+        var english = File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md"));
+        var expected = CountOccurrences(english, "`Crystal.UI`");
+        Assert.NotEqual(0, expected);
+
+        foreach (var translation in Translations())
+        {
+            var text = File.ReadAllText(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(expected, CountOccurrences(text, "`Crystal.UI`"));
+        }
+    }
+
+    [Fact]
+    public void Every_translation_has_the_key_features_tail_and_the_comparison_table()
+    {
+        // Round-19 F19-DOCS-02/F19-I18N-01: the last two Key-features bullets, the
+        // "Why a fork?" paragraph and the comparison table were missing from every
+        // translation. The bullet count in the Key-features section and the table
+        // separator are structural (language-independent) pins.
+        var english = Path.Combine(RepoPaths.Root, "README.md");
+        var expected = KeyFeaturesBulletCount(english);
+        Assert.NotEqual(0, expected);
+        Assert.Contains("| --- | --- | --- | --- | --- | --- |", File.ReadAllText(english));
+
+        foreach (var translation in Translations())
+        {
+            var path = Path.Combine(RepoPaths.Root, translation);
+            Assert.Equal(expected, KeyFeaturesBulletCount(path));
+            Assert.Contains("| --- | --- | --- | --- | --- | --- |", File.ReadAllText(path));
+        }
+    }
+
+    private static int KeyFeaturesBulletCount(string path)
+    {
+        // The Key-features section is the third ## heading in every README (the heading
+        // sequence itself is pinned by the sections fact above).
+        var lines = File.ReadAllLines(path);
+        var headings = new List<int>();
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].StartsWith("## ", StringComparison.Ordinal))
+                headings.Add(i);
+        }
+
+        Assert.True(headings.Count >= 3);
+        var start = headings[2];
+        var end = headings.Count > 3 ? headings[3] : lines.Length;
+        var count = 0;
+        for (var i = start; i < end; i++)
+        {
+            if (lines[i].StartsWith("- **", StringComparison.Ordinal))
+                count++;
+        }
+
+        return count;
+    }
+
+    [Fact]
+    public void Every_readme_indexes_the_same_audit_rounds()
+    {
+        // Round-19 F19-DOCS-03: the Documentation audit-round index froze at round 13 in
+        // all READMEs. Every README carries the same number of audit-round links as the
+        // English one, so a future round added to English alone fails here.
+        var english = File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md"));
+        var expected = CountOccurrences(english, "AUDIT-2026-12-round");
+        Assert.NotEqual(0, expected);
+
+        foreach (var translation in Translations())
+        {
+            var text = File.ReadAllText(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(expected, CountOccurrences(text, "AUDIT-2026-12-round"));
+        }
+    }
+
     private static int CountOccurrences(string text, string token)
     {
         var count = 0;

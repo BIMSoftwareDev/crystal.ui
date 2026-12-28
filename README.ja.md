@@ -50,6 +50,12 @@
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — ラウンド11監査: 平均6.54、157件の指摘(P0 1 · P1 11 · P2 55 · P3 90)とフォローアップ計画(slice 11-A〜11-D)。
 - [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — ラウンド12監査：平均6.77、155件の指摘（P0 0 · P1 17 · P2 64 · P3 74）とフォローアップ計画（スライス12-A〜12-D、1.20.0〜1.22.0で出荷）。
 - [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — ラウンド13監査：平均7.62、134件の指摘（P0 0 · P1 6 · P2 32 · P3 96）とフォローアップ計画（スライス13-A〜13-D）。
+- [docs/AUDIT-2026-12-round14.md](docs/AUDIT-2026-12-round14.md) — 第14回監査：平均 7.77、131 件の発見（P0 0 · P1 2 · P2 29 · P3 100）とフォローアップ計画（スライス 14-A～14-D）。
+- [docs/AUDIT-2026-12-round15.md](docs/AUDIT-2026-12-round15.md) — 第15回監査：平均 7.15、140 件の発見（P0 0 · P1 20 · P2 47 · P3 73）とフォローアップ計画（スライス 15-A～15-D）。
+- [docs/AUDIT-2026-12-round16.md](docs/AUDIT-2026-12-round16.md) — 第16回監査：平均 7.15、135 件の発見（P0 0 · P1 19 · P2 55 · P3 61）とフォローアップ計画（スライス 16-A～16-D）。
+- [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — 第17回監査：平均 7.08、52 件の発見（P0 0 · P1 4 · P2 19 · P3 29）とフォローアップ計画（スライス 17-A～17-D）。
+- [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — 第18回監査：平均 7.23、69 件の発見（P0 0 · P1 0 · P2 17 · P3 52）とフォローアップ計画（スライス 18-A～18-D）。
+- [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — 第19回監査：平均 6.92、73 件の発見（P0 0 · P1 6 · P2 27 · P3 40）とフォローアップ計画（スライス 19-A～19-D）。
 
 ## プロジェクトについて
 
@@ -71,14 +77,26 @@
 - **すぐに使えるパフォーマンス** — ブラシのフリーズ（`po:Freeze="True"`）、パレット用のフリーズ済み `SolidColorBrush` の自動生成、ベクターアイコンのジオメトリの遅延キャッシュ。
 - **Lucide ベクターアイコン（`PackIcon`）** — サイズプリセット付きの組み込みアイコンセット、`{crystal:PackIcon}` マークアップ拡張、トランスフォーム（`Flip`、`Rotation`、ハードウェアアクセラレーションの `Spin`）、セマンティックな背景 `PackIconContainer`。
 - **充実したウィンドウ基盤（`CrystalWindow`）** — カスタムウィンドウ。システム `Banner`、`Snackbar` 通知キュー、ウィンドウ内の `DialogHost`、モーダルウィンドウ `CrystalDialog` / `CrystalErrorDialog` のスロットを内蔵しています。
+- **Revit プラグイン向けに構築** — 1 つのパッケージで `net48`（Revit 2024）、`net8.0-windows`（Revit 2025/2026）、`net10.0-windows`（Revit 2027 / .NET 10 ホスト）を対象とし、`dotnet new` の Revit テンプレートを同梱し、手作業で作成したペインやウィンドウにもテーマを適用します（`UserControl.Resources` の `CrystalTheme`、ダイアログには共有のフォールバックテーマ）。
+- **最初から High Contrast と 21 言語に対応** — Windows の設定に従う 3 つ目のシステムカラースキームと、英語優先の UI 文字列に 20 のサテライト言語（`docs/LOCALIZATION.md` を参照）。
+
+なぜ fork なのか？アップストリームの 1.0.0 はテーマのコアでした。この fork は Revit ホスト、High Contrast スキーム、ローカライゼーション、テンプレート、そして上記のテストゲートを追加します。確立されたツールキットと比較しても、Revit プラグインの作業に適しています。
+
+|  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
+| --- | --- | --- | --- | --- | --- |
+| Revit ホスト（net48 + net8 + net10 プリセット） | yes | — | — | — | — |
+| Light / Dark / High Contrast スキーム | yes | — | — | — | — |
+| 21 の UI 言語 | yes | — | — | — | — |
+| `dotnet new` Revit プラグインテンプレート | yes | — | — | — | — |
+| パッケージの依存関係 | なし | — | — | — | — |
+
+— は「そのツールキットの重点ではない」であり「欠けている」ではありません。それぞれが得意分野で優れています。
 
 ---
 
 ## クイックスタート
 
 ### 1. パッケージのインストール
-
-.NET CLI または NuGet パッケージマネージャーで `Crystal.UI` パッケージをインストールします（ターゲットフレームワーク `net48` / `net8.0-windows` / `net10.0-windows` は自動的に選択されます）:
 
 `.NET CLI` または NuGet パッケージ マネージャーから `BIMSoftwareDev.Crystal.UI` パッケージをインストールします（ターゲット フレームワーク `net48`、`net8.0-windows`、`net10.0-windows` は自動的に選択されます）:
 

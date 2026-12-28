@@ -50,6 +50,12 @@
 - [docs/AUDIT-2026-12-round11.md](docs/AUDIT-2026-12-round11.md) — 11라운드 감사: 평균 6.54, 발견 157건(P0 1 · P1 11 · P2 55 · P3 90)과 후속 계획(슬라이스 11-A~11-D).
 - [docs/AUDIT-2026-12-round12.md](docs/AUDIT-2026-12-round12.md) — 12라운드 감사: 평균 6.77, 발견 155건 (P0 0 · P1 17 · P2 64 · P3 74)과 후속 계획(슬라이스 12-A~12-D, 1.20.0~1.22.0 출시).
 - [docs/AUDIT-2026-12-round13.md](docs/AUDIT-2026-12-round13.md) — 13라운드 감사: 평균 7.62, 발견 134건 (P0 0 · P1 6 · P2 32 · P3 96)과 후속 계획(슬라이스 13-A~13-D).
+- [docs/AUDIT-2026-12-round14.md](docs/AUDIT-2026-12-round14.md) — 14차 감사: 평균 7.77, 발견 131건 (P0 0 · P1 2 · P2 29 · P3 100) 및 후속 계획(슬라이스 14-A~14-D).
+- [docs/AUDIT-2026-12-round15.md](docs/AUDIT-2026-12-round15.md) — 15차 감사: 평균 7.15, 발견 140건 (P0 0 · P1 20 · P2 47 · P3 73) 및 후속 계획(슬라이스 15-A~15-D).
+- [docs/AUDIT-2026-12-round16.md](docs/AUDIT-2026-12-round16.md) — 16차 감사: 평균 7.15, 발견 135건 (P0 0 · P1 19 · P2 55 · P3 61) 및 후속 계획(슬라이스 16-A~16-D).
+- [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — 17차 감사: 평균 7.08, 발견 52건 (P0 0 · P1 4 · P2 19 · P3 29) 및 후속 계획(슬라이스 17-A~17-D).
+- [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — 18차 감사: 평균 7.23, 발견 69건 (P0 0 · P1 0 · P2 17 · P3 52) 및 후속 계획(슬라이스 18-A~18-D).
+- [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — 19차 감사: 평균 6.92, 발견 73건 (P0 0 · P1 6 · P2 27 · P3 40) 및 후속 계획(슬라이스 19-A~19-D).
 
 ## 프로젝트 소개
 
@@ -71,14 +77,26 @@
 - **기본 성능** — 브러시 고정(`po:Freeze="True"`), 팔레트용 고정 `SolidColorBrush` 자동 생성, 벡터 아이콘 기하의 지연 캐시.
 - **Lucide 벡터 아이콘(`PackIcon`)** — 크기 프리셋이 있는 내장 아이콘 세트, `{crystal:PackIcon}` 마크업 확장, 변환(`Flip`, `Rotation`, 하드웨어 가속 `Spin`), 시맨틱 배경 `PackIconContainer`.
 - **완전한 윈도우 인프라(`CrystalWindow`)** — 시스템 `Banner`, `Snackbar` 알림 큐, 윈도우 내부 `DialogHost`, 모달 윈도우 `CrystalDialog` / `CrystalErrorDialog`용 슬롯을 내장한 사용자 지정 윈도우.
+- **Revit 플러그인용으로 설계** — 하나의 패키지로 `net48`(Revit 2024), `net8.0-windows`(Revit 2025/2026), `net10.0-windows`(Revit 2027 / .NET 10 호스트)를 대상으로 하고, `dotnet new` Revit 템플릿을 제공하며, 직접 만든 창과 창틀에도 테마를 적용합니다(`UserControl.Resources`의 `CrystalTheme`, 대화 상자에는 공유 폴백 테마).
+- **처음부터 지원하는 High Contrast와 21개 언어** — Windows 설정을 따르는 세 번째 시스템 색상 구성표와, 영어 우선 UI 문자열에 20개 위성 언어(`docs/LOCALIZATION.md` 참조).
+
+왜 fork인가? 업스트림 1.0.0은 테마 핵심이었습니다. 이 fork는 Revit 호스트, High Contrast 구성표, 현지화, 템플릿, 그리고 위의 테스트 게이트를 더합니다. 기존 툴킷과 비교해도 Revit 플러그인 작업에 잘 맞습니다.
+
+|  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
+| --- | --- | --- | --- | --- | --- |
+| Revit 호스트(net48 + net8 + net10 프리셋) | yes | — | — | — | — |
+| Light / Dark / High Contrast 구성표 | yes | — | — | — | — |
+| UI 언어 21개 | yes | — | — | — | — |
+| `dotnet new` Revit 플러그인 템플릿 | yes | — | — | — | — |
+| 패키지 종속성 | 없음 | — | — | — | — |
+
+— 는 "해당 툴킷의 초점이 아님"을 뜻하며 "없음"이 아닙니다. 각각 자기 분야에서 뛰어납니다.
 
 ---
 
 ## 빠른 시작
 
 ### 1. 패키지 설치
-
-.NET CLI 또는 NuGet 패키지 관리자로 `Crystal.UI` 패키지를 설치합니다(대상 프레임워크 `net48` 또는 `net8.0-windows` 또는 `net10.0-windows`가 자동으로 선택됩니다):
 
 .NET CLI 또는 NuGet 패키지 관리자를 통해 `BIMSoftwareDev.Crystal.UI` 패키지를 설치하세요(대상 프레임워크 `net48`, `net8.0-windows` 또는 `net10.0-windows`가 자동으로 선택됩니다):
 

@@ -503,22 +503,26 @@ class CheckEndToEndTests(unittest.TestCase):
             cls._git(dest, 'tag', f'v{_tree_version}')
         release = dest / 'docs/RELEASE.md'
         text = release.read_text(encoding='utf-8-sig')
-        stamp = '- **1.42.0** — reviewed 2026-12-28: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.43.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #24 (since 1.19.0).\n'
+        stamp = '- **1.43.0** — reviewed 2026-12-28: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.44.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #25 (since 1.19.0).\n'
         anchor = '- **1.37.0** — reviewed'
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + stamp + text[line_end:]
-        waiver = '- **Waiver for 1.42.0** — granted 2026-12-28: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.42.0 train continues under this waiver until 1.43.0.\n'
+        waiver = '- **Waiver for 1.43.0** — granted 2026-12-28: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.43.0 train continues under this waiver until 1.44.0.\n'
         anchor = '- **Waiver for 1.37.0** — granted'
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + waiver + text[line_end:]
+        trigger = '- **Trigger review** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 1.44.0.\n'
+        at = text.index(waiver)
+        line_end = text.index('\n', at) + 1
+        text = text[:line_end] + trigger + text[line_end:]
         _fact_count = len(re.findall(r"^- \*\*\d+\.\d+\.0\*\* " + chr(8212) + r" reviewed [^\n]*: re-forgiven", text, re.M))
         text = re.sub(r"(unpublished trains since 1\.19\.0 \(the fact\): )\d+", rf"\g<1>{_fact_count}", text)
         release.write_text(text, encoding='utf-8')
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
-        bullet = '- **1.42.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
+        bullet = '- **1.43.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
         head_at = mtext.lower().index('what each release changed')
         midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
         mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
@@ -526,10 +530,10 @@ class CheckEndToEndTests(unittest.TestCase):
         ctext = changelog.read_text(encoding='utf-8-sig')
         ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests.\n', 1)
         changelog.write_text(ctext, encoding='utf-8')
-        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '1.42.0'], cwd=dest, check=True, capture_output=True, text=True)
-        (dest / 'docs/releases/1.42.0.md').write_text('# Crystal.UI 1.42.0\n\nFixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
+        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '1.43.0'], cwd=dest, check=True, capture_output=True, text=True)
+        (dest / 'docs/releases/1.43.0.md').write_text('# Crystal.UI 1.43.0\n\nFixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
-        cls._git(dest, 'commit', '-m', 'fixture 1.42.0')
+        cls._git(dest, 'commit', '-m', 'fixture 1.43.0')
         # Simulate the PERF re-record a real train lands before its release
         # commit (round-20 F20-PERF-06): the fake bump rewrites Demo/sample
         # version pins, and those projects count as measurement inputs now,
@@ -563,16 +567,16 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')
         rel = root / 'docs/RELEASE.md'
-        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 1.42.0**')]
+        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 1.43.0**')]
         rel.write_text('\n'.join(kept) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Waiver for 1.42.0', result.stdout + result.stderr)
+        self.assertIn('Waiver for 1.43.0', result.stdout + result.stderr)
 
     def test_short_migration_bullet_fails(self):
         root = self._case_copy('shortmig')
         mig = root / 'docs/MIGRATION.md'
-        edited = [('- **1.42.0** ' + chr(8212) + ' short.') if l.startswith('- **1.42.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
+        edited = [('- **1.43.0** ' + chr(8212) + ' short.') if l.startswith('- **1.43.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
         mig.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
@@ -581,7 +585,7 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_undated_section_fails(self):
         root = self._case_copy('undated')
         changelog = root / 'CHANGELOG.md'
-        edited = [('## [1.42.0]') if l.startswith('## [1.42.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
+        edited = [('## [1.43.0]') if l.startswith('## [1.43.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
         changelog.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)

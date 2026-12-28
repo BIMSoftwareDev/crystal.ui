@@ -168,4 +168,35 @@ public class ReadmeLocalizationTests
             }
         }
     }
+    // Round-18 F18-I18N-03: prose drift the heading/fence/link pins cannot see -
+    // every README carries the same number of package-name mentions as the English
+    // original and the 1.1.0 migration-notes token.
+    [Fact]
+    public void Every_translation_carries_the_install_instruction_and_the_1_1_0_mention()
+    {
+        var english = File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md"));
+        var expected = CountOccurrences(english, "BIMSoftwareDev.Crystal.UI");
+        Assert.Contains("1.1.0", english);
+
+        foreach (var translation in Translations())
+        {
+            var text = File.ReadAllText(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(expected, CountOccurrences(text, "BIMSoftwareDev.Crystal.UI"));
+            Assert.Contains("1.1.0", text);
+        }
+    }
+
+    private static int CountOccurrences(string text, string token)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = text.IndexOf(token, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += token.Length;
+        }
+
+        return count;
+    }
+
 }

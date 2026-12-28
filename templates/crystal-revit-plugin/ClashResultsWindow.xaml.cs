@@ -140,7 +140,7 @@ public partial class ClashResultsWindow : CrystalWindow
         if (RescanRequested is null)
         {
             // Shown without a ViewModel (no subscriber): say so instead of failing silently.
-            ShowSnackbar("Reopen the search from the clash pane to run the clash search again.", SnackbarKind.Warning);
+            ShowSnackbar("Reopen the search from the clash pane.", SnackbarKind.Warning);
             return;
         }
 

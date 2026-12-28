@@ -5,7 +5,7 @@
     <svg class="logo" viewBox="0 0 24 24" fill="none"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z" fill="#0969DA"/><path d="M12 2 21 7l-9 5L3 7l9-5Z" fill="#54AEFF"/><path d="M12 12v10l-9-5V7l9 5Z" fill="#0550AE"/></svg>
     <div class="appname">ClashCheck <span>· Clash search results (demo data)</span></div>
     <div class="tb-right">
-      <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></div>
+      <div class="iconbtn" title="Keep on top"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8Z"/></svg></div><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></div>
       <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></div>
       <div class="iconbtn close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
     </div>
@@ -24,7 +24,7 @@
     <div class="stats">
       <div class="stat"><div class="lb"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Total clashes</div><div class="vl">47</div><div class="ds">1,842 pairs checked</div></div>
       <div class="stat"><div class="lb" style="color:var(--danger-fg)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.7 18.4-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.6Z"/><path d="M12 9v4M12 17h.01"/></svg>Critical</div><div class="vl" style="color:var(--danger-fg)">12</div><div class="ds">hard body intersections</div></div>
-      <div class="stat"><div class="lb" style="color:var(--warning-fg)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Needs review</div><div class="vl" style="color:var(--warning-fg)">35</div><div class="ds">soft, clearance under 10 mm</div></div>
+      <div class="stat"><div class="lb" style="color:var(--warning-fg)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Minor</div><div class="vl" style="color:var(--warning-fg)">35</div><div class="ds">soft, clearance under 10 mm</div></div>
       <div class="stat"><div class="lb" style="color:var(--success-fg)"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg>Resolved since the last run</div><div class="vl" style="color:var(--success-fg)">8</div><div class="ds">was 55 · −15%</div></div>
     </div>
 
@@ -45,11 +45,11 @@
         <tr><th style="width:64px">ID</th><th>Severity</th><th>Element A</th><th>Element B</th><th>Level</th><th class="r">Depth</th><th>Status</th></tr>
         <tr class="sel"><td class="id">C-012</td><td>Critical</td><td>Cast-in-place wall 300</td><td>Drainage pipe Ø 110</td><td>Level 3</td><td class="r">42 mm</td><td><span class="tag neutral"><span class="dot"></span>New</span></td></tr>
         <tr><td class="id">C-007</td><td>Critical</td><td>Beam B-3 · 300 × 600</td><td>Duct 400 × 200</td><td>Level 3</td><td class="r">18 mm</td><td><span class="tag neutral"><span class="dot"></span>New</span></td></tr>
-        <tr><td class="id">C-021</td><td>Needs review</td><td>Floor S-1</td><td>Cable tray 200 × 50</td><td>Level 2</td><td class="r">clearance 4 mm</td><td><span class="tag neutral"><span class="dot"></span>In progress</span></td></tr>
+        <tr><td class="id">C-021</td><td>Minor</td><td>Floor S-1</td><td>Cable tray 200 × 50</td><td>Level 2</td><td class="r">clearance 4 mm</td><td><span class="tag neutral"><span class="dot"></span>In progress</span></td></tr>
         <tr><td class="id">C-003</td><td>Critical</td><td>Column K-7 · 400 × 400</td><td>Heating pipe Ø 57</td><td>Level 1</td><td class="r">31 mm</td><td><span class="tag neutral"><span class="dot"></span>In progress</span></td></tr>
-        <tr><td class="id">C-034</td><td>Needs review</td><td>Cast-in-place wall 200</td><td>Duct Ø 250</td><td>Level 3</td><td class="r">clearance 7 mm</td><td><span class="tag neutral"><span class="dot"></span>In progress</span></td></tr>
-        <tr><td class="id">C-041</td><td>Needs review</td><td>Beam B-5 · 250 × 500</td><td>Water supply pipe Ø 40</td><td>Level 2</td><td class="r">clearance 2 mm</td><td><span class="tag neutral"><span class="dot"></span>New</span></td></tr>
-        <tr><td class="id">C-009</td><td>Needs review</td><td>Floor S-2</td><td>Drainage pipe Ø 110</td><td>Level 1</td><td class="r">—</td><td><span class="tag neutral"><span class="dot"></span>Resolved</span></td></tr>
+        <tr><td class="id">C-034</td><td>Minor</td><td>Cast-in-place wall 200</td><td>Duct Ø 250</td><td>Level 3</td><td class="r">clearance 7 mm</td><td><span class="tag neutral"><span class="dot"></span>In progress</span></td></tr>
+        <tr><td class="id">C-041</td><td>Minor</td><td>Beam B-5 · 250 × 500</td><td>Water supply pipe Ø 40</td><td>Level 2</td><td class="r">clearance 2 mm</td><td><span class="tag neutral"><span class="dot"></span>New</span></td></tr>
+        <tr><td class="id">C-009</td><td>Minor</td><td>Floor S-2</td><td>Drainage pipe Ø 110</td><td>Level 1</td><td class="r">—</td><td><span class="tag neutral"><span class="dot"></span>Resolved</span></td></tr>
       </table>
       </div>
       <div class="card-foot">

@@ -68,7 +68,7 @@
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        TextWrapping="Wrap" />
             <TextBlock Margin="0,4,0,0"
-                       Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review."
+                       Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Minor."
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                        TextWrapping="Wrap" />
@@ -98,7 +98,7 @@
                                 <Style TargetType="{x:Type controls:Tag}">
                                     <Setter Property="Color" Value="Destructive" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Severity}" Value="Needs review">
+                                        <DataTrigger Binding="{Binding Severity}" Value="Minor">
                                             <Setter Property="Color" Value="Warning" />
                                         </DataTrigger>
                                     </Style.Triggers>

@@ -26,7 +26,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
 3. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
-   (the notes move under the new heading; `[Unreleased]` starts empty).
+   (the notes move under the new heading; `[Unreleased]` starts empty). Publish-or-pause for MINOR trains past the counter (see "Publish-or-pause decision" below): publish to nuget.org or land this train's stamp and waiver in this commit, before tagging; PATCH-only releases on the current train need neither (round-18 F18-PM-02).
 4. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line as the FIRST bullet under
    "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
    project pinned to the previous version must know). Re-run `python3 tools/bump_version.py --check`
@@ -139,13 +139,13 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **1.35.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.36.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #17 (since 1.19.0).
 - **1.36.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.37.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #18 (since 1.19.0).
 - **1.37.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.38.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #19 (since 1.19.0).
+- **Waiver for 1.31.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.31.0 train continues under this waiver until 1.32.0.
 - **Waiver for 1.32.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.32.0 train continues under this waiver until 1.33.0.
 - **Waiver for 1.33.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.33.0 train continues under this waiver until 1.34.0.
 - **Waiver for 1.34.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.34.0 train continues under this waiver until 1.35.0.
 - **Waiver for 1.35.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.35.0 train continues under this waiver until 1.36.0.
 - **Waiver for 1.36.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.36.0 train continues under this waiver until 1.37.0.
 - **Waiver for 1.37.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.37.0 train continues under this waiver until 1.38.0.
-- **Waiver for 1.31.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.31.0 train continues under this waiver until 1.32.0.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

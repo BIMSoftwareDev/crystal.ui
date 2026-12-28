@@ -56,7 +56,7 @@
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
-                    <TextBlock Text="Needs review" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="Minor" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock Text="35" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="soft, clearance under 10 mm" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>

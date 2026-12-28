@@ -19,7 +19,7 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <controls:Tag Content="Critical" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
-                    <controls:Tag Content="New" Variant="Subtle" Color="Destructive" Margin="0,0,8,0" />
+                    <controls:Tag Content="New" Variant="Subtle" Color="Neutral" Margin="0,0,8,0" />
                     <TextBlock VerticalAlignment="Center"
                                Text="ID 812340 × 918207"
                                Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />

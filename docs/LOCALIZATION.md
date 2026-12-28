@@ -102,6 +102,8 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture;
 ```
 
+Set `Language` on your root element as well — for example `Language="de-DE"` on the window. WPF passes the element's `Language` culture (en-US by default) to converters, not the thread culture, so a bound numeric string parses with your culture only when both are set: the thread cultures above drive resource lookup and formatting, `Language=` drives converter culture. The template's tolerance box remains the deliberate exception — it parses invariantly on purpose (round-18 F18-I18N-01).
+
 Already-created controls keep the strings they were loaded with: changing the culture at runtime affects
 the next window or pane that is opened (or call `InitializeComponent()` / reload the view to refresh it).
 
@@ -133,7 +135,7 @@ the popup after switching. New controls created after the switch read the new cu
 per-instance values (coerced defaults and code-applied strings); template `{x:Static}` strings
 in a template already materialized under the old culture can still come from that cached
 template, so re-apply the template (or reopen the window after re-applying the theme) to
-refresh them. The executed suite pins the freshly-parsed-template behaviour and the XAML
+refresh them. The executed suite pins the freshly-parsed-template behavior and the XAML
 text; a materialized-window culture switch is process-order dependent and stays unpinned.
 
 Per-culture formats: `CrystalStrings` contains the complete sentences and `Format(...)` templates
@@ -150,12 +152,14 @@ scaled to **0–100** (`42.5`, not `0.425`): a custom format is a composite form
 
 ## Right-to-left languages
 
-The library does not mirror its layout and has no right-to-left UI languages: the window chrome, the
-drawer, the dialog action row and the control paddings are written for left-to-right text. A right-to-left
-satellite (`Strings.<culture>.resx` such as Arabic or Hebrew) would translate the strings but leave the
-layout unmirrored, so it is deliberately not shipped. If your plugin needs an RTL language, set
-`FlowDirection="RightToLeft"` on your own content and keep the library chrome left-to-right — or do not
-use a satellite at all; an RTL add-in is out of scope of this library.
+The library does not mirror its chrome and has no right-to-left UI languages: the window caption
+order, the drawer, the dialog action row and the control paddings stay left-to-right, and an RTL
+satellite (`Strings.<culture>.resx` such as Arabic or Hebrew) is deliberately not shipped. A few
+surfaces do follow `FlowDirection`: the `TextBox` template parts flip their editing glyphs,
+`ResizeGrip` has right-to-left conditions, `PopupBox` placement and `ComboBoxAssist` read
+`FlowDirection`, and `PackIcon` deliberately stays left-to-right. Setting
+`FlowDirection="RightToLeft"` on your own content therefore adapts those pieces only — right-to-left
+library chrome is unsupported, and an RTL add-in is out of scope of this library (round-18 F18-I18N-05).
 
 ## Adding another language
 
@@ -192,7 +196,7 @@ neutral English). Regional spellings without their own satellite resolve to the 
   pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
   English README.
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
-  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names.
+  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer exception: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name announces the English `PackIconKind` identifier in every culture (round-18 F18-I18N-02); the library templates always name their icon-only buttons explicitly from `CrystalStrings`.
 - Values bound through converters follow the binding culture: the public numeric converters
   (`MathConverter`, `BrushOpacityConverter`) convert the bound value with the culture the
   binding supplies (round-16 F16-I18N-05). Converter parameters are XAML-authored and parse
@@ -203,7 +207,7 @@ neutral English). Regional spellings without their own satellite resolve to the 
   documented exception — it parses invariantly on purpose (see the template README).
   `CrystalStrings.Get` fails loud on a
   missing or whitespace key (round-16 F16-I18N-03) instead of returning the key itself.
-- The accessibility names are localized `CrystalStrings` values; see `docs/A11Y-FOCUS.md`.
+- The accessibility names of the library chrome are localized `CrystalStrings` values — the standalone `PackIcon` peer fallback above is the documented exception; see `docs/A11Y-FOCUS.md`.
 - Routed command texts (`Clear`, `Clear search`, `Close tab`, `Close Snackbar`) are read from
   `CrystalStrings` when the command's type is first touched (round-12 F12-I18N-03): set
   `CurrentCulture`/`CurrentUICulture` before first use. A later culture switch does not re-read

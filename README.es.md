@@ -34,7 +34,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — un índice de las secciones de la demo por componente.
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — los idiomas de la interfaz (inglés por defecto; ruso, alemán, francés, italiano, español, portugués y portugués de Brasil, polaco, checo, húngaro, neerlandés, turco, sueco, danés, noruego, finés, japonés, coreano, chino simplificado y tradicional como satélites), cómo cambiar el idioma y cómo añadir uno.
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Crystal.UI en un plugin de Revit: DockablePane, tema, operaciones largas.
-- [docs/MIGRATION.md](docs/MIGRATION.md) — migrar desde el `Crystal.UI` 1.0.0 upstream y desde tus propios estilos.
+- [docs/MIGRATION.md](docs/MIGRATION.md) — migrar desde el `Crystal.UI` 1.0.0 upstream y desde tus propios estilos (notas 1.1.0 → 1.2.0 en inglés).
 - [docs/SEMVER.md](docs/SEMVER.md) — la API pública, SemVer y la obsolescencia.
 - [docs/RELEASE.md](docs/RELEASE.md) — la lista de comprobación de la release: versión, etiqueta, el job `pack`, NuGet.
 - [docs/PERF.md](docs/PERF.md) — coste del arranque y de crear una ventana: las cifras de CI, presupuestos, un tema por proceso.
@@ -79,6 +79,8 @@ El repositorio contiene tres proyectos:
 ### 1. Instalación del paquete
 
 Instale el paquete `Crystal.UI` mediante la CLI de .NET o el administrador de paquetes NuGet (el marco de destino `net48` o `net8.0-windows` o `net10.0-windows` se elige automáticamente):
+
+Instala el paquete `BIMSoftwareDev.Crystal.UI` mediante la CLI de .NET o el Administrador de paquetes NuGet (el framework de destino `net48`, `net8.0-windows` o `net10.0-windows` se elige automáticamente):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI

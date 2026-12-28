@@ -5,7 +5,7 @@
     <svg class="logo" viewBox="0 0 24 24" fill="none"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z" fill="#1F6FEB"/><path d="M12 2 21 7l-9 5L3 7l9-5Z" fill="#388BFD"/><path d="M12 12v10l-9-5V7l9 5Z" fill="#1158C7"/></svg>
     <div class="appname">ClashCheck <span>· Clash rules</span></div>
     <div class="tb-right">
-      <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></div>
+      <div class="iconbtn" title="Keep on top"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8Z"/></svg></div><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></div>
       <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></div>
       <div class="iconbtn close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
     </div>
@@ -26,7 +26,7 @@
     <div class="card">
       <div class="card-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><div><div class="t">Active rules · 5 rules, 1 disabled</div></div><!-- no Reset button in the live rules window --></div>
       <div class="card-body">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review.</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Hard clashes are Critical; soft clashes (clearance under tolerance) are Minor.</div>
         <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Walls vs pipes</div><div style="font-size:12px;color:var(--muted)">Walls 200/300 × Pipes Ø 40–Ø 160 · cast-in-place concrete and drainage — the main source of C-012</div></div><span class="tag destructive"><span class="dot"></span>Hard</span><span class="chk" style="padding:0"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Enabled</span></div>
         <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Beams vs ducts</div><div style="font-size:12px;color:var(--muted)">Beams B-* × Ducts · check the duct bottom elevation</div></div><span class="tag destructive"><span class="dot"></span>Hard</span><span class="chk" style="padding:0"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Enabled</span></div>
         <div class="listrow"><div style="flex:1;min-width:0"><div style="font-weight:600">Floors vs trays</div><div style="font-size:12px;color:var(--muted)">Floors S-* × Cable trays · cable runs under the ceiling</div></div><span class="tag warning"><span class="dot"></span>Soft · under 10 mm</span><span class="chk" style="padding:0"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Enabled</span></div>
@@ -56,7 +56,7 @@
     </div>
     <div class="banner info" style="margin-top:12px">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-      <div>The rule fires when <b>solid bodies</b> of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “Needs review”.</div>
+      <div>The rule fires when <b>solid bodies</b> of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “Minor”.</div>
     </div>
   </div>
 </div>

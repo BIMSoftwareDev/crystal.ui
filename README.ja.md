@@ -34,7 +34,7 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — コンポーネント別のデモセクションの索引。
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — UI 言語（既定は英語。ロシア語、ドイツ語、フランス語、イタリア語、スペイン語、ポルトガル語とブラジルポルトガル語、ポーランド語、チェコ語、ハンガリー語、オランダ語、トルコ語、スウェーデン語、デンマーク語、ノルウェー語、フィンランド語、日本語、韓国語、簡体字中国語と繁体字中国語がサテライト）、言語の切り替え方法、言語の追加方法。
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — Revit プラグインでの Crystal.UI: DockablePane、テーマ、長時間処理。
-- [docs/MIGRATION.md](docs/MIGRATION.md) — 上流の `Crystal.UI` 1.0.0 や独自スタイルからの移行。
+- [docs/MIGRATION.md](docs/MIGRATION.md) — 上流の `Crystal.UI` 1.0.0 や独自スタイルからの移行（1.1.0 → 1.2.0 の注記は英語）。
 - [docs/SEMVER.md](docs/SEMVER.md) — パブリック API、SemVer、非推奨化。
 - [docs/RELEASE.md](docs/RELEASE.md) — リリースのチェックリスト: バージョン、タグ、`pack` ジョブ、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 起動とウィンドウ作成のコスト：CI の実測値、予算、プロセスごとに1テーマ。
@@ -79,6 +79,8 @@
 ### 1. パッケージのインストール
 
 .NET CLI または NuGet パッケージマネージャーで `Crystal.UI` パッケージをインストールします（ターゲットフレームワーク `net48` / `net8.0-windows` / `net10.0-windows` は自動的に選択されます）:
+
+`.NET CLI` または NuGet パッケージ マネージャーから `BIMSoftwareDev.Crystal.UI` パッケージをインストールします（ターゲット フレームワーク `net48`、`net8.0-windows`、`net10.0-windows` は自動的に選択されます）:
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI

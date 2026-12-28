@@ -49,7 +49,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         : "Clash search failed \u2014 no results were updated. Check the selected sets and try the search again.";
 
 
-    /// <summary>Snackbar sentence for a cancelled search (the Status line stays the short fragment).</summary>
+    /// <summary>Snackbar text for a cancelled search; the Status line repeats its first sentence, the same convention as the error paths (round-18 F18-UXW-03).</summary>
     internal const string CancelledSnackbarText = "Clash search cancelled — no results were updated. Run the search again when you need updated results.";
 
 
@@ -130,7 +130,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         if (IsBusy)
         {
             Status = "A clash search is already running.";
-            MessageQueue.Enqueue("A clash search is already running \u2014 wait for it to finish or cancel it first.", SnackbarKind.Warning);
+            MessageQueue.Enqueue("A clash search is already running. Wait for it to finish or cancel it first.", SnackbarKind.Warning);
             return;
         }
 
@@ -197,7 +197,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                     // Denied (an event is already pending): say so instead of running outside
                     // the API context on a direct fallback.
                     Status = "Revit is busy right now.";
-                    MessageQueue.Enqueue("Revit is busy right now \u2014 try the search again in a moment.", SnackbarKind.Warning);
+                    MessageQueue.Enqueue("Revit is busy right now. Try the search again in a moment.", SnackbarKind.Warning);
                 }
             }
 
@@ -253,8 +253,8 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
         if (string.Equals(NormalizeSetName(SetA), NormalizeSetName(SetB), StringComparison.OrdinalIgnoreCase))
         {
-            Status = "Element sets A and B must be different — a set cannot be clashed against itself.";
-            MessageQueue.Enqueue("Element sets A and B must be different \u2014 a set cannot be clashed against itself.", SnackbarKind.Error);
+            Status = "Element sets A and B must be different  sets.";
+            MessageQueue.Enqueue("Element sets A and B must be different  sets.", SnackbarKind.Error);
             return false;
         }
 
@@ -387,7 +387,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
         PendingRemover?.Invoke(this);
         if (IsBusy && Volatile.Read(ref _phase2RunningFlag) == 0)
         {
-            AbortSearch("Clash search cancelled", SnackbarKind.Warning, CancelledSnackbarText);
+            AbortSearch("Clash search cancelled — no results were updated.", SnackbarKind.Warning, CancelledSnackbarText);
         }
     }
 

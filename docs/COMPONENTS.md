@@ -105,12 +105,12 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 - **Surface variants (Variants)** — Four base field styles: Outline (default), Inset, Filled and Ghost, plus the ReadOnly and Disabled states.
 - **Sizes (Size)** — Four standardized control heights (Xs, Sm, Md, Lg), synchronized between TextBox, PasswordBox and ComboBox.
-- **TextBox: icons, addons and character counter** — Support for leading/trailing icons, text prefixes and suffixes, a clear button (HasClearButton), required fields (IsRequired) and a length counter.
-- **A multi-line field (Textarea and ResizeDirection)** — The Crystal.TextBox.Textarea style enables line wrapping and resizing by dragging the bottom-right corner (Vertical, Horizontal, Both, None).
+- **TextBox: icons, add-ons and character counter** — Support for leading/trailing icons, text prefixes and suffixes, a clear button (HasClearButton), required fields (IsRequired) and a length counter.
+- **A multi-line TextBox (Textarea and ResizeDirection)** — The Crystal.TextBox.Textarea style enables line wrapping and resizing by dragging the bottom-right corner (Vertical, Horizontal, Both, None).
 - **Password field (PasswordBox)** — Supports all TextBoxAssist visual properties, a built-in password reveal button (CanRevealPassword), a clear button and a character counter.
 - **Drop-down list (ComboBox and ComboBoxAssist)** — Built-in search with real-time filtering (IsSearchEnabled), a reset button, a pinned footer, a loading indicator and an option to place the label on the left.
 - **Semantic states (State)** — Consistent highlighting of the border, focus ring, helper text and error icon (ShowValidationIcon) for TextBox, PasswordBox and ComboBox.
-- **Resizable text box (ResizableTextBox)** — A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).
+- **Resizable TextBox (ResizableTextBox)** — A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).
 - **Slider (Slider)** — Horizontal sliders with tick marks (Slider, TickPlacement, TickFrequency); vertical sliders show no ticks. The focus ring shows the keyboard state.
 
 ## List
@@ -150,7 +150,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 ## RulesEditor
 
-- **Clash rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review.
+- **Clash rules editor (plugin composite)** — List of clash rules: an enable switch, severity as a tag, description and removal. An "Add rule" button in the section header. Built from Card, ListView, CheckBox (Switch), Tag and Button. Hard clashes are Critical; soft clashes (clearance under tolerance) are Minor.
 
 ## Scroller
 

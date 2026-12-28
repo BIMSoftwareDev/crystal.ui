@@ -42,14 +42,14 @@ namespace Crystal.UI.Demo.ViewModels
                 {
                     Name = "Clearance between equipment and walls",
                     Description = "The minimum clearance is 100 mm for maintenance.",
-                    Severity = "Needs review",
+                    Severity = "Minor",
                     SeverityColor = TagColor.Warning
                 },
                 new ClashRuleItem
                 {
                     Name = "Intersection of cable trays with partitions",
                     Description = "Check intersections of cable trays with non-metallic partitions.",
-                    Severity = "Needs review",
+                    Severity = "Minor",
                     SeverityColor = TagColor.Warning,
                     IsEnabled = false
                 },
@@ -57,7 +57,7 @@ namespace Crystal.UI.Demo.ViewModels
                 {
                     Name = "Soft collision of windows with shop fronts",
                     Description = "An informational check for duplicated families.",
-                    Severity = "Needs review",
+                    Severity = "Minor",
                     SeverityColor = TagColor.Warning
                 }
             ];
@@ -77,7 +77,7 @@ namespace Crystal.UI.Demo.ViewModels
             {
                 Name = $"New rule #{_nextRuleNumber++}",
                 Description = "Configure the element sets and the tolerance in the rule properties.",
-                Severity = "Needs review",
+                Severity = "Minor",
                 SeverityColor = TagColor.Warning
             });
         }

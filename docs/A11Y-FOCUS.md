@@ -80,10 +80,12 @@ Icon-only buttons with no text content have no name for a screen reader unless
 | `Snackbar` close (`PART_CloseButton`) | `CrystalStrings.SnackbarDismiss` (`Snackbar.Dismiss`) |
 | `TabItem` close (`PART_CloseButton`) | `CrystalStrings.TabCloseTab` (`Tab.CloseTab`) |
 | `TabControl` scroll back / scroll forward / add | `TabScrollBackward` / `TabScrollForward` / `TabNewTab` |
-| `CrystalWindow` pin / minimize / maximize / restore / close | `WindowPinToolTip` / `WindowMinimize` / `WindowMaximize` / `WindowRestore` / `WindowClose` |
-| `Banner` close (in the `Crystal.Banner.CloseButton` style) | `CrystalStrings.DialogClose` (`Dialog.Close`) |
+| `CrystalWindow` pin / minimize / maximize / restore / close | `WindowPinName` / `WindowMinimize` / `WindowMaximize` / `WindowRestore` / `WindowClose` |
+| `Banner` close (in the `Crystal.Banner.CloseButton` style) | `CrystalStrings.BannerClose` (`Banner.Close`) |
 | `Tag` close (in the `Crystal.Tag.CloseButton` style) | `CrystalStrings.TagRemove` (`Tag.Remove`) |
 | `DialogHost` close / copy details | `CrystalStrings.DialogClose` / `CrystalStrings.DialogCopyDetails` |
+
+Standalone `PackIcon` / `PackIconContainer` glyphs are the one documented exception to the localized-name column above: when no explicit automation name is set, their peers fall back to the English `PackIconKind` identifier (for example `Magnify`) in every culture. Every icon-only button in the library templates sets its localized `CrystalStrings` name explicitly, so library chrome is unaffected; the fallback only reaches consumer content that relies on it (round-18 F18-I18N-02/F18-A11Y-04).
 
 The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks that each of the
 listed `PART_*` buttons has a name in the markup, and
@@ -131,7 +133,7 @@ the UI is actually used by a person through the assistive technology of Windows.
 release that touches the chrome, the dialogs, the inputs or a theme:
 
 1. **Narrator** (`Win+Ctrl+Enter`), with the demo application open:
-   - the window header reads the pin, minimise, maximise and close buttons with their names and states
+   - the window header reads the pin, minimize, maximize and close buttons with their names and states
      (`ToggleButton` of the pin reads its on/off state);
    - a dialog reads its title, the message, the accept / reject / cancel buttons and the close button
      in that order, and the focus lands on the accept button;
@@ -141,8 +143,9 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    - navigation: activating a `SideNavigation` / `NavigationRail` item reads as selected (the
      toggle state and the selection agree); when the host cancels a selection
      (`WillSelectNavigationItemCallbackAsync` returns `false`) the toggle re-reads as unselected;
-   - the window pin button reads its state by name ("Keep the window on top" / "Stop keeping
-     the window on top"); after a runtime culture switch the untouched pin keeps the old
+    - the window pin button reads as "Pin window" in both states, with its on/off toggle state
+      carrying the pinned state (its tooltip reads "Keep on top" while unpinned and "Remove from
+      top" while pinned); after a runtime culture switch the untouched pin keeps the old
      language until the next toggle or template re-apply (accepted freeze — see
      `docs/LOCALIZATION.md`), so record the re-read on toggle, not on the switch itself;
    - the `PopupBox` toggle reads its visible text when it has one, and its localized name after

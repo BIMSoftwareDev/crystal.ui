@@ -34,6 +34,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Theme switching (round-18 F18-ARCH-01/02): the shared fallback theme is now constructed register-only so it cannot clobber a coalesced pending switch with the outgoing variant, and a failed repair of a mid-switch-registered theme is retried at the next `SetTheme` call — even for the already-active variant — instead of stranding that theme on the outgoing variant.
 - DialogHost (round-18 F18-CMP-07): a reentrant `session.Close(result)` during Closing dispatch now wins as the dialog result instead of being silently discarded; a parameterless cooperative close still keeps the outer result.
+- Tag `v1.37.0` points at `72e5ed5`, the Release commit; it was not moved after publication (round-18 F18-PM-04).
 
 ## [1.36.0] — 2026-12-27
 
@@ -46,6 +47,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Guard corrections (round-17 slice 17-D): the icon-size guard walks parsed XAML and compares numerically (F17-DSGN-02), `Crystal.Spacing.*` gained the same liveness guard as margins (F17-DSGN-03), the English-only scan covers every non-binary file including extensionless ones (F17-QA-01), the PERF checker now verifies the Theme build Dark allocation row, fails on duplicate row markers and binds the 750 ms treeview ceiling (F17-PERF-03), the geometry perf test honours trimmed-icon builds (F17-PERF-04), and the treeview settle measurement asserts a layout pass actually ran (F17-PERF-05).
 - Accessibility evidence and docs (round-17 slice 17-D): a realized fact pins caption/pin keyboard reachability and Space toggling `Topmost` (F17-A11Y-01), the High Contrast doc now states the exact pinned mappings (F17-A11Y-02), the CI summary labels `notExecuted` correctly (F17-QA-02), PERF.md describes the process-wide LRU snapshot cache with its depth bound (F17-ARCH-04), the Revit guide documents `CrystalDialogs.DefaultOwnerHandle` for modal dialogs (F17-CON-01, pinned in `RevitPluginGuideTests`), and NOTICE lists the byte-identical font copies with their md5s (F17-UP-01).
+- Tag `v1.36.0` points at `06003dc` — one checker-test fix (`tools/test_bump_version.py`) after the Release commit `99db693`; the library tree is identical and the tag did not move after publication (round-18 F18-PM-04).
 
 ## [1.35.2] — 2026-12-27
 

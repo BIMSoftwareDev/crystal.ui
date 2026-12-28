@@ -31,7 +31,7 @@
                 BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
                 <Run FontWeight="SemiBold" Text="The rule fires when solid bodies " />
-                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “Needs review”." />
+                <Run Text="of elements from set A and set B intersect. For soft clashes a clearance is set as well — pairs closer than the clearance land in “Minor”." />
             </TextBlock>
         </Border>
 
@@ -67,7 +67,7 @@
                     <StackPanel>
                         <controls:Card Header="Active rules · 5 rules, 1 disabled" Margin="0,0,0,16">
                             <StackPanel Margin="16,8">
-                                <TextBlock Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" TextWrapping="Wrap" />
+                                <TextBlock Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Minor." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" TextWrapping="Wrap" />
                                 <DockPanel Margin="0,6">
                                     <CheckBox Content="Enabled" IsChecked="True" DockPanel.Dock="Right" Margin="12,0,0,0" />
                                     <controls:Tag Content="Hard" Variant="Subtle" Color="Destructive" DockPanel.Dock="Right" Margin="0,0,8,0" />

@@ -38,7 +38,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Inset}"
                                  controls:TextBoxAssist.Label="Inset"
-                                 controls:TextBoxAssist.Hint="A built-in background…" />
+                                 controls:TextBoxAssist.Hint="Inset background" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -47,7 +47,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Filled}"
                                  controls:TextBoxAssist.Label="Filled"
-                                 controls:TextBoxAssist.Hint="Filled without a border…" />
+                                 controls:TextBoxAssist.Hint="Filled — no border" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -56,7 +56,7 @@
                         <TextBox Width="230"
                                  Style="{StaticResource Crystal.TextBox.Ghost}"
                                  controls:TextBoxAssist.Label="Ghost"
-                                 controls:TextBoxAssist.Hint="A transparent field…" />
+                                 controls:TextBoxAssist.Hint="Transparent — no fill" />
                     </smtx:XamlDisplay>
                 </StackPanel>
 
@@ -127,7 +127,7 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="TextBox: icons, addons and character counter"
+        <localcontrols:DemoSection Title="TextBox: icons, add-ons and character counter"
                                    Description="Support for leading/trailing icons, text prefixes and suffixes, a clear button (HasClearButton), required fields (IsRequired) and a length counter."
                                    Margin="0,0,0,20">
             <WrapPanel>
@@ -178,7 +178,7 @@
             </WrapPanel>
         </localcontrols:DemoSection>
 
-        <localcontrols:DemoSection Title="A multi-line field (Textarea and ResizeDirection)"
+        <localcontrols:DemoSection Title="A multi-line TextBox (Textarea and ResizeDirection)"
                                    Description="The Crystal.TextBox.Textarea style enables line wrapping and resizing by dragging the bottom-right corner (Vertical, Horizontal, Both, None)."
                                    Margin="0,0,0,20">
             <WrapPanel>
@@ -404,7 +404,7 @@
                 </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
-            <localcontrols:DemoSection Title="Resizable text box (ResizableTextBox)"
+            <localcontrols:DemoSection Title="Resizable TextBox (ResizableTextBox)"
                                                      Description="A multi-line text box that can be resized by its corner (ResizableTextBox, ResizeDirection).">
             <controls:ResizableTextBox Text="Drag the bottom-right corner to resize me." Height="72" />
         </localcontrols:DemoSection>

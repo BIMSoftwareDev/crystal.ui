@@ -99,12 +99,6 @@ Why a fork? The upstream 1.0.0 was the theme core; this fork adds the Revit host
 
 ### 1. Installing the package
 
-Install the `BIMSoftwareDev.Crystal.UI` package through the .NET CLI or the NuGet package manager (the target framework `net48` or `net8.0-windows` or `net10.0-windows` is picked automatically):
-
-```bash
-dotnet add package BIMSoftwareDev.Crystal.UI
-```
-
 > **Not on nuget.org yet.** The fork cannot publish to nuget.org until its owner adds the NuGet API key, so
 > `dotnet add package BIMSoftwareDev.Crystal.UI` answers "not found" today. Until then take
 > `BIMSoftwareDev.Crystal.UI.*.nupkg` from the [latest GitHub Release](https://github.com/BIMSoftwareDev/crystal.ui/releases)
@@ -112,6 +106,12 @@ dotnet add package BIMSoftwareDev.Crystal.UI
 > feed (`dotnet nuget add source artifacts --name crystal-local`). The template package
 > `BIMSoftwareDev.Crystal.UI.Templates` is unpublished the same way — see the template section of
 > `docs/REVIT-PLUGIN.md`.
+
+Install the `BIMSoftwareDev.Crystal.UI` package through the .NET CLI or the NuGet package manager (the target framework `net48` or `net8.0-windows` or `net10.0-windows` is picked automatically):
+
+```bash
+dotnet add package BIMSoftwareDev.Crystal.UI
+```
 
 ### 2. Wiring it up in `App.xaml`
 

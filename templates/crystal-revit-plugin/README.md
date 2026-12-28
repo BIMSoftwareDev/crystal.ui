@@ -98,7 +98,7 @@ generated csproj (the template does not set it), restore once (this generates
    (the 2025 API is forward-compatible for this template).
 
 The template's own pane and window text is English-only (the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0): localize it via
-`CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`
+`CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`, and the root element's `Language` (for example `Language="de-DE"` on the window) so bound numbers follow your culture (round-18 F18-I18N-01)
 (see "Localizing the template" in the Crystal.UI documentation). Two behaviours are deliberate
 and stay invariant in a localized build: the tolerance box parses and displays with the
 invariant culture so a search never silently uses a different tolerance than the one shown

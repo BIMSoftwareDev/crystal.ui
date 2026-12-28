@@ -3,7 +3,7 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:controls="clr-namespace:Crystal.UI.Controls;assembly=Crystal.UI"
                         Style="{DynamicResource Crystal.Window}"
-                        Title="Clash search results (simulated results)"
+                        Title="Clash search results"
                         Width="960" Height="640"
                         MinWidth="720" MinHeight="480">
 
@@ -35,7 +35,7 @@
 
         <TextBlock DockPanel.Dock="Top"
                    Margin="16,8,16,0"
-                   Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Needs review."
+                   Text="Hard clashes are Critical; soft clashes (clearance under tolerance) are Minor."
                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                    FontSize="{DynamicResource Crystal.FontSize.Caption}" />
 

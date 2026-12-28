@@ -644,7 +644,7 @@ spelled out in step 3, later fixes are named there and in the release notes):
    reproduces it — do **not** assume "same flags" means "no flags": the no-flag default
    flipped from `net8.0-windows` to `net10.0-windows` in 1.19.0, so a pre-1.19 project
    generated with no flags needs `--net8` now to stay a Revit 2025/2026 (.NET 8) plugin.
-2. Diff the template files against your project. The files that carry template behaviour are
+2. Diff the template files against your project. The files that carry template behavior are
    `ClashPaneViewModel.cs`, `ClashPaneView.xaml` / `.xaml.cs`,
    `ClashResultsWindow.xaml` / `.xaml.cs`, `ClashPaneProvider.cs`,
    `ShowClashPaneCommand.cs`, `PaneIds.cs`, `ClashSearchHandler.cs`,
@@ -674,7 +674,7 @@ spelled out in step 3, later fixes are named there and in the release notes):
    handler became a per-plugin instance built by `PluginApplication.InitializeSearchHandler`
    in `PluginApplication.cs`; `ClashPaneViewModel` gained the optional
    `ClashScanService? service = null` constructor parameter and the first-sentence Status
-   strings — and note the library behaviour a ported plugin now hits: `CrystalTheme` setters
+   strings — and note the library behavior a ported plugin now hits: `CrystalTheme` setters
    and `ThemeManager.SetTheme` throw when called off the owning dispatcher).
 4. Rebuild, then smoke the result in Revit: open/hide/show the pane, run a search, cancel
    one, resolve the ExternalEvent queue, and check the theme follows Revit.

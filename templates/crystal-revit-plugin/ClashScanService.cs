@@ -21,9 +21,9 @@ public sealed class ClashScanService
     [
         ("Critical", "Pipe Ø 110", "Wall 220 mm"),
         ("Critical", "Duct 400 × 200", "Beam B2"),
-        ("Needs review", "Cable tray 200", "Floor +3.600 m"),
-        ("Needs review", "Column K1", "Partition 120 mm"),
-        ("Needs review", "Window W-3", "Storefront"),
+        ("Minor", "Cable tray 200", "Floor +3.600 m"),
+        ("Minor", "Column K1", "Partition 120 mm"),
+        ("Minor", "Window W-3", "Storefront"),
     ];
 
     public async Task<IReadOnlyList<ClashResult>> FindClashesAsync(

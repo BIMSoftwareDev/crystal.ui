@@ -34,7 +34,7 @@
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) — 按组件索引的演示章节。
 - [docs/LOCALIZATION.md](docs/LOCALIZATION.md) — 界面语言（默认英文；俄语、德语、法语、意大利语、西班牙语、葡萄牙语及巴西葡萄牙语、波兰语、捷克语、匈牙利语、荷兰语、土耳其语、瑞典语、丹麦语、挪威语、芬兰语、日语、韩语、简体中文和繁体中文为附属资源），如何切换语言以及如何添加语言。
 - [docs/REVIT-PLUGIN.md](docs/REVIT-PLUGIN.md) — 在 Revit 插件中使用 Crystal.UI：DockablePane、主题、长时间运行的操作。
-- [docs/MIGRATION.md](docs/MIGRATION.md) — 从上游 `Crystal.UI` 1.0.0 及自有样式迁移。
+- [docs/MIGRATION.md](docs/MIGRATION.md) — 从上游 `Crystal.UI` 1.0.0 及自有样式迁移（1.1.0 → 1.2.0 的说明为英文）。
 - [docs/SEMVER.md](docs/SEMVER.md) — 公共 API、SemVer 与弃用策略。
 - [docs/RELEASE.md](docs/RELEASE.md) — 发布清单：版本、标签、`pack` 作业、NuGet。
 - [docs/PERF.md](docs/PERF.md) — 启动与窗口创建开销：CI 实测数字、预算、每个进程一个主题。
@@ -79,6 +79,8 @@
 ### 1. 安装 NuGet 包
 
 通过 .NET CLI 或 NuGet 包管理器安装 `Crystal.UI`（目标框架 `net48` 或 `net8.0-windows` 或 `net10.0-windows` 会自动选择）：
+
+通过 .NET CLI 或 NuGet 包管理器安装 `BIMSoftwareDev.Crystal.UI` 包（目标框架 `net48`、`net8.0-windows` 或 `net10.0-windows` 会自动选择）:
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI

@@ -685,14 +685,18 @@ namespace Crystal.UI.Controls
         /// </summary>
         protected override string GetNameCore()
         {
-            var name = base.GetNameCore();
+            if (Owner is not Banner banner)
+                return base.GetNameCore();
+
+            // An explicitly set automation name still wins. The base implementation
+            // is only the last resort: for a HeaderedContentControl it derives the
+            // header alone, which would pre-empt the header+content composition
+            // below (round-18 F18-CMP-09 follow-up).
+            var name = System.Windows.Automation.AutomationProperties.GetName(banner);
             if (!string.IsNullOrEmpty(name))
             {
                 return name;
             }
-
-            if (Owner is not Banner banner)
-                return string.Empty;
 
             // Round-18 F18-CMP-09: TextBlock header/content contribute their text, so an
             // element-shaped header or body still announces instead of going unnamed.
@@ -714,7 +718,7 @@ namespace Crystal.UI.Controls
                 return $"{header}: {content}";
             }
 
-            return header ?? content ?? string.Empty;
+            return header ?? content ?? base.GetNameCore();
         }
     }
 }

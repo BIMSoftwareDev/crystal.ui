@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.40.0] — 2026-12-28
+
+### Changed
+
+- README translation sync (round-19 F19-DOCS-01/02/03, F19-I18N-01): all 11 localized READMEs gained the missing Key-features tail (Revit plugins, High Contrast and 21 languages), the "Why a fork?" paragraph and the toolkit comparison table, and the audit-round index now runs through round 19 in every language; the stale quick-start sentence that installed the upstream `Crystal.UI` package is gone, leaving only the fork's `BIMSoftwareDev.Crystal.UI`. Three structural pins in `ReadmeLocalizationTests` (fork package-id mentions, Key-features bullet count plus comparison-table presence, audit-round link count) keep the translations from drifting again.
+- Template variants (round-19 F19-CON-01/02/04/07): the shipped template surfaces no longer claim the default .NET 10 build targets Revit 2027 (it compiles against the 2025.4.60 API for the 2025.5/2026.5 hosts; Revit 2027 is the revit2027 variant), `revit2027` carries the same build-checked-not-executed caveat as the net48/net8 variants in the guide and the generated README, the `.addin` comment names the net8 hosts, and generated projects use `LangVersion` 12 for the net8/net48 (Revit 2024) variants so the .NET 8 SDK suffices for them.
+- Template packaging lead (round-19 F19-CON-03): the packaged templates README now leads with the not-on-nuget.org notice and the source-checkout install form, like the guide, instead of the package install command that answers "package not found".
+- Generated NuGet README guard (round-19 F19-I18N-02): `tools/gen_nuget_readme.py --check` now also asserts that every rewritten blob/raw target exists on the `main` branch, so the readme nuget.org shows cannot link to files that only exist on develop.
+- Demo wiring (round-19 F19-UXW-01/02/06): the demo header Refresh button re-selects the current page, Documentation opens the documentation index, and the command-less Settings button was removed; the GitHub button's accessible name is now its visible label ("GitHub repository") instead of the raw URL; the TreeView trailing "Advanced" buttons announce their file name and post their action through the view-model, and "Add a file" is bound to a command.
+- Sample detail flow (round-19 F19-CON-05/06): the clash detail card now opens for the selected grid row (severity/status tags, pair-card headers and ElementId lines follow the row) instead of always showing the first C-012 card, and the sample README names the current "Minor" soft severity.
+
+### Fixed
+
+- Template validation copy (round-19 F19-UXW-04): the en-US template messages use a single space in "different sets" and American "millimeters".
+- Dialog defaults documented (round-19 F19-UXW-07): `DialogHostControlOptions.AcceptButtonLabel`/`RejectButtonLabel` document that the localized Accept/Reject defaults are placeholder verbs consumers should replace with specific action labels.
+- Design pins (round-19 F19-DSGN-05/06): the 13 literal CornerRadius sites that bypass the BaseRadius scale are pinned as an exact inventory by `CornerRadiusLiteralTests`, and the HighContrast shadow effects now reference the `Crystal.Shadow.Color` token they sit beside (still fully transparent, so rendered output is unchanged).
+
 ## [1.39.0] — 2026-12-28
 
 ### Changed

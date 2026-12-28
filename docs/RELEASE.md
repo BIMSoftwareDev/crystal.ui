@@ -165,6 +165,7 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **1.37.0** — reviewed 2026-12-27: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.38.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #19 (since 1.19.0).
 - **1.38.0** — reviewed 2026-12-28: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.39.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #20 (since 1.19.0).
 - **1.39.0** — reviewed 2026-12-28: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.40.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #21 (since 1.19.0).
+- **1.40.0** — reviewed 2026-12-28: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 1.41.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #22 (since 1.19.0).
 - **Waiver for 1.31.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.31.0 train continues under this waiver until 1.32.0.
 - **Waiver for 1.32.0** — granted 2026-12-25: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.32.0 train continues under this waiver until 1.33.0.
 - **Waiver for 1.33.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.33.0 train continues under this waiver until 1.34.0.
@@ -174,6 +175,7 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **Waiver for 1.37.0** — granted 2026-12-27: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.37.0 train continues under this waiver until 1.38.0.
 - **Waiver for 1.38.0** — granted 2026-12-28: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.38.0 train continues under this waiver until 1.39.0. The publish-or-pause gate was re-decided consciously for this train (round-19 F19-PM-03): publishing stays blocked on the missing key, and the gate itself is reviewed in round-19 slice 19-D.
 - **Waiver for 1.39.0** — granted 2026-12-28: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.39.0 train continues under this waiver until 1.40.0.
+- **Waiver for 1.40.0** — granted 2026-12-28: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 1.40.0 train continues under this waiver until 1.41.0.
 
 **Decision point (F9-PM-01/02):** the moment `NUGET_API_KEY` (scoped to `BIMSoftwareDev.Crystal.UI*`) is
 created, unset `ALLOW_UNPUBLISHED_RELEASE` the same day, run Publish (manual) for the newest release,

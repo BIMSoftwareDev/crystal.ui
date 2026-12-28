@@ -4,6 +4,25 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.38.0] — 2026-12-28
+
+### Added
+
+- Localized Banner peer name (round-19 F19-I18N-03): a new `Banner.NameFormat` string key ships in all 21 cultures (French: `"{0} : {1}"`, Japanese and Chinese: the fullwidth colon, every other culture: `"{0}: {1}"`), and the Banner automation peer composes its default name through `CrystalStrings.BannerNameFormat` under the current UI culture instead of a hard-coded colon.
+
+### Changed
+
+- Decorative icon peers (round-19 F19-A11Y-01/F19-A11Y-04): the PackIcon, PackIconContainer and Logo automation peers no longer announce their kind name by default; they are silent (not control elements) until an automation name is set explicitly. Name the instances that must stay informative.
+- Snackbar close text unified (round-19 F19-UXW-03/F19-UXW-05): the close button's automation name and its new default tooltip both read the `SnackbarCloseCommand` string ("Close snackbar" in the neutral culture; the tooltip was empty by default and the name used the Dismiss wording). The ComboBox clear buttons gained tooltips matching their automation names.
+- Input coercion (round-19 F19-CMP-02/F19-CMP-04): `PackIcon.SpinDuration` and its PackIconContainer twin clamp into the documented 0.05-3600 second range and reject non-finite values; Badge `CornerRadius` components are sanitized (negative, NaN and infinite components become 0) instead of reaching the renderer unchecked.
+- PopupBox and TreeView behaviour (round-19 F19-CMP-03/F19-CMP-05, F19-PERF-01/F19-PERF-02): switching `PopupMode` while the popup is open reconciles mouse capture (taken in Click mode, released otherwise) and no longer closes the popup through the synthetic capture loss or hover leave; the checkbox-cascade reentrancy guard is per-tree, so a reentrant cascade in another tree is no longer dropped; the pending-selection retry skips its realized-tree walk on layout passes while the frontier is exhausted (collection and generator signals still drive fresh passes), and the cascade is measured against a 750 ms budget.
+- Lifecycle hardening (round-19 F19-ARCH-01..06): a theme switch whose rollback partially failed repairs the still-committed variant on the next same-variant `SetTheme`; SideNavigation applies item changes made while unloaded when it reloads; `NoScrollingBehaviour` detaches cleanly when turned off; a NavigationRail retry scheduled before unload no longer fires after it; SmartHint tolerates proxies whose members throw and never disposes an externally supplied proxy.
+- DialogHost focus restore (round-19 F19-A11Y-03): the invoker's focus is restored only when it is visible, enabled and focusable and the focus call succeeds at dispatch time; otherwise the host itself takes focus instead of focus vanishing into a dead element.
+
+### Deprecated
+
+- `ExpanderAssist.IsAnimated` (`IsAnimatedProperty`, `GetIsAnimated`, `SetIsAnimated`) and `ExpanderAssist.AnimationDuration` (`AnimationDurationProperty`, `GetAnimationDuration`, `SetAnimationDuration`) are obsolete and never had an observable effect: the expander template always animated from the `Crystal.Motion.*` theme tokens, so the supported migration is removing uses now (removal version 2.0.0) and tuning motion at theme level via the `Crystal.Motion` tokens.
+
 ## [1.37.3] — 2026-12-28
 
 ### Changed

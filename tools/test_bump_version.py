@@ -491,7 +491,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml'):
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/test-names/test-results-net8.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-net48.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -593,9 +593,9 @@ class CheckEndToEndTests(unittest.TestCase):
         root = self._case_copy('wrongpin')
         ci = root / '.github/workflows/ci.yml'
         _text = ci.read_text(encoding='utf-8-sig')
-        _old = "'test-results-net8'  = 796"
+        _old = "'test-results-net8'  = 797"
         self.assertEqual(_text.count(_old), 1)
-        ci.write_text(_text.replace(_old, "'test-results-net8'  = 795", 1), encoding='utf-8')
+        ci.write_text(_text.replace(_old, "'test-results-net8'  = 796", 1), encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('test-results-net8', result.stdout + result.stderr)

@@ -76,7 +76,6 @@ net8	CrystalRevitPlugin.WindowPlacement/State
 net8	XamlGeneratedNamespace.GeneratedInternalTypeHelper
 net10	Crystal.UI.Controls.ActionbarAutomationPeer
 net10	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
-net10	Crystal.UI.Controls.BadgeAssist/BadgeAdornerHost
 net10	Crystal.UI.Controls.CrystalTabControlAutomationPeer
 net10	Crystal.UI.Controls.CrystalWindows
 net10	Crystal.UI.Controls.DialogHost
@@ -85,7 +84,6 @@ net10	Crystal.UI.Controls.ElevationRadiusConverter
 net10	Crystal.UI.Controls.HintProxyFabric/PasswordBoxHintProxy
 net10	Crystal.UI.Controls.HintProxyFabric/TextBoxHintProxy
 net10	Crystal.UI.Controls.NotSelectableNavigationItem
-net10	Crystal.UI.Controls.PackIconExtension
 net10	Crystal.UI.Controls.PackIconImageExtension
 net10	Crystal.UI.Controls.PackIconKindExtensions
 net10	Crystal.UI.Controls.ResizeGripAssist
@@ -128,8 +126,6 @@ net10	Crystal.UI.Converters.ToolBarOverflowButtonVisibilityConverter
 net10	Crystal.UI.Converters.VerticalAlignmentConverter
 net10	Crystal.UI.Internal.ClipboardCopy
 net10	Crystal.UI.Theming.CrystalThemeKeys/Palette
-net10	Crystal.UI.Theming.DisplayPaletteBrushExtension
-net10	Crystal.UI.Theming.PaletteBrushExtension
 net10	CrystalRevitPlugin.ClashCsvExport
 net10	CrystalRevitPlugin.ClashPaneProvider
 net10	CrystalRevitPlugin.ClashSearchHandler
@@ -198,6 +194,7 @@ net48	Crystal.UI.Theming.DisplayPaletteBrushExtension
 net48	Crystal.UI.Theming.PaletteBrushExtension
 net48	XamlGeneratedNamespace.GeneratedInternalTypeHelper
 low	Crystal.UI.Controls.ComboBoxAssist
-low	Crystal.UI.Controls.PropertyChangeNotifier
 low	Crystal.UI.Controls.ToolTipAssist
 low	Crystal.UI.Controls.PopupBox
+net10	Crystal.UI.Controls.CrystalWindow/ModalScope
+net10	CrystalClashRevitDemo.App

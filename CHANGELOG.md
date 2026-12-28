@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Performance measurement integrity (round-20 slice 20-G): the net48 retained-memory probes now hold the constructed theme/Cards graph alive across the measurement instead of GC-collecting a discarded instance (the delta was vacuous); allocation probes take the minimum of three calls (current-thread for icons, theme builds and Cards, process-wide for the theme switch) and quote the spread in the test summary; the pumped theme-switch worst-of-reps is asserted under a 300 ms tripwire (2x budget) and recorded beside the minima; the round-19 scenarios (full icon set, cold icon search, TreeView cascade) are recorded as PERF.md table rows with recomputed headrooms; the first HighContrast build, the first switch over a populated window, a cache-hit theme build and a 144-DPI Cards resize rep are timed and reported (not asserted); the PERF re-recorder now lives in the repo as `tools/perf_rerecord.py` (parameterized by run id and artifact directory, budgets read from the test constants), and the currency gate counts the Demo and sample projects compiled into the measured legs plus the root `nuget.config` (F20-PERF-01, F20-PERF-02, F20-PERF-03, F20-PERF-05, F20-PERF-06, F20-PERF-07, F20-PERF-08, F20-QA-09).
 
+- Tag `v1.41.6` points at `e62a358`, the Release commit; it was not moved after publication.
+
 ## [1.41.5] — 2026-12-28
 
 ### Fixed

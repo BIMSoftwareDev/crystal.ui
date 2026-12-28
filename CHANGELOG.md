@@ -4,6 +4,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.41.2] — 2026-12-28
+
+
+### Fixed
+
+- Detection layer (round-20 slice 20-C): CI coverage gates now floor every large class (not only the aggregate) and fail on stale allowlist entries instead of tolerating them; golden comparison gates delta magnitude (mean-deviation cap and high-delta pixel fraction) on top of the diff-pixel count, and height-drift allowances are priced per case (10px for the TreeView pages including their net10 copies, 0 elsewhere) instead of one global bound; the LogicTests branch floor derives its class set from the LogicCore project links; leg snapshot actuals are cross-checked for agreement when present. Visual coverage widened: page/sample/template goldens now also run on net10 against their own baseline copies, demo pages render in Dark for every view (was 6 of 30), inputs/content scenes join showcase at 150% DPI, disabled/error states render in HighContrast, one demo page renders at narrow width, and CrystalWindow chrome (pin toggle in both states) plus a focused button have goldens. `FrameworkPropertyMetadataOptions` are pinned by a new source inventory test with the snapshot caveat documented in SEMVER.md; test pump helpers are centralized in StaRunner (local DispatcherFrame pumps removed; the measured startup probes keep their single-frame pump as the documented exception).
+
 ## [1.41.1] — 2026-12-28
 
 ### Fixed

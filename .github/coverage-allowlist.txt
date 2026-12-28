@@ -16,7 +16,6 @@ net8	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverter
 net8	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
 net8	Crystal.UI.Controls.SnackbarMessageQueue/EmptyDisposable
 net8	Crystal.UI.Controls.TabItemExAutomationPeer
-net8	Crystal.UI.Controls.ToolTipAssist
 net8	Crystal.UI.Controls.VisualPresentationExtensions
 net8	Crystal.UI.Converters.BooleanAndConverter
 net8	Crystal.UI.Converters.BooleanAndToVisibilityConverter
@@ -70,7 +69,6 @@ net10	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverte
 net10	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
 net10	Crystal.UI.Controls.SnackbarMessageQueue/EmptyDisposable
 net10	Crystal.UI.Controls.TabItemExAutomationPeer
-net10	Crystal.UI.Controls.ToolTipAssist
 net10	Crystal.UI.Controls.VisualPresentationExtensions
 net10	Crystal.UI.Converters.BooleanAndConverter
 net10	Crystal.UI.Converters.BooleanAndToVisibilityConverter
@@ -124,7 +122,6 @@ net48	Crystal.UI.Controls.ResizeGripAssist/ElementDragSession
 net48	Crystal.UI.Controls.ResizeGripAssist/WindowStateAndResizeModeMultiConverter
 net48	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
 net48	Crystal.UI.Controls.TabItemExAutomationPeer
-net48	Crystal.UI.Controls.ToolTipAssist
 net48	Crystal.UI.Controls.VisualPresentationExtensions
 net48	Crystal.UI.Converters.BooleanAndConverter
 net48	Crystal.UI.Converters.BooleanAndToVisibilityConverter

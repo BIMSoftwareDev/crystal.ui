@@ -2,31 +2,31 @@
 
 Recorded on the `windows-latest` CI runner, 2026-12 (net8.0-windows = Revit 2025/2026; net10.0-windows = Revit 2027 and 2025.5/2026.5 hosts on .NET 10; net48 = Revit 2024). The runner is shared and the spread is wide, so read these as orders of magnitude. Every measurement warms up first (untimed) and then takes the minimum of three runs — the one exception is the 50-Card creation measurement, whose first repetition is process-warm and reported separately, not hard-asserted (round-15 F15-PERF-11/F15-DOCS-06), under the CI coverage collector, which inflates them — read them as upper bounds. The 8 scene goldens run on all three targets and match their baselines everywhere; the 42 page, sample and template goldens stay on net8.0-windows alone because WPF on .NET 10 rasterizes text slightly differently (0.2–0.5 % of the pixels), so the same baselines would report a diff on every page.
 
-The table below is transcribed from run `52303637201` (commit `956a2c5229de5cc67f18520df07ee4e3687d6b74`, the slice 20-B harvest CI run, 2026-12-28; Dark theme builds recorded 32.3/24.1/99.2 ms and HighContrast 31.9/25.6/95.0 ms on net8/net10/net48 against the same per-variant budget); the per-TFM `startup-perf-*.md` files ride in the per-leg `test-results-<tfm>` artifacts, and the `Test gates` job merges them into its step summary on runs where all test legs complete.
+The table below is transcribed from run `52312140500` (commit `24a35a2d54aae268a390cd2abb109c631c1fbc56`, the slice 20-C harvest CI run, 2026-12-28; Dark theme builds recorded 31.1/42.4/70.9 ms and HighContrast 32.7/36.2/78.9 ms on net8/net10/net48 against the same per-variant budget); the per-TFM `startup-perf-*.md` files ride in the per-leg `test-results-<tfm>` artifacts, and the `Test gates` job merges them into its step summary on runs where all test legs complete.
 
 
 | Measurement | net8.0-windows | net10.0-windows | net48 | Budget asserted in tests | Headroom |
 | --- | ---: | ---: | ---: | --- | ---: |
-| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 167.2 ms | 124.5 ms | 141.9 ms | 400 ms (+ index < 3.1M chars) | 2.4× |
-| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 31.7 ms | 34.8 ms | 99.5 ms | 200 ms net8/net48, 350 ms net10 | 2.0× |
-| A `CrystalWindow` created and templated on a shared theme, per window | 3.0 ms | 1.6 ms | 3.8 ms | < theme/2 (same run, 1 ms floor), capped at ceiling/2, and < ThemeBudget/4 absolute (50/87/50 ms) | 5.3× (relative gate) |
-| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 141.2 ms | 78.6 ms | 143.0 ms | 600 ms | 4.2× |
-| 50 `Card`s resized (50 distinct fractional sizes per rep, shadow-mask cache cleared per rep; drop-shadow effects frozen/shared, masks rebuilt) | 118.9 ms | 69.2 ms | 131.0 ms | 300 ms | 2.3× |
+| `Icons.json` parsed (`PackIconDataFactory.CreateIcons`) | 170.4 ms | 59.6 ms | 61.8 ms | 400 ms (+ index < 3.1M chars) | 2.3× |
+| `CrystalTheme` + control styles built (shared-dictionary cache cleared per timed build) | 31.4 ms | 43.3 ms | 84.5 ms | 200 ms net8/net48, 350 ms net10 | 2.4× |
+| A `CrystalWindow` created and templated on a shared theme, per window | 3.0 ms | 2.6 ms | 3.0 ms | < theme/2 (same run, 1 ms floor), capped at ceiling/2, and < ThemeBudget/4 absolute (50/87/50 ms) | 5.2× (relative gate) |
+| 50 `Card`s, default (Medium) elevation: constructed + first rendered (fresh cards per repetition; construction timed from round 9; one shared size, so shadow masks are warm after the first repetition) | 114.9 ms | 150.7 ms | 121.5 ms | 600 ms | 4.0× |
+| 50 `Card`s resized (50 distinct fractional sizes per rep, shadow-mask cache cleared per rep; drop-shadow effects frozen/shared, masks rebuilt) | 112.8 ms | 106.8 ms | 106.6 ms | 300 ms | 2.7× |
 | Warm same-size re-render of the same 50 `Card`s (the pre-8-B measurement, replaced; kept for history) | 87 ms | 87 ms | 92 ms | — | — |
-| Theme switch Light→Dark / Dark→Light over a shown, populated window (dispatcher-drained, per direction from round 9) | 25.9 ms / 29.1 ms | 62.5 ms / 49.3 ms | 28.6 ms / 27.0 ms | 150 ms each direction | 2.4× |
-| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 1.2 ms | 0.6 ms | 2.6 ms | 25 ms | 9.6× |
-| `CrystalWindow` Show + render tick + close | 67.1 ms | 25.0 ms | 76.3 ms | 500 ms | 6.6× |
-| TreeView absent pending selection settle (610-node tree, armed/quiescent) | 17.2 ms | 12.9 ms | 29.8 ms | 250 ms charter (750 ms rerun ceiling) | 8.4× |
+| Theme switch Light→Dark / Dark→Light over a shown, populated window (dispatcher-drained, per direction from round 9) | 124.3 ms / 129.3 ms | 17.1 ms / 19.4 ms | 22.3 ms / 20.0 ms | 150 ms each direction | 1.2× |
+| Cache-cleared `PackIcon` geometry re-parse, 18 longest-path kinds, `None` excluded (index warm; from round 9) | 1.3 ms | 2.0 ms | 2.4 ms | 25 ms | 10.4× |
+| `CrystalWindow` Show + render tick + close | 41.7 ms | 55.6 ms | 65.1 ms | 500 ms | 7.7× |
+| TreeView absent pending selection settle (610-node tree, armed/quiescent) | 18.0 ms | 27.2 ms | 23.2 ms | 250 ms charter (750 ms rerun ceiling) | 9.2× |
 
 Allocation budgets (round-14 F14-PERF-04; one warm call each, net48 has no `GC.GetTotalAllocatedBytes` and reports n/a):
 
 | Allocation | net8.0-windows | net10.0-windows | net48 | Budget asserted | Headroom (worst leg) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Icons parse | 17.0 MB | 17.0 MB | n/a | 48 MB | 2.8× |
-| Theme build (cache cleared) | 19.0 MB | 19.1 MB | n/a | 24 MB | 1.3× |
-| Theme build Dark (cache cleared) | 19.0 MB | 19.1 MB | n/a | 24 MB | 1.3× |
+| Theme build (cache cleared) | 19.2 MB | 19.1 MB | n/a | 24 MB | 1.2× |
+| Theme build Dark (cache cleared) | 19.2 MB | 19.1 MB | n/a | 24 MB | 1.2× |
 | 50 Cards create+resize | 3.6 MB | 3.5 MB | n/a | 24 MB | 6.7× |
-| Theme switch (one warm SetTheme, worst direction) | 0.2 MB | 1.0 MB | n/a | 6 MB | 6.0× |
+| Theme switch (one warm SetTheme, worst direction) | 1.2 MB | 0.2 MB | n/a | 6 MB | 5.0× |
 
 Icons peak-live note (round-15 F15-PERF-05): the parse retains the <3.1M-char index asserted above; peak live memory during the parse is roughly twice the retained text (the full JSON string plus the indexed substrings, ≈6 MB of UTF-16 for the current file) plus the parser's transient buffers — the retained-char budget is the asserted bound, peak-live is quoted here for scale and stays outside the allocation budget by design. Type-init and the search index built on first search are likewise excluded by design.
 
@@ -64,8 +64,8 @@ within 0.001 and the minimum counts, round-9 F9-QA-04). The 1.10.0 tag run recor
 from 53/47/47 % to 55/49/49 % in round 9 (9-B) and to 55.5/50.0/50.5 % in the
 post-round-11 testing pass and to 57.0/52.0/52.5 % in slice 12-C (round 12) and to 60.0/57.0/56.5 % in slice 18-B (round 18) and to 60.0/57.0/57.0 % in slice 20-B (round 20).
 The recording run for the table above measured
-63.4 % (net8.0-windows), 61.4 % (net10.0-windows)
-and 61.8 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (750 net8.0-windows / 698 net10.0-windows / 675 net48 at the slice 20-B recording, plus the plain-net8.0 LogicTests suite of 76 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens run on the net8 and net10 legs behind `CRYSTAL_GOLDENS`, each against its own baseline copies (round-20 F20-QA-03).
+63.3 % (net8.0-windows), 65.0 % (net10.0-windows)
+and 61.7 % (net48). The per-TFM test totals pinned in the `Test gates` step of `ci.yml` (793 net8.0-windows / 793 net10.0-windows / 685 net48 at the slice 20-C recording, plus the plain-net8.0 LogicTests suite of 76 cases gated in the Build job and the Linux leg) must match the sorted name lists in `.github/test-names/` — refresh the numbers below together with the totals when they move. Template ViewModel tests run on the net8 and net10 legs behind `CRYSTAL_VMTESTS`, while the page/sample/template goldens run on the net8 and net10 legs behind `CRYSTAL_GOLDENS`, each against its own baseline copies (round-20 F20-QA-03).
 
 ## Virtualization
 

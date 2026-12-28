@@ -49,7 +49,6 @@ ContentToElementVerticalAlignmentConverter
 CornerRadiusOffsetConverter
 CountToVisibilityConverter
 CrystalButtonSize
-CrystalDialogs
 CrystalDisplayPaletteColor
 CrystalPaletteColor
 CrystalProgressSize
@@ -64,7 +63,6 @@ CrystalTreeVariant
 CrystalWindowBannerOptions
 CrystalWindowCommands
 CrystalWindowCommandsItem
-CrystalWindows
 CursorConverter
 DataGridDensity
 DataGridHeaderPanel

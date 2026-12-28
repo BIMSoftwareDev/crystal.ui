@@ -190,7 +190,6 @@ ThicknessCloneConverter
 ThicknessEdges
 ToolBarOverflowButtonVisibilityConverter
 ToolTipAlignment
-ToolTipAssist
 ToolTipMaxWidthResolverConverter
 ToolTipObjectResolverConverter
 ToolTipPlacement

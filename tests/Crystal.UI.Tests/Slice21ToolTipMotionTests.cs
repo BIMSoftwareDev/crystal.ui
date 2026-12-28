@@ -25,11 +25,16 @@ public class Slice21ToolTipMotionTests
             .Invoke(null, new object[] { toolTip })!;
 
     [Fact]
-    public void Absent_motion_fast_token_falls_back_to_the_pinned_durations()
+    public void Automatic_motion_fast_token_falls_back_to_the_pinned_durations()
     {
+        // Round-21 F21-DSGN-01: an unresolved Fast token (absent, or the Automatic
+        // sentinel set here so the element-local resource shadows ancestor tokens
+        // deterministically) takes the pinned fallbacks; only a present zeroed
+        // token (reduced motion) resolves to zero.
         StaRunner.Run(() =>
         {
             var toolTip = new ToolTip();
+            toolTip.Resources[CrystalThemeKeys.Motion.Fast] = Duration.Automatic;
             Assert.Equal(TimeSpan.FromMilliseconds(200), ResolveOpen(toolTip));
             Assert.Equal(TimeSpan.FromMilliseconds(150), ResolveClose(toolTip));
         });

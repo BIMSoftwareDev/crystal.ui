@@ -552,9 +552,17 @@ public class PublicApiSnapshotTests
     private static string DpMetadataSegment(System.Windows.DependencyProperty dp, System.Windows.PropertyMetadata metadata)
     {
         var parts = new List<string>();
+        // Union of the passed metadata and DefaultMetadata options (round-19
+        // F19-QA-01): GetMetadata(owner) may hand back a sanitized clone whose
+        // options were already transferred to the DependencyProperty at
+        // registration, while DefaultMetadata retains the registered instance.
+        var options = default(System.Windows.FrameworkPropertyMetadataOptions);
         if (metadata is System.Windows.FrameworkPropertyMetadata framework)
+            options |= FrameworkFlagsOf(framework);
+        if (dp.DefaultMetadata is System.Windows.FrameworkPropertyMetadata defaultFramework)
+            options |= FrameworkFlagsOf(defaultFramework);
+        if (options != default)
         {
-            var options = FrameworkFlagsOf(framework);
             var flags = new List<string>();
             if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsMeasure)) flags.Add("AffectsMeasure");
             if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsArrange)) flags.Add("AffectsArrange");

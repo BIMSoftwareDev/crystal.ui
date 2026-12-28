@@ -57,6 +57,14 @@
 
   <!-- The Revit plugin template views compiled without the Revit API: the template golden tests render them
        (net8) and the template ViewModel tests execute the plugin logic (net8 and net10). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <!-- TemplateViewGoldenTests enumerates every TemplateHost type (round-19 F19-OPS-07):
+         the Revit-facing template types need their reference assemblies loadable in the
+         test output, or GetTypes() drops them behind a ReflectionTypeLoadException. -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
     <ProjectReference Include="..\Crystal.UI.TemplateHost\Crystal.UI.TemplateHost.csproj" />
   </ItemGroup>

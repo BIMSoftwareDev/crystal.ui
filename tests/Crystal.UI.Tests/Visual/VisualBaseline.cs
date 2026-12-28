@@ -61,10 +61,15 @@ internal static class VisualBaseline
 
         if (!File.Exists(baselinePath))
         {
+            // Also write the actual golden (round-19 F19-QA-05): the baseline created
+            // in the runner workspace is not part of the uploaded artifacts, so without
+            // this copy a missing net10/discabled-error golden cannot be harvested.
+            var actualPath = ActualPathFor(baselinesDir, name);
+            File.WriteAllBytes(actualPath, actualPng);
             File.WriteAllBytes(baselinePath, actualPng);
             Assert.Fail(
                 "The visual baseline was missing and has been created: " + baselinePath +
-                ". Commit it and re-run the tests.");
+                ". Commit it and re-run the tests. Actual PNG: " + actualPath);
         }
 
         var expected = VisualTestHost.DecodePng(File.ReadAllBytes(baselinePath));

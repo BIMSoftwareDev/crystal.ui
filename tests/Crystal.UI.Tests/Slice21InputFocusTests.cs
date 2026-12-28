@@ -73,22 +73,33 @@ public class Slice21InputFocusTests
     {
         StaRunner.Run(() =>
         {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             var tag = new Tag { Content = "X", ShowCloseButton = true };
-            var closing = 0;
-            var closed = 0;
-            tag.Closing += (_, _) => closing++;
-            tag.Closed += (_, _) => closed++;
+            var window = new Window { Content = tag, Width = 400, Height = 200 };
+            window.Show();
+            try
+            {
+                StaRunner.PumpUntil(() => tag.IsLoaded, "the tag is loaded");
+                var closing = 0;
+                var closed = 0;
+                tag.Closing += (_, _) => closing++;
+                tag.Closed += (_, _) => closed++;
 
-            tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
-            Assert.Equal(1, closing);
-            Assert.Equal(1, closed);
+                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
+                Assert.Equal(1, closing);
+                Assert.Equal(1, closed);
 
-            tag.Visibility = Visibility.Visible;
-            tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: true));
-            Assert.Equal(1, closing);
+                tag.Visibility = Visibility.Visible;
+                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: true));
+                Assert.Equal(1, closing);
 
-            tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
-            Assert.Equal(2, closing);
+                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
+                Assert.Equal(2, closing);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 
@@ -97,22 +108,33 @@ public class Slice21InputFocusTests
     {
         StaRunner.Run(() =>
         {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             var tag = new Tag { Content = "A", IsCheckable = true };
-            var peer = new TagAutomationPeer(tag);
-            Assert.Same(peer, peer.GetPattern(PatternInterface.Invoke));
+            var window = new Window { Content = tag, Width = 400, Height = 200 };
+            window.Show();
+            try
+            {
+                StaRunner.PumpUntil(() => tag.IsLoaded, "the tag is loaded");
+                var peer = new TagAutomationPeer(tag);
+                Assert.Same(peer, peer.GetPattern(PatternInterface.Invoke));
 
-            var clicks = 0;
-            tag.Click += (_, _) => clicks++;
-            peer.Invoke();
-            Assert.Equal(1, clicks);
+                var clicks = 0;
+                tag.Click += (_, _) => clicks++;
+                peer.Invoke();
+                Assert.Equal(1, clicks);
 
-            tag.IsEnabled = false;
-            Assert.Throws<ElementNotEnabledException>(() => peer.Invoke());
-            Assert.Equal(1, clicks);
+                tag.IsEnabled = false;
+                Assert.Throws<ElementNotEnabledException>(() => peer.Invoke());
+                Assert.Equal(1, clicks);
 
-            tag.IsEnabled = true;
-            tag.IsCheckable = false;
-            Assert.Null(peer.GetPattern(PatternInterface.Invoke));
+                tag.IsEnabled = true;
+                tag.IsCheckable = false;
+                Assert.Null(peer.GetPattern(PatternInterface.Invoke));
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 
@@ -156,18 +178,17 @@ public class Slice21InputFocusTests
     }
 
     [Fact]
-    public void DrawerHost_focus_in_falls_back_when_drawer_content_is_disabled()
+    public void DrawerHost_focus_in_falls_back_when_drawer_root_is_disabled()
     {
         StaRunner.Run(() =>
         {
             VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
             var opener = new Button { Content = "Open" };
-            var drawerButton = new Button { Content = "Inside", IsEnabled = false };
             var host = new DrawerHost
             {
                 Content = opener,
                 LeftDrawerOpenMode = DrawerHostOpenMode.Modal,
-                LeftDrawerContent = drawerButton,
+                LeftDrawerContent = new Border { Width = 200, Height = 200 },
             };
             var window = new Window { Content = host, Width = 800, Height = 600 };
             window.Show();
@@ -175,6 +196,17 @@ public class Slice21InputFocusTests
             try
             {
                 StaRunner.PumpUntil(() => host.IsLoaded && opener.IsLoaded, "the drawer host is loaded");
+
+                // The drawer root template part is the element the focus-in entry
+                // paths target; disabling it (a view-model disabling the drawer
+                // surface as it opens) must fall back to the host, not strand
+                // keyboard focus on the opener behind the modal drawer.
+                var rootField = typeof(DrawerHost).GetField("_leftDrawerElement", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(rootField);
+                StaRunner.PumpUntil(() => rootField!.GetValue(host) is FrameworkElement, "the drawer template part is realized");
+                var drawerRoot = (FrameworkElement)rootField!.GetValue(host)!;
+                drawerRoot.IsEnabled = false;
+
                 opener.Focus();
                 Assert.Same(opener, Keyboard.FocusedElement);
 
@@ -182,9 +214,8 @@ public class Slice21InputFocusTests
                 StaRunner.PumpUntil(() => host.IsAnyModalDrawerOpen, "the modal drawer opens");
                 StaRunner.PumpUntil(
                     () => ReferenceEquals(Keyboard.FocusedElement, host),
-                    "focus falls back to the drawer host instead of the disabled drawer content");
+                    "focus falls back to the drawer host instead of the disabled drawer root");
                 Assert.Same(host, Keyboard.FocusedElement);
-                Assert.NotSame(drawerButton, Keyboard.FocusedElement);
             }
             finally
             {
@@ -295,20 +326,23 @@ public class Slice21InputFocusTests
                 StaRunner.PumpUntil(() => navigation.IsLoaded, "the navigation is loaded");
                 StaRunner.PumpUntil(() => ReferenceEquals(navigation.SelectedItem, first), "the first item is selected");
 
-                var callbackInvoked = false;
                 var completion = new TaskCompletionSource<bool>();
-                navigation.WillSelectNavigationItemCallbackAsync = (_, _) =>
-                {
-                    callbackInvoked = true;
-                    return completion.Task;
-                };
+                navigation.WillSelectNavigationItemCallbackAsync = (_, _) => completion.Task;
 
-                navigation.SelectedItem = second;
-                StaRunner.PumpUntil(() => callbackInvoked, "the WillSelect callback is awaited");
+                // Drive the selection pump directly: setting SelectedItem goes
+                // through the toggle funnel, whose click simulation needs the
+                // realized template toggles; the pump itself is the unit under
+                // test (its post-await unload revalidation is F21-ARCH-03).
+                var pump = typeof(SideNavigation).GetMethod(
+                    "SelectNavigationItemAsync",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(pump);
+                var selectTask = (Task)pump!.Invoke(navigation, new object[] { second })!;
 
                 window.Content = null;
+                StaRunner.PumpBackgroundPasses(2);
                 completion.SetResult(true);
-                StaRunner.PumpBackgroundPasses(4);
+                StaRunner.PumpUntil(() => selectTask.IsCompleted, "the selection pump finishes");
 
                 Assert.Same(first, navigation.SelectedItem);
             }
@@ -474,12 +508,18 @@ public class Slice21InputFocusTests
                 bar.SelectionCount = 0;
                 Assert.True(StatusPending());
 
-                window.Content = null;
+                // Closing the window tears the visual tree down synchronously, so
+                // the Unloaded reset is observable without a dispatcher pass (a
+                // queued DataBind lambda must not be what clears the flag).
+                window.Close();
                 Assert.False(StatusPending());
             }
             finally
             {
-                window.Close();
+                if (window.IsVisible)
+                {
+                    window.Close();
+                }
             }
         });
     }

@@ -4759,8 +4759,10 @@ type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base 
   protected method override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
   protected method virtual System.Void OnClick()
   protected prop System.Boolean IsEnabledCore { protected override get; }
-type Crystal.UI.Controls.TagAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+type Crystal.UI.Controls.TagAutomationPeer :: class | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer | implements System.Windows.Automation.Provider.IInvokeProvider
   ctor (Crystal.UI.Controls.Tag owner)
+  method override System.Object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface)
+  method virtual System.Void Invoke()
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()

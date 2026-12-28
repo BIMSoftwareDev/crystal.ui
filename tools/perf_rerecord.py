@@ -102,7 +102,7 @@ def collect(artifacts):
         d['switch'] = [float(x) for x in grab(
             sw, r'Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms')]
         d['switch_alloc'] = max(float(x) for x in grab(
-            sw, r'allocated ([\d.]+) MB \(budget 6 MB\), reversed allocated ([\d.]+) MB')) if leg != 'net48' else None
+            sw, r'allocated ([\d.]+) MB \(budget \d+ MB(?:, min of 3, spread [\d.]+ MB)?\), reversed allocated ([\d.]+) MB')) if leg != 'net48' else None
         d['switch_worst'] = [float(x) for x in grab(
             sw, r'pumped max-of-reps Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms')]
         d['cold_switch'] = float(grab(
@@ -147,6 +147,11 @@ def main():
 
     def f1(v):
         return f"{v:.1f}"
+
+    for _k in ('icons_alloc', 'cards_alloc', 'switch_alloc'):
+        assert max(data['net8'][_k], data['net10'][_k]) > 0, _k
+    assert max(data['net8']['theme_alloc'][0], data['net10']['theme_alloc'][0]) > 0
+    assert max(data['net8']['theme_alloc'][1], data['net10']['theme_alloc'][1]) > 0
 
     theme = [data[l]['theme'][0] for l in LEGS]
     window = col('window')

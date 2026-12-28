@@ -191,6 +191,35 @@ public class StartupPerformanceTests
         return Math.Max(0.0, GC.GetTotalMemory(forceFullCollection: true) - before) / (1024.0 * 1024.0);
     }
 
+    /// <summary>Per-direction warm-switch allocation probe (round-20 F20-PERF-02): each
+    /// rep first switches to the opposite variant (untimed), so the bracketed call is a
+    /// real switch every time - probing SetTheme(target) three times in a row would
+    /// measure two no-ops and the minimum would read ~0 MB. Process-wide delta, like
+    /// the timing probe's pumped total, because composition-thread work is part of
+    /// the cost.</summary>
+    private static (double MinMb, double SpreadMb) MeasuredSwitchAllocMb(CrystalThemeVariant target)
+    {
+#if NET48
+        ThemeManager.SetTheme(target);
+        return (-1, -1);
+#else
+        var opposite = target == CrystalThemeVariant.Dark ? CrystalThemeVariant.Light : CrystalThemeVariant.Dark;
+        var best = double.MaxValue;
+        var worst = 0.0;
+        for (var i = 0; i < 3; i++)
+        {
+            ThemeManager.SetTheme(opposite);
+            var before = GC.GetTotalAllocatedBytes(true);
+            ThemeManager.SetTheme(target);
+            var mb = (GC.GetTotalAllocatedBytes(true) - before) / (1024.0 * 1024.0);
+            best = Math.Min(best, mb);
+            worst = Math.Max(worst, mb);
+        }
+
+        return (best, worst - best);
+#endif
+    }
+
     private static string AllocOrRetainedText(double allocMb, double retainedMb, long budgetMb, double spreadMb = -1)
 #if NET48
         => $"allocated n/a (net48), retained {retainedMb:F1} MB (budget {budgetMb} MB)";
@@ -705,8 +734,8 @@ public class StartupPerformanceTests
 
                 // Both directions probed (round-15 F15-PERF-02): the budget binds per
                 // direction, not only the warmed Dark switch.
-                (switchAllocMb, switchAllocSpreadMb) = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
-                (switchAllocLightMb, switchAllocLightSpreadMb) = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));
+                (switchAllocMb, switchAllocSpreadMb) = MeasuredSwitchAllocMb(CrystalThemeVariant.Dark);
+                (switchAllocLightMb, switchAllocLightSpreadMb) = MeasuredSwitchAllocMb(CrystalThemeVariant.Light);
 #if NET48
                 switchRetainedMb = MeasuredRetainedMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
                 switchRetainedLightMb = MeasuredRetainedMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));

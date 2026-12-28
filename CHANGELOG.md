@@ -28,6 +28,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - `DialogHost` focus-in retry stays armed across a visibility toggle of the popup target and unsubscribes the target actually subscribed on close (round-20 F20-CMP-10).
 - Gate totals now 742 net8.0-windows / 690 net10.0-windows / 667 net48, LogicTests 73; the snapshot-only inventory pin moved 195 to 192 because the new tests now reference `BadgeAssist`, `Badged` and `RelayCommand`; the PERF table was re-recorded from run 52297884015.
 
+- Tag `v1.41.0` points at `e77d95e`, the Release commit; it was not moved after publication.
+
 ## [1.40.1] — 2026-12-28
 
 ### Added

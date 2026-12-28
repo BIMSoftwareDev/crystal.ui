@@ -112,9 +112,10 @@ public class BaselineInventoryTests
         var directory = folder.Length == 0 ? BaselinesDir : Path.Combine(BaselinesDir, folder);
         Assert.True(Directory.Exists(directory), $"Missing golden folder: {directory}");
 
-        // Sub-folders recurse (a nested stray golden is stale); the root folder holds the scene
-        // baselines plus the sub-folders themselves, so it stays top-level (round-7 F7-QA-09).
-        var files = folder.Length == 0
+        // Sub-folders recurse (a nested stray golden is stale); the root folder and its net10
+        // twin hold the scene baselines plus the sub-folders themselves, so both stay top-level
+        // (round-7 F7-QA-09; the net10 twin joined in round-20 F20-QA-03).
+        var files = folder.Length == 0 || folder == "net10"
             ? Directory.GetFiles(directory, "*.png")
             : Directory.EnumerateFiles(directory, "*.png", SearchOption.AllDirectories);
         var onDisk = files

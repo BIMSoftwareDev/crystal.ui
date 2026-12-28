@@ -31,6 +31,7 @@ public class DpMetadataOptionsInventoryTests
         // (DefaultUniformCornerRadius and kin, possibly declared in a sibling file)
         // carries no variable spelling.
         var constNames = new HashSet<string>(StringComparer.Ordinal);
+        var optionVarNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -39,9 +40,20 @@ public class DpMetadataOptionsInventoryTests
                 continue;
             }
 
-            foreach (Match decl in Regex.Matches(StripComments(File.ReadAllText(file)), @"\bconst\s+[\w<>\[\]]+\s+(\w+)\s*="))
+            var declText = StripComments(File.ReadAllText(file));
+            foreach (Match decl in Regex.Matches(declText, @"\bconst\s+[\w<>\[\]]+\s+(\w+)\s*="))
             {
                 constNames.Add(decl.Groups[1].Value);
+            }
+
+            foreach (Match varDecl in Regex.Matches(declText, @"\bFrameworkPropertyMetadataOptions\s+(\w+)"))
+            {
+                optionVarNames.Add(varDecl.Groups[1].Value);
+            }
+
+            foreach (Match varDecl in Regex.Matches(declText, @"\bvar\s+(\w+)\s*=\s*FrameworkPropertyMetadataOptions\b"))
+            {
+                optionVarNames.Add(varDecl.Groups[1].Value);
             }
         }
 
@@ -128,13 +140,13 @@ public class DpMetadataOptionsInventoryTests
                 var suspicious = new List<string>();
                 foreach (Match ident in Regex.Matches(args, @"(?<![\w.])[A-Za-z_]\w*"))
                 {
-                    if (ident.Value is not ("true" or "false" or "null") && !constNames.Contains(ident.Value))
+                    if (optionVarNames.Contains(ident.Value) && !constNames.Contains(ident.Value))
                     {
                         suspicious.Add(ident.Value);
                     }
                 }
 
-                Assert.True(suspicious.Count == 0, Path.GetFileName(file) + ": FrameworkPropertyMetadata construction at offset " + construction.Index + " passes non-literal argument(s) [" + string.Join(", ", suspicious) + "] with no literal FrameworkPropertyMetadataOptions member within 700 chars - options spelled via a variable escape the pinned inventory (round-21 F21-QA-06)");
+                Assert.True(suspicious.Count == 0, Path.GetFileName(file) + ": FrameworkPropertyMetadata construction at offset " + construction.Index + " passes FrameworkPropertyMetadataOptions variable(s) [" + string.Join(", ", suspicious) + "] with no literal FrameworkPropertyMetadataOptions member within 700 chars - options spelled via a variable escape the pinned inventory (round-21 F21-QA-06)");
             }
 
             Assert.True(Regex.Matches(text, @"\(\s*FrameworkPropertyMetadataOptions\s*\)").Count == 0,

@@ -35,7 +35,7 @@ public class NameReferencedCoverageInventoryTests
     // list and the full count coincide.
     private const int ExpectedExportedTypeCount = 287;
     private const int ExpectedNestedTypeCount = 21;
-    private const int ExpectedSnapshotOnlyTypeCount = 183;
+    private const int ExpectedSnapshotOnlyTypeCount = 188;
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {
@@ -83,11 +83,17 @@ public class NameReferencedCoverageInventoryTests
             simpleNames.GroupBy(s => s, StringComparer.Ordinal).Where(g => g.Count() == 1).Select(g => g.Key),
             StringComparer.Ordinal);
 
+        // TemplateHost product sources never credit references (round-21 F21-QA-07): the
+        // host project directory carries no .cs of its own today (its compiled template
+        // files live under templates/), and host-only code must not mask snapshot-only
+        // surface if that ever changes.
         var texts = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Path.GetFileName(file) != "PublicApiSnapshotTests.cs" &&
                            Path.GetFileName(file) != "NameReferencedCoverageInventoryTests.cs" &&
                            !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                               .Any(segment => segment is "bin" or "obj"))
+                               .Any(segment => segment is "bin" or "obj") &&
+                           !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                               .Any(segment => segment == "Crystal.UI.TemplateHost"))
             .Select(file => StripCommentsAndStrings(File.ReadAllText(file)));
         var blob = string.Join("\n", texts);
 
@@ -100,6 +106,12 @@ public class NameReferencedCoverageInventoryTests
 
         var computed = snapshotOnly.Select(FullNameSimpleName).Where(uniqueSimpleNames.Contains)
             .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+
+        // Count/doc equivalence (round-21 F21-QA-07): with no pinned collision groups the
+        // unique-name doc list must account for every snapshot-only type; a collision
+        // making it a proper subset fails here instead of drifting silently.
+        Assert.True(computed.Length == snapshotOnly.Length,
+            $"Snapshot-only count/doc equivalence broken: computed {computed.Length} unique names for {snapshotOnly.Length} types - a simple-name collision entered the set; pin the collision group deliberately (ExpectedCollisionGroups) and redesign the doc list");
 
         var docLines = File.ReadAllLines(Path.Combine(root, "docs", "EXECUTED-COVERAGE.md"));
         var start = Array.IndexOf(docLines, "## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)");
@@ -135,17 +147,19 @@ public class NameReferencedCoverageInventoryTests
     {
         // Qualified mention (round-16 F16-QA-01): the full name or any suffix with at least
         // two segments ("Outer.Inner" for a nested type) counts regardless of collisions.
+        // Anchored at both ends since round-21 F21-QA-07 so a suffix cannot match mid
+        // qualified-name (Other.Outer.Inner does not credit Outer.Inner).
         var segments = fullName.Split('.');
         for (var take = segments.Length; take >= 2; take--)
         {
             var candidate = string.Join(".", segments.Skip(segments.Length - take));
-            if (Regex.IsMatch(blob, @"\b" + Regex.Escape(candidate) + @"\b"))
+            if (Regex.IsMatch(blob, @"(?<![A-Za-z0-9_.])" + Regex.Escape(candidate) + @"(?![A-Za-z0-9_])"))
                 return true;
         }
 
         var simpleName = FullNameSimpleName(fullName);
         return uniqueSimpleNames.Contains(simpleName)
-               && Regex.IsMatch(blob, @"\b" + Regex.Escape(simpleName) + @"\b");
+               && Regex.IsMatch(blob, @"(?<![A-Za-z0-9_.])" + Regex.Escape(simpleName) + @"(?![A-Za-z0-9_])");
     }
 
 

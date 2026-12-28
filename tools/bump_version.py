@@ -499,22 +499,35 @@ def _gate_totals_problems(root) -> list:
     ci = ci_path.read_text(encoding="utf-8-sig")
     if re.search(r"\$expectedTotal = \d+", ci) or re.search(r"expected_total = \d+", ci):
         problems.append("ci.yml carries a numeric LogicTests total literal; both LogicTests gates must derive the total from .github/test-names/test-results-logic.txt (round-20 F20-OPS-02)")
+    _found = {}
     for _tfm, _lit in re.findall(r"'(test-results-net\w+)'\s+=\s+(\d+)", ci):
-        _names = root / ".github" / "test-names" / f"{_tfm}.txt"
+        _found.setdefault(_tfm, []).append(_lit)
+    for _leg in ('test-results-net8', 'test-results-net10', 'test-results-net48'):
+        if _leg not in _found:
+            problems.append(f"ci.yml no longer pins {_leg}: the gate-total literal is missing, so the pinned-list length cannot be verified (round-21 F21-QA-04/F21-OPS-01)")
+            continue
+        if len(_found[_leg]) != 1:
+            problems.append(f"ci.yml pins {_leg} {len(_found[_leg])} times: exactly one literal per leg is required (round-21 F21-QA-04/F21-OPS-01)")
+        _lit = _found[_leg][0]
+        _names = root / ".github" / "test-names" / f"{_leg}.txt"
         if not _names.is_file():
-            problems.append(f"ci.yml pins {_tfm} = {_lit} but {_names} is missing")
+            problems.append(f"ci.yml pins {_leg} = {_lit} but {_names} is missing")
             continue
         _count = len([_l for _l in _names.read_text(encoding="utf-8-sig").splitlines() if _l])
         if _count != int(_lit):
-            problems.append(f"ci.yml pins {_tfm} = {_lit} but .github/test-names/{_tfm}.txt has {_count} names (round-20 F20-OPS-02): move the literal and the pinned list together")
+            problems.append(f"ci.yml pins {_leg} = {_lit} but .github/test-names/{_leg}.txt has {_count} names (round-20 F20-OPS-02): move the literal and the pinned list together")
     _pins = []
     _pwsh_pin = re.search(r"if \(\$files\.Count -ne (\d+)\)", ci)
     if _pwsh_pin:
         _pins.append(([], ".ps1", int(_pwsh_pin.group(1)), "pwsh"))
+    else:
+        problems.append("ci.yml pwsh block pin (if ($files.Count -ne N)) not found: the shell-block count cannot be verified (round-21 F21-QA-04/F21-OPS-01)")
     _shell_pin = re.search(r'if \[ "\$count" -ne (\d+) \]', ci)
     if _shell_pin:
         _pins.append((["--" + "ba" + "sh"], ".sh", int(_shell_pin.group(1)), "shell"))
-    if _pins:
+    else:
+        problems.append("ci.yml shell block pin not found: the shell-block count cannot be verified (round-21 F21-QA-04/F21-OPS-01)")
+    if len(_pins) == 2:
         import tempfile
         _wf_files = [str(_p) for _p in sorted((root / ".github" / "workflows").glob("*.yml"))]
         _py = shutil.which("python") or shutil.which("python3") or "python"
@@ -1281,6 +1294,9 @@ def check() -> int:
             if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
                    for pattern in _ci_patterns):
                 changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+            if perf.count("first-ever HighContrast") != 1:
+                print(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
+                ok = False
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
             if _run_m and _perf_decision == "skip-waived":
@@ -1291,7 +1307,7 @@ def check() -> int:
                 print("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
                 ok = False
             if _run_m and _perf_decision == "verify":
-                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha"]
+                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,conclusion,workflowName"]
                 _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
                 if not _repo_slug:
                     _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
@@ -1306,11 +1322,13 @@ def check() -> int:
                     try:
                         _gh_data = json.loads(_gh.stdout)
                         _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
-                                  and str(_gh_data.get("headSha", "")).startswith(recorded))
+                                  and str(_gh_data.get("headSha", "")).startswith(recorded)
+                                  and str(_gh_data.get("conclusion", "")).lower() == "success"
+                                  and "CI" in str(_gh_data.get("workflowName", "")))
                     except ValueError:
                         _gh_ok = False
                 if not _gh_ok:
-                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha pair (F15-PM-11): {(_gh.stderr or _gh.stdout).strip()[:200]}")
+                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/conclusion/workflowName (F15-PM-11; a non-success or non-CI run is refused since round-21 F21-PERF-04): {(_gh.stderr or _gh.stdout).strip()[:200]}")
                     ok = False
             if changed:
                 print("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
@@ -1461,6 +1479,9 @@ def check() -> int:
         return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:5]))] if len(cells) > 5 else []
 
     def _check_headroom(label, marker, recomputed):
+        if recomputed < 1.0:
+            print(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
+            return False
         cells = _row(marker)
         found = re.search(r"([\d.]+)\u00d7", cells[6]) if len(cells) > 6 else None
         printed = found.group(1) if found else None

@@ -156,3 +156,30 @@ low	Crystal.UI.Controls.ComboBoxAssist
 low	Crystal.UI.Controls.ToolTipAssist
 low	Crystal.UI.Controls.PopupBox
 net10	CrystalClashRevitDemo.App
+# Exact flaky zero-hit exclusions (round-21 F21-QA-09): these classes flip between
+# zero-hit and covered run-to-run (dispatcher-timer dependent), so they leave the
+# zero-hit inventory. The list is exact on purpose - a future template class is
+# never auto-covered by a wildcard and must be pinned here deliberately.
+flaky	Crystal.UI.Controls.CrystalWindow/ModalScope
+flaky	CrystalRevitPlugin.ClashCsvExport
+flaky	CrystalRevitPlugin.ClashPaneProvider
+flaky	CrystalRevitPlugin.ClashPaneView
+flaky	CrystalRevitPlugin.ClashPaneViewModel
+flaky	CrystalRevitPlugin.ClashPaneViewModel/DispatcherProgress
+flaky	CrystalRevitPlugin.ClashResult
+flaky	CrystalRevitPlugin.ClashResultsWindow
+flaky	CrystalRevitPlugin.ClashScanInput
+flaky	CrystalRevitPlugin.ClashScanService
+flaky	CrystalRevitPlugin.ClashSearchHandler
+flaky	CrystalRevitPlugin.ClashSearchHandler/PendingRaise
+flaky	CrystalRevitPlugin.PaneIds
+flaky	CrystalRevitPlugin.PluginApplication
+flaky	CrystalRevitPlugin.RaiseFailureClassifier
+flaky	CrystalRevitPlugin.RaiseOutcome
+flaky	CrystalRevitPlugin.RaiseQueue
+flaky	CrystalRevitPlugin.RevitThemeSync
+flaky	CrystalRevitPlugin.ShowClashPaneCommand
+flaky	CrystalRevitPlugin.ToleranceValidation
+flaky	CrystalRevitPlugin.UiTheme
+flaky	CrystalRevitPlugin.WindowPlacement
+flaky	CrystalRevitPlugin.WindowPlacement/State

@@ -23,6 +23,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import bump_version as bv
+import perf_rerecord as _prr
 
 
 def snap(*blocks: str) -> str:
@@ -337,22 +338,104 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_review_ok(_wrong, "1.42.0", _today))
 
     def test_gate_totals_problems(self):
-        # Round-20 F20-OPS-02: literals must equal pinned list lengths and no
-        # numeric LogicTests total may remain in ci.yml.
+        # Round-20 F20-OPS-02 + round-21 F21-QA-04/F21-OPS-01: literals must equal
+        # pinned list lengths, no numeric LogicTests total may remain, and a
+        # MISSING leg pin or shell-block pin is a problem, never a silent skip.
         _root = pathlib.Path(tempfile.mkdtemp(prefix='gate-totals-'))
         self.addCleanup(shutil.rmtree, _root, True)
         (_root / ".github" / "workflows").mkdir(parents=True)
         (_root / ".github" / "test-names").mkdir(parents=True)
+        (_root / "tools").mkdir(parents=True)
+        (_root / "tools" / "extract_workflow_pwsh.py").write_text(chr(10).join([
+            "import pathlib, sys",
+            "_a = sys.argv[1:]",
+            "_sh = '--' + 'ba' + 'sh'",
+            "_out = pathlib.Path(_a[_a.index(_sh) + 1] if _sh in _a else _a[0])",
+            "_ext = 'sh' if _sh in _a else 'ps1'",
+            "_n = 11 if _sh in _a else 42",
+            "for _i in range(_n): (_out / f'b{_i}.{_ext}').write_text('')",
+            "",
+        ]), encoding='utf-8')
         (_root / ".github" / "test-names" / "test-results-net8.txt").write_text("a\nb\nc\n", encoding='utf-8')
+        (_root / ".github" / "test-names" / "test-results-net10.txt").write_text("a\nb\nc\n", encoding='utf-8')
+        (_root / ".github" / "test-names" / "test-results-net48.txt").write_text("a\nb\n", encoding='utf-8')
         _ci = _root / ".github" / "workflows" / "ci.yml"
-        _ci.write_text("'test-results-net8'  = 3\n$expectedTotal = $expectedNames.Count\n", encoding='utf-8')
+        _shell_pin_line = 'if [ "$count" -ne 11 ]; then\n'
+        _valid = ("'test-results-net8'  = 3\n'test-results-net10' = 3\n'test-results-net48' = 2\n"
+                  "if ($files.Count -ne 42) { throw 'x' }\n" + _shell_pin_line +
+                  "$expectedTotal = $expectedNames.Count\n")
+        _ci.write_text(_valid, encoding='utf-8')
         self.assertEqual(bv._gate_totals_problems(_root), [])
-        _ci.write_text("'test-results-net8'  = 4\n$expectedTotal = $expectedNames.Count\n", encoding='utf-8')
+        _ci.write_text(_valid.replace("'test-results-net8'  = 3", "'test-results-net8'  = 4"), encoding='utf-8')
         _problems = bv._gate_totals_problems(_root)
         self.assertTrue(any("test-results-net8" in _p for _p in _problems), _problems)
-        _ci.write_text("'test-results-net8'  = 3\n$expectedTotal = 3\n", encoding='utf-8')
+        _ci.write_text(_valid.replace("'test-results-net10' = 3\n", ""), encoding='utf-8')
+        _problems = bv._gate_totals_problems(_root)
+        self.assertTrue(any("test-results-net10" in _p and "missing" in _p for _p in _problems), _problems)
+        _ci.write_text(_valid.replace("if ($files.Count -ne 42) { throw 'x' }\n", ""), encoding='utf-8')
+        _problems = bv._gate_totals_problems(_root)
+        self.assertTrue(any("pwsh block pin" in _p for _p in _problems), _problems)
+        _ci.write_text(_valid.replace(_shell_pin_line, ""), encoding='utf-8')
+        _problems = bv._gate_totals_problems(_root)
+        self.assertTrue(any("shell block pin" in _p for _p in _problems), _problems)
+        _ci.write_text(_valid.replace("$expectedTotal = $expectedNames.Count", "$expectedTotal = 3"), encoding='utf-8')
         _problems = bv._gate_totals_problems(_root)
         self.assertTrue(any("LogicTests" in _p for _p in _problems), _problems)
+
+    def test_perf_recording_segment_replaces_existing(self):
+        # Round-21 F21-PERF-01: a PERF.md already carrying the report-only segment
+        # must have it replaced, never compounded beside a stale copy.
+        _fixture = ("The table below is transcribed from run `1` (commit `abc`, label, 2026-01-01; "
+                    "Dark theme builds recorded 1.0/1.0/1.0 ms and HighContrast 1.0/1.0/1.0 ms on net8/net10/net48 "
+                    "against the same per-variant budget; first-ever HighContrast builds recorded 9.0/9.0/9.0 ms, "
+                    "cache-hit Light builds 9.0/9.0/9.0 ms (report only)); tail")
+        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 against the same per-variant budget' + _prr.SEG_RE)
+        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0/2.0/2.0 ms and HighContrast 2.0/2.0/2.0 ms on net8/net10/net48 against the same per-variant budget; first-ever HighContrast builds recorded 8.0/8.0/8.0 ms, cache-hit Light builds 8.0/8.0/8.0 ms (report only)", _fixture, count=1)
+        self.assertEqual(_n, 1)
+        self.assertEqual(_t.count("first-ever HighContrast"), 1)
+        self.assertNotIn("9.0/9.0/9.0", _t)
+
+    def test_perf_recording_segment_inserts_when_absent(self):
+        _fixture = ("run `1` (commit `abc`, label, 2026-01-01; Dark theme builds recorded 1.0/1.0/1.0 ms and "
+                    "HighContrast 1.0/1.0/1.0 ms on net8/net10/net48 against the same per-variant budget); tail")
+        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 against the same per-variant budget' + _prr.SEG_RE)
+        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0/2.0/2.0 ms and HighContrast 2.0/2.0/2.0 ms on net8/net10/net48 against the same per-variant budget; first-ever HighContrast builds recorded 8.0/8.0/8.0 ms, cache-hit Light builds 8.0/8.0/8.0 ms (report only)", _fixture, count=1)
+        self.assertEqual(_n, 1)
+        self.assertEqual(_t.count("first-ever HighContrast"), 1)
+
+    def test_fixture_copy_list_covers_checker_reads(self):
+        # Round-21 F21-QA-04: every repo path bump_version.py reads must be either
+        # copied into the fixture clone from the working tree (the copy list in
+        # _make_valid_fixture) or read from the clone at HEAD / edited inside the
+        # clone; a new checker read outside both sets fails here instead of
+        # silently testing against the stale clone.
+        _src = (bv.ROOT / "tools" / "bump_version.py").read_text(encoding="utf-8-sig")
+        _captured = set(re.findall(r"[\"\']((?:\.github|docs|tools|tests|src|samples|templates)[\w.\-/]*)[\"\']", _src))
+        for _m in re.finditer(r'(?:root|ROOT)\s*((?:\s*/\s*"[^"]+")+)', _src):
+            _captured.add("/".join(re.findall(r'\"([^\"]+)\"', _m.group(1))))
+        _test_src = pathlib.Path(__file__).read_text(encoding="utf-8-sig")
+        _fix_at = _test_src.rindex("def _make_valid_fixture(cls")
+        _tuple_m = re.search(r"for rel in \(([^)]*)\)", _test_src[_fix_at:_fix_at + 3000])
+        self.assertIsNotNone(_tuple_m)
+        _copied = set(re.findall(r"[\"\']([^\"\']+/[^\"\']+)[\"\']", _tuple_m.group(1)))
+        _clone_ok = {
+            ".github", ".github/test-names", ".github/workflows", "docs", "samples",
+            "src", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",
+            "docs/RELEASE.md", "docs/releases", "samples/CrystalClashRevitDemo/",
+            "samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj",
+            "samples/CrystalClashRevitDemo/README.md", "src/Crystal.UI.Demo/",
+            "src/Crystal.UI.Demo/ViewModels/DialogHostViewModel.cs",
+            "src/Crystal.UI.Demo/ViewModels/SnackbarViewModel.cs",
+            "src/Crystal.UI.Demo/Views/CardView.xaml", "src/Crystal.UI.Demo/Views/DialogHostView.xaml",
+            "src/Crystal.UI/", "src/Crystal.UI/Crystal.UI.csproj", "src/Crystal.UI/Themes",
+            "templates/Crystal.UI.Templates.csproj",
+            "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj", "tests/Crystal.UI.TemplateHost/",
+            "tests/Crystal.UI.Tests/", "tests/Crystal.UI.Tests/PublicApi.snapshot.txt",
+            "tests/Crystal.UI.Tests/StartupPerformanceTests.cs",
+            "tests/Crystal.UI.Tests/xunit.runner.json", "tools/extract_workflow_pwsh.py",
+        }
+        _unknown = sorted(_captured - _copied - _clone_ok)
+        self.assertEqual(_unknown, [], "checker reads not covered by the fixture copy list or the clone set - extend _make_valid_fixture deliberately")
 
     def test_perf_verify_decision(self):
         self.assertEqual(bv._perf_verify_decision({}, True), "verify")

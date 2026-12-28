@@ -41,6 +41,10 @@ NET48_NAMES = {'icons': 'Icon_data_parse', 'theme': 'Theme_creation',
                'fset': 'Full_icon_set_materialization',
                'isearch': 'Search_first_call_builds_index',
                'cascade': 'TreeView_checkbox_cascade'}
+# The report-only first-ever/cache-hit segment as written in PERF.md: values are
+# comma-joined inside one semicolon segment (round-21 F21-PERF-01; the previous
+# [^;]+; cache-hit shape never matched, so re-records compounded stale segments).
+SEG_RE = r'(?:; first-ever HighContrast builds recorded [^;]+ \(report only\))?'
 
 
 def grab(text, pattern):
@@ -89,6 +93,7 @@ def collect(artifacts):
             th, r'Light created in ([\d.]+) ms, Dark ([\d.]+) ms, HighContrast ([\d.]+) ms')]
         d['theme_alloc'] = [float(x) for x in grab(
             th, r'Light allocated ([\d.]+) MB.*Dark allocated ([\d.]+) MB')] if leg != 'net48' else None
+        d['hc_alloc'] = float(grab(th, r'HighContrast allocated ([\d.]+) MB')[0]) if leg != 'net48' else None
         d['hc_first'], d['cache_hit'] = [float(x) for x in grab(
             th, r'first HighContrast build ([\d.]+) ms \(report only\), cache-hit Light build ([\d.]+) ms')]
         d['window'] = float(grab(scenario_text(artifacts, leg, 'window'),
@@ -107,13 +112,18 @@ def collect(artifacts):
             sw, r'pumped max-of-reps Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms')]
         d['cold_switch'] = float(grab(
             sw, r'first-ever switch over the populated window ([\d.]+) ms')[0])
+        d['settheme'] = [float(x) for x in grab(sw, r'SetTheme-only ([\d.]+)/([\d.]+) ms')]
         d['geo'] = float(grab(scenario_text(artifacts, leg, 'geometry'),
                               r'18 sampled kinds in ([\d.]+) ms')[0])
         d['show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'best ([\d.]+) ms')[0])
         d['tree'] = float(grab(scenario_text(artifacts, leg, 'treeview'), r'best ([\d.]+) ms')[0])
         d['fset'] = float(grab(scenario_text(artifacts, leg, 'fset'), r'kinds in ([\d.]+) ms')[0])
-        d['isearch'] = float(grab(scenario_text(artifacts, leg, 'isearch'), r'hits in ([\d.]+) ms')[0])
+        _isearch_text = scenario_text(artifacts, leg, 'isearch')
+        d['isearch'] = float(grab(_isearch_text, r'hits in ([\d.]+) ms')[0])
+        d['warm_search'] = [float(x) for x in grab(_isearch_text, r'warm search \(report only\): (\d+) hits in ([\d.]+) ms')]
         d['cascade'] = float(grab(scenario_text(artifacts, leg, 'cascade'), r'best ([\d.]+) ms')[0])
+        _spreads = [float(x) for _t in (icons_text, th, ct, sw) for x in re.findall(r'spread ([\d.]+) MB', _t)]
+        d['spread_max'] = max(_spreads) if _spreads else None
         data[leg] = d
         print(leg, d)
     return data
@@ -174,6 +184,16 @@ def main():
         'a_cards': hr(budget_const(tests_src, 'CardsAllocBudgetMb') / max(data['net8']['cards_alloc'], data['net10']['cards_alloc'])),
         'a_switch': hr(budget_const(tests_src, 'ThemeSwitchAllocBudgetMb') / max(data['net8']['switch_alloc'], data['net10']['switch_alloc'])),
     }
+    _offenders = [k for k, v in H.items() if float(v.replace(X, '')) < 1.0]
+    _set_budget = budget_const(tests_src, 'ThemeSwitchSetThemeBudgetMs')
+    for _l in LEGS:
+        for _v in data[_l]['settheme']:
+            if _v >= _set_budget:
+                _offenders.append(f'settheme-{_l}')
+    if max(data['net8']['hc_alloc'], data['net10']['hc_alloc']) >= budget_const(tests_src, 'ThemeAllocBudgetMb'):
+        _offenders.append('hc_alloc')
+    assert not _offenders, f'over-budget values in run artifacts (round-21 F21-PERF-04): {_offenders}'
+    assert data['net8']['spread_max'] is not None and data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     print('headrooms:', H)
 
     cov = []
@@ -234,7 +254,7 @@ def main():
         ('PackIcon.Search` first call', 'isearch', 'IconSearchFirstCallBudgetMs',
          '`PackIcon.Search` first call (cold reflection index build)'),
         ('TreeView checkbox cascade on realized tree', 'cascade', 'TreeViewCascadeBudgetMs',
-         'TreeView checkbox cascade on realized tree (610 nodes, root cascade)'),
+         'TreeView checkbox cascade on realized tree (610-node tree; one root, 61 realized nodes, per rep)'),
     ]
     text_now = chr(10).join(lines)
     missing = [(label, key, hc, rowlabel) for label, key, hc, rowlabel in NEW_ROWS if label not in text_now]
@@ -268,7 +288,7 @@ def main():
     m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
                   r'[\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 '
                   r'against the same per-variant budget'
-                  r'(?:; first-ever HighContrast builds recorded [^;]+; cache-hit Light builds [^;]+ \(report only\))?', t)
+                  + SEG_RE, t)
     assert m, 'recording line'
     label = args.label or m.group(2)
     date_str = args.date or m.group(3)
@@ -280,18 +300,23 @@ def main():
     t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
                    r'[\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 '
                    r'against the same per-variant budget'
-                   r'(?:; first-ever HighContrast builds recorded [^;]+; cache-hit Light builds [^;]+ \(report only\))?',
+                   + SEG_RE,
                    f'run `{args.run}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
     assert n == 1, 'recording line rewrite'
+    assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
 
     # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
     worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
                  f"Light->Dark {f1(data['net8']['switch_worst'][0])}/{f1(data['net10']['switch_worst'][0])}/{f1(data['net48']['switch_worst'][0])} ms, "
                  f"Dark->Light {f1(data['net8']['switch_worst'][1])}/{f1(data['net10']['switch_worst'][1])}/{f1(data['net48']['switch_worst'][1])} ms per leg "
                  f"(2x-budget tripwire asserted since round-20 F20-PERF-08); "
-                 f"first-ever switch {f1(data['net8']['cold_switch'])}/{f1(data['net10']['cold_switch'])}/{f1(data['net48']['cold_switch'])} ms (report only)")
+                 f"first-ever switch {f1(data['net8']['cold_switch'])}/{f1(data['net10']['cold_switch'])}/{f1(data['net48']['cold_switch'])} ms (report only); "
+                 f"SetTheme-only minima vs the {_set_budget} ms sub-budget: "
+                 f"Light->Dark {f1(data['net8']['settheme'][0])}/{f1(data['net10']['settheme'][0])}/{f1(data['net48']['settheme'][0])} ms, "
+                 f"Dark->Light {f1(data['net8']['settheme'][1])}/{f1(data['net10']['settheme'][1])}/{f1(data['net48']['settheme'][1])} ms per leg "
+                 f"(round-21 F21-PERF-05)")
     pat = (r'recorded beside the minima in the summary'
-           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\))?'
+           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\); SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms per leg \(round-21 F21-PERF-05\))?'
            r'\)(, the sanctioned response)')
     t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1)
     assert n == 1, 'switch worst segment'
@@ -303,6 +328,22 @@ def main():
               r'(?:; at the [^;]+ recording it took [\d./]+ ms per leg \(net8/net10/net48\))?\)\.')
     t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
     assert n == 1, 'cards 144 segment'
+
+    # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
+    spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the five probed scenarios): "
+                  f"net8 {f1(data['net8']['spread_max'])} MB / net10 {f1(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
+    pat_spread = r'(headroom recorded in the allocation table\.)(?: Allocation probe spreads at the .*?\(report only, round-21 F21-PERF-05\)\.)?'
+    t, n = re.subn(pat_spread, lambda mm: mm.group(1) + spread_seg, t, count=1)
+    assert n == 1, 'alloc spread segment'
+
+    # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
+    _warm_hits = data['net8']['warm_search'][0]
+    assert all(data[_l]['warm_search'][0] == _warm_hits for _l in LEGS), 'warm search hit counts diverge'
+    warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
+                f"{f1(data['net8']['warm_search'][1])}/{f1(data['net10']['warm_search'][1])}/{f1(data['net48']['warm_search'][1])} ms per leg (net8/net10/net48, report only, round-21 F21-PERF-07).")
+    pat_warm = r'(both are recorded as table rows since round-20 F20-PERF-03\.)(?: Warm `PackIcon\.Search` min-of-3 .*?\(report only, round-21 F21-PERF-07\)\.)?'
+    t, n = re.subn(pat_warm, lambda mm: mm.group(1) + warm_seg, t, count=1)
+    assert n == 1, 'warm search segment'
 
     # Coverage sentence: the recording triple is the LAST match (the paragraph
     # also quotes a historical triple first).

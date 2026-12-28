@@ -16,8 +16,10 @@ public class PumpHelperInventoryTests
     {
         var root = Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests");
         var offenders = new List<string>();
+        var enumerated = 0;
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
+            enumerated++;
             var fileName = Path.GetFileName(file);
             if (string.Equals(fileName, "StaRunner.cs", StringComparison.Ordinal)
                 || string.Equals(fileName, "PumpHelperInventoryTests.cs", StringComparison.Ordinal))
@@ -42,6 +44,7 @@ public class PumpHelperInventoryTests
             }
         }
 
+        Assert.True(enumerated >= 64, $"Pump-helper scan enumerated only {enumerated} test files - an emptied or moved tree must fail loud, not pass vacuously (round-21 F21-QA-08)");
         Assert.True(offenders.Count == 0, "Per-file pump helpers reappeared: " + string.Join(", ", offenders));
     }
 }

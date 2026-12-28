@@ -210,18 +210,24 @@ internal static class VisualBaseline
                 (long)width * baseHeight);
         }
 
+        var bestPass = false;
+        var bestMean = double.MaxValue;
+        var bestHighFrac = double.MaxValue;
+        var bestDiffFrac = double.MaxValue;
+        var bestAbsShift = int.MaxValue;
         var bestDiff = long.MaxValue;
         var bestDelta = int.MaxValue;
-        var bestMean = double.MaxValue;
-        var bestHigh = long.MaxValue;
+        var bestHigh = 0L;
         var bestMode = "none";
         var bestCompared = 0L;
-        // No trailing-crop candidate (round-16 F16-QA-02): the old crop excluded the bottom
-        // observed-drift rows of BOTH images from comparison, so a regression confined to
-        // that band was unexamined. The shift search below includes shift 0, which compares
-        // the full shared height top-aligned - bottom-band pixels are examined like every
-        // other row.
-
+        // Winner selection is normalised (round-21 F21-QA-02): candidates passing the
+        // delta caps win first, then lowest mean deviation, high-delta fraction and
+        // diff fraction over compared pixels - absolute diff alone structurally favours
+        // larger shifts (fewer compared pixels), and an early diff==0 no longer breaks
+        // the search before cleaner alignments are tried. Excluded-band pixels count at
+        // full deviation for the magnitude statistics (255 mean weight, high-delta) like
+        // the strict path, so a shift whose slice excludes a regressed band cannot win
+        // by comparing less; the returned diff count stays over compared pixels.
         for (var shift = -allowance; shift <= allowance; shift++)
         {
             var cmpHeight = baseHeight - Math.Abs(shift);
@@ -236,18 +242,34 @@ internal static class VisualBaseline
             Buffer.BlockCopy(expected, Math.Max(0, -shift) * width * 4, expectedSlice, 0, length);
             Buffer.BlockCopy(actual, Math.Max(0, shift) * width * 4, actualSlice, 0, length);
             var (diff, delta, mean, high) = VisualTestHost.CompareDetailed(expectedSlice, width, cmpHeight, actualSlice, width, cmpHeight);
-            if (diff < bestDiff || (diff == bestDiff && delta < bestDelta))
+            var compared = (long)width * cmpHeight;
+            var excluded = (long)width * (expectedHeight + actualHeight - 2 * cmpHeight);
+            var totalHigh = high + excluded;
+            var totalMean = (mean * compared + 255.0 * excluded) / (compared + excluded);
+            var highFrac = (double)totalHigh / (compared + excluded);
+            var diffFrac = (double)diff / compared;
+            var passes = totalMean <= VisualTestHost.MaxMeanDelta
+                         && totalHigh <= (long)((compared + excluded) * VisualTestHost.HighDeltaFraction);
+            var better = (passes && !bestPass)
+                         || (passes == bestPass
+                             && (totalMean < bestMean
+                                 || (totalMean == bestMean
+                                     && (highFrac < bestHighFrac
+                                         || (highFrac == bestHighFrac
+                                             && (diffFrac < bestDiffFrac
+                                                 || (diffFrac == bestDiffFrac && Math.Abs(shift) < bestAbsShift)))))));
+            if (better)
             {
+                bestPass = passes;
+                bestMean = totalMean;
+                bestHighFrac = highFrac;
+                bestDiffFrac = diffFrac;
+                bestAbsShift = Math.Abs(shift);
                 bestDiff = diff;
-                bestDelta = delta;
-                bestMean = mean;
-                bestHigh = high;
+                bestDelta = excluded > 0 ? 255 : delta;
+                bestHigh = totalHigh;
                 bestMode = $"shift {shift} px";
-                bestCompared = (long)width * cmpHeight;
-                if (diff == 0)
-                {
-                    break;
-                }
+                bestCompared = compared + excluded;
             }
         }
 

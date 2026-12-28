@@ -20,7 +20,17 @@ is identical locally and in CI.
 and fails when the snapshot-only set drifts from the list below, so new public types must
 be named by a test or added here deliberately.
 
+## Golden matrix pockets (accepted risks, round-21 F21-QA-05)
+
+The golden matrix deliberately leaves these pockets unrendered rather than paying for a full cartesian product; each is an accepted, named risk instead of silent absence:
+
+- HighContrast demo pages (all 30 views run Light+Dark at 96 dpi/1160 px; HC exists only in the scene set): an HC-only demo-page regression rides on the widened resolved-parity pins instead.
+- Dark samples and template views (samples/template/chrome goldens are Light/96 only).
+- Narrow width beyond the single Light Input view, and 144 dpi disabled/error scenes (the scene set covers HC and disabled/error at 96 dpi only).
+- net48 renders scenes and chrome against the shared net8 baselines (CRYSTAL_GOLDENS is net8/net10 only): rasterisation differences ride the widened delta gates, and a baseline refresh must always harvest net8 actuals for the shared folders, never net48 ones.
+
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
+AcceptButtonType
 ActionbarAutomationPeer
 Arc
 BadgePlacementMode
@@ -36,6 +46,7 @@ BooleanAndToVisibilityConverter
 BooleanConverter
 BooleanOrConverter
 BooleanOrToVisibilityConverter
+Bottom
 BrushRoundConverter
 CheckBoxContentPlacement
 CheckBoxSize
@@ -70,6 +81,7 @@ DialogClosingEventArgs
 DialogClosingEventHandler
 DialogHostControlOptions
 DialogHostOpenDialogCommandDataContextSource
+DialogLevelType
 DialogOpenedEventArgs
 DialogOpenedEventHandler
 DialogSession
@@ -152,6 +164,7 @@ ResizeGripDirection
 ResizeGripMode
 ResizeGripSize
 ResizeGripVariant
+Right
 ScrollBarAssist
 ScrollBarPlacement
 ScrollBarThumbThicknessConverter
@@ -202,6 +215,7 @@ TreeViewIndentPresenter
 TreeViewItemCheckedChangedEventArgs
 ValidationAssist
 VerticalAlignmentConverter
+WillSelectNavigationItemCallbackAsync
 WillSelectNavigationItemEventArgs
 WillSelectNavigationItemEventHandler
 ## How to shrink this list

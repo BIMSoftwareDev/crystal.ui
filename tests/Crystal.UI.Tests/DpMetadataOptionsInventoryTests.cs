@@ -35,6 +35,30 @@ public class DpMetadataOptionsInventoryTests
             }
 
             var text = StripComments(File.ReadAllText(file));
+            // Construction-site accounting (round-21 F21-QA-06): every metadata construction
+            // must carry a literal FrameworkPropertyMetadataOptions member nearby; options
+            // spelled via a shared variable, an alias using or a cast escape the pinned
+            // inventory and fail here instead of silently missing from `found`.
+            var optionMatches = Regex.Matches(text, @"FrameworkPropertyMetadataOptions\.(\w+)");
+            foreach (Match construction in Regex.Matches(text, @"new\s+FrameworkPropertyMetadata(?:<[^>]+>)?\s*\("))
+            {
+                var accounted = false;
+                foreach (Match option in optionMatches)
+                {
+                    if (Math.Abs(option.Index - construction.Index) <= 700)
+                    {
+                        accounted = true;
+                        break;
+                    }
+                }
+
+                Assert.True(accounted, Path.GetFileName(file) + ": FrameworkPropertyMetadata construction at offset " + construction.Index + " has no literal FrameworkPropertyMetadataOptions member within 700 chars (round-21 F21-QA-06)");
+            }
+
+            Assert.True(Regex.Matches(text, @"\(\s*FrameworkPropertyMetadataOptions\s*\)").Count == 0,
+                Path.GetFileName(file) + ": FrameworkPropertyMetadataOptions cast found - options must be spelled literally at the registration site (round-21 F21-QA-06)");
+            Assert.True(Regex.Matches(text, @"using\s+\w+\s*=\s*[\w.]*FrameworkPropertyMetadataOptions").Count == 0,
+                Path.GetFileName(file) + ": FrameworkPropertyMetadataOptions alias using found - options must be spelled literally at the registration site (round-21 F21-QA-06)");
             foreach (Match match in Regex.Matches(text, @"FrameworkPropertyMetadataOptions\.(\w+)"))
             {
                 var name = "?";

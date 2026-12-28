@@ -239,8 +239,8 @@ jobs:
           import glob as _glob
           import re as _re
           _cov_files = _glob.glob('TestResults/**/coverage.cobertura.xml', recursive=True)
-          if not _cov_files:
-              raise SystemExit('LogicTests coverage report missing: no coverage.cobertura.xml under TestResults (round-19 F19-QA-07)')
+          if len(_cov_files) != 1:
+              raise SystemExit(f'LogicTests coverage: expected exactly 1 coverage.cobertura.xml under TestResults, found {len(_cov_files)}: {_cov_files} (round-21 F21-OPS-04, round-19 F19-QA-07)')
           _cov_root = ET.parse(_cov_files[0]).getroot()
           # Round-20 F20-QA-06: derive the linked class set from the LogicCore project
           # itself (Compile links -> top-level class declarations in those files, plus
@@ -513,47 +513,56 @@ jobs:
             }
             $rates = @()
             $branchRates = @()
-            $zeroSets = @()
-            $classMin = @{}
+            $classAgg = @{}
             foreach ($file in $files) {
               [xml]$cov = Get-Content $file.FullName
               $rates += [double]::Parse($cov.coverage.'line-rate', [Globalization.CultureInfo]::InvariantCulture)
               $branchRates += [double]::Parse($cov.coverage.'branch-rate', [Globalization.CultureInfo]::InvariantCulture)
-              $zeroHitFile = @()
               foreach ($pkg in @($cov.coverage.packages.package)) {
                 foreach ($cls in @($pkg.classes.class)) {
                   $clsLines = @($cls.lines.line | Where-Object { $_ -ne $null })
-                  $zero = $clsLines.Count -gt 0
+                  if ($clsLines.Count -eq 0) { continue }
                   $covered = 0
-                  foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $zero = $false; $covered++ } }
-                  # CrystalWindow/ModalScope and the CrystalRevitPlugin template classes
-                  # flip between zero-hit and covered run-to-run (their hit paths are
-                  # dispatcher-timer dependent), so both are excluded from the zero-hit
-                  # inventory deliberately instead of oscillating the allowlist
-                  # (round-20 QA-01 harvests 52311186738/52313733972/52314527060/52316952903).
-                  if ($zero -and ([string]$cls.name) -notlike '*<*' -and ([string]$cls.name) -ne 'Crystal.UI.Controls.CrystalWindow/ModalScope' -and ([string]$cls.name) -notlike 'CrystalRevitPlugin.*') { $zeroHitFile += [string]$cls.name }
-                  if ($covered -gt 0 -and $clsLines.Count -ge 50 -and ([string]$cls.name) -notlike '*<*') {
-                    $clsName = [string]$cls.name
-                    $clsRate = $covered / $clsLines.Count
-                    if (-not $classMin.ContainsKey($clsName) -or $clsRate -lt $classMin[$clsName].Rate) {
-                      $classMin[$clsName] = @{ Rate = $clsRate; Valid = $clsLines.Count }
-                    }
-                  }
+                  foreach ($ln in $clsLines) { if ([int]$ln.hits -gt 0) { $covered++ } }
+                  # Fold compiler-generated state-machine nodes (<Method>d__N) into their
+                  # outer class (round-21 F21-QA-01) and sum valid/covered lines per outer
+                  # class across duplicate reports; flaky classes are exact-named in the
+                  # allowlist 'flaky' section and leave the zero-hit inventory below
+                  # (round-21 F21-QA-09) - a future class is never auto-covered.
+                  $outerName = (([string]$cls.name) -split '<')[0].TrimEnd('/', '.')
+                  if (-not $classAgg.ContainsKey($outerName)) { $classAgg[$outerName] = @{ Valid = 0; Covered = 0 } }
+                  $classAgg[$outerName].Valid += $clsLines.Count
+                  $classAgg[$outerName].Covered += $covered
                 }
               }
-              $zeroSets += ,@($zeroHitFile | Sort-Object -Unique)
             }
-            $zeroHit = @($zeroSets[0])
-            if ($zeroSets.Count -gt 1) {
-              foreach ($s in $zeroSets[1..($zeroSets.Count - 1)]) { $zeroHit = @($zeroHit | Where-Object { $_ -in $s }) }
+            $flakyExact = @()
+            foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
+              if ($allowLine -like "flaky`t*") { $flakyExact += $allowLine.Substring(6) }
             }
-            # Per-class line floor (round-20 F20-QA-01): a large class collapsing toward
-            # zero hits keeps the aggregate green while every per-class rate is unfloored;
-            # classes at >= 50 lines with any hits must stay at >= 0.10 unless pinned in
-            # the allowlist 'low' section (stale exceptions fail like stale zero-hit entries).
+            $zeroHit = @($classAgg.GetEnumerator() | Where-Object { $_.Value.Covered -eq 0 -and $_.Key -cnotin $flakyExact } | ForEach-Object { $_.Key } | Sort-Object)
+            $classMin = @{}
+            foreach ($entry in $classAgg.GetEnumerator()) {
+              if ($entry.Value.Valid -ge 20 -and $entry.Value.Covered -gt 0) {
+                $classMin[$entry.Key] = @{ Rate = $entry.Value.Covered / $entry.Value.Valid; Valid = $entry.Value.Valid }
+              }
+            }
+            # Per-class line floor (round-20 F20-QA-01, tier lowered round-21 F21-QA-01):
+            # a class collapsing toward zero hits keeps the aggregate green while every
+            # per-class rate is unfloored; classes at >= 20 valid lines with any hits must
+            # stay at >= 0.10 unless pinned in the allowlist 'low' section (stale
+            # exceptions fail like stale zero-hit entries).
+            # 'low' rows may carry a leg column (low<TAB>net8<TAB>class, round-21
+            # F21-QA-09): a class recovering above the floor on one leg then leaves only
+            # that leg's exception stale instead of oscillating every leg. Two-field
+            # rows apply to all legs.
             $lowExceptions = @()
             foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
-              if ($allowLine -like "low`t*") { $lowExceptions += $allowLine.Substring(4) }
+              if ($allowLine -like "low`t*") {
+                $lowParts = $allowLine.Split("`t")
+                if ($lowParts.Count -eq 2) { $lowExceptions += $lowParts[1] }
+                elseif ($lowParts.Count -eq 3 -and $lowParts[1] -eq $short) { $lowExceptions += $lowParts[2] }
+              }
             }
             $belowFloor = @($classMin.GetEnumerator() | Where-Object { $_.Value.Rate -lt 0.10 -and $_.Key -cnotin $lowExceptions } | ForEach-Object { "$($_.Key) ($([math]::Round($_.Value.Rate, 3)), $($_.Value.Valid) lines)" })
             $usedExceptions = @($lowExceptions | Where-Object { $classMin.ContainsKey($_) -and $classMin[$_].Rate -lt 0.10 })
@@ -611,8 +620,11 @@ jobs:
             $distinct = @($norm | Sort-Object -Unique)
             $summary += ("snapshot leg actuals: {0} files, {1} distinct normalized contents" -f $snapActuals.Count, $distinct.Count)
             if ($distinct.Count -gt 1) { $failed = $true }
+          } elseif ($snapActuals.Count -eq 1) {
+            $summary += "snapshot leg actuals: exactly 1 leg file present - a single-leg actual is uncorroborated and fails closed (round-21 F21-QA-10/F21-OPS-05)"
+            $failed = $true
           } else {
-            $summary += "snapshot leg actuals: fewer than 2 leg files present, cross-check skipped"
+            $summary += "snapshot leg actuals: no leg files present, cross-check skipped"
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
           if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its coverage floor or its zero-hit inventory drifted (see the summary).' }
@@ -634,7 +646,9 @@ jobs:
           $trx48 = Get-ChildItem TestResults, tests -Recurse -Filter 'test-results-net48.trx' -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $trx48) { throw 'startup-perf net48 TRX missing in gates workspace (round-20 F20-OPS-07)' }
           $trx48Text = Get-Content $trx48.FullName -Raw
-          if ($trx48Text -notmatch 'Icons\.json:' -or $trx48Text -notmatch 'CrystalTheme \+ controls:') { throw 'startup-perf summary lines missing from net48 TRX StdOut (round-20 F20-OPS-07)' }
+          $perf48Markers = @('Icons.json:', 'CrystalTheme + controls:', 'CrystalWindow:', '50 Cards (default Medium elevation):', 'Theme switch (populated window, dispatcher-drained):', 'TreeView checkbox cascade:', 'TreeView absent pending selection settle (', 'Cache-cleared PackIcon geometry re-parse (index warm, longest-path kinds):', 'PackIcon search first call (cold index):', 'Full PackIcon set materialization:', 'CrystalWindow Show+render+Close:')
+          $missingMarkers = @($perf48Markers | Where-Object { -not $trx48Text.Contains($_) })
+          if ($missingMarkers) { throw "startup-perf summary lines missing from net48 TRX StdOut: $($missingMarkers -join ', ') (round-20 F20-OPS-07, all 11 scenarios since round-21 F21-PERF-04)" }
           "## Startup performance" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($file in $files) {
             "**$($file.BaseName)**" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

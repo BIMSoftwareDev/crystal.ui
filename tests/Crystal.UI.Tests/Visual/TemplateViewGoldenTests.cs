@@ -24,6 +24,27 @@ public class TemplateViewGoldenTests
     /// golden fails (round-8 F8-QA-01 — folder-derived lists are circular).</summary>
     public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
 
+    /// <summary>Template types whose loader failures mention RevitAPI and are filtered out of the
+    /// derivation (the Revit-facing types compiled into TemplateHost; the Revit assemblies ship
+    /// reference-only and cannot load outside Revit). Pinned by full type name (round-21
+    /// F21-QA-03): a new filtered type must be added here deliberately, so a load-failing view can
+    /// never silently drop out of Every_template_view_has_a_golden behind the pinned baselines.</summary>
+    private static readonly string[] ExpectedRevitApiFilteredTypes =
+    [
+        "CrystalRevitPlugin.ClashPaneProvider",
+        "CrystalRevitPlugin.ClashSearchHandler",
+        "CrystalRevitPlugin.PaneIds",
+        "CrystalRevitPlugin.PluginApplication",
+        "CrystalRevitPlugin.RevitThemeSync",
+        "CrystalRevitPlugin.ShowClashPaneCommand",
+    ];
+
+    private static string FilteredTypeName(System.Exception ex)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(ex.ToString(), @"'(CrystalRevitPlugin[\w.+]*)'");
+        return match.Success ? match.Groups[1].Value : ex.GetType().Name + ": " + ex.Message;
+    }
+
     [Fact]
     public void Every_template_view_has_a_golden()
     {
@@ -42,8 +63,17 @@ public class TemplateViewGoldenTests
             // Exception (round-19 F19-OPS-07): the Revit-facing template types compiled into
             // TemplateHost reference the Revit API assemblies, which ship as reference-only
             // packages and cannot load outside Revit at all - their loader failures are
-            // expected and filtered out; views never reference the Revit API, and the set of
+            // expected and filtered out, but the filtered set is pinned by type name above
+            // (round-21 F21-QA-03) so a new load-failing view mentioning RevitAPI fails instead
+            // of dropping out; views never reference the Revit API, and the set of
             // compiled template files is pinned by the LogicTests completeness inventory.
+            var revitFiltered = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
+                .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
+                .Where(e => e!.ToString().Contains("RevitAPI", StringComparison.Ordinal))
+                .Select(FilteredTypeName)
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToArray();
+            Assert.Equal(ExpectedRevitApiFilteredTypes, revitFiltered);
             var templateFailures = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
                 .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
                 .Where(e => !e!.ToString().Contains("RevitAPI", StringComparison.Ordinal))

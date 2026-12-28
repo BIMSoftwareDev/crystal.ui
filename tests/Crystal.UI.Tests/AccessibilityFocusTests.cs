@@ -461,8 +461,10 @@ public class AccessibilityFocusTests
     public void Icon_only_buttons_have_automation_name()
     {
         var missing = new List<string>();
+        var themeFiles = Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories).ToArray();
+        Assert.True(themeFiles.Length == 83, $"Theme enumeration drift: {themeFiles.Length} theme files, pinned 83 - update the pin deliberately (round-21 F21-QA-08)");
 
-        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        foreach (var file in themeFiles)
         {
             var text = File.ReadAllText(file);
 
@@ -542,8 +544,10 @@ public class AccessibilityFocusTests
     public void Screen_reader_names_come_from_CrystalStrings_not_literals()
     {
         var offenders = new List<string>();
+        var themeFiles = Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories).ToArray();
+        Assert.True(themeFiles.Length == 83, $"Theme enumeration drift: {themeFiles.Length} theme files, pinned 83 - update the pin deliberately (round-21 F21-QA-08)");
 
-        foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))
+        foreach (var file in themeFiles)
         {
             var text = File.ReadAllText(file);
             foreach (Match m in _nameAttribute.Matches(text))

@@ -26,8 +26,12 @@ public class ThemeDictionaryStructureTests
     private static readonly Regex _durationLiteralRegex =
         new(@"Duration=""[0-9][0-9:.]*""", RegexOptions.Compiled);
 
-    private static IEnumerable<string> RootThemeFiles() =>
-        Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.TopDirectoryOnly);
+    private static string[] RootThemeFiles()
+    {
+        var files = Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.TopDirectoryOnly).ToArray();
+        Assert.True(files.Length == 77, $"Theme dictionary enumeration drift: {files.Length} top-level theme files, pinned 77 - update the pin deliberately (round-21 F21-QA-08)");
+        return files;
+    }
 
     [Fact]
     public void No_theme_dictionary_exceeds_line_budget()

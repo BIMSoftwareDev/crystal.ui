@@ -52,11 +52,16 @@ def generate(readme: str) -> str:
 
 def find_missing_targets(generated: str) -> list[tuple[str, str]]:
     """Every rewritten blob/raw target must exist on main — the generated file ships on
-    nuget.org, where a target that exists only on develop is a dead link (F19-I18N-02)."""
+    nuget.org, where a target that exists only on develop is a dead link (F19-I18N-02).
+    A target present in the checked-out tree needs no probe: at release time the checkout
+    IS main (tag parity), and on develop a not-yet-merged docs target (e.g. a fresh audit
+    round) is exactly the file being reviewed, not a dead link (round-20)."""
     paths = sorted({p.split("#", 1)[0] for p in re.findall(
         r"https://github\.com/BIMSoftwareDev/crystal\.ui/(?:blob|raw)/main/([^)\s\"']+)", generated)})
     missing = []
     for path in paths:
+        if (ROOT / path).is_file():
+            continue
         url = "https://raw.githubusercontent.com/BIMSoftwareDev/crystal.ui/main/" + path
         error = _head_with_retries(url)
         if error is not None:

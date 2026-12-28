@@ -56,6 +56,7 @@ A expressividade e os padrões práticos do **Material Design**, combinados com 
 - [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — A auditoria da rodada 17: média 7,08, 52 achados (P0 0 · P1 4 · P2 19 · P3 29) e o plano de acompanhamento (slices 17-A a 17-D).
 - [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — A auditoria da rodada 18: média 7,23, 69 achados (P0 0 · P1 0 · P2 17 · P3 52) e o plano de acompanhamento (slices 18-A a 18-D).
 - [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — A auditoria da rodada 19: média 6,92, 73 achados (P0 0 · P1 6 · P2 27 · P3 40) e o plano de acompanhamento (slices 19-A a 19-D).
+- [docs/AUDIT-2026-12-round20.md](docs/AUDIT-2026-12-round20.md) — A auditoria da rodada 20: média 7.15, 91 achados (P0 0 · P1 3 · P2 32 · P3 56) e o plano de acompanhamento (slices 20-A a 20-H).
 
 ## Sobre o projeto
 

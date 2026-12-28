@@ -56,6 +56,7 @@
 - [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — 第 17 輪稽核：平均 7.08，52 項發現（P0 0 · P1 4 · P2 19 · P3 29）及後續計畫（切片 17-A 至 17-D）。
 - [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — 第 18 輪稽核：平均 7.23，69 項發現（P0 0 · P1 0 · P2 17 · P3 52）及後續計畫（切片 18-A 至 18-D）。
 - [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — 第 19 輪稽核：平均 6.92，73 項發現（P0 0 · P1 6 · P2 27 · P3 40）及後續計畫（切片 19-A 至 19-D）。
+- [docs/AUDIT-2026-12-round20.md](docs/AUDIT-2026-12-round20.md) — 第20輪稽核：平均 7.15，91 項發現（P0 0 · P1 3 · P2 32 · P3 56）及後續計畫（切片 20-A 至 20-H）。
 
 ## 關於專案
 

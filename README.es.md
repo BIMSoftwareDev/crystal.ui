@@ -56,6 +56,7 @@ La expresividad y los patrones prácticos de **Material Design**, combinados con
 - [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — La auditoría de la ronda 17: promedio 7,08, 52 hallazgos (P0 0 · P1 4 · P2 19 · P3 29) y el plan de seguimiento (slices 17-A a 17-D).
 - [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — La auditoría de la ronda 18: promedio 7,23, 69 hallazgos (P0 0 · P1 0 · P2 17 · P3 52) y el plan de seguimiento (slices 18-A a 18-D).
 - [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — La auditoría de la ronda 19: promedio 6,92, 73 hallazgos (P0 0 · P1 6 · P2 27 · P3 40) y el plan de seguimiento (slices 19-A a 19-D).
+- [docs/AUDIT-2026-12-round20.md](docs/AUDIT-2026-12-round20.md) — La auditoría de la ronda 20: media 7.15, 91 hallazgos (P0 0 · P1 3 · P2 32 · P3 56) y el plan de seguimiento (slices 20-A a 20-H).
 
 ## Acerca del proyecto
 

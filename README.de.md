@@ -56,6 +56,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 - [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — Das Audit der Runde 17: Durchschnitt 7,08, 52 Befunde (P0 0 · P1 4 · P2 19 · P3 29) und der Folgeplan (Slices 17-A bis 17-D).
 - [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — Das Audit der Runde 18: Durchschnitt 7,23, 69 Befunde (P0 0 · P1 0 · P2 17 · P3 52) und der Folgeplan (Slices 18-A bis 18-D).
 - [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — Das Audit der Runde 19: Durchschnitt 6,92, 73 Befunde (P0 0 · P1 6 · P2 27 · P3 40) und der Folgeplan (Slices 19-A bis 19-D).
+- [docs/AUDIT-2026-12-round20.md](docs/AUDIT-2026-12-round20.md) — Das Audit der Runde 20: Durchschnitt 7.15, 91 Befunde (P0 0 · P1 3 · P2 32 · P3 56) und der Folgeplan (Slices 20-A bis 20-H).
 
 ## Über das Projekt
 

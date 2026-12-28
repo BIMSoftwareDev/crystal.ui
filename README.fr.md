@@ -56,6 +56,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 - [docs/AUDIT-2026-12-round17.md](docs/AUDIT-2026-12-round17.md) — L'audit de la ronde 17 : moyenne 7,08, 52 constats (P0 0 · P1 4 · P2 19 · P3 29) et le plan de suivi (tranches 17-A à 17-D).
 - [docs/AUDIT-2026-12-round18.md](docs/AUDIT-2026-12-round18.md) — L'audit de la ronde 18 : moyenne 7,23, 69 constats (P0 0 · P1 0 · P2 17 · P3 52) et le plan de suivi (tranches 18-A à 18-D).
 - [docs/AUDIT-2026-12-round19.md](docs/AUDIT-2026-12-round19.md) — L'audit de la ronde 19 : moyenne 6,92, 73 constats (P0 0 · P1 6 · P2 27 · P3 40) et le plan de suivi (tranches 19-A à 19-D).
+- [docs/AUDIT-2026-12-round20.md](docs/AUDIT-2026-12-round20.md) — L'audit du cycle 20 : moyenne 7.15, 91 constats (P0 0 · P1 3 · P2 32 · P3 56) et le plan de suivi (tranches 20-A à 20-H).
 
 ## À propos du projet
 

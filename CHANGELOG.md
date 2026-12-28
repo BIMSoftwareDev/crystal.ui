@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Release tooling and classifier hardening (round-20 slice 20-D): the version bump classifier no longer misses metadata retargets: a changed coerce/change-callback or ContentProperty/TypeConverter segment on an existing member or type is now reported as an addition, so the PATCH gate sees it (F20-CON-01), and an interface gaining an inherited interface is labelled breaking like a member addition (F20-CON-02). CI gate totals are single-sourced: both LogicTests gates derive their expected total from the pinned list instead of duplicated numeric literals in two shells, the per-TFM totals literals are asserted against the pinned lists by `bump_version.py --check`, and the workflow shell-block pins are asserted against the extractor counts (F20-OPS-02, F20-PM-01). The forgiven-gate re-decision triggers are now enforced: from consecutive re-forgiven train #25 or 2027-06-28, a re-forgiven stamp additionally requires a dated trigger-review line (F20-PM-02). The published-stamp probe now covers both package ids (library and Templates), re-probes only the current train, and accepts a CI tag run with a successful pack-publish job as evidence (F20-PM-07). The publish-or-pause record in `docs/RELEASE.md` is refreshed to train #23 with the fact line mechanically checked (F20-PM-04).
 
+- Tag `v1.41.3` points at `fb411a9`, the Release commit; it was not moved after publication.
+
 ## [1.41.2] — 2026-12-28
 
 

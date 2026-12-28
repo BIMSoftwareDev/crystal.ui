@@ -80,7 +80,7 @@ public class TemplateViewGoldenTests
 
         Assert.Equal(new string[0], Names(t => t.IsGenericTypeDefinition));
         Assert.Equal(new string[0], Names(t => t.GetConstructor(Type.EmptyTypes) is null));
-        Assert.Equal(new string[0], Names(t => !typeof(UserControl).IsAssignableFrom(t) && !typeof(Window).IsAssignableFrom(t)));
+        Assert.Equal(new string[0], Names(t => !SafeIsAssignableTo(t, typeof(UserControl)) && !SafeIsAssignableTo(t, typeof(Window))));
 
         var derived = all
             .Select(ToBaselineName)

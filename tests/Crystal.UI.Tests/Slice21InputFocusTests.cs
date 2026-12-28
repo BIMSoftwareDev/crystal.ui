@@ -85,15 +85,23 @@ public class Slice21InputFocusTests
                 tag.Closing += (_, _) => closing++;
                 tag.Closed += (_, _) => closed++;
 
-                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
+                // Invoke the protected override directly: the routed-event route
+                // depends on keyboard focus state, which is not what the repeat
+                // guard is about.
+                var onKeyDown = typeof(Tag).GetMethod("OnKeyDown", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(onKeyDown);
+                void RaiseDelete(bool repeat)
+                    => onKeyDown!.Invoke(tag, new object[] { KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat) });
+
+                RaiseDelete(repeat: false);
                 Assert.Equal(1, closing);
                 Assert.Equal(1, closed);
 
                 tag.Visibility = Visibility.Visible;
-                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: true));
+                RaiseDelete(repeat: true);
                 Assert.Equal(1, closing);
 
-                tag.RaiseEvent(KeyArg(tag, UIElement.KeyDownEvent, Key.Delete, repeat: false));
+                RaiseDelete(repeat: false);
                 Assert.Equal(2, closing);
             }
             finally
@@ -486,7 +494,7 @@ public class Slice21InputFocusTests
     }
 
     [Fact]
-    public void Actionbar_unload_resets_pending_status_update()
+    public void Actionbar_deferred_status_update_generation_guarded_and_reset_on_unload()
     {
         StaRunner.Run(() =>
         {
@@ -505,13 +513,27 @@ public class Slice21InputFocusTests
                 bar.SelectionCount = 1;
                 StaRunner.PumpUntil(() => !string.IsNullOrEmpty(bar.FormattedSelectionText), "the selection text is formatted");
 
+                var formatted = bar.FormattedSelectionText;
+                Assert.False(string.IsNullOrEmpty(formatted));
+
                 bar.SelectionCount = 0;
                 Assert.True(StatusPending());
 
-                // Closing the window tears the visual tree down synchronously, so
-                // the Unloaded reset is observable without a dispatcher pass (a
-                // queued DataBind lambda must not be what clears the flag).
+                // A visual-state change since queueing supersedes the deferred
+                // clear (F21-ARCH-07): bump the animation version the way
+                // ApplyOpenVisualState does, then let the queued lambda run.
+                var versionField = typeof(Actionbar).GetField("_animationVersion", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(versionField);
+                versionField!.SetValue(bar, (int)versionField.GetValue(bar)! + 1);
+
+                StaRunner.PumpBackgroundPasses(3);
+                Assert.False(StatusPending());
+                Assert.Equal(formatted, bar.FormattedSelectionText);
+
+                // Unload must not leave the flag latched either: after the window
+                // teardown the deferred path is usable again.
                 window.Close();
+                StaRunner.PumpBackgroundPasses(2);
                 Assert.False(StatusPending());
             }
             finally

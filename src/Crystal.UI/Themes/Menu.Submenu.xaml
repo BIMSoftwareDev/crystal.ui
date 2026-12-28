@@ -200,7 +200,7 @@
                                        Grid.Column="2"
                                        Margin="{DynamicResource Crystal.Margin.Left.Lg}"
                                        Kind="ChevronRight"
-                                       Size="12"
+                                       Size="{DynamicResource Crystal.Icon.Size.Xs}"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </Grid>

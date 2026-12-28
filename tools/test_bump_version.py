@@ -303,6 +303,18 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(bv._inventory_names(text), {"BooleanAndConverter.BooleanAndConverter", "X.Y"})
 
 
+    def test_single_matching_line_exactly_one(self):
+        self.assertEqual(bv._single_matching_line("| a |\n| b x |\n", "x"), "| b x |")
+        self.assertEqual(bv._single_matching_line("| a |\n", "x"), "")
+        self.assertEqual(bv._single_matching_line("| x 1 |\n| x 2 |\n", "x"), "")
+        self.assertEqual(bv._single_matching_line("not a row x\n", "x"), "")
+
+    def test_coverage_floor_margin(self):
+        self.assertIsNone(bv._coverage_floor_margin_error([60.0, 57.0, 56.5], [63.8, 60.0, 59.6]))
+        self.assertIsNone(bv._coverage_floor_margin_error([58.8, 55.0, 54.6], [63.8, 60.0, 59.6]))
+        self.assertIsNotNone(bv._coverage_floor_margin_error([57.0, 52.0, 52.5], [63.8, 60.0, 59.6]))
+
+
 class ThemeValueAndErrataTests(unittest.TestCase):
     """Round-17 F17-PM-01/F17-PM-02: errata scope and theme-key value fingerprints."""
 

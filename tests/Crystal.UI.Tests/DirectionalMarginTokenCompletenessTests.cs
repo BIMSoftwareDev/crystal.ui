@@ -117,43 +117,57 @@ public class DirectionalMarginTokenCompletenessTests
     }
 
     [Fact]
-    public void Margin_tokens_have_a_consumer_or_are_documented_scale_steps()
+    public void Metrics_tokens_have_a_consumer_or_are_documented_scale_steps()
     {
-        // Liveness guard (round-14 F14-DSGN-04): every Crystal.Margin.* key has a consumer in
-        // src XAML/CS, or is a documented public scale step: Margin.Lg / Margin.Right.Lg (no
-        // template consumes them; kept for consumers) and the matrix-completion steps added in
-        // round 14 (Top.Xl, Right.Xl, Bottom.Dp6/Md/Xl) kept for parity.
+        // Liveness guard (round-14 F14-DSGN-04, generalized round-18 F18-DSGN-02): every
+        // Metrics.xaml key has a library consumer, is a documented demo-showcase scale step
+        // (the demo-only list below, classified in the Metrics comment), or is one of the six
+        // documented dead margin steps. Both pins are stale-checked in both directions: an
+        // allowlisted key that gains a consumer, a demo-only key that loses its last demo use,
+        // and a demo-only key that gains a library consumer each fail here until the key is
+        // reclassified deliberately. Comments are stripped from both corpora, XAML consumption
+        // must be an actual {Dynamic|Static}Resource reference, and CS consumption a string
+        // literal or CrystalThemeKeys.Margins reference (round-15 F15-QA-07 + F15-DSGN-03
+        // definitions, unchanged).
         var root = RepoRoot();
         var metrics = StripXamlComments(File.ReadAllText(Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml")));
-        // Real references only (round-15 F15-QA-07 + F15-DSGN-03): comments are stripped from
-        // both corpora, XAML consumption must be an actual {Dynamic|Static}Resource reference,
-        // and CS consumption a string literal or CrystalThemeKeys reference to the key. A key
-        // named only in a comment no longer counts as consumed; an allowlisted key that gained
-        // a consumer is flagged stale instead of silently staying pinned.
-        var xamlCorpus = new StringBuilder();
-        var csCorpus = new StringBuilder();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.xaml", SearchOption.AllDirectories)
-                     .Concat(Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)))
+        (string Xaml, string Cs) Corpus(string dir)
         {
-            var name = Path.GetFileName(file);
-            if (name is "Metrics.xaml" or "CrystalThemeKeys.cs")
+            var xamlCorpus = new StringBuilder();
+            var csCorpus = new StringBuilder();
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(root, dir), "*.xaml", SearchOption.AllDirectories)
+                         .Concat(Directory.EnumerateFiles(Path.Combine(root, dir), "*.cs", SearchOption.AllDirectories)))
             {
-                continue;
+                var name = Path.GetFileName(file);
+                if (name is "Metrics.xaml" or "CrystalThemeKeys.cs")
+                {
+                    continue;
+                }
+
+                if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+                {
+                    xamlCorpus.Append(StripXamlComments(File.ReadAllText(file)));
+                    xamlCorpus.Append('\n');
+                }
+                else
+                {
+                    csCorpus.Append(StripCsLineAndBlockComments(File.ReadAllText(file)));
+                    csCorpus.Append('\n');
+                }
             }
 
-            if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
-            {
-                xamlCorpus.Append(StripXamlComments(File.ReadAllText(file)));
-                xamlCorpus.Append('\n');
-            }
-            else
-            {
-                csCorpus.Append(StripCsLineAndBlockComments(File.ReadAllText(file)));
-                csCorpus.Append('\n');
-            }
+            return (xamlCorpus.ToString(), csCorpus.ToString());
         }
 
-        var allowList = new HashSet<string>(StringComparer.Ordinal)
+        var (libXaml, libCs) = Corpus(Path.Combine("src", "Crystal.UI"));
+        var (demoXaml, demoCs) = Corpus(Path.Combine("src", "Crystal.UI.Demo"));
+        bool Consumed(string key, string xamlText, string csText) =>
+            xamlText.IndexOf("{DynamicResource " + key + "}", StringComparison.Ordinal) >= 0
+            || xamlText.IndexOf("{StaticResource " + key + "}", StringComparison.Ordinal) >= 0
+            || csText.IndexOf("\"" + key + "\"", StringComparison.Ordinal) >= 0
+            || csText.IndexOf(key.Replace("Crystal.Margin.", "Margins."), StringComparison.Ordinal) >= 0;
+
+        var deadAllowList = new HashSet<string>(StringComparer.Ordinal)
         {
             "Crystal.Margin.Lg",
             "Crystal.Margin.Top.Xl",
@@ -162,34 +176,43 @@ public class DirectionalMarginTokenCompletenessTests
             "Crystal.Margin.Bottom.Md",
             "Crystal.Margin.Bottom.Xl",
         };
-        var xamlText = xamlCorpus.ToString();
-        var csText = csCorpus.ToString();
-        bool Consumed(string key) =>
-            xamlText.IndexOf("{DynamicResource " + key + "}", StringComparison.Ordinal) >= 0
-            || xamlText.IndexOf("{StaticResource " + key + "}", StringComparison.Ordinal) >= 0
-            || csText.IndexOf("\"" + key + "\"", StringComparison.Ordinal) >= 0
-            || csText.IndexOf(key.Replace("Crystal.Margin.", "Margins."), StringComparison.Ordinal) >= 0;
-        foreach (Match match in Regex.Matches(metrics, "x:Key=\"(Crystal\\.Margin\\.[^\"]+)\""))
+        // Demo-showcase scale steps (round-18 F18-DSGN-02): public keys whose only consumers
+        // today are the demo token browser / demo pages (classified in the Metrics comment).
+        // The six Crystal.Spacing.* keys ride this list too (round-17 F17-DSGN-03 coverage).
+        var demoOnly = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Crystal.FontWeight.Bold",
+            "Crystal.Spacing.Xs",
+            "Crystal.Spacing.Sm",
+            "Crystal.Spacing.Md",
+            "Crystal.Spacing.Lg",
+            "Crystal.Spacing.Xl",
+            "Crystal.Spacing.Xxl",
+            "Crystal.Margin.Sm",
+            "Crystal.FontSize.Micro",
+            "Crystal.FontSize.Xs",
+            "Crystal.FontSize.Small",
+            "Crystal.FontSize.Large",
+            "Crystal.FontSize.Display",
+        };
+        foreach (Match match in Regex.Matches(metrics, "x:Key=\"[^\"]+\""))
         {
             var key = match.Groups[1].Value;
-            if (allowList.Contains(key))
+            var inLibrary = Consumed(key, libXaml, libCs);
+            var inDemo = Consumed(key, demoXaml, demoCs);
+            if (deadAllowList.Contains(key))
             {
-                Assert.False(Consumed(key), $"Allowlisted margin token {key} now has a consumer; remove it from the allowlist (stale pin)");
+                Assert.False(inLibrary || inDemo, $"Allowlisted token {key} now has a consumer; remove it from the allowlist (stale pin)");
+            }
+            else if (demoOnly.Contains(key))
+            {
+                Assert.False(inLibrary, $"Demo-only token {key} gained a library consumer; move it off the demo-only list (stale pin)");
+                Assert.True(inDemo, $"Demo-only token {key} lost its last demo consumer and is now dead; consume it or reclassify it deliberately");
             }
             else
             {
-                Assert.True(Consumed(key), $"Margin token {key} has no consumer outside comments and is not on the documented allowlist");
+                Assert.True(inLibrary, $"Metrics token {key} has no library consumer outside comments; consume it, or classify it as a demo-showcase/dead scale step with a reason");
             }
-        }
-
-        // Spacing liveness (round-17 F17-DSGN-03): the same guard now covers the
-        // Crystal.Spacing.* family. All six keys are consumed by the demo token browser
-        // (inside the src corpus above), so the allowlist stays empty and a key that loses
-        // its last consumer fails here until it is allowlisted as a documented scale step.
-        foreach (Match match in Regex.Matches(metrics, "x:Key=\"Crystal\\.Spacing\\.[^\"]+\""))
-        {
-            var spacingKey = match.Groups[1].Value;
-            Assert.True(Consumed(spacingKey), $"Spacing token {spacingKey} has no consumer outside comments; consume it or allowlist it as a documented scale step");
         }
 
         // Crystal.Shadow.Color must precede the HighContrast shadow effects: the Light/Dark
@@ -356,34 +379,41 @@ public class DirectionalMarginTokenCompletenessTests
         // cell 1.5), size-variant scales (GridSplitter, tab, TreeView item), pill/badge
         // optics (DialogHost/Tag/Window badges) and PackIcon clipping radii. There is no
         // Crystal.CornerRadius token scale to migrate to, so the inventory is the guard:
-        // any new literal (or a changed count) fails here until it is tokenized or
+        // any new literal (or a moved/re-valued literal) fails here until it is tokenized or
         // consciously pinned with a reason.
-        var expected = new Dictionary<string, int>(StringComparer.Ordinal)
+        // Site pin (round-18 F18-DSGN-04): file|line|value sites, not per-file counts.
+        var expected = new HashSet<string>(StringComparer.Ordinal)
         {
-            ["Banner.xaml|0"] = 1,
-            ["CheckBox.SwitchGH.xaml|0.75"] = 1,
-            ["DataGrid.Cells.xaml|1.5"] = 1,
-            ["DialogHost.Control.xaml|8"] = 1,
-            ["GridSplitter.xaml|2"] = 2,
-            ["GridSplitter.xaml|4"] = 1,
-            ["PackIcon.xaml|0"] = 1,
-            ["PackIcon.xaml|10"] = 1,
-            ["PackIcon.xaml|4"] = 1,
-            ["PackIcon.xaml|6"] = 3,
-            ["PackIcon.xaml|8"] = 1,
-            ["PackIcon.xaml|999"] = 1,
-            ["Tab.Item.Template.xaml|1"] = 1,
-            ["Tab.Item.Template.xaml|10"] = 1,
-            ["Tab.Item.Template.xaml|9"] = 1,
-            ["Tag.Parts.xaml|7"] = 2,
-            ["Tag.Parts.xaml|8"] = 2,
-            ["Tag.Parts.xaml|9"] = 2,
-            ["TreeView.Item.xaml|10"] = 1,
-            ["TreeView.Item.xaml|2"] = 1,
-            ["TreeView.Item.xaml|9"] = 1,
-            ["Window.xaml|4"] = 1,
+            "Banner.xaml|25|0",
+            "CheckBox.SwitchGH.xaml|203|0.75",
+            "DataGrid.Cells.xaml|253|1.5",
+            "DialogHost.Control.xaml|53|8",
+            "GridSplitter.xaml|154|4",
+            "GridSplitter.xaml|15|2",
+            "GridSplitter.xaml|36|2",
+            "PackIcon.xaml|121|6",
+            "PackIcon.xaml|140|4",
+            "PackIcon.xaml|147|6",
+            "PackIcon.xaml|154|6",
+            "PackIcon.xaml|161|8",
+            "PackIcon.xaml|168|10",
+            "PackIcon.xaml|172|999",
+            "PackIcon.xaml|176|0",
+            "Tab.Item.Template.xaml|116|10",
+            "Tab.Item.Template.xaml|164|1",
+            "Tab.Item.Template.xaml|202|9",
+            "Tag.Parts.xaml|101|9",
+            "Tag.Parts.xaml|40|8",
+            "Tag.Parts.xaml|52|7",
+            "Tag.Parts.xaml|57|9",
+            "Tag.Parts.xaml|84|8",
+            "Tag.Parts.xaml|96|7",
+            "TreeView.Item.xaml|148|10",
+            "TreeView.Item.xaml|256|9",
+            "TreeView.Item.xaml|38|2",
+            "Window.xaml|218|4",
         };
-        Assert.Equal(expected, LiteralInventory("CornerRadius"));
+        Assert.Equal(expected, LiteralSites("CornerRadius"));
     }
 
     [Fact]
@@ -394,34 +424,134 @@ public class DirectionalMarginTokenCompletenessTests
         // transition keyframes (Badge/DialogHost/Expander), not values on the Motion
         // duration scale — pinning them keeps the distinction explicit instead of
         // letting new off-scale literals appear undocumented.
-        var expected = new Dictionary<string, int>(StringComparer.Ordinal)
+        // Site pin (round-18 F18-DSGN-04): file|line|value sites, not per-file counts.
+        var expected = new HashSet<string>(StringComparer.Ordinal)
         {
-            ["Badge.xaml|0:0:0"] = 2,
-            ["Badge.xaml|0:0:0.2"] = 2,
-            ["DialogHost.xaml|0"] = 2,
-            ["DialogHost.xaml|0:0:0"] = 1,
-            ["DialogHost.xaml|0:0:0.12"] = 1,
-            ["Expander.xaml|0"] = 5,
-            ["Expander.xaml|0:0:0.15"] = 1,
-            ["Expander.xaml|0:0:0.3"] = 2,
-            ["ProgressBar.Circular.xaml|0:0:0"] = 2,
-            ["ProgressBar.Circular.xaml|0:0:0.7"] = 2,
-            ["ProgressBar.Circular.xaml|0:0:1.4"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:0"] = 4,
-            ["ProgressBar.Linear.xaml|0:0:0.6"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:0.75"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:1.25"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:1.35"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:1.95"] = 2,
-            ["ProgressBar.Linear.xaml|0:0:2"] = 2,
+            "Badge.xaml|15|0:0:0",
+            "Badge.xaml|17|0:0:0.2",
+            "Badge.xaml|21|0:0:0",
+            "Badge.xaml|23|0:0:0.2",
+            "DialogHost.xaml|134|0",
+            "DialogHost.xaml|164|0",
+            "DialogHost.xaml|45|0:0:0",
+            "DialogHost.xaml|94|0:0:0.12",
+            "Expander.xaml|101|0",
+            "Expander.xaml|23|0",
+            "Expander.xaml|35|0",
+            "Expander.xaml|36|0:0:0.15",
+            "Expander.xaml|37|0:0:0.3",
+            "Expander.xaml|63|0",
+            "Expander.xaml|64|0:0:0.3",
+            "Expander.xaml|83|0",
+            "ProgressBar.Circular.xaml|53|0:0:0",
+            "ProgressBar.Circular.xaml|54|0:0:0.7",
+            "ProgressBar.Circular.xaml|55|0:0:1.4",
+            "ProgressBar.Circular.xaml|61|0:0:0",
+            "ProgressBar.Circular.xaml|62|0:0:0.7",
+            "ProgressBar.Circular.xaml|63|0:0:1.4",
+            "ProgressBar.Linear.xaml|102|0:0:0",
+            "ProgressBar.Linear.xaml|103|0:0:0.75",
+            "ProgressBar.Linear.xaml|104|0:0:1.35",
+            "ProgressBar.Linear.xaml|105|0:0:1.95",
+            "ProgressBar.Linear.xaml|110|0:0:0",
+            "ProgressBar.Linear.xaml|111|0:0:0.75",
+            "ProgressBar.Linear.xaml|112|0:0:1.35",
+            "ProgressBar.Linear.xaml|113|0:0:1.95",
+            "ProgressBar.Linear.xaml|86|0:0:0",
+            "ProgressBar.Linear.xaml|87|0:0:0.6",
+            "ProgressBar.Linear.xaml|88|0:0:1.25",
+            "ProgressBar.Linear.xaml|89|0:0:2",
+            "ProgressBar.Linear.xaml|94|0:0:0",
+            "ProgressBar.Linear.xaml|95|0:0:0.6",
+            "ProgressBar.Linear.xaml|96|0:0:1.25",
+            "ProgressBar.Linear.xaml|97|0:0:2",
         };
-        Assert.Equal(expected, LiteralInventory("KeyTime"));
+        Assert.Equal(expected, LiteralSites("KeyTime"));
     }
 
-    private Dictionary<string, int> LiteralInventory(string attributeName)
+    [Fact]
+    public void Duration_zero_sites_match_the_pinned_inventory()
+    {
+        // Duration inventory (round-18 F18-DSGN-04): every literal Duration in the themes
+        // is pinned site-by-site (file|line|value); at HEAD all sixty are "0" (instant
+        // states, not motion - ThemeDictionaryStructureTests already forbids non-zero raw
+        // durations outright). A new instant animation or a "0" creeping onto a timed
+        // element fails here until it is pinned deliberately.
+        var expected = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Button.xaml|84|0",
+            "Button.xaml|92|0",
+            "CheckBox.Primitives.xaml|67|0",
+            "CheckBox.Primitives.xaml|76|0",
+            "CheckBox.Switch.xaml|41|0",
+            "CheckBox.Switch.xaml|45|0",
+            "CheckBox.Switch.xaml|54|0",
+            "CheckBox.Switch.xaml|58|0",
+            "CheckBox.Switch.xaml|62|0",
+            "CheckBox.SwitchGH.xaml|40|0",
+            "CheckBox.SwitchGH.xaml|44|0",
+            "CheckBox.SwitchGH.xaml|48|0",
+            "CheckBox.SwitchGH.xaml|52|0",
+            "CheckBox.SwitchGH.xaml|56|0",
+            "CheckBox.SwitchGH.xaml|60|0",
+            "CheckBox.SwitchGH.xaml|69|0",
+            "CheckBox.SwitchGH.xaml|73|0",
+            "CheckBox.SwitchGH.xaml|77|0",
+            "CheckBox.SwitchGH.xaml|81|0",
+            "CheckBox.SwitchGH.xaml|85|0",
+            "DialogHost.xaml|133|0",
+            "DialogHost.xaml|139|0",
+            "DialogHost.xaml|143|0",
+            "DialogHost.xaml|147|0",
+            "DialogHost.xaml|151|0",
+            "DialogHost.xaml|155|0",
+            "DialogHost.xaml|163|0",
+            "DialogHost.xaml|169|0",
+            "DialogHost.xaml|173|0",
+            "DialogHost.xaml|177|0",
+            "DialogHost.xaml|181|0",
+            "DialogHost.xaml|185|0",
+            "Expander.Header.Vertical.xaml|53|0",
+            "Expander.Header.Vertical.xaml|62|0",
+            "Expander.Header.xaml|101|0",
+            "Expander.Header.xaml|105|0",
+            "Expander.Header.xaml|114|0",
+            "Expander.Header.xaml|118|0",
+            "Expander.Header.xaml|122|0",
+            "Expander.Header.xaml|97|0",
+            "Expander.ToggleButton.xaml|137|0",
+            "Expander.ToggleButton.xaml|141|0",
+            "Expander.ToggleButton.xaml|150|0",
+            "Expander.ToggleButton.xaml|154|0",
+            "Expander.ToggleButton.xaml|54|0",
+            "Expander.ToggleButton.xaml|63|0",
+            "Expander.xaml|100|0",
+            "Expander.xaml|22|0",
+            "Expander.xaml|75|0",
+            "Expander.xaml|79|0",
+            "Expander.xaml|82|0",
+            "Expander.xaml|93|0",
+            "Expander.xaml|97|0",
+            "PopupBox.xaml|258|0",
+            "PopupBox.xaml|266|0",
+            "PopupBox.xaml|283|0",
+            "RadioButton.Card.xaml|59|0",
+            "RadioButton.xaml|61|0",
+            "SmartHint.xaml|48|0",
+            "SmartHint.xaml|57|0",
+        };
+        Assert.Equal(expected, LiteralSites("Duration", "0"));
+    }
+
+    // Site inventory (round-18 F18-DSGN-04): every literal attribute/Setter value of the
+    // named property in the theme files, as file|line|value. StripXamlComments preserves
+    // line breaks, so line numbers are the source lines; moving a literal to another
+    // element or line changes its site key and fails the pinning fact until it is
+    // consciously re-pinned (the round-15 per-file counts could not see the move).
+    private HashSet<string> LiteralSites(string attributeName, string? onlyValue = null)
     {
         var root = RepoRoot();
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var sites = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
             var text = StripXamlComments(File.ReadAllText(file));
@@ -429,17 +559,23 @@ public class DirectionalMarginTokenCompletenessTests
             var relative = (file.StartsWith(themesRoot, StringComparison.OrdinalIgnoreCase)
                 ? file.Substring(themesRoot.Length + 1)
                 : file).Replace('\\', '/');
-            void Count(string value)
+            void Add(Match match)
             {
-                var key = relative + "|" + value.Trim();
-                counts[key] = counts.TryGetValue(key, out var count) ? count + 1 : 1;
+                var value = match.Groups[1].Value.Trim();
+                if (onlyValue is not null && value != onlyValue)
+                {
+                    return;
+                }
+
+                var line = 1 + text.Substring(0, match.Index).Count(c => c == '\n');
+                sites.Add(relative + "|" + line + "|" + value);
             }
 
             foreach (Match match in Regex.Matches(text, "\\b" + attributeName + "=\"([^\"]+)\""))
             {
                 if (!match.Groups[1].Value.Contains('{'))
                 {
-                    Count(match.Groups[1].Value);
+                    Add(match);
                 }
             }
 
@@ -447,25 +583,29 @@ public class DirectionalMarginTokenCompletenessTests
             {
                 if (!match.Groups[1].Value.Contains('{'))
                 {
-                    Count(match.Groups[1].Value);
+                    Add(match);
                 }
             }
         }
 
-        return counts;
+        return sites;
     }
 
 
     [Fact]
     public void Icon_size_literals_use_icon_size_tokens_when_a_token_exists()
     {
-        // XML-walked icon-size guard (round-17 F17-DSGN-02, widened by F17-DSGN-01): every
-        // Setter whose Property ends in IconSize, and every PackIcon Size setter, in the
-        // theme XAML is read from the parsed document (any attribute order, Setter.Value
-        // element form included) and compared numerically against the Crystal.Icon.Size.*
-        // token values, so a size-scale change propagates to every site and a re-spelled
-        // literal (16.0) cannot slip past. The Width/Height ladder beside them is the
-        // container scale definition (comment in PackIcon.xaml), not a token candidate.
+        // XML-walked icon-size guard (round-17 F17-DSGN-02 + F17-DSGN-01, widened round-18
+        // F18-DSGN-01): every Setter whose Property ends in IconSize or is Size, and every
+        // Size/IconSize attribute on any element (Size on PackIcon elements), in the theme
+        // XAML is read from the parsed document (any attribute order, Setter.Value element
+        // form included) and compared numerically against the Crystal.Icon.Size.* token
+        // values, so a size-scale change propagates to every site and a re-spelled literal
+        // (16.0) cannot slip past. The round-17 form scoped the Size check to PackIcon.xaml
+        // and missed the menu chevron in Menu.Submenu.xaml (tokenized in round-18). The
+        // Width/Height ladder beside them is the container scale definition (comment in
+        // PackIcon.xaml), not a token candidate; fixed PackIcon Width/Height boxes are
+        // pinned separately by file|line|value.
         var root = RepoRoot();
         var metricsPath = Path.Combine(root, "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml");
         var tokenValues = new HashSet<double>();
@@ -482,7 +622,18 @@ public class DirectionalMarginTokenCompletenessTests
         Assert.Equal(6, tokenValues.Count);
 
         var offenders = new List<string>();
-        void Check(string fileName, string propertyName, string? value)
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            offenders.AddRange(CollectIconSizeOffenders(XDocument.Load(file), Path.GetFileName(file), tokenValues));
+        }
+
+        Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
+    }
+
+    private static List<string> CollectIconSizeOffenders(XDocument document, string fileName, HashSet<double> tokenValues)
+    {
+        var offenders = new List<string>();
+        void Check(string propertyName, string? value)
         {
             if (string.IsNullOrWhiteSpace(value) || value.Contains('{'))
                 return;
@@ -493,33 +644,142 @@ public class DirectionalMarginTokenCompletenessTests
             }
         }
 
+        foreach (var element in document.Descendants())
+        {
+            if (element.Name.LocalName == "Setter")
+            {
+                var property = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Property")?.Value;
+                if (property is not null && (property.EndsWith("IconSize", StringComparison.Ordinal) || property == "Size"))
+                {
+                    var value = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Value")?.Value
+                        ?? element.Elements().FirstOrDefault(e => e.Name.LocalName == "Value")?.Value;
+                    Check($"Setter {property}", value);
+                }
+            }
+
+            foreach (var attribute in element.Attributes())
+            {
+                if (attribute.Name.LocalName.EndsWith("IconSize", StringComparison.Ordinal)
+                    || (element.Name.LocalName == "PackIcon" && attribute.Name.LocalName == "Size"))
+                {
+                    Check($"attribute {attribute.Name.LocalName}", attribute.Value);
+                }
+            }
+        }
+
+        return offenders;
+    }
+
+    [Fact]
+    public void Icon_size_guard_catches_a_literal_Size_outside_PackIcon_xaml()
+    {
+        // Self-test (round-18 F18-DSGN-01): the widened guard must flag a token-equal literal
+        // Size on a PackIcon element in any theme file (the round-17 form was scoped to
+        // PackIcon.xaml and missed Menu.Submenu.xaml's chevron), and must stay silent for the
+        // tokenized DynamicResource form. A literal Size Setter flags in any file too.
+        var tokenValues = new HashSet<double> { 11, 12, 14, 16, 20, 24 };
+        var literal = CollectIconSizeOffenders(
+            XDocument.Parse("<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:controls=\"urn:crystal\"><controls:PackIcon Size=\"12.0\" /></ResourceDictionary>"),
+            "Menu.Submenu.xaml", tokenValues);
+        Assert.Single(literal);
+
+        var tokenized = CollectIconSizeOffenders(
+            XDocument.Parse("<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:controls=\"urn:crystal\"><controls:PackIcon Size=\"{DynamicResource Crystal.Icon.Size.Xs}\" /></ResourceDictionary>"),
+            "Menu.Submenu.xaml", tokenValues);
+        Assert.Empty(tokenized);
+
+        var setter = CollectIconSizeOffenders(
+            XDocument.Parse("<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Setter Property=\"Size\" Value=\"16\" /></ResourceDictionary>"),
+            "Any.xaml", tokenValues);
+        Assert.Single(setter);
+    }
+
+    [Fact]
+    public void PackIcon_width_height_literals_match_the_pinned_fixed_box_inventory()
+    {
+        // Fixed glyph-box inventory (round-18 F18-DSGN-01): Width/Height literals on PackIcon
+        // elements in templates are fixed layout boxes (dropdown glyphs, splitter grips,
+        // password eye, tag close, popup chevron, snackbar status icon), NOT icon-size
+        // scale steps - tokenizing them would make template chrome rescale with a
+        // consumer's Crystal.Icon.Size override and shift layout teeth. The pin is per
+        // site (file|line|attribute=value) via XML line info, so a new literal, a moved
+        // literal or a re-valued one fails until it is tokenized or consciously re-pinned
+        // here. The PackIconContainer Width/Height ladder in PackIcon.xaml is the scale
+        // definition itself and is not part of this inventory.
+        var expected = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ComboBox.Parts.xaml|31|Height=10",
+            "ComboBox.Parts.xaml|31|Width=10",
+            "GridSplitter.xaml|156|Height=10",
+            "GridSplitter.xaml|156|Width=10",
+            "GridSplitter.xaml|44|Height=16",
+            "GridSplitter.xaml|44|Width=16",
+            "PasswordBox.Parts.xaml|27|Height=10",
+            "PasswordBox.Parts.xaml|27|Width=10",
+            "PopupBox.xaml|303|Height=22",
+            "PopupBox.xaml|303|Width=22",
+            "Snackbar.Message.xaml|79|Height=16",
+            "Snackbar.Message.xaml|79|Width=16",
+            "Tag.Parts.xaml|41|Height=9",
+            "Tag.Parts.xaml|41|Width=9",
+            "Tag.Parts.xaml|85|Height=9",
+            "Tag.Parts.xaml|85|Width=9",
+            "TextBox.Parts.xaml|31|Height=10",
+            "TextBox.Parts.xaml|31|Width=10",
+            "Window.Dialog.xaml|75|Height=18",
+            "Window.Dialog.xaml|75|Width=18",
+        };
+        var root = RepoRoot();
+        var themesRoot = Path.Combine(root, "src", "Crystal.UI", "Themes");
+        var actual = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in ThemeFilesExceptSchemes(root))
         {
-            var fileName = Path.GetFileName(file);
-            var isPackIcon = string.Equals(fileName, "PackIcon.xaml", StringComparison.Ordinal);
+            var relative = file.Substring(themesRoot.Length + 1).Replace('\\', '/');
             foreach (var element in XDocument.Load(file).Descendants())
             {
-                if (element.Name.LocalName == "Setter")
+                if (element.Name.LocalName != "PackIcon")
                 {
-                    var property = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Property")?.Value;
-                    if (property is not null && (property.EndsWith("IconSize", StringComparison.Ordinal) || (isPackIcon && property == "Size")))
-                    {
-                        var value = element.Attributes().FirstOrDefault(a => a.Name.LocalName == "Value")?.Value
-                            ?? element.Elements().FirstOrDefault(e => e.Name.LocalName == "Value")?.Value;
-                        Check(fileName, $"Setter {property}", value);
-                    }
+                    continue;
                 }
 
                 foreach (var attribute in element.Attributes())
                 {
-                    if (attribute.Name.LocalName.EndsWith("IconSize", StringComparison.Ordinal) || (isPackIcon && attribute.Name.LocalName == "Size"))
+                    if ((attribute.Name.LocalName is "Width" or "Height") && !attribute.Value.Contains('{'))
                     {
-                        Check(fileName, $"attribute {attribute.Name.LocalName}", attribute.Value);
+                        var line = ((System.Xml.IXmlLineInfo)element).LineNumber;
+                        actual.Add(relative + "|" + line + "|" + attribute.Name.LocalName + "=" + attribute.Value.Trim());
                     }
                 }
             }
         }
 
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Radius_tokens_are_never_referenced_with_StaticResource()
+    {
+        // Radius freeze guard (round-18 F18-DSGN-03): CrystalTheme scales Crystal.Radius.*
+        // values at runtime (BaseRadius changes rewrite them in the theme dictionary), so a
+        // {StaticResource Crystal.Radius.*} template reference would capture the load-time
+        // value and ignore later changes - every radius reference stays {DynamicResource
+        // ...}, like the motion tokens confined by the fact below. The DynamicResource
+        // count assert keeps the guard from going vacuous if the references ever vanish.
+        var root = RepoRoot();
+        var offenders = new List<string>();
+        var dynamicRefs = 0;
+        foreach (var file in ThemeFilesExceptSchemes(root))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            if (Regex.IsMatch(text, "\\{\\s*StaticResource\\s+Crystal\\.Radius\\."))
+            {
+                offenders.Add(Path.GetFileName(file) + " uses {StaticResource Crystal.Radius.*}");
+            }
+
+            dynamicRefs += Regex.Matches(text, "\\{\\s*DynamicResource\\s+Crystal\\.Radius\\.").Count;
+        }
+
+        Assert.True(dynamicRefs > 0, "no {DynamicResource Crystal.Radius.*} references found - the radius tokens lost their consumers or this guard stopped scanning");
         Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
     }
 

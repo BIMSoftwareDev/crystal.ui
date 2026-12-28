@@ -921,21 +921,20 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             var initial = ThemeManager.Theme;
+            Window? window = null;
             try
             {
+                // Shown-window realization (round-18 F18-QA-04): the round-17 form used a
+                // detached host plus a SetResourceReference style fallback, proving the
+                // fallback path rather than the theme-realized template. Showing the window
+                // (the popup-fact pattern) realizes the template the way consumers see it.
                 VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
                 var banner = new Banner { IsOpen = true };
-                var host = new Border { Width = 800, Height = 600, Child = banner };
-                host.Measure(new Size(800, 600));
-                host.Arrange(new Rect(0, 0, 800, 600));
-                banner.ApplyTemplate();
-                if (banner.Template is null)
-                {
-                    banner.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.Banner");
-                    banner.ApplyTemplate();
-                }
-
-                host.UpdateLayout();
+                window = new Window { Width = 800, Height = 600, Content = banner };
+                window.Show();
+                window.Activate();
+                Pump();
+                banner.UpdateLayout();
 
                 var root = banner.Template?.FindName("PART_Root", banner) as FrameworkElement;
                 var contentGrid = banner.Template?.FindName("PART_ContentGrid", banner) as FrameworkElement;
@@ -950,6 +949,7 @@ public class Slice16ComponentTests
             }
             finally
             {
+                window?.Close();
                 ThemeManager.SetTheme(initial);
             }
         });
@@ -1136,14 +1136,33 @@ public class Slice16ComponentTests
             GC.WaitForPendingFinalizers();
             GC.Collect();
 
-            // Touch the map through a register/unregister cycle: the sweep prunes the dead
-            // probe entry (round-17 F17-ARCH-02) instead of leaving it for the process life.
+            // Intermediate state (round-18 F18-QA-02): the dead probe entry is still present
+            // until the next registration sweeps it (deferred collection), and its weak
+            // target really is dead on this leg. The round-17 form asserted only the end
+            // state, which passed pre-fix on the net48 leg without proving collection or
+            // the sweep; the precondition assert turns that silent pass into a loud one.
+            var mapBeforeSweep = Map();
+            Assert.NotNull(mapBeforeSweep);
+            Assert.True(mapBeforeSweep!.Contains("arch02-probe-group"), "the dead probe entry must still be present before the sweep (deferred collection)");
+            var entries = (System.Collections.IEnumerable)mapBeforeSweep!["arch02-probe-group"];
+            foreach (var item in entries)
+            {
+                var weak = (WeakReference<Expander>)item;
+                Assert.False(weak.TryGetTarget(out _), "the accordion probe must be collected before the sweep asserts (leg precondition)");
+            }
+
+            // Touch the map through a register/unregister cycle: registration sweeps the
+            // dead probe entry (round-17 F17-ARCH-02) instead of leaving it for the
+            // process life.
             var probe = new Expander();
             ExpanderAssist.SetGroupName(probe, "arch02-touch-group");
             ExpanderAssist.SetGroupName(probe, null);
 
             var map = Map();
-            Assert.True(map is null || map.Count == 0, "the accordion group map must not accumulate dead groups");
+            Assert.NotNull(map);
+            Assert.False(map!.Contains("arch02-probe-group"), "the sweep must prune the dead probe group");
+            Assert.Equal(0, map.Count);
         });
     }
+
 }

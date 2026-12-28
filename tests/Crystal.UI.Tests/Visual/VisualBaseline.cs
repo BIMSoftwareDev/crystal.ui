@@ -94,6 +94,12 @@ internal static class VisualBaseline
         var total = comparedPixels;
         var allowed = (long)(total * VisualTestHost.AllowedDiffFraction);
 
+        // Always persist the actual render (round-18 F18-QA-01): passing previews used to
+        // leave no artifact, so a within-tolerance stale baseline (the input golden) could
+        // neither be harvested nor probed from CI. The fail branches below rewrite the same
+        // path with the same bytes; writing unconditionally keeps one code path.
+        File.WriteAllBytes(ActualPathFor(baselinesDir, name), actualPng);
+
         if (diffPixels < 0 || diffPixels > allowed)
         {
             var actualPath = ActualPathFor(baselinesDir, name);

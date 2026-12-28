@@ -35,6 +35,10 @@
       consumes them today; the demo token browser lists them).
       Margin.Lg and Margin.Right.Lg are likewise consumer scale steps (round-14 F14-DSGN-04):
       no template consumes them today, they are kept public for consumers.
+      Demo-showcase scale steps (round-18 F18-DSGN-02): Crystal.FontSize.Micro/Xs/Small/Large/Display,
+      Crystal.FontWeight.Bold, Crystal.Margin.Sm and the six Crystal.Spacing.* keys are consumed by
+      the demo only today; the liveness guard fails if the last demo use disappears or a library
+      consumer appears (reclassify the key instead of letting it drift).
       Recurring symmetric/10dp insets are tokens too (round-14 F14-DSGN-02):
       Crystal.Margin.Horizontal.Dp2 (2,0,2,0) and Crystal.Margin.Left.Dp10 (10,0,0,0).
       The guard in DirectionalMarginTokenCompletenessTests fails when a template literal
@@ -169,7 +173,9 @@
          referenced with StaticResource everywhere EXCEPT DialogHost.xaml and
          DrawerHost.xaml, which use DynamicResource so the reduced-motion runtime
          switch (MotionDurations.ReducedMotionRefreshed) reaches their storyboards.
-         Do not add new DynamicResource motion references elsewhere. -->
+         Do not add new DynamicResource motion references elsewhere. Crystal.Radius.* is likewise
+         DynamicResource-only in templates (round-18 F18-DSGN-03): CrystalTheme scales radius
+         values at runtime, so a StaticResource reference would freeze the load-time value. -->
     <Duration x:Key="Crystal.Motion.Instant">0:0:0.08</Duration>
     <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>
     <Duration x:Key="Crystal.Motion.Normal">0:0:0.2</Duration>

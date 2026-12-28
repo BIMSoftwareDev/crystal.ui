@@ -59,6 +59,26 @@ DEMO_DIALOG_RE = re.compile(r"component library (\d+\.\d+\.\d+)")
 DEMO_RELEASE_RE = re.compile(r"Release publishing v(\d+\.\d+\.\d+)")
 
 
+def _single_matching_line(text, marker):
+    """Exactly-one matching table row (round-18 F18-PERF-03): the fail-closed form of the
+    PERF budget-cell lookups - zero or duplicate rows yield "" so the caller's drift
+    check fails instead of silently taking the first match."""
+    rows = [line for line in text.splitlines()
+            if line.strip().startswith("|") and marker in line]
+    return rows[0] if len(rows) == 1 else ""
+
+
+def _coverage_floor_margin_error(floors, recorded):
+    """Floors within five points under the recording (round-18 F18-PERF-02): the agreement
+    check proves ci.yml floors and the PERF quote match, which a synced lowering passes
+    by design, so the recorded-to-floor margin itself is asserted here."""
+    for leg, floor, rec in zip(("net8", "net10", "net48"), floors, recorded):
+        if floor < rec - 5.0:
+            return (f"{leg} floor {floor:.1f} % sits more than 5 points under the recorded "
+                    f"{rec:.1f} % - ratchet the floor toward the recording instead of letting it drift")
+    return None
+
+
 def read(path: pathlib.Path, pattern: re.Pattern[str]) -> str:
     match = pattern.search(path.read_text(encoding="utf-8-sig"))
     if not match:
@@ -1197,8 +1217,7 @@ def check() -> int:
             ok = False
 
     _theme_m = re.search(r"ThemeBudgetMs => IsNetFramework \? (\d+) : Environment\.Version\.Major >= 10 \? (\d+) : (\d+)", _perf_tests)
-    _theme_row = next((line for line in perf.splitlines()
-                       if line.strip().startswith("|") and "control styles built" in line), "")
+    _theme_row = _single_matching_line(perf, "control styles built")
     _theme_cell_m = re.search(r"\| (\d+) ms net8/net48, (\d+) ms net10 \|", _theme_row)
     _theme_perf = [int(_theme_cell_m.group(1)), int(_theme_cell_m.group(2))] if _theme_cell_m else []
     if (not _theme_m or len(_theme_perf) < 2 or _theme_perf[0] != int(_theme_m.group(1))
@@ -1209,14 +1228,13 @@ def check() -> int:
     # Icon-index memory budget and the window share/ceiling the table quotes
     # (F13-PERF-02): the list above covered the millisecond constants only.
     _icon_chars = _budget_const("IconCharsBudget")
-    _icons_row_line = next((line for line in perf.splitlines() if line.strip().startswith("|") and "Icons.json` parsed" in line), "")
+    _icons_row_line = _single_matching_line(perf, "Icons.json` parsed")
     if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in _icons_row_line:
         print(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF icons row lacks '< {_icon_chars / 1_000_000:.1f}M chars' - keep the table and the test constants in sync")
         ok = False
 
     _window_share = _budget_const("WindowShareOfTheme")
-    _window_row = next((line for line in perf.splitlines()
-                        if line.strip().startswith("|") and "created and templated" in line), "")
+    _window_row = _single_matching_line(perf, "created and templated")
     _share_m = re.search(r"< theme/(\d+)", _window_row)
     _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+)/(\d+)/(\d+) ms\)", _window_row)
     _theme_budgets = [int(_theme_m.group(3)), int(_theme_m.group(2)), int(_theme_m.group(1))] if _theme_m else []
@@ -1239,6 +1257,22 @@ def check() -> int:
             or [f"{float(_floors_m.group(i)) * 100:.1f}" for i in (1, 2, 3)] != list(_floors_quoted[-1])):
         print(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
         ok = False
+
+    # Margin honesty (round-18 F18-PERF-02): floors must sit within five points under the
+    # recorded coverage quoted in the same paragraph, or the gate tolerates a silent
+    # multi-point coverage regression. The recording sentence is the LAST match (the
+    # paragraph also quotes the 1.10.0 historical triple first).
+    _recorded_quoted = re.findall(r"([\d.]+) % \(net8\.0-windows\), ([\d.]+) % \(net10\.0-windows\)\s+and ([\d.]+) % \(net48\)", perf)
+    if not _recorded_quoted or not _floors_m:
+        print("docs/PERF.md recorded coverage triple not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
+        ok = False
+    else:
+        _margin_error = _coverage_floor_margin_error(
+            [float(_floors_m.group(i)) * 100 for i in (1, 2, 3)],
+            [float(v) for v in _recorded_quoted[-1]])
+        if _margin_error is not None:
+            print(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
+            ok = False
 
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row

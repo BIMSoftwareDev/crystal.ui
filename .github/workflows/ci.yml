@@ -440,8 +440,10 @@ jobs:
           # Duplicates within a leg must agree within 0.001 and the minimum counts (round-9
           # F9-QA-04), so a stale duplicate cannot mask a drop. Floors were raised to
           # 57.0/52.0/52.5 % in slice 12-C (round-12 F12-PERF-03) against the recording run's
-          # 58.0/52.9/53.5 %.
-          $floors = @{ 'net8' = 0.57; 'net10' = 0.52; 'net48' = 0.525 }
+          # 58.0/52.9/53.5 %, and to 60.0/57.0/56.5 % in slice 18-B (round-18 F18-PERF-02)
+          # against the recording run's 63.8/60.0/59.6 % (recorded-minus-~3 points; the
+          # checker asserts floors stay within five points under the recording).
+          $floors = @{ 'net8' = 0.60; 'net10' = 0.57; 'net48' = 0.565 }
           foreach ($short in @('net8', 'net10', 'net48')) {
             $files = @(Get-ChildItem TestResults -Filter "coverage-$short.xml") + @(Get-ChildItem TestResults -Filter "coverage-$short-*.xml")
             if (-not $files) {
@@ -615,6 +617,14 @@ jobs:
                 throw "The package build of the template has no $file in $out (CopyLocalLockFileAssemblies?)"
               }
             }
+            if ($variant -eq '24') {
+              # Exact-set assert (round-18 F18-CON-04): the net48 output dll set must equal the
+              # required copy list plus the plugin's own dll - a new transitive dependency
+              # entering the output must not pass presence-only while consumers copy the list.
+              $actualD24 = @(Get-ChildItem $out -Recurse -Filter '*.dll' | ForEach-Object { $_.FullName.Substring($out.Length + 1).Replace('\', '/') } | Sort-Object)
+              $expectedD24 = @(($required + @("$name.dll")) | Sort-Object)
+              if (($actualD24 -join ',') -ne ($expectedD24 -join ',')) { throw "net48 template output dll set drifted from the required copy list:`nactual:   $($actualD24 -join ', ')`nexpected: $($expectedD24 -join ', ')" }
+            }
           }
 
       - name: Template smoke (shipped nuget.config, unmodified)
@@ -660,12 +670,13 @@ jobs:
       # Tag-only release steps (SBOM generation, release creation, publish verification) never
       # execute on branch/PR CI, so their PowerShell was only ever parsed by a tag run - the
       # round-13 ParserError shipped exactly that way (F14-OPS-01). Parse every pwsh run block
-      # of all four workflows (ci/publish/gen-locks/codeql) here so a syntax error fails the
+      # of every workflow file under .github/workflows (globbed, round-18 F18-OPS-07), so a
       # PR that introduces it (round-16 F16-OPS-06).
       - name: Extract pwsh run blocks from the workflows
         shell: pwsh
         run: |
-          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml .github/workflows/codeql.yml
+          $workflowFiles = (Get-ChildItem .github/workflows/*.yml).FullName
+          python tools/extract_workflow_pwsh.py (Join-Path $env:RUNNER_TEMP 'pwsh-blocks') $workflowFiles
 
       - name: Parse every extracted pwsh block
         shell: pwsh
@@ -673,11 +684,11 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'pwsh-blocks'
           $files = @(Get-ChildItem $dir -Filter '*.ps1' -File)
           if ($files.Count -eq 0) { throw 'no pwsh run blocks extracted - the extractor or the workflows drifted' }
-          # Pinned count across all four workflows (round-15 F15-OPS-06; codeql.yml added
+          # Pinned count across every workflow file (globbed, round-18 F18-OPS-07; codeql.yml added
           # round-16 F16-OPS-06): a silently unextracted workflow (rename, drift) drops
           # blocks and must fail here.
           # 41 = 40 + the release-verifier tests step (round-17 F17-OPS-03); bash pin below is 11.
-          if ($files.Count -ne 41) { throw "expected 41 pwsh run blocks across ci/publish/gen-locks/codeql, got $($files.Count) - update the pin deliberately" }
+          if ($files.Count -ne 41) { throw "expected 41 pwsh run blocks across .github/workflows, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
             $tokens = $null
@@ -703,19 +714,21 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/bash-blocks"
-          python tools/extract_workflow_pwsh.py --bash "$RUNNER_TEMP/bash-blocks" .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/gen-locks.yml .github/workflows/codeql.yml
+          python tools/extract_workflow_pwsh.py --bash "$RUNNER_TEMP/bash-blocks" .github/workflows/*.yml
           count=$(find "$RUNNER_TEMP/bash-blocks" -name '*.sh' | wc -l)
           echo "extracted $count bash run block(s)"
-          if [ "$count" -ne 11 ]; then echo "::error::expected 11 bash run blocks across ci/publish/gen-locks/codeql (incl. this gate step), got $count - update the pin deliberately"; exit 1; fi
+          if [ "$count" -ne 11 ]; then echo "::error::expected 11 bash run blocks across .github/workflows (incl. this gate step), got $count - update the pin deliberately"; exit 1; fi
           for f in "$RUNNER_TEMP"/bash-blocks/*.sh; do echo "bash -n $f"; bash -n "$f"; done
 
       - name: Release classifier unit tests
         shell: pwsh
         run: python tools/test_bump_version.py
 
-      - name: Release asset verifier unit tests
+      - name: Release asset verifier and workflow binding replay tests
         shell: pwsh
-        run: python tools/test_verify_release_assets.py
+        run: |
+          python tools/test_verify_release_assets.py
+          python tools/test_workflow_bindings.py
 
   build-test:
     name: Build and test (Windows)

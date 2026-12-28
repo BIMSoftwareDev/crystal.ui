@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.37.3] — 2026-12-28
+
+### Changed
+
+- Release integrity (round-18 F18-OPS-01/03/04/05/06): the Confirm step now forgives only a proven missing NuGet key — an empty or unknown push outcome fails closed instead of passing silently, and the recorded reason is written exactly once per exit — the SBOM generated-dependency derivation is pinned to its exact present shape (3 RevitApiVersions, 7 entries, the fixed id set) instead of a >=3 floor, the manual publish workflow attestation-verifies the SBOM alongside the packages, the push-only publish job pins its SDK through global.json like the pack build, and docs/RELEASE.md documents the immutable-releases setting (currently off by deliberate choice because the digest-checked --clobber rerun path needs a mutable release) with the owner-toggle migration steps.
+- Fault isolation and lifecycle hardening (round-18 F18-ARCH-03/04/05/06/07, F18-CMP-05/06): hint-proxy builders that throw are traced and skipped instead of breaking hint behaviour process-wide from template code; the pending-theme slot is published with a CAS loop and reconciled after the in-flight release so a late coalesced request is not lost or applied stale by the next call, and a pending request discarded by a failed switch is traced; accordion group registration is lazy (a never-loaded expander never enters the group map) and peer collapse iterates a snapshot so a handler clearing its own group mid-collapse cannot disturb the loop; the PopupBox template-swap window is no longer misclassified as a partless template (a deferred open survives until the new template applies and Expand() does not throw); the TreeView pending-selection retry hook unsubscribes detached ItemsSources and generators when the replacement-source fresh pass is consumed.
+- Banner close semantics and peer names (round-18 F18-CMP-08/09): a binding-driven IsOpen=false close now executes CloseCommand after the Closing veto (when the command can execute) before Closed raises, matching the side effects of Close(), which still refuses the close when the command cannot execute and executes it exactly once; Tag and Banner automation names fall back to TextBlock content/header text, and the Banner peer composes header and content before deferring to the base name fallback.
+- Theme-key documentation (round-18 F18-DSGN-05/07/08): CrystalThemeKeys carries a classification table (where each nested class keys are defined, with per-class const counts pinned by a test), the High Contrast parity filter that exempted palette keys is removed so HC parity covers the full brush/shadow set, the two font-size naming generations and their alias groups are documented in Metrics.xaml with the equalities pinned by a test, and the RTL section also states that PackIcon mirrors only manually via Flip and that the directional margin tokens are physical.
+- Template variant contract (round-18 F18-CON-01): the default template variant is documented as the 2025.5/2026.5 point-release build (compiled against the 2025.4.60 API) in the guide, the template README, the template.json symbol description and the default .addin comment; Revit 2027 uses the --revit2027 variant, and the --net8 forward-compatibility claim is scoped to build-checked in CI.
+
+### Fixed
+
+- Contrast audit pinning (round-18 F18-DSGN-06): tools/contrast_audit.py now fails when a new pair enters the WARN headroom band or the paired/exempt counts drift from the pinned per-scheme counts, instead of only printing the drift.
+- Upstream record (round-18 F18-UP-01): docs/UPSTREAM.md last-checked date refreshed to 2026-12-28 (upstream re-verified by ls-remote at the db199fad3ea3 baseline, zero drift). The NuGet name-collision disclosure (F18-UP-02) stands until the fork id first publishes.
+
 ## [1.37.2] — 2026-12-28
 
 ### Changed

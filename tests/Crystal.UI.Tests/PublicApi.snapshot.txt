@@ -1588,7 +1588,6 @@ type Crystal.UI.Controls.ElevationRadiusConverter :: class | implements System.W
   method virtual System.Object ConvertBack(System.Object value, System.Type targetType, System.Object parameter, System.Globalization.CultureInfo culture)
   prop System.Double Multiplier { get; set; }
 type Crystal.UI.Controls.ExpanderAssist :: class static
-  field static readonly System.Windows.DependencyProperty AnimationDurationProperty = default 00:00:00.2000000
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty DescriptionFontSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty DescriptionForegroundProperty = default null
@@ -1626,7 +1625,6 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IconTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty IconTemplateSelectorProperty = default null
-  field static readonly System.Windows.DependencyProperty IsAnimatedProperty = default true
   field static readonly System.Windows.DependencyProperty IsHeaderDividerVisibleProperty = default false
   field static readonly System.Windows.DependencyProperty IsHeaderUnderlineOnHoverProperty = default false
   field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0
@@ -1639,6 +1637,8 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   field static readonly System.Windows.DependencyProperty ToggleSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default NaN
   field static readonly System.Windows.DependencyProperty VerticalHeaderPaddingProperty = default 8,12,8,12
+  field static readonly [obsolete: ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Windows.DependencyProperty AnimationDurationProperty = default 00:00:00.2000000
+  field static readonly [obsolete: ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Windows.DependencyProperty IsAnimatedProperty = default true
   method static Crystal.UI.Controls.ExpanderToggleKind GetToggleKind(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.ExpanderTogglePlacement GetTogglePlacement(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.PackIconKind GetLeadingIcon(System.Windows.DependencyObject element)
@@ -1650,7 +1650,6 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Boolean GetHasIcon(System.Windows.DependencyObject element)
   method static System.Boolean GetHasLeadingIcon(System.Windows.DependencyObject element)
   method static System.Boolean GetHasToggleButtonStyle(System.Windows.DependencyObject element)
-  method static System.Boolean GetIsAnimated(System.Windows.DependencyObject element)
   method static System.Boolean GetIsHeaderDividerVisible(System.Windows.DependencyObject element)
   method static System.Boolean GetIsHeaderUnderlineOnHover(System.Windows.DependencyObject element)
   method static System.Boolean GetRotateVerticalHeader(System.Windows.DependencyObject element)
@@ -1666,7 +1665,6 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Object GetIcon(System.Windows.DependencyObject element)
   method static System.String GetDescriptionStringFormat(System.Windows.DependencyObject element)
   method static System.String GetGroupName(System.Windows.DependencyObject element)
-  method static System.Void SetAnimationDuration(System.Windows.DependencyObject element, System.Windows.Duration value)
   method static System.Void SetCornerRadius(System.Windows.DependencyObject element, System.Windows.CornerRadius value)
   method static System.Void SetDescription(System.Windows.DependencyObject element, System.Object value)
   method static System.Void SetDescriptionFontSize(System.Windows.DependencyObject element, System.Double value)
@@ -1697,7 +1695,6 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Void SetIconSize(System.Windows.DependencyObject element, System.Double value)
   method static System.Void SetIconTemplate(System.Windows.DependencyObject element, System.Windows.DataTemplate value)
   method static System.Void SetIconTemplateSelector(System.Windows.DependencyObject element, System.Windows.Controls.DataTemplateSelector value)
-  method static System.Void SetIsAnimated(System.Windows.DependencyObject element, System.Boolean value)
   method static System.Void SetIsHeaderDividerVisible(System.Windows.DependencyObject element, System.Boolean value)
   method static System.Void SetIsHeaderUnderlineOnHover(System.Windows.DependencyObject element, System.Boolean value)
   method static System.Void SetLeadingIcon(System.Windows.DependencyObject element, Crystal.UI.Controls.PackIconKind value)
@@ -1716,7 +1713,6 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Windows.DataTemplate GetDescriptionTemplate(System.Windows.DependencyObject element)
   method static System.Windows.DataTemplate GetHeaderActionTemplate(System.Windows.DependencyObject element)
   method static System.Windows.DataTemplate GetIconTemplate(System.Windows.DependencyObject element)
-  method static System.Windows.Duration GetAnimationDuration(System.Windows.DependencyObject element)
   method static System.Windows.FontWeight GetHeaderFontWeight(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetDescriptionForeground(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetHeaderBackground(System.Windows.DependencyObject element)
@@ -1734,6 +1730,10 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Windows.Thickness GetHorizontalHeaderPadding(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetIconMargin(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetVerticalHeaderPadding(System.Windows.DependencyObject element)
+  method static [obsolete: ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Void SetAnimationDuration(System.Windows.DependencyObject element, System.Windows.Duration value)
+  method static [obsolete: ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Windows.Duration GetAnimationDuration(System.Windows.DependencyObject element)
+  method static [obsolete: ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Boolean GetIsAnimated(System.Windows.DependencyObject element)
+  method static [obsolete: ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Void SetIsAnimated(System.Windows.DependencyObject element, System.Boolean value)
 type Crystal.UI.Controls.ExpanderHeaderToggleButton :: class | base System.Windows.Controls.Primitives.ToggleButton | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Input.ICommandSource, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field static readonly System.Windows.DependencyProperty ExpandDirectionProperty = default 0
@@ -2059,6 +2059,7 @@ type Crystal.UI.Controls.PackIcon :: class | base System.Windows.Controls.Contro
 type Crystal.UI.Controls.PackIconAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.PackIcon owner)
   protected method override System.Boolean IsContentElementCore()
+  protected method override System.Boolean IsControlElementCore()
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
@@ -2098,6 +2099,7 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
 type Crystal.UI.Controls.PackIconContainerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
   ctor (Crystal.UI.Controls.PackIconContainer owner)
   protected method override System.Boolean IsContentElementCore()
+  protected method override System.Boolean IsControlElementCore()
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
@@ -4297,7 +4299,7 @@ type Crystal.UI.Controls.SnackbarMessage :: class | base System.Windows.Controls
   field static readonly System.Windows.DependencyProperty ActionContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty ActionContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty AppearanceProperty = default 0
-  field static readonly System.Windows.DependencyProperty CloseToolTipProperty = default null
+  field static readonly System.Windows.DependencyProperty CloseToolTipProperty = default "Close snackbar"
   field static readonly System.Windows.DependencyProperty ContentMaxHeightProperty = default 120
   field static readonly System.Windows.DependencyProperty EffectiveActionPlacementProperty = default 1
   field static readonly System.Windows.DependencyProperty HasActionProperty = default false
@@ -5513,6 +5515,7 @@ type Crystal.UI.Localization.CrystalStrings :: class static
   prop System.String ActionbarCloseButtonToolTip { static get; }
   prop System.String ActionbarSelectionFormat { static get; }
   prop System.String BannerClose { static get; }
+  prop System.String BannerNameFormat { static get; }
   prop System.String ComboBoxClearSearch { static get; }
   prop System.String ComboBoxNotFoundText { static get; }
   prop System.String ComboBoxSearchHint { static get; }

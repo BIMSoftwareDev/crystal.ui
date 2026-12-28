@@ -587,14 +587,17 @@ public class PublicApiSnapshotTests
     /// the field name is an implementation detail that may differ per runtime.</summary>
     private static System.Windows.FrameworkPropertyMetadataOptions FrameworkFlagsOf(System.Windows.FrameworkPropertyMetadata metadata)
     {
-        // The internal Options property where the runtime exposes one.
+        // Union across every storage shape the runtimes use (round-19 F19-QA-01
+        // follow-up): never early-return on a zero reading - one store may be
+        // sanitized by registration cloning while another retains the flags.
+        var result = default(System.Windows.FrameworkPropertyMetadataOptions);
         for (var type = metadata.GetType(); type is not null; type = type.BaseType)
         {
             var prop = type.GetProperty("Options", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
             if (prop is not null && prop.GetIndexParameters().Length == 0
                 && prop.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions propOptions)
             {
-                return propOptions;
+                result |= propOptions;
             }
         }
 
@@ -605,15 +608,14 @@ public class PublicApiSnapshotTests
                 if (field.FieldType == typeof(System.Windows.FrameworkPropertyMetadataOptions)
                     && field.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions options)
                 {
-                    return options;
+                    result |= options;
                 }
-
-                if (field.Name.IndexOf("option", StringComparison.OrdinalIgnoreCase) >= 0
+                else if (field.Name.IndexOf("option", StringComparison.OrdinalIgnoreCase) >= 0
                     && field.GetValue(metadata) is { } raw)
                 {
                     try
                     {
-                        return (System.Windows.FrameworkPropertyMetadataOptions)Enum.ToObject(
+                        result |= (System.Windows.FrameworkPropertyMetadataOptions)Enum.ToObject(
                             typeof(System.Windows.FrameworkPropertyMetadataOptions),
                             Convert.ToInt32(raw, System.Globalization.CultureInfo.InvariantCulture));
                     }
@@ -624,9 +626,8 @@ public class PublicApiSnapshotTests
             }
         }
 
-        return default;
+        return result;
     }
-
     private static string CallbackName(System.Windows.PropertyChangedCallback callback)
     {
         var name = callback.Method.Name;

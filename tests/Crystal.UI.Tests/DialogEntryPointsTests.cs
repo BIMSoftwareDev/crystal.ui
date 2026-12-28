@@ -112,36 +112,34 @@ public class DialogEntryPointsTests
         StaRunner.Run(() =>
         {
             Window? seen = null;
-            var attempts = 0;
-            void CloseWhenShown()
+            // Wall-clock retry (not an Input attempt count): the modal loop can burn
+            // hundreds of Input turns before the dialog window registers, which
+            // starved the close action and hung the net8/net48 hosts (round-19).
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            var timer = new DispatcherTimer(DispatcherPriority.Background)
             {
-                if (seen is not null)
+                Interval = TimeSpan.FromMilliseconds(50),
+            };
+            timer.Tick += (_, _) =>
+            {
+                if (seen is not null || DateTime.UtcNow > deadline)
                 {
+                    timer.Stop();
                     return;
                 }
 
-                attempts++;
                 foreach (Window window in Application.Current!.Windows)
                 {
                     if (window.GetType().Name.Contains("CrystalDialog"))
                     {
                         seen = window;
+                        timer.Stop();
                         window.Close();
                         return;
                     }
                 }
-
-                if (attempts < 200)
-                {
-                    Dispatcher.CurrentDispatcher.BeginInvoke(
-                        DispatcherPriority.Input,
-                        new Action(CloseWhenShown));
-                }
-            }
-
-            Dispatcher.CurrentDispatcher.BeginInvoke(
-                DispatcherPriority.Input,
-                new Action(CloseWhenShown));
+            };
+            timer.Start();
 
             bool? result;
             try
@@ -150,6 +148,7 @@ public class DialogEntryPointsTests
             }
             finally
             {
+                timer.Stop();
                 if (seen is { IsVisible: true })
                 {
                     seen.Close();

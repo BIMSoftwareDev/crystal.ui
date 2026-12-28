@@ -246,22 +246,25 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(SetA) || string.IsNullOrWhiteSpace(SetB))
         {
-            Status = "Select both element sets (A and B) before running the clash search.";
-            MessageQueue.Enqueue("Select both element sets (A and B) before running the clash search.", SnackbarKind.Error);
+            var message = "Enter both element sets (A and B) before running the clash search.";
+            Status = message;
+            MessageQueue.Enqueue(message, SnackbarKind.Error);
             return false;
         }
 
         if (string.Equals(NormalizeSetName(SetA), NormalizeSetName(SetB), StringComparison.OrdinalIgnoreCase))
         {
-            Status = "Element sets A and B must be different sets.";
-            MessageQueue.Enqueue("Element sets A and B must be different sets.", SnackbarKind.Error);
+            var message = "Element sets A and B must be different sets.";
+            Status = message;
+            MessageQueue.Enqueue(message, SnackbarKind.Error);
             return false;
         }
 
         if (!ToleranceValidation.TryParseTolerance(Tolerance, out var tolerance))
         {
-            Status = $"Tolerance must be a finite non-negative number in millimeters, got \"{Tolerance}\".";
-            MessageQueue.Enqueue($"Tolerance must be a finite non-negative number in millimeters, got \"{Tolerance}\".", SnackbarKind.Error);
+            var message = $"Tolerance must be a finite non-negative number in millimeters, got \"{Tolerance}\".";
+            Status = message;
+            MessageQueue.Enqueue(message, SnackbarKind.Error);
             return false;
         }
 

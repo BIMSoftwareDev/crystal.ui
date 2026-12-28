@@ -6,7 +6,7 @@
                         Title="ClashCheck · Revit 2024"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
-                        WindowStartupLocation="CenterScreen">
+                        WindowStartupLocation="CenterScreen" Language="en-US">
 
     <controls:CrystalWindow.RightCommands>
         <controls:CrystalWindowCommands>
@@ -85,7 +85,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Scope *" Margin="0,0,0,6" />
-                                <ComboBox SelectedIndex="0">
+                                <ComboBox SelectedIndex="0" IsEnabled="False">
                                     <ComboBoxItem Content="Whole project" />
                                     <ComboBoxItem Content="Current view" />
                                     <ComboBoxItem Content="Selected elements" />
@@ -94,7 +94,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Level / zone" Margin="0,0,0,6" />
-                                <ComboBox SelectedIndex="2">
+                                <ComboBox x:Name="LevelCombo" SelectedIndex="2">
                                     <ComboBoxItem Content="Level 1" />
                                     <ComboBoxItem Content="Level 2" />
                                     <ComboBoxItem Content="Level 3" />
@@ -104,7 +104,7 @@
                         </Grid>
 
                         <TextBlock Text="Filter by element name" Margin="0,14,0,6" />
-                        <TextBox />
+                        <TextBox x:Name="NameFilterBox" />
                         <TextBlock Margin="0,5,0,0"
                                    Text="Empty — check every element in the scope, including those hidden in the view."
                                    FontSize="{DynamicResource Crystal.FontSize.Caption}"
@@ -179,7 +179,7 @@
                     <StackPanel Margin="16">
                         <TextBlock Text="Clearance for soft clashes" Margin="0,0,0,6" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBox Width="88" Text="10" />
+                            <TextBox Width="88" Text="10" IsEnabled="False" />
                             <TextBlock Text="mm" Margin="8,0,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             <controls:Tag Content="Soft · under 10 mm" Variant="Subtle" Color="Warning" Margin="10,0,0,0" />
@@ -191,7 +191,7 @@
 
                         <TextBlock Text="Minimum intersection depth" Margin="0,14,0,6" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBox Width="88" Text="1" />
+                            <TextBox Width="88" Text="1" IsEnabled="False" />
                             <TextBlock Text="mm" Margin="8,0,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         </StackPanel>
@@ -204,11 +204,11 @@
 
                 <controls:Card Header="Clash rules">
                     <StackPanel Margin="16,8">
-                        <CheckBox Content="Hard intersections" IsChecked="True" Margin="0,4" />
-                        <CheckBox Content="Soft clashes by clearance" IsChecked="True" Margin="0,4" />
-                        <CheckBox Content="Ignore embedding into a wall" IsChecked="True" Margin="0,4" />
-                        <CheckBox Content="Only those visible in the current view" IsChecked="False" Margin="0,4" />
-                        <CheckBox Content="Include groups and arrays" IsChecked="True" Margin="0,4" />
+                        <CheckBox Content="Hard intersections" IsChecked="True" IsEnabled="False" Margin="0,4" />
+                        <CheckBox Content="Soft clashes by clearance" IsChecked="True" IsEnabled="False" Margin="0,4" />
+                        <CheckBox Content="Ignore embedding into a wall" IsChecked="True" IsEnabled="False" Margin="0,4" />
+                        <CheckBox Content="Only those visible in the current view" IsChecked="False" IsEnabled="False" Margin="0,4" />
+                        <CheckBox Content="Include groups and arrays" IsChecked="True" IsEnabled="False" Margin="0,4" />
                     </StackPanel>
                     <controls:Card.Footer>
                         <DockPanel LastChildFill="False">

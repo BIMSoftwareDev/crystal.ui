@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using Crystal.UI.Controls;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -46,6 +47,10 @@ namespace Crystal.UI.Demo.Views
             };
         }
 
+        // Round-20 F20-UXW-07: one feedback path for shell actions (window snackbar).
+        private void ShowDemoFeedback(string message)
+            => (Window.GetWindow(this) as CrystalWindow)?.ShowSnackbar(message);
+
         private void OnOpenGitHubClick(object sender, RoutedEventArgs e)
         {
             try
@@ -57,13 +62,22 @@ namespace Crystal.UI.Demo.Views
             }
             catch
             {
-                // Ignore a shell failure in isolated environments
+                ShowDemoFeedback("Could not open GitHub in a browser.");
             }
         }
 
         private void OnCopyNuGetClick(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(_nuGetInstallCommand);
+            try
+            {
+                Clipboard.SetText(_nuGetInstallCommand);
+            }
+            catch
+            {
+                ShowDemoFeedback("The clipboard is unavailable right now.");
+                return;
+            }
+
             NuGetButtonText.Text = "Copied to the clipboard!";
             _copyResetTimer.Stop();
             _copyResetTimer.Start();
@@ -71,7 +85,17 @@ namespace Crystal.UI.Demo.Views
 
         private void OnCopyAppXamlClick(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(_appXamlSnippet);
+            try
+            {
+                Clipboard.SetText(_appXamlSnippet);
+            }
+            catch
+            {
+                ShowDemoFeedback("The clipboard is unavailable right now.");
+                return;
+            }
+
+            ShowDemoFeedback("App.xaml snippet copied to the clipboard.");
         }
     }
 }

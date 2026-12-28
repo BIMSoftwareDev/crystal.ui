@@ -12,13 +12,27 @@ namespace CrystalClashRevitDemo.Windows;
 
 public partial class ClashResultsWindow : CrystalWindow
 {
-    private readonly List<ClashRow> _allRows = DemoClashData.Rows.ToList();
+    private readonly List<ClashRow> _allRows;
 
-    public ClashResultsWindow()
+    public ClashResultsWindow(IReadOnlyList<ClashRow>? rows = null, string? runCaption = null)
     {
         InitializeComponent();
-        ResultsGrid.ItemsSource = DemoClashData.Rows;
+        _allRows = (rows ?? DemoClashData.Rows).ToList();
+        ResultsGrid.ItemsSource = _allRows;
         ResultsGrid.SelectedIndex = 0;
+        // Round-20 F20-UXW-01: every chrome number is computed from the same rows the
+        // grid shows, so the summary cards, the footer count and the export tooltips
+        // cannot disagree with each other or with the grid.
+        TotalClashesValue.Text = _allRows.Count.ToString();
+        CriticalValueText.Text = _allRows.Count(row => row.Severity == "Critical").ToString();
+        MinorValueText.Text = _allRows.Count(row => row.Severity == "Minor").ToString();
+        ResolvedValueText.Text = _allRows.Count(row => row.Status == "Resolved").ToString();
+        ExportExcelButton.ToolTip = $"Export is not part of the demo \u2014 in a real plugin this exports the {_allRows.Count} rows to Excel.";
+        ExportHtmlButton.ToolTip = $"Export is not part of the demo \u2014 in a real plugin this exports the {_allRows.Count} rows as an HTML report.";
+        if (runCaption is not null)
+        {
+            RunCaptionText.Text = runCaption;
+        }
     }
 
     // The toolbar filters the sample rows in place (F13-UXW-03): free text over id and
@@ -57,9 +71,7 @@ public partial class ClashResultsWindow : CrystalWindow
 
         ResultsGrid.ItemsSource = view;
         EmptyFilterText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        ShowingText.Text = filtered.Count == _allRows.Count
-            ? "Showing 7 of 47"
-            : $"Showing {filtered.Count} of 7";
+        ShowingText.Text = $"Showing {filtered.Count} of {_allRows.Count}";
         if (filtered.Count > 0)
         {
             ResultsGrid.SelectedIndex = 0;

@@ -99,25 +99,31 @@
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Bottom"
                                         Margin="0,0,0,14">
-                        <Button Content="Approve"
+                        <Button Content="Approve" Command="{Binding ExecuteActionCommand}" CommandParameter="Approve"
                                 controls:ButtonAssist.HasLeadingIcon="True"
                                 controls:ButtonAssist.LeadingIcon="Check" />
 
-                        <Button Content="Download as an archive"
+                        <Button Content="Download as an archive" Command="{Binding ExecuteActionCommand}" CommandParameter="Download as an archive"
                                 controls:ButtonAssist.HasLeadingIcon="True"
                                 controls:ButtonAssist.LeadingIcon="Download" />
 
-                        <Button Content="Hand over for work"
+                        <Button Content="Hand over for work" Command="{Binding ExecuteActionCommand}" CommandParameter="Hand over for work"
                                 controls:ButtonAssist.HasLeadingIcon="True"
                                 controls:ButtonAssist.LeadingIcon="Send" />
 
                         <Separator />
 
-                        <Button Content="Delete"
+                        <Button Content="Delete" Command="{Binding ExecuteActionCommand}" CommandParameter="Delete"
                                 Style="{StaticResource Crystal.Actionbar.DestructiveButton}"
                                 controls:ButtonAssist.HasLeadingIcon="True"
                                 controls:ButtonAssist.LeadingIcon="Trash2" />
                     </controls:Actionbar>
+                    <TextBlock Text="{Binding LastActionStatus}"
+                               VerticalAlignment="Bottom"
+                               HorizontalAlignment="Left"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               Margin="0,0,0,14"
+                               TextWrapping="Wrap" />
                 </Grid>
             </showMeTheXaml:XamlDisplay>
         </localcontrols:DemoSection>

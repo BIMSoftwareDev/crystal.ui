@@ -67,7 +67,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 
 **Crystal UI (`Crystal XAML ToolKit`)** — a general-purpose UI kit for building modern corporate and desktop WPF applications. The library is designed around clean typography, well-measured spacing, a strict system of semantic color tokens and high visual tree performance on both classic **.NET Framework 4.8** and **.NET 8** and **.NET 10**.
 
-The repository contains three projects:
+The repository contains three product projects (plus the test projects under `tests/` and the template package under `templates/`):
 - **`Crystal.UI`** — the main library of themes, tokens, markup extensions, Assist properties and controls (`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — an interactive demo application (a component catalogue with live theme and radius switching and XAML source viewing).
 - **`samples/CrystalClashRevitDemo`** — a sample of clash detection Revit plugin windows built on Crystal.UI (screenshots in `samples/CrystalClashRevitDemo/screenshots`).

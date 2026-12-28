@@ -1,4 +1,6 @@
 ﻿using Crystal.UI.Demo.Models;
+using System.IO;
+using System.Text.Json;
 using Crystal.UI.Demo.Views;
 using Crystal.UI.Theming;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +20,10 @@ namespace Crystal.UI.Demo.ViewModels
 
             ThemeManager.ThemeChanged += OnThemeChanged;
 
+            // Round-20 F20-UXW-06: restore the shell choices from the previous run
+            // (theme + page); a missing or unreadable file just means defaults.
+            var savedSettings = LoadSettings();
+
             DemoItems =
             [
                 CreatePage<HomeView>("Home"),
@@ -28,8 +34,14 @@ namespace Crystal.UI.Demo.ViewModels
             MovePrevCommand = new DelegateCommand(() => SelectedIndex--, () => SelectedIndex > 0);
             MoveNextCommand = new DelegateCommand(() => SelectedIndex++, () => SelectedIndex < DemoItems.Count - 1);
 
-            if (DemoItems.Count > 0)
-                SelectedItem = DemoItems.First();
+            if (savedSettings.IsDarkTheme)
+            {
+                ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+            }
+
+            SelectedIndex = savedSettings.SelectedIndex >= 0 && savedSettings.SelectedIndex < DemoItems.Count
+                ? savedSettings.SelectedIndex
+                : 0;
         }
 
         #region Fields
@@ -69,6 +81,7 @@ namespace Crystal.UI.Demo.ViewModels
 
                     MovePrevCommand?.RaiseCanExecuteChanged();
                     MoveNextCommand?.RaiseCanExecuteChanged();
+                    SaveSettings();
                 }
             }
         }
@@ -89,6 +102,7 @@ namespace Crystal.UI.Demo.ViewModels
         private void OnThemeChanged(object? sender, CrystalThemeChangedEventArgs e)
         {
             RaisePropertyChanged(nameof(IsDarkTheme));
+            SaveSettings();
         }
 
         #endregion Properties
@@ -100,6 +114,48 @@ namespace Crystal.UI.Demo.ViewModels
         public DelegateCommand MoveNextCommand { get; }
 
         #endregion Commands
+
+        // Round-20 F20-UXW-06: theme + page persistence for the demo shell.
+        private static string SettingsFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Crystal.UI.Demo", "settings.json");
+
+        private sealed record DemoShellSettings(bool IsDarkTheme, int SelectedIndex);
+
+        private static DemoShellSettings LoadSettings()
+        {
+            try
+            {
+                var path = SettingsFilePath;
+                if (File.Exists(path))
+                {
+                    var saved = JsonSerializer.Deserialize<DemoShellSettings>(File.ReadAllText(path));
+                    if (saved is not null)
+                        return saved;
+                }
+            }
+            catch
+            {
+                // A broken settings file must never block the demo.
+            }
+
+            return new DemoShellSettings(false, 0);
+        }
+
+        private void SaveSettings()
+        {
+            try
+            {
+                var path = SettingsFilePath;
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, JsonSerializer.Serialize(
+                    new DemoShellSettings(ThemeManager.Theme == CrystalThemeVariant.Dark, SelectedIndex)));
+            }
+            catch
+            {
+                // Persistence is a convenience, never a startup or exit risk.
+            }
+        }
 
         private IEnumerable<DemoItem> GenerateDemoItems()
         {

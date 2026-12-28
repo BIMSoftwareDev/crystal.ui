@@ -14,6 +14,9 @@ public sealed record ClashScanInput(string SetA, string SetB, double Tolerance);
 /// may go to a background thread; report progress through <see cref="IProgress{T}"/>.
 /// The stub ignores <c>Tolerance</c> and returns simulated pairs; the pane labels
 /// completed results as simulated until this service is replaced.
+/// <para>Severity contract (round-20 F20-UXW-09): return exactly <c>"Critical"</c> or
+/// <c>"Minor"</c> \u2014 the pane colours those two (destructive / warning) and renders any
+/// other value Neutral, so a new severity string never silently borrows the critical colour.</para>
 /// </summary>
 public sealed class ClashScanService
 {

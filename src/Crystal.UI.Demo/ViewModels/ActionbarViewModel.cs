@@ -207,6 +207,13 @@ namespace Crystal.UI.Demo.ViewModels
             LastActionStatus = SelectedItemsCount > 0
                 ? $"Action {actionName} completed for the selected items ({SelectedItemsCount})"
                 : $"Action {actionName} completed";
+
+            // Round-20 F20-UXW-03: Approve and Delete also clear the selection, like
+            // closing the panel does, so the batch panel does not linger after acting.
+            if (actionName is "Approve" or "Delete")
+            {
+                ClearSelection();
+            }
         }
     }
 }

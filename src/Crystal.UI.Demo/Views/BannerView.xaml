@@ -170,7 +170,7 @@
                                    Margin="0,0,0,20">
             <StackPanel>
                 <smtx:XamlDisplay UniqueKey="Banner_With_ActionContent" Style="{StaticResource BannerDisplayStyle}">
-                    <controls:Banner Color="Info"
+                    <controls:Banner x:Name="SdkUpdateBanner" Color="Info"
                                      Layout="Stacked"
                                      CornerRadius="8"
                                      IsClosable="True"
@@ -179,9 +179,11 @@
                         <controls:Banner.ActionContent>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Refresh"
+                                        Click="OnBannerRefreshClick"
                                         Style="{StaticResource Crystal.Button.Primary}"
                                         Margin="0,0,8,0" />
                                 <Button Content="Details"
+                                        Click="OnBannerDetailsClick"
                                         Style="{StaticResource Crystal.Button.Outline}" />
                             </StackPanel>
                         </controls:Banner.ActionContent>

@@ -6,7 +6,7 @@
                         Title="ClashCheck · Clash search results (demo data)"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
-                        WindowStartupLocation="CenterScreen">
+                        WindowStartupLocation="CenterScreen" Language="en-US">
 
     <DockPanel Margin="20">
 
@@ -18,11 +18,11 @@
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Search"
                             Click="OnNewCheckClick" />
-                    <Button Content="Export to Excel" Margin="0,0,8,0" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 47 rows to Excel."
+                    <Button x:Name="ExportExcelButton" Content="Export to Excel" Margin="0,0,8,0" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 7 rows to Excel."
                             Style="{StaticResource Crystal.Button.Outline}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="Download" />
-                    <Button Content="Export HTML report" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 47 rows as an HTML report."
+                    <Button x:Name="ExportHtmlButton" Content="Export HTML report" IsEnabled="False" ToolTip="Export is not part of the demo — in a real plugin this exports the 7 rows as an HTML report."
                             Style="{StaticResource Crystal.Button.Primary}"
                             controls:ButtonAssist.HasLeadingIcon="True"
                             controls:ButtonAssist.LeadingIcon="FileText" />
@@ -32,7 +32,7 @@
                            FontSize="{DynamicResource Crystal.FontSize.Heading}"
                            FontWeight="SemiBold" />
             </DockPanel>
-            <TextBlock Margin="0,4,0,0"
+            <TextBlock x:Name="RunCaptionText" Margin="0,4,0,0"
                        Text="Run 12 Jun · 09:41 — set “Structure vs MEP” · level 3 · clearance 10 mm"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
         </StackPanel>
@@ -42,14 +42,14 @@
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Total clashes" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="47" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock x:Name="TotalClashesValue" Text="7" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="1,842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Critical" Foreground="{DynamicResource Crystal.Brush.Destructive}" />
-                    <TextBlock Text="12" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
+                    <TextBlock x:Name="CriticalValueText" Text="3" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Destructive}" />
                     <TextBlock Text="hard body intersections" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
@@ -57,16 +57,16 @@
             <controls:Card Margin="0,0,8,0">
                 <StackPanel Margin="16">
                     <TextBlock Text="Minor" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="35" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    <TextBlock x:Name="MinorValueText" Text="4" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
                     <TextBlock Text="soft, clearance under 10 mm" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card>
                 <StackPanel Margin="16">
                     <TextBlock Text="Resolved since the last run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                    <TextBlock Text="8" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
+                    <TextBlock x:Name="ResolvedValueText" Text="1" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Success.Emphasis}" />
-                    <TextBlock Text="was 55 · −15%" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock x:Name="ResolvedSubText" Text="in the current run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
         </UniformGrid>
@@ -115,7 +115,7 @@
 
             <controls:DataGridAssist.FooterContent>
                 <DockPanel>
-                    <TextBlock x:Name="ShowingText" VerticalAlignment="Center" Text="Showing 7 of 47" />
+                    <TextBlock x:Name="ShowingText" VerticalAlignment="Center" Text="Showing 7 of 7" />
                     <Button Content="Open card" DockPanel.Dock="Right"
                             Style="{StaticResource Crystal.Button.Secondary}"
                             controls:ButtonAssist.Size="Sm"

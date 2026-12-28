@@ -25,7 +25,8 @@
     </UserControl.Resources>
 
     <StackPanel MaxWidth="1120">
-        <localcontrols:DemoSection Title="Horizontal menu (Menu)"
+                <TextBlock x:Name="MenuStatusText" Text="Menu actions are echoed here \u2014 the demo executes nothing." Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,12" TextWrapping="Wrap" />
+<localcontrols:DemoSection Title="Horizontal menu (Menu)"
                                    Description="A standard menu bar with drop-down submenus (TopLevelHeader), single click items (TopLevelItem), checkboxes and nested levels (SubmenuHeader)."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Menu_MainBar"
@@ -36,40 +37,40 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu>
-                        <MenuItem Header="_File">
-                            <MenuItem Header="New project" InputGestureText="Ctrl+N">
+                        <MenuItem Click="OnMenuItemClick" Header="_File">
+                            <MenuItem Click="OnMenuItemClick" Header="New project" InputGestureText="Ctrl+N">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FilePlus" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Open…" InputGestureText="Ctrl+O">
+                            <MenuItem Click="OnMenuItemClick" Header="Open…" InputGestureText="Ctrl+O">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="FolderOpen" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Recent files">
-                                <MenuItem Header="Crystal.UI.sln" />
-                                <MenuItem Header="BadgeView.xaml" />
-                                <MenuItem Header="Menu.xaml" />
+                            <MenuItem Click="OnMenuItemClick" Header="Recent files">
+                                <MenuItem Click="OnMenuItemClick" Header="Crystal.UI.sln" />
+                                <MenuItem Click="OnMenuItemClick" Header="BadgeView.xaml" />
+                                <MenuItem Click="OnMenuItemClick" Header="Menu.xaml" />
                                 <Separator />
-                                <MenuItem Header="Clear the list"
+                                <MenuItem Click="OnMenuItemClick" Header="Clear the list"
                                           controls:MenuAssist.IsDestructive="True" />
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Save" InputGestureText="Ctrl+S">
+                            <MenuItem Click="OnMenuItemClick" Header="Save" InputGestureText="Ctrl+S">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Save" />
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Export the template" IsEnabled="False" InputGestureText="Ctrl+E" />
                             <Separator />
-                            <MenuItem Header="Exit"
+                            <MenuItem Click="OnMenuItemClick" Header="Exit"
                                       InputGestureText="Alt+F4"
                                       controls:MenuAssist.IsDestructive="True" />
                         </MenuItem>
 
-                        <MenuItem Header="_Edit">
-                            <MenuItem Header="Cancel" InputGestureText="Ctrl+Z">
+                        <MenuItem Click="OnMenuItemClick" Header="_Edit">
+                            <MenuItem Click="OnMenuItemClick" Header="Cancel" InputGestureText="Ctrl+Z">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Undo" />
                                 </MenuItem.Icon>
@@ -80,12 +81,12 @@
                                 </MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Copy" InputGestureText="Ctrl+C">
+                            <MenuItem Click="OnMenuItemClick" Header="Copy" InputGestureText="Ctrl+C">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Copy" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Delete the selected"
+                            <MenuItem Click="OnMenuItemClick" Header="Delete the selected"
                                       InputGestureText="Del"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
@@ -94,22 +95,22 @@
                             </MenuItem>
                         </MenuItem>
 
-                        <MenuItem Header="_View">
-                            <MenuItem Header="Display"
+                        <MenuItem Click="OnMenuItemClick" Header="_View">
+                            <MenuItem Click="OnMenuItemClick" Header="Display"
                                       controls:MenuAssist.IsLabel="True" />
-                            <MenuItem Header="Side panel"
+                            <MenuItem Click="OnMenuItemClick" Header="Side panel"
                                       IsCheckable="True"
                                       IsChecked="True"
                                       InputGestureText="Ctrl+B" />
-                            <MenuItem Header="Status bar"
+                            <MenuItem Click="OnMenuItemClick" Header="Status bar"
                                       IsCheckable="True"
                                       IsChecked="True" />
-                            <MenuItem Header="Alignment grid"
+                            <MenuItem Click="OnMenuItemClick" Header="Alignment grid"
                                       IsCheckable="True"
                                       IsChecked="False" />
                         </MenuItem>
 
-                        <MenuItem Header="Help" />
+                        <MenuItem Click="OnMenuItemClick" Header="Help" />
                     </Menu>
                 </Border>
             </smtx:XamlDisplay>
@@ -126,15 +127,15 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu controls:MenuAssist.UseKbdShortcut="True">
-                        <MenuItem Header="Profile and workspace">
-                            <MenuItem Header="Account"
+                        <MenuItem Click="OnMenuItemClick" Header="Profile and workspace">
+                            <MenuItem Click="OnMenuItemClick" Header="Account"
                                       Style="{StaticResource Crystal.Menu.Label}" />
-                            <MenuItem Header="Profile settings" InputGestureText="Ctrl+,">
+                            <MenuItem Click="OnMenuItemClick" Header="Profile settings" InputGestureText="Ctrl+,">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="User" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Hotkeys" InputGestureText="Ctrl+K">
+                            <MenuItem Click="OnMenuItemClick" Header="Hotkeys" InputGestureText="Ctrl+K">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Command" />
                                 </MenuItem.Icon>
@@ -142,9 +143,9 @@
 
                             <Separator />
 
-                            <MenuItem Header="Danger zone"
+                            <MenuItem Click="OnMenuItemClick" Header="Danger zone"
                                       controls:MenuAssist.IsLabel="True" />
-                            <MenuItem Header="Sign out"
+                            <MenuItem Click="OnMenuItemClick" Header="Sign out"
                                       InputGestureText="Shift+Q"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
@@ -168,8 +169,8 @@
                         CornerRadius="8"
                         Padding="4">
                     <Menu controls:MenuAssist.UseKbdShortcut="True">
-                        <MenuItem Header="Create an item">
-                            <MenuItem Header="New document"
+                        <MenuItem Click="OnMenuItemClick" Header="Create an item">
+                            <MenuItem Click="OnMenuItemClick" Header="New document"
                                       controls:MenuAssist.Description="An empty text file with markup"
                                       InputGestureText="Ctrl+N">
                                 <MenuItem.Icon>
@@ -177,24 +178,24 @@
                                 </MenuItem.Icon>
                             </MenuItem>
 
-                            <MenuItem Header="Import from an archive"
+                            <MenuItem Click="OnMenuItemClick" Header="Import from an archive"
                                       controls:MenuAssist.Description="Load an existing configuration package">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Upload" />
                                 </MenuItem.Icon>
                             </MenuItem>
 
-                            <MenuItem Header="Advanced"
+                            <MenuItem Click="OnMenuItemClick" Header="Advanced"
                                       controls:MenuAssist.Description="Templates and automation">
-                                <MenuItem Header="Migration script"
+                                <MenuItem Click="OnMenuItemClick" Header="Migration script"
                                           controls:MenuAssist.Description="Generating the SQL schema from the model" />
-                                <MenuItem Header="Sandbox"
+                                <MenuItem Click="OnMenuItemClick" Header="Sandbox"
                                           controls:MenuAssist.Description="An isolated test environment" />
                             </MenuItem>
 
                             <Separator />
 
-                            <MenuItem Header="Delete the drafts"
+                            <MenuItem Click="OnMenuItemClick" Header="Delete the drafts"
                                       controls:MenuAssist.Description="Permanently clear the local cache"
                                       controls:MenuAssist.IsDestructive="True">
                                 <MenuItem.Icon>
@@ -216,20 +217,20 @@
                         <Border Style="{StaticResource ContextZoneBorderStyle}">
                             <Border.ContextMenu>
                                 <ContextMenu controls:MenuAssist.UseKbdShortcut="True">
-                                    <MenuItem Header="Object actions"
+                                    <MenuItem Click="OnMenuItemClick" Header="Object actions"
                                               controls:MenuAssist.IsLabel="True" />
-                                    <MenuItem Header="Open in a new tab" InputGestureText="Ctrl+Enter" />
-                                    <MenuItem Header="Duplicate" InputGestureText="Ctrl+D">
+                                    <MenuItem Click="OnMenuItemClick" Header="Open in a new tab" InputGestureText="Ctrl+Enter" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Duplicate" InputGestureText="Ctrl+D">
                                         <MenuItem.Icon>
                                             <controls:PackIcon Kind="Copy" />
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Pin to the panel"
+                                    <MenuItem Click="OnMenuItemClick" Header="Pin to the panel"
                                               IsCheckable="True"
                                               IsChecked="True" />
                                     <Separator />
-                                    <MenuItem Header="Rename" InputGestureText="F2" />
-                                    <MenuItem Header="Delete"
+                                    <MenuItem Click="OnMenuItemClick" Header="Rename" InputGestureText="F2" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Delete"
                                               InputGestureText="Del"
                                               controls:MenuAssist.IsDestructive="True">
                                         <MenuItem.Icon>
@@ -258,17 +259,17 @@
                         <Border Style="{StaticResource ContextZoneBorderStyle}">
                             <Border.ContextMenu>
                                 <ContextMenu controls:MenuAssist.MaxDropDownHeight="180">
-                                    <MenuItem Header="Select a tag"
+                                    <MenuItem Click="OnMenuItemClick" Header="Select a tag"
                                               controls:MenuAssist.IsLabel="True" />
-                                    <MenuItem Header="Architecture" IsCheckable="True" IsChecked="True" />
-                                    <MenuItem Header="Backend" IsCheckable="True" />
-                                    <MenuItem Header="Bugfix" IsCheckable="True" />
-                                    <MenuItem Header="Design System" IsCheckable="True" IsChecked="True" />
-                                    <MenuItem Header="Documentation" IsCheckable="True" />
-                                    <MenuItem Header="Performance" IsCheckable="True" />
-                                    <MenuItem Header="Refactoring" IsCheckable="True" />
-                                    <MenuItem Header="Security" IsCheckable="True" />
-                                    <MenuItem Header="UI / UX" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Architecture" IsCheckable="True" IsChecked="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Backend" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Bugfix" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Design System" IsCheckable="True" IsChecked="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Documentation" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Performance" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Refactoring" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="Security" IsCheckable="True" />
+                                    <MenuItem Click="OnMenuItemClick" Header="UI / UX" IsCheckable="True" />
                                 </ContextMenu>
                             </Border.ContextMenu>
 

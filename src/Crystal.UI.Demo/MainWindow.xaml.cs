@@ -35,6 +35,7 @@ namespace Crystal.UI.Demo
         {
             if (DataContext is ViewModels.MainWindowViewModel viewModel && viewModel.SelectedItem is { } current)
             {
+                current.InvalidateContent(); // round-20 F20-UXW-05: Refresh really recreates the page
                 viewModel.SelectedItem = null;
                 viewModel.SelectedItem = current;
             }
@@ -42,7 +43,16 @@ namespace Crystal.UI.Demo
 
         private void OnDocumentationClick(object sender, RoutedEventArgs e)
         {
-            Process.Start(new ProcessStartInfo(DocumentationUrl) { UseShellExecute = true });
+            // Round-20 F20-UXW-07: a missing browser association must not take the
+            // demo down; report through the window snackbar like the other actions.
+            try
+            {
+                Process.Start(new ProcessStartInfo(DocumentationUrl) { UseShellExecute = true });
+            }
+            catch
+            {
+                ShowSnackbar("Could not open the documentation in a browser.");
+            }
         }
 
         private const string DocumentationUrl = "https://github.com/BIMSoftwareDev/crystal.ui/blob/main/docs/README.md";

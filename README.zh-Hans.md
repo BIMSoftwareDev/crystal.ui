@@ -62,7 +62,7 @@
 
 **Crystal UI（`Crystal XAML ToolKit`）** — 用于构建现代企业与桌面 WPF 应用的通用 UI 套件。该库围绕清晰的排版、精细的间距、严格的语义颜色令牌体系，以及在经典 **.NET Framework 4.8** 和 **.NET 8** 和 **.NET 10** 上都保持高性能的视觉树而设计。
 
-仓库包含三个项目：
+仓库包含三个产品项目（另外还有 `tests/` 下的测试项目和 `templates/` 下的模板包）：
 - **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net48`；`net8.0-windows`；`net10.0-windows`）。
 - **`Crystal.UI.Demo`** — 交互式演示应用（带实时主题与圆角切换、XAML 源码查看的组件目录）。
 - **`samples/CrystalClashRevitDemo`** — 基于 Crystal.UI 的 Revit 碰撞检测插件窗口示例（截图位于 `samples/CrystalClashRevitDemo/screenshots`）。

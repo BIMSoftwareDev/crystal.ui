@@ -24,7 +24,7 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!--#if (net8 || revit2024)-->
+    <!--#if ((net8 || revit2024) && !revit2027)-->
     <LangVersion>12.0</LangVersion>
     <!--#else-->
     <LangVersion>13.0</LangVersion>

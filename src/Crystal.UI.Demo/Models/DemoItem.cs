@@ -21,6 +21,11 @@ namespace Crystal.UI.Demo.Models
         public string? Description { get; } = description;
         public object? Content => _content ??= contentFactory();
 
+        /// <summary>Drops the cached page content (round-20 F20-UXW-05): the next read
+        /// re-creates the view and its ViewModel. Navigation without invalidation keeps
+        /// the cached instance and its state, as before.</summary>
+        public void InvalidateContent() => _content = null;
+
         public ScrollBarVisibility HorizontalScrollBarVisibilityRequirement
         {
             get => _horizontalScrollBarVisibilityRequirement;

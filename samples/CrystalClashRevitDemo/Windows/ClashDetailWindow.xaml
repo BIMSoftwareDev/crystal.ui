@@ -6,7 +6,7 @@
                         Title="ClashCheck · Clash card"
                         Width="1180" Height="860"
                         MinWidth="920" MinHeight="640"
-                        WindowStartupLocation="CenterScreen">
+                        WindowStartupLocation="CenterScreen" Language="en-US">
 
     <DockPanel Margin="20">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
@@ -46,8 +46,8 @@
                 <!-- Position in the model: a schematic here, a Revit 3D view / Forge Viewer in the plugin -->
                 <controls:Card Header="Position in the model" Margin="0,0,0,16">
                     <StackPanel Margin="16">
-                        <TextBlock Margin="0,0,0,10"
-                                   Text="Intersection point: X 18,420 · Y 6,115 · Z 3,280 mm"
+                        <TextBlock x:Name="IntersectionText" Margin="0,0,0,10"
+                                   Text="Level 3 · Walls vs Pipes · depth 42 mm"
                                    Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                         <Border CornerRadius="8" BorderThickness="1" Height="240"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
@@ -63,13 +63,13 @@
                                 <!-- Intersection marker -->
                                 <Ellipse Canvas.Left="398" Canvas.Top="92" Width="34" Height="34" Fill="#CF222E"
                                          Stroke="White" StrokeThickness="2.5" />
-                                <TextBlock Canvas.Left="290" Canvas.Top="66" Text="Wall 300" FontWeight="SemiBold"
+                                <TextBlock x:Name="WallLabelText" Canvas.Left="290" Canvas.Top="66" Text="Walls" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
-                                <TextBlock Canvas.Left="120" Canvas.Top="108" Text="Pipe Ø 110" FontWeight="SemiBold"
+                                <TextBlock x:Name="PipeLabelText" Canvas.Left="120" Canvas.Top="108" Text="Pipes" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Crystal.Brush.Accent.Foreground}" />
-                                <TextBlock Canvas.Left="76" Canvas.Top="18" Text="● C-012 · 42 mm intersection"
+                                <TextBlock x:Name="SchematicCaptionText" Canvas.Left="76" Canvas.Top="18" Text="● C-012 · 42 mm intersection"
                                            FontWeight="SemiBold" />
-                                <TextBlock Canvas.Left="330" Canvas.Top="196" Text="42 mm"
+                                <TextBlock x:Name="SchematicDepthText" Canvas.Left="330" Canvas.Top="196" Text="42 mm"
                                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </Canvas>
                         </Border>
@@ -92,8 +92,9 @@
 
                 <controls:Card Header="Comment and history">
                     <StackPanel Margin="16">
-                        <TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="56"
+                        <TextBox x:Name="CommentBox" AcceptsReturn="True" TextWrapping="Wrap" Height="56"
                                  Text="A Ø 159 sleeve and an opening in the cast-in-place concrete are needed. Coordinate with the structural engineer by Friday." />
+                        <TextBlock Text="Demo only \u2014 comments are not saved in the demo." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,6,0,0" />
                         <StackPanel Margin="0,12,0,0">
                             <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
                                 <Run FontWeight="SemiBold" Text="Anna Kovaleva " />
@@ -102,7 +103,7 @@
                             </TextBlock>
                             <TextBlock TextWrapping="Wrap">
                                 <Run FontWeight="SemiBold" Text="ClashCheck " />
-                                <Run Text="12 Jun · 09:41 — found during the “Structure vs MEP” run"
+                                <Run x:Name="HistoryFoundRun" Text="12 Jun · 09:41 — found during the “Structure vs MEP” run"
                                      Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </TextBlock>
                         </StackPanel>
@@ -115,9 +116,9 @@
                     <StackPanel Margin="16,8">
                         <TextBlock x:Name="ElementIdAText" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8"
                                    Text="ElementId 812340 · Walls" />
-                        <DockPanel Margin="0,4"><TextBlock Text="Material" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Concrete B25" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Level" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Level 3" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Thickness" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="300 mm" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Category" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardACategoryValue" DockPanel.Dock="Right" Text="Walls" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Level" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardALevelValue" DockPanel.Dock="Right" Text="Level 3" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Element" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardAElementValue" DockPanel.Dock="Right" Text="Cast-in-place wall 300" FontWeight="SemiBold" /></DockPanel>
                     </StackPanel>
                 </controls:Card>
 
@@ -125,16 +126,16 @@
                     <StackPanel Margin="16,8">
                         <TextBlock x:Name="ElementIdBText" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8"
                                    Text="ElementId 918207 · Pipes" />
-                        <DockPanel Margin="0,4"><TextBlock Text="System" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="K1 — domestic drainage" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Diameter" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="Ø 110 mm" FontWeight="SemiBold" /></DockPanel>
-                        <DockPanel Margin="0,4"><TextBlock Text="Slope" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock DockPanel.Dock="Right" Text="0.02" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Category" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardBCategoryValue" DockPanel.Dock="Right" Text="Pipes" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Level" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardBLevelValue" DockPanel.Dock="Right" Text="Level 3" FontWeight="SemiBold" /></DockPanel>
+                        <DockPanel Margin="0,4"><TextBlock Text="Element" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" /><TextBlock x:Name="CardBElementValue" DockPanel.Dock="Right" Text="Drainage pipe Ø 110" FontWeight="SemiBold" /></DockPanel>
                     </StackPanel>
                 </controls:Card>
 
                 <controls:Card Header="Resolution">
                     <StackPanel Margin="16">
                         <TextBlock Text="Status" Margin="0,0,0,6" />
-                        <ComboBox SelectedIndex="0" Margin="0,0,0,12">
+                        <ComboBox x:Name="StatusCombo" SelectedIndex="0" Margin="0,0,0,12">
                             <ComboBoxItem Content="New" />
                             <ComboBoxItem Content="In progress" />
                             <ComboBoxItem Content="Resolved" />
@@ -146,6 +147,7 @@
                         </ComboBox>
                         <TextBlock Text="Due" Margin="0,0,0,6" />
                         <TextBox Text="19 Jun 2026" />
+                        <TextBlock Text="Demo only \u2014 resolution edits are not saved." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,6,0,0" />
                     </StackPanel>
                     <controls:Card.Footer>
                         <DockPanel LastChildFill="False">

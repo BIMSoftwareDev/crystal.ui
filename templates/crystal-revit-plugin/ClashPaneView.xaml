@@ -96,8 +96,11 @@
                                       VerticalAlignment="Center">
                             <controls:Tag.Style>
                                 <Style TargetType="{x:Type controls:Tag}">
-                                    <Setter Property="Color" Value="Destructive" />
+                                    <Setter Property="Color" Value="Neutral" />
                                     <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Severity}" Value="Critical">
+                                            <Setter Property="Color" Value="Destructive" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Severity}" Value="Minor">
                                             <Setter Property="Color" Value="Warning" />
                                         </DataTrigger>

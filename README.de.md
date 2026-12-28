@@ -62,7 +62,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 **Crystal UI (`Crystal XAML ToolKit`)** — ein universelles UI-Kit für moderne Unternehmens- und Desktop-WPF-Anwendungen. Die Bibliothek ist auf klare Typografie, sorgfältig bemessene Abstände, ein strenges System semantischer Farb-Tokens und eine hohe Leistung des visuellen Baums sowohl auf dem klassischen **.NET Framework 4.8** als auch auf **.NET 8** und **.NET 10** ausgelegt.
 
-Das Repository enthält drei Projekte:
+Das Repository enthält drei Produktprojekte (plus die Testprojekte unter `tests/` und das Template-Paket unter `templates/`):
 - **`Crystal.UI`** — die Hauptbibliothek mit Themes, Tokens, Markup-Erweiterungen, `*Assist`-Eigenschaften und Controls (`net48`; `net8.0-windows`; `net10.0-windows`).
 - **`Crystal.UI.Demo`** — eine interaktive Demo-Anwendung (ein Komponentenkatalog mit Live-Umschaltung von Theme und Radius und mit Ansicht des XAML-Quellcodes).
 - **`samples/CrystalClashRevitDemo`** — ein Beispiel der Fenster eines Revit-Plugins zur Kollisionsprüfung auf Crystal.UI (Screenshots in `samples/CrystalClashRevitDemo/screenshots`).

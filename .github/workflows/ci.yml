@@ -689,6 +689,12 @@ jobs:
           $dir2027 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027'
           Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027 }
           Invoke-Checked { dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
+          # Combined flags keep the documented precedence (round-20 F20-CON-03): --revit2027 wins
+          # the TFM/API branch, so the emitted project is net10 with LangVersion 13 even with --net8.
+          $dir2027Net8 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027Net8'
+          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2027Net8 -o $dir2027Net8 --revit2027 --net8 }
+          $combinedCsproj = Get-Content (Join-Path $dir2027Net8 'ClashCheck2027Net8.csproj') -Raw
+          if ($combinedCsproj -notmatch '<TargetFramework>net10\.0-windows</TargetFramework>' -or $combinedCsproj -notmatch '<LangVersion>13\.0</LangVersion>') { throw 'the --revit2027 --net8 template output must be net10.0-windows with LangVersion 13.0 (revit2027 precedence)' }
           $dirNet10 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet10'
           Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10 }
           Invoke-Checked { dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }

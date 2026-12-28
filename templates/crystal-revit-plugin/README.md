@@ -48,6 +48,7 @@ The library repository's `global.json` pin does not travel into a generated proj
 ## The clash search is a stub
 
 `ClashScanService` returns five simulated pairs (prefixed with the set names from the pane)
+Severity is the string "Critical" or "Minor" \u2014 the pane colours Critical destructive and Minor warning, and any other value renders Neutral (round-20 F20-UXW-09).
 and does not read the Revit model or use the tolerance; the pane labels completed results as
 simulated. Before relying on any result, replace it: collect real data in the handler's
 phase 1 (`ClashSearchHandler`, inside the `ExternalEvent`) and compute on that snapshot in

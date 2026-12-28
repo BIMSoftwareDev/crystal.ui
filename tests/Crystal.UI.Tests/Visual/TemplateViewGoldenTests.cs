@@ -67,9 +67,7 @@ public class TemplateViewGoldenTests
         // (A view TemplateHost does not compile at all is caught by the LogicTests completeness
         // inventory instead — round-12 F12-QA-03.)
         var all = types
-            .Where(t => (t.Namespace == "CrystalRevitPlugin"
-                         || (t.Namespace?.StartsWith("CrystalRevitPlugin.", StringComparison.Ordinal) ?? false))
-                        && !t.IsAbstract && SafeIsAssignableTo(t, typeof(FrameworkElement)))
+            .Where(t => IsTemplateNamespace(t) && !t.IsAbstract && SafeIsAssignableTo(t, typeof(FrameworkElement)))
             .ToArray();
 
         string[] Names(Func<Type, bool> predicate) => all
@@ -93,6 +91,25 @@ public class TemplateViewGoldenTests
     // Load-safe assignability (round-19 F19-OPS-07 follow-up): resolving the base
     // chain of a Revit-facing template type throws (Revit API assemblies cannot
     // load outside Revit) instead of returning false.
+    // Load-safe namespace check (round-19 F19-OPS-07 follow-up): Type.Namespace
+    // resolves the declaring type, which throws for Revit-facing template types
+    // whose Revit API assemblies cannot load outside Revit.
+    private static bool IsTemplateNamespace(System.Type type)
+    {
+        string? ns;
+        try
+        {
+            ns = type.Namespace;
+        }
+        catch (Exception ex) when (ex is System.IO.FileNotFoundException or System.TypeLoadException or System.BadImageFormatException)
+        {
+            return false;
+        }
+
+        return ns == "CrystalRevitPlugin"
+            || (ns?.StartsWith("CrystalRevitPlugin.", StringComparison.Ordinal) ?? false);
+    }
+
     private static bool SafeIsAssignableTo(System.Type type, System.Type target)
     {
         try

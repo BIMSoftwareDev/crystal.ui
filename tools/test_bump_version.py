@@ -491,7 +491,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', '.github/workflows/ci.yml'):
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -530,6 +530,19 @@ class CheckEndToEndTests(unittest.TestCase):
         (dest / 'docs/releases/1.42.0.md').write_text('# Crystal.UI 1.42.0\n\nFixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', 'fixture 1.42.0')
+        # Simulate the PERF re-record a real train lands before its release
+        # commit (round-20 F20-PERF-06): the fake bump rewrites Demo/sample
+        # version pins, and those projects count as measurement inputs now,
+        # so the recording line must cite the fixture bump commit itself or
+        # the currency gate trips on the fixture's own bump.
+        _head_sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=dest, capture_output=True, text=True).stdout.strip()
+        _perf = dest / 'docs/PERF.md'
+        _raw = _perf.read_bytes()
+        _m = re.search(rb'\(commit `([0-9a-f]{40})`', _raw)
+        assert _m and _raw.count(_m.group(1)) == 1
+        _perf.write_bytes(_raw.replace(_m.group(1), _head_sha.encode(), 1))
+        cls._git(dest, 'add', '-A')
+        cls._git(dest, 'commit', '-m', 'fixture PERF re-record')
         return dest
 
     @staticmethod

@@ -135,21 +135,45 @@ public class StartupPerformanceTests
         }
     }
 
-    /// <summary>Allocated MB of one call (net8/net10); -1 where the API is unavailable (net48).</summary>
-    private static double MeasuredAllocMb(Action action)
+    /// <summary>Allocated MB of one call (net8/net10): minimum of three probes with the
+    /// max-min spread (round-20 F20-PERF-02: a single process-wide sample on a shared
+    /// runner is not attributable to the library). Process-wide by default; the
+    /// theme-switch probes keep that semantics because composition-thread work is part
+    /// of their cost. -1 where the API is unavailable (net48).</summary>
+    private static (double MinMb, double SpreadMb) MeasuredAllocMb(Action action)
+        => MeasuredAllocCore(action, threadOnly: false);
+
+    /// <summary>Current-thread allocation probe for the UI-thread measurements (icons,
+    /// theme builds, Cards): excludes WPF composition/render-thread noise that a
+    /// process-wide delta cannot attribute (round-20 F20-PERF-02).</summary>
+    private static (double MinMb, double SpreadMb) MeasuredThreadAllocMb(Action action)
+        => MeasuredAllocCore(action, threadOnly: true);
+
+    private static (double MinMb, double SpreadMb) MeasuredAllocCore(Action action, bool threadOnly)
     {
 #if NET48
         action();
-        return -1;
+        return (-1, -1);
 #else
-        var before = GC.GetTotalAllocatedBytes(true);
-        action();
-        return (GC.GetTotalAllocatedBytes(true) - before) / (1024.0 * 1024.0);
+        var best = double.MaxValue;
+        var worst = 0.0;
+        for (var i = 0; i < 3; i++)
+        {
+            var before = threadOnly ? GC.GetAllocatedBytesForCurrentThread() : GC.GetTotalAllocatedBytes(true);
+            action();
+            var after = threadOnly ? GC.GetAllocatedBytesForCurrentThread() : GC.GetTotalAllocatedBytes(true);
+            var mb = (after - before) / (1024.0 * 1024.0);
+            best = Math.Min(best, mb);
+            worst = Math.Max(worst, mb);
+        }
+
+        return (best, worst - best);
 #endif
     }
 
-    private static string AllocText(double allocMb, long budgetMb)
-        => allocMb < 0 ? "allocated n/a (net48)" : $"allocated {allocMb:F1} MB (budget {budgetMb} MB)";
+    private static string AllocText(double allocMb, long budgetMb, double spreadMb = -1)
+        => allocMb < 0 ? "allocated n/a (net48)"
+            : $"allocated {allocMb:F1} MB (budget {budgetMb} MB" + (spreadMb >= 0 ? $", min of 3, spread {spreadMb:F1} MB" : "") + ")";
 
     /// <summary>Retained MB after a full GC around one call (round-19 F19-PERF-06): the net48
     /// allocation proxy - GC.GetTotalAllocatedBytes does not exist there, so live retained
@@ -167,11 +191,11 @@ public class StartupPerformanceTests
         return Math.Max(0.0, GC.GetTotalMemory(forceFullCollection: true) - before) / (1024.0 * 1024.0);
     }
 
-    private static string AllocOrRetainedText(double allocMb, double retainedMb, long budgetMb)
+    private static string AllocOrRetainedText(double allocMb, double retainedMb, long budgetMb, double spreadMb = -1)
 #if NET48
         => $"allocated n/a (net48), retained {retainedMb:F1} MB (budget {budgetMb} MB)";
 #else
-        => AllocText(allocMb, budgetMb);
+        => AllocText(allocMb, budgetMb, spreadMb);
 #endif
 
     private static void AssertAllocBudget(double allocMb, double retainedMb, long budgetMb, string what)
@@ -186,10 +210,16 @@ public class StartupPerformanceTests
     /// <summary>Warms up, then builds the given variant three times with a cleared cache; the
     /// minimum is the measurement. Every variant is timed against the same budget since
     /// round-15 F15-PERF-01 (a Dark first theme / first HighContrast apply pays palette
-    /// synthesis the Light build never sees).</summary>
-    private static (double BestMs, CrystalTheme Theme) MeasureTheme(CrystalThemeVariant variant)
+    /// synthesis the Light build never sees). The warmup build itself (the first build of
+    /// the variant in this measurement) and one cache-hit build with the cache NOT
+    /// cleared are also timed and returned for reporting (round-20 F20-PERF-07); neither
+    /// is asserted.</summary>
+    private static (double BestMs, CrystalTheme Theme, double FirstBuildMs, double CacheHitMs) MeasureTheme(CrystalThemeVariant variant)
     {
+        var firstWatch = Stopwatch.StartNew();
         _ = new CrystalTheme(variant, includeControls: true);
+        firstWatch.Stop();
+        var firstBuildMs = firstWatch.Elapsed.TotalMilliseconds;
 
         CrystalTheme? first = null;
         var best = double.MaxValue;
@@ -203,7 +233,13 @@ public class StartupPerformanceTests
             best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
         }
 
-        return (best, first!);
+        // Cache-hit rep (round-20 F20-PERF-07): a second-instance build with the
+        // shared snapshot cache NOT cleared - the copy-on-hit path a real app pays.
+        var hitWatch = Stopwatch.StartNew();
+        _ = new CrystalTheme(variant, includeControls: true);
+        hitWatch.Stop();
+
+        return (best, first!, firstBuildMs, hitWatch.Elapsed.TotalMilliseconds);
     }
 
     [Fact]
@@ -223,12 +259,12 @@ public class StartupPerformanceTests
         foreach (var value in data.Values)
             chars += value.Length;
 
-        var allocMb = MeasuredAllocMb(() => PackIconDataFactory.CreateIcons());
+        var (allocMb, allocSpreadMb) = MeasuredThreadAllocMb(() => PackIconDataFactory.CreateIcons());
         var retainedMb = -1.0;
 #if NET48
         retainedMb = MeasuredRetainedMb(() => data = PackIconDataFactory.CreateIcons());
 #endif
-        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms; {AllocOrRetainedText(allocMb, retainedMb, IconAllocBudgetMb)})";
+        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms; {AllocOrRetainedText(allocMb, retainedMb, IconAllocBudgetMb, allocSpreadMb)})";
         _output.WriteLine(iconsLine);
         WriteSummary("icons", iconsLine);
 
@@ -246,8 +282,19 @@ public class StartupPerformanceTests
         var highContrastMs = 0.0;
         var lightAllocMb = -1.0;
         var darkAllocMb = -1.0;
+        var lightAllocSpreadMb = -1.0;
+        var darkAllocSpreadMb = -1.0;
         var lightRetainedMb = -1.0;
         var darkRetainedMb = -1.0;
+        var highContrastFirstMs = 0.0;
+        var lightCacheHitMs = 0.0;
+#if NET48
+        // Retained probes must hold the constructed graph across the measurement
+        // (round-20 F20-PERF-01): a discarded instance is collected by the probe's
+        // own full GC and the delta reads ~0 regardless of what was built.
+        CrystalTheme? lightKeptTheme = null;
+        CrystalTheme? darkKeptTheme = null;
+#endif
 
         StaRunner.Run(() =>
         {
@@ -261,8 +308,8 @@ public class StartupPerformanceTests
                 // same warm state the Light-only probe historically measured (round-15
                 // F15-PERF-02): probing after all three variants inflated the delta with
                 // registrations/caches from the other variants' builds.
-                (lightMs, _) = MeasureTheme(CrystalThemeVariant.Light);
-                lightAllocMb = MeasuredAllocMb(() =>
+                (lightMs, _, _, lightCacheHitMs) = MeasureTheme(CrystalThemeVariant.Light);
+                (lightAllocMb, lightAllocSpreadMb) = MeasuredThreadAllocMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
                     _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
@@ -271,11 +318,11 @@ public class StartupPerformanceTests
                 lightRetainedMb = MeasuredRetainedMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
-                    _ = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+                    lightKeptTheme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
                 });
 #endif
-                (darkMs, _) = MeasureTheme(CrystalThemeVariant.Dark);
-                darkAllocMb = MeasuredAllocMb(() =>
+                (darkMs, _, _, _) = MeasureTheme(CrystalThemeVariant.Dark);
+                (darkAllocMb, darkAllocSpreadMb) = MeasuredThreadAllocMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
                     _ = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
@@ -284,10 +331,10 @@ public class StartupPerformanceTests
                 darkRetainedMb = MeasuredRetainedMb(() =>
                 {
                     SharedResourceDictionary.ClearCache();
-                    _ = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
+                    darkKeptTheme = new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true);
                 });
 #endif
-                (highContrastMs, _) = MeasureTheme(CrystalThemeVariant.HighContrast);
+                (highContrastMs, _, highContrastFirstMs, _) = MeasureTheme(CrystalThemeVariant.HighContrast);
             }
             finally
             {
@@ -295,7 +342,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: Light created in {lightMs:F1} ms, Dark {darkMs:F1} ms, HighContrast {highContrastMs:F1} ms (min of 3 each, cache cleared; budget {ThemeBudgetMs} ms each; Light {AllocOrRetainedText(lightAllocMb, lightRetainedMb, ThemeAllocBudgetMb)}, Dark {AllocOrRetainedText(darkAllocMb, darkRetainedMb, ThemeAllocBudgetMb)})";
+        var themeLine = $"CrystalTheme + controls: Light created in {lightMs:F1} ms, Dark {darkMs:F1} ms, HighContrast {highContrastMs:F1} ms (min of 3 each, cache cleared; budget {ThemeBudgetMs} ms each; Light {AllocOrRetainedText(lightAllocMb, lightRetainedMb, ThemeAllocBudgetMb, lightAllocSpreadMb)}, Dark {AllocOrRetainedText(darkAllocMb, darkRetainedMb, ThemeAllocBudgetMb, darkAllocSpreadMb)}; first HighContrast build {highContrastFirstMs:F1} ms (report only), cache-hit Light build {lightCacheHitMs:F1} ms (report only)";
         _output.WriteLine(themeLine);
         WriteSummary("theme", themeLine);
 
@@ -304,6 +351,10 @@ public class StartupPerformanceTests
         Assert.True(highContrastMs < ThemeBudgetMs, $"HighContrast theme creation took {highContrastMs:F1} ms (budget {ThemeBudgetMs} ms)");
         AssertAllocBudget(lightAllocMb, lightRetainedMb, ThemeAllocBudgetMb, "Light theme creation");
         AssertAllocBudget(darkAllocMb, darkRetainedMb, ThemeAllocBudgetMb, "Dark theme creation");
+#if NET48
+        Assert.NotNull(lightKeptTheme);
+        Assert.NotNull(darkKeptTheme);
+#endif
     }
 
     [Fact]
@@ -368,7 +419,16 @@ public class StartupPerformanceTests
         var resizeMs = 0.0;
         var coldCreationMs = 0.0;
         var cardsAllocMb = -1.0;
+        var cardsAllocSpreadMb = -1.0;
         var cardsRetainedMb = -1.0;
+        var resize144Ms = 0.0;
+#if NET48
+        // The retained probe's host must live in an outer variable across the
+        // measurement (round-20 F20-PERF-01): a lambda-local host is unreachable
+        // once the action returns, so the probe's full GC collects it and the
+        // retained delta reads ~0 regardless of what was built.
+        WrapPanel? retainedHost = null;
+#endif
 
         StaRunner.Run(() =>
         {
@@ -458,7 +518,30 @@ public class StartupPerformanceTests
 
                 resizeMs = bestResize;
 
-                cardsAllocMb = MeasuredAllocMb(() =>
+                // 144-DPI rep (round-20 F20-PERF-07): one resize+render at 150% DPI,
+                // reported in the summary but not asserted (no budget binds HiDPI yet).
+                ShadowOpacityMaskConverter.ClearMaskCache();
+                var planned144 = new List<(double Width, double Height)>();
+                for (var planned144Index = 0; planned144Index < 50; planned144Index++)
+                {
+                    planned144.Add((150 + (planned144Index * 3.7), 90 + (planned144Index * 1.31)));
+                }
+
+                var sw144 = Stopwatch.StartNew();
+                var card144Index = 0;
+                foreach (Card card in host.Children)
+                {
+                    var (width144, height144) = planned144[card144Index];
+                    card.Width = width144;
+                    card.Height = height144;
+                    card144Index++;
+                }
+
+                VisualTestHost.Render(host, 144);
+                sw144.Stop();
+                resize144Ms = sw144.Elapsed.TotalMilliseconds;
+
+                (cardsAllocMb, cardsAllocSpreadMb) = MeasuredThreadAllocMb(() =>
                 {
                     var allocHost = MakeHost();
                     VisualTestHost.Render(allocHost, 96);
@@ -475,17 +558,17 @@ public class StartupPerformanceTests
 #if NET48
                 cardsRetainedMb = MeasuredRetainedMb(() =>
                 {
-                    var retainedHost = MakeHost();
-                    VisualTestHost.Render(retainedHost, 96);
+                    retainedHost = MakeHost();
+                    VisualTestHost.Render(retainedHost!, 96);
                     var retainedIndex = 0;
-                    foreach (Card card in retainedHost.Children)
+                    foreach (Card card in retainedHost!.Children)
                     {
                         card.Width = 150 + ((1000 + retainedIndex) * 3.7);
                         card.Height = 90 + ((1000 + retainedIndex) * 1.31);
                         retainedIndex++;
                     }
 
-                    VisualTestHost.Render(retainedHost, 96);
+                    VisualTestHost.Render(retainedHost!, 96);
                 });
 #endif
             }
@@ -495,12 +578,15 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (first creation rep (process-warm) {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocOrRetainedText(cardsAllocMb, cardsRetainedMb, CardsAllocBudgetMb)})";
+        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (first creation rep (process-warm) {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocOrRetainedText(cardsAllocMb, cardsRetainedMb, CardsAllocBudgetMb, cardsAllocSpreadMb)}; 144-DPI resize rep {resize144Ms:F1} ms (report only, round-20 F20-PERF-07))";
         _output.WriteLine(line);
         WriteSummary("cards", line);
 
         Assert.True(creationMs < CardCreationBudgetMs, $"Creating/rendering 50 default-elevation Cards took {creationMs:F1} ms (budget {CardCreationBudgetMs} ms)");
         AssertAllocBudget(cardsAllocMb, cardsRetainedMb, CardsAllocBudgetMb, "50 Cards create+resize");
+#if NET48
+        Assert.NotNull(retainedHost);
+#endif
         Assert.True(resizeMs < CardResizeBudgetMs, $"Resizing 50 default-elevation Cards took {resizeMs:F1} ms (budget {CardResizeBudgetMs} ms)");
     }
 
@@ -516,9 +602,12 @@ public class StartupPerformanceTests
         var worstToDark = 0.0;
         var worstToLight = 0.0;
         var switchAllocMb = -1.0;
+        var switchAllocSpreadMb = -1.0;
         var switchRetainedMb = -1.0;
         var switchRetainedLightMb = -1.0;
         var switchAllocLightMb = -1.0;
+        var switchAllocLightSpreadMb = -1.0;
+        var coldFirstSwitchMs = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -572,7 +661,10 @@ public class StartupPerformanceTests
                 // Warm up both directions: the first switch to a variant pays its scheme parse.
                 // Then pump once (round-14 F14-PERF-01): the first timed rep must not inherit
                 // queued render work draining from warmup.
+                var coldSwitchWatch = Stopwatch.StartNew();
                 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                coldSwitchWatch.Stop();
+                coldFirstSwitchMs = coldSwitchWatch.Elapsed.TotalMilliseconds;
                 ThemeManager.SetTheme(CrystalThemeVariant.Light);
                 window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Render, new Action(() => { }));
 
@@ -613,8 +705,8 @@ public class StartupPerformanceTests
 
                 // Both directions probed (round-15 F15-PERF-02): the budget binds per
                 // direction, not only the warmed Dark switch.
-                switchAllocMb = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
-                switchAllocLightMb = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));
+                (switchAllocMb, switchAllocSpreadMb) = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
+                (switchAllocLightMb, switchAllocLightSpreadMb) = MeasuredAllocMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));
 #if NET48
                 switchRetainedMb = MeasuredRetainedMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Dark));
                 switchRetainedLightMb = MeasuredRetainedMb(() => ThemeManager.SetTheme(CrystalThemeVariant.Light));
@@ -627,12 +719,13 @@ public class StartupPerformanceTests
             }
         });
 
-        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchRetainedMb, ThemeSwitchAllocBudgetMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchRetainedLightMb, ThemeSwitchAllocBudgetMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms)";
+        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchRetainedMb, ThemeSwitchAllocBudgetMb, switchAllocSpreadMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchRetainedLightMb, ThemeSwitchAllocBudgetMb, switchAllocLightSpreadMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms; first-ever switch over the populated window {coldFirstSwitchMs:F1} ms (report only, round-20 F20-PERF-07))";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
         Assert.True(bestToDark < ThemeSwitchBudgetMs, $"Switching Light->Dark over a populated window took {bestToDark:F1} ms (budget {ThemeSwitchBudgetMs} ms)");
         Assert.True(bestToLight < ThemeSwitchBudgetMs, $"Switching Dark->Light over a populated window took {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms)");
+        Assert.True(worstToDark < ThemeSwitchBudgetMs * 2 && worstToLight < ThemeSwitchBudgetMs * 2, $"Pumped worst-of-reps theme switch Light->Dark {worstToDark:F1} ms / Dark->Light {worstToLight:F1} ms (tripwire {ThemeSwitchBudgetMs * 2} ms = 2x budget, round-20 F20-PERF-08)");
         Assert.True(bestSetToDark < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Light->Dark took {bestSetToDark:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
         Assert.True(bestSetToLight < ThemeSwitchSetThemeBudgetMs, $"SetTheme-only Dark->Light took {bestSetToLight:F1} ms (sub-budget {ThemeSwitchSetThemeBudgetMs} ms)");
         AssertAllocBudget(switchAllocMb, switchRetainedMb, ThemeSwitchAllocBudgetMb, "Theme switch");

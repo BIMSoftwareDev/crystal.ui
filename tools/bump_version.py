@@ -1242,14 +1242,20 @@ def check() -> int:
 
             changed = []
             for name in _diff_names():
-                if name in ("Directory.Build.props", "global.json",
+                if name in ("Directory.Build.props", "global.json", "nuget.config",
                             "tests/Crystal.UI.Tests/xunit.runner.json"):
                     # Build/restore/test-runner inputs: they change what is built and
-                    # measured even though no measured source changed (F13-PERF-01).
+                    # measured even though no measured source changed (F13-PERF-01);
+                    # the root nuget.config has counted since round-20 F20-PERF-06.
                     changed.append(name)
                 elif name.endswith("packages.lock.json"):
                     changed.append(name)
-                elif name.startswith(("src/Crystal.UI/", "tests/Crystal.UI.Tests/",
+                # Demo and the clash sample compile into the measured test process
+                # (ProjectReferences in the Tests csproj), so their sources count as
+                # measurement inputs too (round-20 F20-PERF-06).
+                elif name.startswith(("src/Crystal.UI/", "src/Crystal.UI.Demo/",
+                                       "samples/CrystalClashRevitDemo/",
+                                       "tests/Crystal.UI.Tests/",
                                        "tests/Crystal.UI.TemplateHost/")):
                     if (name.endswith((".cs", ".xaml", ".resx"))
                             or "/Themes/Resources/" in name
@@ -1337,6 +1343,9 @@ def check() -> int:
         ("geometry re-parse budget", "FirstGeometryBudgetMs", "geometry re-parse,"),
         ("show-window budget", "ShowWindowBudgetMs", "Show + render tick"),
         ("treeview settle budget", "TreeViewCharterMs", "610-node tree, armed/quiescent"),
+        ("full icon set budget", "FullIconSetBudgetMs", "Full icon set materialized"),
+        ("icon search budget", "IconSearchFirstCallBudgetMs", "PackIcon.Search` first call"),
+        ("treeview cascade budget", "TreeViewCascadeBudgetMs", "TreeView checkbox cascade on realized tree"),
     ]:
         _expected = _budget_const(_const_name)
         _cell = _perf_cell_ints(_marker)
@@ -1485,6 +1494,9 @@ def check() -> int:
         ("geometry re-parse", "geometry re-parse,", "FirstGeometryBudgetMs"),
         ("show window", "Show + render tick", "ShowWindowBudgetMs"),
         ("treeview settle", "610-node tree, armed/quiescent", "TreeViewCharterMs"),
+        ("full icon set", "Full icon set materialized", "FullIconSetBudgetMs"),
+        ("icon search first call", "PackIcon.Search` first call", "IconSearchFirstCallBudgetMs"),
+        ("treeview cascade", "TreeView checkbox cascade on realized tree", "TreeViewCascadeBudgetMs"),
     ]:
         _budget = _budget_const(_const)
         _vals = _timings(_marker)

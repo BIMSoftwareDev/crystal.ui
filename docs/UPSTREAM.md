@@ -12,9 +12,15 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 - **The fork ships as `BIMSoftwareDev.Crystal.UI`.** The name `Crystal.UI` on nuget.org is the
   upstream package; the fork never publishes under it. The fork package
   `BIMSoftwareDev.Crystal.UI` is not yet on nuget.org (GitHub Release assets only until
-  a publish key is provisioned) — always reference the qualified id, never `Crystal.UI`.
+  a publish key is provisioned) — always reference the qualified id, never `Crystal.UI`. Disclosure carried until first publish:
+  re-checked 2026-12-28 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
+  1.0.0 is live; this bullet closes on the first successful publish (round-19 F19-UP-01).
 - **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors (completion recorded 2026-12-27); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
 - **Last checked 2026-12-28 (re-verified by ls-remote):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
+- **Upstream `Latest` anomaly (round-19 F19-UP-02):** upstream's single GitHub Release `1.0.0`
+  carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 11 commits behind the pinned
+  base `db199fa`. Never sync from `Latest`: the baseline is the pinned commit `db199fa` (tag
+  `upstream-v1.0.0`), and `Latest` is a wrong-base trap for a future sync done by release name.
 - **Tiny-fix offers (round-14 F14-UP-10):** two upstream-worthy fixes have been carried in audit
   notes since round 12 without ever being identified in this repository; upstream remains
   byte-static at the baseline, so the carry is dropped with this recorded rationale. Any future

@@ -72,13 +72,14 @@ namespace Crystal.UI.Theming
     /// <list type="bullet">
     /// <item><c>Brushes</c> (212) and <c>Shadows</c> (5): defined in the Light, Dark
     /// and High Contrast scheme dictionaries.</item>
-    /// <item><c>PaletteBrushes</c> (101): 11 keys live in the schemes; the rest are built
+    /// <item><c>PaletteBrushes</c> (101): 11 keys live in the schemes; the remaining 90 are generated
     /// at runtime by <c>Get</c>/<c>GetDisplay</c> for the selected accent palette.</item>
     /// <item><c>Palette</c> (2): defined in Palette.Light.xaml / Palette.Dark.xaml.</item>
     /// <item><c>Radius</c> (39): built at runtime from the radius scale; no XAML
     /// <c>x:Key</c> exists for these keys.</item>
-    /// <item><c>Fonts</c> (30), <c>Spacing</c> (6), <c>Margins</c> (6) with
-    /// <c>Left</c>/<c>Top</c>/<c>Right</c>/<c>Bottom</c>, <c>Paddings</c> (28),
+    /// <item><c>Fonts</c> (30), <c>Spacing</c> (6), <c>Margins</c> (6) plus its nested
+    /// <c>Left</c> (8), <c>Top</c> (7), <c>Right</c> (7) and <c>Bottom</c> (7)
+    /// (29 nested keys, which reconcile the table to the pinned total of 517), <c>Paddings</c> (28),
     /// <c>Sizes</c> (24), <c>Windows</c> (3), <c>Strokes</c> (10),
     /// <c>FocusVisual</c> (2), <c>Opacity</c> (1), <c>Motion</c> (11),
     /// <c>Easings</c> (5) and <c>ToolTipTimings</c> (3): defined in

@@ -22,7 +22,13 @@ The version is the single source of truth in the csprojs; the tag must match it.
    become folklore (the post-1.19.0 testing pass nearly shipped that way).
 2. Labeling check (forward rule, docs/SEMVER.md): behavior observable by existing code — rendered
    visuals, defaults, state, announced text — is a MINOR even for XAML/test-only diffs; PATCH is
-   for changes no consumer can observe. Removals go through `[Obsolete]` first.
+   for changes no consumer can observe. Removals go through `[Obsolete]` first. Worked MINOR examples (round-19 F19-PM-01/02 labelling errata:
+   1.37.3 shipped as PATCH but made a binding-driven close execute `CloseCommand` before `Closed` and
+   changed Tag/Banner automation names; 1.37.2 renamed the template-emitted severity string
+   "Needs review" to "Minor" that consumers match on) — peer-output changes (automation names,
+   announced text), command-execution changes (when a command runs relative to events), and emitted
+   string literals other code matches on are MINOR even when the diff is XAML- or template-only. Those
+   releases are tagged and are not relabelled; the examples apply prospectively.
    Analyzer-pin duty (round-19 F19-OPS-08): Dependabot coverage of the
    `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props` is unverified
    (the root nuget entry is its intended coverage; the dependency-graph snapshots API answered
@@ -87,8 +93,13 @@ The version is the single source of truth in the csprojs; the tag must match it.
 
    ```bash
    git tag -a vX.Y.Z -m "Crystal.UI X.Y.Z"
+   git cat-file -t vX.Y.Z            # must print: tag (annotated, never lightweight)
+   git rev-list -n 1 "vX.Y.Z^{}"     # must equal the main HEAD sha
    git push origin vX.Y.Z
    ```
+
+   Verify both lines before pushing (round-19 F19-PM-04): 1.37.3 burned tag run 52248126306 on a
+   lightweight tag that had to be recreated. Tags are never moved after publication.
 
 10. Watch the tag run. The `pack-build` job builds, checks that the library nupkg `lib/` folder is exactly
     `net48`, `net8.0-windows7.0`, `net10.0-windows7.0` (the tag-parity step there verifies the library
@@ -125,6 +136,10 @@ when the owner decides to enable it:
 2. The repository owner enables **Settings -> General -> Immutable releases** (UI only).
 3. Verify: a rerun of the next tag keeps the exact four-asset set and attestations, and a
    deliberately changed asset now fails instead of replacing.
+
+Revisit triggers (round-19 F19-PM-06): the first real nuget.org publish, a second maintainer, or
+2027-06-28 — whichever comes first; the owner decides by that date rather than leaving the migration
+owner-pending indefinitely.
 
 Until then the compensating controls are the tag ruleset (tag deletion and non-fast-forward
 moves blocked), the digest-checked rerun path, and the SHA-512 binding in `pack-publish` before
@@ -185,6 +200,15 @@ the variable at each release and remove it as soon as the secret lands.
 
 **Publish-or-pause decision (round-14 F14-PM-03, enforced round-15 F15-PM-04):** consecutive re-forgiven MINOR trains are counted in the stamp lines (mechanically checked from 1.29.0); the count reached 12 at 1.30.0 — the decision point. The gate fails a MINOR train whose count would exceed 12 unless the train publishes or carries its own dated waiver: `- **Waiver for X.Y.0** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>` (a waiver covers only its own train; a `published` stamp resets the count and is probed — publish run at the train tag commit plus a live nuget.org package — not taken on its wording). Trains #13 (1.31.0), #14 (1.32.0), #15 (1.33.0), #16 (1.34.0), #17 (1.35.0), #18 (1.36.0) and #19 (1.37.0) and #20 (1.38.0) each shipped under their own waiver; the 1.39.0 train must publish, carry a new waiver, or not happen — PATCH-only releases on the 1.38 train ride the #20 stamp until 1.39.0. Rolling past the decision point on form alone is what the counter exists to prevent. The #20 mixes 6 retroactively documented trains (1.19.0-1.24.0, labeled in their lines) with 14 contemporaneous full-contract trains (1.25.0-1.38.0); unpublished trains since 1.19.0 (the fact): 20.
 
+**Gate re-decision (round-19 F19-PM-03, 2026-12-28):** the decision point (12) was passed on form
+alone by trains #13–#22; this record replaces a further rubber stamp with a conscious one. The gate
+stays owner-waivable per train because publishing is blocked on provisioning `NUGET_API_KEY` (an
+owner action, not yet done) and the packages meanwhile ship as GitHub Release assets — pausing MINOR
+trains would freeze consumer-visible fixes for a credential that does not exist. Revisit triggers,
+whichever comes first: the first real nuget.org publish, a second maintainer joining, the counter
+reaching #25, or 2027-06-28. Until a trigger fires, each MINOR train continues to carry its own dated
+waiver line as above.
+
 **Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
 exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).
 Older releases fail its exact-set assert by design.
@@ -200,8 +224,13 @@ workflow (`workflow_dispatch`, input `tag`): it downloads the existing release a
 
 ## Hotfix
 
-Branch from the tag (`fix/vX.Y.Z`), cherry-pick the fix onto `develop` too, bump the patch version,
-tag as above. `docs/SEMVER.md` describes the compatibility promises.
+Only the newest release is supported (`.github/SUPPORT.md`, `SECURITY.md`), so a hotfix never
+branches from an old tag in a way that downgrades version pins. If the affected version is still the
+newest release, branch from its tag (`fix/vX.Y.Z`), cherry-pick the fix onto `develop` too, bump the
+patch version and tag as above. If a newer train has already shipped, land the fix on `develop`
+(cherry-picking from the old tag only as a patch source) and let it ride the newest train's next
+release — never tag a backport train behind a newer one. `docs/SEMVER.md` describes the compatibility
+promises. (Rewritten round-19 F19-PM-05.)
 
 ## Documentation touched by a release
 

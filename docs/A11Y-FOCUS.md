@@ -21,6 +21,13 @@ is covered by a test. WPF has two ways to show focus, and Crystal.UI uses both:
 `GridSplitter`, `DataGridCell`, `ComboBoxItem`/`MenuItem` (`IsHighlighted` highlight),
 `DialogHost`, `DrawerHost`, `CrystalWindowCommands`, `DialogHosts`, `Divider`, `PackIcon` work.
 
+Scope of the literal-name guard: `Screen_reader_names_come_from_CrystalStrings_not_literals` covers the
+library theme dictionaries only (`src/Crystal.UI/Themes`) — every library automation name binds
+`CrystalStrings`. The demo application (`src/Crystal.UI.Demo`) and the Revit sample
+(`samples/CrystalClashRevitDemo`) are English-only showcase apps: their `AutomationProperties.Name`
+literals are hardcoded English, outside the guard's scope and not localized; a consumer who needs a
+localized host renames those controls in their own application. (Round-19 F19-A11Y-05.)
+
 ## Who draws the focus
 
 | Control | Mechanism |
@@ -123,6 +130,15 @@ its own (`High_contrast_scheme_uses_only_system_colors`). This check is structur
 not legibility in any real user scheme — muted text deliberately follows
 `GrayText`. Legibility in the user's own contrast theme stays a manual-pass item (step 3 below).
 
+Palette synthesis in High Contrast: the HC scheme defines no `Crystal.Palette.*` colours, so
+`EnsurePaletteBrushes` synthesizes every `Crystal.Brush.Palette.*` brush from system colours when an
+HC theme is built — `Neutral` shades 6 and above map to `WindowText`, `Neutral` shades below 6 to
+`GrayText`, and every other hue and shade collapses to `Highlight` (`HighContrastPaletteColor`).
+Distinct palette hues therefore disappear in HC by design; a consumer who needs distinguishable hues
+in HC defines their own brushes on top of the HC scheme. The synthesis traces once per process
+(`Trace.TraceWarning`) when it first engages, so a silent collapse is discoverable at runtime.
+(Round-19 F19-DSGN-03.)
+
 ## Manual pass on Windows (checklist)
 
 The automated tests cover the contrast pairs (text, non-text and the composited state pairs), the
@@ -173,10 +189,21 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    animation keeps its duration, because a progress indicator that does not move tells the user nothing. The runtime switch reaches
    storyboards created after it (templates are not re-applied retroactively): running animations finish
    at their original duration — only `DialogHost`/`DrawerHost` storyboards pick the new durations up
-   live via `DynamicResource` (round-15 F15-A11Y-04).
+   live via `DynamicResource` (round-15 F15-A11Y-04). An application reacting to the OS animation setting at runtime must therefore
+   re-create its controls (rebuild the visual tree or re-apply the theme) for already-created controls
+   to pick the change up (round-19 F19-DSGN-02).
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 
-Record the date, the Windows build, the theme and the names of who ran the pass in the release PR (or in
-`docs/AUDIT-2026-12-round4.md`); the automated part of the checklist is `AccessibilityFocusTests` and
-`tools/contrast_audit.py`.
+Record one row per run in the manual-pass log below (date, Windows build, theme, runner name); the
+automated part of the checklist is `AccessibilityFocusTests` and `tools/contrast_audit.py`.
+
+### Manual-pass log
+
+Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar`
+message (step 1) and legibility in a real user High Contrast scheme (step 3) — remain scoped to
+automated verification and are unverified by hand (round-19 F19-A11Y-02).
+
+| Date | Windows build | Theme | Runner | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| — | not yet run (2026-12-28) | — | — | pending: steps 1–3 on a Windows machine against the demo (human-owned) |

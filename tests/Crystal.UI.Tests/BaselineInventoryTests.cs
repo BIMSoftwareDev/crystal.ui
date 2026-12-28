@@ -50,7 +50,7 @@ public class BaselineInventoryTests
     // are pinned here separately; growing a folder is a deliberate edit to this table.
     private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)
     {
-        [""] = 12, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2, ["net10"] = 12,
+        [""] = 15, ["views"] = 30, ["views-dark"] = 6, ["samples"] = 4, ["template"] = 2, ["net10"] = 15,
     };
 
     [Fact]

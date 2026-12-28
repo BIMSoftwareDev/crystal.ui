@@ -43,10 +43,12 @@ self-governed: no second approval identity exists to require, and a wildcard COD
 review would be theatre (round-12 F12-OPS-01, accepted risk). Mitigations instead: the branch
 ruleset's strict required status checks, SHA-pinned actions, credential-split release jobs and
 attestation verification on publish. Revisit when a second maintainer joins: then require
-code-owner review for `.github/**` in the branch ruleset.
+code-owner review for `.github/**` in the branch ruleset. Revisit triggers (round-19 F19-PM-06): a second maintainer
+joining, the first nuget.org publish, or 2027-06-28 — whichever comes first.
 
 Accepted residual (round-15 F15-OPS-02): commits, tags and the published packages are
 unsigned (no signing key/certificate is configured, and bus factor remains one). Packages
 leaving GitHub Release assets are therefore not Authenticode/code-signed; trust rests on
 the SBOM, build attestations and SHA-256 digests verified in the release pipeline until a
-signing identity exists.
+signing identity exists. Revisit signing at the same triggers as the review posture above (a second
+maintainer, the first nuget.org publish, or 2027-06-28, whichever comes first).

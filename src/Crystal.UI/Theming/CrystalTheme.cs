@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -17,6 +18,9 @@ namespace Crystal.UI.Theming
 
         private const string _paletteColorPrefix = "Crystal.Palette.";
         private const string _paletteBrushPrefix = "Crystal.Brush.Palette.";
+
+        // The HC palette synthesis below traces once per process (round-19 F19-DSGN-03).
+        private static bool _hcPaletteSynthesisTraced;
 
         private static readonly Uri _metricsUri = Pack("Themes/Tokens/Metrics.xaml");
         private static readonly Uri _lightPaletteUri = Pack("Themes/Palette/Palette.Light.xaml");
@@ -218,7 +222,7 @@ namespace Crystal.UI.Theming
         /// Applies the Windows animation setting to the duration tokens: while
         /// <see cref="SystemParameters.ClientAreaAnimation" /> is off, the finite motion durations
         /// (<c>Instant</c>, <c>Fast</c>, <c>Normal</c>, <c>Slow</c>, <c>Long</c>) are zero, so every
-        /// transition completes instantly for animations begun after the refresh (template storyboards resolve durations at template load, so the refresh reaches controls created afterwards; DialogHost durations bind dynamically). A running timeline keeps the duration it began with. The indeterminate-progress duration is left alone:
+        /// transition completes instantly for animations begun after the refresh (template storyboards resolve durations at template load, so the refresh reaches controls created afterwards; DialogHost durations bind dynamically). A running timeline keeps the duration it began with. Controls created before the refresh keep their animated durations until they are re-created or their template is re-applied: an application reacting to the OS animation setting at runtime must rebuild its visual tree (or re-apply the theme) to pick the change up everywhere (round-19 F19-DSGN-02). The indeterminate-progress duration is left alone:
         /// a progress indicator that does not move tells the user nothing. Repeated calls while the OS setting is unchanged are a no-op, so a theme switch pays no redundant duration writes (round-17 F17-PERF-01).
         /// </summary>
         internal void RefreshMotionDurations()
@@ -300,7 +304,10 @@ namespace Crystal.UI.Theming
 
         /// <summary>
         /// Automatically generates frozen SolidColorBrush instances (Crystal.Brush.Palette.*)
-        /// for each Color (Crystal.Palette.*) of the connected theme palette.
+        /// for each Color (Crystal.Palette.*) of the connected theme palette. The High Contrast
+        /// scheme defines no palette colours, so its palette brushes are synthesized from system
+        /// colours instead (see <see cref="HighContrastPaletteColor"/>); the synthesis traces once
+        /// per process when it first engages (round-19 F19-DSGN-03).
         /// </summary>
         private static void EnsurePaletteBrushes(ResourceDictionary themeDictionary)
         {
@@ -311,7 +318,10 @@ namespace Crystal.UI.Theming
             // The High Contrast scheme defines no palette colours, so PaletteBrush lookups would miss:
             // synthesize them from the Light palette names mapped onto system colours.
             if (generated.Count == 0)
+            {
                 CollectHighContrastPaletteBrushes(generated);
+                TraceHighContrastPaletteSynthesisOnce();
+            }
 
             foreach (var (key, brush) in generated)
             {
@@ -320,6 +330,19 @@ namespace Crystal.UI.Theming
             }
         }
 
+
+        private static void TraceHighContrastPaletteSynthesisOnce()
+        {
+            if (_hcPaletteSynthesisTraced)
+                return;
+
+            _hcPaletteSynthesisTraced = true;
+            Trace.TraceWarning(
+                "Crystal.UI: the High Contrast scheme defines no palette colours, so 'Crystal.Brush.Palette.*' " +
+                "brushes are synthesized from system colours (Neutral shades >= 6 -> WindowText, < 6 -> GrayText, " +
+                "every other hue -> Highlight; see docs/A11Y-FOCUS.md). Define palette colours in a custom scheme " +
+                "to keep distinct hues.");
+        }
 
         private static void CollectHighContrastPaletteBrushes(List<(string Key, SolidColorBrush Brush)> target)
         {

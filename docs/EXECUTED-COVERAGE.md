@@ -111,7 +111,6 @@ LabelPlacement
 ListSortDirectionIndicator
 ListViewAssist
 ListViewItemAssist
-MenuAssist
 NavigationItemSelectedCallback
 NavigationItemSelectedEventArgs
 NavigationItemSelectedEventHandler
@@ -141,7 +140,6 @@ PopupBoxPlacementMode
 PopupEx
 PopupOffsetAxis
 PopupShadowOffsetConverter
-ProgressBarAssist
 PropertyChangeNotifier
 RadioButtonContentPlacement
 RadioButtonSize
@@ -159,7 +157,6 @@ ScrollBarPlacement
 ScrollBarThumbThicknessConverter
 ScrollViewerAssist
 SecondLevelNavigationItem
-ShadowAssist
 Shadows
 Sizes
 SnackbarActionButtonPlacementMode
@@ -179,7 +176,6 @@ TabCloseButtonDisplay
 TabItemClosedEventArgs
 TabItemClosingEventArgs
 TabItemExAutomationPeer
-TabStripScrollViewer
 TagClosingEventArgs
 TagClosingEventHandler
 TagSize

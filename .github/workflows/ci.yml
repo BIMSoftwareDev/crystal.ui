@@ -405,9 +405,9 @@ jobs:
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05); `bump_version.py --check`
           # asserts each literal equals its pinned list length (round-20 F20-OPS-02).
           $expected = @{
-            'test-results-net8'  = 809
-            'test-results-net10' = 809
-            'test-results-net48' = 701
+            'test-results-net8'  = 821
+            'test-results-net10' = 821
+            'test-results-net48' = 713
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {

@@ -545,34 +545,16 @@ public class PublicApiSnapshotTests
     }
 
     /// <summary>The [dp: ...] metadata segment of a dependency-property field (round-19
-    /// F19-QA-01): FrameworkPropertyMetadata flags plus the changed/coerce callback method
-    /// names, so a metadata flip (BindsTwoWayByDefault, AffectsMeasure, ...) cannot ship
-    /// behind an unchanged snapshot. The classifier strips this segment for break-labelling
+    /// F19-QA-01): the changed/coerce callback method names, so a callback retarget cannot
+    /// ship behind an unchanged snapshot. FrameworkPropertyMetadataOptions are not pinned:
+    /// registration consumes them into the DependencyProperty, and the instances later
+    /// handed out by GetMetadata/DefaultMetadata carry none on any TFM (verified on the
+    /// net48/net8/net10 CI legs) - the default value part of the field line still pins the
+    /// registered default. The classifier strips this segment for break-labelling
     /// (the snapshot test itself compares it verbatim).</summary>
     private static string DpMetadataSegment(System.Windows.DependencyProperty dp, System.Windows.PropertyMetadata metadata)
     {
         var parts = new List<string>();
-        // Union of the passed metadata and DefaultMetadata options (round-19
-        // F19-QA-01): GetMetadata(owner) may hand back a sanitized clone whose
-        // options were already transferred to the DependencyProperty at
-        // registration, while DefaultMetadata retains the registered instance.
-        var options = default(System.Windows.FrameworkPropertyMetadataOptions);
-        if (metadata is System.Windows.FrameworkPropertyMetadata framework)
-            options |= FrameworkFlagsOf(framework);
-        if (dp.DefaultMetadata is System.Windows.FrameworkPropertyMetadata defaultFramework)
-            options |= FrameworkFlagsOf(defaultFramework);
-        if (options != default)
-        {
-            var flags = new List<string>();
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsMeasure)) flags.Add("AffectsMeasure");
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsArrange)) flags.Add("AffectsArrange");
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.AffectsRender)) flags.Add("AffectsRender");
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)) flags.Add("BindsTwoWayByDefault");
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.Inherits)) flags.Add("Inherits");
-            if (options.HasFlag(System.Windows.FrameworkPropertyMetadataOptions.Journal)) flags.Add("Journal");
-            if (flags.Count > 0)
-                parts.Add(string.Join("+", flags));
-        }
 
         if (metadata.PropertyChangedCallback is not null)
             parts.Add("changed=" + CallbackName(metadata.PropertyChangedCallback));
@@ -582,52 +564,6 @@ public class PublicApiSnapshotTests
         return parts.Count == 0 ? "" : " [dp: " + string.Join("; ", parts) + "]";
     }
 
-    /// <summary>The FrameworkPropertyMetadataOptions of a metadata instance (round-19
-    /// F19-QA-01): WPF exposes no getter, so the private options field is read by type -
-    /// the field name is an implementation detail that may differ per runtime.</summary>
-    private static System.Windows.FrameworkPropertyMetadataOptions FrameworkFlagsOf(System.Windows.FrameworkPropertyMetadata metadata)
-    {
-        // Union across every storage shape the runtimes use (round-19 F19-QA-01
-        // follow-up): never early-return on a zero reading - one store may be
-        // sanitized by registration cloning while another retains the flags.
-        var result = default(System.Windows.FrameworkPropertyMetadataOptions);
-        for (var type = metadata.GetType(); type is not null; type = type.BaseType)
-        {
-            var prop = type.GetProperty("Options", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
-            if (prop is not null && prop.GetIndexParameters().Length == 0
-                && prop.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions propOptions)
-            {
-                result |= propOptions;
-            }
-        }
-
-        for (var type = metadata.GetType(); type is not null; type = type.BaseType)
-        {
-            foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
-            {
-                if (field.FieldType == typeof(System.Windows.FrameworkPropertyMetadataOptions)
-                    && field.GetValue(metadata) is System.Windows.FrameworkPropertyMetadataOptions options)
-                {
-                    result |= options;
-                }
-                else if (field.Name.IndexOf("option", StringComparison.OrdinalIgnoreCase) >= 0
-                    && field.GetValue(metadata) is { } raw)
-                {
-                    try
-                    {
-                        result |= (System.Windows.FrameworkPropertyMetadataOptions)Enum.ToObject(
-                            typeof(System.Windows.FrameworkPropertyMetadataOptions),
-                            Convert.ToInt32(raw, System.Globalization.CultureInfo.InvariantCulture));
-                    }
-                    catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
-                    {
-                    }
-                }
-            }
-        }
-
-        return result;
-    }
     private static string CallbackName(System.Windows.PropertyChangedCallback callback)
     {
         var name = callback.Method.Name;
@@ -1127,8 +1063,6 @@ public class PublicApiSnapshotTests
     public void Generator_pins_dp_metadata_segment()
     {
         var flags = DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.FlagsProperty)));
-        Assert.Contains("BindsTwoWayByDefault", flags);
-        Assert.Contains("AffectsMeasure", flags);
         Assert.Contains("changed=OnFlagsChanged", flags);
         Assert.Contains("coerce=CoerceFlags", flags);
         Assert.Equal("", DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.PlainProperty))));

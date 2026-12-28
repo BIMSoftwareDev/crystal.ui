@@ -116,7 +116,7 @@ public class DialogEntryPointsTests
             // hundreds of Input turns before the dialog window registers, which
             // starved the close action and hung the net8/net48 hosts (round-19).
             var deadline = DateTime.UtcNow.AddSeconds(20);
-            var timer = new DispatcherTimer(DispatcherPriority.Background)
+            var timer = new DispatcherTimer(DispatcherPriority.Normal)
             {
                 Interval = TimeSpan.FromMilliseconds(50),
             };

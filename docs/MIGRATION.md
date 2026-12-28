@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.41.1" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.41.1** — No action needed: no public API changes. Behaviour is tightened in edge cases only: `ThemeManager.SetTheme` now throws `ArgumentOutOfRangeException` for undefined `CrystalThemeVariant` values instead of silently rendering Light, and `DrawerHost` focus restore falls back to the host when the opener died while a modal drawer was open; projects pinned to 1.41.0 upgrade without code changes.
 - **1.41.0** — Behaviour tightening: `RelayCommand.Execute` now respects `CanExecute` and `RaiseCanExecuteChanged()` is new; `PopupBox` will not open while disabled and closes on disable; negative `Badge` `MaxValue`, negative snackbar durations and non-finite corner radii/content heights are now rejected instead of silently misbehaving — audit bindings that relied on those sentinel values.
 - **1.40.1** — No action needed: PATCH with no public API or behaviour change. Projects pinned to 1.40.0 upgrade without code changes; the release adds High Contrast visual-regression goldens, a one-time trace when HC palette synthesis engages, a reconciled `CrystalThemeKeys` classification table (517), and governance documentation (see `docs/A11Y-FOCUS.md` step 5 for reduced-motion re-creation and the manual-pass log).
 - **1.40.0** — No action needed: no public API removals and no XAML changes. One build change to know about: generated Revit plugin templates now use `LangVersion` 12 for the net8 and Revit 2024 (net48) variants, so the .NET 8 SDK suffices where a .NET 9 SDK was previously required; existing generated projects keep their own csproj and are unaffected unless regenerated.

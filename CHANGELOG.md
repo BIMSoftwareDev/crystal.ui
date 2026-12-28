@@ -18,6 +18,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Documentation and governance records of round 19 slice 19-D: labelling errata and worked MINOR examples in the release checklist (F19-PM-01/02), a conscious stamp-gate re-decision with revisit triggers (F19-PM-03), the pre-push annotated-tag verification step (F19-PM-04), the hotfix path rewritten for newest-only support (F19-PM-05), revisit triggers for the solo/unsigned maintainer risk and the immutable-releases migration (F19-PM-06), a manual-pass log and matched claims scope in `docs/A11Y-FOCUS.md` (F19-A11Y-02), the demo/sample English-only scope statement (F19-A11Y-05), the upstream `Latest` anomaly and the licence-completion basis (F19-UP-02/03) in `docs/UPSTREAM.md` and `NOTICE.md`, and the collision disclosure carried until first publish (F19-UP-01). The manual Windows accessibility pass itself remains a human action on a Windows machine; until it is recorded in the log, Snackbar announcement and real-scheme High Contrast legibility stay unverified by hand.
 - Gate totals now 721 net8.0-windows / 669 net10.0-windows / 646 net48, LogicTests 73; the PERF table was re-recorded from run 52288330707.
 
+- Tag `v1.40.1` points at `a996294`, the Release commit; it was not moved after publication.
+
 ## [1.40.0] — 2026-12-28
 
 ### Changed

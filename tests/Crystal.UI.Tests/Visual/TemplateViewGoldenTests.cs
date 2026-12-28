@@ -53,6 +53,13 @@ public class TemplateViewGoldenTests
                 "Template types failed to load and would be invisible to the golden derivation: " + string.Join(" | ", templateFailures));
             types = ex.Types.Where(t => t is not null).ToArray()!;
         }
+        catch (System.IO.FileNotFoundException)
+        {
+            // GetTypes() surface load failure (round-19): treat as an empty derivation
+            // so the baseline comparison below fails with a readable diff, not a bare
+            // loader exception. Revit-facing types still cannot load outside Revit.
+            types = System.Array.Empty<System.Type>();
+        }
 
         // Widest-predicate enumeration with exclusion pins (round-12 F12-QA-02): a template
         // view in a sub-namespace, without a public parameterless constructor, or deriving a
@@ -62,7 +69,7 @@ public class TemplateViewGoldenTests
         var all = types
             .Where(t => (t.Namespace == "CrystalRevitPlugin"
                          || (t.Namespace?.StartsWith("CrystalRevitPlugin.", StringComparison.Ordinal) ?? false))
-                        && !t.IsAbstract && typeof(FrameworkElement).IsAssignableFrom(t))
+                        && !t.IsAbstract && SafeIsAssignableTo(t, typeof(FrameworkElement)))
             .ToArray();
 
         string[] Names(Func<Type, bool> predicate) => all
@@ -81,6 +88,21 @@ public class TemplateViewGoldenTests
             .ToArray();
 
         Assert.Equal(Baselines.OrderBy(n => n, StringComparer.Ordinal).ToArray(), derived);
+    }
+
+    // Load-safe assignability (round-19 F19-OPS-07 follow-up): resolving the base
+    // chain of a Revit-facing template type throws (Revit API assemblies cannot
+    // load outside Revit) instead of returning false.
+    private static bool SafeIsAssignableTo(System.Type type, System.Type target)
+    {
+        try
+        {
+            return target.IsAssignableFrom(type);
+        }
+        catch (Exception ex) when (ex is System.IO.FileNotFoundException or System.TypeLoadException or System.BadImageFormatException)
+        {
+            return false;
+        }
     }
 
     private static string ToBaselineName(System.Type type)

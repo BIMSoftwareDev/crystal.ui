@@ -97,6 +97,12 @@ namespace Crystal.UI.Controls
             return !double.IsNaN(d) && !double.IsInfinity(d) && d >= 0.0;
         }
 
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var d = (double)value;
+            return !double.IsNaN(d) && !double.IsInfinity(d) && d >= 0.0;
+        }
+
         #endregion IconSize
 
         #region UseKbdShortcut (Inherits)
@@ -153,13 +159,16 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Maximum height of the drop-down list before vertical scrolling appears.
+        /// Must be finite and non-negative; NaN and infinity are refused at set time
+        /// (previously they failed only inside the MaxHeight binding).
         /// </summary>
         public static readonly DependencyProperty MaxDropDownHeightProperty =
             DependencyProperty.RegisterAttached(
                 "MaxDropDownHeight",
                 typeof(double),
                 typeof(MenuAssist),
-                new FrameworkPropertyMetadata(380.0, FrameworkPropertyMetadataOptions.Inherits));
+                new FrameworkPropertyMetadata(380.0, FrameworkPropertyMetadataOptions.Inherits),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets the value of the <c>MaxDropDownHeight</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

@@ -210,7 +210,14 @@ namespace Crystal.UI.Controls
                 "SmoothAnimationDuration",
                 typeof(Duration),
                 typeof(ProgressBarAssist),
-                new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(200))));
+                new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(200))),
+                IsValidDuration);
+
+        // Round-21 F21-CMP-05: Automatic and zero keep their documented no-animation
+        // meaning; a negative duration is rejected at set time instead of silently
+        // disabling the smooth animation.
+        private static bool IsValidDuration(object value)
+            => value is Duration duration && (!duration.HasTimeSpan || duration.TimeSpan >= TimeSpan.Zero);
 
         /// <summary>Gets the value of the <c>SmoothAnimationDuration</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

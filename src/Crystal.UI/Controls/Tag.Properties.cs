@@ -336,7 +336,8 @@ namespace Crystal.UI.Controls
             nameof(IconSize),
             typeof(double),
             typeof(Tag),
-            new PropertyMetadata(12.0));
+            new PropertyMetadata(12.0),
+            IsValidLengthOrAuto);
 
         /// <summary>
         /// Gets or sets the size of the leading icon in device-independent pixels. Default is <c>12</c>.
@@ -346,6 +347,13 @@ namespace Crystal.UI.Controls
         {
             get => (double)GetValue(IconSizeProperty);
             set => SetValue(IconSizeProperty, value);
+        }
+        // Round-21 F21-CMP-07: negative/infinite sizes bound into Width/Height failed
+        // inside the binding; NaN stays accepted as Auto, matching the validated siblings.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
         }
 
         private static readonly DependencyPropertyKey _hasIconForegroundPropertyKey = DependencyProperty.RegisterReadOnly(

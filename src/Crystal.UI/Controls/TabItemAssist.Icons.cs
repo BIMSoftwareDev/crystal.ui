@@ -161,7 +161,8 @@ namespace Crystal.UI.Controls
                 "IconSize",
                 typeof(double),
                 typeof(TabItemAssist),
-                new PropertyMetadata(16.0));
+                new PropertyMetadata(16.0),
+                TabAssist.IsValidLengthOrAuto);
 
         /// <summary>
         /// Gets the value of the <c>IconSize</c> attached property for the specified element.

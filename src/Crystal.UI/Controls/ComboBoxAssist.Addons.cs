@@ -82,7 +82,8 @@ namespace Crystal.UI.Controls
                 "LeadingIconSize",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(16.0));
+                new PropertyMetadata(16.0),
+                IsValidLengthOrAuto);
 
         /// <summary>
         /// Sets the value of the <c>LeadingIconSize</c> attached property.
@@ -105,7 +106,8 @@ namespace Crystal.UI.Controls
                 "ChevronIconSize",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(14.0));
+                new PropertyMetadata(14.0),
+                IsValidLengthOrAuto);
 
         /// <summary>
         /// Sets the value of the <c>ChevronIconSize</c> attached property.
@@ -220,7 +222,8 @@ namespace Crystal.UI.Controls
                 "IconSize",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(16.0, static (d, e) => SetLeadingIconSize(d, (double)e.NewValue)));
+                new PropertyMetadata(16.0, static (d, e) => SetLeadingIconSize(d, (double)e.NewValue)),
+                IsValidLengthOrAuto);
 
         /// <summary>
         /// Sets the value of the <c>IconSize</c> attached property, the alias of <c>LeadingIconSize</c>.
@@ -228,6 +231,13 @@ namespace Crystal.UI.Controls
         /// <param name="element">The element whose attached property value is being set.</param>
         /// <param name="value">The value to set on the attached property.</param>
         public static void SetIconSize(DependencyObject element, double value) => element.SetValue(IconSizeProperty, value);
+        // Round-21 F21-CMP-07: negative/infinite sizes bound into Width/Height failed
+        // inside the binding; NaN stays accepted as Auto, matching the validated siblings.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
         /// <summary>
         /// Gets the value of the <c>IconSize</c> attached property, the alias of <c>LeadingIconSize</c>.
         /// </summary>

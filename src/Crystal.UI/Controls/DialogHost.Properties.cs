@@ -99,7 +99,8 @@ namespace Crystal.UI.Controls
                 nameof(DialogContentUniformCornerRadius),
                 typeof(double),
                 typeof(DialogHost),
-                new PropertyMetadata(12.0));
+                new PropertyMetadata(12.0),
+                IsValidNonNegativeDouble);
 
         /// <summary>Corner radius applied to all four corners of the dialog content; defaults to 12.</summary>
         public double DialogContentUniformCornerRadius
@@ -309,13 +310,27 @@ namespace Crystal.UI.Controls
                 nameof(OverlayOpacity),
                 typeof(double),
                 typeof(DialogHost),
-                new PropertyMetadata(0.5));
+                new PropertyMetadata(0.5),
+                IsValidOpacity);
 
         /// <summary>Opacity of the cover behind the dialog; 0.5 by default.</summary>
         public double OverlayOpacity
         {
             get => (double)GetValue(OverlayOpacityProperty);
             set => SetValue(OverlayOpacityProperty, value);
+        }
+        // Round-21 F21-CMP-06/08: the dialog content radius and the overlay opacity
+        // reject at set time what consumers previously clamped or failed on silently.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
+        private static bool IsValidOpacity(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0 && v <= 1.0;
         }
 
         /// <summary>Identifies the <c>DialogBackground</c> dependency property.</summary>

@@ -22,7 +22,8 @@ namespace Crystal.UI.Controls
                 nameof(UniformCornerRadius),
                 typeof(double),
                 typeof(CrystalDialogBase),
-                new PropertyMetadata(_uniformCornerRadiusDefault));
+                new PropertyMetadata(_uniformCornerRadiusDefault),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Corner radius applied to all four corners of the dialog surface; the theme base radius by default.
@@ -31,6 +32,13 @@ namespace Crystal.UI.Controls
         {
             get => (double)GetValue(UniformCornerRadiusProperty);
             set => SetValue(UniformCornerRadiusProperty, value);
+        }
+        // Round-21 F21-CMP-06: the shared finite non-negative radius validator,
+        // matching ButtonAssist/Card/PopupBox instead of silently zeroing in the binding.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
 
         /// <summary>

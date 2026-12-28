@@ -130,8 +130,12 @@ namespace Crystal.UI.Controls
         /// Identifies the <c>ShadowAnimationDuration</c> attached property: the duration of the darken animation, 180 ms by default, inherited down the visual tree.
         /// </summary>
         public static readonly DependencyProperty ShadowAnimationDurationProperty
-            = DependencyProperty.RegisterAttached(name: "ShadowAnimationDuration", propertyType: typeof(TimeSpan), ownerType: typeof(ShadowAssist), defaultMetadata:
-                new FrameworkPropertyMetadata(defaultValue: new TimeSpan(0, 0, 0, 0, 180), flags: FrameworkPropertyMetadataOptions.Inherits));
+            = DependencyProperty.RegisterAttached(
+                "ShadowAnimationDuration",
+                typeof(TimeSpan),
+                typeof(ShadowAssist),
+                new FrameworkPropertyMetadata(defaultValue: new TimeSpan(0, 0, 0, 0, 180), flags: FrameworkPropertyMetadataOptions.Inherits),
+                IsValidDuration);
 
         /// <summary>
         /// Gets the value of the <c>ShadowAnimationDuration</c> attached property for the specified element.
@@ -147,5 +151,10 @@ namespace Crystal.UI.Controls
         public static void SetShadowAnimationDuration(DependencyObject element, TimeSpan value) => element.SetValue(ShadowAnimationDurationProperty, value);
 
         #endregion ShadowAnimationDurationProperty
+
+        // Round-21 F21-CMP-04: a negative duration surfaced as an invalid-duration
+        // failure at animation time; it is now rejected at set time instead.
+        private static bool IsValidDuration(object value)
+            => value is TimeSpan duration && duration >= TimeSpan.Zero;
     }
 }

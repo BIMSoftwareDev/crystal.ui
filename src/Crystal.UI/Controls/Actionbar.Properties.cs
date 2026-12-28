@@ -80,7 +80,8 @@ namespace Crystal.UI.Controls
                 nameof(SelectionCount),
                 typeof(int),
                 typeof(Actionbar),
-                new PropertyMetadata(0, OnStatusPropertiesChanged));
+                new PropertyMetadata(0, OnStatusPropertiesChanged),
+                IsValidSelectionCount);
 
         /// <summary>Number of selected items shown by the counter of the action bar; the text is built from <c>SelectionStringFormat</c>.</summary>
         public int SelectionCount
@@ -88,6 +89,10 @@ namespace Crystal.UI.Controls
             get => (int)GetValue(SelectionCountProperty);
             set => SetValue(SelectionCountProperty, value);
         }
+        // Round-21 F21-CMP-08: a negative count was silently read as zero by every
+        // consumer; it is rejected at set time instead.
+        private static bool IsValidSelectionCount(object value)
+            => value is int count && count >= 0;
 
         private static object? CoerceSelectionStringFormat(DependencyObject d, object? baseValue)
             => baseValue ?? CrystalStrings.ActionbarSelectionFormat;

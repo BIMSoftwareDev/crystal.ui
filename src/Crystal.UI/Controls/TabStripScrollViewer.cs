@@ -82,7 +82,8 @@ namespace Crystal.UI.Controls
                 nameof(ScrollStep),
                 typeof(double),
                 typeof(TabStripScrollViewer),
-                new PropertyMetadata(160.0));
+                new PropertyMetadata(160.0),
+                IsValidPositiveDouble);
 
         /// <summary>Gets or sets the distance the scroll commands move the viewport by, in device independent pixels; 160 by default.</summary>
         public double ScrollStep
@@ -90,6 +91,10 @@ namespace Crystal.UI.Controls
             get => (double)GetValue(ScrollStepProperty);
             set => SetValue(ScrollStepProperty, value);
         }
+        // Round-21 F21-CMP-08: a non-positive or non-finite step reversed scrolling
+        // or propagated NaN into the scroll offsets; rejected at set time now.
+        private static bool IsValidPositiveDouble(object value)
+            => value is double step && !double.IsNaN(step) && !double.IsInfinity(step) && step > 0.0;
 
         private static readonly DependencyPropertyKey _hasOverflowPropertyKey =
             DependencyProperty.RegisterReadOnly(

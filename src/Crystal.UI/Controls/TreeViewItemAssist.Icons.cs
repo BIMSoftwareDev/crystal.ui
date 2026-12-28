@@ -157,7 +157,16 @@ namespace Crystal.UI.Controls
                 "IconSize",
                 typeof(double),
                 typeof(TreeViewItemAssist),
-                new PropertyMetadata(16.0));
+                new PropertyMetadata(16.0),
+                IsValidLengthOrAuto);
+
+        // Round-21 F21-CMP-07: negative/infinite sizes bound into Width/Height failed
+        // inside the binding; NaN stays accepted as Auto, matching the validated siblings.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
 
         /// <summary>
         /// Gets the value of the <c>IconSize</c> attached property for the specified element.

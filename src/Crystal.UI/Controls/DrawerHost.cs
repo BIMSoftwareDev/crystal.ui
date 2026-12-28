@@ -163,8 +163,17 @@ namespace Crystal.UI.Controls
             CommandBindings.Add(new CommandBinding(ToggleDrawerCommand, ToggleDrawerHandler));
 
             Loaded += OnLoaded;
+            Unloaded += OnUnloaded;
         }
 
+        // Round-21 F21-ARCH-04: advancing every dock token on unload invalidates
+        // completions captured before detach, so DrawerOpened/DrawerClosed cannot
+        // fire on a detached host; the Loaded-time sync settles state on reload.
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            for (var i = 0; i < _drawerAnimationTokens.Length; i++)
+                _drawerAnimationTokens[i]++;
+        }
 
     }
 }

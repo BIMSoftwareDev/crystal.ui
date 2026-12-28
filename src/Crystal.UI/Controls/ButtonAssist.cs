@@ -128,7 +128,8 @@ namespace Crystal.UI.Controls
             "LeadingIconSize",
             typeof(double),
             typeof(ButtonAssist),
-            new FrameworkPropertyMetadata(16d));
+            new FrameworkPropertyMetadata(16d),
+            IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>LeadingIconSize</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>
@@ -196,7 +197,8 @@ namespace Crystal.UI.Controls
             "TrailingIconSize",
             typeof(double),
             typeof(ButtonAssist),
-            new FrameworkPropertyMetadata(16d));
+            new FrameworkPropertyMetadata(16d),
+            IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>TrailingIconSize</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>
@@ -206,6 +208,13 @@ namespace Crystal.UI.Controls
         /// <param name="element">The element whose attached property value is being set.</param>
         /// <param name="value">The value to set.</param>
         public static void SetTrailingIconSize(DependencyObject element, double value) => element.SetValue(TrailingIconSizeProperty, value);
+        // Round-21 F21-CMP-07: negative/infinite sizes bound into Width/Height failed
+        // inside the binding; NaN stays accepted as Auto, matching the validated siblings.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
 
         /// <summary>Identifies the <c>TrailingIconMargin</c> attached property.</summary>
         public static readonly DependencyProperty TrailingIconMarginProperty = DependencyProperty.RegisterAttached(

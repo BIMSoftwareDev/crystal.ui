@@ -140,7 +140,8 @@ namespace Crystal.UI.Controls
                 nameof(MaxToastWidth),
                 typeof(double),
                 typeof(Snackbar),
-                new PropertyMetadata(420d));
+                new PropertyMetadata(420d),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Largest width of the notification, in device-independent pixels. 420 by default.
@@ -159,7 +160,8 @@ namespace Crystal.UI.Controls
                 nameof(MinToastWidth),
                 typeof(double),
                 typeof(Snackbar),
-                new PropertyMetadata(280d));
+                new PropertyMetadata(280d),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Smallest width of the notification, in device-independent pixels. 280 by default.
@@ -168,6 +170,13 @@ namespace Crystal.UI.Controls
         {
             get => (double)GetValue(MinToastWidthProperty);
             set => SetValue(MinToastWidthProperty, value);
+        }
+        // Round-21 F21-CMP-08: negative/non-finite toast widths bound into
+        // MinWidth/MaxWidth failed inside the binding; rejected at set time now.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
 
         #endregion Kind, Appearance, Placement, SlideDirection & Geometry

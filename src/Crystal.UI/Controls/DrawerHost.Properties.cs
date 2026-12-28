@@ -42,7 +42,8 @@ namespace Crystal.UI.Controls
                 nameof(OpenDuration),
                 typeof(Duration),
                 typeof(DrawerHost),
-                new PropertyMetadata(new Duration(_defaultOpenTimeSpan)));
+                new PropertyMetadata(new Duration(_defaultOpenTimeSpan)),
+                IsValidDuration);
 
         /// <summary>Identifies the <c>CloseDuration</c> dependency property.</summary>
         public static readonly DependencyProperty CloseDurationProperty =
@@ -50,7 +51,14 @@ namespace Crystal.UI.Controls
                 nameof(CloseDuration),
                 typeof(Duration),
                 typeof(DrawerHost),
-                new PropertyMetadata(new Duration(_defaultCloseTimeSpan)));
+                new PropertyMetadata(new Duration(_defaultCloseTimeSpan)),
+                IsValidDuration);
+
+        // Round-21 F21-CMP-05: a negative duration silently meant instant; Automatic
+        // stays allowed (the fallback resolver maps it) and zero is a legitimate
+        // instant request.
+        private static bool IsValidDuration(object value)
+            => value is Duration duration && (!duration.HasTimeSpan || duration.TimeSpan >= TimeSpan.Zero);
 
         private static readonly DependencyPropertyKey _isAnyDrawerOpenPropertyKey =
             DependencyProperty.RegisterReadOnly(

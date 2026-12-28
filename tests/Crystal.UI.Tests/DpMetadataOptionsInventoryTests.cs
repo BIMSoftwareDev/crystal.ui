@@ -26,6 +26,25 @@ public class DpMetadataOptionsInventoryTests
     {
         var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
         var found = new List<string>();
+        // Compile-time constants are literals for the construction accounting below
+        // (round-21 F21-QA-06 follow-up): a const field used as a metadata default
+        // (DefaultUniformCornerRadius and kin, possibly declared in a sibling file)
+        // carries no variable spelling.
+        var constNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            foreach (Match decl in Regex.Matches(StripComments(File.ReadAllText(file)), @"\bconst\s+[\w<>\[\]]+\s+(\w+)\s*="))
+            {
+                constNames.Add(decl.Groups[1].Value);
+            }
+        }
+
         foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -109,7 +128,7 @@ public class DpMetadataOptionsInventoryTests
                 var suspicious = new List<string>();
                 foreach (Match ident in Regex.Matches(args, @"(?<![\w.])[A-Za-z_]\w*"))
                 {
-                    if (ident.Value is not ("true" or "false" or "null"))
+                    if (ident.Value is not ("true" or "false" or "null") && !constNames.Contains(ident.Value))
                     {
                         suspicious.Add(ident.Value);
                     }

@@ -640,7 +640,12 @@ namespace Crystal.UI.Controls
                 }
                 finally
                 {
-                    _isSyncingMouseCapture = false;
+                    // LostMouseCapture may be dispatched after this call returns
+                    // (input staging), so clear the guard on Background instead
+                    // of synchronously: Input-priority dispatch runs first.
+                    Dispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        new Action(() => _isSyncingMouseCapture = false));
                 }
             }
         }

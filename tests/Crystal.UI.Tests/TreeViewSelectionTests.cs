@@ -193,9 +193,12 @@ public class TreeViewSelectionTests
 
             rootAContainer!.IsExpanded = true;
             rootBContainer!.IsExpanded = true;
+            treeA.UpdateLayout();
+            treeB.UpdateLayout();
             PumpUntil(
                 () => (childAContainer = treeA.ItemContainerGenerator.ContainerFromItem(childA) as TreeViewItem) is not null,
-                "tree A child container is realized");
+                "tree A child container is realized",
+                () => $"rootAExpanded={rootAContainer!.IsExpanded} rootAGen={rootAContainer.ItemContainerGenerator.Status} rootAItems={rootAContainer.Items.Count} childA={(treeA.ItemContainerGenerator.ContainerFromItem(childA) is null ? "none" : "ok")} rootBExpanded={rootBContainer!.IsExpanded}");
             PumpUntil(
                 () => (childBContainer = treeB.ItemContainerGenerator.ContainerFromItem(childB) as TreeViewItem) is not null,
                 "tree B child container is realized");

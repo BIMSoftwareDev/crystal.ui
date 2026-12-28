@@ -1435,7 +1435,9 @@ public class Slice16ComponentTests
                     "click mode captures the mouse while open");
 
                 box.PopupMode = PopupBoxPopupMode.MouseOver;
-                Assert.False(ReferenceEquals(Mouse.Captured, box), "switching away from click mode releases the capture");
+                PumpUntil(
+                    () => !ReferenceEquals(Mouse.Captured, box),
+                    "switching away from click mode releases the capture");
                 Assert.True(box.IsPopupOpen, "the popup is still open for the switch back");
 
                 box.PopupMode = PopupBoxPopupMode.Click;

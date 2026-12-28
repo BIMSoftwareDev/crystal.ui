@@ -27,6 +27,24 @@ SERVED = b"fixture package bytes served by the stubbed nuget.org\n"
 OTHER = b"different fixture bytes entirely\n"
 
 
+def _find_bash():
+    # On Windows the PATH `bash` is usually the WSL shim, which fails when no distro is
+    # installed (observed in CI, round-18 slice 18-B release run); the pwsh-parse job is
+    # Windows, so resolve Git Bash explicitly there and fall back to a non-System32 bash.
+    if os.name == "nt":
+        for candidate in ("C:/Program Files/Git/bin/bash.exe", "C:/Program Files/Git/usr/bin/bash.exe"):
+            if Path(candidate).exists():
+                return candidate
+        found = shutil.which("bash")
+        if found and "system32" not in found.lower():
+            return found
+        return None
+    return shutil.which("bash")
+
+
+BASH_EXE = _find_bash()
+
+
 def _read_lines(rel: str) -> list[str]:
     return (ROOT / rel).read_text(encoding="utf-8-sig").splitlines()
 
@@ -97,7 +115,7 @@ esac
 """
 
 
-@unittest.skipUnless(shutil.which("bash"), "bash not available")
+@unittest.skipUnless(BASH_EXE, "bash not available")
 class PublishBashBindingReplayTests(unittest.TestCase):
     def _run(self, *, served, sidecar_for, local):
         with tempfile.TemporaryDirectory() as td:
@@ -117,9 +135,9 @@ class PublishBashBindingReplayTests(unittest.TestCase):
             env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
             env["TAG"] = "v" + VERSION
             env["STUB_VERSION"] = VERSION
-            env["STUB_DIR"] = str(case_dir)
+            env["STUB_DIR"] = str(case_dir).replace(chr(92), "/")
             result = subprocess.run(
-                ["bash", "-c", _extract_bash_snippet()],
+                [BASH_EXE, "-c", _extract_bash_snippet()],
                 cwd=str(case_dir), env=env, capture_output=True, text=True, timeout=120)
             try:
                 Path(f"/tmp/{IDS[0]}.{VERSION}.nupkg").unlink()
@@ -168,7 +186,7 @@ class CiPwshBindingReplayTests(unittest.TestCase):
             harness.write_text(PWSH_HARNESS.replace("__SNIPPET__", _extract_pwsh_snippet()), encoding="utf-8")
             env = dict(os.environ)
             env["STUB_VERSION"] = VERSION
-            env["STUB_DIR"] = str(case_dir)
+            env["STUB_DIR"] = str(case_dir).replace(chr(92), "/")
             return subprocess.run(
                 ["pwsh", "-NoProfile", "-File", str(harness)],
                 cwd=str(case_dir), env=env, capture_output=True, text=True, timeout=180)

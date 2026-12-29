@@ -81,6 +81,25 @@ def main() -> int:
         text = (comp.get('copyright') or '') + ' ' + (comp.get('description') or '')
         for bit in expected_copyright_bits[ref]:
             assert bit in text, f"SBOM component {ref} copyright missing {bit!r}"
+    # First-party licence pins (round-21 F21-OPS-06/F21-UP-03): the library and the metadata
+    # root derive from the packed nuspec expression (single id OR one compound expression);
+    # Templates carries the packed Templates nuspec licence. A dropped first-party licence
+    # must fail verification, not ride the generation-time derivation silently.
+    _library_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui@{version}"
+    _templates_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{version}"
+    _first_party = {
+        'root-component': sbom.get('metadata', {}).get('component', {}) or None,
+        _library_ref: by_ref.get(_library_ref),
+        _templates_ref: by_ref.get(_templates_ref),
+    }
+    for _ref, _comp in _first_party.items():
+        assert _comp is not None, f"SBOM first-party component {_ref} missing"
+        _ids = {(e.get('license') or {}).get('id') for e in _comp.get('licenses', [])}
+        _exprs = {(e.get('expression') or '') for e in _comp.get('licenses', []) if e.get('expression')}
+        if _ref == _templates_ref:
+            assert (_ids == {'MIT'} and not _exprs) or _exprs == {'MIT'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT (F21-UP-03)"
+        else:
+            assert (_ids == {'MIT', 'ISC', 'OFL-1.1'} and not _exprs) or _exprs == {'MIT AND ISC AND OFL-1.1'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT AND ISC AND OFL-1.1 (F21-UP-03)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             continue

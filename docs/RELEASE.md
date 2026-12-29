@@ -28,32 +28,41 @@ The version is the single source of truth in the csprojs; the tag must match it.
    "Needs review" to "Minor" that consumers match on) — peer-output changes (automation names,
    announced text), command-execution changes (when a command runs relative to events), and emitted
    string literals other code matches on are MINOR even when the diff is XAML- or template-only. Those
-   releases are tagged and are not relabelled; the examples apply prospectively.
+   releases are tagged and are not relabelled; the examples apply prospectively. Round-21 F21-PM-01 errata (tagged releases are not relabelled;
+    precedent only negatively): 1.41.1 tightened `ThemeManager.SetTheme` to throw
+    `ArgumentOutOfRangeException` for undefined variants, and 1.41.4 changed template LangVersion
+    precedence (revit2027 under combined flags) and unknown-severity rendering (Neutral) — both
+    consumer-observable and MINOR-shaped under the forward rule, shipped as PATCH with no
+    documented-behaviour justification recorded. Forward rule: a PATCH carrying a validation
+    tightening or a template precedence/generated-shape change must name, in its release notes, the
+    documented behaviour it restores; with no such citation it bumps MINOR.
    Analyzer-pin duty (round-19 F19-OPS-08, settled round-20 F20-OPS-04): Dependabot does not
    rewrite the `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props`
    (the dependency-graph snapshots API answers 404 for this repo, so no manifest proof
    exists; the pin is manual-only by design). At each release, check nuget.org for a newer
    analyzer version and bump the pin manually if one exists; do not assume a Dependabot PR
-   will come.
+   will come. Check the flat-container index (`https://api.nuget.org/v3-flatcontainer/microsoft.visualstudio.threading.analyzers/index.json`) and record the outcome in this release's CHANGELOG bullets (round-21 F21-PM-07): `Analyzer pin checked against the nuget.org flat-container, stays <pin>` (or the bump itself) — 'checked, current' must be distinguishable from 'never checked'.
 3. Bump the version: `python3 tools/bump_version.py X.Y.Z` sets `<Version>` in both csprojs, the
    template's pinned `PackageReference`, the sample pins (csproj and README), the MIGRATION fork
    pin and the demo announcement strings, and dates the `[Unreleased]` section with today's date
-   (the notes move under the new heading; `[Unreleased]` starts empty). Publish-or-pause for MINOR trains past the counter (see "Publish-or-pause decision" below): publish to nuget.org or land this train's stamp and waiver in this commit, before tagging; PATCH-only releases on the current train need neither (round-18 F18-PM-02).
-4. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line as the FIRST bullet under
+   (the notes move under the new heading; `[Unreleased]` starts empty). Publish-or-pause for a MINOR train past the 12-train decision point must land in the bump commit, before tagging (round-21 F21-PM-03), in one of two shapes:
+   - Publish (owner action, not a commit content): the `BIMSoftwareDev` owner creates `NUGET_API_KEY`, unsets the `ALLOW_UNPUBLISHED_RELEASE` repository variable, pushes (manually or via the next tag's `pack-publish`), verifies both package ids live on nuget.org, and the bump commit lands the `published` stamp line citing the publish run id (`run <id>`) — see "Publish-or-pause decision" below.
+   - Re-forgiven (the commit-local branch): land all of the stamp line (with the computed consecutive count), the dated waiver line, an updated fact sentence (`unpublished trains since 1.19.0 (the fact): N` recounts the re-forgiven stamps — `--check` asserts it), the decision-paragraph range/mix sentence updated to the new count (trains covered, plus the retroactive-vs-contemporaneous split: 6 retroactive 1.19.0-1.24.0 and the rest contemporaneous), and — from train #25 or 2027-06-28 onward, the count trigger having already fired — a dated `Trigger review` line. PATCH-only releases on the current train need neither (round-18 F18-PM-02).
+4. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
+   it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
+   release whose summary file is missing, so there is no fallback body. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only (F13-DOCS-06). Format (round-21 F21-PM-05): a plain paragraph with no `#` heading (the headed 1.41.6/1.41.7 files stand as shipped — do not clone their format), UTF-8 without BOM.
+5. Add the MIGRATION walkthrough bullet: one `- **X.Y.Z** — ...` line as the FIRST bullet under
    "What each release changed (newest first)" in `docs/MIGRATION.md` (consumer-facing: what a
    project pinned to the previous version must know). Re-run `python3 tools/bump_version.py --check`
-   now and require it green — it fails a dated release whose version (or any earlier released
+   now — after both this bullet and the step-4 summary exist — and require it green — it fails a dated release whose version (or any earlier released
    version from 1.3.0 upward) has no bullet; versions before 1.3.0 predate the walkthrough
    and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file. Draft the bullet from the release's CHANGELOG `### Breaking` / `### Changed` / `### Removed` headings explicitly, so consumer-visible items are not undercounted (F13-PM-07).
    Draft absolutes ("no XAML/behavior change") only after checking the slice's `src/` diff for theme-XAML or trace/output touches (round-20 F20-PM-06).
-5. Create `docs/releases/X.Y.Z.md` with the human summary (a short paragraph; the pack job prepends
-   it to the release body). Do this now, with the bump: `bump_version.py --check` fails a dated
-   release whose summary file is missing, so there is no fallback body. Summaries exist from 1.6.0 onward; earlier releases are documented in CHANGELOG.md only (F13-DOCS-06).
 6. Commit on `develop`, push, and watch the `Build and test (Windows)` aggregator. Green
    means: the `Build` job (contrast/icons/tokens/components/NuGet-readme checks,
    `bump_version.py --check`, locked restore, the plain-net8.0 LogicTests with their
    pinned-name gate, full build, vulnerability scan), the `Logic tests (Linux)` job (the
-   same LogicTests on ubuntu-latest), all three per-TFM test legs (`Test gates`: trx
+   same LogicTests on ubuntu-24.04 (pinned)), all three per-TFM test legs (`Test gates`: trx
    counters, per-TFM test totals, pinned test-name lists, per-leg line coverage floors)
    and template smoke. LogicTests also run locally on any OS:
    `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
@@ -85,7 +94,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    snapshot test produced one, so on a green leg the committed snapshot already matches
    and stands as-is. The harvest commit touches
    docs/lists/snapshot only — no `src/` or test-source change, or the currency guard
-   fails again — then push and require a green aggregator (step 6). If a slice touched
+   fails again — then push and require a green aggregator (step 6). Harvests and PERF re-records must land within the 14-day artifact retention window of the cited run or its per-leg artifacts expire (round-21 F21-OPS-08). If a slice touched
    no perf inputs, say why no re-record was needed in the release commit message.
 
 8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,

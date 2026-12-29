@@ -40,7 +40,8 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
                   third_party=THIRD_PARTY, extra_asset=False, corrupt_lib_digest=False,
                   corrupt_sbom_hash=False, duplicate_file_component=False,
                   extra_file_component=False, missing_downloaded=False,
-                  drop_third_party_licence=False, drop_third_party_copyright=False) -> None:
+                  drop_third_party_licence=False, drop_third_party_copyright=False,
+                  drop_first_party_licence=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     payloads = {
@@ -86,7 +87,19 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
         return node
 
     third = [_third(ref) for ref in sorted(third_party)]
-    sbom = {'components': file_components + third}
+    library_node = {'type': 'library', 'bom-ref': f"pkg:nuget/bimsoftwaredev.crystal.ui@{VERSION}",
+                    'name': 'BIMSoftwareDev.Crystal.UI',
+                    'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}
+    templates_node = {'type': 'library', 'bom-ref': f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{VERSION}",
+                      'name': 'BIMSoftwareDev.Crystal.UI.Templates',
+                      'licenses': [{'license': {'id': 'MIT'}}]}
+    if drop_first_party_licence:
+        library_node['licenses'] = [{'expression': 'MIT AND ISC'}]
+        templates_node['licenses'] = []
+    sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
+                                       'name': 'BIMSoftwareDev.Crystal.UI',
+                                       'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
+            'components': file_components + third + [library_node, templates_node]}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
     if corrupt_lib_digest:
@@ -135,6 +148,13 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(third_party=THIRD_PARTY - {'third-party/inter-font'})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('third-party', result.stderr)
+
+    def test_dropped_first_party_licence_fails(self):
+        # Round-21 F21-UP-03: a truncated library expression and a licence-less
+        # Templates component must fail verification, not ride derivation.
+        result = self.run_case(drop_first_party_licence=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F21-UP-03', result.stdout + result.stderr)
 
     def test_dropped_third_party_licence_fails(self):
         result = self.run_case(drop_third_party_licence=True)

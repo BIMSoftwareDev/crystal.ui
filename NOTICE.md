@@ -38,8 +38,8 @@ artifact the site distributes), replace `src/Crystal.UI/Themes/Resources/Icons.j
 maintain the `PackIconKind` enum by hand (1,540 members today) so its members match the new icon
 names — the `[Description]` values are the JSON keys — and review the public-API snapshot diff
 and goldens like any other change. The SBOM identifier follows the new content automatically.
-Icons Lucide carried over from Feather keep the Feather MIT licence (Cole Bemis); Lucide
-additions and modifications are ISC — which is why the table row above names both licences and
+Icons Lucide carried over from Feather keep the Feather MIT license (Cole Bemis); Lucide
+additions and modifications are ISC — which is why the table row above names both licenses and
 both copyrights for the one merged component.
 
 UI mechanics in this fork are inspired by shadcn/ui and Material Design patterns, and the palette

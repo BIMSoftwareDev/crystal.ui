@@ -381,6 +381,19 @@ class HelperTests(unittest.TestCase):
         self.assertIsNone(bv._step_kind((1, 31, 0), (1, 33, 0)))
         self.assertIsNone(bv._step_kind((1, 33, 0), (1, 33, 0)))
 
+    def test_golden_topology_problems(self):
+        # Round-21 F21-DOCS-01: the PERF intro counts must match the enumeration.
+        self.assertEqual(bv._golden_topology_problems("The 21 scene goldens and 70 non-scene goldens per set", 21, 70), [])
+        self.assertEqual(bv._golden_topology_problems("The 8 scene goldens and 42 page goldens", 21, 70), ["scene-count", "non-scene-count"])
+
+    def test_licence_spelling_problems(self):
+        # Round-21 F21-DOCS-03: British licence noun flagged, license/licensed clean.
+        problems = bv._licence_spelling_problems({
+            "NOTICE.md": "MIT licence (Cole Bemis)\nAll license text here\nLicensed under the MIT license\n",
+            "docs/MIGRATION.md": "library licences derived\n",
+        })
+        self.assertEqual(problems, ["NOTICE.md:1", "docs/MIGRATION.md:1"])
+
     def test_errata_document_problems_complete(self):
         # Round-21 F21-CON-07: keys named in the bullets and in the release notes.
         problems = bv._errata_document_problems(
@@ -546,6 +559,7 @@ class HelperTests(unittest.TestCase):
             "src/Crystal.UI.Demo/ViewModels/SnackbarViewModel.cs",
             "src/Crystal.UI.Demo/Views/CardView.xaml", "src/Crystal.UI.Demo/Views/DialogHostView.xaml",
             "src/Crystal.UI/", "src/Crystal.UI/Crystal.UI.csproj", "src/Crystal.UI/Themes",
+            "tests/Crystal.UI.Tests/VisualBaselines",  # F21-DOCS-01 golden-topology enumeration reads the clone tree
             "templates/Crystal.UI.Templates.csproj",
             "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj", "tests/Crystal.UI.TemplateHost/",
             "tests/Crystal.UI.Tests/", "tests/Crystal.UI.Tests/PublicApi.snapshot.txt",
@@ -773,6 +787,15 @@ class CheckEndToEndTests(unittest.TestCase):
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Waiver for 1.44.0', result.stdout + result.stderr)
+
+    def test_missing_historical_summary_fails(self):
+        # Round-21 F21-PM-04: deleting an older release summary must fail --check
+        # even though only the current version's summary was gated before.
+        root = self._case_copy('missingsummary')
+        (root / 'docs/releases/1.43.0.md').unlink()
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('1.43.0', result.stdout + result.stderr)
 
     def test_short_migration_bullet_fails(self):
         root = self._case_copy('shortmig')

@@ -878,6 +878,25 @@ def _errata_may_carry(api_breaking: bool, major: int) -> bool:
     return major != 1 or not api_breaking
 
 
+def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count: int) -> list:
+    """PERF.md golden-topology counts vs the enumerated baseline tree (F21-DOCS-01)."""
+    problems = []
+    if f"{scene_count} scene" not in perf_text:
+        problems.append("scene-count")
+    if f"{non_scene_count} non-scene" not in perf_text:
+        problems.append("non-scene-count")
+    return problems
+
+
+_LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
+
+
+def _licence_spelling_problems(texts: dict) -> list:
+    """British 'licence' noun sites in living consumer docs (round-21 F21-DOCS-03)."""
+    return [f"{name}:{lineno}" for name, text in texts.items()
+            for lineno, line in enumerate(text.splitlines(), 1) if _LICENCE_SPELLING_RE.search(line)]
+
+
 def _errata_document_problems(keys, errata_body, removed_body, notes_text) -> list:
     """Missing dead-XAML-token errata documentation (round-21 F21-CON-07).
 
@@ -1085,6 +1104,24 @@ def check() -> int:
         _extra = sorted(v for v in _bullet_set if v >= (1, 3, 0) and v not in _required)
         if _extra:
             print(f"docs/MIGRATION.md walkthrough carries bullets for unreleased versions: {', '.join('.'.join(str(p) for p in v) for v in _extra)} (F15-PM-08): bullets track CHANGELOG sections and merged tags only")
+            ok = False
+        _summary_missing = []
+        for _v in sorted(v for v in _released if v >= (1, 6, 0)):
+            _vtext = '.'.join(str(p) for p in _v)
+            _sp = ROOT / "docs" / "releases" / f"{_vtext}.md"
+            if not _sp.exists() or len(_sp.read_text(encoding="utf-8-sig").strip()) < 40:
+                _summary_missing.append(_vtext)
+        if _summary_missing:
+            print(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
+            ok = False
+        _licence_texts = {}
+        for _rel in ("NOTICE.md", "docs/MIGRATION.md"):
+            _lp = ROOT / _rel
+            if _lp.exists():
+                _licence_texts[_rel] = _lp.read_text(encoding="utf-8-sig")
+        _licence_problems = _licence_spelling_problems(_licence_texts)
+        if _licence_problems:
+            print(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
             ok = False
         _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
         if _cur_tail and len(_cur_tail) < 120:
@@ -1739,6 +1776,13 @@ def check() -> int:
             print(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
             ok = False
 
+    _vb_root = ROOT / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+    _scene_count = len(list(_vb_root.glob("*.png"))) if _vb_root.is_dir() else -1
+    _non_scene_count = (sum(len(list(_d.glob("*.png"))) for _d in _vb_root.iterdir() if _d.is_dir() and _d.name != "net10") if _vb_root.is_dir() else -1)
+    for _code in _golden_topology_problems(perf, _scene_count, _non_scene_count):
+        print(f"docs/PERF.md golden-topology drift (F21-DOCS-01): {_code} - the intro sentence must quote the enumerated counts ({_scene_count} scene, {_non_scene_count} non-scene per set) from tests/Crystal.UI.Tests/VisualBaselines")
+        ok = False
+
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
@@ -1883,7 +1927,7 @@ def bump(new_version: str) -> int:
     CHANGELOG.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
     print(f"version set to {new_version}; CHANGELOG section '## [{new_version}] — {today}' opened")
-    print(f"next: the notes moved under the new heading \u2014 create docs/releases/{new_version}.md with the human summary, commit, tag v{new_version}")
+    print(f"next: follow docs/RELEASE.md steps 4-10 for {new_version} (summary file, MIGRATION bullet, green --check, commit, tag v{new_version})")
     return 0
 
 

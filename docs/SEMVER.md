@@ -48,7 +48,7 @@ naming only the version does not disambiguate library vs template experience —
 file type. Theme XAML and test-only diffs that change rendered visuals are behavior changes — 1.8.1
 shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as a PATCH under a
 "guards/internal" label; under the forward rule above that was a MINOR. Before bumping a PATCH, ask
-whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR.
+whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR. Round-21 F21-PM-01 adds two further worked mislabels (tagged, not relabelled): 1.41.1's `ThemeManager.SetTheme` validation tightening (undefined variants now throw) and 1.41.4's template precedence/severity-rendering changes shipped as PATCH with no documented-behaviour justification — validation tightenings and template precedence/generated-shape changes are MINOR unless the release notes name the documented behaviour restored (see `docs/RELEASE.md` step 2).
 
 Detector counts never label a train (round-20 F20-PM-05): the snapshot classifier's additions/removals are evidence for step 2 of `docs/RELEASE.md`, not the label itself — name the consumer-observable item(s) that justify the bump (1.39.0: rendered shadow masks and bounded geometry-cache memory; 1.40.0: generated template shape and emitted validation copy). The 1.39.0/1.40.0 records that cite classifier counts as the reason for their labels are superseded by this paragraph; the shipped labels stand.
 

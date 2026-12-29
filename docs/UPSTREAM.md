@@ -30,8 +30,13 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 ## If upstream revives
 
 1. Fetch it (`git remote add upstream https://github.com/andreev777/Crystal.UI` if the remote is
-   missing, then `git fetch upstream --tags`) and diff against the baseline tag:
-   `git diff upstream-v1.0.0..upstream/main --stat`. Also check upstream tags/releases and the `Crystal.UI` nuget package versions for anything the branch diff would miss.
+   missing, then widen the fetch and pin the remote read-only). Fetch every branch, not just `main`
+   (round-21 F21-UP-02): `git fetch upstream '+refs/heads/*:refs/remotes/upstream/*' --tags`, and diff
+   every upstream branch (plus any open upstream PR head) against the baseline tag, e.g.
+   `git diff upstream-v1.0.0..upstream/main --stat` per branch. Also check upstream tags/releases and the
+   `Crystal.UI` nuget package versions for anything the branch diff would miss. Make the remote
+   push-proof at setup: `git remote set-url --push upstream https://invalid.invalid/upstream-push-disabled`
+   (a non-routable placeholder) so a stray push can never land upstream.
    Review any `LICENSE.txt` delta explicitly before syncing (attribution terms ride along with code).
 2. Cherry-pick only isolated fixes, one at a time, onto `develop` (never directly onto `main`), with the usual guards (public-API snapshot diff
    review, goldens, CI green). Never merge upstream wholesale — the fork's token system, tests and
@@ -39,7 +44,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 3. After a sync lands, move the baseline tag deliberately (record the sync in `CHANGELOG.md` and
    the audit progress first), then recreate it annotated and force-push the move (record the sync in the commit message):
    `git tag -d upstream-v1.0.0 && git tag -a upstream-v1.0.0 <new-base> -m "Upstream baseline: <upstream-ref> (<short-sha>)" && git push -f origin upstream-v1.0.0`.
-   Verify the move landed before continuing: `git ls-remote origin upstream-v1.0.0` must print the new base sha with the `^{}` peeled suffix — a rejected or interrupted force-push otherwise leaves the local baseline tag silently diverged from `origin` and the next sync diffs against the wrong base (round-20 F20-UP-07). The tag move lands in the same commit as the "last checked" date update below.
+   Verify the move landed before continuing: `git ls-remote origin "refs/tags/upstream-v1.0.0^{}"` must print exactly one peeled line whose sha equals `<new-base>` — a rejected or interrupted force-push otherwise leaves the local baseline tag silently diverged from `origin` and the next sync diffs against the wrong base (round-20 F20-UP-07). The tag move lands in the same commit as the "last checked" date update above.
    An annotated tag keeps a peeled-ref audit trail a lightweight move loses.
 
 Fork PRs #3 and #4 to upstream were opened during the early rounds and withdrawn/closed without
@@ -47,7 +52,7 @@ review (2026-12); no upstream PR is open and none is planned by default (see the
 
 ## Maintainers
 
-The bus factor is currently one (round-6 F6-UP-05): all commits are by BIMSoftwareDev and unsigned
+The bus factor is currently one (round-6 F6-UP-05): all commits since the `db199fa` baseline are by BIMSoftwareDev and unsigned
 (no signing key configured). A second maintainer with push access is the real fix, not a document —
 until then, the `main`/`develop` rulesets (required checks, admin bypass) and the CI gates are the
 guardrail.

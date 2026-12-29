@@ -1745,42 +1745,6 @@ public class Slice16ComponentTests
         });
     }
 
-    /// <summary>Round-19 F19-CMP-01: the never-effective ExpanderAssist motion
-    /// properties are obsolete with a 2.0 removal promise; defaults unchanged.</summary>
-    [Fact]
-    public void ExpanderAssist_motion_properties_are_obsolete_with_removal_in_2_0()
-    {
-        StaRunner.Run(() =>
-        {
-            var isAnimated = typeof(ExpanderAssist).GetField("IsAnimatedProperty", BindingFlags.Public | BindingFlags.Static);
-            var animationDuration = typeof(ExpanderAssist).GetField("AnimationDurationProperty", BindingFlags.Public | BindingFlags.Static);
-            Assert.NotNull(isAnimated);
-            Assert.NotNull(animationDuration);
-
-            foreach (var field in new[] { isAnimated!, animationDuration! })
-            {
-                var attribute = field.GetCustomAttribute<ObsoleteAttribute>();
-                Assert.NotNull(attribute);
-                Assert.Contains("Removal in 2.0", attribute!.Message);
-            }
-
-            foreach (var name in new[] { "GetIsAnimated", "SetIsAnimated", "GetAnimationDuration", "SetAnimationDuration" })
-            {
-                var method = typeof(ExpanderAssist).GetMethod(name, BindingFlags.Public | BindingFlags.Static);
-                Assert.NotNull(method);
-                var attribute = method!.GetCustomAttribute<ObsoleteAttribute>();
-                Assert.NotNull(attribute);
-                Assert.Contains("Removal in 2.0", attribute!.Message);
-            }
-
-            var element = new Border();
-            Assert.True((bool)element.GetValue((DependencyProperty)isAnimated!.GetValue(null)!));
-            Assert.Equal(
-                new Duration(TimeSpan.FromMilliseconds(200)),
-                (Duration)element.GetValue((DependencyProperty)animationDuration!.GetValue(null)!));
-        });
-    }
-
 }
 
 /// <summary>Round-19 F19-ARCH-02 fact helper: counts InitItems passes.</summary>

@@ -263,40 +263,6 @@ public class Slice15DComponentTests
     }
 
 #pragma warning disable CS0618 // The obsolete numeric converters are the subject of F15-I18N-03.
-    [Fact]
-    public void NotZeroConverter_reads_numbers_with_the_supplied_culture()
-    {
-        var converter = new NotZeroConverter();
-        var de = CultureInfo.GetCultureInfo("de-DE");
-
-        Assert.Equal(true, converter.Convert("1,5", typeof(object), null, de));
-        Assert.Equal(false, converter.Convert("0,0", typeof(object), null, de));
-        Assert.Equal(true, converter.Convert(1.5, typeof(object), null, de));
-        Assert.Equal(true, converter.Convert("1.5", typeof(object), null, CultureInfo.InvariantCulture));
-        Assert.Null(converter.Convert(true, typeof(object), null, de));
-    }
-
-    [Fact]
-    public void MathMultipleConverter_reads_numbers_with_the_supplied_culture()
-    {
-        var converter = new MathMultipleConverter { Operation = MathOperation.Multiply };
-        var de = CultureInfo.GetCultureInfo("de-DE");
-
-        var result = converter.Convert(new object[] { "1,5", 2.0 }, typeof(double), null, de);
-
-        Assert.Equal(3.0, result);
-    }
-
-    [Fact]
-    public void PointValueConverter_reads_numbers_with_the_supplied_culture()
-    {
-        var converter = new PointValueConverter();
-        var de = CultureInfo.GetCultureInfo("de-DE");
-
-        var result = converter.Convert(new object[] { "1,5", "2,5" }, typeof(double), null, de);
-
-        Assert.Equal(new Point(1.5, 2.5), result);
-    }
 #pragma warning restore CS0618
 
     [Fact]

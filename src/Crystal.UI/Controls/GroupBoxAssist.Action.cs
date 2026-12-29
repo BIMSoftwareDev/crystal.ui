@@ -168,37 +168,6 @@ namespace Crystal.UI.Controls
             => element.SetValue(IsHeaderDividerVisibleProperty, value);
 
         /// <summary>
-        /// Identifies the obsolete attached property that mirrors <c>IsHeaderDividerVisible</c>.
-        /// </summary>
-        [Obsolete("Use IsHeaderDividerVisible for consistency with Card. Removal in 2.0.")]
-        public static readonly DependencyProperty ShowUnderlineProperty =
-            DependencyProperty.RegisterAttached(
-                "ShowUnderline",
-                typeof(bool),
-                typeof(GroupBoxAssist),
-                new FrameworkPropertyMetadata(false, OnShowUnderlineChanged));
-
-        /// <summary>
-        /// Gets the obsolete underline flag, which mirrors the divider visibility of the header.
-        /// </summary>
-        /// <param name="element">The element whose attached property value is read.</param>
-        [Obsolete("Use GetIsHeaderDividerVisible. Removal in 2.0.")]
-        public static bool GetShowUnderline(DependencyObject element)
-            => (bool)element.GetValue(ShowUnderlineProperty);
-
-        /// <summary>
-        /// Sets the obsolete underline flag, which updates the divider visibility of the header.
-        /// </summary>
-        /// <param name="element">The element whose attached property value is set.</param>
-        /// <param name="value">The value to set.</param>
-        [Obsolete("Use SetIsHeaderDividerVisible. Removal in 2.0.")]
-        public static void SetShowUnderline(DependencyObject element, bool value)
-            => element.SetValue(ShowUnderlineProperty, value);
-
-        private static void OnShowUnderlineChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-            => SetIsHeaderDividerVisible(d, (bool)e.NewValue);
-
-        /// <summary>
         /// Identifies the attached property that holds the brush of the divider under the header.
         /// </summary>
         public static readonly DependencyProperty HeaderDividerBrushProperty =

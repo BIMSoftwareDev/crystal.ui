@@ -23,29 +23,6 @@
       "BIMSoftwareDev.Crystal.UI": {
         "type": "Project"
       }
-    },
-    "net8.0-windows7.0": {
-      "Microsoft.VisualStudio.Threading.Analyzers": {
-        "type": "Direct",
-        "requested": "[18.13.4, )",
-        "resolved": "18.13.4",
-        "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
-      },
-      "Nice3point.Revit.Api.RevitAPI": {
-        "type": "Direct",
-        "requested": "[2025.4.60, )",
-        "resolved": "2025.4.60",
-        "contentHash": "B6P9/NjkgTcVwCSB/h8maLGdu+Ug9TEtGr4EuvSzxujDXMrmUQZLTlJTBkbNI/+YHbK62uEDePTY285sL2TVoQ=="
-      },
-      "Nice3point.Revit.Api.RevitAPIUI": {
-        "type": "Direct",
-        "requested": "[2025.4.60, )",
-        "resolved": "2025.4.60",
-        "contentHash": "3tFHJdgpJSGJjRoA7vXnz+XsjJzENepW7FbFZApXhAtITelzODosaTEXEGn/8oJ7mUIEIZmLnN+YYiZt89NCMw=="
-      },
-      "BIMSoftwareDev.Crystal.UI": {
-        "type": "Project"
-      }
     }
   }
 }

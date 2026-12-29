@@ -16,7 +16,7 @@ internal static class VisualBaseline
     /// (round-20 F20-QA-08, replacing the global 16px allowance): runner images round
     /// accumulated text layout differently by about 1px per affected row (observed 8px
     /// on the TreeView demo page across windows-latest images, 2026-12-25), so the two
-    /// TreeView demo pages (and their net10 copies) allow 10px - inside the observed
+    /// TreeView demo pages allow 10px - inside the observed
     /// drift, well under the old global bound - and compare at their best vertical
     /// alignment within it (width is still exact, aligned pixels still strict). Every
     /// other case has allowance 0: any height difference fails the size gate outright,
@@ -27,8 +27,6 @@ internal static class VisualBaseline
     {
         ["views/treeview"] = 10,
         ["views-dark/treeview"] = 10,
-        ["net10/views/treeview"] = 10,
-        ["net10/views-dark/treeview"] = 10,
     };
 
     /// <summary>Whether the bounded vertical alignment search may run for this case.</summary>
@@ -40,12 +38,10 @@ internal static class VisualBaseline
         => DriftAllowances.TryGetValue(caseId, out var allowance) ? allowance : 0;
 
     /// <summary>
-    /// The baselines directory of a golden folder on this leg (round-20 F20-QA-03):
-    /// net10 legs read the net10/ copies, every other leg the shared folder.
+    /// The baselines directory of a golden folder (round-20 F20-QA-03).
     /// </summary>
     internal static string FolderDir(string folder)
-        => Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines",
-            Environment.Version.Major >= 10 ? "net10" : "", folder);
+        => Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines", folder);
 
     /// <summary>
     /// Where a failed golden's actual PNG goes: under TestResults/actual-goldens (round-8 F8-QA-05),

@@ -38,11 +38,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
+      - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
           cache: true
           cache-dependency-path: |
@@ -100,7 +99,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Logic tests (plain net8.0, any OS)
+      - name: Logic tests (plain net10.0, any OS)
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: >-
@@ -180,7 +179,7 @@ jobs:
           }
           Write-Host 'known-safe: no vulnerable packages found in any scanned project (round-15 F15-OPS-10)'
 
-  # Plain-net8.0 LogicTests on Linux (round-12 F12-QA-05): the suite is designed to run on
+  # Plain-net10.0 LogicTests on Linux (round-12 F12-QA-05): the suite is designed to run on
   # any OS, so CI actually runs it off Windows — a Windows-ism creeping into the linked
   # helpers (path separators, culture-sensitive formatting) fails here, not only locally.
   # python3 in the Logic gate is the ubuntu-24.04 image interpreter (pinned image; the CPython patch tracks image rollouts, an accepted residual — round-21 F21-OPS-03; the Windows jobs pin via setup-python above).
@@ -195,15 +194,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 8.0.x
-
       # Locked restore plus the same trx/counters/names gate as the Windows Build job
       # (F13-QA-01/F13-OPS-06): a bare run could exit 0 having executed nothing (or with a
       # skipped case) and the aggregator would still read this leg as proof it ran off-Windows.
-      - name: Logic tests (plain net8.0)
+      - name: Logic tests (plain net10.0)
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: |
@@ -306,22 +304,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - tfm: net8.0-windows
-            short: net8
           - tfm: net10.0-windows
             short: net10
-          - tfm: net48
-            short: net48
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
+      - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
           cache: true
           cache-dependency-path: |
@@ -410,15 +403,13 @@ jobs:
         run: |
           $summary = @()
           $failed = $false
-          # Expected test totals per trx: a guard that a whole test class (or the net8-only golden cases,
+          # Expected test totals per trx: a guard that a whole test class (or the golden cases,
           # behind #if CRYSTAL_GOLDENS) is still compiled and run. Raise the numbers when tests are added.
           # The sorted test-name list per TFM is pinned alongside (.github/test-names/): a deleted case
           # compensated by a new one keeps the total but not the names (round-10 F10-QA-05); `bump_version.py --check`
           # asserts each literal equals its pinned list length (round-20 F20-OPS-02).
           $expected = @{
-            'test-results-net8'  = 841
-            'test-results-net10' = 841
-            'test-results-net48' = 733
+            'test-results-net10' = 828
           }
           $seen = @{}
           foreach ($file in Get-ChildItem TestResults -Filter 'test-results-*.trx') {
@@ -509,13 +500,13 @@ jobs:
           # 58.0/52.9/53.5 %, and to 60.0/57.0/56.5 % in slice 18-B (round-18 F18-PERF-02) and to 60.0/57.0/57.0 % in slice 20-B (round-20 recording ratchet) and to 62.0/61.5/58.5 % in slice 21-A (round-21 recording ratchet against 65.6/65.6/62.7 %)
           # against the recording run's 63.8/60.0/59.6 % (recorded-minus-~3 points; the
           # checker asserts floors stay within five points under the recording).
-          $floors = @{ 'net8' = 0.62; 'net10' = 0.615; 'net48' = 0.585 }
+          $floors = @{ 'net10' = 0.615 }
           # Branch-rate floors (round-19 F19-QA-02): the recording run measured
           # 41.6/36.1/34.9 % branch coverage; floors sit ~5 points under. A distinct
           # name and unquoted keys keep the line-floor parser in tools/bump_version.py
           # matching only the $floors hashtable above.
-          $branchFloors = @{ net8 = 0.36; net10 = 0.31; net48 = 0.29 }
-          foreach ($short in @('net8', 'net10', 'net48')) {
+          $branchFloors = @{ net10 = 0.31 }
+          foreach ($short in @('net10')) {
             $files = @(Get-ChildItem TestResults -Filter "coverage-$short.xml") + @(Get-ChildItem TestResults -Filter "coverage-$short-*.xml")
             if (-not $files) {
               $summary += "no coverage-$short.xml found"
@@ -647,19 +638,10 @@ jobs:
           $files = @(Get-ChildItem TestResults -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue) + @(Get-ChildItem tests -Recurse -Filter 'startup-perf-*.md' -ErrorAction SilentlyContinue)
           # Fail closed per leg (round-20 F20-OPS-07): perf files vanishing from a leg must
           # fail CI here, not silently stop the PERF record from updating.
-          $missingLegs = @('net8', 'net10') | Where-Object { $leg = $_; -not ($files | Where-Object { $_.Name -like "startup-perf-$leg-*" }) }
+          $missingLegs = @('net10') | Where-Object { $leg = $_; -not ($files | Where-Object { $_.Name -like "startup-perf-$leg-*" }) }
           if ($missingLegs) {
             throw "startup-perf files missing for leg(s): $($missingLegs -join ', ') - the PERF record would silently stop updating"
           }
-          # net48 emits no startup-perf-*.md files (its leg's collector finds none; the
-          # recorder reads net48 perf values from TRX StdOut), so its fail-closed presence
-          # check is the TRX summary markers instead (round-20 F20-OPS-07).
-          $trx48 = Get-ChildItem TestResults, tests -Recurse -Filter 'test-results-net48.trx' -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $trx48) { throw 'startup-perf net48 TRX missing in gates workspace (round-20 F20-OPS-07)' }
-          $trx48Text = Get-Content $trx48.FullName -Raw
-          $perf48Markers = @('Icons.json:', 'CrystalTheme + controls:', 'CrystalWindow:', '50 Cards (default Medium elevation):', 'Theme switch (populated window, dispatcher-drained):', 'TreeView checkbox cascade:', 'TreeView absent pending selection settle (', 'Cache-cleared PackIcon geometry re-parse (index warm, longest-path kinds):', 'PackIcon search first call (cold index):', 'Full PackIcon set materialization:', 'CrystalWindow Show+render+Close:')
-          $missingMarkers = @($perf48Markers | Where-Object { -not $trx48Text.Contains($_) })
-          if ($missingMarkers) { throw "startup-perf summary lines missing from net48 TRX StdOut: $($missingMarkers -join ', ') (round-20 F20-OPS-07, all 11 scenarios since round-21 F21-PERF-04)" }
           "## Startup performance" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($file in $files) {
             "**$($file.BaseName)**" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
@@ -677,11 +659,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup .NET (8 for net8.0-windows, 10 for net10.0-windows and .slnx)
+      - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
           cache: true
           cache-dependency-path: |
@@ -701,7 +682,7 @@ jobs:
             throw "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj pins BIMSoftwareDev.Crystal.UI $template but src/Crystal.UI/Crystal.UI.csproj is $library - update the template's PackageReference"
           }
 
-      - name: Template smoke (dotnet new + build, Revit 2025, 2024, 2027 and the .NET 8/.NET 10 variants)
+      - name: Template smoke (dotnet new + build, default and Revit 2027 variants on .NET 10)
         shell: pwsh
         run: |
           # Install the template from the packed NuGet template package (the way a plugin author gets it),
@@ -726,32 +707,13 @@ jobs:
           Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck -o $dir }
           Invoke-Checked { dotnet build (Join-Path $dir 'ClashCheck.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
           if (Test-Path (Join-Path $dir 'NetFrameworkShims.cs')) { throw 'the default template output must not contain NetFrameworkShims.cs (net48-only)' }
-          $dir2024 = Join-Path $env:RUNNER_TEMP 'ClashCheck2024'
-          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2024 -o $dir2024 --revit2024 }
-          Invoke-Checked { dotnet build (Join-Path $dir2024 'ClashCheck2024.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
-          if (-not (Test-Path (Join-Path $dir2024 'NetFrameworkShims.cs'))) { throw 'the --revit2024 template output must contain NetFrameworkShims.cs' }
           $dir2027 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027'
           Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2027 -o $dir2027 --revit2027 }
           Invoke-Checked { dotnet build (Join-Path $dir2027 'ClashCheck2027.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
-          # Combined flags keep the documented precedence (round-20 F20-CON-03): --revit2027 wins
-          # the TFM/API branch, so the emitted project is net10 with LangVersion 13 even with --net8.
-          $dir2027Net8 = Join-Path $env:RUNNER_TEMP 'ClashCheck2027Net8'
-          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheck2027Net8 -o $dir2027Net8 --revit2027 --net8 }
-          $combinedCsproj = Get-Content (Join-Path $dir2027Net8 'ClashCheck2027Net8.csproj') -Raw
-          if ($combinedCsproj -notmatch '<TargetFramework>net10\.0-windows</TargetFramework>' -or $combinedCsproj -notmatch '<LangVersion>13\.0</LangVersion>') { throw 'the --revit2027 --net8 template output must be net10.0-windows with LangVersion 13.0 (revit2027 precedence)' }
-          $dirNet10 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet10'
-          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet10 -o $dirNet10 --net10 }
-          Invoke-Checked { dotnet build (Join-Path $dirNet10 'ClashCheckNet10.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
-          $dirNet8 = Join-Path $env:RUNNER_TEMP 'ClashCheckNet8'
-          Invoke-Checked { dotnet new crystal-revit-plugin -n ClashCheckNet8 -o $dirNet8 --net8 }
-          Invoke-Checked { dotnet build (Join-Path $dirNet8 'ClashCheckNet8.csproj') -c Release "-p:CrystalUIProject=${{ github.workspace }}\src\Crystal.UI\Crystal.UI.csproj" }
-          # The --net8 variant is generated and asserted end-to-end (round-15 F15-CON-06):
-          # framework, Revit API pin, net48-shim absence and the default .addin manifest.
-          if (Test-Path (Join-Path $dirNet8 'NetFrameworkShims.cs')) { throw 'the --net8 template output must not contain NetFrameworkShims.cs (net48-only)' }
-          $net8Csproj = Get-Content (Join-Path $dirNet8 'ClashCheckNet8.csproj') -Raw
-          if ($net8Csproj -notmatch 'net8\.0-windows') { throw 'the --net8 template output must target net8.0-windows' }
-          if ($net8Csproj -notmatch '2025\.4\.60') { throw 'the --net8 template output must pin Revit API 2025.4.60' }
-          if (-not (Get-ChildItem $dirNet8 -Filter '*.addin' | Select-Object -First 1)) { throw 'the --net8 template output must contain its default .addin manifest' }
+          $cs2027 = Get-Content (Join-Path $dir2027 'ClashCheck2027.csproj') -Raw
+          if ($cs2027 -notmatch '<TargetFramework>net10\.0-windows</TargetFramework>' -or $cs2027 -notmatch '2027\.4\.0' -or $cs2027 -notmatch '<LangVersion>13\.0</LangVersion>') { throw 'the --revit2027 template output must be net10.0-windows with Revit API 2027.4.0 and LangVersion 13.0' }
+          $csDefault = Get-Content (Join-Path $dir 'ClashCheck.csproj') -Raw
+          if ($csDefault -notmatch '<TargetFramework>net10\.0-windows</TargetFramework>' -or $csDefault -notmatch '2025\.4\.60') { throw 'the default template output must target net10.0-windows with Revit API 2025.4.60' }
 
       - name: Template smoke — package path (the default build a plugin author gets)
         shell: pwsh
@@ -783,17 +745,11 @@ jobs:
             '  </packageSources>'
             '</configuration>'
           ) -join "`n"
-          foreach ($variant in @('25', '24', '27', 'net10', 'net8')) {
+          foreach ($variant in @('25', '27')) {
             $name = "ClashCheckPkg$variant"
             $dir = Join-Path $env:RUNNER_TEMP $name
-            if ($variant -eq '24') {
-              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --revit2024 }
-            } elseif ($variant -eq '27') {
+            if ($variant -eq '27') {
               Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --revit2027 }
-            } elseif ($variant -eq 'net10') {
-              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --net10 }
-            } elseif ($variant -eq 'net8') {
-              Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir --net8 }
             } else {
               Invoke-Checked { dotnet new crystal-revit-plugin -n $name -o $dir }
             }
@@ -801,19 +757,10 @@ jobs:
             Invoke-Checked { dotnet build (Join-Path $dir "$name.csproj") -c Release }
             $out = Join-Path $dir 'bin\Release'
             $required = @('Crystal.UI.dll', 'cs\Crystal.UI.resources.dll', 'da\Crystal.UI.resources.dll', 'de\Crystal.UI.resources.dll', 'es\Crystal.UI.resources.dll', 'fi\Crystal.UI.resources.dll', 'fr\Crystal.UI.resources.dll', 'hu\Crystal.UI.resources.dll', 'it\Crystal.UI.resources.dll', 'ja\Crystal.UI.resources.dll', 'ko\Crystal.UI.resources.dll', 'nb\Crystal.UI.resources.dll', 'nl\Crystal.UI.resources.dll', 'pl\Crystal.UI.resources.dll', 'pt\Crystal.UI.resources.dll', 'pt-BR\Crystal.UI.resources.dll', 'ru\Crystal.UI.resources.dll', 'sv\Crystal.UI.resources.dll', 'tr\Crystal.UI.resources.dll', 'zh-Hans\Crystal.UI.resources.dll', 'zh-Hant\Crystal.UI.resources.dll')
-            if ($variant -eq '24') { $required += @('System.Text.Json.dll', 'System.Buffers.dll', 'System.ValueTuple.dll', 'System.Text.Encodings.Web.dll', 'Microsoft.Bcl.AsyncInterfaces.dll', 'System.Memory.dll', 'System.Numerics.Vectors.dll', 'System.Runtime.CompilerServices.Unsafe.dll', 'System.Threading.Tasks.Extensions.dll') }
             foreach ($file in $required) {
               if (-not (Test-Path (Join-Path $out $file))) {
                 throw "The package build of the template has no $file in $out (CopyLocalLockFileAssemblies?)"
               }
-            }
-            if ($variant -eq '24') {
-              # Exact-set assert (round-18 F18-CON-04): the net48 output dll set must equal the
-              # required copy list plus the plugin's own dll - a new transitive dependency
-              # entering the output must not pass presence-only while consumers copy the list.
-              $actualD24 = @(Get-ChildItem $out -Recurse -Filter '*.dll' | ForEach-Object { $_.FullName.Substring($out.Length + 1).Replace('\', '/') } | Sort-Object)
-              $expectedD24 = @(($required + @("$name.dll")) | ForEach-Object { $_.Replace('\', '/') } | Sort-Object)
-              if (($actualD24 -join ',') -ne ($expectedD24 -join ',')) { throw "net48 template output dll set drifted from the required copy list:`nactual:   $($actualD24 -join ', ')`nexpected: $($expectedD24 -join ', ')" }
             }
           }
 
@@ -977,7 +924,7 @@ jobs:
 
       # No setup-dotnet cache here (round-19 F19-OPS-04): this job restores locked and
       # rebuilds from scratch; a glob-keyed cache masked lock drift on the release path.
-      - name: Setup .NET (pinned by global.json; build-only job - no test run needs the net8 runtime)
+      - name: Setup .NET (pinned by global.json; build-only job - no leg runtimes are installed)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
@@ -1055,10 +1002,10 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          # The template variants emit net10.0-windows (default, --net10, --revit2027), net8.0-windows (--net8) and net48 (--revit2024)
+          # The template variants emit net10.0-windows (default and --revit2027)
           # (--revit2027 / --net10): the library package must carry all three or a variant would silently
           # fall back to an older asset (round-5 F5-CON-01).
-          $expected = @('net10.0-windows7.0', 'net48', 'net8.0-windows7.0')
+          $expected = @('net10.0-windows7.0')
           $package = Get-ChildItem artifacts -Filter '*.nupkg' |
             Where-Object { $_.Name -like '*Crystal.UI.*' -and $_.Name -notlike '*Templates*' } |
             Select-Object -First 1
@@ -1093,7 +1040,7 @@ jobs:
           if ($start -lt 0) { throw "no CHANGELOG section for $version" }
           # The heading (version + date) stays, a one-line summary leads, the compare link closes (UP-09, PM-08).
           $body = @($lines[$start], '',
-            "Crystal.UI $version for net48, net8.0-windows and net10.0-windows (Light, Dark and High Contrast schemes; 21 UI languages).",
+            "Crystal.UI $version for net10.0-windows (Light, Dark and High Contrast schemes; 21 UI languages).",
             'BIMSoftwareDev.Crystal.UI (.nupkg/.snupkg) and BIMSoftwareDev.Crystal.UI.Templates; SBOM (CycloneDX) attached.',
             '')
           $humanSummary = Join-Path 'docs/releases' "$version.md"

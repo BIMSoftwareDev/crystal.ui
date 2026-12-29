@@ -8,7 +8,7 @@
        template golden tests rendering the views (net8), the ViewModel tests executing on the net8
        and net10 legs, and CodeQL analyzing the Revit-facing code instead of skipping it. -->
   <PropertyGroup>
-    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -47,7 +47,6 @@
     <Compile Include="..\..\templates\crystal-revit-plugin\PaneIds.cs" Link="PaneIds.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\RevitThemeSync.cs" Link="RevitThemeSync.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ShowClashPaneCommand.cs" Link="ShowClashPaneCommand.cs" />
-    <Compile Include="..\..\templates\crystal-revit-plugin\NetFrameworkShims.cs" Link="NetFrameworkShims.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\UiTheme.cs" Link="UiTheme.cs" />
     <Compile Include="..\..\templates\crystal-revit-plugin\WindowPlacement.cs" Link="WindowPlacement.cs" />

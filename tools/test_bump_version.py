@@ -440,6 +440,12 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(trains[-1], (1, 33))
         self.assertEqual(bv._stamp_trains_between((1, 18, 0)), [])
 
+    def test_stamp_trains_cross_major_boundary_at_last_tagged_train(self):
+        trains = bv._stamp_trains_between((2, 0, 0), known={(1, 19), (1, 44)})
+        self.assertEqual(trains[-2:], [(1, 44), (2, 0)])
+        self.assertNotIn((1, 45), trains)
+        self.assertEqual(bv._stamp_trains_between((2, 1, 0), known={(1, 44), (2, 0)})[-3:], [(1, 44), (2, 0), (2, 1)])
+
     def test_current_expiry_ok(self):
         today = datetime.date(2026, 12, 27)
         self.assertFalse(bv._current_expiry_ok("2026-12-26", today))
@@ -504,19 +510,17 @@ class HelperTests(unittest.TestCase):
             "for _i in range(_n): (_out / f'b{_i}.{_ext}').write_text('')",
             "",
         ]), encoding='utf-8')
-        (_root / ".github" / "test-names" / "test-results-net8.txt").write_text("a\nb\nc\n", encoding='utf-8')
         (_root / ".github" / "test-names" / "test-results-net10.txt").write_text("a\nb\nc\n", encoding='utf-8')
-        (_root / ".github" / "test-names" / "test-results-net48.txt").write_text("a\nb\n", encoding='utf-8')
         _ci = _root / ".github" / "workflows" / "ci.yml"
         _shell_pin_line = 'if [ "$count" -ne 11 ]; then\n'
-        _valid = ("'test-results-net8'  = 3\n'test-results-net10' = 3\n'test-results-net48' = 2\n"
+        _valid = ("'test-results-net10' = 3\n"
                   "if ($files.Count -ne 42) { throw 'x' }\n" + _shell_pin_line +
                   "$expectedTotal = $expectedNames.Count\n")
         _ci.write_text(_valid, encoding='utf-8')
         self.assertEqual(bv._gate_totals_problems(_root), [])
-        _ci.write_text(_valid.replace("'test-results-net8'  = 3", "'test-results-net8'  = 4"), encoding='utf-8')
+        _ci.write_text(_valid.replace("'test-results-net10' = 3", "'test-results-net10' = 4"), encoding='utf-8')
         _problems = bv._gate_totals_problems(_root)
-        self.assertTrue(any("test-results-net8" in _p for _p in _problems), _problems)
+        self.assertTrue(any("test-results-net10" in _p for _p in _problems), _problems)
         _ci.write_text(_valid.replace("'test-results-net10' = 3\n", ""), encoding='utf-8')
         _problems = bv._gate_totals_problems(_root)
         self.assertTrue(any("test-results-net10" in _p and "missing" in _p for _p in _problems), _problems)
@@ -534,20 +538,20 @@ class HelperTests(unittest.TestCase):
         # Round-21 F21-PERF-01: a PERF.md already carrying the report-only segment
         # must have it replaced, never compounded beside a stale copy.
         _fixture = ("The table below is transcribed from run `1` (commit `abc`, label, 2026-01-01; "
-                    "Dark theme builds recorded 1.0/1.0/1.0 ms and HighContrast 1.0/1.0/1.0 ms on net8/net10/net48 "
-                    "against the same per-variant budget; first-ever HighContrast builds recorded 9.0/9.0/9.0 ms, "
-                    "cache-hit Light builds 9.0/9.0/9.0 ms (report only)); tail")
-        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 against the same per-variant budget' + _prr.SEG_RE)
-        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0/2.0/2.0 ms and HighContrast 2.0/2.0/2.0 ms on net8/net10/net48 against the same per-variant budget; first-ever HighContrast builds recorded 8.0/8.0/8.0 ms, cache-hit Light builds 8.0/8.0/8.0 ms (report only)", _fixture, count=1)
+                    "Dark theme builds recorded 1.0 ms and HighContrast 1.0 ms on net10.0-windows "
+                    "against the same per-variant budget; first-ever HighContrast builds recorded 9.0 ms, "
+                    "cache-hit Light builds 9.0 ms (report only)); tail")
+        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows against the same per-variant budget' + _prr.SEG_RE)
+        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0 ms and HighContrast 2.0 ms on net10.0-windows against the same per-variant budget; first-ever HighContrast builds recorded 8.0 ms, cache-hit Light builds 8.0 ms (report only)", _fixture, count=1)
         self.assertEqual(_n, 1)
         self.assertEqual(_t.count("first-ever HighContrast"), 1)
-        self.assertNotIn("9.0/9.0/9.0", _t)
+        self.assertNotIn("recorded 9.0 ms", _t)
 
     def test_perf_recording_segment_inserts_when_absent(self):
-        _fixture = ("run `1` (commit `abc`, label, 2026-01-01; Dark theme builds recorded 1.0/1.0/1.0 ms and "
-                    "HighContrast 1.0/1.0/1.0 ms on net8/net10/net48 against the same per-variant budget); tail")
-        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+/[\d.]+/[\d.]+ ms and HighContrast [\d.]+/[\d.]+/[\d.]+ ms on net8/net10/net48 against the same per-variant budget' + _prr.SEG_RE)
-        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0/2.0/2.0 ms and HighContrast 2.0/2.0/2.0 ms on net8/net10/net48 against the same per-variant budget; first-ever HighContrast builds recorded 8.0/8.0/8.0 ms, cache-hit Light builds 8.0/8.0/8.0 ms (report only)", _fixture, count=1)
+        _fixture = ("run `1` (commit `abc`, label, 2026-01-01; Dark theme builds recorded 1.0 ms and "
+                    "HighContrast 1.0 ms on net10.0-windows against the same per-variant budget); tail")
+        _pat = (r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded [\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows against the same per-variant budget' + _prr.SEG_RE)
+        _t, _n = re.subn(_pat, "run `2` (commit `def`, label2, 2026-01-02; Dark theme builds recorded 2.0 ms and HighContrast 2.0 ms on net10.0-windows against the same per-variant budget; first-ever HighContrast builds recorded 8.0 ms, cache-hit Light builds 8.0 ms (report only)", _fixture, count=1)
         self.assertEqual(_n, 1)
         self.assertEqual(_t.count("first-ever HighContrast"), 1)
 
@@ -723,7 +727,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/test-names/test-results-net8.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-net48.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -838,12 +842,12 @@ class CheckEndToEndTests(unittest.TestCase):
         root = self._case_copy('wrongpin')
         ci = root / '.github/workflows/ci.yml'
         _text = ci.read_text(encoding='utf-8-sig')
-        _old = "'test-results-net8'  = 841"
+        _old = "'test-results-net10' = 828"
         self.assertEqual(_text.count(_old), 1)
-        ci.write_text(_text.replace(_old, "'test-results-net8'  = 840", 1), encoding='utf-8')
+        ci.write_text(_text.replace(_old, "'test-results-net10' = 827", 1), encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('test-results-net8', result.stdout + result.stderr)
+        self.assertIn('test-results-net10', result.stdout + result.stderr)
 
 
 class ThemeDiffSetTests(unittest.TestCase):

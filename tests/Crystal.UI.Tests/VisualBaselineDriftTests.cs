@@ -40,8 +40,6 @@ public class VisualBaselineDriftTests
 
         Assert.True(VisualBaseline.HeightDriftAllowedFor("views/treeview"));
         Assert.True(VisualBaseline.HeightDriftAllowedFor("views-dark/treeview"));
-        Assert.True(VisualBaseline.HeightDriftAllowedFor("net10/views/treeview"));
-        Assert.True(VisualBaseline.HeightDriftAllowedFor("net10/views-dark/treeview"));
         Assert.Equal(10, VisualBaseline.DriftAllowanceFor("views/treeview"));
         Assert.Equal(0, VisualBaseline.DriftAllowanceFor("views/button"));
         Assert.False(VisualBaseline.HeightDriftAllowedFor("treeview"));
@@ -75,7 +73,7 @@ public class VisualBaselineDriftTests
         // height-drift alignment search - a third entry is a deliberate edit here.
         var root = Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
         var allowed = new List<string>();
-        foreach (var folder in new[] { "views", "views-dark", "net10/views", "net10/views-dark" })
+        foreach (var folder in new[] { "views", "views-dark" })
         {
             var directory = Path.Combine(root, folder);
             foreach (var file in Directory.GetFiles(directory, "*.png"))
@@ -89,7 +87,7 @@ public class VisualBaselineDriftTests
         }
 
         Assert.Equal(
-            new[] { "net10/views-dark/treeview", "net10/views/treeview", "views-dark/treeview", "views/treeview" },
+            new[] { "views-dark/treeview", "views/treeview" },
             allowed.OrderBy(n => n, StringComparer.Ordinal).ToArray());
     }
 

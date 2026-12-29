@@ -755,7 +755,6 @@ public class ThemeTokenParityTests
         found.Sort(StringComparer.Ordinal);
         Assert.Equal(new[]
         {
-            "BrushOpacityConverter.cs",
             "CrystalTheme.cs",
             "CrystalTheme.cs",
             "PackIconContainerSurface.cs",

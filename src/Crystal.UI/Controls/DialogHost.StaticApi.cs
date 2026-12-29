@@ -141,32 +141,6 @@ namespace Crystal.UI.Controls
                 .Unwrap();
         }
 
-        /// <summary>
-        /// Closes the dialog of the host with the given identifier; <c>null</c> addresses the main host.
-        /// </summary>
-        /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
-        [Obsolete("Use CloseAsync instead. Removal in 2.0.")]
-        public static void Close(object? dialogIdentifier)
-            => Close(dialogIdentifier, null);
-
-        /// <summary>
-        /// Closes the dialog of the host with the given identifier, passing the parameter on to the result of the dialog task.
-        /// </summary>
-        /// <param name="dialogIdentifier">The identifier of the dialog host whose dialog is closed; <c>null</c> addresses the main host.</param>
-        /// <param name="parameter">The parameter passed on to the result of the dialog task.</param>
-        [Obsolete("Use CloseAsync instead. Removal in 2.0.")]
-        public static void Close(object? dialogIdentifier, object? parameter)
-        {
-            var host = GetInstance(dialogIdentifier);
-            if (!host.CheckAccess())
-            {
-                host.Dispatcher.Invoke(() => CloseOnDispatcher(host, parameter));
-                return;
-            }
-
-            CloseOnDispatcher(host, parameter);
-        }
-
         private static void CloseOnDispatcher(DialogHost host, object? parameter)
         {
             if (host.CurrentSession is { IsEnded: false } currentSession)
@@ -203,22 +177,6 @@ namespace Crystal.UI.Controls
         }
 
         /// <summary>
-        /// Gets the session of the dialog that is open in the host with the given identifier, or <c>null</c> when there is none.
-        /// </summary>
-        /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
-        [Obsolete("Use GetDialogSessionAsync instead. Removal in 2.0.")]
-        public static DialogSession? GetDialogSession(object? dialogIdentifier)
-            => GetDialogSessionSync(dialogIdentifier);
-
-        private static DialogSession? GetDialogSessionSync(object? dialogIdentifier)
-        {
-            var host = GetInstance(dialogIdentifier);
-            return host.CheckAccess()
-                ? host.CurrentSession
-                : host.Dispatcher.Invoke(() => host.CurrentSession);
-        }
-
-        /// <summary>
         /// Asynchronously gets the session of the dialog that is open in the host with the given identifier, or <c>null</c> when there is none.
         /// </summary>
         /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
@@ -229,14 +187,6 @@ namespace Crystal.UI.Controls
                 ? host.CurrentSession
                 : await host.Dispatcher.InvokeAsync(() => host.CurrentSession);
         }
-
-        /// <summary>
-        /// Whether a dialog is currently open in the host with the given identifier.
-        /// </summary>
-        /// <param name="dialogIdentifier">The identifier of the dialog host to query; <c>null</c> addresses the main host.</param>
-        [Obsolete("Use IsDialogOpenAsync instead. Removal in 2.0.")]
-        public static bool IsDialogOpen(object? dialogIdentifier)
-            => GetDialogSessionSync(dialogIdentifier)?.IsEnded == false;
 
         /// <summary>
         /// Asynchronously whether a dialog is currently open in the host with the given identifier.

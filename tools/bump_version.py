@@ -72,7 +72,7 @@ def _coverage_floor_margin_error(floors, recorded):
     """Floors within five points under the recording (round-18 F18-PERF-02): the agreement
     check proves ci.yml floors and the PERF quote match, which a synced lowering passes
     by design, so the recorded-to-floor margin itself is asserted here."""
-    for leg, floor, rec in zip(("net8", "net10", "net48"), floors, recorded):
+    for leg, floor, rec in zip(("net10",), floors, recorded):
         if floor < rec - 5.0:
             return (f"{leg} floor {floor:.1f} % sits more than 5 points under the recorded "
                     f"{rec:.1f} % - ratchet the floor toward the recording instead of letting it drift")
@@ -579,14 +579,20 @@ def _allowed_steps(prev: tuple[int, int, int]) -> set[tuple[int, int, int]]:
     return {(prev[0], prev[1], prev[2] + 1), (prev[0], prev[1] + 1, 0), (prev[0] + 1, 0, 0)}
 
 
-def _stamp_trains_between(cur: tuple[int, int, int], floor: tuple[int, int] = (1, 19)) -> list[tuple[int, int]]:
+def _stamp_trains_between(cur: tuple[int, int, int], floor: tuple[int, int] = (1, 19), known=None) -> list[tuple[int, int]]:
     """Every (major, minor) train from the floor train to cur's train inclusive (F16-PM-01).
 
     A skipped train has no tag, so deriving required stamp trains from tags alone
-    never asks for its stamp; enumerating the range does.
+    never asks for its stamp; enumerating the range does. Crossing into a higher
+    major stops the closed major at its highest tagged train (known), so a 2.0.0
+    train never demands stamps for never-shipped 1.x minors.
     """
     if (cur[0], cur[1]) < floor:
         return []
+    caps = {}
+    if known:
+        for _m in known:
+            caps[_m[0]] = max(caps.get(_m[0], -1), _m[1])
     trains = []
     major, minor = floor
     while True:
@@ -594,7 +600,7 @@ def _stamp_trains_between(cur: tuple[int, int, int], floor: tuple[int, int] = (1
         if (major, minor) == (cur[0], cur[1]):
             return trains
         minor += 1
-        if minor > 99 and major < cur[0]:
+        if minor > caps.get(major, 99) and major < cur[0]:
             major += 1
             minor = 0
         if len(trains) > 10000:
@@ -693,7 +699,7 @@ def _gate_totals_problems(root) -> list:
     _found = {}
     for _tfm, _lit in re.findall(r"'(test-results-net\w+)'\s+=\s+(\d+)", ci):
         _found.setdefault(_tfm, []).append(_lit)
-    for _leg in ('test-results-net8', 'test-results-net10', 'test-results-net48'):
+    for _leg in ('test-results-net10',):
         if _leg not in _found:
             problems.append(f"ci.yml no longer pins {_leg}: the gate-total literal is missing, so the pinned-list length cannot be verified (round-21 F21-QA-04/F21-OPS-01)")
             continue
@@ -1215,7 +1221,7 @@ def check() -> int:
             _verbs[_k] = _m.group(4)
         # Every train from 1.19.0 to the current train needs its stamp (F16-PM-01):
         # deriving the set from tags alone never asks for a skipped train's stamp.
-        _required_trains = _stamp_trains_between(_cur)
+        _required_trains = _stamp_trains_between(_cur, known={(t[0], t[1]) for t in _merged_tag_versions()})
 
         def _forgiven_count(_train):
             _count = 0
@@ -1636,7 +1642,7 @@ def check() -> int:
                         _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
                                   and str(_gh_data.get("headSha", "")).startswith(recorded)
                                   and "CI" in str(_gh_data.get("workflowName", ""))
-                                  and len(_test_jobs) >= 3
+                                  and len(_test_jobs) >= 1
                                   and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
                     except ValueError:
                         _gh_ok = False
@@ -1669,9 +1675,9 @@ def check() -> int:
         if len(rows) != 1:
             return []
         cells = rows[0].split("|")
-        if len(cells) <= 5:
+        if len(cells) <= 3:
             return []
-        return [int(x) for x in re.findall(r"\d+", cells[5])]
+        return [int(x) for x in re.findall(r"\d+", cells[3])]
 
     for _label, _const_name, _marker in [
         ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
@@ -1716,17 +1722,16 @@ def check() -> int:
         _alloc_rows = [line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line]
         _alloc_row = _alloc_rows[0] if len(_alloc_rows) == 1 else ""
         _alloc_cells = _alloc_row.split("|")
-        _alloc_budget_m = re.search(r"\d+", _alloc_cells[5]) if len(_alloc_cells) > 5 else None
+        _alloc_budget_m = re.search(r"\d+", _alloc_cells[3]) if len(_alloc_cells) > 3 else None
         if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
             print(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
             ok = False
 
-    _theme_m = re.search(r"ThemeBudgetMs => IsNetFramework \? (\d+) : Environment\.Version\.Major >= 10 \? (\d+) : (\d+)", _perf_tests)
+    _theme_m = re.search(r"ThemeBudgetMs => (\d+);", _perf_tests)
     _theme_row = _single_matching_line(perf, "control styles built")
-    _theme_cell_m = re.search(r"\| (\d+) ms net8/net48, (\d+) ms net10 \|", _theme_row)
-    _theme_perf = [int(_theme_cell_m.group(1)), int(_theme_cell_m.group(2))] if _theme_cell_m else []
-    if (not _theme_m or len(_theme_perf) < 2 or _theme_perf[0] != int(_theme_m.group(1))
-            or _theme_perf[0] != int(_theme_m.group(3)) or _theme_perf[1] != int(_theme_m.group(2))):
+    _theme_cell_m = re.search(r"\| (\d+) ms \|", _theme_row)
+    _theme_perf = [int(_theme_cell_m.group(1))] if _theme_cell_m else []
+    if (not _theme_m or _theme_perf != [int(_theme_m.group(1))]):
         print(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
         ok = False
 
@@ -1741,14 +1746,14 @@ def check() -> int:
     _window_share = _budget_const("WindowShareOfTheme")
     _window_row = _single_matching_line(perf, "created and templated")
     _share_m = re.search(r"< theme/(\d+)", _window_row)
-    _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+)/(\d+)/(\d+) ms\)", _window_row)
-    _theme_budgets = [int(_theme_m.group(3)), int(_theme_m.group(2)), int(_theme_m.group(1))] if _theme_m else []
+    _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+) ms\)", _window_row)
+    _theme_budgets = [int(_theme_m.group(1))] if _theme_m else []
     _divisor_m = re.search(r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", _perf_tests)
     _divisor = int(_divisor_m.group(1)) if _divisor_m else None
     _ceilings = [b // _divisor for b in _theme_budgets] if _divisor else []
     if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
             or not _ceiling_m or _divisor is None or int(_ceiling_m.group(1)) != _divisor
-            or [int(_ceiling_m.group(i)) for i in (2, 3, 4)] != _ceilings):
+            or [int(_ceiling_m.group(2))] != _ceilings):
         print(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
         ok = False
 
@@ -1756,10 +1761,10 @@ def check() -> int:
     # the harvest carve-out exempts floors edits from the currency guard, so without this
     # agreement a lowered floor would leave the PERF paragraph silently stale.
     _ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig")
-    _floors_m = re.search(r"\$floors = @\{ 'net8' = ([\d.]+); 'net10' = ([\d.]+); 'net48' = ([\d.]+) \}", _ci_text)
-    _floors_quoted = re.findall(r"to ([\d.]+)/([\d.]+)/([\d.]+) %", perf)
+    _floors_m = re.search(r"\$floors = @\{ 'net10' = ([\d.]+) \}", _ci_text)
+    _floors_quoted = re.findall(r"raised to ([\d.]+) %", perf)
     if (not _floors_m or not _floors_quoted
-            or [f"{float(_floors_m.group(i)) * 100:.1f}" for i in (1, 2, 3)] != list(_floors_quoted[-1])):
+            or [f"{float(_floors_m.group(1)) * 100:.1f}"] != [_floors_quoted[-1]]):
         print(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
         ok = False
 
@@ -1767,14 +1772,14 @@ def check() -> int:
     # recorded coverage quoted in the same paragraph, or the gate tolerates a silent
     # multi-point coverage regression. The recording sentence is the LAST match (the
     # paragraph also quotes the 1.10.0 historical triple first).
-    _recorded_quoted = re.findall(r"([\d.]+) % \(net8\.0-windows\), ([\d.]+) % \(net10\.0-windows\)\s+and ([\d.]+) % \(net48\)", perf)
+    _recorded_quoted = re.findall(r"([\d.]+) % \(net10\.0-windows\)", perf)
     if not _recorded_quoted or not _floors_m:
-        print("docs/PERF.md recorded coverage triple not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
+        print("docs/PERF.md recorded coverage not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
         ok = False
     else:
         _margin_error = _coverage_floor_margin_error(
-            [float(_floors_m.group(i)) * 100 for i in (1, 2, 3)],
-            [float(v) for v in _recorded_quoted[-1]])
+            [float(_floors_m.group(1)) * 100],
+            [float(_recorded_quoted[-1])])
         if _margin_error is not None:
             print(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
             ok = False
@@ -1796,14 +1801,14 @@ def check() -> int:
 
     def _timings(marker):
         cells = _row(marker)
-        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:5]))] if len(cells) > 5 else []
+        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
 
     def _check_headroom(label, marker, recomputed):
         if recomputed < 1.0:
             print(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
             return False
         cells = _row(marker)
-        found = re.search(r"([\d.]+)\u00d7", cells[6]) if len(cells) > 6 else None
+        found = re.search(r"([\d.]+)\u00d7", cells[4]) if len(cells) > 4 else None
         printed = found.group(1) if found else None
         if printed is None or f"{recomputed:.1f}" != printed:
             print(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings \u2014 recompute the Headroom column, do not hand-write it")
@@ -1817,7 +1822,7 @@ def check() -> int:
         ok = False
 
     _theme_timings = _timings("control styles built")
-    if len(_theme_timings) == 3 and len(_theme_budgets) == 3:
+    if len(_theme_timings) == 1 and len(_theme_budgets) == 1:
         if not _check_headroom("theme", "control styles built",
                                min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
             ok = False
@@ -1826,7 +1831,7 @@ def check() -> int:
         ok = False
 
     _window_timings = _timings("created and templated")
-    if len(_window_timings) == 3 and len(_theme_timings) == 3 and _window_share:
+    if len(_window_timings) == 1 and len(_theme_timings) == 1 and _window_share:
         _binding = min(min(t / _window_share, c / 2) / w
                        for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
         if not _check_headroom("window", "created and templated", _binding):
@@ -1855,7 +1860,7 @@ def check() -> int:
             ok = False
 
     # Allocation headrooms (round-16 F16-PERF-02): the alloc table Headroom column must
-    # reproduce from its own printed MB values and budget cells (worst leg wins; net48 n/a).
+    # reproduce from its own printed MB values and budget cells (the single net10.0-windows leg).
     for _alloc_h_label, _alloc_h_const, _alloc_h_marker in [
         ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
         ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),

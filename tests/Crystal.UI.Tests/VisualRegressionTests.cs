@@ -27,12 +27,10 @@ public class VisualRegressionTests
         _ => throw new ArgumentOutOfRangeException(nameof(scene), scene, "Unknown visual scene."),
     };
 
-    // net10 renders text slightly differently, so it keeps its own baseline copies
-    // (round-19 F19-QA-05): the net10 leg must match the net10 renders, not ride the
-    // net8 tolerance quietly.
+    // Baselines are the net10.0-windows renders (round-19 F19-QA-05): the single
+    // net10 leg matches them exactly, with no tolerance borrowed from another leg.
     private static string BaselinesDir =>
-        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines",
-            Environment.Version.Major >= 10 ? "net10" : "");
+        Path.Combine(RepoPaths.Root, "tests", "Crystal.UI.Tests", "VisualBaselines");
 
     /// <summary>
     /// The scene cases: scene, theme variant, DPI. Read by the theory below and by the baseline inventory test,

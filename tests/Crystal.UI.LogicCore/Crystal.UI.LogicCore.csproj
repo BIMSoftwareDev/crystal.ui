@@ -5,7 +5,7 @@
        in the test assembly, so coverlet can instrument them (the collector cannot
        cover the test assembly itself). Crystal.UI.LogicTests references this project. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>13.0</LangVersion>

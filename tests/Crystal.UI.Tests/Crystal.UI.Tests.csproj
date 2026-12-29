@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -11,15 +11,15 @@
     <NoWarn>$(NoWarn);VSTHRD001</NoWarn>
   </PropertyGroup>
 
-  <!-- The visual goldens render the demo, the sample and the template: they run on net8.0-windows and
-       net10.0-windows (round-20 F20-QA-03), each leg against its own baseline copies (net10/ folder). -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <!-- The visual goldens render the demo, the sample and the template: single net10.0-windows leg
+       against the committed baselines (round-20 F20-QA-03). -->
+  <PropertyGroup>
     <DefineConstants>$(DefineConstants);CRYSTAL_GOLDENS</DefineConstants>
   </PropertyGroup>
 
-  <!-- The template ViewModel tests execute the generated plugin's logic (no Revit API): they run on the
-       net8 and net10 legs; the goldens run on both legs against per-leg baseline copies (round-20 F20-QA-03). -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <!-- The template ViewModel tests execute the generated plugin's logic (no Revit API): single net10.0-windows leg
+       (round-20 F20-QA-03). -->
+  <PropertyGroup>
     <DefineConstants>$(DefineConstants);CRYSTAL_VMTESTS</DefineConstants>
   </PropertyGroup>
 
@@ -44,22 +44,20 @@
     <ProjectReference Include="..\..\src\Crystal.UI\Crystal.UI.csproj" />
   </ItemGroup>
 
-  <!-- The demo application is an app on net8.0-windows; the visual goldens run on net8 and net10
-       against per-leg baseline copies (round-20 F20-QA-03; .NET 10 text rasterization differs, see
-       docs/PERF.md). The behaviour tests run on all three targets. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <!-- The demo application is an app on net10.0-windows; the visual goldens run against the
+       committed baselines (round-20 F20-QA-03; see docs/PERF.md). -->
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Crystal.UI.Demo\Crystal.UI.Demo.csproj" />
   </ItemGroup>
 
-  <!-- The clash-detection sample application is net8.0-windows as well: its windows have goldens on
-       the net8 and net10 legs. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <!-- The clash-detection sample application is net10.0-windows as well: its windows have goldens. -->
+  <ItemGroup>
     <ProjectReference Include="..\..\samples\CrystalClashRevitDemo\CrystalClashRevitDemo.csproj" />
   </ItemGroup>
 
   <!-- The Revit plugin template views compiled without the Revit API: the template golden tests render them
        (net8) and the template ViewModel tests execute the plugin logic (net8 and net10). -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <ItemGroup>
     <!-- TemplateViewGoldenTests enumerates every TemplateHost type (round-19 F19-OPS-07):
          the Revit-facing template types need their reference assemblies loadable in the
          test output, or GetTypes() drops them behind a ReflectionTypeLoadException. -->
@@ -72,7 +70,7 @@
     <None Include="$(NuGetPackageRoot)nice3point.revit.api.revitapiui\2025.4.60\ref\net8.0-windows7.0\RevitAPIUI.dll" Link="RevitAPIUI.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
+  <ItemGroup>
     <ProjectReference Include="..\Crystal.UI.TemplateHost\Crystal.UI.TemplateHost.csproj" />
   </ItemGroup>
 

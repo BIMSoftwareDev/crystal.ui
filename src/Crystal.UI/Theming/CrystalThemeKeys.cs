@@ -981,30 +981,6 @@ namespace Crystal.UI.Theming
             public const string WeightNormal = "Crystal.FontWeight.Normal";
             /// <summary>Theme key of the <c>Crystal.FontWeight.SemiBold</c> typography metric.</summary>
             public const string WeightSemiBold = "Crystal.FontWeight.SemiBold";
-            /// <summary>Obsolete alias of <see cref="SizeDisplay"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use SizeDisplay instead. Removal in 2.0.")]
-            public const string FontSizeDisplay = "Crystal.FontSize.Display";
-            /// <summary>Obsolete alias of <see cref="SizeLarge"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use SizeLarge instead. Removal in 2.0.")]
-            public const string FontSizeLarge = "Crystal.FontSize.Large";
-            /// <summary>Obsolete alias of <see cref="SizeMicro"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use SizeMicro instead. Removal in 2.0.")]
-            public const string FontSizeMicro = "Crystal.FontSize.Micro";
-            /// <summary>Obsolete alias of <see cref="SizeSmall"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use SizeSmall instead. Removal in 2.0.")]
-            public const string FontSizeSmall = "Crystal.FontSize.Small";
-            /// <summary>Obsolete alias of <see cref="WeightBold"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use WeightBold instead. Removal in 2.0.")]
-            public const string FontWeightBold = "Crystal.FontWeight.Bold";
-            /// <summary>Obsolete alias of <see cref="WeightMedium"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use WeightMedium instead. Removal in 2.0.")]
-            public const string FontWeightMedium = "Crystal.FontWeight.Medium";
-            /// <summary>Obsolete alias of <see cref="WeightNormal"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use WeightNormal instead. Removal in 2.0.")]
-            public const string FontWeightNormal = "Crystal.FontWeight.Normal";
-            /// <summary>Obsolete alias of <see cref="WeightSemiBold"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use WeightSemiBold instead. Removal in 2.0.")]
-            public const string FontWeightSemiBold = "Crystal.FontWeight.SemiBold";
         }
 
         /// <summary>Theme keys of the spacing scale.</summary>
@@ -1160,27 +1136,6 @@ namespace Crystal.UI.Theming
             public const string TextBox = "Crystal.Padding.TextBox";
             /// <summary>Theme key of the <c>Crystal.Padding.TextBox.Textarea</c> padding metric.</summary>
             public const string TextBoxTextarea = "Crystal.Padding.TextBox.Textarea";
-            /// <summary>Obsolete alias of <see cref="Margins.Lg"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Margins.Lg instead. Removal in 2.0.")]
-            public const string MarginLg = "Crystal.Margin.Lg";
-            /// <summary>Obsolete alias of <see cref="Margins.Md"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Margins.Md instead. Removal in 2.0.")]
-            public const string MarginMd = "Crystal.Margin.Md";
-            /// <summary>Obsolete alias of <see cref="Margins.Sm"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Margins.Sm instead. Removal in 2.0.")]
-            public const string MarginSm = "Crystal.Margin.Sm";
-            /// <summary>Obsolete alias of <see cref="Margins.Xl"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Margins.Xl instead. Removal in 2.0.")]
-            public const string MarginXl = "Crystal.Margin.Xl";
-            /// <summary>Obsolete alias of <see cref="Margins.Xs"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Margins.Xs instead. Removal in 2.0.")]
-            public const string MarginXs = "Crystal.Margin.Xs";
-            /// <summary>Obsolete alias of <see cref="ToolTip"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use ToolTip instead. Removal in 2.0.")]
-            public const string PaddingToolTip = "Crystal.Padding.ToolTip";
-            /// <summary>Obsolete alias of <see cref="ToolTipExtended"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use ToolTipExtended instead. Removal in 2.0.")]
-            public const string PaddingToolTipExtended = "Crystal.Padding.ToolTip.Extended";
         }
 
         /// <summary>Theme keys of the size metrics.</summary>
@@ -1221,33 +1176,6 @@ namespace Crystal.UI.Theming
 
             /// <summary>Theme key of the <c>Crystal.Menu.Popup.MinWidth</c> size metric.</summary>
             public const string MenuPopupMinWidth = "Crystal.Menu.Popup.MinWidth";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessBold"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessBold instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessBold = "Crystal.Icon.StrokeThickness.Bold";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessHeavy"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessHeavy instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessHeavy = "Crystal.Icon.StrokeThickness.Heavy";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessLight"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessLight instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessLight = "Crystal.Icon.StrokeThickness.Light";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessMedium"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessMedium instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessMedium = "Crystal.Icon.StrokeThickness.Medium";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessStrong"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessStrong instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessStrong = "Crystal.Icon.StrokeThickness.Strong";
-            /// <summary>Obsolete alias of <see cref="Strokes.IconStrokeThicknessThin"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Strokes.IconStrokeThicknessThin instead. Removal in 2.0.")]
-            public const string IconStrokeThicknessThin = "Crystal.Icon.StrokeThickness.Thin";
-            /// <summary>Obsolete alias of <see cref="Windows.HeaderHeight"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Windows.HeaderHeight instead. Removal in 2.0.")]
-            public const string WindowHeaderHeight = "Crystal.Window.HeaderHeight";
-            /// <summary>Obsolete alias of <see cref="Windows.HeaderPadding"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Windows.HeaderPadding instead. Removal in 2.0.")]
-            public const string WindowHeaderPadding = "Crystal.Window.HeaderPadding";
-            /// <summary>Obsolete alias of <see cref="Windows.LogoSize"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Windows.LogoSize instead. Removal in 2.0.")]
-            public const string WindowLogoSize = "Crystal.Window.LogoSize";
         }
 
         /// <summary>Theme keys of the window metrics.</summary>
@@ -1332,21 +1260,6 @@ namespace Crystal.UI.Theming
             public const string ProgressIndeterminate = "Crystal.Motion.ProgressIndeterminate";
             /// <summary>Theme key of the <c>Crystal.Motion.Slow</c> motion metric.</summary>
             public const string Slow = "Crystal.Motion.Slow";
-            /// <summary>Obsolete alias of <see cref="Easings.Accelerate"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.Accelerate instead. Removal in 2.0.")]
-            public const string EasingAccelerate = "Crystal.Easing.Accelerate";
-            /// <summary>Obsolete alias of <see cref="Easings.Decelerate"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.Decelerate instead. Removal in 2.0.")]
-            public const string EasingDecelerate = "Crystal.Easing.Decelerate";
-            /// <summary>Obsolete alias of <see cref="Easings.Quadratic"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.Quadratic instead. Removal in 2.0.")]
-            public const string EasingQuadratic = "Crystal.Easing.Quadratic";
-            /// <summary>Obsolete alias of <see cref="Easings.SmartHint"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.SmartHint instead. Removal in 2.0.")]
-            public const string EasingSmartHint = "Crystal.Easing.SmartHint";
-            /// <summary>Obsolete alias of <see cref="Easings.Standard"/>; removal in 2.0.</summary>
-            [System.Obsolete("Use Easings.Standard instead. Removal in 2.0.")]
-            public const string EasingStandard = "Crystal.Easing.Standard";
         }
 
         /// <summary>Theme keys of the easing function metrics.</summary>

@@ -13,62 +13,6 @@ namespace Crystal.UI.Controls
     {
         #region Motion & Accordion GroupName
 
-        /// <summary>Identifies the <c>IsAnimated</c> attached property. Deprecated without effect; removal in 2.0.</summary>
-        [Obsolete("ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static readonly DependencyProperty IsAnimatedProperty =
-            DependencyProperty.RegisterAttached(
-                "IsAnimated",
-                typeof(bool),
-                typeof(ExpanderAssist),
-                new FrameworkPropertyMetadata(BooleanBoxes.TrueBox));
-
-        /// <summary>Gets whether the expand and collapse of the expander is animated; on by default. Deprecated without effect; removal in 2.0.</summary>
-        /// <param name="element">The element whose attached property value is being read.</param>
-        [Obsolete("ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static bool GetIsAnimated(DependencyObject element)
-        {
-            if (element is null) throw new ArgumentNullException(nameof(element));
-            return (bool)element.GetValue(IsAnimatedProperty);
-        }
-
-        /// <summary>Sets whether the expand and collapse of the expander is animated. Deprecated without effect; removal in 2.0.</summary>
-        /// <param name="element">The element whose attached property value is being set.</param>
-        /// <param name="value">The value to set.</param>
-        [Obsolete("ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static void SetIsAnimated(DependencyObject element, bool value)
-        {
-            if (element is null) throw new ArgumentNullException(nameof(element));
-            element.SetValue(IsAnimatedProperty, BooleanBoxes.Box(value));
-        }
-
-        /// <summary>Identifies the <c>AnimationDuration</c> attached property. Deprecated without effect; removal in 2.0.</summary>
-        [Obsolete("ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static readonly DependencyProperty AnimationDurationProperty =
-            DependencyProperty.RegisterAttached(
-                "AnimationDuration",
-                typeof(Duration),
-                typeof(ExpanderAssist),
-                new FrameworkPropertyMetadata(_defaultAnimationDuration));
-
-        /// <summary>Gets how long the expand and collapse animation of the expander lasts. Deprecated without effect; removal in 2.0.</summary>
-        /// <param name="element">The element whose attached property value is being read.</param>
-        [Obsolete("ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static Duration GetAnimationDuration(DependencyObject element)
-        {
-            if (element is null) throw new ArgumentNullException(nameof(element));
-            return (Duration)element.GetValue(AnimationDurationProperty);
-        }
-
-        /// <summary>Sets how long the expand and collapse animation of the expander lasts. Deprecated without effect; removal in 2.0.</summary>
-        /// <param name="element">The element whose attached property value is being set.</param>
-        /// <param name="value">The value to set.</param>
-        [Obsolete("ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.", false)]
-        public static void SetAnimationDuration(DependencyObject element, Duration value)
-        {
-            if (element is null) throw new ArgumentNullException(nameof(element));
-            element.SetValue(AnimationDurationProperty, value);
-        }
-
         /// <summary>
         /// Combines several <see cref="Expander"/> controls into an accordion with single expansion:
         /// opening one item automatically collapses the other items with the same <c>GroupName</c> within one root container/window.

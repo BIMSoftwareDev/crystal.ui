@@ -33,65 +33,29 @@
         "format": "D"
       }
     },
-    "revit2024": {
-      "type": "parameter",
-      "datatype": "bool",
-      "defaultValue": "false",
-      "description": "Target Revit 2024 (net48, Nice3point.Revit.Api.* 2024.3.60) instead of the .NET 10 default. Takes precedence over --net8 and --net10; --revit2027 takes precedence over it."
-    },
     "revit2027": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
       "description": "Target Revit 2027 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0): the Revit API on .NET 10. Takes precedence over --revit2024, --net8 and --net10."
-    },
-    "net10": {
-      "type": "parameter",
-      "datatype": "bool",
-      "defaultValue": "false",
-      "description": "Target net10.0-windows with the Revit 2025 / 2026 API packages (2025.4.60) — this is the default, for .NET 10 Revit hosts such as the 2025.5 / 2026.5 point releases (Revit 2027 uses --revit2027). Kept so scripts can state the target explicitly. Precedence: --revit2027 > --revit2024 > --net8 > --net10."
-    },
-    "net8": {
-      "type": "parameter",
-      "datatype": "bool",
-      "defaultValue": "false",
-      "description": "Target Revit 2025 / 2026 (net8.0-windows, Nice3point.Revit.Api.* 2025.4.60) instead of the .NET 10 default. Takes precedence over --net10; --revit2024 and --revit2027 take precedence over it."
     }
   },
   "sources": [
     {
       "modifiers": [
         {
-          "condition": "(revit2024 && !revit2027)",
-          "exclude": [
-            "CrystalRevitPlugin.addin",
-            "CrystalRevitPlugin.2027.addin"
-          ],
-          "rename": {
-            "CrystalRevitPlugin.2024.addin": "CrystalRevitPlugin.addin"
-          }
-        },
-        {
           "condition": "(revit2027)",
           "exclude": [
-            "CrystalRevitPlugin.addin",
-            "CrystalRevitPlugin.2024.addin"
+            "CrystalRevitPlugin.addin"
           ],
           "rename": {
             "CrystalRevitPlugin.2027.addin": "CrystalRevitPlugin.addin"
           }
         },
         {
-          "condition": "(!revit2024 && !revit2027)",
+          "condition": "(!revit2027)",
           "exclude": [
-            "CrystalRevitPlugin.2024.addin",
             "CrystalRevitPlugin.2027.addin"
-          ]
-        },
-        {
-          "condition": "(!revit2024 || revit2027)",
-          "exclude": [
-            "NetFrameworkShims.cs"
           ]
         }
       ]

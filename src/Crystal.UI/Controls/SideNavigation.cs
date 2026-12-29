@@ -23,26 +23,6 @@ namespace Crystal.UI.Controls
         /// </summary>
         protected ItemsControl? NavigationItemsControl;
 
-        #region IconForegroundProperty
-
-        /// <summary>
-        /// Identifies the <c>IconForeground</c> dependency property.
-        /// </summary>
-        public static readonly DependencyProperty IconForegroundProperty
-            = DependencyProperty.Register(nameof(IconForeground), typeof(Brush), typeof(SideNavigation), new PropertyMetadata(null, null));
-
-        /// <summary>
-        /// Brush of the navigation item icons; when <c>null</c> the theme foreground is used.
-        /// </summary>
-        [Obsolete("Not consumed by the item template since 1.4.0 (icons inherit the item Foreground, including the selected state). Scheduled for removal in 2.0.")]
-        public Brush IconForeground
-        {
-            get => (Brush)GetValue(IconForegroundProperty);
-            set => SetValue(IconForegroundProperty, value);
-        }
-
-        #endregion IconForegroundProperty
-
         #region LabelFontSizeProperty
 
         /// <summary>
@@ -118,26 +98,6 @@ namespace Crystal.UI.Controls
         }
 
         #endregion SelectionBackground
-
-        #region SelectionBackgroundOpacity
-
-        /// <summary>
-        /// Identifies the <c>SelectionBackgroundOpacity</c> dependency property.
-        /// </summary>
-        public static readonly DependencyProperty SelectionBackgroundOpacityProperty
-            = DependencyProperty.Register(nameof(SelectionBackgroundOpacity), typeof(double), typeof(SideNavigation), new PropertyMetadata(0.08, null));
-
-        /// <summary>
-        /// Opacity of <c>SelectionBackground</c> on the selected item. 0.08 by default.
-        /// </summary>
-        [Obsolete("Not consumed by the item template (the selected background is the opaque SelectionBackground brush). Scheduled for removal in 2.0.")]
-        public double SelectionBackgroundOpacity
-        {
-            get => (double)GetValue(SelectionBackgroundOpacityProperty);
-            set => SetValue(SelectionBackgroundOpacityProperty, value);
-        }
-
-        #endregion SelectionBackgroundOpacity
 
         #region SelectionCornerRadius
 

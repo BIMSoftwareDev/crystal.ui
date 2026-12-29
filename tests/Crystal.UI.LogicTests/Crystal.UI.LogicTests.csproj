@@ -6,7 +6,7 @@
        gate (those counters cover Crystal.UI.Tests only) but pinned by its own total + name
        list (.github/test-names/test-results-logic.txt, round-12 F12-QA-04). -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>13.0</LangVersion>

@@ -101,7 +101,7 @@ public class ThemeTokenParityTests
 
         Collect(typeof(CrystalThemeKeys));
         Assert.Equal(expected, actual);
-        Assert.Equal(517, actual.Values.Sum());
+        Assert.Equal(488, actual.Values.Sum());
     }
 
     /// <summary>Round-18 F18-DSGN-07: the two font-size naming generations alias each

@@ -75,7 +75,7 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         Assert.Contains("Template stub", pane);
 
         var readme = Read("templates/crystal-revit-plugin/README.md");
-        Assert.Contains("LangVersion` 12.0", readme);
+        Assert.Contains("LangVersion` 13.0", readme);
     }
 
     [Fact]

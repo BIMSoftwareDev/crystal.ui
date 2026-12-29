@@ -13,6 +13,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Pack job asserts satellite assemblies inside the library nupkg (round-22 F22-I18N-03): all 20 `lib/<tfm>/<culture>/Crystal.UI.resources.dll` entries are required next to the lib-folder check, instead of relying on the downstream template-smoke build to notice a missing satellite.
 - Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.0.1` points at `0e45bb5`, the Release commit on top of slice `291cfee` (see AUDIT round22 section 5, 22-A entry); it was not moved after publication.
+
 ## [2.0.0] — 2026-12-29
 
 ### Breaking

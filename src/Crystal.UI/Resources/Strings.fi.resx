@@ -127,9 +127,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>Piilota salasana</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>Hylkää</value>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Sulje välilehti</value>
   </data>

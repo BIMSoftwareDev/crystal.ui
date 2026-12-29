@@ -127,9 +127,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>Ocultar palavra-passe</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>Dispensar</value>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Fechar separador</value>
   </data>

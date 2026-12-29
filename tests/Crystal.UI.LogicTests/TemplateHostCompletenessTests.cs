@@ -234,12 +234,11 @@ public sealed class TemplateHostCompletenessTests
             .Select(element => element.Value.Trim())
             .ToArray();
         Assert.True(revitVersions.Length >= 2, "template RevitApiVersion conditions must exist");
-        var jsonVersion = templateProject.Descendants()
+        var jsonVersions = templateProject.Descendants()
             .Where(element => element.Name.LocalName == "PackageReference"
                               && element.Attribute("Include")?.Value == "System.Text.Json")
-            .Select(element => element.Attribute("Version")?.Value)
-            .Single();
-        Assert.False(string.IsNullOrWhiteSpace(jsonVersion));
+            .ToArray();
+        Assert.True(jsonVersions.Length == 0, "the net48-only System.Text.Json pin must not return (phase 2: single net10.0-windows template)");
 
         var fromTemplate = new HashSet<string>(StringComparer.Ordinal);
         foreach (var version in revitVersions)
@@ -248,17 +247,13 @@ public sealed class TemplateHostCompletenessTests
             fromTemplate.Add($"Nice3point.Revit.Api.RevitAPIUI@{version}");
         }
 
-        fromTemplate.Add($"System.Text.Json@{jsonVersion}");
 
         var pinned = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Nice3point.Revit.Api.RevitAPI@2024.3.60",
             "Nice3point.Revit.Api.RevitAPI@2025.4.60",
             "Nice3point.Revit.Api.RevitAPI@2027.4.0",
-            "Nice3point.Revit.Api.RevitAPIUI@2024.3.60",
             "Nice3point.Revit.Api.RevitAPIUI@2025.4.60",
             "Nice3point.Revit.Api.RevitAPIUI@2027.4.0",
-            "System.Text.Json@8.0.6",
         };
         Assert.True(fromTemplate.SetEquals(pinned),
             $"Template pins changed. From template csproj: {string.Join(", ", fromTemplate.OrderBy(v => v, StringComparer.Ordinal))}. Pinned: {string.Join(", ", pinned.OrderBy(v => v, StringComparer.Ordinal))}. Update this set and the SBOM licence table in ci.yml together.");

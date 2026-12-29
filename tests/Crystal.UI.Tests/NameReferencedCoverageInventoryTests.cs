@@ -33,7 +33,7 @@ public class NameReferencedCoverageInventoryTests
     // The snapshot-only full count is pins on unreferenced types (unique-simple subset in
     // the doc plus any colliding types); today there are no collision groups, so the doc
     // list and the full count coincide.
-    private const int ExpectedExportedTypeCount = 287;
+    private const int ExpectedExportedTypeCount = 251;
     private const int ExpectedNestedTypeCount = 21;
     private const int ExpectedSnapshotOnlyTypeCount = 188;
     private static readonly string[] ExpectedCollisionGroups = [];

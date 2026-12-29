@@ -50,7 +50,6 @@ namespace Crystal.UI.Controls
 
         private static readonly Thickness _defaultHorizontalHeaderPadding = new(12, 8, 12, 8);
         private static readonly Thickness _defaultVerticalHeaderPadding = new(8, 12, 8, 12);
-        private static readonly Duration _defaultAnimationDuration = new(TimeSpan.FromMilliseconds(200));
 
         [ThreadStatic]
         private static Dictionary<string, List<WeakReference<Expander>>>? _accordionGroups;

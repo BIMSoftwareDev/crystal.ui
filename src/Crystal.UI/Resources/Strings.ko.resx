@@ -127,9 +127,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>비밀번호 숨기기</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>닫기</value>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>탭 닫기</value>
   </data>

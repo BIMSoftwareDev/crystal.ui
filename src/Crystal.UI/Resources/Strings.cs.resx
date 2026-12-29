@@ -127,9 +127,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>Skrýt heslo</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>Zavřít</value>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Zavřít kartu</value>
   </data>

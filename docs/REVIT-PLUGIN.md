@@ -29,15 +29,11 @@ dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 > (`dotnet new install .\templates\crystal-revit-plugin`), from the `.nupkg` of the latest GitHub Release, or from
 > the built package (`dotnet new install .\artifacts\BIMSoftwareDev.Crystal.UI.Templates.<version>.nupkg`).
 
-**Prerequisites (round-13 F13-CON-06).** Windows (x64) plus the .NET SDK matching the variant:
-the default / `--net10` / `--revit2027` variants target `net10.0-windows` with `LangVersion` 13,
-so they need the **.NET 10 SDK**; `--net8` and `--revit2024` carry `LangVersion` 12.0 (round-19 F19-CON-04), so the
-**.NET 8 SDK** compiler suffices for them;
-`--revit2024` (`net48`) additionally needs the **.NET Framework 4.8 Developer Pack** targeting
-pack installed. The repository `global.json` SDK pin does not travel into a generated project \u2014
-install the SDK above on the build machine. CI runners mask all three gaps (current SDK and
-targeting pack preinstalled), so a first-build failure on a clean machine is almost always
-one of these.
+**Prerequisites (round-13 F13-CON-06).** Windows (x64) plus the **.NET 10 SDK**:
+the default and `--revit2027` variants target `net10.0-windows` with `LangVersion` 13.0.
+The repository `global.json` SDK pin does not travel into a generated project —
+install the SDK above on the build machine. CI runners mask this gap (current SDK
+preinstalled), so a first-build failure on a clean machine is almost always the missing SDK.
 
 The generated project references the library by its pinned NuGet version (`BIMSoftwareDev.Crystal.UI`);
 CI checks that the version in `templates/crystal-revit-plugin/CrystalRevitPlugin.csproj` equals the

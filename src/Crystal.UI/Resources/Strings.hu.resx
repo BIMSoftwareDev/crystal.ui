@@ -127,9 +127,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>Jelszó elrejtése</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>Elvetés</value>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Lap bezárása</value>
   </data>

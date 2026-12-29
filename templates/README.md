@@ -12,7 +12,7 @@ dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -o MyPlugin
 ```
 
-Variants: default .NET 10 (`net10.0-windows` with the Revit 2025 API packages — for .NET 10 hosts: the 2025.5/2026.5 point releases; Revit 2027 uses `--revit2027`), `--net10` (the same default stated explicitly), `--revit2027` (.NET 10 project with the 2027 API packages), `--net8` (Revit 2025/2026 on .NET 8), `--revit2024` (net48). Precedence when flags combine: `--revit2027` > `--revit2024` > `--net8` > `--net10`.
+Variants: default .NET 10 (`net10.0-windows` with the Revit 2025 API packages — for .NET 10 hosts: the 2025.5/2026.5 point releases; Revit 2027 uses `--revit2027`), `--revit2027` (.NET 10 project with the 2027 API packages). Precedence when flags combine: `--revit2027` > default.
 
 The generated `ClashScanService` is a stub returning simulated pairs - replace it with a real collect (see the generated README and docs/REVIT-PLUGIN.md in the library repository) before relying on any result. Failures are traced to a per-plugin log under `%LOCALAPPDATA%\<PluginAssemblyName>\clash-search.log`.
 

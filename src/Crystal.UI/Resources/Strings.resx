@@ -129,10 +129,6 @@
   <data name="PasswordBox.HidePassword" xml:space="preserve">
     <value>Hide password</value>
   </data>
-  <data name="Snackbar.Dismiss" xml:space="preserve">
-    <value>Dismiss</value>
-    <comment>Retained only for resx parity with the obsolete CrystalStrings.SnackbarDismiss property; no shipped control reads this key. Remove together with the property in 2.0 (round-21 F21-I18N-04).</comment>
-  </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Close tab</value>
   </data>

@@ -80,10 +80,6 @@ public sealed class CSharpLiteralDefaultsTests
         found.Sort(StringComparer.Ordinal);
         Assert.Equal(ExpectedMotionLiterals, found);
 
-        // The field-indirected DP default the regexes above cannot see through:
-        // the identifier inside FrameworkPropertyMetadata must stay wired.
-        var expanderMotion = File.ReadAllText(Path.Combine(root, "Controls", "ExpanderAssist.Motion.cs"));
-        Assert.Contains("FrameworkPropertyMetadata(_defaultAnimationDuration)", expanderMotion);
     }
 
     private static string NormalizeMs(string value, bool seconds)
@@ -192,7 +188,6 @@ public sealed class CSharpLiteralDefaultsTests
         "DrawerHost.cs=250",
         "DrawerHost.cs=300",
         "DrawerHost.cs=40",
-        "ExpanderAssist.cs=200",
         "PopupBox.Placement.cs=200",
         "ProgressBarAssist.cs=200",
         "Snackbar.Animation.cs=250",

@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-12-29
+
+### Fixed
+
+- Publish path repaired for the single-TFM package (round-22 F22-CON-01, F22-OPS-01, F22-UP-01): `tools/verify_release_assets.py` now pins exactly the one `net10.0-windows7.0` lib folder instead of the pre-2.0 triple, matching the pack-job check in `ci.yml`; the verifier fixture builds the shipped single-TFM shape and rejects the triple-lib shape (suite 12 to 14 tests).
+- Publish-time SBOM shape pins (round-22 F22-OPS-09): the verifier now asserts the generated graph it previously trusted — exactly 4 Nice3point Revit API components (2 ids x 2 Revit versions), the library `dependsOn` equal to the embedded third-party set, and Templates `dependsOn` = library first + the 4 generated refs.
+- Pack job asserts satellite assemblies inside the library nupkg (round-22 F22-I18N-03): all 20 `lib/<tfm>/<culture>/Crystal.UI.resources.dll` entries are required next to the lib-folder check, instead of relying on the downstream template-smoke build to notice a missing satellite.
+- Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.0.0] — 2026-12-29
 
 ### Breaking

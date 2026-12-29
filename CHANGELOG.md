@@ -13,6 +13,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Support pages (SUPPORT.md, SECURITY.md, ROADMAP.md, SEMVER.md) now state the post-2.0.0 support tense with the 2026-12-29 transition date; the 2.0.0 entry in MIGRATION.md gained per-cohort successor steps (hosts and SDK, template regeneration, DialogHost async methods, deleted converters and theme-key aliases, ExpanderAssist tokens, the removed `Snackbar.Dismiss` key).
 - Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.0.2` points at `79bf283`, the Release commit on top of the harvest `22cd5ec`, the PERF re-record `f8af26c`, the sanctioned rerun `2b9e431`, the golden harvest `94701c4` and slice `e757a87` (see AUDIT round22 section 5, 22-B entry); it was not moved after publication.
+
 ## [2.0.1] — 2026-12-29
 
 ### Fixed

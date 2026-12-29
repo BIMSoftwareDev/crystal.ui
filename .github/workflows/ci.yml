@@ -1343,7 +1343,6 @@ jobs:
           $generatedLicences = @{
             'nice3point.revit.api.revitapi' = @{ id = 'MIT' }
             'nice3point.revit.api.revitapiui' = @{ id = 'MIT' }
-            'system.text.json' = @{ id = 'MIT' }
           }
           # Derived, not hard-coded (round-16 F16-OPS-03): every non-library PackageReference
           # in the template csproj (all conditional groups) enters the graph, so a future
@@ -1382,10 +1381,10 @@ jobs:
             }
           )
           $generatedList = @($generatedList | Group-Object { "$($_.id)@$($_.version)" } | ForEach-Object { $_.Group[0] })
-          if ($revitVersions.Count -ne 3) { throw "SBOM: template csproj defines $($revitVersions.Count) RevitApiVersion value(s) - expected exactly 3 (2024/2025/2027 pins; update this shape pin deliberately when the template matrix changes, round-18 F18-OPS-03)" }
-          if ($generatedList.Count -ne 7) { throw "SBOM: derived generated dependency list has $($generatedList.Count) entr(ies) - expected exactly 7 (Nice3point.Revit.Api.RevitAPI and .RevitAPIUI x 3 RevitApiVersions + System.Text.Json; template derivation drifted, round-18 F18-OPS-03)" }
+          if ($revitVersions.Count -ne 2) { throw "SBOM: template csproj defines $($revitVersions.Count) RevitApiVersion value(s) - expected exactly 2 (2025/2027 pins; update this shape pin deliberately when the template matrix changes, round-18 F18-OPS-03)" }
+          if ($generatedList.Count -ne 4) { throw "SBOM: derived generated dependency list has $($generatedList.Count) entr(ies) - expected exactly 4 (Nice3point.Revit.Api.RevitAPI and .RevitAPIUI x 3 RevitApiVersions + System.Text.Json; template derivation drifted, round-18 F18-OPS-03)" }
           $generatedIds = @($generatedList | ForEach-Object { [string]$_.id } | Select-Object -Unique | Sort-Object)
-          if (($generatedIds -join ',') -ne 'Nice3point.Revit.Api.RevitAPI,Nice3point.Revit.Api.RevitAPIUI,System.Text.Json') { throw "SBOM: derived generated dependency id set is [$($generatedIds -join ', ')] - expected Nice3point.Revit.Api.RevitAPI, Nice3point.Revit.Api.RevitAPIUI, System.Text.Json (round-18 F18-OPS-03)" }
+          if (($generatedIds -join ',') -ne 'Nice3point.Revit.Api.RevitAPI,Nice3point.Revit.Api.RevitAPIUI') { throw "SBOM: derived generated dependency id set is [$($generatedIds -join ', ')] - expected Nice3point.Revit.Api.RevitAPI, Nice3point.Revit.Api.RevitAPIUI, System.Text.Json (round-18 F18-OPS-03)" }
           foreach ($generatedEntry in $generatedList) {
             if (([string]$generatedEntry.version) -notmatch '^\d+\.\d+\.\d+$') { throw "SBOM: derived generated dependency $($generatedEntry.id) resolved to malformed version '$($generatedEntry.version)' - refusing to attest it" }
           }

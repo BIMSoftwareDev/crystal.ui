@@ -22,13 +22,23 @@ namespace Crystal.UI.Demo.Views
             Bind(Key.O, "Open\u2026");
             Bind(Key.S, "Save");
             Bind(Key.C, "Copy");
-            Bind(Key.X, "Cut");
-            Bind(Key.V, "Paste");
             Bind(Key.Z, "Cancel");
-            Bind(Key.Y, "Retry");
-            Bind(Key.B, "Bold");
             Bind(Key.K, "Hotkeys");
             Bind(Key.OemComma, "Profile settings");
+
+            // Round-21 F21-UXW-05: Ctrl+B toggles the checkable Side panel item and
+            // Shift+Q is the advertised Sign out gesture. Cut/Paste have no menu items
+            // and Retry is disabled, so none of them carries a binding any more.
+            InputBindings.Add(new KeyBinding(
+                new DelegateCommand(ToggleSidePanel), Key.B, ModifierKeys.Control));
+            InputBindings.Add(new KeyBinding(
+                new DelegateCommand(() => EchoMenuAction("Sign out")), Key.Q, ModifierKeys.Shift));
+        }
+
+        private void ToggleSidePanel()
+        {
+            SidePanelMenuItem.IsChecked = !SidePanelMenuItem.IsChecked;
+            EchoMenuAction("Side panel");
         }
 
         private void EchoMenuAction(string header)

@@ -97,7 +97,7 @@
                         <TextBlock Text="Demo only \u2014 comments are not saved in the demo." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,6,0,0" />
                         <StackPanel Margin="0,12,0,0">
                             <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
-                                <Run FontWeight="SemiBold" Text="Anna Kovaleva " />
+                                <Run FontWeight="SemiBold" Text="Anna Kovaleva (demo history) " />
                                 <Run Text="12 Jun · 10:02 — confirmed the clash"
                                      Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                             </TextBlock>
@@ -135,17 +135,17 @@
                 <controls:Card Header="Resolution">
                     <StackPanel Margin="16">
                         <TextBlock Text="Status" Margin="0,0,0,6" />
-                        <ComboBox x:Name="StatusCombo" SelectedIndex="0" Margin="0,0,0,12">
+                        <ComboBox x:Name="StatusCombo" SelectedIndex="0" Margin="0,0,0,12" SelectionChanged="OnStatusSelectionChanged">
                             <ComboBoxItem Content="New" />
                             <ComboBoxItem Content="In progress" />
                             <ComboBoxItem Content="Resolved" />
                         </ComboBox>
-                        <TextBlock Text="Assignee" Margin="0,0,0,6" />
+                        <TextBlock Text="Assignee (demo default for every row)" Margin="0,0,0,6" />
                         <ComboBox SelectedIndex="0" Margin="0,0,0,12">
                             <ComboBoxItem Content="Anna Kovaleva · MEP" />
                             <ComboBoxItem Content="Dmitry Orlov · Structure" />
                         </ComboBox>
-                        <TextBlock Text="Due" Margin="0,0,0,6" />
+                        <TextBlock Text="Due (demo default)" Margin="0,0,0,6" />
                         <TextBox Text="19 Jun 2026" />
                         <TextBlock Text="Demo only \u2014 resolution edits are not saved." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,6,0,0" />
                     </StackPanel>

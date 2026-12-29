@@ -6,14 +6,36 @@ namespace Crystal.UI.Demo.ViewModels
 {
     public class PackIconViewModel : BindableBase
     {
-        public DelegateCommand OpenLucideWebsiteCommand { get; } = new(OpenLucideWebsite);
+        private string _openStatus = string.Empty;
 
-        private static void OpenLucideWebsite()
+        public string OpenStatus
         {
-            Process.Start(new ProcessStartInfo("https://lucide.dev/icons")
+            get => _openStatus;
+            private set => SetProperty(ref _openStatus, value);
+        }
+
+        public DelegateCommand OpenLucideWebsiteCommand { get; }
+
+        public PackIconViewModel()
+        {
+            OpenLucideWebsiteCommand = new DelegateCommand(OpenLucideWebsite);
+        }
+
+        private void OpenLucideWebsite()
+        {
+            // Round-21 F21-UXW-06: a missing browser association must not crash the demo.
+            try
             {
-                UseShellExecute = true
-            });
+                Process.Start(new ProcessStartInfo("https://lucide.dev/icons")
+                {
+                    UseShellExecute = true
+                });
+                OpenStatus = string.Empty;
+            }
+            catch
+            {
+                OpenStatus = "Could not open the Lucide website in a browser.";
+            }
         }
     }
 }

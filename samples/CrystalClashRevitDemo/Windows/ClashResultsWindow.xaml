@@ -43,7 +43,7 @@
                 <StackPanel Margin="16">
                     <TextBlock Text="Total clashes" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock x:Name="TotalClashesValue" Text="7" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0" />
-                    <TextBlock Text="1,842 pairs checked" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock x:Name="PairsCheckedText" Text="7 sample pairs shown" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
             <controls:Card Margin="0,0,8,0">
@@ -63,21 +63,21 @@
             </controls:Card>
             <controls:Card>
                 <StackPanel Margin="16">
-                    <TextBlock Text="Resolved since the last run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock Text="Resolved" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                     <TextBlock x:Name="ResolvedValueText" Text="1" FontSize="{DynamicResource Crystal.FontSize.Display}" FontWeight="SemiBold" Margin="0,2,0,0"
                                Foreground="{DynamicResource Crystal.Brush.Success.Emphasis}" />
-                    <TextBlock x:Name="ResolvedSubText" Text="in the current run" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+                    <TextBlock x:Name="ResolvedSubText" Text="in the rows shown" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
                 </StackPanel>
             </controls:Card>
         </UniformGrid>
 
-        <Border DockPanel.Dock="Bottom" CornerRadius="{DynamicResource Crystal.Radius.Xl}" Padding="12" Margin="0,12,0,0"
+        <Border x:Name="DeltaBorder" DockPanel.Dock="Bottom" CornerRadius="{DynamicResource Crystal.Radius.Xl}" Padding="12" Margin="0,12,0,0"
                 Background="{DynamicResource Crystal.Brush.Background.Inset}"
                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                 BorderThickness="1">
             <TextBlock TextWrapping="Wrap">
                 <Run FontWeight="SemiBold" Text="Compared with the previous run: −8 clashes, 3 new critical ones. " />
-                <Run Text="The intersection points are saved into the model as annotations." />
+                <Run Text="Demo only — no intersection points are saved into any model." />
             </TextBlock>
         </Border>
 

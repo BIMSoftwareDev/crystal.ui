@@ -1,5 +1,7 @@
 using Prism.Commands;
 using Prism.Mvvm;
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
 namespace Crystal.UI.Demo.ViewModels
@@ -61,6 +63,8 @@ namespace Crystal.UI.Demo.ViewModels
             ClearSelectionCommand = new DelegateCommand(() =>
             {
                 SelectedNode = null;
+                SearchText = string.Empty;
+                UncheckAll(Nodes);
                 CheckedSummary = "Check the categories to validate";
             });
         }
@@ -76,7 +80,11 @@ namespace Crystal.UI.Demo.ViewModels
         public string SearchText
         {
             get => _searchText;
-            set => SetProperty(ref _searchText, value);
+            set
+            {
+                if (SetProperty(ref _searchText, value))
+                    ExpandToMatch(value);
+            }
         }
 
         public string CheckedSummary
@@ -87,6 +95,36 @@ namespace Crystal.UI.Demo.ViewModels
 
         public DelegateCommand<object?> NodeCheckedCommand { get; }
         public DelegateCommand ClearSelectionCommand { get; }
+
+        // Round-21 F21-UXW-04: the search box expands every branch containing a match;
+        // the tree itself is not filtered, so checked state stays untouched.
+        private void ExpandToMatch(string? query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return;
+
+            foreach (var node in Nodes)
+                ExpandToMatch(node, query.Trim());
+        }
+
+        private static bool ExpandToMatch(DemoTreeNode node, string query)
+        {
+            var matches = node.Name.Contains(query, StringComparison.OrdinalIgnoreCase);
+            foreach (var child in node.Children)
+                matches = ExpandToMatch(child, query) || matches;
+            if (matches)
+                node.IsExpanded = true;
+            return matches;
+        }
+
+        private static void UncheckAll(IEnumerable<DemoTreeNode> nodes)
+        {
+            foreach (var node in nodes)
+            {
+                UncheckAll(node.Children);
+                node.IsChecked = false;
+            }
+        }
 
         private void OnNodeChecked(object? parameter)
         {

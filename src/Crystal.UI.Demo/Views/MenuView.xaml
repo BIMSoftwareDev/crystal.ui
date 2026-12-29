@@ -98,7 +98,7 @@
                         <MenuItem Click="OnMenuItemClick" Header="_View">
                             <MenuItem Click="OnMenuItemClick" Header="Display"
                                       controls:MenuAssist.IsLabel="True" />
-                            <MenuItem Click="OnMenuItemClick" Header="Side panel"
+                            <MenuItem x:Name="SidePanelMenuItem" Click="OnMenuItemClick" Header="Side panel"
                                       IsCheckable="True"
                                       IsChecked="True"
                                       InputGestureText="Ctrl+B" />

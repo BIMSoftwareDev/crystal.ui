@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using Crystal.UI.Controls;
 using CrystalClashRevitDemo.Models;
 
@@ -36,6 +37,11 @@ public partial class ClashDetailWindow : CrystalWindow
         SchematicCaptionText.Text = row.Depth == "\u2014"
             ? $"\u25cf {row.Id} \u00b7 clearance only"
             : $"\u25cf {row.Id} \u00b7 {row.Depth} intersection";
+        if (!(row.CategoryA == "Walls" && row.CategoryB == "Pipes"))
+        {
+            SchematicCaptionText.Text += " · generic illustrative schematic";
+        }
+
         SchematicDepthText.Text = row.Depth;
         IntersectionText.Text = $"{row.Level} \u00b7 {row.CategoryA} vs {row.CategoryB} \u00b7 depth {row.Depth}";
         WallLabelText.Text = row.CategoryA;
@@ -57,6 +63,15 @@ public partial class ClashDetailWindow : CrystalWindow
             "Resolved" => 2,
             _ => 0,
         };
+    }
+
+    // Round-21 F21-UXW-08: the header status tag follows the Resolution combo.
+    private void OnStatusSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (StatusCombo?.SelectedItem is ComboBoxItem item)
+        {
+            StatusTag.Content = item.Content?.ToString();
+        }
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();

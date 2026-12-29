@@ -540,7 +540,8 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
 
             var token = cts.Token;
 
-            Results.Clear();
+            // Round-21 F21-UXW-03: previous results stay in the pane until a successful
+            // search replaces them, so cancel/failure really updates nothing.
             Progress = 0;
             IsBusy = true;
 
@@ -618,6 +619,7 @@ public sealed class ClashPaneViewModel : INotifyPropertyChanged
                     return;
                 }
 
+                Results.Clear();
                 foreach (var result in found!)
                 {
                     Results.Add(result);

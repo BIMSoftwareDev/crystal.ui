@@ -75,7 +75,17 @@ namespace Crystal.UI.Demo.ViewModels
             if (string.IsNullOrWhiteSpace(token))
                 return;
 
-            Clipboard.SetText(token);
+            // Round-21 F21-UXW-06: a locked clipboard reports failure instead of throwing.
+            try
+            {
+                Clipboard.SetText(token);
+            }
+            catch
+            {
+                CopiedToken = "Copy failed — the clipboard is unavailable right now.";
+                return;
+            }
+
             CopiedToken = token;
         }
 

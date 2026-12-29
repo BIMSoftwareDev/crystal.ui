@@ -20,7 +20,7 @@
                            FontSize="{DynamicResource Crystal.FontSize.Heading}"
                            FontWeight="SemiBold" />
                 <TextBlock Margin="0,4,0,0"
-                           Text="Configure the checks the next run applies."
+                           Text="Configure the checks the next run applies in a real plugin — demo only: changes are not saved."
                            Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
             </StackPanel>
         </DockPanel>
@@ -38,6 +38,7 @@
         <TabControl>
             <TabItem Header="General">
                 <StackPanel Margin="16">
+                    <TextBlock Text="Demo only — changes on this tab are not saved and apply to no run." FontSize="{DynamicResource Crystal.FontSize.Caption}" Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" Margin="0,0,0,8" />
                     <CheckBox Content="Save intersection points into the model as annotations" IsChecked="True" Margin="0,4" />
                     <CheckBox Content="Create a task for every critical clash" IsChecked="False" Margin="0,4" />
                     <CheckBox Content="Compare with the previous run automatically" IsChecked="True" Margin="0,4" />

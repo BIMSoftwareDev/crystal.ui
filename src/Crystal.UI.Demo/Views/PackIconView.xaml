@@ -37,6 +37,7 @@
                 Padding="0"
                 ToolTip="https://lucide.dev/icons"
                 Style="{StaticResource Crystal.Button.Link}" />
+        <TextBlock Text="{Binding OpenStatus}" Foreground="{DynamicResource Crystal.Brush.Destructive}" Margin="0,4,0,0" />
 
         <localcontrols:DemoSection Title="Sizes and presets (Size &amp; Styles)"
                                    Description="The size is set by the Size property, by style presets (Xs..Xl) or by the inherited PackIcon.DefaultSize property on a parent container."

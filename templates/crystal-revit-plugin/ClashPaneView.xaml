@@ -23,6 +23,11 @@
                        Text="Finding intersections between sets of model elements"
                        Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
                        TextWrapping="Wrap" />
+            <TextBlock Margin="0,4,0,0"
+                       Text="Template stub — results are simulated and the tolerance is not yet applied."
+                       FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                       Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                       TextWrapping="Wrap" />
         </StackPanel>
 
         <!-- Sets and clearance -->

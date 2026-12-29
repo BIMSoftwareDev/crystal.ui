@@ -12,7 +12,7 @@ The project references the library sources: `..\..\src\Crystal.UI\Crystal.UI.csp
 | File | What it shows | Crystal.UI components |
 | --- | --- | --- |
 | `Windows/ClashSearchWindow.xaml` | Clash search: scope, A/B sets, tolerances, rules | `CrystalWindow`, `Card` (+Footer), `Tag`, Primary/Secondary/Outline/Link buttons, `ButtonAssist` (icons, Lg size) |
-| `Windows/ClashResultsWindow.xaml` | Results: summary 47 / 12 Critical / 35 Minor, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
+| `Windows/ClashResultsWindow.xaml` | Results: summary 7 / 3 Critical / 4 Minor / 1 Resolved, computed from the `DemoClashData` rows, pair table | `DataGrid` + `DataGridAssist` (Label/Description/ToolbarContent/FooterContent), `Tag` in the status column, stat cards |
 | `Windows/ClashDetailWindow.xaml` | Clash card C-012: wall × pipe Ø 110, intersection point, resolution | `Card`, `Tag` (Destructive/Neutral), Eye/Focus/History/Check icons |
 | `Windows/ClashRulesWindow.xaml` | Clash rules, ignored pairs, run history (tabs) | `TabControl`, `Tag`, Plus/Trash2/Download icons |
 

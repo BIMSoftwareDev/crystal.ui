@@ -70,7 +70,7 @@
                     <TextBlock TextWrapping="Wrap"
                                Foreground="{DynamicResource Crystal.Brush.Foreground}">
                         <Run FontWeight="SemiBold" Text="The last run was 12 Jun · 09:41. " />
-                        <Run Text="Found 47 clashes: 12 critical solid-body intersections and 35 soft ones with a clearance under 10 mm. Settings saved as “Structure vs MEP”." />
+                        <Run Text="Found 7 clashes in the demo data: 3 critical solid-body intersections, 4 soft ones with a clearance under 10 mm, 1 of them resolved. Settings saved as “Structure vs MEP”." />
                     </TextBlock>
                 </Border>
 

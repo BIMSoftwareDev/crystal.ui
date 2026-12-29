@@ -172,7 +172,8 @@ namespace Crystal.UI.Demo
         {
             if (sender is XamlDisplay display)
             {
-                CopyFromDisplay(display);
+                if (!CopyFromDisplay(display))
+                    TriggerCopyFailedVisualFeedback(display);
                 e.Handled = true;
             }
             else if (e.Parameter is string rawXaml && !string.IsNullOrEmpty(rawXaml))
@@ -182,9 +183,17 @@ namespace Crystal.UI.Demo
             }
         }
 
+        // Round-21 F21-UXW-06: a failed copy surfaces a tooltip instead of silently
+        // doing nothing (the copied checkmark must never appear for a failed copy).
+        private static void TriggerCopyFailedVisualFeedback(FrameworkElement owner)
+        {
+            owner.ToolTip = "Copy failed — the clipboard is unavailable right now.";
+        }
+
         private static void TriggerCopiedVisualFeedback(FrameworkElement owner)
         {
             owner.SetValue(_isCopiedPropertyKey, _trueBox);
+            owner.ToolTip = null;
 
             if (owner.GetValue(_copyResetTimerProperty) is not DispatcherTimer timer)
             {
@@ -256,7 +265,8 @@ namespace Crystal.UI.Demo
                 switch (parameter)
                 {
                     case XamlDisplay display:
-                        CopyFromDisplay(display);
+                        if (!CopyFromDisplay(display))
+                            TriggerCopyFailedVisualFeedback(display);
                         break;
 
                     case string text when !string.IsNullOrEmpty(text):

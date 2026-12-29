@@ -1,0 +1,142 @@
+using System;
+using System.IO;
+using Xunit;
+
+namespace Crystal.UI.LogicTests;
+
+/// <summary>
+/// Round-21 F21-UXW-01..10 guards: demo/sample/template chrome must not promise
+/// behaviour the code does not deliver (stale clash counts, results that clear on
+/// cancel, dead search boxes, lying shortcuts, unguarded external actions).
+/// Pure filesystem checks, so the pins run on any OS.
+/// </summary>
+public sealed class Slice21DemoSampleTemplateTruthfulnessTests
+{
+    private static string Read(string rel) => File.ReadAllText(Path.Combine(RepoRoot(), rel));
+
+    [Fact]
+    public void Sample_banner_and_readme_use_the_computed_universe()
+    {
+        var banner = Read("samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml");
+        Assert.Contains("Found 7 clashes", banner);
+        Assert.DoesNotContain("47 clashes", banner);
+
+        var readme = Read("samples/CrystalClashRevitDemo/README.md");
+        Assert.Contains("summary 7 / 3 Critical / 4 Minor / 1 Resolved", readme);
+        Assert.DoesNotContain("47 / 12", readme);
+    }
+
+    [Fact]
+    public void Results_chrome_follows_the_shown_rows_and_empty_filter_is_guarded()
+    {
+        var xaml = Read("samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml");
+        Assert.DoesNotContain("1,842 pairs checked", xaml);
+        Assert.DoesNotContain("saved into the model as annotations", xaml);
+
+        var code = Read("samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml.cs");
+        Assert.Contains("DeltaBorder.Visibility", code);
+        Assert.Contains("if (row is null)", code);
+        Assert.Contains("ShowSnackbar", code);
+    }
+
+    [Fact]
+    public void Detail_status_tag_follows_the_combo_and_defaults_are_labelled()
+    {
+        var xaml = Read("samples/CrystalClashRevitDemo/Windows/ClashDetailWindow.xaml");
+        Assert.Contains("SelectionChanged=\"OnStatusSelectionChanged\"", xaml);
+        Assert.Contains("(demo history)", xaml);
+        Assert.Contains("demo default", xaml);
+
+        var code = Read("samples/CrystalClashRevitDemo/Windows/ClashDetailWindow.xaml.cs");
+        Assert.Contains("StatusTag.Content = item.Content", code);
+        Assert.Contains("generic illustrative schematic", code);
+    }
+
+    [Fact]
+    public void Rules_demo_hint_precedes_the_tabs()
+    {
+        var xaml = Read("samples/CrystalClashRevitDemo/Windows/ClashRulesWindow.xaml");
+        var hint = xaml.IndexOf("demo only: changes are not saved", StringComparison.Ordinal);
+        var tabs = xaml.IndexOf("<TabControl", StringComparison.Ordinal);
+        Assert.True(hint >= 0 && tabs > hint, "the demo-only hint must sit in the header, above the tabs");
+    }
+
+    [Fact]
+    public void Template_results_swap_only_on_success()
+    {
+        var vm = Read("templates/crystal-revit-plugin/ClashPaneViewModel.cs");
+        var failure = vm.IndexOf("if (failure is not null)", StringComparison.Ordinal);
+        var clear = vm.IndexOf("Results.Clear();\n                foreach (var result in found!)", StringComparison.Ordinal);
+        Assert.True(failure >= 0 && clear > failure, "Results.Clear must run only in the success branch");
+
+        var pane = Read("templates/crystal-revit-plugin/ClashPaneView.xaml");
+        Assert.Contains("Template stub", pane);
+
+        var readme = Read("templates/crystal-revit-plugin/README.md");
+        Assert.Contains("LangVersion` 12.0", readme);
+    }
+
+    [Fact]
+    public void Demo_menu_binds_match_the_advertised_gestures()
+    {
+        var code = Read("src/Crystal.UI.Demo/Views/MenuView.xaml.cs");
+        Assert.DoesNotContain("Bind(Key.X", code);
+        Assert.DoesNotContain("Bind(Key.V", code);
+        Assert.DoesNotContain("Bind(Key.Y", code);
+        Assert.DoesNotContain("\"Bold\"", code);
+        Assert.Contains("ToggleSidePanel", code);
+        Assert.Contains("Key.Q, ModifierKeys.Shift", code);
+
+        var xaml = Read("src/Crystal.UI.Demo/Views/MenuView.xaml");
+        Assert.Contains("x:Name=\"SidePanelMenuItem\"", xaml);
+    }
+
+    [Fact]
+    public void Model_browser_search_and_reset_are_honest()
+    {
+        var vm = Read("src/Crystal.UI.Demo/ViewModels/ModelBrowserViewModel.cs");
+        Assert.Contains("ExpandToMatch(value)", vm);
+        Assert.Contains("UncheckAll(Nodes)", vm);
+    }
+
+    [Fact]
+    public void External_actions_are_guarded()
+    {
+        var pack = Read("src/Crystal.UI.Demo/ViewModels/PackIconViewModel.cs");
+        Assert.Contains("catch", pack);
+        Assert.Contains("Could not open the Lucide website", pack);
+
+        var colors = Read("src/Crystal.UI.Demo/ViewModels/ColorsViewModel.cs");
+        Assert.Contains("Copy failed", colors);
+
+        var display = Read("src/Crystal.UI.Demo/XamlDisplayEx.cs");
+        var count = 0;
+        var at = 0;
+        while ((at = display.IndexOf("TriggerCopyFailedVisualFeedback(display)", at, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            at++;
+        }
+
+        Assert.Equal(2, count);
+    }
+
+    private static string RepoRoot()
+    {
+        foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            var dir = new DirectoryInfo(start);
+            while (dir is not null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Crystal.UI.slnx")))
+                {
+                    return dir.FullName;
+                }
+
+                dir = dir.Parent;
+            }
+        }
+
+        throw new DirectoryNotFoundException("Crystal.UI.slnx not found above the test output directory.");
+    }
+}

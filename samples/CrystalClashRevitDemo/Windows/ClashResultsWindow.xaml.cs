@@ -35,6 +35,13 @@ public partial class ClashResultsWindow : CrystalWindow
         CriticalValueText.Text = _allRows.Count(row => row.Severity == "Critical").ToString();
         MinorValueText.Text = _allRows.Count(row => row.Severity == "Minor").ToString();
         ResolvedValueText.Text = _allRows.Count(row => row.Status == "Resolved").ToString();
+        // Round-21 F21-UXW-02: pairs/subtexts/delta follow the rows actually shown;
+        // a subset run hides the previous-run delta instead of claiming full-run
+        // numbers, and the delta border never promises model writes.
+        PairsCheckedText.Text = $"{_allRows.Count} sample pairs shown";
+        ResolvedSubText.Text = "in the rows shown";
+        DeltaBorder.Visibility = _allRows.Count == DemoClashData.Rows.Count
+            ? Visibility.Visible : Visibility.Collapsed;
         ExportExcelButton.ToolTip = $"Export is not part of the demo \u2014 in a real plugin this exports the {_allRows.Count} rows to Excel.";
         ExportHtmlButton.ToolTip = $"Export is not part of the demo \u2014 in a real plugin this exports the {_allRows.Count} rows as an HTML report.";
         if (runCaption is not null)
@@ -51,7 +58,7 @@ public partial class ClashResultsWindow : CrystalWindow
     private void OnFilterChanged(object sender, RoutedEventArgs e)
     {
         if (ResultsGrid is null || SearchBox is null || StatusFilter is null
-            || GroupingFilter is null || EmptyFilterText is null || ShowingText is null)
+            || GroupingFilter is null || EmptyFilterText is null || ShowingText is null || DeltaBorder is null || PairsCheckedText is null)
         {
             return;
         }
@@ -80,6 +87,11 @@ public partial class ClashResultsWindow : CrystalWindow
         ResultsGrid.ItemsSource = view;
         EmptyFilterText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowingText.Text = $"Showing {filtered.Count} of {_allRows.Count}";
+        PairsCheckedText.Text = filtered.Count == _allRows.Count
+            ? $"{_allRows.Count} sample pairs shown"
+            : $"Showing {filtered.Count} of {_allRows.Count} sample pairs";
+        DeltaBorder.Visibility = filtered.Count == _allRows.Count && _allRows.Count == DemoClashData.Rows.Count
+            ? Visibility.Visible : Visibility.Collapsed;
         if (filtered.Count > 0)
         {
             ResultsGrid.SelectedIndex = 0;
@@ -97,8 +109,15 @@ public partial class ClashResultsWindow : CrystalWindow
 
     private void OpenDetail()
     {
-        // In a real plugin the card opens for the selected pair (the ElementId from SelectedItem).
+        // Round-21 F21-UXW-02: with an empty filter there is no selected row; opening
+        // the card anyway would fall back to the C-012 defaults, so refuse with feedback.
         var row = ResultsGrid.SelectedItem as ClashRow;
+        if (row is null)
+        {
+            ShowSnackbar("Select a clash row first — the current filter matches no rows.");
+            return;
+        }
+
         new ClashDetailWindow(row) { Owner = this }.ShowDialog();
     }
 }

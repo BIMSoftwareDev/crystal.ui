@@ -31,8 +31,18 @@ namespace Crystal.UI.Demo.Views
             // and Retry is disabled, so none of them carries a binding any more.
             InputBindings.Add(new KeyBinding(
                 new DelegateCommand(ToggleSidePanel), Key.B, ModifierKeys.Control));
-            InputBindings.Add(new KeyBinding(
-                new DelegateCommand(() => EchoMenuAction("Sign out")), Key.Q, ModifierKeys.Shift));
+            // Shift+Q cannot be a KeyBinding (KeyGesture rejects Shift+letter), so it
+            // is matched in the key-down handler below instead.
+            PreviewKeyDown += OnPreviewKeyDown;
+        }
+
+        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Q && Keyboard.Modifiers == ModifierKeys.Shift)
+            {
+                EchoMenuAction("Sign out");
+                e.Handled = true;
+            }
         }
 
         private void ToggleSidePanel()

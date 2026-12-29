@@ -85,7 +85,7 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         Assert.DoesNotContain("Bind(Key.Y", code);
         Assert.DoesNotContain("\"Bold\"", code);
         Assert.Contains("ToggleSidePanel", code);
-        Assert.Contains("Key.Q, ModifierKeys.Shift", code);
+        Assert.Contains("Keyboard.Modifiers == ModifierKeys.Shift", code);
 
         var xaml = Read("src/Crystal.UI.Demo/Views/MenuView.xaml");
         Assert.Contains("x:Name=\"SidePanelMenuItem\"", xaml);

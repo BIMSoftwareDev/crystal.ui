@@ -100,12 +100,22 @@ def main() -> int:
             assert (_ids == {'MIT'} and not _exprs) or _exprs == {'MIT'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT (F21-UP-03)"
         else:
             assert (_ids == {'MIT', 'ISC', 'OFL-1.1'} and not _exprs) or _exprs == {'MIT AND ISC AND OFL-1.1'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT AND ISC AND OFL-1.1 (F21-UP-03)"
+    # Generated-graph shape pins (round-22 F22-OPS-09): generation pins this shape in
+    # ci.yml; the publish gate asserts it too, so an attenuated SBOM cannot ride through.
+    _nice = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
+    _nice_ids = {r.rsplit('@', 1)[0] for r in _nice}
+    assert len(_nice) == 4 and _nice_ids == {'pkg:nuget/nice3point.revit.api.revitapi', 'pkg:nuget/nice3point.revit.api.revitapiui'}, f"SBOM Nice3point generated components {_nice} != 2 ids x 2 Revit versions (F22-OPS-09)"
+    _deps = {d.get('ref'): d.get('dependsOn') or [] for d in sbom.get('dependencies', [])}
+    assert set(_deps.get(_library_ref, [])) == expected_third_party, f"SBOM library dependsOn {_deps.get(_library_ref)} != embedded third-party set (F22-OPS-09)"
+    _tpl_deps = _deps.get(_templates_ref, [])
+    assert len(_tpl_deps) == 5 and _tpl_deps[0] == _library_ref and set(_tpl_deps[1:]) == set(_nice), f"SBOM Templates dependsOn {_tpl_deps} != [library] + Nice3point set (F22-OPS-09)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             continue
         with zipfile.ZipFile(path) as z:
             libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
-        assert libs == ['net10.0-windows7.0', 'net48', 'net8.0-windows7.0'], (path, libs)
+        # Single-TFM since 2.0.0; keep in sync with the pack-job lib check in ci.yml.
+        assert libs == ['net10.0-windows7.0'], (path, libs)
     print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
     return 0
 

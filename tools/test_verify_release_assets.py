@@ -5,7 +5,7 @@ The verifier used to live as an inline heredoc in publish.yml and first ran at
 dispatch time; it now lives in tools/ and these tests pin its contract: exact
 four-asset set, release-record digests match the downloaded bytes, SBOM file
 hashes match every package, the third-party component set is exact, and the
-library package carries exactly the three lib/ TFMs.
+library package carries exactly the one net10.0-windows7.0 lib/ TFM since 2.0.0 (round-22 F22-CON-01).
 """
 from __future__ import annotations
 
@@ -36,12 +36,12 @@ def _zip_bytes(names: list[str]) -> bytes:
     return buffer.getvalue()
 
 
-def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0', 'net10.0-windows7.0'),
+def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   third_party=THIRD_PARTY, extra_asset=False, corrupt_lib_digest=False,
                   corrupt_sbom_hash=False, duplicate_file_component=False,
                   extra_file_component=False, missing_downloaded=False,
                   drop_third_party_licence=False, drop_third_party_copyright=False,
-                  drop_first_party_licence=False) -> None:
+                  drop_first_party_licence=False, drop_nice3point_component=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     payloads = {
@@ -96,10 +96,15 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net48', 'net8.0-windows7.0',
     if drop_first_party_licence:
         library_node['licenses'] = [{'expression': 'MIT AND ISC'}]
         templates_node['licenses'] = []
+    _nice_ids = ['nice3point.revit.api.revitapi', 'nice3point.revit.api.revitapiui']
+    nice_refs = [f'pkg:nuget/{i}@{v}' for i in _nice_ids for v in ('2025.4.60', '2027.4.0')]
+    if drop_nice3point_component:
+        nice_refs = nice_refs[:-1]
+    nice_nodes = [{'type': 'library', 'bom-ref': r} for r in nice_refs]
     sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
-            'components': file_components + third + [library_node, templates_node]}
+            'components': file_components + third + [library_node, templates_node] + nice_nodes, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': sorted(THIRD_PARTY)}, {'ref': templates_node['bom-ref'], 'dependsOn': [library_node['bom-ref']] + nice_refs}]}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
     if corrupt_lib_digest:
@@ -143,6 +148,18 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(lib_tfms=('net48',))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('net48', result.stderr)
+
+    def test_triple_lib_nupkg_rejected(self):
+        # Round-22 F22-CON-01: the pre-2.0 triple-lib shape must fail, not verify.
+        result = self.run_case(lib_tfms=('net48', 'net8.0-windows7.0', 'net10.0-windows7.0'))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('net48', result.stderr)
+
+    def test_dropped_nice3point_component_fails(self):
+        # Round-22 F22-OPS-09: a dropped generated Revit API component must fail.
+        result = self.run_case(drop_nice3point_component=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F22-OPS-09', result.stdout + result.stderr)
 
     def test_third_party_set_drift_fails(self):
         result = self.run_case(third_party=THIRD_PARTY - {'third-party/inter-font'})

@@ -139,19 +139,76 @@ def section(changelog: str, header: str) -> str:
     return changelog[body: end if end >= 0 else len(changelog)]
 
 
-_OBSOLETE_SEGMENT_RE = re.compile(r"\s*\[obsolete: [^\]]*\]")
-_OBSOLETE_CAPTURE_RE = re.compile(r"\[obsolete: ([^\]]*)\]")
-_META_SEGMENT_RE = re.compile(r"\s*\[(?:dp|attr): [^\]]*\]")
+_SEGMENT_PREFIXES = (("[obsolete: ", "obsolete"), ("[dp: ", "dp"), ("[attr: ", "attr"))
 
-_META_PAYLOAD_RE = re.compile(r"\[(?:dp|attr): [^\]]*\]")
+
+def _snapshot_segments(line: str):
+    """[(start, end, kind, inner)] for the [obsolete:]/[dp:]/[attr:] segments.
+
+    Round-21 F21-CON-06: the scan is quote-aware. A ']' inside a double-quoted
+    fragment (a DP string default, a quoted obsolete message) no longer ends
+    the segment early and leaves phantom residue behind; the previous regex
+    stopped at the first ']' unconditionally. Escapes inside quotes are
+    honoured so an escaped quote cannot toggle the state. An unterminated
+    segment runs to the end of the line.
+    """
+    segments = []
+    pos = 0
+    while pos < len(line):
+        best = None
+        for prefix, kind in _SEGMENT_PREFIXES:
+            found = line.find(prefix, pos)
+            if found != -1 and (best is None or found < best[0]):
+                best = (found, kind, len(prefix))
+        if best is None:
+            break
+        start, kind, prefix_len = best
+        inner_start = start + prefix_len
+        in_quote = False
+        i = inner_start
+        while i < len(line):
+            ch = line[i]
+            if in_quote and ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_quote = not in_quote
+            elif ch == "]" and not in_quote:
+                break
+            i += 1
+        end = i + 1 if i < len(line) else len(line)
+        segments.append((start, end, kind, line[inner_start:i]))
+        pos = end
+    return segments
 
 
 def _segment_payload(line: str) -> str:
     """The [dp: ...]/[attr: ...] segment text of a snapshot line ('' when absent).
-    Round-20 F20-CON-01: a retarget (both sides carry a segment, contents differ)
-    must reach the classifier as a reported addition; mere appearance/disappearance
-    of a segment stays the silent transition it was in round 19."""
-    return " ".join(_META_PAYLOAD_RE.findall(line))
+
+    Round-20 F20-CON-01: a retarget (both sides carry a segment, contents
+    differ) reaches the classifier as a reported addition. Round-21
+    F21-CON-02: mere appearance/disappearance of a segment is level-visible
+    too (also a reported addition, xor-aware in classify_snapshot_diff).
+    """
+    return " ".join(line[s:e] for s, e, kind, _inner in _snapshot_segments(line) if kind in ("dp", "attr"))
+
+
+def _obsolete_payload(line: str) -> str:
+    """Inner text of the first [obsolete: ...] segment ('' when absent)."""
+    for _s, _e, kind, inner in _snapshot_segments(line):
+        if kind == "obsolete":
+            return inner
+    return ""
+
+
+def _obsolete_is_error(payload: str) -> bool:
+    """True when an obsolete payload carries the ', error' rendering suffix."""
+    return payload.endswith(", error")
+
+
+def _obsolete_message(payload: str) -> str:
+    """Message part of an obsolete payload, without the ', error' suffix."""
+    return payload[:-7] if _obsolete_is_error(payload) else payload
 
 
 def _strip_obsolete(line: str) -> str:
@@ -162,9 +219,19 @@ def _strip_obsolete(line: str) -> str:
     collapse the gap they leave, or a pure deprecation/metadata transition reads as a
     removal plus an addition (round-15 F15-PM-02; the [dp:]/[attr:] segments are
     round-19 F19-QA-01 - the snapshot test compares them verbatim, this strip only
-    governs break-labelling).
+    governs break-labelling). Segment boundaries come from the quote-aware
+    _snapshot_segments scan (round-21 F21-CON-06).
     """
-    return " ".join(_META_SEGMENT_RE.sub("", _OBSOLETE_SEGMENT_RE.sub("", line)).split())
+    segments = _snapshot_segments(line)
+    if not segments:
+        return " ".join(line.split())
+    parts = []
+    prev = 0
+    for start, end, _kind, _inner in segments:
+        parts.append(line[prev:start])
+        prev = end
+    parts.append(line[prev:])
+    return " ".join("".join(parts).split())
 
 
 def _parse_snapshot(text: str):
@@ -193,16 +260,60 @@ def _member_name(stripped_line: str, owner_lhs: str) -> str:
     if line.startswith("ctor"):
         return owner_lhs.rsplit(".", 1)[-1]
     if "{" in line and (" prop " in line or line.startswith("prop ")):
-        return line.split("{", 1)[0].split()[-1]
+        words = line.split("{", 1)[0].split()
+        token = words[-1]
+        if "[" in token:
+            # Indexer name carries its index parameters (round-21 F21-CON-06).
+            bare = token.split("[", 1)[0]
+            if bare:
+                return bare
+            token = words[-2] if len(words) > 1 else token
+        elif token.endswith("]") and len(words) > 1 and "[" in words[-2]:
+            return words[-2].split("[", 1)[0]
+        return token
     if "(" in line:
-        return line.split("(", 1)[0].split()[-1]
+        token = line.split("(", 1)[0].split()[-1]
+        return token.split("[", 1)[0] or token
     if "=" in line:
-        return line.split("=", 1)[0].split()[-1]
-    return line.split()[-1]
+        token = line.split("=", 1)[0].split()[-1]
+        return token.split("[", 1)[0] or token
+    token = line.split()[-1]
+    return token.split("[", 1)[0] or token
+
+
+_HEADER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*(?:\+[A-Za-z_][A-Za-z0-9_.]*)*|[\[\]<>,?*&+\-]")
+
+
+def _header_token_counter(text: str) -> Counter:
+    """Word tokens (nested '+' names stay whole) plus punctuation tokens.
+
+    Round-21 F21-CON-04: '[]', '<>', '?', '*', '&' and variance '+'/'-' now
+    count, so an array-rank or variance change in a base/implements/where
+    segment is classifier-visible instead of tokenizing away. Commas count
+    only inside '<...>' or '[...]' (generic arguments, multi-dim rank);
+    top-level commas are list separators already judged by their word tokens.
+    """
+    tokens = Counter()
+    angle = 0
+    bracket = 0
+    for match in _HEADER_TOKEN_RE.finditer(_strip_obsolete(text)):
+        token = match.group(0)
+        if token == "," and angle == 0 and bracket == 0:
+            continue
+        tokens[token] += 1
+        if token == "<":
+            angle += 1
+        elif token == ">":
+            angle = max(0, angle - 1)
+        elif token == "[":
+            bracket += 1
+        elif token == "]":
+            bracket = max(0, bracket - 1)
+    return tokens
 
 
 def _header_tokens(rhs: str) -> Counter:
-    return Counter(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", _strip_obsolete(rhs)))
+    return _header_token_counter(rhs)
 
 
 def _header_segments(rhs: str):
@@ -216,7 +327,7 @@ def _header_segments(rhs: str):
     """
     segments = []
     for part in rhs.split(" | "):
-        tokens = Counter(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", _strip_obsolete(part)))
+        tokens = _header_token_counter(part)
         words = part.strip().split()
         kind = words[0] if words and words[0] in ("base", "implements", "where") else "kind"
         segments.append((kind, tokens))
@@ -229,6 +340,25 @@ def _segment_tokens(rhs: str, kind: str) -> Counter:
         if segment_kind == kind:
             total += tokens
     return total
+
+
+def _type_obsolete_payloads(text: str) -> dict:
+    """Stripped type lhs -> obsolete payload ('' when the type carries none).
+
+    Real types render the segment in the LHS (before ' :: '); the classifier
+    historically also accepted it in the kind segment of the RHS (unit
+    fixtures), so both sides of the split are scanned (round-21 F21-CON-01).
+    """
+    payloads = {}
+    for line in text.splitlines():
+        if line.startswith("type ") and " :: " in line:
+            lhs_raw, rhs = line.split(" :: ", 1)
+            lhs = lhs_raw.strip()
+            if lhs.startswith("type "):
+                lhs = lhs[5:].strip()
+            key = _strip_obsolete(lhs)
+            payloads.setdefault(key, _obsolete_payload(lhs_raw) or _obsolete_payload(rhs))
+    return payloads
 
 
 def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
@@ -244,6 +374,14 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
     legal; dotted gains in the base/where/kind segments are breaking (F16-PM-06).
     Additions and newly deprecated names are reported for the level-vs-diff and
     Deprecated-entry gates (F16-PM-04/F16-PM-05).
+    Round-21 F21-CON-01/02/04: obsolete payloads compare per member/type (an
+    error-flag flip to true is breaking; a message reword or an error
+    downgrade counts as a deprecated transition), [dp:]/[attr:] segment
+    appearance, disappearance and retargeting are all reported additions, and
+    header punctuation (array rank, variance, nested '+' names) participates
+    in the token comparison. Conservative false positives stay deliberate
+    (F21-CON-08): unsealing, visibility widening and generic-parameter
+    renames classify as breaking; see docs/SEMVER.md.
     """
     old_h, old_m = _parse_snapshot(old_text)
     new_h, new_m = _parse_snapshot(new_text)
@@ -260,18 +398,59 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             removed_names.append(_member_name(stripped, lhs))
 
     deprecated = 0
+
+    def _note_obsolete_change(name: str, old_payload: str, new_payload: str) -> None:
+        """Payload change on a member/type obsolete on both sides (round-21 F21-CON-01).
+
+        Flipping the error flag on is a compile break for consumers and is
+        breaking; a message reword or an error downgrade counts as a
+        deprecated transition so the Deprecated-entry gate fires.
+        """
+        nonlocal deprecated
+        old_err = _obsolete_is_error(old_payload)
+        new_err = _obsolete_is_error(new_payload)
+        if new_err and not old_err:
+            reasons.append(f"obsolete error flip on {name}: [Obsolete(error: true)] turns consumer warnings into compile errors (round-21 F21-CON-01)")
+        if _obsolete_message(old_payload) != _obsolete_message(new_payload) or (old_err and not new_err):
+            deprecated += 1
+            deprecated_names.append(name)
+
+    _old_type_obs = _type_obsolete_payloads(old_text)
+    _new_type_obs = _type_obsolete_payloads(new_text)
     for lhs in old_h:
         if lhs not in new_h:
             continue
-        if _OBSOLETE_CAPTURE_RE.search(old_h[lhs]) is None and _OBSOLETE_CAPTURE_RE.search(new_h[lhs]):
+        _old_pay = _old_type_obs.get(lhs, "")
+        _new_pay = _new_type_obs.get(lhs, "")
+        if not _old_pay and _new_pay:
             deprecated += 1
             deprecated_names.append(lhs)
-        old_obs = Counter(_strip_obsolete(l) for l in old_m[lhs] if _OBSOLETE_CAPTURE_RE.search(l))
-        new_obs = Counter(_strip_obsolete(l) for l in new_m[lhs] if _OBSOLETE_CAPTURE_RE.search(l))
-        for key, count in new_obs.items():
-            excess = max(0, count - old_obs.get(key, 0))
-            deprecated += excess
-            deprecated_names.extend([_member_name(key, lhs)] * excess)
+        elif _old_pay and _new_pay and _old_pay != _new_pay:
+            _note_obsolete_change(lhs, _old_pay, _new_pay)
+        # Obsolete removal (payload gone) stays silent in the classifier: the
+        # 2.0-removals inventory-lift gate owns naming an un-obsoleted member.
+        _old_by_key = {}
+        for _l in old_m[lhs]:
+            _old_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
+        _new_by_key = {}
+        for _l in new_m[lhs]:
+            _new_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
+        for _key, _new_payloads in _new_by_key.items():
+            _old_payloads = _old_by_key.get(_key)
+            if _old_payloads is None:
+                continue
+            _old_live = sorted(q for q in _old_payloads if q)
+            _new_live = sorted(q for q in _new_payloads if q)
+            if not _old_live and _new_live:
+                deprecated += len(_new_live)
+                deprecated_names.extend([_member_name(_key, lhs)] * len(_new_live))
+            elif _old_live and _new_live and _old_live != _new_live:
+                for _o, _n in zip(_old_live, _new_live):
+                    if _o != _n:
+                        _note_obsolete_change(_member_name(_key, lhs), _o, _n)
+                if len(_new_live) > len(_old_live):
+                    deprecated += len(_new_live) - len(_old_live)
+                    deprecated_names.extend([_member_name(_key, lhs)] * (len(_new_live) - len(_old_live)))
 
     for lhs, lines in old_m.items():
         if lhs not in new_m:
@@ -299,8 +478,10 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             _new_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
         for _stripped, _new_payload in _new_seg.items():
             _old_payload = _old_seg.get(_stripped)
-            if _old_payload and _new_payload and _old_payload != _new_payload:
-                additions.append(_member_name(_stripped, lhs) + " [dp/attr segment retargeted]")
+            if _old_payload is None or _old_payload == _new_payload:
+                continue
+            _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
+            additions.append(_member_name(_stripped, lhs) + f" [dp/attr segment {_seg_label}]")
         if not added:
             continue
         tokens = _header_tokens(new_h[lhs])
@@ -326,8 +507,10 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
     _old_lhs_seg, _new_lhs_seg = _lhs_payloads(old_text), _lhs_payloads(new_text)
     for _lhs, _new_payload in _new_lhs_seg.items():
         _old_payload = _old_lhs_seg.get(_lhs)
-        if _old_payload and _new_payload and _old_payload != _new_payload:
-            additions.append(f"{_lhs} [dp/attr segment retargeted]")
+        if _old_payload is None or _old_payload == _new_payload:
+            continue
+        _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
+        additions.append(f"{_lhs} [dp/attr segment {_seg_label}]")
 
     sealed = []
     for lhs in old_h:
@@ -350,6 +533,11 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
                     # Segment labels are structural: a whole segment appearing or
                     # disappearing is judged by its dotted tokens, not its label
                     # (round-19: core-interface lineage adds whole implements segments).
+                    continue
+                if token in ("<", ">") and segment_kind == "implements":
+                    # Angle brackets wrapping an implements type name are judged
+                    # by the name tokens inside them (round-21 F21-CON-04);
+                    # array/nullable/variance punctuation still counts as a gain.
                     continue
                 if "." in token and segment_kind == "implements":
                     if _owner_is_interface:
@@ -646,12 +834,12 @@ def _obsolete_bases(snapshot_text: str) -> set:
     headers, members = _parse_snapshot(snapshot_text)
     bases = set()
     for lhs, rhs in headers.items():
-        if _OBSOLETE_CAPTURE_RE.search(rhs):
+        if _obsolete_payload(rhs):
             short = lhs.rsplit(".", 1)[-1]
             bases.add(f"{short}.{short}")
     for lhs, member_lines in members.items():
         for line in member_lines:
-            if _OBSOLETE_CAPTURE_RE.search(line):
+            if _obsolete_payload(line):
                 bases.add(lhs.rsplit(".", 1)[-1] + "." + _member_name(_strip_obsolete(line), lhs))
     return bases
 
@@ -688,6 +876,60 @@ def _errata_may_carry(api_breaking: bool, major: int) -> bool:
     exception in docs/SEMVER.md), never a public-API break; from 2.0 a Breaking
     heading is the normal MAJOR vehicle."""
     return major != 1 or not api_breaking
+
+
+def _errata_document_problems(keys, errata_body, removed_body, notes_text) -> list:
+    """Missing dead-XAML-token errata documentation (round-21 F21-CON-07).
+
+    Codes: keys-not-named (condition b: the keys named in the Breaking
+    (errata) or Removed bullets), removed-section-missing (condition b: a
+    ### Removed subsection must exist in the release section), notes-missing
+    and notes-silent (condition d: the release notes name the keys or state
+    the fail-fast consequence). Returns [] when the documentation is complete.
+    """
+    problems = []
+    if _missing_names(keys, [errata_body, removed_body]):
+        problems.append("keys-not-named")
+    if not (removed_body or "").strip():
+        problems.append("removed-section-missing")
+    if notes_text is None:
+        problems.append("notes-missing")
+    elif _missing_names(keys, [notes_text]) and "fail-fast" not in notes_text.lower():
+        problems.append("notes-silent")
+    return problems
+
+
+def _theme_key_referenced(prev_tag: str, key: str):
+    """True when shipped prev-tag src references `key` outside its definition.
+
+    Round-21 F21-CON-07, condition (a) of the dead-XAML-token exception: the
+    key must be unreferenced at the previous tag. The x:Key definition itself
+    (XML comments stripped) and the paired CrystalThemeKeys const line do not
+    count as references. Returns None when the prev tree cannot be walked, so
+    callers fail closed instead of waving an unverifiable errata through.
+    """
+    listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", prev_tag, "--", "src/"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    if listed.returncode != 0:
+        return None
+    definition_re = re.compile(r"x:Key\s*=\s*[\"']" + re.escape(key) + r"[\"']")
+    for path in listed.stdout.splitlines():
+        if not (path.endswith(".xaml") or path.endswith(".cs")):
+            continue
+        shown = subprocess.run(["git", "show", f"{prev_tag}:{path}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if shown.returncode != 0:
+            return None
+        text = shown.stdout
+        if key not in text:
+            continue
+        if path.endswith(".xaml"):
+            stripped = _strip_html_comments(text)
+            if stripped.count(key) > len(definition_re.findall(stripped)):
+                return True
+        else:
+            for line in text.splitlines():
+                if key in line and "const" not in line:
+                    return True
+    return False
 
 
 def _theme_key_fingerprints(text: str):
@@ -1133,6 +1375,35 @@ def check() -> int:
                 if _missing_keys:
                     print(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
                     ok = False
+                if _cur_t[0] == 1 and _removed_keys:
+                    _errata_body = _subsection_body(_section, _heading_re)
+                    _removed_body = _subsection_body(_section, r"^###\s+Removed\b.*$")
+                    _notes_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
+                    _notes_text = _notes_path.read_text(encoding="utf-8-sig") if _notes_path.exists() else None
+                    for _code in _errata_document_problems(_removed_keys, _errata_body, _removed_body, _notes_text):
+                        if _code == "keys-not-named":
+                            print(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not named in the Breaking (errata) or Removed bullets (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_errata_body, _removed_body])[:8])} - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+                        elif _code == "removed-section-missing":
+                            print(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not listed under a '### Removed' subsection (F21-CON-07) - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+                        elif _code == "notes-missing":
+                            print(f"docs/releases/{distinct[0]}.md is missing (F21-CON-07): the dead-XAML-token errata release notes must name the removed keys or state the fail-fast consequence (condition d, docs/SEMVER.md)")
+                        else:
+                            print(f"docs/releases/{distinct[0]}.md: removed theme keys are neither named nor covered by fail-fast wording (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_notes_text or ''])[:8])} - condition (d) of the dead-XAML-token exception (docs/SEMVER.md)")
+                        ok = False
+                    _referenced_keys = []
+                    _unverifiable = False
+                    for _k in _removed_keys:
+                        _ref = _theme_key_referenced(_prev_tag, _k)
+                        if _ref is None:
+                            _unverifiable = True
+                        elif _ref:
+                            _referenced_keys.append(_k)
+                    if _referenced_keys:
+                        print(f"removed theme keys are still referenced by shipped src at {_prev_tag} (F21-CON-07): {', '.join(_referenced_keys[:8])} - condition (a) of the dead-XAML-token exception (docs/SEMVER.md): only an unreferenced dead token may ride errata")
+                        ok = False
+                    if _unverifiable:
+                        print(f"prev-tag src scan for removed theme keys could not run vs {_prev_tag} (F21-CON-07) - run --check from a full checkout with tags so errata condition (a) is verifiable")
+                        ok = False
             if _result["deprecated_transitions"]:
                 _dep_missing = _missing_names(_result["deprecated_names"],
                                               [_subsection_body(_section, r"^###\s+Deprecated\b.*$")])

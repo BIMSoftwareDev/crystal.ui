@@ -133,18 +133,22 @@ class ClassifyTests(unittest.TestCase):
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertEqual(result["deprecated_transitions"], 1)
 
-    def test_dp_metadata_transition_is_clean(self):
+    def test_dp_segment_appearance_is_reported_not_breaking(self):
+        # Round-21 F21-CON-02: appearance is level-visible like a retarget.
         result = self.classify(self.variant(
             "  prop System.Boolean Enabled { get; set; }\n",
             "  prop System.Boolean Enabled { get; set; } [dp: AffectsMeasure; changed=OnEnabled]\n"))
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertEqual(result["removed_names"], [])
+        self.assertTrue(any("segment appeared" in a for a in result["additions"]), result["additions"])
 
-    def test_type_attribute_transition_is_clean(self):
+    def test_attr_segment_appearance_is_reported_not_breaking(self):
+        # Round-21 F21-CON-02: appearance is level-visible like a retarget.
         result = self.classify(self.variant(
             "type Ns.Widget :: class",
             "type Ns.Widget [attr: ContentProperty(\"Child\")] :: class"))
         self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment appeared" in a for a in result["additions"]), result["additions"])
 
     def test_dp_segment_retarget_is_reported_not_breaking(self):
         # Round-20 F20-CON-01: a coerce retarget inside an existing [dp:] segment
@@ -180,13 +184,16 @@ class ClassifyTests(unittest.TestCase):
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertIn("op_Addition", result["additions"])
 
-    def test_obsolete_reword_is_clean_and_not_counted(self):
+    def test_obsolete_reword_counts_as_transition(self):
+        # Round-21 F21-CON-01: a reworded message on an already-obsolete member
+        # counts as a deprecated transition so the Deprecated gate fires.
         old = self.variant("  method System.Void Draw()\n",
                            "  method [obsolete: Use Other. Removal in 2.0.] System.Void Draw()\n")
         new = old.replace("Use Other.", "Use Another.", 1)
         result = self.classify(new, old_text=old)
         self.assertFalse(result["breaking"], result["reasons"])
-        self.assertEqual(result["deprecated_transitions"], 0)
+        self.assertEqual(result["deprecated_transitions"], 1)
+        self.assertEqual(result["deprecated_names"], ["Draw"])
 
     def test_undeprecation_is_clean(self):
         old = self.variant("  method System.Void Draw()\n",
@@ -194,6 +201,95 @@ class ClassifyTests(unittest.TestCase):
         result = self.classify(BASE, old_text=old)
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertEqual(result["deprecated_transitions"], 0)
+
+    def test_obsolete_error_flip_is_breaking(self):
+        # Round-21 F21-CON-01: error:true on an already-obsolete member turns
+        # consumer warnings into compile errors; the gate must call it breaking.
+        old = self.variant("  method System.Void Draw()\n",
+                           "  method [obsolete: Use Other. Removal in 2.0.] System.Void Draw()\n")
+        new = old.replace("Removal in 2.0.]", "Removal in 2.0., error]", 1)
+        result = self.classify(new, old_text=old)
+        self.assertTrue(result["breaking"], result["reasons"])
+        self.assertTrue(any("error flip" in r for r in result["reasons"]), result["reasons"])
+        self.assertEqual(result["deprecated_transitions"], 0)
+
+    def test_obsolete_error_flip_on_type_is_breaking(self):
+        old = self.variant("type Ns.Widget :: class",
+                           "type Ns.Widget [obsolete: Gone. Removal in 2.0.] :: class")
+        new = old.replace("Removal in 2.0.]", "Removal in 2.0., error]", 1)
+        result = self.classify(new, old_text=old)
+        self.assertTrue(result["breaking"], result["reasons"])
+        self.assertTrue(any("error flip" in r for r in result["reasons"]), result["reasons"])
+
+    def test_obsolete_error_downgrade_counts_as_transition(self):
+        old = self.variant("  method System.Void Draw()\n",
+                           "  method [obsolete: Use Other. Removal in 2.0., error] System.Void Draw()\n")
+        new = old.replace(", error]", "]", 1)
+        result = self.classify(new, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertEqual(result["deprecated_transitions"], 1)
+        self.assertEqual(result["deprecated_names"], ["Draw"])
+
+    def test_dp_segment_disappearance_is_reported_not_breaking(self):
+        old = self.variant("  prop System.Boolean Enabled { get; set; }\n",
+                           "  prop System.Boolean Enabled { get; set; } [dp: changed=OnEnabled]\n")
+        result = self.classify(BASE, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment disappeared" in a for a in result["additions"]), result["additions"])
+
+    def test_attr_segment_disappearance_is_reported_not_breaking(self):
+        old = self.variant("type Ns.Widget :: class",
+                           "type Ns.Widget [attr: ContentProperty(\"Child\")] :: class")
+        result = self.classify(BASE, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("Ns.Widget" in a and "disappeared" in a for a in result["additions"]), result["additions"])
+
+    def test_header_array_rank_gain_is_breaking(self):
+        # Round-21 F21-CON-04: punctuation participates in header tokens.
+        result = self.classify(self.variant("base Ns.Base", "base Ns.Base[]"))
+        self.assertTrue(result["breaking"], result["reasons"])
+        result = self.classify(self.variant("implements Ns.IFoo", "implements Ns.IFoo[]"))
+        self.assertTrue(result["breaking"], result["reasons"])
+
+    def test_header_generic_argument_array_rank_is_breaking(self):
+        old = self.variant("implements Ns.IFoo", "implements Ns.IFoo<Ns.IBar>")
+        new = old.replace("Ns.IBar>", "Ns.IBar[]>", 1)
+        result = self.classify(new, old_text=old)
+        self.assertTrue(result["breaking"], result["reasons"])
+
+    def test_nested_interface_gain_is_clean_addition(self):
+        result = self.classify(self.variant("implements Ns.IFoo", "implements Ns.IFoo, Ns.Outer+Inner"))
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertIn("Ns.Outer+Inner", result["additions"])
+
+    def test_nested_interface_inherit_is_breaking(self):
+        result = self.classify(self.variant(
+            "type Ns.IFoo :: interface abstract",
+            "type Ns.IFoo :: interface abstract | implements System.Outer+Inner"))
+        self.assertTrue(result["breaking"], result["reasons"])
+
+    def test_indexer_deprecated_name_is_bare_indexer_name(self):
+        # Round-21 F21-CON-06: bracket tails must not leak into member names.
+        old = self.variant("  prop System.Boolean Enabled { get; set; }\n",
+                           "  prop System.String Item[System.Int32] { get; set; }\n")
+        new = old.replace("  prop System.String Item[",
+                          "  prop [obsolete: Use Other. Removal in 2.0.] System.String Item[", 1)
+        result = self.classify(new, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertEqual(result["deprecated_names"], ["Item"])
+
+    def test_quoted_bracket_in_obsolete_message_does_not_truncate(self):
+        # Round-21 F21-CON-06: a ']' inside quotes must not end the segment.
+        old = self.variant('  method System.Void Draw()\n',
+                           '  method [obsolete: Use "x]y" instead. Removal in 2.0.] System.Void Draw()\n')
+        new = old.replace("instead.", "instead now.", 1)
+        result = self.classify(new, old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertEqual(result["removed_names"], [])
+        self.assertEqual(result["deprecated_names"], ["Draw"])
+        self.assertEqual(bv._strip_obsolete(
+            '  method [obsolete: Use "x]y" instead. Removal in 2.0.] System.Void Draw()'),
+            "method System.Void Draw()")
 
     def test_type_deprecation_transition_is_clean_but_counted(self):
         result = self.classify(self.variant(
@@ -284,6 +380,28 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(bv._step_kind((1, 33, 0), (2, 0, 0)), "major")
         self.assertIsNone(bv._step_kind((1, 31, 0), (1, 33, 0)))
         self.assertIsNone(bv._step_kind((1, 33, 0), (1, 33, 0)))
+
+    def test_errata_document_problems_complete(self):
+        # Round-21 F21-CON-07: keys named in the bullets and in the release notes.
+        problems = bv._errata_document_problems(
+            ["Crystal.Brush.Dead"], "- `Crystal.Brush.Dead` removed\n", "- `Crystal.Brush.Dead` removed\n",
+            "# Crystal.UI 1.44.0\n\n`Crystal.Brush.Dead` is removed.\n")
+        self.assertEqual(problems, [])
+
+    def test_errata_document_problems_missing_everywhere(self):
+        problems = bv._errata_document_problems(
+            ["Crystal.Brush.Dead"], "- something else\n", "", "# notes\n\nNothing here.\n")
+        self.assertIn("keys-not-named", problems)
+        self.assertIn("removed-section-missing", problems)
+        self.assertIn("notes-silent", problems)
+
+    def test_errata_document_problems_notes_missing_and_fail_fast_wording(self):
+        self.assertIn("notes-missing", bv._errata_document_problems(
+            ["Crystal.Brush.Dead"], "- `Crystal.Brush.Dead`\n", "- `Crystal.Brush.Dead`\n", None))
+        # Condition (d) accepts the fail-fast wording without naming every key.
+        self.assertNotIn("notes-silent", bv._errata_document_problems(
+            ["Crystal.Brush.Dead"], "- `Crystal.Brush.Dead`\n", "- `Crystal.Brush.Dead`\n",
+            "# notes\n\nExternal XAML referencing the removed key fail-fast at load.\n"))
 
     def test_stamp_trains_between(self):
         trains = bv._stamp_trains_between((1, 33, 0))
@@ -420,7 +538,7 @@ class HelperTests(unittest.TestCase):
         _copied = set(re.findall(r"[\"\']([^\"\']+/[^\"\']+)[\"\']", _tuple_m.group(1)))
         _clone_ok = {
             ".github", ".github/test-names", ".github/workflows", "docs", "samples",
-            "src", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",
+            "src", "src/", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",  # "src/" is the F21-CON-07 errata prev-tree scan (git objects in the clone)
             "docs/RELEASE.md", "docs/releases", "samples/CrystalClashRevitDemo/",
             "samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj",
             "samples/CrystalClashRevitDemo/README.md", "src/Crystal.UI.Demo/",

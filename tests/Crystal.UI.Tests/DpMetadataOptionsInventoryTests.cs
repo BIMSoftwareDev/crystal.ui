@@ -405,4 +405,33 @@ public class DpMetadataOptionsInventoryTests
 
         return result.ToString();
     }
+
+    [Fact]
+    public void ValidateValueCallback_sites_match_the_pinned_inventory()
+    {
+        // Round-21 F21-CON-05: ValidateValueCallback registration arguments are
+        // absent from the handed-out metadata (like the options above) and the
+        // snapshot pins only changed/coerce callbacks, so the current zero
+        // stays a conscious inventory: the first validate callback must grow
+        // this pin deliberately instead of shipping rejection behavior that
+        // no snapshot line can see.
+        var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            var text = StripComments(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, @"ValidateValueCallback"))
+            {
+                found.Add(Path.GetFileName(file) + ": " + match.Index);
+            }
+        }
+
+        Assert.Empty(found);
+    }
 }

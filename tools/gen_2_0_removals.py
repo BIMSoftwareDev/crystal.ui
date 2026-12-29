@@ -39,15 +39,15 @@ def _entries(snapshot_text: str):
     headers, members = bv._parse_snapshot(snapshot_text)
     entries = []
     for lhs, rhs in headers.items():
-        found = bv._OBSOLETE_CAPTURE_RE.search(rhs)
-        if found:
-            entries.append((lhs, lhs.rsplit(".", 1)[-1], found.group(1).strip(), "type"))
+        payload = bv._obsolete_payload(rhs)
+        if payload:
+            entries.append((lhs, lhs.rsplit(".", 1)[-1], payload.strip(), "type"))
     for lhs, lines in members.items():
         for line in lines:
-            found = bv._OBSOLETE_CAPTURE_RE.search(line)
-            if found:
+            payload = bv._obsolete_payload(line)
+            if payload:
                 stripped = bv._strip_obsolete(line)
-                entries.append((lhs, bv._member_name(stripped, lhs), found.group(1).strip(), stripped))
+                entries.append((lhs, bv._member_name(stripped, lhs), payload.strip(), stripped))
     return entries
 
 

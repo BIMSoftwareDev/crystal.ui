@@ -156,7 +156,7 @@ public class PublicApiSnapshotTests
                     }
                 }
                 var mods = FieldModifierText(field) + ObsoleteSuffix(field);
-                members.Add($"  {prefix}field{mods} {FieldTypeText(field)} {field.Name}{value}");
+                members.Add($"  {prefix}field{mods} {FieldTypeText(field)} {field.Name}{value}{MemberConverterText(field)}");
             }
 
             foreach (var evt in type.GetEvents(flags))
@@ -227,7 +227,7 @@ public class PublicApiSnapshotTests
         var accessors = AccessorText(get) + AccessorText(set);
         var indexParameters = prop.GetIndexParameters();
         var indexText = indexParameters.Length == 0 ? "" : $"[{Parameters(indexParameters)}]";
-        return $"  {prefix}prop{ObsoleteSuffix(prop)} {PropertyTypeText(prop)} {prop.Name}{indexText} {{{accessors} }}";
+        return $"  {prefix}prop{ObsoleteSuffix(prop)}{MemberConverterText(prop)} {PropertyTypeText(prop)} {prop.Name}{indexText} {{{accessors} }}";
     }
 
     /// <summary>Property type text: dynamic (seen through the getter's return modifiers) and
@@ -347,7 +347,10 @@ public class PublicApiSnapshotTests
     }
 
     /// <summary>Generic parameter constraints (round-8 F8-QA-04): dropping a constraint is a binary
-    /// break, so the snapshot records it for generic types and methods.</summary>
+    /// break, so the snapshot records it for generic types and methods. Round-22 generator
+    /// harvest (F21-CON-09): the prose collapses distinctions the metadata keeps (struct vs
+    /// struct+new() both read "struct"; "allows ref struct" has no prose word), so the raw
+    /// GenericParameterAttributes bitmask rides a [gpa: ...] segment as well.</summary>
     private static string GenericConstraints(Type type) => GenericConstraints(type.GetGenericArguments());
 
     private static string GenericConstraints(MethodInfo method) => GenericConstraints(method.GetGenericArguments());
@@ -355,6 +358,7 @@ public class PublicApiSnapshotTests
     private static string GenericConstraints(Type[] parameters)
     {
         var parts = new List<string>();
+        var gpa = new List<string>();
         foreach (var parameter in parameters)
         {
             var cons = new List<string>();
@@ -370,9 +374,14 @@ public class PublicApiSnapshotTests
                 cons.Add(TypeName(constraint));
             if (cons.Count > 0)
                 parts.Add($"where {parameter.Name} : {string.Join(", ", cons)}");
+            if (attributes != GenericParameterAttributes.None)
+                gpa.Add($"{parameter.Name}={(int)attributes}");
         }
 
-        return parts.Count == 0 ? "" : " " + string.Join("; ", parts);
+        var text = parts.Count == 0 ? "" : " " + string.Join("; ", parts);
+        if (gpa.Count > 0)
+            text += " [gpa: " + string.Join("; ", gpa) + "]";
+        return text;
     }
 
     /// <summary>Parameter type text with ref/out/in preserved (round-8 F8-QA-04): a ByRef parameter
@@ -541,11 +550,12 @@ public class PublicApiSnapshotTests
         var prefix = isExplicit || method.IsPublic ? "" : method.IsFamilyOrAssembly ? "protected internal " : "protected ";
         var methodMods = ModsOf(method);
         var mods = (methodMods.Length > 0 ? " " + methodMods : "") + ObsoleteSuffix(method);
-        return $"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}";
+        return $"  {prefix}method{mods} {(TupleText(method.ReturnType, method.ReturnParameter) ?? (IsDynamic(method.ReturnParameter) ? "dynamic" : TypeName(method.ReturnType)))} {method.Name}({Parameters(method.GetParameters())}){GenericConstraints(method)}{MemberConverterText(method)}";
     }
 
     /// <summary>The [dp: ...] metadata segment of a dependency-property field (round-19
-    /// F19-QA-01): the changed/coerce callback method names, so a callback retarget cannot
+    /// F19-QA-01): the declaring-type-qualified changed/coerce callback names (round-22
+    /// generator harvest, F21-CON-05), so a callback retarget cannot
     /// ship behind an unchanged snapshot. FrameworkPropertyMetadataOptions are not pinned:
     /// registration consumes them into the DependencyProperty, and the instances later
     /// handed out by GetMetadata/DefaultMetadata carry none on any TFM (verified on the
@@ -564,17 +574,34 @@ public class PublicApiSnapshotTests
         return parts.Count == 0 ? "" : " [dp: " + string.Join("; ", parts) + "]";
     }
 
-    private static string CallbackName(System.Windows.PropertyChangedCallback callback)
+    private static string CallbackName(System.Windows.PropertyChangedCallback callback) => CallbackName(callback.Method);
+
+    private static string CallbackName(System.Windows.CoerceValueCallback callback) => CallbackName(callback.Method);
+
+    /// <summary>Declaring-type-qualified callback name (round-22 generator harvest, F21-CON-05):
+    /// a same-name retarget across types must not pass behind an unchanged [dp:] segment.
+    /// Compiler-generated (lambda) names embed build-specific numbering, so the shape is pinned
+    /// instead: declaring type, enclosing member and an IL body hash (a lambda-body swap inside
+    /// one registration slot is otherwise invisible).</summary>
+    private static string CallbackName(MethodInfo method)
     {
-        var name = callback.Method.Name;
-        // Compiler-generated (lambda) names embed build-specific numbering; pin the shape.
-        return name.StartsWith("<", StringComparison.Ordinal) ? "lambda" : name;
+        var declaring = method.DeclaringType is null ? "?" : TypeName(method.DeclaringType);
+        var name = method.Name;
+        if (!name.StartsWith("<", StringComparison.Ordinal))
+            return declaring + "." + name;
+        var close = name.IndexOf('>');
+        var enclosing = close > 1 ? name.Substring(1, close - 1) : "";
+        return declaring + ".<" + enclosing + ">lambda#" + LambdaHash(method);
     }
 
-    private static string CallbackName(System.Windows.CoerceValueCallback callback)
+    private static string LambdaHash(MethodInfo method)
     {
-        var name = callback.Method.Name;
-        return name.StartsWith("<", StringComparison.Ordinal) ? "lambda" : name;
+        var il = method.GetMethodBody()?.GetILAsByteArray();
+        if (il is null || il.Length == 0)
+            return "nobody";
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        var hash = sha.ComputeHash(il);
+        return BitConverter.ToString(hash).Replace("-", "").Substring(0, 8).ToLowerInvariant();
     }
 
     /// <summary>The [dp: ...] segment for a DP field, resolving the registered metadata the
@@ -593,7 +620,8 @@ public class PublicApiSnapshotTests
 
     /// <summary>The [attr: ...] segment of a type header (round-19 F19-QA-01): the XAML-facing
     /// ContentProperty and TypeConverter attributes, whose retargeting is invisible to the
-    /// member snapshot otherwise.</summary>
+    /// member snapshot otherwise. Round-22 generator harvest (F21-CON-03) adds the template
+    /// contracts: TemplatePart names/types and TemplateVisualState names/groups.</summary>
     private static string TypeAttributeText(Type type)
     {
         var parts = new List<string>();
@@ -614,12 +642,36 @@ public class PublicApiSnapshotTests
         }
         var converter = type.GetCustomAttribute<System.ComponentModel.TypeConverterAttribute>();
         if (converter is not null)
+            parts.Add(TypeConverterPartText(converter));
+        foreach (var part in type.GetCustomAttributes<System.Windows.TemplatePartAttribute>())
+            parts.Add($"TemplatePart(\"{part.Name}\", {(part.Type is not null ? TypeName(part.Type) : "null")})");
+        foreach (var state in type.GetCustomAttributes<System.Windows.TemplateVisualStateAttribute>())
         {
-            var converterType = Type.GetType(converter.ConverterTypeName ?? "");
-            parts.Add($"TypeConverter({(converterType is not null ? TypeName(converterType) : converter.ConverterTypeName)})");
+            // GroupName is read by reflection where the runtime exposes it (same pattern as
+            // ContentProperty.PropertyType on net48 above).
+            var group = state.GetType().GetProperty("GroupName")?.GetValue(state) as string;
+            parts.Add(group is not null
+                ? $"TemplateVisualState(\"{state.Name}\", \"{group}\")"
+                : $"TemplateVisualState(\"{state.Name}\")");
         }
 
         return parts.Count == 0 ? "" : " [attr: " + string.Join("; ", parts) + "]";
+    }
+
+    private static string TypeConverterPartText(System.ComponentModel.TypeConverterAttribute converter)
+    {
+        var converterType = Type.GetType(converter.ConverterTypeName ?? "");
+        return $"TypeConverter({(converterType is not null ? TypeName(converterType) : converter.ConverterTypeName)})";
+    }
+
+    /// <summary>Member-level [TypeConverter] segment (round-22 generator harvest, F21-CON-03):
+    /// accessor methods and CLR wrappers carry the XAML-facing converter, invisible to the
+    /// snapshot until now. Rides the [attr:] segment family, so the classifier reports its
+    /// appearance/retarget as an addition instead of judging the stripped line changed.</summary>
+    private static string MemberConverterText(MemberInfo member)
+    {
+        var converter = member.GetCustomAttribute<System.ComponentModel.TypeConverterAttribute>();
+        return converter is null ? "" : " [attr: " + TypeConverterPartText(converter) + "]";
     }
 
     /// <summary>Core-library interfaces pinned in lineage despite TFM drift (round-19
@@ -872,6 +924,13 @@ public class PublicApiSnapshotTests
         public static readonly System.Windows.DependencyProperty PlainProperty =
             System.Windows.DependencyProperty.Register(nameof(Plain), typeof(int), typeof(FixtureDpOwner), new System.Windows.PropertyMetadata(0));
 
+        public static readonly System.Windows.DependencyProperty LambdaProperty =
+            System.Windows.DependencyProperty.Register(
+                nameof(Lambda),
+                typeof(int),
+                typeof(FixtureDpOwner),
+                new System.Windows.PropertyMetadata(0, (d, e) => { }));
+
         private static void OnFlagsChanged(System.Windows.DependencyObject d, System.Windows.DependencyPropertyChangedEventArgs e)
         {
         }
@@ -889,17 +948,46 @@ public class PublicApiSnapshotTests
             get => (int)GetValue(PlainProperty);
             set => SetValue(PlainProperty, value);
         }
+
+        public int Lambda
+        {
+            get => (int)GetValue(LambdaProperty);
+            set => SetValue(LambdaProperty, value);
+        }
     }
 
     [System.Windows.Markup.ContentProperty(nameof(Title))]
     [System.ComponentModel.TypeConverter(typeof(FixtureTypeConverter))]
+    [System.Windows.TemplatePart(Name = "PART_Test", Type = typeof(string))]
+    [System.Windows.TemplateVisualState(Name = "TestState", GroupName = "TestGroup")]
     private class FixtureAttributed
     {
         public string Title { get; set; } = "";
+
+        [System.ComponentModel.TypeConverter(typeof(FixtureTypeConverter))]
+        public string Converted { get; set; } = "";
+
+        [System.ComponentModel.TypeConverter(typeof(FixtureTypeConverter))]
+        public string ConvertMethod() => "";
     }
 
     private sealed class FixtureTypeConverter : System.ComponentModel.TypeConverter
     {
+    }
+
+    private interface FixtureClassNew<TValue> where TValue : class, new()
+    {
+    }
+
+    private interface FixtureStruct<TValue> where TValue : struct
+    {
+    }
+
+    private sealed class FixtureGenericMethod
+    {
+        public void Echo<TValue>(TValue value) where TValue : class, new()
+        {
+        }
     }
 
     private sealed class FixtureDisposable : IDisposable
@@ -1063,9 +1151,11 @@ public class PublicApiSnapshotTests
     public void Generator_pins_dp_metadata_segment()
     {
         var flags = DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.FlagsProperty)));
-        Assert.Contains("changed=OnFlagsChanged", flags);
-        Assert.Contains("coerce=CoerceFlags", flags);
+        Assert.Contains("changed=Crystal.UI.Tests.PublicApiSnapshotTests+FixtureDpOwner.OnFlagsChanged", flags);
+        Assert.Contains("coerce=Crystal.UI.Tests.PublicApiSnapshotTests+FixtureDpOwner.CoerceFlags", flags);
         Assert.Equal("", DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.PlainProperty))));
+        var lambda = DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.LambdaProperty)));
+        Assert.Contains(".<.cctor>lambda#", lambda);
     }
 
     [Fact]
@@ -1074,6 +1164,29 @@ public class PublicApiSnapshotTests
         var text = TypeAttributeText(typeof(FixtureAttributed));
         Assert.Contains("ContentProperty(\"Title\")", text);
         Assert.Contains("TypeConverter(Crystal.UI.Tests.PublicApiSnapshotTests+FixtureTypeConverter)", text);
+        Assert.Contains("TemplatePart(\"PART_Test\", System.String)", text);
+        Assert.Contains("TemplateVisualState(\"TestState\", \"TestGroup\")", text);
+    }
+
+    [Fact]
+    public void Generator_pins_member_type_converter_segment()
+    {
+        var prop = FixtureProperty(typeof(FixtureAttributed), nameof(FixtureAttributed.Converted));
+        Assert.Contains("[attr: TypeConverter(Crystal.UI.Tests.PublicApiSnapshotTests+FixtureTypeConverter)]", PropertyLine(prop));
+        var method = FixtureMethod(typeof(FixtureAttributed), nameof(FixtureAttributed.ConvertMethod));
+        Assert.Contains("[attr: TypeConverter(Crystal.UI.Tests.PublicApiSnapshotTests+FixtureTypeConverter)]", MethodLine(method));
+    }
+
+    [Fact]
+    public void Generator_pins_generic_parameter_attributes()
+    {
+        var classNew = GenericConstraints(typeof(FixtureClassNew<>));
+        Assert.Contains("where TValue : class, new()", classNew);
+        Assert.Contains("[gpa: TValue=80]", classNew);
+        var structText = GenericConstraints(typeof(FixtureStruct<>));
+        Assert.Contains("where TValue : struct", structText);
+        Assert.True(structText.Contains("[gpa: TValue=32]") || structText.Contains("[gpa: TValue=96]"), structText);
+        Assert.Contains("[gpa: TValue=80]", MethodLine(FixtureMethod(typeof(FixtureGenericMethod), nameof(FixtureGenericMethod.Echo))));
     }
 
     [Fact]

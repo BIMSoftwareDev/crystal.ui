@@ -139,11 +139,11 @@ def section(changelog: str, header: str) -> str:
     return changelog[body: end if end >= 0 else len(changelog)]
 
 
-_SEGMENT_PREFIXES = (("[obsolete: ", "obsolete"), ("[dp: ", "dp"), ("[attr: ", "attr"))
+_SEGMENT_PREFIXES = (("[obsolete: ", "obsolete"), ("[dp: ", "dp"), ("[attr: ", "attr"), ("[gpa: ", "gpa"))
 
 
 def _snapshot_segments(line: str):
-    """[(start, end, kind, inner)] for the [obsolete:]/[dp:]/[attr:] segments.
+    """[(start, end, kind, inner)] for the [obsolete:]/[dp:]/[attr:]/[gpa:] segments.
 
     Round-21 F21-CON-06: the scan is quote-aware. A ']' inside a double-quoted
     fragment (a DP string default, a quoted obsolete message) no longer ends
@@ -183,14 +183,16 @@ def _snapshot_segments(line: str):
 
 
 def _segment_payload(line: str) -> str:
-    """The [dp: ...]/[attr: ...] segment text of a snapshot line ('' when absent).
+    """The [dp: ...]/[attr: ...]/[gpa: ...] segment text of a snapshot line ('' when absent).
 
     Round-20 F20-CON-01: a retarget (both sides carry a segment, contents
     differ) reaches the classifier as a reported addition. Round-21
     F21-CON-02: mere appearance/disappearance of a segment is level-visible
     too (also a reported addition, xor-aware in classify_snapshot_diff).
+    Round-22 generator harvest: the [gpa:] segment (raw
+    GenericParameterAttributes bitmask, F21-CON-09) joins the family.
     """
-    return " ".join(line[s:e] for s, e, kind, _inner in _snapshot_segments(line) if kind in ("dp", "attr"))
+    return " ".join(line[s:e] for s, e, kind, _inner in _snapshot_segments(line) if kind in ("dp", "attr", "gpa"))
 
 
 def _obsolete_payload(line: str) -> str:
@@ -212,13 +214,14 @@ def _obsolete_message(payload: str) -> str:
 
 
 def _strip_obsolete(line: str) -> str:
-    """Snapshot line without its [obsolete: ...], [dp: ...] and [attr: ...] segments,
+    """Snapshot line without its [obsolete: ...], [dp: ...], [attr: ...] and [gpa: ...] segments,
     whitespace-normalized.
 
     The segments sit mid-line (after the modifiers), so removing them must also
     collapse the gap they leave, or a pure deprecation/metadata transition reads as a
     removal plus an addition (round-15 F15-PM-02; the [dp:]/[attr:] segments are
-    round-19 F19-QA-01 - the snapshot test compares them verbatim, this strip only
+    round-19 F19-QA-01, the [gpa:] segment joins them in the round-22 generator
+    harvest - the snapshot test compares them verbatim, this strip only
     governs break-labelling). Segment boundaries come from the quote-aware
     _snapshot_segments scan (round-21 F21-CON-06).
     """
@@ -481,7 +484,7 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             if _old_payload is None or _old_payload == _new_payload:
                 continue
             _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
-            additions.append(_member_name(_stripped, lhs) + f" [dp/attr segment {_seg_label}]")
+            additions.append(_member_name(_stripped, lhs) + f" [dp/attr/gpa segment {_seg_label}]")
         if not added:
             continue
         tokens = _header_tokens(new_h[lhs])
@@ -510,7 +513,7 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
         if _old_payload is None or _old_payload == _new_payload:
             continue
         _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
-        additions.append(f"{_lhs} [dp/attr segment {_seg_label}]")
+        additions.append(f"{_lhs} [dp/attr/gpa segment {_seg_label}]")
 
     sealed = []
     for lhs in old_h:

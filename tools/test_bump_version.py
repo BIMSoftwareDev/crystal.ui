@@ -169,6 +169,23 @@ class ClassifyTests(unittest.TestCase):
         self.assertFalse(result["breaking"], result["reasons"])
         self.assertTrue(any("segment retargeted" in a for a in result["additions"]), result["additions"])
 
+    def test_gpa_segment_appearance_is_reported_not_breaking(self):
+        # Round-22 generator harvest (F21-CON-09): the raw bitmask rides a [gpa:]
+        # segment, stripped for identity like [dp:]/[attr:].
+        result = self.classify(self.variant(
+            "  method System.Void Draw()\n",
+            "  method System.Void Draw() [gpa: TValue=80]\n"))
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment appeared" in a for a in result["additions"]), result["additions"])
+
+    def test_gpa_segment_retarget_is_reported_not_breaking(self):
+        old = self.variant(
+            "  method System.Void Draw()\n",
+            "  method System.Void Draw() [gpa: TValue=16]\n")
+        result = self.classify(old.replace("[gpa: TValue=16]", "[gpa: TValue=80]", 1), old_text=old)
+        self.assertFalse(result["breaking"], result["reasons"])
+        self.assertTrue(any("segment retargeted" in a for a in result["additions"]), result["additions"])
+
     def test_interface_inherits_is_breaking(self):
         # Round-20 F20-CON-02: an interface gaining an inherited interface burdens
         # existing implementers exactly like a member addition.

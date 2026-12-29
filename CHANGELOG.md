@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Fixed: detection and measurement integrity (round-21 F21-PERF-01..07, F21-QA-01..10, F21-OPS-01, F21-OPS-04, F21-OPS-05): the PERF recorder now replaces its report-only segment instead of compounding stale ones (the six accumulated segments in the recording line are cleaned to one), refuses over-budget artifacts before writing, and transcribes the SetTheme-only minima, the allocation spreads and the warm PackIcon.Search probe; the net48 Icons and theme-switch retained probes hold a truly retained graph, the Cards allocation probe clears shadow masks per repetition, and the full-icon-set pass warms deterministically before its single timed pass; the per-class coverage floor folds compiler-generated state machines into their outer classes and tiers at 20 lines, the flaky zero-hit exclusions are exact names instead of a wildcard with per-leg low exceptions, the TreeView drift winner is chosen by normalised delta criteria with excluded-band pixels at full deviation, template golden derivation pins the RevitAPI loader-failure count, the DP-options inventory accounts for every metadata construction, snapshot-only crediting anchors qualified names and excludes TemplateHost sources (inventory 183 to 188), enumeration guards assert their corpora are non-empty, and the harvest guards fail closed on missing pins, duplicate disagreement and single-leg snapshot actuals; no public API or theme changes.
 
+- Tag `v1.43.1` points at `a7d6c75`, the Release commit; it was not moved after publication.
+
 ## [1.43.0] — 2026-12-28
 
 ### Fixed

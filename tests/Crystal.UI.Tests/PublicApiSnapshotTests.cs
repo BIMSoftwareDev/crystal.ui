@@ -1147,7 +1147,7 @@ public class PublicApiSnapshotTests
         Assert.Contains("coerce=Crystal.UI.Tests.PublicApiSnapshotTests+FixtureDpOwner.CoerceFlags", flags);
         Assert.Equal("", DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.PlainProperty))));
         var lambda = DpMetadataSegmentForField(FixtureField(typeof(FixtureDpOwner), nameof(FixtureDpOwner.LambdaProperty)));
-        Assert.Contains(".<.cctor>lambda#", lambda);
+        Assert.Contains(".<.cctor>lambda", lambda);
     }
 
     [Fact]

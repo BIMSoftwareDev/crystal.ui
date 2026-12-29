@@ -1,28 +1,28 @@
 type Crystal.UI.Controls.AcceptButtonType :: enum : int sealed
   field const Crystal.UI.Controls.AcceptButtonType Default = 0
   field const Crystal.UI.Controls.AcceptButtonType Destructive = 1
-type Crystal.UI.Controls.Actionbar :: class [attr: ContentProperty("Items")] | base System.Windows.Controls.ItemsControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Actionbar :: class [attr: ContentProperty("Items"); TemplatePart("PART_Root", System.Windows.UIElement)] | base System.Windows.Controls.ItemsControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.Windows.RoutedEventHandler Closed
   event [remove: public] System.Windows.RoutedEventHandler Dismissed
   event [remove: public] System.Windows.RoutedEventHandler Opened
   field const System.Double DefaultUniformCornerRadius = 8.4
   field const System.String RootPartName = PART_Root
-  field static readonly System.Windows.DependencyProperty CloseButtonToolTipProperty = default null [dp: coerce=CoerceCloseButtonToolTip]
+  field static readonly System.Windows.DependencyProperty CloseButtonToolTipProperty = default null [dp: coerce=Crystal.UI.Controls.Actionbar.CoerceCloseButtonToolTip]
   field static readonly System.Windows.DependencyProperty CloseCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty CloseCommandProperty = default null
-  field static readonly System.Windows.DependencyProperty CloseOnEscapeProperty = default true [dp: changed=OnCloseOnEscapeChanged]
+  field static readonly System.Windows.DependencyProperty CloseOnEscapeProperty = default true [dp: changed=Crystal.UI.Controls.Actionbar.OnCloseOnEscapeChanged]
   field static readonly System.Windows.DependencyProperty FormattedSelectionTextProperty = default null
   field static readonly System.Windows.DependencyProperty HasHeaderProperty = default false
   field static readonly System.Windows.DependencyProperty HasSelectionTextProperty = default false
   field static readonly System.Windows.DependencyProperty HasStatusSectionProperty = default false
-  field static readonly System.Windows.DependencyProperty HeaderProperty = default null [dp: changed=OnHeaderChanged]
+  field static readonly System.Windows.DependencyProperty HeaderProperty = default null [dp: changed=Crystal.UI.Controls.Actionbar.OnHeaderChanged]
   field static readonly System.Windows.DependencyProperty HeaderTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true [dp: changed=OnIsAnimationEnabledChanged]
-  field static readonly System.Windows.DependencyProperty IsOpenProperty = default true [dp: changed=OnIsOpenChanged]
-  field static readonly System.Windows.DependencyProperty SelectionCountProperty = default 0 [dp: changed=OnStatusPropertiesChanged]
-  field static readonly System.Windows.DependencyProperty SelectionStringFormatProperty = default null [dp: changed=OnStatusPropertiesChanged; coerce=CoerceSelectionStringFormat]
-  field static readonly System.Windows.DependencyProperty ShowCloseButtonProperty = default false [dp: changed=OnStatusPropertiesChanged]
+  field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true [dp: changed=Crystal.UI.Controls.Actionbar.OnIsAnimationEnabledChanged]
+  field static readonly System.Windows.DependencyProperty IsOpenProperty = default true [dp: changed=Crystal.UI.Controls.Actionbar.OnIsOpenChanged]
+  field static readonly System.Windows.DependencyProperty SelectionCountProperty = default 0 [dp: changed=Crystal.UI.Controls.Actionbar.OnStatusPropertiesChanged]
+  field static readonly System.Windows.DependencyProperty SelectionStringFormatProperty = default null [dp: changed=Crystal.UI.Controls.Actionbar.OnStatusPropertiesChanged; coerce=Crystal.UI.Controls.Actionbar.CoerceSelectionStringFormat]
+  field static readonly System.Windows.DependencyProperty ShowCloseButtonProperty = default false [dp: changed=Crystal.UI.Controls.Actionbar.OnStatusPropertiesChanged]
   field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 8.4
   field static readonly System.Windows.Input.RoutedCommand DismissActionbarCommand
   field static readonly System.Windows.RoutedEvent ClosedEvent
@@ -56,11 +56,11 @@ type Crystal.UI.Controls.Arc :: class sealed | base System.Windows.FrameworkElem
   field static readonly System.Windows.DependencyProperty MaximumProperty = default 100
   field static readonly System.Windows.DependencyProperty MinimumProperty = default 0
   field static readonly System.Windows.DependencyProperty StartAngleProperty = default -90
-  field static readonly System.Windows.DependencyProperty StrokeLineCapProperty = default 2 [dp: changed=OnPenInvalidated]
-  field static readonly System.Windows.DependencyProperty StrokeProperty = default null [dp: changed=OnPenInvalidated]
-  field static readonly System.Windows.DependencyProperty StrokeThicknessProperty = default 2.5 [dp: changed=OnAllPensInvalidated]
+  field static readonly System.Windows.DependencyProperty StrokeLineCapProperty = default 2 [dp: changed=Crystal.UI.Controls.Arc.OnPenInvalidated]
+  field static readonly System.Windows.DependencyProperty StrokeProperty = default null [dp: changed=Crystal.UI.Controls.Arc.OnPenInvalidated]
+  field static readonly System.Windows.DependencyProperty StrokeThicknessProperty = default 2.5 [dp: changed=Crystal.UI.Controls.Arc.OnAllPensInvalidated]
   field static readonly System.Windows.DependencyProperty SweepAngleProperty = default NaN
-  field static readonly System.Windows.DependencyProperty TrackStrokeProperty = default null [dp: changed=OnTrackPenInvalidated]
+  field static readonly System.Windows.DependencyProperty TrackStrokeProperty = default null [dp: changed=Crystal.UI.Controls.Arc.OnTrackPenInvalidated]
   field static readonly System.Windows.DependencyProperty ValueProperty = default 0
   prop System.Double Maximum { get; set; }
   prop System.Double Minimum { get; set; }
@@ -72,25 +72,25 @@ type Crystal.UI.Controls.Arc :: class sealed | base System.Windows.FrameworkElem
   prop System.Windows.Media.Brush TrackStroke { get; set; }
   prop System.Windows.Media.PenLineCap StrokeLineCap { get; set; }
   protected method override System.Void OnRender(System.Windows.Media.DrawingContext drawingContext)
-type Crystal.UI.Controls.Badge :: class [attr: ContentProperty("Value")] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Badge :: class [attr: ContentProperty("Value"); TemplatePart("PART_Root", System.Windows.FrameworkElement)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.Windows.RoutedPropertyChangedEventHandler<System.Object> ValueChanged
   field const System.String RootPartName = PART_Root
   field static readonly System.Windows.DependencyProperty AnimateOnChangeProperty = default true
-  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 9,9,9,9 [dp: changed=OnCornerPropertyChanged; coerce=CoerceCornerRadius]
+  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 9,9,9,9 [dp: changed=Crystal.UI.Controls.Badge.OnCornerPropertyChanged; coerce=Crystal.UI.Controls.Badge.CoerceCornerRadius]
   field static readonly System.Windows.DependencyProperty CutoutBrushProperty = default null
-  field static readonly System.Windows.DependencyProperty CutoutThicknessProperty = default 2,2,2,2 [dp: changed=OnCornerPropertyChanged]
+  field static readonly System.Windows.DependencyProperty CutoutThicknessProperty = default 2,2,2,2 [dp: changed=Crystal.UI.Controls.Badge.OnCornerPropertyChanged]
   field static readonly System.Windows.DependencyProperty DisplayValueProperty = default null
   field static readonly System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 9,9,9,9
   field static readonly System.Windows.DependencyProperty EffectiveOuterCornerRadiusProperty = default 9,9,9,9
   field static readonly System.Windows.DependencyProperty IsBadgeVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty IsDotProperty = default false [dp: changed=OnFormattingPropertyChanged]
-  field static readonly System.Windows.DependencyProperty IsPillProperty = default true [dp: changed=OnCornerPropertyChanged]
-  field static readonly System.Windows.DependencyProperty MaxValueProperty = default 99 [dp: changed=OnFormattingPropertyChanged]
-  field static readonly System.Windows.DependencyProperty ShowCutoutProperty = default false [dp: changed=OnCornerPropertyChanged]
-  field static readonly System.Windows.DependencyProperty ShowZeroProperty = default false [dp: changed=OnFormattingPropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsDotProperty = default false [dp: changed=Crystal.UI.Controls.Badge.OnFormattingPropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsPillProperty = default true [dp: changed=Crystal.UI.Controls.Badge.OnCornerPropertyChanged]
+  field static readonly System.Windows.DependencyProperty MaxValueProperty = default 99 [dp: changed=Crystal.UI.Controls.Badge.OnFormattingPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ShowCutoutProperty = default false [dp: changed=Crystal.UI.Controls.Badge.OnCornerPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ShowZeroProperty = default false [dp: changed=Crystal.UI.Controls.Badge.OnFormattingPropertyChanged]
   field static readonly System.Windows.DependencyProperty ValueChangedStoryboardProperty = default null
-  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=OnValueChanged]
+  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=Crystal.UI.Controls.Badge.OnValueChanged]
   field static readonly System.Windows.DependencyProperty ValueStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty ValueTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
@@ -116,17 +116,17 @@ type Crystal.UI.Controls.Badge :: class [attr: ContentProperty("Value")] | base 
   prop System.Windows.Thickness CutoutThickness { get; set; }
   protected method override System.Void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo)
 type Crystal.UI.Controls.BadgeAssist :: class static
-  field static readonly System.Windows.DependencyProperty AnimateOnChangeProperty = default true [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty BadgeBackgroundProperty = default null [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty BadgeForegroundProperty = default null [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty IsDotProperty = default false [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty MaxValueProperty = default 99 [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty OffsetProperty = default 0,0 [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty PlacementProperty = default 2 [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty ShowCutoutProperty = default false [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty ShowZeroProperty = default false [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=OnAssistPropertyChanged]
-  field static readonly System.Windows.DependencyProperty VariantProperty = default 0 [dp: changed=OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty AnimateOnChangeProperty = default true [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty BadgeBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty BadgeForegroundProperty = default null [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsDotProperty = default false [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty MaxValueProperty = default 99 [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty OffsetProperty = default 0,0 [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty PlacementProperty = default 2 [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ShowCutoutProperty = default false [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ShowZeroProperty = default false [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
+  field static readonly System.Windows.DependencyProperty VariantProperty = default 0 [dp: changed=Crystal.UI.Controls.BadgeAssist.OnAssistPropertyChanged]
   method static Crystal.UI.Controls.BadgePlacementMode GetPlacement(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.CrystalBadgeVariant GetVariant(System.Windows.DependencyObject element)
   method static System.Boolean GetAnimateOnChange(System.Windows.DependencyObject element)
@@ -158,14 +158,14 @@ type Crystal.UI.Controls.BadgePlacementMode :: enum : int sealed
   field const Crystal.UI.Controls.BadgePlacementMode Top = 1
   field const Crystal.UI.Controls.BadgePlacementMode TopLeft = 0
   field const Crystal.UI.Controls.BadgePlacementMode TopRight = 2
-type Crystal.UI.Controls.Badged :: class [attr: ContentProperty("Content")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Badged :: class [attr: ContentProperty("Content"); TemplatePart("PART_Badge", Crystal.UI.Controls.Badge)] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String BadgePartName = PART_Badge
   field static readonly System.Windows.DependencyProperty AnimateOnChangeProperty = default true
-  field static readonly System.Windows.DependencyProperty BadgeBackgroundProperty = default null [dp: changed=OnOptionalBrushChanged]
-  field static readonly System.Windows.DependencyProperty BadgeForegroundProperty = default null [dp: changed=OnOptionalBrushChanged]
-  field static readonly System.Windows.DependencyProperty BadgeOffsetProperty = default 0,0 [dp: changed=OnPositionPropertyChanged]
-  field static readonly System.Windows.DependencyProperty BadgePlacementModeProperty = default 2 [dp: changed=OnPositionPropertyChanged]
+  field static readonly System.Windows.DependencyProperty BadgeBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.Badged.OnOptionalBrushChanged]
+  field static readonly System.Windows.DependencyProperty BadgeForegroundProperty = default null [dp: changed=Crystal.UI.Controls.Badged.OnOptionalBrushChanged]
+  field static readonly System.Windows.DependencyProperty BadgeOffsetProperty = default 0,0 [dp: changed=Crystal.UI.Controls.Badged.OnPositionPropertyChanged]
+  field static readonly System.Windows.DependencyProperty BadgePlacementModeProperty = default 2 [dp: changed=Crystal.UI.Controls.Badged.OnPositionPropertyChanged]
   field static readonly System.Windows.DependencyProperty BadgeProperty = default null
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty IsBadgeHitTestVisibleProperty = default false
@@ -193,7 +193,7 @@ type Crystal.UI.Controls.Banner :: class [attr: ContentProperty("Content")] | ba
   ctor ()
   event [remove: public] Crystal.UI.Controls.BannerClosingEventHandler Closing
   event [remove: public] System.Windows.RoutedEventHandler Closed
-  field static readonly System.Windows.DependencyProperty ActionContentProperty = default null [dp: changed=OnActionContentChanged]
+  field static readonly System.Windows.DependencyProperty ActionContentProperty = default null [dp: changed=Crystal.UI.Controls.Banner.OnActionContentChanged]
   field static readonly System.Windows.DependencyProperty ActionContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty CloseButtonStyleProperty = default null
   field static readonly System.Windows.DependencyProperty CloseCommandParameterProperty = default null
@@ -205,7 +205,7 @@ type Crystal.UI.Controls.Banner :: class [attr: ContentProperty("Content")] | ba
   field static readonly System.Windows.DependencyProperty IconKindProperty = default 0
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IsClosableProperty = default false
-  field static readonly System.Windows.DependencyProperty IsOpenProperty = default true [dp: changed=OnIsOpenChanged]
+  field static readonly System.Windows.DependencyProperty IsOpenProperty = default true [dp: changed=Crystal.UI.Controls.Banner.OnIsOpenChanged]
   field static readonly System.Windows.DependencyProperty LayoutProperty = default 0
   field static readonly System.Windows.DependencyProperty ShowIconProperty = default true
   field static readonly System.Windows.DependencyProperty SizeProperty = default 0
@@ -280,7 +280,7 @@ type Crystal.UI.Controls.ButtonAssist :: class static
   field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0
   field static readonly System.Windows.DependencyProperty LeadingIconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty PressedBackgroundProperty = default null
-  field static readonly System.Windows.DependencyProperty SizeProperty = default 0 [dp: changed=OnSizeChanged]
+  field static readonly System.Windows.DependencyProperty SizeProperty = default 0 [dp: changed=Crystal.UI.Controls.ButtonAssist.OnSizeChanged]
   field static readonly System.Windows.DependencyProperty TextMarginProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty TrailingIconMarginProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0
@@ -320,14 +320,14 @@ type Crystal.UI.Controls.ButtonAssist :: class static
   method static System.Windows.Thickness GetLeadingIconMargin(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetTextMargin(System.Windows.DependencyObject element)
   method static System.Windows.Thickness GetTrailingIconMargin(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.Card :: class [attr: ContentProperty("Content")] | base System.Windows.Controls.HeaderedContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Card :: class [attr: ContentProperty("Content"); TemplatePart("PART_ClipBorder", System.Windows.Controls.Border)] | base System.Windows.Controls.HeaderedContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String ClipBorderPartName = PART_ClipBorder
-  field static readonly System.Windows.DependencyProperty ClipContentProperty = default false [dp: changed=OnClipContentChanged]
+  field static readonly System.Windows.DependencyProperty ClipContentProperty = default false [dp: changed=Crystal.UI.Controls.Card.OnClipContentChanged]
   field static readonly System.Windows.DependencyProperty ContentClipProperty = default null
   field static readonly System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 8.4,8.4,8.4,8.4
   field static readonly System.Windows.DependencyProperty FooterPaddingProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty FooterProperty = default null [dp: changed=OnFooterChanged]
+  field static readonly System.Windows.DependencyProperty FooterProperty = default null [dp: changed=Crystal.UI.Controls.Card.OnFooterChanged]
   field static readonly System.Windows.DependencyProperty FooterStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty FooterTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty FooterTemplateSelectorProperty = default null
@@ -335,7 +335,7 @@ type Crystal.UI.Controls.Card :: class [attr: ContentProperty("Content")] | base
   field static readonly System.Windows.DependencyProperty HeaderPaddingProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty IsFooterDividerVisibleProperty = default false
   field static readonly System.Windows.DependencyProperty IsHeaderDividerVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 8.4 [dp: changed=OnUniformCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 8.4 [dp: changed=Crystal.UI.Controls.Card.OnUniformCornerRadiusChanged]
   method override System.Void OnApplyTemplate()
   prop System.Boolean ClipContent { get; set; }
   prop System.Boolean HasFooter { get; }
@@ -355,13 +355,13 @@ type Crystal.UI.Controls.CheckBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty CheckedForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty ContentPlacementProperty = default 0
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 4,4,4,4
-  field static readonly System.Windows.DependencyProperty ErrorTextProperty = default null [dp: changed=OnErrorTextChanged]
+  field static readonly System.Windows.DependencyProperty ErrorTextProperty = default null [dp: changed=Crystal.UI.Controls.CheckBoxAssist.OnErrorTextChanged]
   field static readonly System.Windows.DependencyProperty HasErrorTextProperty = default false
   field static readonly System.Windows.DependencyProperty HasHelperTextProperty = default false
   field static readonly System.Windows.DependencyProperty HelperTextFontSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty HelperTextFontWeightProperty = default Normal
   field static readonly System.Windows.DependencyProperty HelperTextForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty HelperTextProperty = default null [dp: changed=OnHelperTextChanged]
+  field static readonly System.Windows.DependencyProperty HelperTextProperty = default null [dp: changed=Crystal.UI.Controls.CheckBoxAssist.OnHelperTextChanged]
   field static readonly System.Windows.DependencyProperty IndicatorHeightProperty = default 16
   field static readonly System.Windows.DependencyProperty IndicatorWidthProperty = default 16
   field static readonly System.Windows.DependencyProperty IsFocusVisibleProperty = default false
@@ -416,17 +416,17 @@ type Crystal.UI.Controls.CheckBoxSize :: enum : int sealed
   field const Crystal.UI.Controls.CheckBoxSize Md = 1
   field const Crystal.UI.Controls.CheckBoxSize Sm = 0
 type Crystal.UI.Controls.ComboBoxAssist :: class static
-  field static readonly System.Windows.DependencyProperty AutoFilterProperty = default true [dp: changed=OnSearchConfigurationChanged]
+  field static readonly System.Windows.DependencyProperty AutoFilterProperty = default true [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnSearchConfigurationChanged]
   field static readonly System.Windows.DependencyProperty ChevronIconSizeProperty = default 14
   field static readonly System.Windows.DependencyProperty ClearSearchOnCloseProperty = default true
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 6,6,6,6
-  field static readonly System.Windows.DependencyProperty CustomFilterProperty = default null [dp: changed=OnSearchConfigurationChanged]
+  field static readonly System.Windows.DependencyProperty CustomFilterProperty = default null [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnSearchConfigurationChanged]
   field static readonly System.Windows.DependencyProperty DropDownVerticalOffsetProperty = default 4
   field static readonly System.Windows.DependencyProperty FieldMinHeightProperty = default 32
   field static readonly System.Windows.DependencyProperty FocusedBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty = default null
   field static readonly System.Windows.DependencyProperty HasClearButtonProperty = default false
-  field static readonly System.Windows.DependencyProperty HasIconProperty = default false [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HasIconProperty = default false [dp: changed=Crystal.UI.Controls.ComboBoxAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HasLeadingIconProperty = default false
   field static readonly System.Windows.DependencyProperty HasValueProperty = default false
   field static readonly System.Windows.DependencyProperty HeaderTrailingContentProperty = default null
@@ -441,35 +441,35 @@ type Crystal.UI.Controls.ComboBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty HoverBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty HoverBorderBrushProperty = default null
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty IconProperty = default 0 [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16 [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty IconProperty = default 0 [dp: changed=Crystal.UI.Controls.ComboBoxAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16 [dp: changed=Crystal.UI.Controls.ComboBoxAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty IsRequiredProperty = default false
-  field static readonly System.Windows.DependencyProperty IsSearchEnabledProperty = default false [dp: changed=OnIsSearchEnabledChanged]
+  field static readonly System.Windows.DependencyProperty IsSearchEnabledProperty = default false [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnIsSearchEnabledChanged]
   field static readonly System.Windows.DependencyProperty LabelFontWeightProperty = default Medium
   field static readonly System.Windows.DependencyProperty LabelForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty LabelMarginProperty = default 0,0,0,6
   field static readonly System.Windows.DependencyProperty LabelPlacementProperty = default 0
   field static readonly System.Windows.DependencyProperty LabelProperty = default null
   field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty LeadingIconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty LoadingTextProperty = default null
   field static readonly System.Windows.DependencyProperty MaxDropDownWidthProperty = default Infinity
-  field static readonly System.Windows.DependencyProperty NotFoundTextProperty = default null [dp: coerce=CoerceNotFoundText]
+  field static readonly System.Windows.DependencyProperty NotFoundTextProperty = default null [dp: coerce=Crystal.UI.Controls.ComboBoxAssist.CoerceNotFoundText]
   field static readonly System.Windows.DependencyProperty PopupFooterContentProperty = default null
-  field static readonly System.Windows.DependencyProperty SearchHintProperty = default null [dp: coerce=CoerceSearchHint]
-  field static readonly System.Windows.DependencyProperty SearchTextProperty = default "" [dp: changed=OnSearchTextChanged]
+  field static readonly System.Windows.DependencyProperty SearchHintProperty = default null [dp: coerce=Crystal.UI.Controls.ComboBoxAssist.CoerceSearchHint]
+  field static readonly System.Windows.DependencyProperty SearchTextProperty = default "" [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnSearchTextChanged]
   field static readonly System.Windows.DependencyProperty SelectAllOnFocusProperty = default false
   field static readonly System.Windows.DependencyProperty ShowCheckMarkProperty = default true
   field static readonly System.Windows.DependencyProperty ShowFocusRingProperty = default true
   field static readonly System.Windows.DependencyProperty ShowLoaderProperty = default false
-  field static readonly System.Windows.DependencyProperty ShowNotFoundTextProperty = default false [dp: changed=OnShowNotFoundTextChanged]
+  field static readonly System.Windows.DependencyProperty ShowNotFoundTextProperty = default false [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnShowNotFoundTextChanged]
   field static readonly System.Windows.DependencyProperty ShowNotFoundWhenEmptyProperty = default true
   field static readonly System.Windows.DependencyProperty ShowValidationErrorProperty = default true
   field static readonly System.Windows.DependencyProperty ShowValidationIconProperty = default false
   field static readonly System.Windows.DependencyProperty SizeProperty = default 2
   field static readonly System.Windows.DependencyProperty StateProperty = default 0
-  field static readonly System.Windows.DependencyProperty UseSmartPopupPlacementProperty = default false [dp: changed=OnUseSmartPopupPlacementChanged]
+  field static readonly System.Windows.DependencyProperty UseSmartPopupPlacementProperty = default false [dp: changed=Crystal.UI.Controls.ComboBoxAssist.OnUseSmartPopupPlacementChanged]
   field static readonly System.Windows.Input.RoutedUICommand ClearCommand
   field static readonly System.Windows.Input.RoutedUICommand ClearSearchCommand
   method static Crystal.UI.Controls.ComboBoxSize GetSize(System.Windows.DependencyObject element)
@@ -625,11 +625,11 @@ type Crystal.UI.Controls.CrystalDialog :: class [attr: ContentProperty("Content"
   ctor (System.String title, System.String message, Crystal.UI.Controls.DialogLevelType levelType)
   ctor (System.String title, System.String message, System.String additionalMessage)
   ctor (System.String title, System.String message, System.String additionalMessage, Crystal.UI.Controls.DialogLevelType levelType)
-type Crystal.UI.Controls.CrystalDialogBase :: class abstract [attr: ContentProperty("Content")] | base System.Windows.Window | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.IWindowService, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
-  field static readonly System.Windows.DependencyProperty AcceptButtonLabelProperty = default null [dp: coerce=CoerceAcceptButtonLabel]
+type Crystal.UI.Controls.CrystalDialogBase :: class abstract [attr: ContentProperty("Content"); TemplatePart("PART_AcceptButton", System.Windows.Controls.Primitives.ButtonBase); TemplatePart("PART_RejectButton", System.Windows.Controls.Primitives.ButtonBase); TemplatePart("PART_CancelButton", System.Windows.Controls.Primitives.ButtonBase); TemplatePart("PART_CopyTextButton", System.Windows.Controls.Primitives.ButtonBase)] | base System.Windows.Window | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.IWindowService, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+  field static readonly System.Windows.DependencyProperty AcceptButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.CrystalDialogBase.CoerceAcceptButtonLabel]
   field static readonly System.Windows.DependencyProperty AcceptButtonTypeProperty = default 0
-  field static readonly System.Windows.DependencyProperty AdditionalMessageProperty = default null [dp: changed=OnAdditionalMessageChanged]
-  field static readonly System.Windows.DependencyProperty CancelButtonLabelProperty = default null [dp: coerce=CoerceCancelButtonLabel]
+  field static readonly System.Windows.DependencyProperty AdditionalMessageProperty = default null [dp: changed=Crystal.UI.Controls.CrystalDialogBase.OnAdditionalMessageChanged]
+  field static readonly System.Windows.DependencyProperty CancelButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.CrystalDialogBase.CoerceCancelButtonLabel]
   field static readonly System.Windows.DependencyProperty DialogLevelTypeProperty = default 0
   field static readonly System.Windows.DependencyProperty HasAdditionalMessageProperty = default false
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
@@ -638,7 +638,7 @@ type Crystal.UI.Controls.CrystalDialogBase :: class abstract [attr: ContentPrope
   field static readonly System.Windows.DependencyProperty IsIconSolidProperty = default false
   field static readonly System.Windows.DependencyProperty IsTextCopiedProperty = default false
   field static readonly System.Windows.DependencyProperty MessageProperty = default ""
-  field static readonly System.Windows.DependencyProperty RejectButtonLabelProperty = default null [dp: coerce=CoerceRejectButtonLabel]
+  field static readonly System.Windows.DependencyProperty RejectButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.CrystalDialogBase.CoerceRejectButtonLabel]
   field static readonly System.Windows.DependencyProperty ShowAcceptButtonProperty = default true
   field static readonly System.Windows.DependencyProperty ShowCancelButtonProperty = default true
   field static readonly System.Windows.DependencyProperty ShowCloseButtonProperty = default true
@@ -709,13 +709,13 @@ type Crystal.UI.Controls.CrystalProgressVariant :: enum : int sealed
   field const Crystal.UI.Controls.CrystalProgressVariant Secondary = 1
   field const Crystal.UI.Controls.CrystalProgressVariant Success = 2
   field const Crystal.UI.Controls.CrystalProgressVariant Warning = 3
-type Crystal.UI.Controls.CrystalTabControl :: class [attr: ContentProperty("Items")] | base System.Windows.Controls.TabControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.CrystalTabControl :: class [attr: ContentProperty("Items"); TemplatePart("PART_ItemsHolder", System.Windows.Controls.Panel); TemplatePart("PART_SelectedContentHost", System.Windows.Controls.ContentPresenter)] | base System.Windows.Controls.TabControl | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.EventHandler<Crystal.UI.Controls.TabItemClosedEventArgs> TabItemClosed
   event [remove: public] System.EventHandler<Crystal.UI.Controls.TabItemClosingEventArgs> TabItemClosing
   field const System.String ItemsHolderPartName = PART_ItemsHolder
   field const System.String SelectedContentHostPartName = PART_SelectedContentHost
-  field static readonly System.Windows.DependencyProperty IsContentCachedProperty = default true [dp: changed=OnIsContentCachedChanged]
+  field static readonly System.Windows.DependencyProperty IsContentCachedProperty = default true [dp: changed=Crystal.UI.Controls.CrystalTabControl.OnIsContentCachedChanged]
   field static readonly System.Windows.RoutedEvent TabItemClosedEvent
   field static readonly System.Windows.RoutedEvent TabItemClosingEvent
   method override System.Void OnApplyTemplate()
@@ -756,13 +756,13 @@ type Crystal.UI.Controls.CrystalTreeVariant :: enum : int sealed
 type Crystal.UI.Controls.CrystalTreeView :: class [attr: ContentProperty("Items")] | base System.Windows.Controls.TreeView | implements MS.Internal.Controls.IGeneratorHost, System.ComponentModel.ISupportInitialize, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.EventHandler<Crystal.UI.Controls.TreeViewItemCheckedChangedEventArgs> ItemCheckedChanged
-  field static readonly System.Windows.DependencyProperty BindableSelectedItemProperty = default null [dp: changed=OnBindableSelectedItemPropertyChanged]
+  field static readonly System.Windows.DependencyProperty BindableSelectedItemProperty = default null [dp: changed=Crystal.UI.Controls.CrystalTreeView.OnBindableSelectedItemPropertyChanged]
   field static readonly System.Windows.RoutedEvent ItemCheckedChangedEvent
   method System.Void CollapseAll()
   method System.Void ExpandAll()
   prop System.Object BindableSelectedItem { get; set; }
   protected method override System.Void OnSelectedItemChanged(System.Windows.RoutedPropertyChangedEventArgs<System.Object> e)
-type Crystal.UI.Controls.CrystalWindow :: class [attr: ContentProperty("Content")] | base System.Windows.Window | implements Crystal.UI.Controls.IModalHost, System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.IWindowService, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.CrystalWindow :: class [attr: ContentProperty("Content"); TemplatePart("PART_Snackbar", Crystal.UI.Controls.Snackbar); TemplatePart("PART_Banner", Crystal.UI.Controls.Banner); TemplatePart("PART_DialogHost", Crystal.UI.Controls.DialogHost); TemplatePart("PinButton", System.Windows.Controls.Primitives.ToggleButton)] | base System.Windows.Window | implements Crystal.UI.Controls.IModalHost, System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.IWindowService, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field static readonly System.Windows.DependencyProperty BannerActionContentProperty = default null
   field static readonly System.Windows.DependencyProperty BannerActionContentTemplateProperty = default null
@@ -775,19 +775,19 @@ type Crystal.UI.Controls.CrystalWindow :: class [attr: ContentProperty("Content"
   field static readonly System.Windows.DependencyProperty BannerSizeProperty = default 0
   field static readonly System.Windows.DependencyProperty BannerVariantProperty = default 0
   field static readonly System.Windows.DependencyProperty BottomMarginProperty = default 16
-  field static readonly System.Windows.DependencyProperty DialogHostsProperty = default null [dp: changed=UpdateLogicalChilds]
+  field static readonly System.Windows.DependencyProperty DialogHostsProperty = default null [dp: changed=Crystal.UI.Controls.CrystalWindow.UpdateLogicalChilds]
   field static readonly System.Windows.DependencyProperty DialogIdentifierProperty = default null
   field static readonly System.Windows.DependencyProperty DisabledProperty = default false
-  field static readonly System.Windows.DependencyProperty HeaderHeightProperty = default 0 [dp: changed=OnHeaderHeightChanged]
+  field static readonly System.Windows.DependencyProperty HeaderHeightProperty = default 0 [dp: changed=Crystal.UI.Controls.CrystalWindow.OnHeaderHeightChanged]
   field static readonly System.Windows.DependencyProperty HelpCommandProperty = default null
-  field static readonly System.Windows.DependencyProperty InnerDrawerHostProperty = default null [dp: changed=UpdateLogicalChilds]
+  field static readonly System.Windows.DependencyProperty InnerDrawerHostProperty = default null [dp: changed=Crystal.UI.Controls.CrystalWindow.UpdateLogicalChilds]
   field static readonly System.Windows.DependencyProperty InstructionCommandProperty = default null
   field static readonly System.Windows.DependencyProperty IsBannerClosableProperty = default true
   field static readonly System.Windows.DependencyProperty IsBannerOpenProperty = default false
   field static readonly System.Windows.DependencyProperty IsModalActiveProperty = default false
-  field static readonly System.Windows.DependencyProperty LeftCommandsProperty = default null [dp: changed=UpdateLogicalChilds]
+  field static readonly System.Windows.DependencyProperty LeftCommandsProperty = default null [dp: changed=Crystal.UI.Controls.CrystalWindow.UpdateLogicalChilds]
   field static readonly System.Windows.DependencyProperty LeftMarginProperty = default 16
-  field static readonly System.Windows.DependencyProperty RightCommandsProperty = default null [dp: changed=UpdateLogicalChilds]
+  field static readonly System.Windows.DependencyProperty RightCommandsProperty = default null [dp: changed=Crystal.UI.Controls.CrystalWindow.UpdateLogicalChilds]
   field static readonly System.Windows.DependencyProperty RightMarginProperty = default 16
   field static readonly System.Windows.DependencyProperty SettingsCommandProperty = default null
   field static readonly System.Windows.DependencyProperty ShowBannerIconProperty = default true
@@ -898,15 +898,15 @@ type Crystal.UI.Controls.CrystalWindows :: class static
   method static System.Nullable<System.Boolean> ShowCrystalErrorDialog(System.String title, System.String message, System.String additionalMessage, System.Action<Crystal.UI.Windows.Options.CrystalDialogOptions> options = null)
   method static System.Nullable<System.Boolean> ShowModal(System.Windows.Window dialog, System.Windows.Window explicitOwner = null, System.IntPtr explicitOwnerHandle = default)
 type Crystal.UI.Controls.DataGridAssist :: class static
-  field static readonly System.Windows.DependencyProperty ApplyColumnStylesProperty = default false [dp: changed=OnApplyColumnStylesChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedCheckBoxStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedComboBoxStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingCheckBoxStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingComboBoxStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingHyperlinkStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingTextStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedHyperlinkStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
-  field static readonly System.Windows.DependencyProperty AutoGeneratedTextStyleProperty = default null [dp: changed=OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty ApplyColumnStylesProperty = default false [dp: changed=Crystal.UI.Controls.DataGridAssist.OnApplyColumnStylesChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedCheckBoxStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedComboBoxStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingCheckBoxStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingComboBoxStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingHyperlinkStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedEditingTextStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedHyperlinkStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
+  field static readonly System.Windows.DependencyProperty AutoGeneratedTextStyleProperty = default null [dp: changed=Crystal.UI.Controls.DataGridAssist.OnColumnElementStyleChanged]
   field static readonly System.Windows.DependencyProperty CellPaddingProperty = default 12,6,12,6
   field static readonly System.Windows.DependencyProperty ColumnHeaderMinHeightProperty = default 36
   field static readonly System.Windows.DependencyProperty ColumnHeaderPaddingProperty = default 12,8,12,8
@@ -914,13 +914,13 @@ type Crystal.UI.Controls.DataGridAssist :: class static
   field static readonly System.Windows.DependencyProperty DescriptionProperty = default null
   field static readonly System.Windows.DependencyProperty EditTextOnSingleClickProperty = default true
   field static readonly System.Windows.DependencyProperty EmptyContentProperty = default null
-  field static readonly System.Windows.DependencyProperty EmptyTextProperty = default null [dp: coerce=CoerceEmptyText]
-  field static readonly System.Windows.DependencyProperty EnableEditBoxAssistProperty = default false [dp: changed=OnEnableEditBoxAssistChanged]
+  field static readonly System.Windows.DependencyProperty EmptyTextProperty = default null [dp: coerce=Crystal.UI.Controls.DataGridAssist.CoerceEmptyText]
+  field static readonly System.Windows.DependencyProperty EnableEditBoxAssistProperty = default false [dp: changed=Crystal.UI.Controls.DataGridAssist.OnEnableEditBoxAssistChanged]
   field static readonly System.Windows.DependencyProperty FooterContentProperty = default null
   field static readonly System.Windows.DependencyProperty FooterPaddingProperty = default 16,10,16,10
   field static readonly System.Windows.DependencyProperty HeaderBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty HoverBackgroundProperty = default null
-  field static readonly System.Windows.DependencyProperty IsEmptyStateVisibleProperty = default false [dp: changed=OnIsEmptyStateVisibleChanged]
+  field static readonly System.Windows.DependencyProperty IsEmptyStateVisibleProperty = default false [dp: changed=Crystal.UI.Controls.DataGridAssist.OnIsEmptyStateVisibleChanged]
   field static readonly System.Windows.DependencyProperty IsLoadingProperty = default false
   field static readonly System.Windows.DependencyProperty LabelMarginProperty = default 16,12,16,12
   field static readonly System.Windows.DependencyProperty LabelProperty = default null
@@ -1041,7 +1041,7 @@ type Crystal.UI.Controls.DialogClosingEventHandler :: delegate sealed | base Sys
   method virtual System.IAsyncResult BeginInvoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs, System.AsyncCallback callback, System.Object object)
   method virtual System.Void EndInvoke(System.IAsyncResult result)
   method virtual System.Void Invoke(System.Object sender, Crystal.UI.Controls.DialogClosingEventArgs eventArgs)
-type Crystal.UI.Controls.DialogHost :: class [attr: ContentProperty("Content")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.DialogHost :: class [attr: ContentProperty("Content"); TemplatePart("PART_Popup", System.Windows.Controls.Primitives.Popup); TemplatePart("PART_PopupContentElement", System.Windows.Controls.ContentControl); TemplatePart("PART_ContentCoverGrid", System.Windows.Controls.Grid); TemplateVisualState("Open", "PopupStates"); TemplateVisualState("Closed", "PopupStates")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] Crystal.UI.Controls.DialogClosedEventHandler DialogClosed
   event [remove: public] Crystal.UI.Controls.DialogClosingEventHandler DialogClosing
@@ -1077,7 +1077,7 @@ type Crystal.UI.Controls.DialogHost :: class [attr: ContentProperty("Content")] 
   field static readonly System.Windows.DependencyProperty DialogOpenedCallbackProperty = default null
   field static readonly System.Windows.DependencyProperty DialogPaddingProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty IdentifierProperty = default null
-  field static readonly System.Windows.DependencyProperty IsOpenProperty = default false [dp: changed=OnIsOpenPropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsOpenProperty = default false [dp: changed=Crystal.UI.Controls.DialogHost.OnIsOpenPropertyChanged]
   field static readonly System.Windows.DependencyProperty IsRestoreFocusDisabledProperty = default false
   field static readonly System.Windows.DependencyProperty OpenDialogCommandDataContextSourceProperty = default 0
   field static readonly System.Windows.DependencyProperty OverlayBackgroundProperty = default #FF000000
@@ -1161,17 +1161,17 @@ type Crystal.UI.Controls.DialogHostControl :: class | base Crystal.UI.Controls.D
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowInfoDialogAsync(System.String title, System.String message, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowSuccessDialogAsync(System.String title, System.String message, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.Task<System.Nullable<System.Boolean>> ShowWarningDialogAsync(System.String title, System.String message, System.Object dialogIdentifier = null, System.Threading.CancellationToken cancellationToken = default)
-type Crystal.UI.Controls.DialogHostControlBase :: class abstract | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.DialogHostControlBase :: class abstract [attr: TemplatePart("PART_CopyTextButton", System.Windows.Controls.Button); TemplatePart("PART_AcceptButton", System.Windows.Controls.Button); TemplatePart("PART_RejectButton", System.Windows.Controls.Button); TemplatePart("PART_CancelButton", System.Windows.Controls.Button); TemplatePart("PART_CloseButton", System.Windows.Controls.Button)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   field const System.String AcceptButtonPartName = PART_AcceptButton
   field const System.String CancelButtonPartName = PART_CancelButton
   field const System.String CloseButtonPartName = PART_CloseButton
   field const System.String CopyTextButtonPartName = PART_CopyTextButton
   field const System.String RejectButtonPartName = PART_RejectButton
-  field static readonly System.Windows.DependencyProperty AcceptButtonLabelProperty = default null [dp: coerce=CoerceAcceptButtonLabel]
+  field static readonly System.Windows.DependencyProperty AcceptButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.DialogHostControlBase.CoerceAcceptButtonLabel]
   field static readonly System.Windows.DependencyProperty AcceptButtonStyleProperty = default null
   field static readonly System.Windows.DependencyProperty AcceptCommandProperty = default null
-  field static readonly System.Windows.DependencyProperty AdditionalMessageProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty CancelButtonLabelProperty = default null [dp: coerce=CoerceCancelButtonLabel]
+  field static readonly System.Windows.DependencyProperty AdditionalMessageProperty = default null [dp: changed=Crystal.UI.Controls.DialogHostControlBase+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty CancelButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.DialogHostControlBase.CoerceCancelButtonLabel]
   field static readonly System.Windows.DependencyProperty DialogLevelTypeProperty = default 0
   field static readonly System.Windows.DependencyProperty HasAdditionalMessageProperty = default false
   field static readonly System.Windows.DependencyProperty HasMessageProperty = default false
@@ -1181,8 +1181,8 @@ type Crystal.UI.Controls.DialogHostControlBase :: class abstract | base System.W
   field static readonly System.Windows.DependencyProperty IconGeometryProperty = default null
   field static readonly System.Windows.DependencyProperty IsCopiedProperty = default false
   field static readonly System.Windows.DependencyProperty IsDestructiveProperty = default false
-  field static readonly System.Windows.DependencyProperty MessageProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty RejectButtonLabelProperty = default null [dp: coerce=CoerceRejectButtonLabel]
+  field static readonly System.Windows.DependencyProperty MessageProperty = default null [dp: changed=Crystal.UI.Controls.DialogHostControlBase+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty RejectButtonLabelProperty = default null [dp: coerce=Crystal.UI.Controls.DialogHostControlBase.CoerceRejectButtonLabel]
   field static readonly System.Windows.DependencyProperty RejectCommandProperty = default null
   field static readonly System.Windows.DependencyProperty SecondaryButtonStyleProperty = default null
   field static readonly System.Windows.DependencyProperty ShowAcceptButtonProperty = default true
@@ -1191,7 +1191,7 @@ type Crystal.UI.Controls.DialogHostControlBase :: class abstract | base System.W
   field static readonly System.Windows.DependencyProperty ShowCopyTextButtonProperty = default false
   field static readonly System.Windows.DependencyProperty ShowIconProperty = default true
   field static readonly System.Windows.DependencyProperty ShowRejectButtonProperty = default false
-  field static readonly System.Windows.DependencyProperty TitleProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty TitleProperty = default null [dp: changed=Crystal.UI.Controls.DialogHostControlBase+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 12
   method override System.Void OnApplyTemplate()
   prop Crystal.UI.Controls.DialogLevelType DialogLevelType { get; set; }
@@ -1286,14 +1286,14 @@ type Crystal.UI.Controls.DialogSession :: class sealed
   method System.Void UpdateContent(System.Object content)
   prop System.Boolean IsEnded { get; }
   prop System.Object Content { get; }
-type Crystal.UI.Controls.Divider :: class [attr: ContentProperty("Header")] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Divider :: class [attr: ContentProperty("Header"); TemplatePart("PART_PrimaryLine", Crystal.UI.Controls.DividerLine); TemplatePart("PART_SecondaryLine", Crystal.UI.Controls.DividerLine)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String PrimaryLinePartName = PART_PrimaryLine
   field const System.String SecondaryLinePartName = PART_SecondaryLine
   field static readonly System.Windows.DependencyProperty EdgeLineLengthProperty = default 0
   field static readonly System.Windows.DependencyProperty HasHeaderContentProperty = default false
   field static readonly System.Windows.DependencyProperty HasHeaderProperty = default false
-  field static readonly System.Windows.DependencyProperty HasIconProperty = default false [dp: changed=OnHasIconChanged]
+  field static readonly System.Windows.DependencyProperty HasIconProperty = default false [dp: changed=Crystal.UI.Controls.Divider.OnHasIconChanged]
   field static readonly System.Windows.DependencyProperty HeaderBackgroundProperty = default #00FFFFFF
   field static readonly System.Windows.DependencyProperty HeaderBorderBrushProperty = default #00FFFFFF
   field static readonly System.Windows.DependencyProperty HeaderBorderThicknessProperty = default 0,0,0,0
@@ -1301,12 +1301,12 @@ type Crystal.UI.Controls.Divider :: class [attr: ContentProperty("Header")] | ba
   field static readonly System.Windows.DependencyProperty HeaderGapProperty = default 8
   field static readonly System.Windows.DependencyProperty HeaderPaddingProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty HeaderPlacementProperty = default 3
-  field static readonly System.Windows.DependencyProperty HeaderProperty = default null [dp: changed=OnHeaderChanged]
+  field static readonly System.Windows.DependencyProperty HeaderProperty = default null [dp: changed=Crystal.UI.Controls.Divider.OnHeaderChanged]
   field static readonly System.Windows.DependencyProperty HeaderStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty IconProperty = default 0 [dp: changed=OnIconChanged]
+  field static readonly System.Windows.DependencyProperty IconProperty = default 0 [dp: changed=Crystal.UI.Controls.Divider.OnIconChanged]
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 14
   field static readonly System.Windows.DependencyProperty InsetProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty LineStyleProperty = default 0
@@ -1391,7 +1391,7 @@ type Crystal.UI.Controls.DrawerClosingEventArgs :: class | base System.Windows.R
   method System.Void Cancel()
   prop System.Boolean IsCancelled { get; }
   prop System.Windows.Controls.Dock Dock { get; }
-type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content"); TemplatePart("PART_ContentCover", System.Windows.FrameworkElement); TemplatePart("PART_MainContent", System.Windows.FrameworkElement); TemplatePart("PART_LeftDrawer", System.Windows.FrameworkElement); TemplatePart("PART_TopDrawer", System.Windows.FrameworkElement); TemplatePart("PART_RightDrawer", System.Windows.FrameworkElement); TemplatePart("PART_BottomDrawer", System.Windows.FrameworkElement); TemplatePart("PART_LeftDrawerShadow", System.Windows.FrameworkElement); TemplatePart("PART_TopDrawerShadow", System.Windows.FrameworkElement); TemplatePart("PART_RightDrawerShadow", System.Windows.FrameworkElement); TemplatePart("PART_BottomDrawerShadow", System.Windows.FrameworkElement); TemplatePart("PART_LeftDrawerSurface", System.Windows.UIElement); TemplatePart("PART_TopDrawerSurface", System.Windows.UIElement); TemplatePart("PART_RightDrawerSurface", System.Windows.UIElement); TemplatePart("PART_BottomDrawerSurface", System.Windows.UIElement); TemplateVisualState("AllClosed", "AllDrawers"); TemplateVisualState("AnyOpen", "AllDrawers"); TemplateVisualState("LeftDrawerClosed", "LeftDrawer"); TemplateVisualState("LeftDrawerOpen", "LeftDrawer"); TemplateVisualState("TopDrawerClosed", "TopDrawer"); TemplateVisualState("TopDrawerOpen", "TopDrawer"); TemplateVisualState("RightDrawerClosed", "RightDrawer"); TemplateVisualState("RightDrawerOpen", "RightDrawer"); TemplateVisualState("BottomDrawerClosed", "BottomDrawer"); TemplateVisualState("BottomDrawerOpen", "BottomDrawer")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.EventHandler<Crystal.UI.Controls.DrawerClosedEventArgs> DrawerClosed
   event [remove: public] System.EventHandler<Crystal.UI.Controls.DrawerClosingEventArgs> DrawerClosing
@@ -1438,16 +1438,16 @@ type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content")] 
   field static readonly System.Windows.DependencyProperty BottomDrawerContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty BottomDrawerContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty BottomDrawerCornerRadiusProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty BottomDrawerOpenModeProperty = default null [dp: changed=OnDrawerSpecificOpenModeChanged]
+  field static readonly System.Windows.DependencyProperty BottomDrawerOpenModeProperty = default null [dp: changed=Crystal.UI.Controls.DrawerHost.OnDrawerSpecificOpenModeChanged]
   field static readonly System.Windows.DependencyProperty BottomDrawerZIndexProperty = default 13
   field static readonly System.Windows.DependencyProperty CloseDurationProperty = default 00:00:00.2500000
   field static readonly System.Windows.DependencyProperty CloseOnEscapeProperty = default true
   field static readonly System.Windows.DependencyProperty IsAnyDrawerOpenProperty = default false
   field static readonly System.Windows.DependencyProperty IsAnyModalDrawerOpenProperty = default false
-  field static readonly System.Windows.DependencyProperty IsBottomDrawerOpenProperty = default false [dp: changed=IsBottomDrawerOpenPropertyChangedCallback]
-  field static readonly System.Windows.DependencyProperty IsLeftDrawerOpenProperty = default false [dp: changed=IsLeftDrawerOpenPropertyChangedCallback]
-  field static readonly System.Windows.DependencyProperty IsRightDrawerOpenProperty = default false [dp: changed=IsRightDrawerOpenPropertyChangedCallback]
-  field static readonly System.Windows.DependencyProperty IsTopDrawerOpenProperty = default false [dp: changed=IsTopDrawerOpenPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty IsBottomDrawerOpenProperty = default false [dp: changed=Crystal.UI.Controls.DrawerHost.IsBottomDrawerOpenPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty IsLeftDrawerOpenProperty = default false [dp: changed=Crystal.UI.Controls.DrawerHost.IsLeftDrawerOpenPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty IsRightDrawerOpenProperty = default false [dp: changed=Crystal.UI.Controls.DrawerHost.IsRightDrawerOpenPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty IsTopDrawerOpenProperty = default false [dp: changed=Crystal.UI.Controls.DrawerHost.IsTopDrawerOpenPropertyChangedCallback]
   field static readonly System.Windows.DependencyProperty LeftDrawerBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty LeftDrawerBorderBrushProperty = default null
   field static readonly System.Windows.DependencyProperty LeftDrawerBorderThicknessProperty = default 0,0,0,0
@@ -1457,10 +1457,10 @@ type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content")] 
   field static readonly System.Windows.DependencyProperty LeftDrawerContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty LeftDrawerContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty LeftDrawerCornerRadiusProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty LeftDrawerOpenModeProperty = default null [dp: changed=OnDrawerSpecificOpenModeChanged]
+  field static readonly System.Windows.DependencyProperty LeftDrawerOpenModeProperty = default null [dp: changed=Crystal.UI.Controls.DrawerHost.OnDrawerSpecificOpenModeChanged]
   field static readonly System.Windows.DependencyProperty LeftDrawerZIndexProperty = default 12
   field static readonly System.Windows.DependencyProperty OpenDurationProperty = default 00:00:00.3000000
-  field static readonly System.Windows.DependencyProperty OpenModeProperty = default 0 [dp: changed=OnOpenModeChanged]
+  field static readonly System.Windows.DependencyProperty OpenModeProperty = default 0 [dp: changed=Crystal.UI.Controls.DrawerHost.OnOpenModeChanged]
   field static readonly System.Windows.DependencyProperty OverlayBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty RightDrawerBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty RightDrawerBorderBrushProperty = default null
@@ -1471,7 +1471,7 @@ type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content")] 
   field static readonly System.Windows.DependencyProperty RightDrawerContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty RightDrawerContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty RightDrawerCornerRadiusProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty RightDrawerOpenModeProperty = default null [dp: changed=OnDrawerSpecificOpenModeChanged]
+  field static readonly System.Windows.DependencyProperty RightDrawerOpenModeProperty = default null [dp: changed=Crystal.UI.Controls.DrawerHost.OnDrawerSpecificOpenModeChanged]
   field static readonly System.Windows.DependencyProperty RightDrawerZIndexProperty = default 11
   field static readonly System.Windows.DependencyProperty TopDrawerBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty TopDrawerBorderBrushProperty = default null
@@ -1482,7 +1482,7 @@ type Crystal.UI.Controls.DrawerHost :: class [attr: ContentProperty("Content")] 
   field static readonly System.Windows.DependencyProperty TopDrawerContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty TopDrawerContentTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty TopDrawerCornerRadiusProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty TopDrawerOpenModeProperty = default null [dp: changed=OnDrawerSpecificOpenModeChanged]
+  field static readonly System.Windows.DependencyProperty TopDrawerOpenModeProperty = default null [dp: changed=Crystal.UI.Controls.DrawerHost.OnDrawerSpecificOpenModeChanged]
   field static readonly System.Windows.DependencyProperty TopDrawerZIndexProperty = default 14
   field static readonly System.Windows.Input.RoutedCommand CloseDrawerCommand
   field static readonly System.Windows.Input.RoutedCommand OpenDrawerCommand
@@ -1592,11 +1592,11 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   field static readonly System.Windows.DependencyProperty DescriptionFontSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty DescriptionForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty DescriptionMarginProperty = default 0,6,0,0
-  field static readonly System.Windows.DependencyProperty DescriptionProperty = default null [dp: changed=OnDescriptionChanged]
+  field static readonly System.Windows.DependencyProperty DescriptionProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist.OnDescriptionChanged]
   field static readonly System.Windows.DependencyProperty DescriptionStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty DescriptionTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty ExpanderButtonContentProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty GroupNameProperty = default null [dp: changed=OnGroupNameChanged]
+  field static readonly System.Windows.DependencyProperty ExpanderButtonContentProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty GroupNameProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist.OnGroupNameChanged]
   field static readonly System.Windows.DependencyProperty HasDescriptionProperty = default false
   field static readonly System.Windows.DependencyProperty HasExpanderButtonContentProperty = default false
   field static readonly System.Windows.DependencyProperty HasHeaderActionProperty = default false
@@ -1606,36 +1606,36 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   field static readonly System.Windows.DependencyProperty HasLeadingIconProperty = default false
   field static readonly System.Windows.DependencyProperty HasToggleButtonStyleProperty = default false
   field static readonly System.Windows.DependencyProperty HeaderActionMarginProperty = default 8,0,0,0
-  field static readonly System.Windows.DependencyProperty HeaderActionProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HeaderActionProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HeaderActionTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderActionTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderBackgroundProperty = default #00FFFFFF
   field static readonly System.Windows.DependencyProperty HeaderDividerBrushProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderDividerMarginProperty = default 0,0,0,0
-  field static readonly System.Windows.DependencyProperty HeaderFontFamilyProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HeaderFontFamilyProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HeaderFontSizeProperty = default 13
   field static readonly System.Windows.DependencyProperty HeaderFontWeightProperty = default Medium
-  field static readonly System.Windows.DependencyProperty HeaderForegroundProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HeaderForegroundProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HeaderHoverBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderPressedBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty HorizontalHeaderPaddingProperty = default 12,8,12,8
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty IconMarginProperty = default 0,0,8,0
-  field static readonly System.Windows.DependencyProperty IconProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty IconProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IconTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty IconTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty IsHeaderDividerVisibleProperty = default false
   field static readonly System.Windows.DependencyProperty IsHeaderUnderlineOnHoverProperty = default false
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.ExpanderAssist.OnLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty RotateVerticalHeaderProperty = default true
   field static readonly System.Windows.DependencyProperty StretchHeaderProperty = default true
-  field static readonly System.Windows.DependencyProperty ToggleButtonStyleProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty ToggleButtonStyleProperty = default null [dp: changed=Crystal.UI.Controls.ExpanderAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty ToggleForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty ToggleKindProperty = default 0
   field static readonly System.Windows.DependencyProperty TogglePlacementProperty = default 0
   field static readonly System.Windows.DependencyProperty ToggleSizeProperty = default 16
-  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default NaN [dp: changed=OnUniformCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default NaN [dp: changed=Crystal.UI.Controls.ExpanderAssist.OnUniformCornerRadiusChanged]
   field static readonly System.Windows.DependencyProperty VerticalHeaderPaddingProperty = default 8,12,8,12
   field static readonly [obsolete: ExpanderAssist.AnimationDuration never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Windows.DependencyProperty AnimationDurationProperty = default 00:00:00.2000000
   field static readonly [obsolete: ExpanderAssist.IsAnimated never drove the expander motion: the template animates from the Crystal.Motion theme tokens. Removal in 2.0.] System.Windows.DependencyProperty IsAnimatedProperty = default true
@@ -1654,10 +1654,10 @@ type Crystal.UI.Controls.ExpanderAssist :: class static
   method static System.Boolean GetIsHeaderUnderlineOnHover(System.Windows.DependencyObject element)
   method static System.Boolean GetRotateVerticalHeader(System.Windows.DependencyObject element)
   method static System.Boolean GetStretchHeader(System.Windows.DependencyObject element)
-  method static System.Double GetDescriptionFontSize(System.Windows.DependencyObject element)
-  method static System.Double GetHeaderFontSize(System.Windows.DependencyObject element)
-  method static System.Double GetIconSize(System.Windows.DependencyObject element)
-  method static System.Double GetToggleSize(System.Windows.DependencyObject element)
+  method static System.Double GetDescriptionFontSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.FontSizeConverter)]
+  method static System.Double GetHeaderFontSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.FontSizeConverter)]
+  method static System.Double GetIconSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
+  method static System.Double GetToggleSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Double GetUniformCornerRadius(System.Windows.DependencyObject element)
   method static System.Object GetDescription(System.Windows.DependencyObject element)
   method static System.Object GetExpanderButtonContent(System.Windows.DependencyObject element)
@@ -1762,7 +1762,7 @@ type Crystal.UI.Controls.GroupBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty DescriptionFontSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty DescriptionForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty DescriptionMarginProperty = default 0,4,0,0
-  field static readonly System.Windows.DependencyProperty DescriptionProperty = default null [dp: changed=OnDescriptionChanged]
+  field static readonly System.Windows.DependencyProperty DescriptionProperty = default null [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnDescriptionChanged]
   field static readonly System.Windows.DependencyProperty DescriptionStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty DescriptionTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty HasDescriptionProperty = default false
@@ -1770,10 +1770,10 @@ type Crystal.UI.Controls.GroupBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty HasHeaderBackgroundProperty = default false
   field static readonly System.Windows.DependencyProperty HasIconProperty = default false
   field static readonly System.Windows.DependencyProperty HeaderActionMarginProperty = default 12,0,0,0
-  field static readonly System.Windows.DependencyProperty HeaderActionProperty = default null [dp: changed=OnHeaderActionChanged]
+  field static readonly System.Windows.DependencyProperty HeaderActionProperty = default null [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnHeaderActionChanged]
   field static readonly System.Windows.DependencyProperty HeaderActionTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderActionTemplateSelectorProperty = default null
-  field static readonly System.Windows.DependencyProperty HeaderBackgroundProperty = default null [dp: changed=OnHeaderBackgroundChanged]
+  field static readonly System.Windows.DependencyProperty HeaderBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnHeaderBackgroundChanged]
   field static readonly System.Windows.DependencyProperty HeaderDividerBrushProperty = default null
   field static readonly System.Windows.DependencyProperty HeaderDividerMarginProperty = default 0,0,0,0
   field static readonly System.Windows.DependencyProperty HeaderFontFamilyProperty = default null
@@ -1784,21 +1784,21 @@ type Crystal.UI.Controls.GroupBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty HorizontalHeaderAlignmentProperty = default 3
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty IconMarginProperty = default 0,0,8,0
-  field static readonly System.Windows.DependencyProperty IconProperty = default null [dp: changed=OnIconChanged]
+  field static readonly System.Windows.DependencyProperty IconProperty = default null [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnIconChanged]
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IconTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty IconTemplateSelectorProperty = default null
   field static readonly System.Windows.DependencyProperty IsHeaderDividerVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 0 [dp: changed=OnUniformCornerRadiusChanged]
-  field static readonly [obsolete: Use IsHeaderDividerVisible for consistency with Card. Removal in 2.0.] System.Windows.DependencyProperty ShowUnderlineProperty = default false [dp: changed=OnShowUnderlineChanged]
+  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 0 [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnUniformCornerRadiusChanged]
+  field static readonly [obsolete: Use IsHeaderDividerVisible for consistency with Card. Removal in 2.0.] System.Windows.DependencyProperty ShowUnderlineProperty = default false [dp: changed=Crystal.UI.Controls.GroupBoxAssist.OnShowUnderlineChanged]
   method static System.Boolean GetHasDescription(System.Windows.DependencyObject element)
   method static System.Boolean GetHasHeaderAction(System.Windows.DependencyObject element)
   method static System.Boolean GetHasHeaderBackground(System.Windows.DependencyObject element)
   method static System.Boolean GetHasIcon(System.Windows.DependencyObject element)
   method static System.Boolean GetIsHeaderDividerVisible(System.Windows.DependencyObject element)
-  method static System.Double GetDescriptionFontSize(System.Windows.DependencyObject element)
-  method static System.Double GetHeaderFontSize(System.Windows.DependencyObject element)
-  method static System.Double GetIconSize(System.Windows.DependencyObject element)
+  method static System.Double GetDescriptionFontSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.FontSizeConverter)]
+  method static System.Double GetHeaderFontSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.FontSizeConverter)]
+  method static System.Double GetIconSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Double GetUniformCornerRadius(System.Windows.DependencyObject element)
   method static System.Object GetDescription(System.Windows.DependencyObject element)
   method static System.Object GetHeaderAction(System.Windows.DependencyObject element)
@@ -1854,7 +1854,7 @@ type Crystal.UI.Controls.GroupBoxAssist :: class static
   method static [obsolete: Use GetIsHeaderDividerVisible. Removal in 2.0.] System.Boolean GetShowUnderline(System.Windows.DependencyObject element)
   method static [obsolete: Use SetIsHeaderDividerVisible. Removal in 2.0.] System.Void SetShowUnderline(System.Windows.DependencyObject element, System.Boolean value)
 type Crystal.UI.Controls.Helpers :: class static
-  field static readonly System.Windows.DependencyProperty NoScrollingBehaviourProperty = default false [dp: changed=OnScrollingBehaviourChanged]
+  field static readonly System.Windows.DependencyProperty NoScrollingBehaviourProperty = default false [dp: changed=Crystal.UI.Controls.Helpers.OnScrollingBehaviourChanged]
   method static System.Boolean GetNoScrollingBehaviour(System.Windows.Controls.Control control)
   method static System.Void SetNoScrollingBehaviour(System.Windows.Controls.Control control, System.Boolean value)
 type Crystal.UI.Controls.HintProxyFabric :: class static
@@ -1887,19 +1887,19 @@ type Crystal.UI.Controls.ISnackbarMessageQueue :: interface abstract | implement
 type Crystal.UI.Controls.LabelPlacement :: enum : int sealed
   field const Crystal.UI.Controls.LabelPlacement Left = 1
   field const Crystal.UI.Controls.LabelPlacement Top = 0
-type Crystal.UI.Controls.ListSortDirectionIndicator :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.ListSortDirectionIndicator :: class [attr: TemplateVisualState("None", "Direction"); TemplateVisualState("Ascending", "Direction"); TemplateVisualState("Descending", "Direction")] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String AscendingStateName = Ascending
   field const System.String DescendingStateName = Descending
   field const System.String DirectionGroupName = Direction
   field const System.String NoneStateName = None
   field static readonly System.Windows.DependencyProperty IsNeutralProperty = default true
-  field static readonly System.Windows.DependencyProperty ListSortDirectionProperty = default null [dp: changed=ListSortDirectionPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty ListSortDirectionProperty = default null [dp: changed=Crystal.UI.Controls.ListSortDirectionIndicator.ListSortDirectionPropertyChangedCallback]
   method override System.Void OnApplyTemplate()
   prop System.Boolean IsNeutral { get; }
   prop System.Nullable<System.ComponentModel.ListSortDirection> ListSortDirection { get; set; }
 type Crystal.UI.Controls.ListViewAssist :: class static
-  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 0,0,0,0 [dp: changed=OnCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 0,0,0,0 [dp: changed=Crystal.UI.Controls.ListViewAssist.OnCornerRadiusChanged]
   field static readonly System.Windows.DependencyProperty HeaderRowBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty ListViewItemMarginProperty = default 0,1,0,1
   field static readonly System.Windows.DependencyProperty ListViewItemPaddingProperty = default 12,6,12,6
@@ -1907,8 +1907,8 @@ type Crystal.UI.Controls.ListViewAssist :: class static
   field static readonly System.Windows.DependencyProperty ShowHoverProperty = default true
   field static readonly System.Windows.DependencyProperty ShowSelectedProperty = default true
   field static readonly System.Windows.DependencyProperty ShowSelectionIndicatorProperty = default false
-  field static readonly System.Windows.DependencyProperty SyncHeaderScrollProperty = default false [dp: changed=OnSyncHeaderScrollChanged]
-  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 0 [dp: changed=OnUniformCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty SyncHeaderScrollProperty = default false [dp: changed=Crystal.UI.Controls.ListViewAssist.OnSyncHeaderScrollChanged]
+  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default 0 [dp: changed=Crystal.UI.Controls.ListViewAssist.OnUniformCornerRadiusChanged]
   method static System.Boolean GetShowHover(System.Windows.DependencyObject element)
   method static System.Boolean GetShowSelected(System.Windows.DependencyObject element)
   method static System.Boolean GetShowSelectionIndicator(System.Windows.DependencyObject element)
@@ -1983,7 +1983,7 @@ type Crystal.UI.Controls.MenuAssist :: class static
   method static System.Boolean GetIsDestructive(System.Windows.DependencyObject element)
   method static System.Boolean GetIsLabel(System.Windows.DependencyObject element)
   method static System.Boolean GetUseKbdShortcut(System.Windows.DependencyObject element)
-  method static System.Double GetIconSize(System.Windows.DependencyObject element)
+  method static System.Double GetIconSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Double GetMaxDropDownHeight(System.Windows.DependencyObject element)
   method static System.String GetDescription(System.Windows.DependencyObject element)
   method static System.Void SetDescription(System.Windows.DependencyObject element, System.String value)
@@ -2027,33 +2027,33 @@ type Crystal.UI.Controls.OverscrollBehavior :: enum : int sealed
   field const Crystal.UI.Controls.OverscrollBehavior Auto = 2
   field const Crystal.UI.Controls.OverscrollBehavior Contain = 1
   field const Crystal.UI.Controls.OverscrollBehavior None = 0
-type Crystal.UI.Controls.PackIcon :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.PackIcon :: class [attr: TemplatePart("PART_Path", System.Windows.Shapes.Path)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String PathPartName = PART_Path
   field static readonly System.Windows.DependencyProperty DataGeometryProperty = default null
   field static readonly System.Windows.DependencyProperty DataProperty = default null
   field static readonly System.Windows.DependencyProperty DefaultSizeProperty = default 20
-  field static readonly System.Windows.DependencyProperty FlipProperty = default 0 [dp: changed=OnTransformParameterChanged]
-  field static readonly System.Windows.DependencyProperty KindProperty = default 0 [dp: changed=OnKindChanged]
-  field static readonly System.Windows.DependencyProperty RotationProperty = default 0 [dp: changed=OnTransformParameterChanged]
+  field static readonly System.Windows.DependencyProperty FlipProperty = default 0 [dp: changed=Crystal.UI.Controls.PackIcon.OnTransformParameterChanged]
+  field static readonly System.Windows.DependencyProperty KindProperty = default 0 [dp: changed=Crystal.UI.Controls.PackIcon.OnKindChanged]
+  field static readonly System.Windows.DependencyProperty RotationProperty = default 0 [dp: changed=Crystal.UI.Controls.PackIcon.OnTransformParameterChanged]
   field static readonly System.Windows.DependencyProperty SizeProperty = default NaN
-  field static readonly System.Windows.DependencyProperty SpinAutoReverseProperty = default false [dp: changed=OnSpinParameterChanged]
-  field static readonly System.Windows.DependencyProperty SpinDurationProperty = default 1 [dp: changed=OnSpinParameterChanged; coerce=CoerceSpinDuration]
-  field static readonly System.Windows.DependencyProperty SpinEasingFunctionProperty = default null [dp: changed=OnSpinParameterChanged]
-  field static readonly System.Windows.DependencyProperty SpinProperty = default false [dp: changed=OnSpinChanged]
+  field static readonly System.Windows.DependencyProperty SpinAutoReverseProperty = default false [dp: changed=Crystal.UI.Controls.PackIcon.OnSpinParameterChanged]
+  field static readonly System.Windows.DependencyProperty SpinDurationProperty = default 1 [dp: changed=Crystal.UI.Controls.PackIcon.OnSpinParameterChanged; coerce=Crystal.UI.Controls.PackIcon.CoerceSpinDuration]
+  field static readonly System.Windows.DependencyProperty SpinEasingFunctionProperty = default null [dp: changed=Crystal.UI.Controls.PackIcon.OnSpinParameterChanged]
+  field static readonly System.Windows.DependencyProperty SpinProperty = default false [dp: changed=Crystal.UI.Controls.PackIcon.OnSpinChanged]
   method override System.Void OnApplyTemplate()
-  method static System.Double GetDefaultSize(System.Windows.DependencyObject element)
+  method static System.Double GetDefaultSize(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Void SetDefaultSize(System.Windows.DependencyObject element, System.Double value)
   prop Crystal.UI.Controls.PackIconFlipOrientation Flip { get; set; }
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Boolean Spin { get; set; }
   prop System.Boolean SpinAutoReverse { get; set; }
   prop System.Double Rotation { get; set; }
-  prop System.Double Size { get; set; }
   prop System.Double SpinDuration { get; set; }
-  prop System.String Data { get; }
   prop System.Windows.Media.Animation.IEasingFunction SpinEasingFunction { get; set; }
   prop System.Windows.Media.Geometry DataGeometry { get; }
+  prop [attr: TypeConverter(System.Windows.LengthConverter)] System.Double Size { get; set; }
+  prop [attr: TypeConverter(System.Windows.Media.GeometryConverter)] System.String Data { get; }
   protected method override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
   protected method override System.Windows.Size MeasureOverride(System.Windows.Size constraint)
 type Crystal.UI.Controls.PackIconAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
@@ -2063,7 +2063,7 @@ type Crystal.UI.Controls.PackIconAutomationPeer :: class sealed | base System.Wi
   protected method override System.String GetClassNameCore()
   protected method override System.String GetNameCore()
   protected method override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore()
-type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.PackIconContainer :: class [attr: TemplatePart("PART_Surface", Crystal.UI.Controls.PackIconContainerSurface); TemplatePart("PART_Icon", Crystal.UI.Controls.PackIcon)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String IconPartName = PART_Icon
   field const System.String SurfacePartName = PART_Surface
@@ -2077,7 +2077,7 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
   field static readonly System.Windows.DependencyProperty RotationProperty = default 0
   field static readonly System.Windows.DependencyProperty ShapeProperty = default 0
   field static readonly System.Windows.DependencyProperty SizeProperty = default 1
-  field static readonly System.Windows.DependencyProperty SpinDurationProperty = default 1 [dp: coerce=CoerceSpinDuration]
+  field static readonly System.Windows.DependencyProperty SpinDurationProperty = default 1 [dp: coerce=Crystal.UI.Controls.PackIconContainer.CoerceSpinDuration]
   field static readonly System.Windows.DependencyProperty SpinProperty = default false
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
   method override System.Void OnApplyTemplate()
@@ -2089,11 +2089,11 @@ type Crystal.UI.Controls.PackIconContainer :: class | base System.Windows.Contro
   prop Crystal.UI.Controls.PackIconKind Kind { get; set; }
   prop System.Boolean HasExplicitForeground { get; }
   prop System.Boolean Spin { get; set; }
-  prop System.Double IconSize { get; set; }
   prop System.Double Rotation { get; set; }
   prop System.Double SpinDuration { get; set; }
   prop System.Windows.CornerRadius CornerRadius { get; set; }
   prop System.Windows.Thickness IconMargin { get; set; }
+  prop [attr: TypeConverter(System.Windows.LengthConverter)] System.Double IconSize { get; set; }
   protected method override System.Void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e)
   protected method override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer()
 type Crystal.UI.Controls.PackIconContainerAutomationPeer :: class sealed | base System.Windows.Automation.Peers.FrameworkElementAutomationPeer
@@ -2125,13 +2125,13 @@ type Crystal.UI.Controls.PackIconContainerSize :: enum : int sealed
   field const Crystal.UI.Controls.PackIconContainerSize Xs = 0
 type Crystal.UI.Controls.PackIconContainerSurface :: class sealed [attr: ContentProperty("Child")] | base System.Windows.Controls.Border | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
-  field static readonly System.Windows.DependencyProperty ColorSchemeProperty = default 0 [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty ExplicitBackgroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty ExplicitBorderBrushProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty ExplicitForegroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty HasExplicitForegroundProperty = default false [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty ColorSchemeProperty = default 0 [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty ExplicitBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty ExplicitBorderBrushProperty = default null [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty ExplicitForegroundProperty = default null [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty HasExplicitForegroundProperty = default false [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty ResolvedForegroundProperty = default #FF59636E
-  field static readonly System.Windows.DependencyProperty VariantProperty = default 0 [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty VariantProperty = default 0 [dp: changed=Crystal.UI.Controls.PackIconContainerSurface+<>c.<.cctor>lambda]
   prop Crystal.UI.Controls.PackIconContainerColor ColorScheme { get; set; }
   prop Crystal.UI.Controls.PackIconContainerVariant Variant { get; set; }
   prop System.Boolean HasExplicitForeground { get; set; }
@@ -3723,10 +3723,10 @@ type Crystal.UI.Controls.PackIconKindExtensions :: class static
   method static System.Windows.Media.Geometry GetGeometry(Crystal.UI.Controls.PackIconKind kind)
   method static System.Windows.Media.ImageSource ToImageSource(Crystal.UI.Controls.PackIconKind kind, System.Windows.Media.Brush foreground = null, System.Double paddingRatio = 0.08)
 type Crystal.UI.Controls.PasswordBoxAssist :: class static
-  field static readonly System.Windows.DependencyProperty BindablePasswordProperty = default "" [dp: changed=OnBindablePasswordChanged]
+  field static readonly System.Windows.DependencyProperty BindablePasswordProperty = default "" [dp: changed=Crystal.UI.Controls.PasswordBoxAssist.OnBindablePasswordChanged]
   field static readonly System.Windows.DependencyProperty CanRevealPasswordProperty = default true
   field static readonly System.Windows.DependencyProperty HasPasswordProperty = default false
-  field static readonly System.Windows.DependencyProperty IsPasswordRevealedProperty = default false [dp: changed=OnIsPasswordRevealedChanged]
+  field static readonly System.Windows.DependencyProperty IsPasswordRevealedProperty = default false [dp: changed=Crystal.UI.Controls.PasswordBoxAssist.OnIsPasswordRevealedChanged]
   field static readonly System.Windows.DependencyProperty PasswordLengthProperty = default 0
   method static System.Boolean GetCanRevealPassword(System.Windows.DependencyObject element)
   method static System.Boolean GetHasPassword(System.Windows.DependencyObject element)
@@ -3736,7 +3736,7 @@ type Crystal.UI.Controls.PasswordBoxAssist :: class static
   method static System.Void SetBindablePassword(System.Windows.DependencyObject element, System.String value)
   method static System.Void SetCanRevealPassword(System.Windows.DependencyObject element, System.Boolean value)
   method static System.Void SetIsPasswordRevealed(System.Windows.DependencyObject element, System.Boolean value)
-type Crystal.UI.Controls.PopupBox :: class [attr: ContentProperty("PopupContent")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.PopupBox :: class [attr: ContentProperty("PopupContent"); TemplatePart("PART_Popup", Crystal.UI.Controls.PopupEx); TemplatePart("PART_PopupContentControl", System.Windows.Controls.ContentControl); TemplatePart("PART_Toggle", System.Windows.Controls.Primitives.ToggleButton); TemplateVisualState("IsOpen", "PopupStates"); TemplateVisualState("IsClosed", "PopupStates")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.Windows.RoutedEventHandler Closed
   event [remove: public] System.Windows.RoutedEventHandler Opened
@@ -3746,30 +3746,30 @@ type Crystal.UI.Controls.PopupBox :: class [attr: ContentProperty("PopupContent"
   field const System.String PopupIsOpenStateName = IsOpen
   field const System.String PopupPartName = PART_Popup
   field const System.String TogglePartName = PART_Toggle
-  field static readonly System.Windows.DependencyProperty AllowFlippingProperty = default true [dp: changed=OnPlacementPropertyChanged]
-  field static readonly System.Windows.DependencyProperty IsPopupOpenProperty = default false [dp: changed=OnIsPopupOpenChanged]
+  field static readonly System.Windows.DependencyProperty AllowFlippingProperty = default true [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsPopupOpenProperty = default false [dp: changed=Crystal.UI.Controls.PopupBox.OnIsPopupOpenChanged]
   field static readonly System.Windows.DependencyProperty IsUnfurlAnimationEnabledProperty = default false
-  field static readonly System.Windows.DependencyProperty PlacementModeProperty = default 0 [dp: changed=OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty PlacementModeProperty = default 0 [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
   field static readonly System.Windows.DependencyProperty PopupBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty PopupBorderBrushProperty = default null
   field static readonly System.Windows.DependencyProperty PopupBorderThicknessProperty = default 1,1,1,1
   field static readonly System.Windows.DependencyProperty PopupContentProperty = default null
   field static readonly System.Windows.DependencyProperty PopupContentTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty PopupElevationProperty = default 0 [dp: changed=OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty PopupElevationProperty = default 0 [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
   field static readonly System.Windows.DependencyProperty PopupForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty PopupHorizontalOffsetProperty = default 0 [dp: changed=OnPlacementPropertyChanged]
-  field static readonly System.Windows.DependencyProperty PopupModeProperty = default 0 [dp: changed=OnPopupModeChanged]
+  field static readonly System.Windows.DependencyProperty PopupHorizontalOffsetProperty = default 0 [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty PopupModeProperty = default 0 [dp: changed=Crystal.UI.Controls.PopupBox.OnPopupModeChanged]
   field static readonly System.Windows.DependencyProperty PopupUniformCornerRadiusProperty = default 0
-  field static readonly System.Windows.DependencyProperty PopupVerticalOffsetProperty = default 0 [dp: changed=OnPlacementPropertyChanged]
-  field static readonly System.Windows.DependencyProperty SideOffsetProperty = default 4 [dp: changed=OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty PopupVerticalOffsetProperty = default 0 [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
+  field static readonly System.Windows.DependencyProperty SideOffsetProperty = default 4 [dp: changed=Crystal.UI.Controls.PopupBox.OnPlacementPropertyChanged]
   field static readonly System.Windows.DependencyProperty StaysOpenProperty = default false
-  field static readonly System.Windows.DependencyProperty ToggleAutomationNameProperty = default null [dp: changed=OnToggleAutomationNameChanged]
+  field static readonly System.Windows.DependencyProperty ToggleAutomationNameProperty = default null [dp: changed=Crystal.UI.Controls.PopupBox.OnToggleAutomationNameChanged]
   field static readonly System.Windows.DependencyProperty ToggleCheckedContentCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty ToggleCheckedContentCommandProperty = default null
   field static readonly System.Windows.DependencyProperty ToggleCheckedContentProperty = default null
   field static readonly System.Windows.DependencyProperty ToggleCheckedContentTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty ToggleContentProperty = default null [dp: changed=OnToggleContentChanged]
-  field static readonly System.Windows.DependencyProperty ToggleContentTemplateProperty = default null [dp: changed=OnToggleContentChanged]
+  field static readonly System.Windows.DependencyProperty ToggleContentProperty = default null [dp: changed=Crystal.UI.Controls.PopupBox.OnToggleContentChanged]
+  field static readonly System.Windows.DependencyProperty ToggleContentTemplateProperty = default null [dp: changed=Crystal.UI.Controls.PopupBox.OnToggleContentChanged]
   field static readonly System.Windows.DependencyProperty ToggleStyleProperty = default null
   field static readonly System.Windows.DependencyProperty UnfurlOrientationProperty = default 1
   field static readonly System.Windows.Input.RoutedCommand ClosePopupCommand
@@ -3849,12 +3849,12 @@ type Crystal.UI.Controls.PopupEx :: class [attr: ContentProperty("Child")] | bas
   prop System.Boolean CloseOnMouseLeftButtonDown { get; set; }
   protected method override System.Void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
 type Crystal.UI.Controls.ProgressBarAssist :: class static
-  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 3,3,3,3 [dp: changed=OnCornerGeometryInvalidated]
+  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 3,3,3,3 [dp: changed=Crystal.UI.Controls.ProgressBarAssist.OnCornerGeometryInvalidated]
   field static readonly System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 3,3,3,3
-  field static readonly System.Windows.DependencyProperty EnablePillClipProperty = default false [dp: changed=OnEnablePillClipChanged]
-  field static readonly System.Windows.DependencyProperty IsMonitoringProperty = default false [dp: changed=OnIsMonitoringChanged]
-  field static readonly System.Windows.DependencyProperty IsPillProperty = default true [dp: changed=OnCornerGeometryInvalidated]
-  field static readonly System.Windows.DependencyProperty IsSmoothAnimationEnabledProperty = default true [dp: changed=OnIsSmoothAnimationEnabledChanged]
+  field static readonly System.Windows.DependencyProperty EnablePillClipProperty = default false [dp: changed=Crystal.UI.Controls.ProgressBarAssist.OnEnablePillClipChanged]
+  field static readonly System.Windows.DependencyProperty IsMonitoringProperty = default false [dp: changed=Crystal.UI.Controls.ProgressBarAssist.OnIsMonitoringChanged]
+  field static readonly System.Windows.DependencyProperty IsPillProperty = default true [dp: changed=Crystal.UI.Controls.ProgressBarAssist.OnCornerGeometryInvalidated]
+  field static readonly System.Windows.DependencyProperty IsSmoothAnimationEnabledProperty = default true [dp: changed=Crystal.UI.Controls.ProgressBarAssist.OnIsSmoothAnimationEnabledChanged]
   field static readonly System.Windows.DependencyProperty SizeProperty = default 2
   field static readonly System.Windows.DependencyProperty SmoothAnimationDurationProperty = default 00:00:00.2000000
   field static readonly System.Windows.DependencyProperty StrokeThicknessProperty = default 2.5
@@ -3878,24 +3878,24 @@ type Crystal.UI.Controls.ProgressBarAssist :: class static
   method static System.Windows.CornerRadius GetCornerRadius(System.Windows.DependencyObject element)
   method static System.Windows.CornerRadius GetEffectiveCornerRadius(System.Windows.DependencyObject element)
   method static System.Windows.Duration GetSmoothAnimationDuration(System.Windows.DependencyObject element)
-type Crystal.UI.Controls.ProgressControl :: class | base System.Windows.Controls.Primitives.RangeBase | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.ProgressControl :: class [attr: TemplatePart("PART_ProgressBar", System.Windows.Controls.ProgressBar)] | base System.Windows.Controls.Primitives.RangeBase | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String PartProgressBarName = PART_ProgressBar
-  field static readonly System.Windows.DependencyProperty CancelButtonContentProperty = default null [dp: changed=OnCancelButtonContentChanged]
+  field static readonly System.Windows.DependencyProperty CancelButtonContentProperty = default null [dp: changed=Crystal.UI.Controls.ProgressControl.OnCancelButtonContentChanged]
   field static readonly System.Windows.DependencyProperty CancelCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty CancelCommandProperty = default null
   field static readonly System.Windows.DependencyProperty ComputedPercentageProperty = default 0
   field static readonly System.Windows.DependencyProperty CounterProperty = default null
   field static readonly System.Windows.DependencyProperty DisplayPercentageProperty = default null
-  field static readonly System.Windows.DependencyProperty IsIndeterminateProperty = default false [dp: changed=OnPercentageSourceChanged]
+  field static readonly System.Windows.DependencyProperty IsIndeterminateProperty = default false [dp: changed=Crystal.UI.Controls.ProgressControl.OnPercentageSourceChanged]
   field static readonly System.Windows.DependencyProperty IsSmoothAnimationEnabledProperty = default true
   field static readonly System.Windows.DependencyProperty MessageProperty = default null
   field static readonly System.Windows.DependencyProperty MessageTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty PercentageProperty = default null [dp: changed=OnPercentageSourceChanged]
-  field static readonly System.Windows.DependencyProperty PercentageStringFormatProperty = default null [dp: changed=OnPercentageSourceChanged]
+  field static readonly System.Windows.DependencyProperty PercentageProperty = default null [dp: changed=Crystal.UI.Controls.ProgressControl.OnPercentageSourceChanged]
+  field static readonly System.Windows.DependencyProperty PercentageStringFormatProperty = default null [dp: changed=Crystal.UI.Controls.ProgressControl.OnPercentageSourceChanged]
   field static readonly System.Windows.DependencyProperty ProgressSizeProperty = default 2
   field static readonly System.Windows.DependencyProperty ShowCancelButtonProperty = default false
-  field static readonly System.Windows.DependencyProperty ShowPercentageProperty = default false [dp: changed=OnPercentageSourceChanged]
+  field static readonly System.Windows.DependencyProperty ShowPercentageProperty = default false [dp: changed=Crystal.UI.Controls.ProgressControl.OnPercentageSourceChanged]
   field static readonly System.Windows.DependencyProperty TitleProperty = default null
   field static readonly System.Windows.DependencyProperty TitleTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
@@ -3927,7 +3927,7 @@ type Crystal.UI.Controls.PropertyChangeNotifier :: class sealed | base System.Wi
   ctor (System.Windows.DependencyObject propertySource, System.Windows.DependencyProperty property)
   ctor (System.Windows.DependencyObject propertySource, System.Windows.PropertyPath property)
   event [remove: public] System.EventHandler ValueChanged
-  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=OnPropertyChanged]
+  field static readonly System.Windows.DependencyProperty ValueProperty = default null [dp: changed=Crystal.UI.Controls.PropertyChangeNotifier.OnPropertyChanged]
   method virtual System.Void Dispose()
   prop System.Boolean RaiseValueChanged { get; set; }
   prop System.Object Value { get; set; }
@@ -3938,13 +3938,13 @@ type Crystal.UI.Controls.RadioButtonAssist :: class static
   field static readonly System.Windows.DependencyProperty ContentPlacementProperty = default 0
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 8,8,8,8
   field static readonly System.Windows.DependencyProperty DotSizeProperty = default 6
-  field static readonly System.Windows.DependencyProperty ErrorTextProperty = default null [dp: changed=OnErrorTextChanged]
+  field static readonly System.Windows.DependencyProperty ErrorTextProperty = default null [dp: changed=Crystal.UI.Controls.RadioButtonAssist.OnErrorTextChanged]
   field static readonly System.Windows.DependencyProperty HasErrorTextProperty = default false
   field static readonly System.Windows.DependencyProperty HasHelperTextProperty = default false
   field static readonly System.Windows.DependencyProperty HelperTextFontSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty HelperTextFontWeightProperty = default Normal
   field static readonly System.Windows.DependencyProperty HelperTextForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty HelperTextProperty = default null [dp: changed=OnHelperTextChanged]
+  field static readonly System.Windows.DependencyProperty HelperTextProperty = default null [dp: changed=Crystal.UI.Controls.RadioButtonAssist.OnHelperTextChanged]
   field static readonly System.Windows.DependencyProperty IndicatorSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IsFocusVisibleProperty = default false
   field static readonly System.Windows.DependencyProperty IsInvalidProperty = default false
@@ -4004,7 +4004,7 @@ type Crystal.UI.Controls.ResizeDirection :: enum : int sealed
   field const Crystal.UI.Controls.ResizeDirection Vertical = 2
 type Crystal.UI.Controls.ResizeGripAssist :: class static
   field static readonly System.Windows.DependencyProperty ActiveForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty AutoHideInWindowProperty = default false [dp: changed=OnAutoHideInWindowChanged]
+  field static readonly System.Windows.DependencyProperty AutoHideInWindowProperty = default false [dp: changed=Crystal.UI.Controls.ResizeGripAssist.OnAutoHideInWindowChanged]
   field static readonly System.Windows.DependencyProperty CornerProperty = default 0
   field static readonly System.Windows.DependencyProperty DirectionProperty = default 0
   field static readonly System.Windows.DependencyProperty HoverForegroundProperty = default null
@@ -4083,19 +4083,19 @@ type Crystal.UI.Controls.ScrollBarThumbThicknessConverter :: class sealed | impl
   method virtual System.Object[] ConvertBack(System.Object value, System.Type[] targetTypes, System.Object parameter, System.Globalization.CultureInfo culture)
   prop Crystal.UI.Controls.ScrollBarThumbThicknessConverter Instance { static get; }
 type Crystal.UI.Controls.ScrollViewerAssist :: class static
-  field static readonly System.Windows.DependencyProperty BubbleVerticalScrollProperty = default false [dp: changed=OnWheelChainingChanged]
+  field static readonly System.Windows.DependencyProperty BubbleVerticalScrollProperty = default false [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnWheelChainingChanged]
   field static readonly System.Windows.DependencyProperty CanScrollDownProperty = default false
   field static readonly System.Windows.DependencyProperty CanScrollUpProperty = default false
   field static readonly System.Windows.DependencyProperty CornerRectangleVisibilityProperty = default 2
   field static readonly System.Windows.DependencyProperty IgnorePaddingProperty = default false
   field static readonly System.Windows.DependencyProperty IsAutoHideEnabledProperty = default false
   field static readonly System.Windows.DependencyProperty IsCompactProperty = default false
-  field static readonly System.Windows.DependencyProperty OverscrollBehaviorProperty = default 0 [dp: changed=OnWheelChainingChanged]
+  field static readonly System.Windows.DependencyProperty OverscrollBehaviorProperty = default 0 [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnWheelChainingChanged]
   field static readonly System.Windows.DependencyProperty PlacementProperty = default 0
-  field static readonly System.Windows.DependencyProperty ShowSeparatorsProperty = default false [dp: changed=OnShowSeparatorsChanged]
-  field static readonly System.Windows.DependencyProperty SupportHorizontalScrollProperty = default false [dp: changed=OnSupportHorizontalScrollChanged]
-  field static readonly System.Windows.DependencyProperty SyncHorizontalOffsetProperty = default 0 [dp: changed=OnSyncHorizontalOffsetChanged]
-  field static readonly System.Windows.DependencyProperty SyncVerticalOffsetProperty = default 0 [dp: changed=OnSyncVerticalOffsetChanged]
+  field static readonly System.Windows.DependencyProperty ShowSeparatorsProperty = default false [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnShowSeparatorsChanged]
+  field static readonly System.Windows.DependencyProperty SupportHorizontalScrollProperty = default false [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnSupportHorizontalScrollChanged]
+  field static readonly System.Windows.DependencyProperty SyncHorizontalOffsetProperty = default 0 [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnSyncHorizontalOffsetChanged]
+  field static readonly System.Windows.DependencyProperty SyncVerticalOffsetProperty = default 0 [dp: changed=Crystal.UI.Controls.ScrollViewerAssist.OnSyncVerticalOffsetChanged]
   method static Crystal.UI.Controls.OverscrollBehavior GetOverscrollBehavior(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.ScrollBarPlacement GetPlacement(System.Windows.DependencyObject element)
   method static System.Boolean GetBubbleVerticalScroll(System.Windows.DependencyObject element)
@@ -4124,7 +4124,7 @@ type Crystal.UI.Controls.SecondLevelNavigationItem :: class | base Crystal.UI.Co
   ctor ()
 type Crystal.UI.Controls.ShadowAssist :: class static
   field static readonly System.Windows.DependencyProperty CacheModeProperty = default System.Windows.Media.BitmapCache
-  field static readonly System.Windows.DependencyProperty DarkenProperty = default false [dp: changed=DarkenPropertyChangedCallback]
+  field static readonly System.Windows.DependencyProperty DarkenProperty = default false [dp: changed=Crystal.UI.Controls.ShadowAssist.DarkenPropertyChangedCallback]
   field static readonly System.Windows.DependencyProperty ShadowAnimationDurationProperty = default 00:00:00.1800000
   method static System.Boolean GetDarken(System.Windows.DependencyObject element)
   method static System.TimeSpan GetShadowAnimationDuration(System.Windows.DependencyObject element)
@@ -4137,12 +4137,12 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   event [remove: public] Crystal.UI.Controls.NavigationItemSelectedEventHandler NavigationItemSelected
   event [remove: public] Crystal.UI.Controls.WillSelectNavigationItemEventHandler WillSelectNavigationItem
   field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty ItemsProperty = default null [dp: changed=ItemsChangedHandler]
+  field static readonly System.Windows.DependencyProperty ItemsProperty = default null [dp: changed=Crystal.UI.Controls.SideNavigation.ItemsChangedHandler]
   field static readonly System.Windows.DependencyProperty LabelFontSizeProperty = default 13
   field static readonly System.Windows.DependencyProperty LabelForegroundProperty = default null
   field static readonly System.Windows.DependencyProperty NavigationItemFeedbackProperty = default null
   field static readonly System.Windows.DependencyProperty NavigationItemSelectedCommandProperty = default null
-  field static readonly System.Windows.DependencyProperty SelectedItemProperty = default null [dp: changed=SelectedItemChangedHandler]
+  field static readonly System.Windows.DependencyProperty SelectedItemProperty = default null [dp: changed=Crystal.UI.Controls.SideNavigation.SelectedItemChangedHandler]
   field static readonly System.Windows.DependencyProperty SelectionBackgroundOpacityProperty = default 0.08
   field static readonly System.Windows.DependencyProperty SelectionBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty SelectionCornerRadiusProperty = default 8,8,8,8
@@ -4171,22 +4171,22 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.SideNavigationCommands :: class
   field static readonly System.Windows.Input.RoutedCommand SelectNavigationItemCommand
-type Crystal.UI.Controls.SmartHint :: class | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.SmartHint :: class [attr: TemplatePart("PART_HintPresenter", System.Windows.Controls.ContentPresenter); TemplateVisualState("HintVisible", "ContentStates"); TemplateVisualState("HintHidden", "ContentStates")] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field const System.String ContentStatesGroupName = ContentStates
   field const System.String HintHiddenStateName = HintHidden
   field const System.String HintPresenterPartName = PART_HintPresenter
   field const System.String HintVisibleStateName = HintVisible
   field static readonly System.Windows.DependencyProperty HasHintProperty = default false
-  field static readonly System.Windows.DependencyProperty HideOnFocusProperty = default false [dp: changed=OnHideOnFocusChanged]
+  field static readonly System.Windows.DependencyProperty HideOnFocusProperty = default false [dp: changed=Crystal.UI.Controls.SmartHint.OnHideOnFocusChanged]
   field static readonly System.Windows.DependencyProperty HintOpacityProperty = default 1
-  field static readonly System.Windows.DependencyProperty HintProperty = default null [dp: changed=OnHintChanged]
-  field static readonly System.Windows.DependencyProperty HintProxyProperty = default null [dp: changed=OnHintProxyChanged]
+  field static readonly System.Windows.DependencyProperty HintProperty = default null [dp: changed=Crystal.UI.Controls.SmartHint.OnHintChanged]
+  field static readonly System.Windows.DependencyProperty HintProxyProperty = default null [dp: changed=Crystal.UI.Controls.SmartHint.OnHintProxyChanged]
   field static readonly System.Windows.DependencyProperty HintStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty HintTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty IsContentNullOrEmptyProperty = default true
   field static readonly System.Windows.DependencyProperty IsHintVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty TargetProperty = default null [dp: changed=OnTargetChanged]
+  field static readonly System.Windows.DependencyProperty TargetProperty = default null [dp: changed=Crystal.UI.Controls.SmartHint.OnTargetChanged]
   field static readonly System.Windows.DependencyProperty TextAlignmentProperty = default 0
   field static readonly System.Windows.DependencyProperty TextTrimmingProperty = default 0
   field static readonly System.Windows.DependencyProperty TextWrappingProperty = default 1
@@ -4208,7 +4208,7 @@ type Crystal.UI.Controls.SmartHint :: class | base System.Windows.Controls.Contr
   protected method virtual System.Void OnProxyFocusedChanged(System.Object sender, System.EventArgs e)
   protected method virtual System.Void OnProxyIsVisibleChanged(System.Object sender, System.EventArgs e)
   protected method virtual System.Void OnProxyLoaded(System.Object sender, System.EventArgs e)
-type Crystal.UI.Controls.Snackbar :: class [attr: ContentProperty("Message")] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Snackbar :: class [attr: ContentProperty("Message"); TemplatePart("PART_ToastHost", System.Windows.FrameworkElement)] | base System.Windows.Controls.Control | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] Crystal.UI.Controls.SnackbarMessageEventHandler DeactivateStoryboardCompleted
   event [remove: public] System.Windows.RoutedPropertyChangedEventHandler<System.Boolean> IsActiveChanged
@@ -4225,13 +4225,13 @@ type Crystal.UI.Controls.Snackbar :: class [attr: ContentProperty("Message")] | 
   field static readonly System.Windows.DependencyProperty DeactivateDurationProperty = default 00:00:00.2500000
   field static readonly System.Windows.DependencyProperty DeactivateEasingProperty = default null
   field static readonly System.Windows.DependencyProperty FadeBackgroundProperty = default false
-  field static readonly System.Windows.DependencyProperty IsActiveProperty = default false [dp: changed=OnIsActivePropertyChanged]
+  field static readonly System.Windows.DependencyProperty IsActiveProperty = default false [dp: changed=Crystal.UI.Controls.Snackbar.OnIsActivePropertyChanged]
   field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true
   field static readonly System.Windows.DependencyProperty IsClosableProperty = default false
   field static readonly System.Windows.DependencyProperty KindProperty = default 0
   field static readonly System.Windows.DependencyProperty MaxToastWidthProperty = default 420
   field static readonly System.Windows.DependencyProperty MessageProperty = default null
-  field static readonly System.Windows.DependencyProperty MessageQueueProperty = default null [dp: changed=OnMessageQueueChanged]
+  field static readonly System.Windows.DependencyProperty MessageQueueProperty = default null [dp: changed=Crystal.UI.Controls.Snackbar.OnMessageQueueChanged]
   field static readonly System.Windows.DependencyProperty MinToastWidthProperty = default 280
   field static readonly System.Windows.DependencyProperty OpacityEasingProperty = default null
   field static readonly System.Windows.DependencyProperty PlacementProperty = default 0
@@ -4286,16 +4286,16 @@ type Crystal.UI.Controls.SnackbarKind :: enum : int sealed
   field const Crystal.UI.Controls.SnackbarKind Persistent = 6
   field const Crystal.UI.Controls.SnackbarKind Success = 2
   field const Crystal.UI.Controls.SnackbarKind Warning = 3
-type Crystal.UI.Controls.SnackbarMessage :: class [attr: ContentProperty("Content"); TypeConverter(Crystal.UI.Converters.SnackbarMessageTypeConverter)] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.SnackbarMessage :: class [attr: ContentProperty("Content"); TypeConverter(Crystal.UI.Converters.SnackbarMessageTypeConverter); TemplatePart("PART_ActionButton", System.Windows.Controls.Primitives.ButtonBase); TemplatePart("PART_CloseButton", System.Windows.Controls.Primitives.ButtonBase)] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] System.Windows.RoutedEventHandler ActionClick
   event [remove: public] System.Windows.RoutedEventHandler CloseClick
   field const System.String ActionButtonPartName = PART_ActionButton
   field const System.String CloseButtonPartName = PART_CloseButton
-  field static readonly System.Windows.DependencyProperty ActionButtonPlacementProperty = default 0 [dp: changed=OnLayoutContentAffectingChanged]
+  field static readonly System.Windows.DependencyProperty ActionButtonPlacementProperty = default 0 [dp: changed=Crystal.UI.Controls.SnackbarMessage.OnLayoutContentAffectingChanged]
   field static readonly System.Windows.DependencyProperty ActionCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty ActionCommandProperty = default null
-  field static readonly System.Windows.DependencyProperty ActionContentProperty = default null [dp: changed=OnActionContentChanged]
+  field static readonly System.Windows.DependencyProperty ActionContentProperty = default null [dp: changed=Crystal.UI.Controls.SnackbarMessage.OnActionContentChanged]
   field static readonly System.Windows.DependencyProperty ActionContentStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty ActionContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty ActionContentTemplateSelectorProperty = default null
@@ -4306,11 +4306,11 @@ type Crystal.UI.Controls.SnackbarMessage :: class [attr: ContentProperty("Conten
   field static readonly System.Windows.DependencyProperty HasActionProperty = default false
   field static readonly System.Windows.DependencyProperty HasCustomIconProperty = default false
   field static readonly System.Windows.DependencyProperty HasTitleProperty = default false
-  field static readonly System.Windows.DependencyProperty IconKindProperty = default null [dp: changed=OnIconKindChanged]
+  field static readonly System.Windows.DependencyProperty IconKindProperty = default null [dp: changed=Crystal.UI.Controls.SnackbarMessage.OnIconKindChanged]
   field static readonly System.Windows.DependencyProperty IsClosableProperty = default false
   field static readonly System.Windows.DependencyProperty KindProperty = default 0
   field static readonly System.Windows.DependencyProperty ShowIconProperty = default false
-  field static readonly System.Windows.DependencyProperty TitleProperty = default null [dp: changed=OnTitleChanged]
+  field static readonly System.Windows.DependencyProperty TitleProperty = default null [dp: changed=Crystal.UI.Controls.SnackbarMessage.OnTitleChanged]
   field static readonly System.Windows.DependencyProperty TitleStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty TitleTemplateProperty = default null
   field static readonly System.Windows.RoutedEvent ActionClickEvent
@@ -4437,9 +4437,9 @@ type Crystal.UI.Controls.TabAssist :: class static
   field static readonly System.Windows.DependencyProperty CloseOnMiddleClickProperty = default true
   field static readonly System.Windows.DependencyProperty HasHeaderLeadingContentProperty = default false
   field static readonly System.Windows.DependencyProperty HasHeaderTrailingContentProperty = default false
-  field static readonly System.Windows.DependencyProperty HeaderLeadingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HeaderLeadingContentProperty = default null [dp: changed=Crystal.UI.Controls.TabAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HeaderLeadingContentTemplateProperty = default null
-  field static readonly System.Windows.DependencyProperty HeaderTrailingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty HeaderTrailingContentProperty = default null [dp: changed=Crystal.UI.Controls.TabAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty HeaderTrailingContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty HoverBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty IndicatorBrushProperty = default null
@@ -4534,9 +4534,9 @@ type Crystal.UI.Controls.TabItemAssist :: class static
   field static readonly System.Windows.DependencyProperty CloseCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty CloseCommandProperty = default null
   field static readonly System.Windows.DependencyProperty CloseToolTipProperty = default null
-  field static readonly System.Windows.DependencyProperty CounterBackgroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty CounterForegroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty CounterProperty = default null [dp: changed=OnCounterChanged]
+  field static readonly System.Windows.DependencyProperty CounterBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.TabItemAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty CounterForegroundProperty = default null [dp: changed=Crystal.UI.Controls.TabItemAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty CounterProperty = default null [dp: changed=Crystal.UI.Controls.TabItemAssist.OnCounterChanged]
   field static readonly System.Windows.DependencyProperty HasCounterBackgroundProperty = default false
   field static readonly System.Windows.DependencyProperty HasCounterForegroundProperty = default false
   field static readonly System.Windows.DependencyProperty HasCounterProperty = default false
@@ -4547,9 +4547,9 @@ type Crystal.UI.Controls.TabItemAssist :: class static
   field static readonly System.Windows.DependencyProperty HoverBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IsClosableProperty = default false
-  field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null [dp: changed=Crystal.UI.Controls.TabItemAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty LeadingIconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TabItemAssist.OnLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty SelectionIndicatorBrushProperty = default null
   field static readonly System.Windows.DependencyProperty SelectionIndicatorCornerRadiusProperty = default 2,2,2,2
   field static readonly System.Windows.DependencyProperty SelectionIndicatorHeightProperty = default NaN
@@ -4558,9 +4558,9 @@ type Crystal.UI.Controls.TabItemAssist :: class static
   field static readonly System.Windows.DependencyProperty ShowHoverProperty = default true
   field static readonly System.Windows.DependencyProperty ShowSelectionIndicatorProperty = default true
   field static readonly System.Windows.DependencyProperty SizeProperty = default 1
-  field static readonly System.Windows.DependencyProperty TrailingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty TrailingContentProperty = default null [dp: changed=Crystal.UI.Controls.TabItemAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty TrailingIconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=OnTrailingIconChanged]
+  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TabItemAssist.OnTrailingIconChanged]
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
   method static Crystal.UI.Controls.CrystalTabSize GetSize(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.CrystalTabVariant GetVariant(System.Windows.DependencyObject element)
@@ -4639,8 +4639,8 @@ type Crystal.UI.Controls.TabStripScrollViewer :: class [attr: ContentProperty("C
   field static readonly System.Windows.DependencyProperty CanScrollBackwardProperty = default false
   field static readonly System.Windows.DependencyProperty CanScrollForwardProperty = default false
   field static readonly System.Windows.DependencyProperty HasOverflowProperty = default false
-  field static readonly System.Windows.DependencyProperty IsScrollableProperty = default true [dp: changed=OnScrollModeChanged]
-  field static readonly System.Windows.DependencyProperty OrientationProperty = default 0 [dp: changed=OnScrollModeChanged]
+  field static readonly System.Windows.DependencyProperty IsScrollableProperty = default true [dp: changed=Crystal.UI.Controls.TabStripScrollViewer.OnScrollModeChanged]
+  field static readonly System.Windows.DependencyProperty OrientationProperty = default 0 [dp: changed=Crystal.UI.Controls.TabStripScrollViewer.OnScrollModeChanged]
   field static readonly System.Windows.DependencyProperty ScrollStepProperty = default 160
   field static readonly System.Windows.Input.RoutedCommand ScrollBackwardCommand
   field static readonly System.Windows.Input.RoutedCommand ScrollForwardCommand
@@ -4653,7 +4653,7 @@ type Crystal.UI.Controls.TabStripScrollViewer :: class [attr: ContentProperty("C
   protected method override System.Void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e)
   protected method override System.Void OnScrollChanged(System.Windows.Controls.ScrollChangedEventArgs e)
   protected method override System.Windows.Size MeasureOverride(System.Windows.Size constraint)
-type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Input.ICommandSource, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
+type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content"); TemplatePart("PART_CloseButton", System.Windows.Controls.Primitives.ButtonBase)] | base System.Windows.Controls.ContentControl | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Input.ICommandSource, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   event [remove: public] Crystal.UI.Controls.TagClosingEventHandler Closing
   event [remove: public] System.Windows.RoutedEventHandler Click
@@ -4662,15 +4662,15 @@ type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base 
   event [remove: public] System.Windows.RoutedEventHandler Unselected
   field const System.String PartCloseButtonName = PART_CloseButton
   field static readonly System.Windows.DependencyProperty AutoCollapseOnCloseProperty = default false
-  field static readonly System.Windows.DependencyProperty CloseButtonCommandParameterProperty = default null [dp: changed=OnCloseButtonCommandParameterChanged]
-  field static readonly System.Windows.DependencyProperty CloseButtonCommandProperty = default null [dp: changed=OnCloseButtonCommandChanged]
+  field static readonly System.Windows.DependencyProperty CloseButtonCommandParameterProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnCloseButtonCommandParameterChanged]
+  field static readonly System.Windows.DependencyProperty CloseButtonCommandProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnCloseButtonCommandChanged]
   field static readonly System.Windows.DependencyProperty CloseButtonStyleProperty = default null
   field static readonly System.Windows.DependencyProperty CloseButtonToolTipProperty = default null
   field static readonly System.Windows.DependencyProperty ColorProperty = default 0
-  field static readonly System.Windows.DependencyProperty CommandParameterProperty = default null [dp: changed=OnCommandParameterChanged]
-  field static readonly System.Windows.DependencyProperty CommandProperty = default null [dp: changed=OnCommandChanged]
-  field static readonly System.Windows.DependencyProperty CommandTargetProperty = default null [dp: changed=OnCommandParameterChanged]
-  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 4.8,4.8,4.8,4.8 [dp: changed=OnCornerGeometryFactorChanged]
+  field static readonly System.Windows.DependencyProperty CommandParameterProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnCommandParameterChanged]
+  field static readonly System.Windows.DependencyProperty CommandProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnCommandChanged]
+  field static readonly System.Windows.DependencyProperty CommandTargetProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnCommandParameterChanged]
+  field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 4.8,4.8,4.8,4.8 [dp: changed=Crystal.UI.Controls.Tag.OnCornerGeometryFactorChanged]
   field static readonly System.Windows.DependencyProperty DotBrushProperty = default null
   field static readonly System.Windows.DependencyProperty EffectiveCornerRadiusProperty = default 4.8,4.8,4.8,4.8
   field static readonly System.Windows.DependencyProperty FocusRingCornerRadiusProperty = default 7.8,7.8,7.8,7.8
@@ -4679,28 +4679,28 @@ type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base 
   field static readonly System.Windows.DependencyProperty HasLeftContentProperty = default false
   field static readonly System.Windows.DependencyProperty HasRightContentProperty = default false
   field static readonly System.Windows.DependencyProperty HoverBackgroundProperty = default null
-  field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null [dp: changed=OnIconForegroundChanged]
+  field static readonly System.Windows.DependencyProperty IconForegroundProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnIconForegroundChanged]
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 12
   field static readonly System.Windows.DependencyProperty InnerCornerRadiusProperty = default 4.8,4.8,4.8,4.8
-  field static readonly System.Windows.DependencyProperty IsCheckableProperty = default false [dp: changed=OnInteractivityFactorChanged]
-  field static readonly System.Windows.DependencyProperty IsClickableProperty = default false [dp: changed=OnInteractivityFactorChanged]
+  field static readonly System.Windows.DependencyProperty IsCheckableProperty = default false [dp: changed=Crystal.UI.Controls.Tag.OnInteractivityFactorChanged]
+  field static readonly System.Windows.DependencyProperty IsClickableProperty = default false [dp: changed=Crystal.UI.Controls.Tag.OnInteractivityFactorChanged]
   field static readonly System.Windows.DependencyProperty IsInteractiveProperty = default false
-  field static readonly System.Windows.DependencyProperty IsPillProperty = default false [dp: changed=OnCornerGeometryFactorChanged]
+  field static readonly System.Windows.DependencyProperty IsPillProperty = default false [dp: changed=Crystal.UI.Controls.Tag.OnCornerGeometryFactorChanged]
   field static readonly System.Windows.DependencyProperty IsPressedProperty = default false
-  field static readonly System.Windows.DependencyProperty IsSelectedProperty = default false [dp: changed=OnIsSelectedChanged]
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
-  field static readonly System.Windows.DependencyProperty LeftContentProperty = default null [dp: changed=OnLeftContentChanged]
+  field static readonly System.Windows.DependencyProperty IsSelectedProperty = default false [dp: changed=Crystal.UI.Controls.Tag.OnIsSelectedChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.Tag.OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeftContentProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnLeftContentChanged]
   field static readonly System.Windows.DependencyProperty LeftContentStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty LeftContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty PressedBackgroundProperty = default null
-  field static readonly System.Windows.DependencyProperty RightContentProperty = default null [dp: changed=OnRightContentChanged]
+  field static readonly System.Windows.DependencyProperty RightContentProperty = default null [dp: changed=Crystal.UI.Controls.Tag.OnRightContentChanged]
   field static readonly System.Windows.DependencyProperty RightContentStringFormatProperty = default null
   field static readonly System.Windows.DependencyProperty RightContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty ShowCloseButtonProperty = default false
   field static readonly System.Windows.DependencyProperty ShowDotProperty = default false
   field static readonly System.Windows.DependencyProperty ShowSelectionCheckmarkProperty = default true
   field static readonly System.Windows.DependencyProperty SizeProperty = default 1
-  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default NaN [dp: changed=OnUniformCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty UniformCornerRadiusProperty = default NaN [dp: changed=Crystal.UI.Controls.Tag.OnUniformCornerRadiusChanged]
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
   field static readonly System.Windows.Input.RoutedCommand DismissCommand
   field static readonly System.Windows.RoutedEvent ClickEvent
@@ -4727,7 +4727,6 @@ type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base 
   prop System.Boolean ShowCloseButton { get; set; }
   prop System.Boolean ShowDot { get; set; }
   prop System.Boolean ShowSelectionCheckmark { get; set; }
-  prop System.Double IconSize { get; set; }
   prop System.Double UniformCornerRadius { get; set; }
   prop System.Object CloseButtonCommandParameter { get; set; }
   prop System.Object CloseButtonToolTip { get; set; }
@@ -4750,6 +4749,7 @@ type Crystal.UI.Controls.Tag :: class [attr: ContentProperty("Content")] | base 
   prop System.Windows.Media.Brush IconForeground { get; set; }
   prop System.Windows.Media.Brush PressedBackground { get; set; }
   prop System.Windows.Style CloseButtonStyle { get; set; }
+  prop [attr: TypeConverter(System.Windows.LengthConverter)] System.Double IconSize { get; set; }
   protected method override System.Void OnKeyDown(System.Windows.Input.KeyEventArgs e)
   protected method override System.Void OnLostMouseCapture(System.Windows.Input.MouseEventArgs e)
   protected method override System.Void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
@@ -4794,7 +4794,7 @@ type Crystal.UI.Controls.TagVariant :: enum : int sealed
   field const Crystal.UI.Controls.TagVariant Soft = 2
   field const Crystal.UI.Controls.TagVariant Subtle = 1
 type Crystal.UI.Controls.TextBlockAssist :: class static
-  field static readonly System.Windows.DependencyProperty AutoToolTipProperty = default false [dp: changed=OnAutoToolTipChanged]
+  field static readonly System.Windows.DependencyProperty AutoToolTipProperty = default false [dp: changed=Crystal.UI.Controls.TextBlockAssist.OnAutoToolTipChanged]
   method static System.Boolean GetAutoToolTip(System.Windows.DependencyObject element)
   method static System.Void SetAutoToolTip(System.Windows.DependencyObject element, System.Boolean value)
 type Crystal.UI.Controls.TextBoxAssist :: class static
@@ -4823,7 +4823,7 @@ type Crystal.UI.Controls.TextBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty LabelMarginProperty = default 0,0,0,6
   field static readonly System.Windows.DependencyProperty LabelProperty = default null
   field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TextBoxAssist.OnLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty LeadingIconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty PrefixTextProperty = default null
   field static readonly System.Windows.DependencyProperty ResizeDirectionProperty = default 0
@@ -4834,9 +4834,9 @@ type Crystal.UI.Controls.TextBoxAssist :: class static
   field static readonly System.Windows.DependencyProperty SizeProperty = default 2
   field static readonly System.Windows.DependencyProperty StateProperty = default 0
   field static readonly System.Windows.DependencyProperty SuffixTextProperty = default null
-  field static readonly System.Windows.DependencyProperty TextFieldCornerRadiusProperty = default 0,0,0,0 [dp: changed=OnTextFieldCornerRadiusChanged]
+  field static readonly System.Windows.DependencyProperty TextFieldCornerRadiusProperty = default 0,0,0,0 [dp: changed=Crystal.UI.Controls.TextBoxAssist.OnTextFieldCornerRadiusChanged]
   field static readonly System.Windows.DependencyProperty TrailingContentProperty = default null
-  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=OnTrailingIconChanged]
+  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TextBoxAssist.OnTrailingIconChanged]
   field static readonly System.Windows.DependencyProperty TrailingIconSizeProperty = default 16
   field static readonly System.Windows.Input.RoutedUICommand ClearCommand
   method static Crystal.UI.Controls.PackIconKind GetLeadingIcon(System.Windows.DependencyObject element)
@@ -4948,7 +4948,7 @@ type Crystal.UI.Controls.ToolTipAssist :: class static
   field static readonly System.Windows.DependencyProperty IconProperty = default null
   field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true
   field static readonly System.Windows.DependencyProperty IsInteractiveProperty = default false
-  field static readonly System.Windows.DependencyProperty IsManagedProperty = default false [dp: changed=OnIsManagedChanged]
+  field static readonly System.Windows.DependencyProperty IsManagedProperty = default false [dp: changed=Crystal.UI.Controls.ToolTipAssist.OnIsManagedChanged]
   field static readonly System.Windows.DependencyProperty KbdBackgroundProperty = default null
   field static readonly System.Windows.DependencyProperty KbdBorderBrushProperty = default null
   field static readonly System.Windows.DependencyProperty KbdForegroundProperty = default null
@@ -4967,8 +4967,8 @@ type Crystal.UI.Controls.ToolTipAssist :: class static
   method static System.Boolean GetIsInteractive(System.Windows.DependencyObject element)
   method static System.Boolean GetIsManaged(System.Windows.DependencyObject element)
   method static System.Boolean GetShowShadow(System.Windows.DependencyObject element)
-  method static System.Double GetMaxWidth(System.Windows.DependencyObject element)
-  method static System.Double GetSideOffset(System.Windows.DependencyObject element)
+  method static System.Double GetMaxWidth(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
+  method static System.Double GetSideOffset(System.Windows.DependencyObject element) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Object GetHeader(System.Windows.DependencyObject element)
   method static System.Object GetIcon(System.Windows.DependencyObject element)
   method static System.String GetShortcut(System.Windows.DependencyObject element)
@@ -4984,12 +4984,12 @@ type Crystal.UI.Controls.ToolTipAssist :: class static
   method static System.Void SetKbdBackground(System.Windows.DependencyObject element, System.Windows.Media.Brush value)
   method static System.Void SetKbdBorderBrush(System.Windows.DependencyObject element, System.Windows.Media.Brush value)
   method static System.Void SetKbdForeground(System.Windows.DependencyObject element, System.Windows.Media.Brush value)
-  method static System.Void SetMaxWidth(System.Windows.DependencyObject element, System.Double value)
+  method static System.Void SetMaxWidth(System.Windows.DependencyObject element, System.Double value) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Void SetPlacement(System.Windows.DependencyObject element, Crystal.UI.Controls.ToolTipPlacement value)
   method static System.Void SetShadowEffect(System.Windows.DependencyObject element, System.Windows.Media.Effects.Effect value)
   method static System.Void SetShortcut(System.Windows.DependencyObject element, System.String value)
   method static System.Void SetShowShadow(System.Windows.DependencyObject element, System.Boolean value)
-  method static System.Void SetSideOffset(System.Windows.DependencyObject element, System.Double value)
+  method static System.Void SetSideOffset(System.Windows.DependencyObject element, System.Double value) [attr: TypeConverter(System.Windows.LengthConverter)]
   method static System.Void SetVariant(System.Windows.DependencyObject element, Crystal.UI.Controls.ToolTipVariant value)
   method static System.Windows.CornerRadius GetCornerRadius(System.Windows.DependencyObject element)
   method static System.Windows.Media.Brush GetDescriptionForeground(System.Windows.DependencyObject element)
@@ -5022,7 +5022,7 @@ type Crystal.UI.Controls.TransitionAssist :: class static
 type Crystal.UI.Controls.TreeItemsCollapseDecorator :: class sealed [attr: ContentProperty("Child")] | base System.Windows.Controls.Decorator | implements System.ComponentModel.ISupportInitialize, System.Windows.IFrameworkInputElement, System.Windows.IInputElement, System.Windows.Markup.IAddChild, System.Windows.Markup.IHaveResources, System.Windows.Markup.IQueryAmbient, System.Windows.Media.Animation.IAnimatable, System.Windows.Media.Composition.DUCE+IResource
   ctor ()
   field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true
-  field static readonly System.Windows.DependencyProperty IsExpandedProperty = default false [dp: changed=OnIsExpandedChanged]
+  field static readonly System.Windows.DependencyProperty IsExpandedProperty = default false [dp: changed=Crystal.UI.Controls.TreeItemsCollapseDecorator.OnIsExpandedChanged]
   prop System.Boolean IsAnimationEnabled { get; set; }
   prop System.Boolean IsExpanded { get; set; }
   protected method override System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize)
@@ -5046,7 +5046,7 @@ type Crystal.UI.Controls.TreeViewAssist :: class static
   field static readonly System.Windows.DependencyProperty RowMarginProperty = default 0,1,0,1
   field static readonly System.Windows.DependencyProperty SelectOnRightClickProperty = default true
   field static readonly System.Windows.DependencyProperty SelectedFontWeightProperty = default Medium
-  field static readonly System.Windows.DependencyProperty SelectedItemProperty = default null [dp: changed=OnBindableSelectedItemChanged]
+  field static readonly System.Windows.DependencyProperty SelectedItemProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewAssist.OnBindableSelectedItemChanged]
   field static readonly System.Windows.DependencyProperty ShowExpanderProperty = default true
   field static readonly System.Windows.DependencyProperty ShowHoverProperty = default true
   field static readonly System.Windows.DependencyProperty ShowIndentGuidesProperty = default true
@@ -5128,11 +5128,11 @@ type Crystal.UI.Controls.TreeViewItemAssist :: class static
   field static readonly System.Windows.DependencyProperty CheckCommandParameterProperty = default null
   field static readonly System.Windows.DependencyProperty CheckCommandProperty = default null
   field static readonly System.Windows.DependencyProperty CornerRadiusProperty = default 6,6,6,6
-  field static readonly System.Windows.DependencyProperty CounterBackgroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty CounterForegroundProperty = default null [dp: changed=lambda]
-  field static readonly System.Windows.DependencyProperty CounterProperty = default null [dp: changed=OnCounterChanged]
+  field static readonly System.Windows.DependencyProperty CounterBackgroundProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewItemAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty CounterForegroundProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewItemAssist+<>c.<.cctor>lambda]
+  field static readonly System.Windows.DependencyProperty CounterProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewItemAssist.OnCounterChanged]
   field static readonly System.Windows.DependencyProperty DepthProperty = default 0
-  field static readonly System.Windows.DependencyProperty ExpandedLeadingIconProperty = default 0 [dp: changed=OnExpandedLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty ExpandedLeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TreeViewItemAssist.OnExpandedLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty HasCounterBackgroundProperty = default false
   field static readonly System.Windows.DependencyProperty HasCounterForegroundProperty = default false
   field static readonly System.Windows.DependencyProperty HasCounterProperty = default false
@@ -5143,22 +5143,22 @@ type Crystal.UI.Controls.TreeViewItemAssist :: class static
   field static readonly System.Windows.DependencyProperty HasTrailingIconProperty = default false
   field static readonly System.Windows.DependencyProperty IconSizeProperty = default 16
   field static readonly System.Windows.DependencyProperty IsCheckBoxVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty IsCheckedProperty = default false [dp: changed=OnIsCheckedChanged]
+  field static readonly System.Windows.DependencyProperty IsCheckedProperty = default false [dp: changed=Crystal.UI.Controls.TreeViewItemAssist.OnIsCheckedChanged]
   field static readonly System.Windows.DependencyProperty IsKeyboardFocusVisibleProperty = default false
-  field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty LeadingContentProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewItemAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty LeadingContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty LeadingIconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=OnLeadingIconChanged]
+  field static readonly System.Windows.DependencyProperty LeadingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TreeViewItemAssist.OnLeadingIconChanged]
   field static readonly System.Windows.DependencyProperty ShowExpanderProperty = default true
   field static readonly System.Windows.DependencyProperty ShowHoverProperty = default true
   field static readonly System.Windows.DependencyProperty ShowSelectedProperty = default true
   field static readonly System.Windows.DependencyProperty ShowSelectionIndicatorProperty = default true
   field static readonly System.Windows.DependencyProperty SizeProperty = default 1
   field static readonly System.Windows.DependencyProperty TrailingContentDisplayProperty = default 0
-  field static readonly System.Windows.DependencyProperty TrailingContentProperty = default null [dp: changed=lambda]
+  field static readonly System.Windows.DependencyProperty TrailingContentProperty = default null [dp: changed=Crystal.UI.Controls.TreeViewItemAssist+<>c.<.cctor>lambda]
   field static readonly System.Windows.DependencyProperty TrailingContentTemplateProperty = default null
   field static readonly System.Windows.DependencyProperty TrailingIconForegroundProperty = default null
-  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=OnTrailingIconChanged]
+  field static readonly System.Windows.DependencyProperty TrailingIconProperty = default 0 [dp: changed=Crystal.UI.Controls.TreeViewItemAssist.OnTrailingIconChanged]
   field static readonly System.Windows.DependencyProperty VariantProperty = default 0
   method static Crystal.UI.Controls.CrystalTreeSize GetSize(System.Windows.DependencyObject element)
   method static Crystal.UI.Controls.CrystalTreeVariant GetVariant(System.Windows.DependencyObject element)

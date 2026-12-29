@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.43.3" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.43.4" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.43.4** — tooling and documentation only (round-21 F21-CON-01/02/04/06/07/08): no public API, snapshot or theme change; the release classifier is stricter (obsolete error flips break, segment appearance counts as an addition, header array-rank changes break), so a future train carrying such a diff as PATCH will now be refused by the gate and must bump MINOR.
 - **1.43.3** — localization wording only (round-21 F21-I18N-01..05): no public API or theme change; if you set a custom Actionbar SelectionStringFormat, note that a malformed format now falls back to the localized selection line with a trace warning instead of throwing on every selection change.
 - **1.43.2** — demo/sample/template truthfulness only (round-21 F21-UXW-01..10): no public API, theme or library behaviour change; if you generated a plugin from the template, refresh the pane files so a cancelled or failed re-search no longer clears the previous results and the pane captions itself as a simulated stub from first load.
 - **1.43.1** — Detection and measurement integrity (round 21-E): the PERF recorder replaces its report-only segment instead of compounding stale ones and refuses over-budget artifacts, the net48 Icons and theme-switch retained probes now hold a truly retained graph, the Cards allocation probe measures cold shadow masks, the per-class coverage floor folds generated state machines into outer classes at a 20-line tier, flaky zero-hit exclusions are exact names with per-leg low exceptions, TreeView drift winner selection is normalised over compared pixels, template derivation pins the RevitAPI loader-failure count, enumeration guards assert non-empty corpora, and the harvest guards fail closed on missing pins and single-leg snapshot actuals. No breaking changes; no API or XAML changes are required.

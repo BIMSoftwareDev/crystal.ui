@@ -593,8 +593,14 @@ public class LocalizationTests
         // whose key stays behind (or a typo) fails here instead of rotting in 21 files.
         var source = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Localization", "CrystalStrings.cs"));
         var literals = new HashSet<string>(StringComparer.Ordinal);
-        foreach (Match match in Regex.Matches(source, "Get\\(\"([^\"]+)\\)"))
-            literals.Add(match.Groups[1].Value);
+        var at = 0;
+        while ((at = source.IndexOf("Get(\"", at, StringComparison.Ordinal)) >= 0)
+        {
+            at += 5;
+            var end = source.IndexOf('"', at);
+            literals.Add(source.Substring(at, end - at));
+            at = end + 1;
+        }
         var neutralKeys = ReadResx("Strings.resx").Keys.ToHashSet(StringComparer.Ordinal);
         Assert.True(literals.SetEquals(neutralKeys),
             "Get literals vs neutral resx keys differ. Only in literals: " + string.Join(", ", literals.Except(neutralKeys))

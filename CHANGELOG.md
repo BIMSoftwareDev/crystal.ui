@@ -19,6 +19,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Analyzer pin checked against the nuget.org flat-container index on 2026-12-29: `Microsoft.VisualStudio.Threading.Analyzers` latest remains 18.13.4; the pin is unchanged.
 - Localized READMEs retain their 1.x target-framework wording pending a translation pass; the English README and `docs/SEMVER.md` are canonical for 2.0.0 (language-neutral TFM tokens were updated in place).
 
+- Tag `v2.0.0` points at `a4b6bf9`, the PERF re-record commit on top of the SBOM pin fix `815ac65`, the README heading fix `d1460fa`, Release `c0ab9e8` and the fixture advance `f5cc480` (tag attempts 1-3 were deleted unpublished and recreated at fix commits; see AUDIT round21 section 5, phase 2 entry); it was not moved after publication.
+
 ## [1.44.1] — 2026-12-29
 
 ### Changed

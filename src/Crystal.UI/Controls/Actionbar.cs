@@ -246,13 +246,36 @@ namespace Crystal.UI.Controls
                 var format = SelectionStringFormat;
                 formattedText = string.IsNullOrEmpty(format)
                     ? SelectionCount.ToString(CultureInfo.CurrentCulture)
-                    : string.Format(CultureInfo.CurrentCulture, format, SelectionCount);
+                    : FormatSelectionText(format);
             }
 
             FormattedSelectionText = formattedText;
             HasSelectionText = !HasHeader && !string.IsNullOrEmpty(formattedText);
             HasStatusSection = ShowCloseButton || HasHeader || HasSelectionText;
         }
+
+        // Round-21 F21-I18N-05: a malformed consumer SelectionStringFormat must not throw out of
+        // every selection-count change (mirrors ProgressControl.FormatPercentage, round-12
+        // F12-CMP-15): trace once per distinct bad format and fall back to the localized default.
+        private string FormatSelectionText(string format)
+        {
+            try
+            {
+                return string.Format(CultureInfo.CurrentCulture, format, SelectionCount);
+            }
+            catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException)
+            {
+                if (!string.Equals(_badSelectionFormat, format, StringComparison.Ordinal))
+                {
+                    _badSelectionFormat = format;
+                    System.Diagnostics.Trace.TraceWarning($"Crystal.UI: SelectionStringFormat '{format}' is invalid ({ex.Message}); falling back to the localized selection format.");
+                }
+
+                return string.Format(CultureInfo.CurrentCulture, CrystalStrings.ActionbarSelectionFormat, SelectionCount);
+            }
+        }
+
+        private string? _badSelectionFormat;
 
         private void ApplyOpenVisualState(bool isOpen, bool animate)
         {

@@ -497,12 +497,30 @@ public class LocalizationTests
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
                 Assert.Equal("Şifreyi göster", CrystalStrings.PasswordBoxShowPassword);
                 Assert.Equal("Şifreyi gizle", CrystalStrings.PasswordBoxHidePassword);
+
+                // Round-21 F21-I18N-01: the selection line stays number-invariant for a count of 1
+                // in the eight reworded satellites (plural participles read wrong for one item).
+                AssertSelectionFormat("es-ES", "Selección: {0}");
+                AssertSelectionFormat("it-IT", "Selezione: {0}");
+                AssertSelectionFormat("pt-PT", "Seleção: {0}");
+                AssertSelectionFormat("pt-BR", "Seleção: {0}");
+                AssertSelectionFormat("tr-TR", "Seçim: {0}");
+                AssertSelectionFormat("da-DK", "Valg: {0}");
+                AssertSelectionFormat("nb-NO", "Valg: {0}");
+                AssertSelectionFormat("sv-SE", "Val: {0}");
             }
             finally
             {
                 CultureInfo.CurrentUICulture = previousUiCulture;
             }
         });
+    }
+
+    private static void AssertSelectionFormat(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        Assert.Equal(expected, CrystalStrings.ActionbarSelectionFormat);
+        Assert.Equal(expected.Replace("{0}", "1"), string.Format(CultureInfo.CurrentCulture, CrystalStrings.ActionbarSelectionFormat, 1));
     }
 
     [Fact]
@@ -568,6 +586,22 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void CrystalStrings_get_literals_match_the_neutral_resx_keys()
+    {
+        // Round-21 F21-I18N-03: every Get("...") literal in CrystalStrings.cs is a neutral resx
+        // key and every neutral key is read by exactly one literal, so a removed accessor
+        // whose key stays behind (or a typo) fails here instead of rotting in 21 files.
+        var source = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Localization", "CrystalStrings.cs"));
+        var literals = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(source, "Get\\(\"([^\"]+)\\)"))
+            literals.Add(match.Groups[1].Value);
+        var neutralKeys = ReadResx("Strings.resx").Keys.ToHashSet(StringComparer.Ordinal);
+        Assert.True(literals.SetEquals(neutralKeys),
+            "Get literals vs neutral resx keys differ. Only in literals: " + string.Join(", ", literals.Except(neutralKeys))
+            + ". Only in resx: " + string.Join(", ", neutralKeys.Except(literals)));
+    }
+
+    [Fact]
     public void Window_caption_names_come_from_the_localized_strings()
     {
         // The shipped template binds every caption name via x:Static CrystalStrings (round-7
@@ -585,7 +619,6 @@ public class LocalizationTests
         {
             "{Binding Label}",
             "{TemplateBinding CloseButtonToolTip}",
-            "{TemplateBinding ToggleAutomationName}",
         };
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(RepoPaths.ThemesDir, "*.xaml", SearchOption.AllDirectories))

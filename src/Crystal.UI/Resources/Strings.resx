@@ -60,6 +60,7 @@
   </resheader>
   <data name="Actionbar.SelectionFormat" xml:space="preserve">
     <value>Selected: {0}</value>
+    <comment>Actionbar selection status line. {0} is the selected item count; keep the wording number-invariant so a count of 1 reads correctly (round-21 F21-I18N-01).</comment>
   </data>
   <data name="Actionbar.CloseButtonToolTip" xml:space="preserve">
     <value>Clear selection (Esc)</value>
@@ -75,6 +76,7 @@
   </data>
   <data name="Banner.NameFormat" xml:space="preserve">
     <value>{0}: {1}</value>
+    <comment>Joins the banner header ({0}) and banner content ({1}) into the single automation name announced for the banner.</comment>
   </data>
   <data name="Dialog.Accept" xml:space="preserve">
     <value>Accept</value>
@@ -129,6 +131,7 @@
   </data>
   <data name="Snackbar.Dismiss" xml:space="preserve">
     <value>Dismiss</value>
+    <comment>Retained only for resx parity with the obsolete CrystalStrings.SnackbarDismiss property; no shipped control reads this key. Remove together with the property in 2.0 (round-21 F21-I18N-04).</comment>
   </data>
   <data name="Tab.CloseTab" xml:space="preserve">
     <value>Close tab</value>
@@ -164,8 +167,12 @@
     <value>Search</value>
   </data>
   <data name="Snackbar.CloseCommand" xml:space="preserve"><value>Close snackbar</value></data>
-  <data name="Navigation.RailItem" xml:space="preserve"><value>Navigation item {0} of {1}</value></data>
+  <data name="Navigation.RailItem" xml:space="preserve">
+    <value>Navigation item {0} of {1}</value>
+    <comment>Fallback automation name for a navigation rail item: {0} is the 1-based item index and {1} is the total item count.</comment>
+  </data>
   <data name="TextBox.CharacterCounterFormat" xml:space="preserve">
     <value>{0} / {1}</value>
+    <comment>Character counter: {0} is the current text length and {1} is the maximum length, shown as current / maximum.</comment>
   </data>
 </root>

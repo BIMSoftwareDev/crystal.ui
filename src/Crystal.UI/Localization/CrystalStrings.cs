@@ -8,6 +8,9 @@ namespace Crystal.UI.Localization;
 /// the other 20 supported languages are supplied by <c>Strings.&lt;culture&gt;.resx</c> satellites.
 /// The language is chosen from <see cref="CultureInfo.CurrentUICulture"/>; if you override
 /// the language in the application, the strings are picked up on the next read of a property.
+/// Numbers, percents, dates and search folding follow <see cref="CultureInfo.CurrentCulture"/>
+/// (or the binding culture), so set CurrentCulture to the same culture for a single-locale UI;
+/// see docs/LOCALIZATION.md, Choosing the language (round-21 F21-I18N-02).
 /// Values already captured into a template or a coerced dependency-property default are not
 /// re-read on an idle culture switch (round-14 accepted freeze; see docs/LOCALIZATION.md).
 /// </summary>
@@ -56,7 +59,7 @@ public static class CrystalStrings
     /// <summary>Text shown when the filter found no items.</summary>
     public static string ComboBoxNotFoundText => Get("ComboBox.NotFoundText");
 
-    /// <summary>Confirm button of the dialog ("OK").</summary>
+    /// <summary>Confirm button of the dialog ("Accept").</summary>
     public static string DialogAccept => Get("Dialog.Accept");
 
     /// <summary>Gets the same string as <see cref="DialogAccept"/> (obsolete alias, removal in 2.0).</summary>

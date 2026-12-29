@@ -231,6 +231,19 @@ public class Slice21NumericValidationTests
     }
 
     [Fact]
+    public void Actionbar_malformed_selection_format_falls_back_to_the_localized_default()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-21 F21-I18N-05: a consumer format with an out-of-range placeholder must not
+            // throw out of the selection-count change; it traces once and uses the localized line.
+            var actionbar = new Actionbar { SelectionStringFormat = "{1}" };
+            actionbar.SelectionCount = 2;
+            Assert.Equal("Selected: 2", actionbar.FormattedSelectionText);
+        });
+    }
+
+    [Fact]
     public void DrawerHost_unload_advances_animation_tokens()
     {
         StaRunner.Run(() =>

@@ -4212,10 +4212,10 @@ type Crystal.UI.Controls.Snackbar :: class [attr: ContentProperty("Message"); Te
   field static readonly System.Windows.DependencyProperty IsAnimationEnabledProperty = default true
   field static readonly System.Windows.DependencyProperty IsClosableProperty = default false
   field static readonly System.Windows.DependencyProperty KindProperty = default 0
-  field static readonly System.Windows.DependencyProperty MaxToastWidthProperty = default 420
+  field static readonly System.Windows.DependencyProperty MaxToastWidthProperty = default 420 [dp: coerce=Crystal.UI.Controls.Snackbar.CoerceMaxToastWidth]
   field static readonly System.Windows.DependencyProperty MessageProperty = default null
   field static readonly System.Windows.DependencyProperty MessageQueueProperty = default null [dp: changed=Crystal.UI.Controls.Snackbar.OnMessageQueueChanged]
-  field static readonly System.Windows.DependencyProperty MinToastWidthProperty = default 280
+  field static readonly System.Windows.DependencyProperty MinToastWidthProperty = default 280 [dp: coerce=Crystal.UI.Controls.Snackbar.CoerceMinToastWidth]
   field static readonly System.Windows.DependencyProperty OpacityEasingProperty = default null
   field static readonly System.Windows.DependencyProperty PlacementProperty = default 0
   field static readonly System.Windows.DependencyProperty ShowIconProperty = default true

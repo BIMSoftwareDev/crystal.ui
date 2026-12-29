@@ -562,8 +562,14 @@ public class Slice21InputFocusTests
                 Assert.False(string.IsNullOrEmpty(formatted));
 
                 bar.SelectionCount = 0; // queues the DataBind-deferred clear
-                window.Content = null;  // unload before the tick dispatches
-                StaRunner.PumpUntil(() => !bar.IsLoaded, "the actionbar unloaded");
+                // Round-22 F22-ARCH-08: drive the unload handler synchronously
+                // (queue-vs-unload dispatcher ordering is not the contract under
+                // test; the version bump in OnUnloaded is).
+                var versionField = typeof(Actionbar).GetField("_animationVersion", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(versionField);
+                var versionBefore = (int)versionField!.GetValue(bar)!;
+                bar.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+                Assert.Equal(versionBefore + 1, (int)versionField.GetValue(bar)!);
                 StaRunner.PumpBackgroundPasses(3);
 
                 // Round-22 F22-ARCH-08: the queued tick exits on its version check

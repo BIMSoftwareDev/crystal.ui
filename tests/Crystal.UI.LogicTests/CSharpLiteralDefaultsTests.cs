@@ -61,7 +61,7 @@ public sealed class CSharpLiteralDefaultsTests
         // Round-22 F22-DSGN-01 expression-shaped kinds join the same census:
         // TimeSpan ctor DP defaults (ShadowAssist 180), bare-double SpinDuration
         // defaults in seconds (PackIcon/PackIconContainer 1.0 = 1000 ms) and the
-        // ToolTipAssist Math.Max close floor (60 ms).
+        // ToolTipAssist Math.Max close floor (60 ms) and the SnackbarHelper milliseconds clamp (0).
         var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
@@ -211,6 +211,7 @@ public sealed class CSharpLiteralDefaultsTests
         "ShadowAssist.cs=180",
         "Snackbar.Animation.cs=250",
         "Snackbar.Animation.cs=250",
+        "SnackbarHelper.cs=0",
         "SnackbarMessageQueue.Processing.cs=2000",
         "SnackbarMessageQueue.cs=1000",
         "SnackbarMessageQueue.cs=3500",

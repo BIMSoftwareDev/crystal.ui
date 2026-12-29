@@ -15,6 +15,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Two deferred decisions are now recorded with review dates instead of expiring silently: the template localization scaffold stays deferred past 2.0 (next review at the first localized consumer request or 2027-12-31), and package signing is revisited on 2027-06-28 or dropped from the roadmap (round-22 F22-PM-07).
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.0.4` points at `5872a19`, the Release commit on top of slice `3eb61f1` (see AUDIT round22 section 5, 22-D entry); it was not moved after publication.
+
 ## [2.0.3] — 2026-12-29
 
 ### Fixed

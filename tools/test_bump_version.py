@@ -503,15 +503,36 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_required(24, _today))
         self.assertTrue(bv._trigger_required(25, _today))
         self.assertTrue(bv._trigger_required(3, bv.datetime.date(2027, 6, 28)))
-        _line = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
+        _line = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
         self.assertTrue(bv._trigger_review_ok(_line, "1.42.0", _today))
         self.assertFalse(bv._trigger_review_ok("", "1.42.0", _today))
-        _future = "- **Trigger review** " + chr(8212) + " reviewed 2027-01-01: future-dated until 1.43.0\n"
+        _future = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2027-01-01: future-dated until 1.43.0\n"
         self.assertFalse(bv._trigger_review_ok(_future, "1.42.0", _today))
-        _lapsed = "- **Trigger review** " + chr(8212) + " reviewed 2026-01-01: lapsed until 2026-06-01\n"
+        _lapsed = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-01-01: lapsed until 2026-06-01\n"
         self.assertFalse(bv._trigger_review_ok(_lapsed, "1.42.0", _today))
-        _wrong = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: wrong horizon until 1.44.0\n"
+        _wrong = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: wrong horizon until 1.44.0\n"
         self.assertFalse(bv._trigger_review_ok(_wrong, "1.42.0", _today))
+        _unlabelled = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_unlabelled, "1.42.0", _today))
+        _other = "- **Trigger review for 1.41.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.42.0\n"
+        self.assertFalse(bv._trigger_review_ok(_other, "1.42.0", _today))
+
+    def test_patch_justification_helper(self):
+        # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
+        self.assertTrue(bv._patch_justification_ok('- Fixed a crash in the loader.'))
+        self.assertTrue(bv._patch_justification_ok('- Radius now rejects at set time, restoring the documented behavior.'))
+        self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time.'))
+        self.assertFalse(bv._patch_justification_ok('- The setter no longer throws; it falls back silently.'))
+        self.assertTrue(bv._patch_justification_ok('- The setter no longer throws and now uses the documented fallback.'))
+
+    def test_current_record_helpers(self):
+        # Round-22 F22-PM-04: current-train summary format + analyzer record presence.
+        self.assertTrue(bv._current_summary_ok(b'Plain paragraph summary text here.\n'))
+        self.assertFalse(bv._current_summary_ok(b'# Crystal.UI 2.1.0\n\nBody text.\n'))
+        self.assertFalse(bv._current_summary_ok(bytes([0xEF, 0xBB, 0xBF]) + b'Plain paragraph summary text here.\n'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.'))
+        self.assertFalse(bv._analyzer_record_ok('- Fixed a crash in the loader.'))
 
     def test_gate_totals_problems(self):
         # Round-20 F20-OPS-02 + round-21 F21-QA-04/F21-OPS-01: literals must equal
@@ -772,7 +793,7 @@ class CheckEndToEndTests(unittest.TestCase):
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + waiver + text[line_end:]
-        trigger = '- **Trigger review** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.2.0.\n'
+        trigger = '- **Trigger review for 2.1.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.2.0.\n'
         at = text.index(waiver)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + trigger + text[line_end:]
@@ -787,10 +808,10 @@ class CheckEndToEndTests(unittest.TestCase):
         mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
-        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests.\n', 1)
+        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n', 1)
         changelog.write_text(ctext, encoding='utf-8')
         subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.1.0'], cwd=dest, check=True, capture_output=True, text=True)
-        (dest / 'docs/releases/2.1.0.md').write_text('# Crystal.UI 2.1.0\n\nFixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
+        (dest / 'docs/releases/2.1.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', 'fixture 2.1.0')
         # Simulate the PERF re-record a real train lands before its release

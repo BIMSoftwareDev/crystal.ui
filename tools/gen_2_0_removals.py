@@ -90,10 +90,9 @@ def generate(snapshot_text: str, deprecation_versions=None) -> str:
         "",
         "## Support transition at 2.0",
         "",
-        "When 2.0.0 ships, support moves to 2.x. The final 1.x release receives security",
-        "fixes only for a 90-day overlap after 2.0.0 and is unsupported afterwards -",
-        "upgrade or vendor the 1.x sources. The exact transition date is published with",
-        "the first 2.0 release candidate.",
+        "2.0.0 shipped on 2026-12-29; support moved to 2.x. The final 1.x release receives",
+        "security fixes only until 2027-03-29 (90 days after 2.0.0) and is unsupported",
+        "afterwards - upgrade or vendor the 1.x sources (1.44.1).",
         "",
         f"## Inventory ({len(entries)} entries)",
     ]

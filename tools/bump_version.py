@@ -659,10 +659,12 @@ def _trigger_required(cur_count: int, today) -> bool:
 
 
 def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
-    """Dated trigger-review record validated like a waiver (round-20 F20-PM-02):
-    '- **Trigger review** <em-dash> reviewed YYYY-MM-DD: <reason> until <next MINOR
-    or a date within 366 days>', real non-future date, expiry not lapsed."""
-    _m = re.search(r"^- \*\*Trigger review\*\* " + chr(8212) + r" reviewed (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
+    """Dated, train-labelled trigger-review record validated like a waiver
+    (round-20 F20-PM-02, per-train labelled round-22 F22-PM-05):
+    '- **Trigger review for X.Y.0** <em-dash> reviewed YYYY-MM-DD: <reason> until
+    <next MINOR or a date within 366 days>', real non-future date, expiry not
+    lapsed. An unlabelled or other-train line never satisfies the current train."""
+    _m = re.search(r"^- \*\*Trigger review for " + re.escape(cur_name) + r"\*\* " + chr(8212) + r" reviewed (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
     if not _m:
         return False
     try:
@@ -682,6 +684,33 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     except ValueError:
         return False
     return _reviewed <= _exp_date <= _reviewed + datetime.timedelta(days=366) and _current_expiry_ok(_exp.group(1), today)
+
+
+def _patch_justification_ok(section: str) -> bool:
+    """PATCH citation duty (round-22 F22-PM-03): a PATCH CHANGELOG section carrying
+    set-time rejection or throw wording must name the documented behavior it
+    restores (the word "documented"); quiet PATCH sections pass unchecked."""
+    _low = section.lower()
+    _trig = ("rejects at set time", "rejected at set time", "rejection at set time",
+             "no longer throws", "now throws", "starts throwing", "stops throwing")
+    if not any(_t in _low for _t in _trig):
+        return True
+    return "documented" in _low
+
+
+def _analyzer_record_ok(section: str) -> bool:
+    """Current-train analyzer-pin record (round-22 F22-PM-04): the section must
+    record the pin check outcome. Shipped 2.0.1-2.0.3 sections used the
+    "verified" wording; both record forms satisfy the gate."""
+    return re.search(r"Analyzer pin (checked|verified)", section) is not None
+
+
+def _current_summary_ok(raw: bytes) -> bool:
+    """Current-train summary format (round-22 F22-PM-04): a plain paragraph with
+    no heading and no BOM. Historical files stand as shipped."""
+    if raw.startswith(bytes([0xEF, 0xBB, 0xBF])):
+        return False
+    return not raw.decode("utf-8-sig", errors="replace").lstrip().startswith("#")
 
 
 def _gate_totals_problems(root) -> list:
@@ -1342,7 +1371,7 @@ def check() -> int:
         if (_verbs.get((_cur[0], _cur[1])) == "re-forgiven"
                 and _trigger_required(_cur_count, _dt.date.today())
                 and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
-            print(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated trigger review '- **Trigger review** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
+            print(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
             ok = False
 
     for _problem in _gate_totals_problems(ROOT):
@@ -1376,6 +1405,18 @@ def check() -> int:
         summary_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
         if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
             print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
+            ok = False
+        if dated and summary_path.exists() and not _current_summary_ok(summary_path.read_bytes()):
+            print(f"docs/releases/{distinct[0]}.md must be a plain paragraph with no heading and no BOM (round-22 F22-PM-04) — the headed/BOM formats stand only in pre-1.43.5 files as shipped")
+            ok = False
+
+        _cur_section = section(changelog, f"## [{distinct[0]}]")
+        if dated and not _analyzer_record_ok(_cur_section):
+            print(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
+            ok = False
+        _cur_parts = distinct[0].split(".")
+        if dated and len(_cur_parts) == 3 and _cur_parts[2] != "0" and not _patch_justification_ok(_cur_section):
+            print(f"CHANGELOG.md section for [{distinct[0]}] is a PATCH carrying set-time rejection or throw wording without naming the documented behavior it restores (round-22 F22-PM-03): add the documented-behavior citation or bump MINOR")
             ok = False
 
     # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14

@@ -35,7 +35,7 @@ While the major version is `2.x`, breaking changes land only in a MAJOR release;
 The support window is stated in [.github/SUPPORT.md](../.github/SUPPORT.md) (mirrored in `SECURITY.md`
 and `docs/ROADMAP.md`): only the newest release line is supported (2.x since 2.0.0), with no calendar window and no
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
-how long a release is maintained. Since 2.0.0 (2026-12-29) support is 2.x: the final 1.x release (1.44.1) receives security fixes only for a 90-day overlap and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
+how long a release is maintained. Since 2.0.0 (2026-12-29) support is 2.x: the final 1.x release (1.44.1) receives security fixes only until 2027-03-29 (90 days after 2.0.0) and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
 
 **One version train for library + templates.** The library package and the `Crystal.UI.Templates`
 package share a single version: the tag, both csproj `<Version>` values and the template's library
@@ -97,8 +97,8 @@ As of 2.0.0 the package ships a single `net10.0-windows` asset, for Revit 2025.5
 2027 hosts (all on .NET 10) and plain .NET 10 desktop applications. The `net48` (Revit 2024)
 and `net8.0-windows` (base Revit 2025/2026) assets deprecated in 1.44.1 were removed in 2.0.0.
 Consumers pinned to `net48` or `net8.0-windows` (older Revit hosts or .NET Framework / .NET 8
-desktop applications) stay on the 1.x line, which remains the maintenance line for critical
-fixes; see the support-transition notes in `docs/2.0-REMOVALS.md`.
+desktop applications) stay on the final 1.x release (1.44.1), which receives security fixes only
+until 2027-03-29 and no fixes afterwards — vendor that release if your host cannot move; see the support-transition notes in `docs/2.0-REMOVALS.md`.
 
 ## No-regression discipline
 

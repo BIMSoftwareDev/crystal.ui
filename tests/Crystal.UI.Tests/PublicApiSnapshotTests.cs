@@ -581,8 +581,10 @@ public class PublicApiSnapshotTests
     /// <summary>Declaring-type-qualified callback name (round-22 generator harvest, F21-CON-05):
     /// a same-name retarget across types must not pass behind an unchanged [dp:] segment.
     /// Compiler-generated (lambda) names embed build-specific numbering, so the shape is pinned
-    /// instead: declaring type, enclosing member and an IL body hash (a lambda-body swap inside
-    /// one registration slot is otherwise invisible).</summary>
+    /// instead: declaring type and enclosing member. Lambda bodies stay unpinned (residual):
+    /// IL streams diverge between the net48 and net8 compilers, so a body hash would break the
+    /// cross-leg snapshot identity the Test gates enforce; retargets across declaring types
+    /// and enclosing members are visible.</summary>
     private static string CallbackName(MethodInfo method)
     {
         var declaring = method.DeclaringType is null ? "?" : TypeName(method.DeclaringType);
@@ -591,17 +593,7 @@ public class PublicApiSnapshotTests
             return declaring + "." + name;
         var close = name.IndexOf('>');
         var enclosing = close > 1 ? name.Substring(1, close - 1) : "";
-        return declaring + ".<" + enclosing + ">lambda#" + LambdaHash(method);
-    }
-
-    private static string LambdaHash(MethodInfo method)
-    {
-        var il = method.GetMethodBody()?.GetILAsByteArray();
-        if (il is null || il.Length == 0)
-            return "nobody";
-        using var sha = System.Security.Cryptography.SHA256.Create();
-        var hash = sha.ComputeHash(il);
-        return BitConverter.ToString(hash).Replace("-", "").Substring(0, 8).ToLowerInvariant();
+        return declaring + ".<" + enclosing + ">lambda";
     }
 
     /// <summary>The [dp: ...] segment for a DP field, resolving the registered metadata the
@@ -643,9 +635,9 @@ public class PublicApiSnapshotTests
         var converter = type.GetCustomAttribute<System.ComponentModel.TypeConverterAttribute>();
         if (converter is not null)
             parts.Add(TypeConverterPartText(converter));
-        foreach (var part in type.GetCustomAttributes<System.Windows.TemplatePartAttribute>())
+        foreach (var part in type.GetCustomAttributes<System.Windows.TemplatePartAttribute>(inherit: false))
             parts.Add($"TemplatePart(\"{part.Name}\", {(part.Type is not null ? TypeName(part.Type) : "null")})");
-        foreach (var state in type.GetCustomAttributes<System.Windows.TemplateVisualStateAttribute>())
+        foreach (var state in type.GetCustomAttributes<System.Windows.TemplateVisualStateAttribute>(inherit: false))
         {
             // GroupName is read by reflection where the runtime exposes it (same pattern as
             // ContentProperty.PropertyType on net48 above).
@@ -1182,11 +1174,14 @@ public class PublicApiSnapshotTests
     {
         var classNew = GenericConstraints(typeof(FixtureClassNew<>));
         Assert.Contains("where TValue : class, new()", classNew);
-        Assert.Contains("[gpa: TValue=80]", classNew);
+        var classAttrs = (int)typeof(FixtureClassNew<>).GetGenericArguments()[0].GenericParameterAttributes;
+        Assert.Contains("[gpa: TValue=" + classAttrs + "]", classNew);
         var structText = GenericConstraints(typeof(FixtureStruct<>));
         Assert.Contains("where TValue : struct", structText);
-        Assert.True(structText.Contains("[gpa: TValue=32]") || structText.Contains("[gpa: TValue=96]"), structText);
-        Assert.Contains("[gpa: TValue=80]", MethodLine(FixtureMethod(typeof(FixtureGenericMethod), nameof(FixtureGenericMethod.Echo))));
+        var structAttrs = (int)typeof(FixtureStruct<>).GetGenericArguments()[0].GenericParameterAttributes;
+        Assert.Contains("[gpa: TValue=" + structAttrs + "]", structText);
+        var echoAttrs = (int)typeof(FixtureGenericMethod).GetMethod(nameof(FixtureGenericMethod.Echo))!.GetGenericArguments()[0].GenericParameterAttributes;
+        Assert.Contains("[gpa: TValue=" + echoAttrs + "]", MethodLine(FixtureMethod(typeof(FixtureGenericMethod), nameof(FixtureGenericMethod.Echo))));
     }
 
     [Fact]

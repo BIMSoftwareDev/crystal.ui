@@ -14,6 +14,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - The PERF currency gate now scopes ci.yml pattern lines to the Test and Test gates jobs (with matrix patterns narrowed to matrix.tfm/matrix.short): prose edits elsewhere in the workflow no longer invalidate a recording (round-22 F22-PERF-04).
 - Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.0.3` points at `4673961`, the Release commit on top of the PERF re-record `e9c0572` and slice `df1a4c3` (see AUDIT round22 section 5, 22-C entry); it was not moved after publication.
+
 ## [2.0.2] — 2026-12-29
 
 ### Fixed

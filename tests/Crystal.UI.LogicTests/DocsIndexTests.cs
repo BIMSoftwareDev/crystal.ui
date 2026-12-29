@@ -18,7 +18,7 @@ public sealed class DocsIndexTests
         var index = File.ReadAllText(Path.Combine(docsDir, "README.md"));
 
         var files = Directory.GetFiles(docsDir, "*.md");
-        Assert.True(files.Length == 35, $"docs/*.md count drift: {files.Length} files, pinned 35 - update the pin deliberately (round-21 F21-QA-08)");
+        Assert.True(files.Length == 36, $"docs/*.md count drift: {files.Length} files, pinned 36 - update the pin deliberately (round-21 F21-QA-08; round-22 audit doc)");
 
         foreach (var file in files)
         {

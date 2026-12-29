@@ -41,7 +41,7 @@ BannerLayout
 BannerSize
 BannerVariant
 BaseNavigationItem
-BooleanConverter<T>
+BooleanConverter
 Bottom
 CheckBoxContentPlacement
 CheckBoxSize

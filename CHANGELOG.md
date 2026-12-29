@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.43.2] — 2026-12-29
+
+### Fixed
+
+- Fixed: demo/sample/template truthfulness residuals (round-21 F21-UXW-01..10): the sample windows now present one computed clash universe (7 rows: 3 Critical / 4 Minor / 1 Resolved) in the search banner, the results chrome and the sample README instead of the stale 47-clash numbers; the results pairs and delta lines follow the rows actually shown, the delta no longer promises model writes, and opening a card on an empty filter is refused with feedback instead of showing the default C-012 card; the clash detail labels its assignee, due date and history as demo defaults, captions non-wall/pipe schematics as generic illustrative drawings, and keeps the header status tag in sync with the Resolution combo; the rules window carries its demo-only hint in the header and on the General tab; the template pane keeps its previous results until a successful search replaces them so cancel and failure really update nothing, labels itself a simulated stub from first load, and its README states the generated LangVersion 12.0 / .NET 8 SDK prerequisite; the demo ModelBrowser search expands the branches containing a match and Reset unchecks every node, the Menu bindings match the advertised gestures (Ctrl+B toggles Side panel, Shift+Q echoes Sign out, the Cut/Paste/Retry/Bold binds are gone), and the PackIcon, Colors and XamlDisplay open/copy actions report browser or clipboard failures instead of throwing or staying silent; no public API or theme changes.
+
 ## [1.43.1] — 2026-12-29
 
 ### Fixed

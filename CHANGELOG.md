@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.0.2] — 2026-12-29
+
+### Fixed
+
+- README and release docs now state the single `net10.0-windows` target honestly: the headline, badges and demo run command in all 12 READMEs (plus the generated NuGet README) dropped the removed .NET Framework 4.8 / .NET 8 claims, the localized Requirements, Key-features and Quick-start sections were retranslated to the 2.0.0 matrix, and RELEASE.md, SEMVER.md, EXECUTED-COVERAGE.md, LOCALIZATION.md and REVIT-PLUGIN.md no longer describe the retired three-leg world in the present tense (round-22 F22-DOCS-01..09, F22-I18N-01/02, F22-UP-02).
+- Sample previews and screenshots present the computed 7-clash universe (7 total / 3 Critical / 4 Minor / 1 Resolved) instead of the retired 47-clash one, the generated template README and `template.json` no longer advertise the removed `--net8` / `--revit2024` / `--net10` variants, and the demo Home screen states the .NET 10 target (round-22 F22-UXW-01/02/03).
+- Support pages (SUPPORT.md, SECURITY.md, ROADMAP.md, SEMVER.md) now state the post-2.0.0 support tense with the 2026-12-29 transition date; the 2.0.0 entry in MIGRATION.md gained per-cohort successor steps (hosts and SDK, template regeneration, DialogHost async methods, deleted converters and theme-key aliases, ExpanderAssist tokens, the removed `Snackbar.Dismiss` key).
+- Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.0.1] — 2026-12-29
 
 ### Fixed

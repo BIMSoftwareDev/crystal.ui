@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.43.5" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.44.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.44.0** — Snapshot completeness for template contracts: [TemplatePart]/[TemplateVisualState] attributes, member-level [TypeConverter] attributes, declaring-type-qualified DP callback names and the raw generic-parameter bitmask are now pinned in the public API snapshot; no API, XAML or theme keys change, and the richer snapshot is why this train is a MINOR.
 - **1.43.5** — process and documentation only (round-21 slice 21-I): no public API, snapshot or theme change; the release gate is stricter (historical summaries from 1.6.0, PERF golden counts, en-US license spelling) and the release checklist order changed (summary before the green check) — maintainers cutting releases should follow the current docs/RELEASE.md steps.
 - **1.43.4** — tooling and documentation only (round-21 F21-CON-01/02/04/06/07/08): no public API, snapshot or theme change; the release classifier is stricter (obsolete error flips break, segment appearance counts as an addition, header array-rank changes break), so a future train carrying such a diff as PATCH will now be refused by the gate and must bump MINOR.
 - **1.43.3** — localization wording only (round-21 F21-I18N-01..05): no public API or theme change; if you set a custom Actionbar SelectionStringFormat, note that a malformed format now falls back to the localized selection line with a trace warning instead of throwing on every selection change.

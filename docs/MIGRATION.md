@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.43.2" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.43.3" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **1.43.3** — localization wording only (round-21 F21-I18N-01..05): no public API or theme change; if you set a custom Actionbar SelectionStringFormat, note that a malformed format now falls back to the localized selection line with a trace warning instead of throwing on every selection change.
 - **1.43.2** — demo/sample/template truthfulness only (round-21 F21-UXW-01..10): no public API, theme or library behaviour change; if you generated a plugin from the template, refresh the pane files so a cancelled or failed re-search no longer clears the previous results and the pane captions itself as a simulated stub from first load.
 - **1.43.1** — Detection and measurement integrity (round 21-E): the PERF recorder replaces its report-only segment instead of compounding stale ones and refuses over-budget artifacts, the net48 Icons and theme-switch retained probes now hold a truly retained graph, the Cards allocation probe measures cold shadow masks, the per-class coverage floor folds generated state machines into outer classes at a 20-line tier, flaky zero-hit exclusions are exact names with per-leg low exceptions, TreeView drift winner selection is normalised over compared pixels, template derivation pins the RevitAPI loader-failure count, enumeration guards assert non-empty corpora, and the harvest guards fail closed on missing pins and single-leg snapshot actuals. No breaking changes; no API or XAML changes are required.
 - **1.43.0** — Accessibility announcements for validation errors and banner text: TextBox, PasswordBox and ComboBox validation errors now cycle through their Polite live region (staying silent while ShowValidationError hides the presenter), a default-open Banner cycles once on its first load, Banner and SnackbarMessage announcement restores prefer fresh binding values over captured strings, and the non-text contrast audit covers the Popover, Muted and Background.Inset surfaces; no API or XAML changes are required and consumers observe only the new screen-reader announcements (F21-A11Y-01, F21-A11Y-03, F21-A11Y-04, F21-A11Y-05, F21-ARCH-05).

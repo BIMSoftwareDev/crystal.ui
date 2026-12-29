@@ -783,17 +783,17 @@ class CheckEndToEndTests(unittest.TestCase):
             cls._git(dest, 'tag', f'v{_tree_version}')
         release = dest / 'docs/RELEASE.md'
         text = release.read_text(encoding='utf-8-sig')
-        stamp = '- **2.1.0** — reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 2.2.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #28 (since 1.19.0).\n'
+        stamp = '- **2.2.0** — reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 2.3.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #29 (since 1.19.0).\n'
         anchor = '- **1.37.0** — reviewed'
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + stamp + text[line_end:]
-        waiver = '- **Waiver for 2.1.0** — granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.1.0 train continues under this waiver until 2.2.0.\n'
+        waiver = '- **Waiver for 2.2.0** — granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.2.0 train continues under this waiver until 2.3.0.\n'
         anchor = '- **Waiver for 1.37.0** — granted'
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + waiver + text[line_end:]
-        trigger = '- **Trigger review for 2.1.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.2.0.\n'
+        trigger = '- **Trigger review for 2.2.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.3.0.\n'
         at = text.index(waiver)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + trigger + text[line_end:]
@@ -802,7 +802,7 @@ class CheckEndToEndTests(unittest.TestCase):
         release.write_text(text, encoding='utf-8')
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
-        bullet = '- **2.1.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
+        bullet = '- **2.2.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
         head_at = mtext.lower().index('what each release changed')
         midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
         mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
@@ -810,10 +810,10 @@ class CheckEndToEndTests(unittest.TestCase):
         ctext = changelog.read_text(encoding='utf-8-sig')
         ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n', 1)
         changelog.write_text(ctext, encoding='utf-8')
-        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.1.0'], cwd=dest, check=True, capture_output=True, text=True)
-        (dest / 'docs/releases/2.1.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
+        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.2.0'], cwd=dest, check=True, capture_output=True, text=True)
+        (dest / 'docs/releases/2.2.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
-        cls._git(dest, 'commit', '-m', 'fixture 2.1.0')
+        cls._git(dest, 'commit', '-m', 'fixture 2.2.0')
         # Simulate the PERF re-record a real train lands before its release
         # commit (round-20 F20-PERF-06): the fake bump rewrites Demo/sample
         # version pins, and those projects count as measurement inputs now,
@@ -847,11 +847,11 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')
         rel = root / 'docs/RELEASE.md'
-        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 2.1.0**')]
+        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 2.2.0**')]
         rel.write_text('\n'.join(kept) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Waiver for 2.1.0', result.stdout + result.stderr)
+        self.assertIn('Waiver for 2.2.0', result.stdout + result.stderr)
 
     def test_missing_historical_summary_fails(self):
         # Round-21 F21-PM-04: deleting an older release summary must fail --check
@@ -865,7 +865,7 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_short_migration_bullet_fails(self):
         root = self._case_copy('shortmig')
         mig = root / 'docs/MIGRATION.md'
-        edited = [('- **2.1.0** ' + chr(8212) + ' short.') if l.startswith('- **2.1.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
+        edited = [('- **2.2.0** ' + chr(8212) + ' short.') if l.startswith('- **2.2.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
         mig.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
@@ -874,7 +874,7 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_undated_section_fails(self):
         root = self._case_copy('undated')
         changelog = root / 'CHANGELOG.md'
-        edited = [('## [2.1.0]') if l.startswith('## [2.1.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
+        edited = [('## [2.2.0]') if l.startswith('## [2.2.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
         changelog.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)

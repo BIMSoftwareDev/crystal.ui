@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.0.4" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.1.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.1.0** — Window/check-box size properties and Snackbar toast-width bounds now reject or reconcile invalid values at set time (see CHANGELOG); `MathOperation` remains shipped despite the 2.0.0 changelog listing (errata, removal deferred to next MAJOR). No removals or renames: upgrading is a plain version bump, but review any code that sets negative sizes or MinToastWidth above MaxToastWidth — those sets now throw or clamp.
 - **2.0.4** — Governance and support-policy only: no API, theme or package-shape changes. Consumers on the final 1.x release (1.44.1) should note the published support end date (security fixes until 2027-03-29, then vendor 1.44.1); projects maintaining their own release checklist can port the per-train trigger-review labels and the PATCH-justification check from `tools/bump_version.py`.
 - **2.0.3** — Measurement-integrity tooling only: no library API, theme or package-shape changes. If you maintain a fork or a release checklist of your own, port the recorder segment-consumption pattern and the job-scoped currency patterns from the tools in this repository; recorded PERF numbers are from run 52518398189 and remain warm-process minima under the same budgets.
 - **2.0.2** — Documentation and sample truthfulness only: no API, theme or package-shape changes. If you copy claims from the README, the demo Home screen or the sample previews into your own docs, re-check them against the single `net10.0-windows` target; generated plugins should refresh their README from a regenerated template, and custom `Strings` overrides are unaffected.

@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-29
+### Changed
+
+- Window and check-box sizes now reject negative and non-finite values at set time instead of silently collapsing in layout: `CrystalWindow.HeaderHeight` and the check-box indicator/thumb sizes throw `ArgumentException` for out-of-range sets, restoring the documented length semantics (non-negative device-independent pixels, with NaN-as-auto preserved only where the bound target carries it: window margins and indicator width/height) (round-22 F22-CMP-03).
+- `Snackbar.MinToastWidth` and `MaxToastWidth` are now reconciled at set time: setting Min above Max clamps Min to Max, and setting Max below Min raises Max to Min, so the documented bounds can no longer contradict each other (round-22 F22-CMP-04).
+- `SideNavigation` no longer raises WillSelect side-effects (event, command, callback) after the control unloads, and a selection queued before unload is dropped instead of processed on the detached host; `Actionbar` deferred status updates likewise no longer write status state after unload (round-22 F22-ARCH-07, F22-ARCH-08).
+- `PopupBox` now declares its `PopupStates` visual-state group (`IsOpen`/`IsClosed`) in the shipped template, so the `[TemplateVisualState]` contract its code goes to is honoured by the default template (open/close animation visuals are unchanged) (round-22 F22-CMP-02).
+- Errata: `MathOperation` was listed among the converter types removed in 2.0.0 but the enum itself was retained and remains shipped; its removal is deferred to the next MAJOR train, where the snapshot will drop it (round-22 F22-CMP-01).
+- The demo token showcase now references the generated radius keys that actually exist (`Crystal.Radius.2Xl`/`3Xl`/`4Xl`, `Crystal.Radius.Button.Xs`/`Button.Sm`), so its scale specimen rows render with their corners instead of squares (round-22 F22-DSGN-02).
+- Motion-literal pins now also cover expression-shaped defaults (TimeSpan-constructor and bare-double SpinDuration defaults and Math.Max floors), so a token retune cannot silently bypass the census (round-22 F22-DSGN-01).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
+
 ## [2.0.4] — 2026-12-29
 
 ### Changed

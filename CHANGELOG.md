@@ -17,6 +17,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
 
+- Tag `v2.1.0` points at `ed2e81b`, the Release commit on top of harvest `ea98879`, fix2 `8b216ff`, fix `91c9a83` and slice `8354863` (see AUDIT round22 section 5, 22-E entry); it was not moved after publication.
+
 ## [2.0.4] — 2026-12-29
 
 ### Changed

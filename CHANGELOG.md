@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.0.4] — 2026-12-29
+
+### Changed
+
+- The final 1.x release (1.44.1) now has a published end date: it receives security fixes only until 2027-03-29, after which 1.x is unsupported and host-captive consumers (Revit 2024, base Revit 2025.0-2025.4 / 2026.0-2026.4) should vendor 1.44.1; 2.x support is unchanged (round-22 F22-PM-02).
+- Release governance now records a dated decision instead of deferral boilerplate: the publish-or-pause trigger fired at train #25 (1.43.0) and the project enters PATCH-only mode on 2.0.x until the first nuget.org publish or a fresh dated owner decision; trigger-review lines are labelled by train and validated per train (round-22 F22-PM-01, F22-PM-05).
+- PATCH releases can no longer carry a set-time rejection or throw-behavior change without naming the documented behavior it restores: the release check enforces the citation, and 1.42.1/1.43.3 are dispositioned in the checklist errata without relabelling tagged releases (round-22 F22-PM-03).
+- Release-record conventions are now checker-enforced for the current train: the summary file must be a plain paragraph without a heading or BOM, and the CHANGELOG section must record the analyzer-pin check (round-22 F22-PM-04, F22-PM-06).
+- Two deferred decisions are now recorded with review dates instead of expiring silently: the template localization scaffold stays deferred past 2.0 (next review at the first localized consumer request or 2027-12-31), and package signing is revisited on 2027-06-28 or dropped from the roadmap (round-22 F22-PM-07).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.0.3] — 2026-12-29
 
 ### Fixed

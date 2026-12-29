@@ -12,7 +12,9 @@ namespace Crystal.UI.LogicTests;
 /// </summary>
 public sealed class Slice21DemoSampleTemplateTruthfulnessTests
 {
-    private static string Read(string rel) => File.ReadAllText(Path.Combine(RepoRoot(), rel));
+    // Normalise line endings: adjacency pins must survive a CRLF (Windows) checkout.
+    private static string Read(string rel)
+        => File.ReadAllText(Path.Combine(RepoRoot(), rel)).Replace("\r\n", "\n");
 
     [Fact]
     public void Sample_banner_and_readme_use_the_computed_universe()

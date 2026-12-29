@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Fixed: localization agreement and contract (round-21 F21-I18N-01..05): the Actionbar selection line is now number-invariant in the eight satellites that used plural participles (es/it/pt/pt-BR/tr/da/nb/sv now use noun labels, so a count of 1 reads correctly), pinned by count=1 spot checks in the eight cultures; a malformed consumer SelectionStringFormat no longer throws out of every selection-count change (it traces once per distinct bad format and falls back to the localized selection line, mirroring ProgressControl); the CrystalStrings facade summary now cross-references the set-both-cultures contract (strings follow CurrentUICulture, numbers/percents/dates and search folding follow CurrentCulture or the binding culture); a new bijection guard pins every Get literal in CrystalStrings.cs against the neutral resx key set and the dormant ToggleAutomationName caption-guard exemption is dropped (zero sites); the neutral resx carries translator comments on the four format keys and the retained Snackbar.Dismiss, and the DialogAccept summary now quotes the shipped Accept wording; no public API or theme changes.
 
+- Tag `v1.43.3` points at `d8794ab`, the Release commit; it was not moved after publication.
+
 ## [1.43.2] — 2026-12-29
 
 ### Fixed

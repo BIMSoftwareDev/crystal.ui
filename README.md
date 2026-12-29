@@ -70,7 +70,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 **Crystal UI (`Crystal XAML ToolKit`)** — a general-purpose UI kit for building modern corporate and desktop WPF applications. The library is designed around clean typography, well-measured spacing, a strict system of semantic color tokens and high visual tree performance on both classic **.NET Framework 4.8** and **.NET 8** and **.NET 10**.
 
 The repository contains three product projects (plus the test projects under `tests/` and the template package under `templates/`):
-- **`Crystal.UI`** — the main library of themes, tokens, markup extensions, Assist properties and controls (`net48`; `net8.0-windows`; `net10.0-windows`).
+- **`Crystal.UI`** — the main library of themes, tokens, markup extensions, Assist properties and controls (`net10.0-windows`).
 - **`Crystal.UI.Demo`** — an interactive demo application (a component catalogue with live theme and radius switching and XAML source viewing).
 - **`samples/CrystalClashRevitDemo`** — a sample of clash detection Revit plugin windows built on Crystal.UI (screenshots in `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -85,14 +85,14 @@ The repository contains three product projects (plus the test projects under `te
 - **Performance out of the box** — brush freezing (`po:Freeze="True"`), automatic generation of frozen `SolidColorBrush` objects for palettes and lazy caching of vector icon geometry.
 - **Lucide vector icons (`PackIcon`)** — a built-in icon set with size presets, the `{crystal:PackIcon}` markup extension, transforms (`Flip`, `Rotation`, hardware-backed `Spin`) and semantic backdrops `PackIconContainer`.
 - **A complete window infrastructure (`CrystalWindow`)** — a custom window with built-in slots for the system `Banner`, the `Snackbar` notification queue, an in-window `DialogHost` and the modal `CrystalDialog` / `CrystalErrorDialog` windows.
-- **Built for Revit plugins** — targets `net48` (Revit 2024), `net8.0-windows` (Revit 2025/2026) and `net10.0-windows` (Revit 2027 / .NET 10 hosts) from one package, ships a `dotnet new` Revit template, and themes panes and windows created by hand (`CrystalTheme` in `UserControl.Resources`; dialogs get the shared fallback theme).
+- **Built for Revit plugins** — targets `net10.0-windows` (Revit 2025.5+ / 2026.5+ / 2027 .NET 10 hosts) from one package, ships a `dotnet new` Revit template, and themes panes and windows created by hand (`CrystalTheme` in `UserControl.Resources`; dialogs get the shared fallback theme).
 - **High Contrast and 21 languages out of the box** — a third, system-color scheme that follows the Windows setting, and English-first UI strings with 20 satellite languages (see `docs/LOCALIZATION.md`).
 
 Why a fork? The upstream 1.0.0 was the theme core; this fork adds the Revit hosts, the High Contrast scheme, the localization, the template and the test gates above. Fit for Revit-plugin work, compared with the established toolkits:
 
 |  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
 | --- | --- | --- | --- | --- | --- |
-| Revit hosts (net48 + net8 + net10 presets) | yes | — | — | — | — |
+| Revit hosts (net10 presets) | yes | — | — | — | — |
 | Light / Dark / High Contrast schemes | yes | — | — | — | — |
 | 21 UI languages | yes | — | — | — | — |
 | `dotnet new` Revit plugin template | yes | — | — | — | — |
@@ -114,7 +114,7 @@ Why a fork? The upstream 1.0.0 was the theme core; this fork adds the Revit host
 > `BIMSoftwareDev.Crystal.UI.Templates` is unpublished the same way — see the template section of
 > `docs/REVIT-PLUGIN.md`.
 
-Install the `BIMSoftwareDev.Crystal.UI` package through the .NET CLI or the NuGet package manager (the target framework `net48` or `net8.0-windows` or `net10.0-windows` is picked automatically):
+Install the `BIMSoftwareDev.Crystal.UI` package through the .NET CLI or the NuGet package manager (the `net10.0-windows` target framework is picked automatically):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -291,12 +291,12 @@ HTML previews are in `docs/preview/composites`.
 ## Repository structure
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.LogicTests/    # plain-net10.0 logic tests (any OS, no WPF)
 ├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots
@@ -310,10 +310,8 @@ HTML previews are in `docs/preview/composites`.
 
 ### Using the package in an application
 - **OS:** Windows 10 / Windows 11 (or Windows Server with Desktop Experience support)
-- **Target framework:** `.NET Framework 4.8` or `.NET 8.0+` (`net8.0-windows`, `net10.0-windows`)
-- **Deprecation notice:** the `net48` and `net8.0-windows` assets are deprecated as of 1.44.1 and scheduled for removal in 2.0.0 (single `net10.0-windows` asset for Revit 2025.5+ / 2026.5+ / 2027); see `docs/SEMVER.md` (Target framework support). Projects that must stay on `net48`/`.NET 8` should pin the 1.x line.
-
-### Building the repository from source
+- **Target framework:** `.NET 10.0+` (`net10.0-windows`)
+- **Target framework change (2.0.0):** the `net48` and `net8.0-windows` assets were removed in 2.0.0; the package ships a single `net10.0-windows` asset for Revit 2025.5+ / 2026.5+ / 2027 hosts. Consumers on older hosts stay on the 1.x line.
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**
 - **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100; builds net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (net48 target). Running the net8.0-windows tests locally needs the .NET 8 runtime
 

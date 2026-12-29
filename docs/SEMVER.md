@@ -93,13 +93,12 @@ note, maintainer-approved MINOR) — and only this once; the next major stays re
 
 ## Target framework support
 
-The 1.x line ships `net48`, `net8.0-windows` and `net10.0-windows` assets. Support for the
-`net48` and `net8.0-windows` assets is **deprecated as of 1.44.1** and they are scheduled for
-removal in the next major (2.0.0), which will ship a single `net10.0-windows` asset for
-Revit 2025.5+ / 2026.5+ / 2027 hosts. Until 2.0.0 the deprecated assets receive no new features
-(critical fixes only). Consumers pinned to `net48` or `net8.0-windows` (older Revit hosts or
-.NET Framework / .NET 8 desktop applications) should stay on the 1.x line; the 1.x line remains
-the maintenance line for them after 2.0.0 ships.
+As of 2.0.0 the package ships a single `net10.0-windows` asset, for Revit 2025.5+ / 2026.5+ /
+2027 hosts (all on .NET 10) and plain .NET 10 desktop applications. The `net48` (Revit 2024)
+and `net8.0-windows` (base Revit 2025/2026) assets deprecated in 1.44.1 were removed in 2.0.0.
+Consumers pinned to `net48` or `net8.0-windows` (older Revit hosts or .NET Framework / .NET 8
+desktop applications) stay on the 1.x line, which remains the maintenance line for critical
+fixes; see the support-transition notes in `docs/2.0-REMOVALS.md`.
 
 ## No-regression discipline
 

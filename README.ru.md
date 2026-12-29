@@ -63,7 +63,7 @@
 **Crystal UI (`Crystal XAML ToolKit`)** — универсальный UI-набор для построения современных корпоративных и десктопных WPF-приложений. Библиотека построена вокруг чистой типографики, выверенных отступов, строгой системы семантических цветовых токенов и высокой производительности визуального дерева как на классическом **.NET Framework 4.8**, так и на **.NET 8** и **.NET 10**.
 
 В репозитории три продуктовых проекта (плюс тестовые проекты в `tests/` и пакет шаблона в `templates/`):
-- **`Crystal.UI`** — основная библиотека тем, токенов, markup-расширений, свойств `*Assist` и контролов (`net48`; `net8.0-windows`; `net10.0-windows`).
+- **`Crystal.UI`** — основная библиотека тем, токенов, markup-расширений, свойств `*Assist` и контролов (`net10.0-windows`).
 - **`Crystal.UI.Demo`** — интерактивное демо-приложение (каталог компонентов с живым переключением темы и радиуса и просмотром XAML-исходников).
 - **`samples/CrystalClashRevitDemo`** — пример окон плагина Revit для поиска коллизий, собранный на Crystal.UI (скриншоты в `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -85,7 +85,7 @@
 
 |  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
 | --- | --- | --- | --- | --- | --- |
-| Хосты Revit (пресеты net48 + net8 + net10) | yes | — | — | — | — |
+| Хосты Revit (пресеты net10) | yes | — | — | — | — |
 | Схемы Light / Dark / High Contrast | yes | — | — | — | — |
 | 21 язык интерфейса | yes | — | — | — | — |
 | Шаблон плагина Revit `dotnet new` | yes | — | — | — | — |
@@ -283,12 +283,12 @@ HTML-превью — в `docs/preview/composites`.
 ## Структура репозитория
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.LogicTests/    # plain-net10.0 logic tests (any OS, no WPF)
 ├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots

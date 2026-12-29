@@ -14,14 +14,9 @@ positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` templa
 dotnet new install .\templates\crystal-revit-plugin
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck
 
-# Revit 2024 instead of the .NET 10 default:
-dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2024
-
 # Revit 2027 — the Revit API on .NET 10 (net10.0-windows, Nice3point.Revit.Api.* 2027.4.0):
 dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --revit2027
 
-# a Revit 2025.5 / 2026.5 point release on .NET 10 (same 2025/2026 API packages, net10.0-windows):
-dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck --net10
 ```
 
 > **The template package is not on nuget.org yet** either: `dotnet new install BIMSoftwareDev.Crystal.UI.Templates`
@@ -57,17 +52,15 @@ loads there. Revit 2027 runs on .NET 10 as well, but its supported build is the
 `--revit2027` variant (`net10.0-windows`, `Nice3point.Revit.Api.*` 2027.4.0 — the Revit
 API is .NET 10 there): the default compiles against the 2025.4.60 API surface, so this
 guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). The `--revit2027` build is build-checked in CI but not executed in a Revit host — its runtime paths are the consumer's Revit 2027 smoke test (round-19 F19-CON-02). `--net8` keeps the same
-2025.4.60 API packages and targets `net8.0-windows` — a plugin for a Revit 2025 / 2026 host that
-runs on .NET 8 (`--net10` states the default target explicitly); `--revit2024` generates the
-Revit 2024 variant (`net48`, `Nice3point.Revit.Api.*` 2024.3.60). Flag precedence:
-`--revit2027` > `--revit2024` > `--net8` > `--net10`. There is no `2025.5` / `2026.5` API
-package on nuget.org yet, so the default and `--net10` variants compile against the `2025.4.60`
-API surface. A plugin targets the runtime of its host: a `net8.0-windows` plugin binary does not
-run inside a .NET 10 Revit, and vice versa — pick the variant that matches the host.
+2027 smoke test. There is no `2025.5` / `2026.5` API package on nuget.org yet, so the default
+variant compiles against the `2025.4.60` API surface for the Revit 2025.5 / 2026.5 hosts. A
+plugin targets the runtime of its host: pick the variant that matches the host (both variants
+are `net10.0-windows` since 2.0.0).
 
-The library itself ships `net48`, `net8.0-windows` and `net10.0-windows` assets; NuGet picks the one that
-matches the plugin's target framework, so the same `BIMSoftwareDev.Crystal.UI` package serves all of them.
-The template variants all build in CI (default, `--net10`, `--net8`, `--revit2027` and `--revit2024` are generated and built by the smoke steps); the test suite runs on net48, net8.0-windows and net10.0-windows, and the pure template logic also runs on Linux (net8.0). The generated net48 plugin is build-checked but not executed in CI — its runtime paths are the consumer's Revit 2024 smoke test (round-15 F15-CON-06).
+The library ships a single `net10.0-windows` asset since 2.0.0 (Revit 2025.5+ / 2026.5+ /
+2027 hosts); NuGet picks it for every generated plugin. The template variants build in CI
+(default and `--revit2027` are generated and built by the smoke steps); the test suite runs
+on the single `net10.0-windows` leg.
 
 Crystal.UI is referenced either as the `BIMSoftwareDev.Crystal.UI` package from the corporate feed, or
 as a `ProjectReference` to the sources via `-p:CrystalUIProject=...`.
@@ -163,10 +156,10 @@ then `TreeWalkHelper.InvalidateOnResourcesChange` walks the whole subtree.
 `CrystalTheme` merges `Themes/Crystal.Defaults.xaml`, which holds the implicit styles (`x:Type` keys),
 so the flag is set.
 
-### Large windows on Revit 2024 (net48): the layered-window opt-out
+### Large windows: the layered-window opt-out
 
 A `CrystalWindow` is a layered window (`WindowStyle=None` + `AllowsTransparency=True` in the `Crystal.Window`
-style) to get the rounded corners and the custom header. On net48 a layered window renders without the
+style) to get the rounded corners and the custom header. A layered window can render without the
 hardware path, which is visible on a large DataGrid (the clash results window is 960×640). For such a
 window the style can be overridden to a plain, non-layered window:
 
@@ -636,20 +629,20 @@ spelled out in step 3, later fixes are named there and in the release notes):
    replaces the source name throughout, so a different name floods the diff with
    namespace noise; regenerated GUIDs always differ — that is expected diff noise, and
    step 2 keeps your own pane GUID and manifest `ClientId`):
-   `dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck-next --net8`
-   (adjust the flag to your variant). Read the effective variant from your existing
-   project's csproj (`TargetFramework` / `RevitApiVersion`) and choose the flag that
-   reproduces it — do **not** assume "same flags" means "no flags": the no-flag default
-   flipped from `net8.0-windows` to `net10.0-windows` in 1.19.0, so a pre-1.19 project
-   generated with no flags needs `--net8` now to stay a Revit 2025/2026 (.NET 8) plugin.
+    `dotnet new crystal-revit-plugin -n ClashCheck -o C:\src\ClashCheck-next`
+    (add `--revit2027` if your existing project is the Revit 2027 variant). Read the effective
+    variant from your existing project's csproj (`TargetFramework` / `RevitApiVersion`) and
+    choose the flag that reproduces it. Projects generated before 2.0.0 for Revit 2024
+    (`net48`) or base Revit 2025/2026 (`net8.0-windows`) cannot move to 2.0.0: stay on the 1.x
+    line for those hosts and regenerate for .NET 10 hosts.
 2. Diff the template files against your project. The files that carry template behavior are
    `ClashPaneViewModel.cs`, `ClashPaneView.xaml` / `.xaml.cs`,
    `ClashResultsWindow.xaml` / `.xaml.cs`, `ClashPaneProvider.cs`,
    `ShowClashPaneCommand.cs`, `PaneIds.cs`, `ClashSearchHandler.cs`,
    `PendingRaiseQueue.cs`, `RaiseOutcome.cs`, `PluginApplication.cs`,
    `ClashScanService.cs`, `ToleranceValidation.cs`, `ClashCsvExport.cs`,
-   `NetFrameworkShims.cs` (net48 variant only — it does not exist in net8/net10
-   outputs), `RevitThemeSync.cs`, `UiTheme.cs`, `WindowPlacement.cs`, the `*.addin`
+   `NetFrameworkShims.cs` (the net48-only shim retired with the net48 variant in 2.0.0 — do
+   not port it; a regenerated project has no such file), `RevitThemeSync.cs`, `UiTheme.cs`, `WindowPlacement.cs`, the `*.addin`
    manifests, the generated `README.md` (which carries the current prerequisites)
    and the csproj.
    Keep your own edits: the pane GUID and manifest `ClientId`, the `.addin` assembly name,

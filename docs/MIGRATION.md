@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="1.44.1" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.0.0" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.0.0** — Retarget to the single `net10.0-windows` asset (Revit 2025.5+ / 2026.5+ / 2027, .NET 10 hosts only; the `net48` and `net8.0-windows` assets deprecated in 1.44.1 are removed, so base Revit 2025.0-2025.4 / 2026.0-2026.4 hosts and .NET Framework / .NET 8 desktops stay on the 1.x line) and execute the 83 inventoried removals: the 35 converter types, 29 `CrystalThemeKeys` aliases (successor keys remain), `DialogHost.Close` / `GetDialogSession` / `IsDialogOpen` (use the *Async* methods), `GroupBoxAssist.ShowUnderline`, `CrystalStrings.DialogConfirm` / `DialogCopyDetails` / `DialogCopyTextToolTip` / `SnackbarDismiss`, `SideNavigation.IconForeground` / `SelectionBackgroundOpacity` and the `ExpanderAssist.IsAnimated` / `AnimationDuration` properties. Templates generate the default and `--revit2027` variants only.
 - **1.44.1** — Target-framework deprecation: the `net48` and `net8.0-windows` package assets are deprecated and scheduled for removal in 2.0.0, which will ship only the `net10.0-windows` asset (Revit 2025.5+ / 2026.5+ / 2027); if your plugin or app targets .NET Framework 4.8 or .NET 8, pin the 1.x line and plan the move with the 2.0 release notes.
 - **1.44.0** — Snapshot completeness for template contracts: [TemplatePart]/[TemplateVisualState] attributes, member-level [TypeConverter] attributes, declaring-type-qualified DP callback names and the raw generic-parameter bitmask are now pinned in the public API snapshot; no API, XAML or theme keys change, and the richer snapshot is why this train is a MINOR.
 - **1.43.5** — process and documentation only (round-21 slice 21-I): no public API, snapshot or theme change; the release gate is stricter (historical summaries from 1.6.0, PERF golden counts, en-US license spelling) and the release checklist order changed (summary before the green check) — maintainers cutting releases should follow the current docs/RELEASE.md steps.

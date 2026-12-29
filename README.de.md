@@ -63,7 +63,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 **Crystal UI (`Crystal XAML ToolKit`)** — ein universelles UI-Kit für moderne Unternehmens- und Desktop-WPF-Anwendungen. Die Bibliothek ist auf klare Typografie, sorgfältig bemessene Abstände, ein strenges System semantischer Farb-Tokens und eine hohe Leistung des visuellen Baums sowohl auf dem klassischen **.NET Framework 4.8** als auch auf **.NET 8** und **.NET 10** ausgelegt.
 
 Das Repository enthält drei Produktprojekte (plus die Testprojekte unter `tests/` und das Template-Paket unter `templates/`):
-- **`Crystal.UI`** — die Hauptbibliothek mit Themes, Tokens, Markup-Erweiterungen, `*Assist`-Eigenschaften und Controls (`net48`; `net8.0-windows`; `net10.0-windows`).
+- **`Crystal.UI`** — die Hauptbibliothek mit Themes, Tokens, Markup-Erweiterungen, `*Assist`-Eigenschaften und Controls (`net10.0-windows`).
 - **`Crystal.UI.Demo`** — eine interaktive Demo-Anwendung (ein Komponentenkatalog mit Live-Umschaltung von Theme und Radius und mit Ansicht des XAML-Quellcodes).
 - **`samples/CrystalClashRevitDemo`** — ein Beispiel der Fenster eines Revit-Plugins zur Kollisionsprüfung auf Crystal.UI (Screenshots in `samples/CrystalClashRevitDemo/screenshots`).
 
@@ -85,7 +85,7 @@ Warum ein Fork? Das Upstream-1.0.0 war der Theme-Kern; dieser Fork ergänzt ihn 
 
 |  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
 | --- | --- | --- | --- | --- | --- |
-| Revit-Hosts (Presets net48 + net8 + net10) | yes | — | — | — | — |
+| Revit-Hosts (Presets net10) | yes | — | — | — | — |
 | Light-/Dark-/High-Contrast-Schemata | yes | — | — | — | — |
 | 21 UI-Sprachen | yes | — | — | — | — |
 | `dotnet new`-Revit-Plugin-Vorlage | yes | — | — | — | — |
@@ -284,12 +284,12 @@ Die HTML-Vorschauen liegen in `docs/preview/composites`.
 ## Repository-Struktur
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.LogicTests/    # plain-net10.0 logic tests (any OS, no WPF)
 ├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots

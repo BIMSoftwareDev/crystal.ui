@@ -85,7 +85,7 @@ Pourquoi un fork ? L'amont 1.0.0 était le noyau de thèmes ; ce fork ajoute les
 
 |  | Crystal.UI (this fork) | MaterialDesignInXaml | WPF-UI | MahApps.Metro | ModernWpf |
 | --- | --- | --- | --- | --- | --- |
-| Hôtes Revit (préréglages net48 + net8 + net10) | yes | — | — | — | — |
+| Hôtes Revit (préréglages net10) | yes | — | — | — | — |
 | Schémas Light / Dark / Contraste élevé | yes | — | — | — | — |
 | 21 langues d'interface | yes | — | — | — | — |
 | Modèle de plugin Revit `dotnet new` | yes | — | — | — | — |
@@ -284,12 +284,12 @@ Les aperçus HTML sont dans `docs/preview/composites`.
 ## Structure du dépôt
 
 ```text
-├── src/Crystal.UI/            # The library: styles, themes, controls (net48; net8.0-windows; net10.0-windows)
+├── src/Crystal.UI/            # The library: styles, themes, controls (net10.0-windows)
 ├── src/Crystal.UI.Demo/       # Demo application and interactive component catalogue
 ├── samples/CrystalClashRevitDemo/ # Sample windows of the clash detection Revit plugin
 ├── templates/crystal-revit-plugin/ # `dotnet new` template of a Revit plugin (template package BIMSoftwareDev.Crystal.UI.Templates, not yet on nuget.org)
 ├── tests/Crystal.UI.Tests/    # xUnit tests and visual baselines
-├── tests/Crystal.UI.LogicTests/    # plain-net8.0 logic tests (any OS, no WPF)
+├── tests/Crystal.UI.LogicTests/    # plain-net10.0 logic tests (any OS, no WPF)
 ├── tests/Crystal.UI.TemplateHost/  # template sources compiled without the Revit API
 ├── tools/                     # contrast, tokens, icons and README scripts
 ├── docs/                      # guides, audits, screenshots

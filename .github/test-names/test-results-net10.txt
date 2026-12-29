@@ -47,13 +47,6 @@ Crystal.UI.Tests.BadgeMaxValueTests.Negative_max_value_is_rejected_on_badged
 Crystal.UI.Tests.BadgeMaxValueTests.Zero_max_value_is_a_literal_cap
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "chrome")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/chrome")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/samples")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/template")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/views")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/views-dark")
-Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "net10/views-narrow")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "samples")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "template")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views")
@@ -98,15 +91,6 @@ Crystal.UI.Tests.ControlBehaviourTests.TreeViewAssist_checkbox_attached_properti
 Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: False, expected: Collapsed)
 Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: True, expected: Visible)
 Crystal.UI.Tests.ConverterTests.BooleanToVisibilityConverter_maps_bool_to_visibility(value: null, expected: Collapsed)
-Crystal.UI.Tests.ConverterTests.BrushOpacityConverter_non_numeric_parameter_returns_DoNothing
-Crystal.UI.Tests.ConverterTests.BrushOpacityConverter_null_parameter_returns_DoNothing
-Crystal.UI.Tests.ConverterTests.BrushOpacityConverter_parameter_is_parsed_invariantly_under_comma_culture
-Crystal.UI.Tests.ConverterTests.MathConverter_bound_string_follows_the_element_Language
-Crystal.UI.Tests.ConverterTests.MathConverter_bound_value_keeps_the_binding_culture
-Crystal.UI.Tests.ConverterTests.MathConverter_non_numeric_value_returns_DoNothing
-Crystal.UI.Tests.ConverterTests.MathConverter_null_parameter_returns_DoNothing
-Crystal.UI.Tests.ConverterTests.MathConverter_overflow_parameter_returns_DoNothing
-Crystal.UI.Tests.ConverterTests.MathConverter_parameter_is_parsed_invariantly_under_comma_culture
 Crystal.UI.Tests.CrystalDialogOptionsTests.ApplyOptions_applies_every_mapped_option_to_the_dialog
 Crystal.UI.Tests.CrystalDialogOptionsTests.CopyTo_captures_every_settable_option
 Crystal.UI.Tests.CrystalThemeTests.ApplyTheme_reinserts_a_cleared_scheme_instance
@@ -287,9 +271,6 @@ Crystal.UI.Tests.Slice12BControlTests.Empty_DataGrid_announces_its_empty_text_ac
 Crystal.UI.Tests.Slice12BControlTests.Invalid_percentage_format_falls_back_instead_of_throwing
 Crystal.UI.Tests.Slice12BControlTests.Vertical_slider_shows_vertical_ticks
 Crystal.UI.Tests.Slice15DComponentTests.Character_counter_formats_through_the_localized_resource_format
-Crystal.UI.Tests.Slice15DComponentTests.MathMultipleConverter_reads_numbers_with_the_supplied_culture
-Crystal.UI.Tests.Slice15DComponentTests.NotZeroConverter_reads_numbers_with_the_supplied_culture
-Crystal.UI.Tests.Slice15DComponentTests.PointValueConverter_reads_numbers_with_the_supplied_culture
 Crystal.UI.Tests.Slice15DComponentTests.PopupBox_peer_Expand_without_popup_part_throws_instead_of_reporting_expanded
 Crystal.UI.Tests.Slice15DComponentTests.PopupBox_reentrant_close_in_Opened_keeps_event_order
 Crystal.UI.Tests.Slice15DComponentTests.Rail_authored_toggle_name_survives_icon_resynthesis
@@ -321,7 +302,6 @@ Crystal.UI.Tests.Slice16ComponentTests.CrystalWindow_throwing_configure_keeps_pr
 Crystal.UI.Tests.Slice16ComponentTests.DialogHostControl_throwing_accept_command_is_traced_and_dialog_closes_with_true
 Crystal.UI.Tests.Slice16ComponentTests.DialogHostControl_throwing_reject_command_is_traced_and_dialog_closes_with_false
 Crystal.UI.Tests.Slice16ComponentTests.DialogHost_template_reapply_while_open_refocuses_dialog_content
-Crystal.UI.Tests.Slice16ComponentTests.ExpanderAssist_motion_properties_are_obsolete_with_removal_in_2_0
 Crystal.UI.Tests.Slice16ComponentTests.Helpers_NoScrollingBehaviour_detaches_when_turned_off
 Crystal.UI.Tests.Slice16ComponentTests.Logo_peer_is_decorative_until_explicitly_named
 Crystal.UI.Tests.Slice16ComponentTests.NavigationRail_unload_resets_the_scheduled_retry_flag
@@ -535,24 +515,16 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Banner")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BannerAutomationPeer")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BannerClosingEventArgs")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BaseNavigationItem")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BooleanAndConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BooleanAndToVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BooleanOrConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BooleanOrToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BooleanToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Bottom")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BrushOpacityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "BrushRoundConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Brushes")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ButtonAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Card")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CheckBoxAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CoalesceValueConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ComboBoxAssist")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ComboBoxDropdownMenuWidthConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ContentToElementVerticalAlignmentConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CornerRadiusOffsetConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CountToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalDialog")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalDialogBase")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalDialogOptions")
@@ -571,7 +543,6 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalWindowBan
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalWindowCommands")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalWindowCommandsItem")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CrystalWindows")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "CursorConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DataGridAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DataGridHeaderPanel")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DataGridValueToVisibilityConverter")
@@ -592,15 +563,11 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DividerPanel")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DrawerClosedEventArgs")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DrawerClosingEventArgs")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DrawerHost")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DrawerOffsetConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "DrawerOpenedEventArgs")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Easings")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ElevationAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ElevationMarginConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ElevationRadiusConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "EmptyEnumerableToBoolConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "EmptyEnumerableVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "EqualityToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ExpanderAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ExpanderHeaderCornerRadiusConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ExpanderHeaderToggleButton")
@@ -611,35 +578,21 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Fonts")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "GeneratedInternalTypeHelper")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "GroupBoxAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "GroupBoxHeaderCornerRadiusConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "HeightToUniformCornerRadiusConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Helpers")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "HintProxyFabric")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "HintProxyFabricConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "HorizontalThicknessConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "InverseBooleanToVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "IsNotNullConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "IsTransparentBrushConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Left")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ListSortDirectionIndicator")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ListViewAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ListViewItemAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Logo")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Margins")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "MathConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "MathMultipleConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "MenuAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Motion")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NavigationItem")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NavigationItemSelectedEventArgs")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NavigationRail")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotNullBooleanConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotNullToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotSelectableNavigationItem")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotZeroConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NotZeroToVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "NullableToVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ObjectCollectionToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ObjectNotNullOrEmptyToVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Opacity")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PackIcon")
@@ -656,7 +609,6 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Palette")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PaletteBrushExtension")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PaletteBrushes")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PasswordBoxAssist")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PointValueConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PopupBox")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PopupBoxAutomationPeer")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PopupEx")
@@ -666,7 +618,6 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ProgressControl"
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "PropertyChangeNotifier")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "RadioButtonAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Radius")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "RangeLengthConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "RelayCommand")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ResizableTextBox")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ResizeGripAssist")
@@ -685,7 +636,6 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SideNavigationCo
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Sizes")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SmartHint")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "Snackbar")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SnackbarActionButtonPlacementModeConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SnackbarHelper")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SnackbarMessage")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "SnackbarMessageEventArgs")
@@ -708,13 +658,8 @@ Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TagClosingEventA
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextBlockAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextBoxAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextBoxCharacterCounterConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextFieldHelperTextVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextFieldHintVisibilityConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextFieldPrefixTextVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "TextVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ThemeManager")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ThicknessCloneConverter")
-Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ToolBarOverflowButtonVisibilityConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ToolTipAssist")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ToolTipMaxWidthResolverConverter")
 Crystal.UI.Tests.TypeInitializerTests.Static_ctor_ok(typeName: "ToolTipObjectResolverConverter")

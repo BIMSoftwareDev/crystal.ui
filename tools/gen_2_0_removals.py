@@ -4,9 +4,9 @@
     python3 tools/gen_2_0_removals.py           # (re)write docs/2.0-REMOVALS.md
     python3 tools/gen_2_0_removals.py --check   # fail when the committed doc drifts
 
-Every [Obsolete] marker in tests/Crystal.UI.Tests/PublicApi.snapshot.txt promises
-"Removal in 2.0." (round-15 F15-PM-06). This tool inventories those markers grouped
-by cohort so 2.0.0 has a scoped checklist instead of dozens of scattered header
+        "Every `[Obsolete]` marker in `tests/Crystal.UI.Tests/PublicApi.snapshot.txt` promises",
+        "removal in the next major. This inventory lists those markers grouped by cohort so the",
+        "next major release has a scoped checklist instead of scattered header promises (round-15 F15-PM-06).",
 promises. `tools/bump_version.py --check` compares generate() against the committed
 doc, so a new deprecation cannot merge without regenerating the inventory.
 """
@@ -74,14 +74,19 @@ def generate(snapshot_text: str, deprecation_versions=None) -> str:
         "",
         "## Breaking budget for 2.0.0",
         "",
-        f"- Scope: exactly the {len(entries)} entries below. No unrelated behavioral, default or",
-        "  signature breaks ride 2.0.0; behavioral changes wait for their own labelled release.",
-        "- Every entry is removed in 2.0.0. If an entry is kept past 2.0, its `[Obsolete]`",
-        "  message must be reworded in the same release that keeps it - the promise must not",
-        "  silently become false.",
-        "- Converter types are referenced from consumer XAML by type, so their removal breaks",
-        "  XAML compilation/load for consumers still using them; `CrystalThemeKeys` aliases are",
-        "  CLR-only (the XAML keys remain under their successor names).",
+        *(["- Executed in 2.0.0: the full 1.x inventory (83 entries) was removed - the 35 converter",
+           "  types, 29 `CrystalThemeKeys` alias constants, 4 `DialogHost` static methods, 3",
+           "  `GroupBoxAssist` members, 4 `CrystalStrings` aliases, 2 `SideNavigation` dependency",
+           "  properties and 6 `ExpanderAssist` members. This file now inventories future",
+           "  deprecations for the next major; regenerate after any new `[Obsolete]` marker."] if not entries else
+          [f"- Scope: exactly the {len(entries)} entries below. No unrelated behavioral, default or",
+           "  signature breaks ride 2.0.0; behavioral changes wait for their own labelled release.",
+           "- Every entry is removed in 2.0.0. If an entry is kept past 2.0, its `[Obsolete]`",
+           "  message must be reworded in the same release that keeps it - the promise must not",
+           "  silently become false.",
+           "- Converter types are referenced from consumer XAML by type, so their removal breaks",
+           "  XAML compilation/load for consumers still using them; `CrystalThemeKeys` aliases are",
+           "  CLR-only (the XAML keys remain under their successor names)."]),
         "",
         "## Support transition at 2.0",
         "",

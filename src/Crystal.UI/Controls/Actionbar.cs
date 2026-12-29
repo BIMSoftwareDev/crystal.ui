@@ -430,6 +430,10 @@ namespace Crystal.UI.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            // Round-22 F22-ARCH-08: bump the animation version so a queued
+            // DataBind status tick exits on its version check instead of writing
+            // status state on the detached bar.
+            _animationVersion++;
             // Round-21 F21-ARCH-07: a DataBind-deferred status update queued before
             // unload must not leave the pending flag latched across the unload.
             _statusUpdatePending = false;

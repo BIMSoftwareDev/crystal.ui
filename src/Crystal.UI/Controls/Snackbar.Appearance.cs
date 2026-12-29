@@ -140,11 +140,12 @@ namespace Crystal.UI.Controls
                 nameof(MaxToastWidth),
                 typeof(double),
                 typeof(Snackbar),
-                new PropertyMetadata(420d),
+                new PropertyMetadata(420d, null, CoerceMaxToastWidth),
                 IsValidNonNegativeDouble);
 
         /// <summary>
         /// Largest width of the notification, in device-independent pixels. 420 by default.
+        /// Reconciled with <see cref="MinToastWidth"/> at set time (round-22 F22-CMP-04): setting Max below Min raises Max to Min.
         /// </summary>
         public double MaxToastWidth
         {
@@ -160,11 +161,12 @@ namespace Crystal.UI.Controls
                 nameof(MinToastWidth),
                 typeof(double),
                 typeof(Snackbar),
-                new PropertyMetadata(280d),
+                new PropertyMetadata(280d, null, CoerceMinToastWidth),
                 IsValidNonNegativeDouble);
 
         /// <summary>
         /// Smallest width of the notification, in device-independent pixels. 280 by default.
+        /// Reconciled with <see cref="MaxToastWidth"/> at set time (round-22 F22-CMP-04): setting Min above Max clamps Min to Max.
         /// </summary>
         public double MinToastWidth
         {
@@ -178,6 +180,15 @@ namespace Crystal.UI.Controls
             var v = (double)value;
             return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
+
+        // Round-22 F22-CMP-04: reconcile the pair at set time instead of letting
+        // layout resolve Min > Max by silent precedence. The bound set second
+        // yields inward: Min clamps down to Max, Max raises up to Min.
+        private static object CoerceMinToastWidth(DependencyObject d, object baseValue)
+            => Math.Min((double)baseValue, (double)d.GetValue(MaxToastWidthProperty));
+
+        private static object CoerceMaxToastWidth(DependencyObject d, object baseValue)
+            => Math.Max((double)baseValue, (double)d.GetValue(MinToastWidthProperty));
 
         #endregion Kind, Appearance, Placement, SlideDirection & Geometry
         #region Buttons, Icons & Behavior

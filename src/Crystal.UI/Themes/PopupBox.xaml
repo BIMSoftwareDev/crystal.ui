@@ -285,6 +285,10 @@
                                                     </VisualState>
                                                     <VisualState x:Name="Indeterminate" />
                                                 </VisualStateGroup>
+                                                <VisualStateGroup x:Name="PopupStates">
+                                                    <VisualState x:Name="IsOpen" />
+                                                    <VisualState x:Name="IsClosed" />
+                                                </VisualStateGroup>
                                             </VisualStateManager.VisualStateGroups>
 
                                             <Grid>

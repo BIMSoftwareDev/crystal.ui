@@ -38,6 +38,15 @@ namespace Crystal.UI.Controls
             return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
 
+        // Round-22 F22-CMP-03: header/margin lengths bind GridLength/MaxHeight
+        // targets where NaN carries the framework auto/unlimited meaning, so NaN
+        // stays accepted; negative and infinite values reject at set time.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
+
         #endregion UniformCornerRadius
 
         #region HeaderHeight
@@ -48,7 +57,8 @@ namespace Crystal.UI.Controls
                 nameof(HeaderHeight),
                 typeof(double),
                 typeof(CrystalWindow),
-                new PropertyMetadata(0d, OnHeaderHeightChanged));
+                new PropertyMetadata(0d, OnHeaderHeightChanged),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets or sets the height of the window header, which is also the height of the caption area that can be dragged to move the window.</summary>
         public double HeaderHeight
@@ -67,7 +77,8 @@ namespace Crystal.UI.Controls
                 nameof(LeftMargin),
                 typeof(double),
                 typeof(CrystalWindow),
-                new PropertyMetadata(_leftMarginDefault));
+                new PropertyMetadata(_leftMarginDefault),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets or sets the width of the free space kept between the left edge of the window frame and its content.</summary>
         public double LeftMargin
@@ -82,7 +93,8 @@ namespace Crystal.UI.Controls
                 nameof(RightMargin),
                 typeof(double),
                 typeof(CrystalWindow),
-                new PropertyMetadata(_rightMarginDefault));
+                new PropertyMetadata(_rightMarginDefault),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets or sets the width of the free space kept between the right edge of the window frame and its content.</summary>
         public double RightMargin
@@ -97,7 +109,8 @@ namespace Crystal.UI.Controls
                 nameof(BottomMargin),
                 typeof(double),
                 typeof(CrystalWindow),
-                new PropertyMetadata(_bottomMarginDefault));
+                new PropertyMetadata(_bottomMarginDefault),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets or sets the height of the free space kept between the bottom edge of the window frame and its content.</summary>
         public double BottomMargin

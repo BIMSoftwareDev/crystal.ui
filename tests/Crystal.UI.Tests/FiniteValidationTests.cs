@@ -51,4 +51,71 @@ public class FiniteValidationTests
         Assert.Equal(new CornerRadius(0), converter.Convert(-3d, typeof(CornerRadius), null, CultureInfo.InvariantCulture));
         Assert.Equal(new CornerRadius(5), converter.Convert(5d, typeof(CornerRadius), null, CultureInfo.InvariantCulture));
     }
+
+    [Fact]
+    public void CrystalWindow_header_height_and_margins_reject_negative_and_infinite()
+    {
+        StaRunner.Run(() =>
+        {
+            var window = new CrystalWindow();
+            Assert.Throws<ArgumentException>(() => window.HeaderHeight = -1);
+            Assert.Throws<ArgumentException>(() => window.HeaderHeight = double.PositiveInfinity);
+            // Round-22 F22-CMP-03: NaN keeps its GridLength/MaxHeight auto meaning.
+            window.HeaderHeight = double.NaN;
+            Assert.True(double.IsNaN(window.HeaderHeight));
+            window.HeaderHeight = 24;
+            Assert.Equal(24, window.HeaderHeight);
+            Assert.Throws<ArgumentException>(() => window.LeftMargin = -1);
+            Assert.Throws<ArgumentException>(() => window.RightMargin = double.NegativeInfinity);
+            Assert.Throws<ArgumentException>(() => window.BottomMargin = -0.5);
+            window.LeftMargin = double.NaN;
+            Assert.True(double.IsNaN(window.LeftMargin));
+        });
+    }
+
+    [Fact]
+    public void CheckBoxAssist_indicator_and_thumb_sizes_reject_invalid_values()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetIndicatorWidth(element, -1));
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetIndicatorWidth(element, double.PositiveInfinity));
+            // Width/Height NaN = auto stays accepted for the indicator host.
+            CheckBoxAssist.SetIndicatorWidth(element, double.NaN);
+            Assert.True(double.IsNaN(CheckBoxAssist.GetIndicatorWidth(element)));
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetIndicatorHeight(element, -1));
+            CheckBoxAssist.SetIndicatorHeight(element, 20);
+            Assert.Equal(20, CheckBoxAssist.GetIndicatorHeight(element));
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetThumbSize(element, -1));
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetThumbSize(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetThumbSize(element, double.PositiveInfinity));
+            CheckBoxAssist.SetThumbSize(element, 10);
+            Assert.Equal(10, CheckBoxAssist.GetThumbSize(element));
+        });
+    }
+
+    [Fact]
+    public void Snackbar_min_and_max_toast_width_reconcile_at_set_time()
+    {
+        StaRunner.Run(() =>
+        {
+            var snackbar = new Snackbar();
+            Assert.Equal(280, snackbar.MinToastWidth);
+            Assert.Equal(420, snackbar.MaxToastWidth);
+            // Round-22 F22-CMP-04: Min above Max clamps to Max; Max below Min raises to Min.
+            snackbar.MinToastWidth = 500;
+            Assert.Equal(420, snackbar.MinToastWidth);
+            snackbar.MaxToastWidth = 100;
+            Assert.Equal(420, snackbar.MaxToastWidth);
+            snackbar.MinToastWidth = 200;
+            Assert.Equal(200, snackbar.MinToastWidth);
+            snackbar.MaxToastWidth = 100;
+            Assert.Equal(200, snackbar.MaxToastWidth);
+            snackbar.MaxToastWidth = 300;
+            snackbar.MinToastWidth = 250;
+            Assert.Equal(250, snackbar.MinToastWidth);
+            Assert.Equal(300, snackbar.MaxToastWidth);
+        });
+    }
 }

@@ -628,6 +628,14 @@ namespace Crystal.UI.Controls
                         ReassertToggle(currentToggle, currentItem);
                     }
 
+                    if (_isUnloadedSuspended)
+                    {
+                        _pendingNavigationItem = null;
+                        _pendingToggleButton = null;
+                        _hasPendingNavigationRequest = false;
+                        break;
+                    }
+
                     if (!_hasPendingNavigationRequest)
                     {
                         break;
@@ -822,6 +830,13 @@ namespace Crystal.UI.Controls
 
         private async Task SelectNavigationItemAsync(INavigationItem? navigationItemToSelect)
         {
+            // Round-22 F22-ARCH-07: a detached host raises no WillSelect side-effects.
+            // The flag is clear before first load, so the pre-load path is preserved.
+            if (_isUnloadedSuspended)
+            {
+                return;
+            }
+
             // Non-selectable items (section headers) can never become the selection,
             // from any entry point (round-11 CMP-05). Checked before the WillSelect
             // event so veto prompts do not fire for a selection that cannot happen.

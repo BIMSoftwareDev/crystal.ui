@@ -172,6 +172,21 @@ namespace Crystal.UI.Controls
             element.SetValue(CornerRadiusProperty, value);
         }
 
+        // Round-22 F22-CMP-03: indicator sizes bind Width/Height (NaN = auto,
+        // preserved); thumb size also binds CornerRadius, where NaN has no
+        // meaning, so it rejects non-finite values outright.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
+
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
         /// <summary>
         /// Identifies the <c>IndicatorWidth</c> attached property.
         /// Default is <c>16</c>.
@@ -181,7 +196,8 @@ namespace Crystal.UI.Controls
                 "IndicatorWidth",
                 typeof(double),
                 typeof(CheckBoxAssist),
-                new FrameworkPropertyMetadata(16.0));
+                new FrameworkPropertyMetadata(16.0),
+                IsValidLengthOrAuto);
 
         /// <summary>
         /// Gets the value of the <c>IndicatorWidth</c> attached property for the specified element.
@@ -213,7 +229,8 @@ namespace Crystal.UI.Controls
                 "IndicatorHeight",
                 typeof(double),
                 typeof(CheckBoxAssist),
-                new FrameworkPropertyMetadata(16.0));
+                new FrameworkPropertyMetadata(16.0),
+                IsValidLengthOrAuto);
 
         /// <summary>
         /// Gets the value of the <c>IndicatorHeight</c> attached property for the specified element.
@@ -245,7 +262,8 @@ namespace Crystal.UI.Controls
                 "ThumbSize",
                 typeof(double),
                 typeof(CheckBoxAssist),
-                new FrameworkPropertyMetadata(14.0));
+                new FrameworkPropertyMetadata(14.0),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Gets the value of the <c>ThumbSize</c> attached property for the specified element.

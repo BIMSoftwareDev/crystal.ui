@@ -542,4 +542,41 @@ public class Slice21InputFocusTests
             }
         });
     }
+
+    [Fact]
+    public void Actionbar_deferred_status_tick_does_not_write_after_unload()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var bar = new Actionbar();
+            var window = new Window { Content = bar, Width = 600, Height = 200 };
+            window.Show();
+            try
+            {
+                StaRunner.PumpUntil(() => bar.IsLoaded, "the actionbar is loaded");
+                bar.IsOpen = true;
+                bar.SelectionCount = 1;
+                StaRunner.PumpUntil(() => !string.IsNullOrEmpty(bar.FormattedSelectionText), "the selection text is formatted");
+                var formatted = bar.FormattedSelectionText;
+                Assert.False(string.IsNullOrEmpty(formatted));
+
+                bar.SelectionCount = 0; // queues the DataBind-deferred clear
+                window.Content = null;  // unload before the tick dispatches
+                StaRunner.PumpUntil(() => !bar.IsLoaded, "the actionbar unloaded");
+                StaRunner.PumpBackgroundPasses(3);
+
+                // Round-22 F22-ARCH-08: the queued tick exits on its version check
+                // (OnUnloaded bumps the version) instead of clearing status detached.
+                Assert.Equal(formatted, bar.FormattedSelectionText);
+            }
+            finally
+            {
+                if (window.IsVisible)
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
 }

@@ -245,6 +245,70 @@ public class NavigationFunnelTests
         });
     }
 
+    /// <summary>Round-22 F22-ARCH-07: unloading during the WillSelect callback
+    /// (with a second request latched) suppresses the pending selection entirely:
+    /// no WillSelect fires after unload and the selection does not move.</summary>
+    [Fact]
+    public void Unload_during_WillSelect_suppresses_the_latched_pending_selection()
+    {
+        StaRunner.Run(() =>
+        {
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var first = new FirstLevelNavigationItem { Label = "First", IsSelected = true };
+            var second = new FirstLevelNavigationItem { Label = "Second" };
+            var third = new FirstLevelNavigationItem { Label = "Third" };
+            var navigation = new SideNavigation { Items = new[] { first, second, third } };
+            var window = new Window { Content = navigation, Width = 900, Height = 600 };
+            window.Show();
+            try
+            {
+                StaRunner.PumpUntil(
+                    () => navigation.IsLoaded
+                        && TryFindToggle(window, second) != null
+                        && TryFindToggle(window, third) != null,
+                    "the navigation toggles are realized in the shown window");
+
+                var gate = new TaskCompletionSource<bool>();
+                var calls = 0;
+                var willSelectCount = 0;
+                navigation.WillSelectNavigationItem += (_, _) => willSelectCount++;
+                navigation.WillSelectNavigationItemCallbackAsync = (_, _) =>
+                {
+                    calls++;
+                    return calls == 1 ? gate.Task : Task.FromResult(true);
+                };
+
+                var secondToggle = TryFindToggle(window, second)!;
+                var thirdToggle = TryFindToggle(window, third)!;
+                secondToggle.IsChecked = true; // click A: in flight at the gate
+                thirdToggle.IsChecked = true;  // click B: latched while A is pending
+
+                window.Content = null;
+                StaRunner.PumpUntil(() => !navigation.IsLoaded, "the navigation unloads");
+
+                gate.SetResult(true);
+                StaRunner.PumpUntil(
+                    () => (bool)navigation.GetType().GetField("_isSelectingNavigationItem", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(navigation)! == false,
+                    "the selection pump drained",
+                    () => $"willSelect={willSelectCount}, calls={calls}");
+                StaRunner.PumpBackgroundPasses(2);
+
+                Assert.Equal(1, willSelectCount);
+                Assert.Same(first, navigation.SelectedItem);
+                Assert.True(first.IsSelected);
+                Assert.False(second.IsSelected);
+                Assert.False(third.IsSelected);
+            }
+            finally
+            {
+                if (window.IsVisible)
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
+
     [Fact]
     public void Rail_item_with_a_pack_icon_gets_the_generic_toggle_name_without_mutating_label()
     {

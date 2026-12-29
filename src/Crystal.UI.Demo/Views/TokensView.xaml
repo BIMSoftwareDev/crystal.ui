@@ -176,7 +176,7 @@
                                 Background="{DynamicResource Crystal.Brush.Secondary}"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
-                                CornerRadius="{DynamicResource Crystal.Radius.Xl2}" />
+                                CornerRadius="{DynamicResource Crystal.Radius.2Xl}" />
                         <TextBlock Margin="0,8,0,0" Text="Xl2 (1.8x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
@@ -185,7 +185,7 @@
                                 Background="{DynamicResource Crystal.Brush.Secondary}"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
-                                CornerRadius="{DynamicResource Crystal.Radius.Xl3}" />
+                                CornerRadius="{DynamicResource Crystal.Radius.3Xl}" />
                         <TextBlock Margin="0,8,0,0" Text="Xl3 (2.2x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
 
@@ -194,7 +194,7 @@
                                 Background="{DynamicResource Crystal.Brush.Secondary}"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border.Primary}"
                                 BorderThickness="1.5"
-                                CornerRadius="{DynamicResource Crystal.Radius.Xl4}" />
+                                CornerRadius="{DynamicResource Crystal.Radius.4Xl}" />
                         <TextBlock Margin="0,8,0,0" Text="Xl4 (2.6x)" HorizontalAlignment="Center" FontSize="{DynamicResource Crystal.FontSize.Caption}" FontWeight="{DynamicResource Crystal.FontWeight.SemiBold}" />
                     </StackPanel>
                 </WrapPanel>
@@ -260,7 +260,7 @@
                                 Background="{DynamicResource Crystal.Brush.Secondary}"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
-                                CornerRadius="{DynamicResource Crystal.Radius.ButtonXs}">
+                                CornerRadius="{DynamicResource Crystal.Radius.Button.Xs}">
                             <TextBlock Text="Xs · 24px" FontSize="{DynamicResource Crystal.FontSize.Xs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
@@ -271,7 +271,7 @@
                                 Background="{DynamicResource Crystal.Brush.Secondary}"
                                 BorderBrush="{DynamicResource Crystal.Brush.Border}"
                                 BorderThickness="1"
-                                CornerRadius="{DynamicResource Crystal.Radius.ButtonSm}">
+                                CornerRadius="{DynamicResource Crystal.Radius.Button.Sm}">
                             <TextBlock Text="Sm · 28px" FontSize="{DynamicResource Crystal.FontSize.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>

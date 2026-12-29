@@ -58,6 +58,10 @@ public sealed class CSharpLiteralDefaultsTests
         // PopupBox.Placement), feedback-timers (CrystalDialogBase,
         // DialogHostControlBase.Template) and queue-timers (SnackbarMessageQueue*).
         // A new numeric literal anywhere fails here until it is classified above.
+        // Round-22 F22-DSGN-01 expression-shaped kinds join the same census:
+        // TimeSpan ctor DP defaults (ShadowAssist 180), bare-double SpinDuration
+        // defaults in seconds (PackIcon/PackIconContainer 1.0 = 1000 ms) and the
+        // ToolTipAssist Math.Max close floor (60 ms).
         var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
@@ -72,6 +76,18 @@ public sealed class CSharpLiteralDefaultsTests
                 found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
             }
             foreach (Match match in Regex.Matches(text, @"TimeSpan\.FromSeconds\((\d+(?:\.\d+)?)\)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, true));
+            }
+            foreach (Match match in Regex.Matches(text, @"new TimeSpan\(0,\s*0,\s*0,\s*0,\s*(\d+(?:\.\d+)?)\)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"TimeSpan\.FromMilliseconds\(Math\.Max\((\d+(?:\.\d+)?),"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"SpinDurationProperty\s*=[\s\S]{0,300}?FrameworkPropertyMetadata\(\s*(\d+(?:\.\d+)?)"))
             {
                 found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, true));
             }
@@ -188,14 +204,18 @@ public sealed class CSharpLiteralDefaultsTests
         "DrawerHost.cs=250",
         "DrawerHost.cs=300",
         "DrawerHost.cs=40",
+        "PackIcon.Spin.cs=1000",
+        "PackIconContainer.Properties.cs=1000",
         "PopupBox.Placement.cs=200",
         "ProgressBarAssist.cs=200",
         "Snackbar.Animation.cs=250",
         "Snackbar.Animation.cs=250",
+        "ShadowAssist.cs=180",
         "SnackbarMessageQueue.Processing.cs=2000",
         "SnackbarMessageQueue.cs=1000",
         "SnackbarMessageQueue.cs=3500",
         "SnackbarMessageQueue.cs=50",
+        "ToolTipAssist.Resolution.cs=60",
         "ToolTipAssist.cs=150",
         "ToolTipAssist.cs=200",
         "TreeItemsCollapseDecorator.cs=110",

@@ -41,6 +41,7 @@
     <Compile Include="CornerRadiusLiteralTests.cs" />
     <Compile Include="Slice21DemoSampleTemplateTruthfulnessTests.cs" />
     <Compile Include="CSharpLiteralDefaultsTests.cs" />
+    <Compile Include="ThemeResourceContractTests.cs" />
     <Compile Include="ReadmeScreenshotParityTests.cs" />
     <Compile Include="DocsIndexTests.cs" />
   </ItemGroup>

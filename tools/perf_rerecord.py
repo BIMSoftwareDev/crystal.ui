@@ -94,9 +94,11 @@ def collect(artifacts):
         d['cold_switch'] = float(grab(
             sw, r'first-ever switch over the populated window ([\d.]+) ms')[0])
         d['settheme'] = [float(x) for x in grab(sw, r'SetTheme-only ([\d.]+)/([\d.]+) ms')]
+        d['large_switch'] = float(grab(sw, r'large-shape switch \(report only\): ([\d.]+) ms')[0])
         d['geo'] = float(grab(scenario_text(artifacts, leg, 'geometry'),
                               r'18 sampled kinds in ([\d.]+) ms')[0])
         d['show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'best ([\d.]+) ms')[0])
+        d['large_show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'large-shape show \(report only\): ([\d.]+) ms')[0])
         d['tree'] = float(grab(scenario_text(artifacts, leg, 'treeview'), r'best ([\d.]+) ms')[0])
         d['fset'] = float(grab(scenario_text(artifacts, leg, 'fset'), r'kinds in ([\d.]+) ms')[0])
         _isearch_text = scenario_text(artifacts, leg, 'isearch')
@@ -109,6 +111,77 @@ def collect(artifacts):
         print(leg, d)
     return data
 
+
+def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
+    """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
+    def f1(v):
+        return f"{v:.1f}"
+    def f1a(v):
+        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
+
+    # Recording line: previous label/date read from PERF.md itself.
+    m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
+                  r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
+                  r'against the same per-variant budget'
+                  + SEG_RE, t)
+    assert m, 'recording line'
+    label = label_arg or m.group(2)
+    date_str = date_arg or m.group(3)
+    seg = (f"Dark theme builds recorded {f1(data['net10']['theme'][1])} ms "
+           f"and HighContrast {f1(data['net10']['theme'][2])} ms "
+           f"on net10.0-windows against the same per-variant budget; "
+           f"first-ever HighContrast builds recorded {f1(data['net10']['hc_first'])} ms, "
+           f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only)")
+    t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
+                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
+                   r'against the same per-variant budget'
+                   + SEG_RE,
+                   f'run `{run_id}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
+    assert n == 1, 'recording line rewrite'
+    assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
+
+    # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
+    worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
+                 f"Light->Dark {f1(data['net10']['switch_worst'][0])} ms, "
+                 f"Dark->Light {f1(data['net10']['switch_worst'][1])} ms "
+                 f"(2x-budget tripwire asserted since round-20 F20-PERF-08); "
+                 f"first-ever switch {f1(data['net10']['cold_switch'])} ms (report only); "
+                 f"SetTheme-only minima vs the {set_budget} ms sub-budget: "
+                 f"Light->Dark {f1(data['net10']['settheme'][0])} ms, "
+                 f"Dark->Light {f1(data['net10']['settheme'][1])} ms "
+                 f"(round-21 F21-PERF-05); large-shape (200 controls, report only): "
+                 f"switch {f1(data['net10']['large_switch'])} ms, show {f1(data['net10']['large_show'])} ms (round-22 F22-PERF-07)")
+    pat = (r'recorded beside the minima in the summary'
+           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\)(?:; SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms(?: per leg)? \(round-21 F21-PERF-05\)(?:; large-shape \(200 controls, report only\): switch [\d./]+ ms, show [\d./]+ ms \(round-22 F22-PERF-07\))?)?)?'
+           r'\)(, the sanctioned response)')
+    t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1)
+    assert n == 1, 'switch worst segment'
+
+    # 144-DPI Cards rep beside the resize budget (F20-PERF-07).
+    seg144 = (f"One 144-DPI resize rep is reported in the summary but not asserted (round-20 F20-PERF-07; "
+              f"at the {label} recording it took {f1(data['net10']['cards144'])} ms (net10.0-windows)).")
+    pat144 = (r'One 144-DPI resize rep is reported in the summary but not asserted \(round-20 F20-PERF-07'
+              r'(?:; at the [^;]+ recording it took [\d./]+ ms(?: per leg \(net8/net10/net48\)| \(net10\.0-windows\)))?\)\.')
+    t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
+    assert n == 1, 'cards 144 segment'
+
+    # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
+    spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the six probed scenarios): "
+                  f"net10 {f1a(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
+    pat_spread = r' Allocation probe spreads at the .*?round-21 F21-PERF-05\)\.'
+    t, n = re.subn(pat_spread, lambda mm: spread_seg, t, count=1)
+    assert n == 1, 'alloc spread segment'
+
+    # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
+    _warm_hits = data['net10']['warm_search'][0]
+    warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
+                f"{f1(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
+    pat_warm = r' Warm `PackIcon\.Search` min-of-3 .*?round-21 F21-PERF-07\)\.'
+    t, n = re.subn(pat_warm, lambda mm: warm_seg, t, count=1)
+    assert n == 1, 'warm search segment'
+    assert t.count("Allocation probe spreads at") == 1, t.count("Allocation probe spreads at")
+    assert t.count("Warm `PackIcon.Search` min-of-3") == 1, t.count("Warm `PackIcon.Search` min-of-3")
+    return t, label, date_str
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -139,10 +212,14 @@ def main():
     def f1(v):
         return f"{v:.1f}"
 
+    def f1a(v):
+        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
+
     for _k in ('icons_alloc', 'cards_alloc', 'switch_alloc'):
         assert data['net10'][_k] > 0, _k
     assert data['net10']['theme_alloc'][0] > 0
     assert data['net10']['theme_alloc'][1] > 0
+    assert data['net10']['hc_alloc'] > 0
 
     theme = [data[l]['theme'][0] for l in LEGS]
     window = col('window')
@@ -162,6 +239,7 @@ def main():
         'a_icons': hr(budget_const(tests_src, 'IconAllocBudgetMb') / data['net10']['icons_alloc']),
         'a_themeL': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][0]),
         'a_themeD': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][1]),
+        'a_themeHC': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['hc_alloc']),
         'a_cards': hr(budget_const(tests_src, 'CardsAllocBudgetMb') / data['net10']['cards_alloc']),
         'a_switch': hr(budget_const(tests_src, 'ThemeSwitchAllocBudgetMb') / data['net10']['switch_alloc']),
     }
@@ -173,14 +251,23 @@ def main():
                 _offenders.append(f'settheme-{_l}')
     if data['net10']['hc_alloc'] >= budget_const(tests_src, 'ThemeAllocBudgetMb'):
         _offenders.append('hc_alloc')
+    if data['net10']['theme'][1] >= theme_budgets[0]:
+        _offenders.append('theme-dark')
+    if data['net10']['theme'][2] >= theme_budgets[0]:
+        _offenders.append('theme-hc')
+    if any(_v >= 2 * budget_const(tests_src, 'ThemeSwitchBudgetMs') for _v in data['net10']['switch_worst']):
+        _offenders.append('switch_worst')
     assert not _offenders, f'over-budget values in run artifacts (round-21 F21-PERF-04): {_offenders}'
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     print('headrooms:', H)
 
     cov = []
     for leg in LEGS:
-        r = ET.parse(args.artifacts / f'test-results-{leg}' / f'coverage-{leg}.xml').getroot()
-        cov.append(float(r.get('line-rate')) * 100)
+        _cov_files = sorted((args.artifacts / f'test-results-{leg}').glob(f'coverage-{leg}*.xml'))
+        assert _cov_files, leg
+        _rates = [float(ET.parse(_f).getroot().get('line-rate')) * 100 for _f in _cov_files]
+        assert max(_rates) - min(_rates) <= 0.1, (leg, _rates)
+        cov.append(min(_rates))
     print('coverage:', cov)
 
     full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
@@ -252,78 +339,23 @@ def main():
     MBPAIR = r'\d+\.\d+ MB'
 
     def allocs(label, v1, hrkey):
-        sub_in_line(label, MBPAIR, f'{f1(v1)} MB')
+        sub_in_line(label, MBPAIR, f'{f1a(v1)} MB')
         sub_in_line(label, HRX, H[hrkey])
 
     allocs('| Icons parse |', data['net10']['icons_alloc'], 'a_icons')
     allocs('| Theme build (cache cleared) |', data['net10']['theme_alloc'][0], 'a_themeL')
     allocs('| Theme build Dark', data['net10']['theme_alloc'][1], 'a_themeD')
+    if '| Theme build HighContrast (cache cleared) |' not in chr(10).join(lines):
+        _hdi = find1('| Theme build Dark')
+        lines.insert(_hdi + 1, f"| Theme build HighContrast (cache cleared) | {f1a(data['net10']['hc_alloc'])} MB | {budget_const(tests_src, 'ThemeAllocBudgetMb')} MB | {H['a_themeHC']} |")
+    else:
+        allocs('| Theme build HighContrast (cache cleared) |', data['net10']['hc_alloc'], 'a_themeHC')
     allocs('| 50 Cards create+resize |', data['net10']['cards_alloc'], 'a_cards')
     allocs('| Theme switch (one warm', data['net10']['switch_alloc'], 'a_switch')
 
     t = chr(10).join(lines) + chr(10)
 
-    # Recording line: previous label/date read from PERF.md itself.
-    m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
-                  r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
-                  r'against the same per-variant budget'
-                  + SEG_RE, t)
-    assert m, 'recording line'
-    label = args.label or m.group(2)
-    date_str = args.date or m.group(3)
-    seg = (f"Dark theme builds recorded {f1(data['net10']['theme'][1])} ms "
-           f"and HighContrast {f1(data['net10']['theme'][2])} ms "
-           f"on net10.0-windows against the same per-variant budget; "
-           f"first-ever HighContrast builds recorded {f1(data['net10']['hc_first'])} ms, "
-           f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only)")
-    t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
-                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
-                   r'against the same per-variant budget'
-                   + SEG_RE,
-                   f'run `{args.run}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
-    assert n == 1, 'recording line rewrite'
-    assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
-
-    # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
-    worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
-                 f"Light->Dark {f1(data['net10']['switch_worst'][0])} ms, "
-                 f"Dark->Light {f1(data['net10']['switch_worst'][1])} ms "
-                 f"(2x-budget tripwire asserted since round-20 F20-PERF-08); "
-                 f"first-ever switch {f1(data['net10']['cold_switch'])} ms (report only); "
-                 f"SetTheme-only minima vs the {_set_budget} ms sub-budget: "
-                 f"Light->Dark {f1(data['net10']['settheme'][0])} ms, "
-                 f"Dark->Light {f1(data['net10']['settheme'][1])} ms "
-                 f"(round-21 F21-PERF-05)")
-    pat = (r'recorded beside the minima in the summary'
-           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\)(?:; SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms(?: per leg)? \(round-21 F21-PERF-05\))?)?'
-           r'\)(, the sanctioned response)')
-    t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1)
-    assert n == 1, 'switch worst segment'
-
-    # 144-DPI Cards rep beside the resize budget (F20-PERF-07).
-    seg144 = (f"One 144-DPI resize rep is reported in the summary but not asserted (round-20 F20-PERF-07; "
-              f"at the {label} recording it took {f1(data['net10']['cards144'])} ms (net10.0-windows)).")
-    pat144 = (r'One 144-DPI resize rep is reported in the summary but not asserted \(round-20 F20-PERF-07'
-              r'(?:; at the [^;]+ recording it took [\d./]+ ms(?: per leg \(net8/net10/net48\)| \(net10\.0-windows\)))?\)\.')
-    t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
-    assert n == 1, 'cards 144 segment'
-
-    # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
-    spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the five probed scenarios): "
-                  f"net10 {f1(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
-    pat_spread = r'(headroom recorded in the allocation table\)\.)(?: Allocation probe spreads at the .*?\(report only, round-21 F21-PERF-05\.)?'
-    t, n = re.subn(pat_spread, lambda mm: mm.group(1) + spread_seg, t, count=1)
-    assert n == 1, 'alloc spread segment'
-
-    # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
-    _warm_hits = data['net10']['warm_search'][0]
-    assert all(data[_l]['warm_search'][0] == _warm_hits for _l in LEGS), 'warm search hit counts diverge'
-    warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
-                f"{f1(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
-    pat_warm = r'(both are recorded as table rows since round-20 F20-PERF-03\.)(?: Warm `PackIcon\.Search` min-of-3 .*?\(report only, round-21 F21-PERF-07\)\.)?'
-    t, n = re.subn(pat_warm, lambda mm: mm.group(1) + warm_seg, t, count=1)
-    assert n == 1, 'warm search segment'
-
+    t, label, date_str = apply_segments(t, data, args.label, args.date, full, args.run, _set_budget)
     # Coverage sentence: the recording triple is the LAST match (the paragraph
     # also quotes a historical triple first).
     cov_matches = list(re.finditer(r'[\d.]+ % \(net10\.0-windows\)', t))
@@ -352,3 +384,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

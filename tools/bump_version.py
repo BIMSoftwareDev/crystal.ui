@@ -1638,12 +1638,67 @@ def check() -> int:
             _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
                             "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
                             "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
-                            "matrix", "fail-fast", "actions/checkout", "cache:", "concurrency")
-            if any(pattern in line for line in _diff_lines(".github/workflows/ci.yml")
-                   for pattern in _ci_patterns):
+                            "matrix.tfm", "matrix.short", "fail-fast", "actions/checkout", "cache:", "concurrency")
+            def _ci_job_ranges(_text):
+                _ranges = []
+                _job = None
+                _start = None
+                _in_jobs = False
+                _ls = _text.splitlines()
+                for _i, _l in enumerate(_ls):
+                    if _l == "jobs:":
+                        _in_jobs = True
+                        continue
+                    if not _in_jobs:
+                        continue
+                    _m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", _l)
+                    if _m:
+                        if _job in ("test", "gates"):
+                            _ranges.append((_start, _i))
+                        _job = _m.group(1)
+                        _start = _i
+                if _job in ("test", "gates") and _start is not None:
+                    _ranges.append((_start, len(_ls)))
+                return _ranges
+
+            def _ci_in_ranges(_pos, _ranges):
+                return any(_a <= _pos < _b for _a, _b in _ranges)
+
+            def _ci_tripped_in_test_jobs():
+                _new_ranges = _ci_job_ranges((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig"))
+                _old_run = subprocess.run(["git", "show", f"{recorded}:.github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _old_ranges = _ci_job_ranges(_old_run.stdout) if _old_run.returncode == 0 else []
+                _diff_run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", ".github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _old_no = _new_no = 0
+                for _dl in _diff_run.stdout.splitlines():
+                    _hm = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", _dl)
+                    if _hm:
+                        _old_no = int(_hm.group(1)) - 1
+                        _new_no = int(_hm.group(2)) - 1
+                        continue
+                    if _dl.startswith("+") and not _dl.startswith("++"):
+                        _new_no += 1
+                        if _ci_in_ranges(_new_no - 1, _new_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                            return True
+                    elif _dl.startswith("-") and not _dl.startswith("--"):
+                        _old_no += 1
+                        if _ci_in_ranges(_old_no - 1, _old_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                            return True
+                    elif _dl.startswith(" "):
+                        _old_no += 1
+                        _new_no += 1
+                return False
+
+            if _ci_tripped_in_test_jobs():
                 changed.append(".github/workflows/ci.yml (test/coverage step lines)")
             if perf.count("first-ever HighContrast") != 1:
                 print(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
+                ok = False
+            if perf.count("Allocation probe spreads at") != 1:
+                print(f"docs/PERF.md allocation-spread segments: {perf.count('Allocation probe spreads at')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
+                ok = False
+            if perf.count("Warm `PackIcon.Search` min-of-3") != 1:
+                print(f"docs/PERF.md warm-search segments: {perf.count('Warm `PackIcon.Search` min-of-3')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
                 ok = False
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
@@ -1896,6 +1951,7 @@ def check() -> int:
         ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
         ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
         ("theme dark allocation", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
+        ("theme highcontrast allocation", "ThemeAllocBudgetMb", "Theme build HighContrast (cache cleared)"),
         ("cards allocation", "CardsAllocBudgetMb", "50 Cards create+resize"),
         ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:

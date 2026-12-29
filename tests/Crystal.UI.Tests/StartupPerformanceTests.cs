@@ -167,21 +167,6 @@ public class StartupPerformanceTests
         => allocMb < 0 ? "allocated n/a (net48)"
             : $"allocated {allocMb:F1} MB (budget {budgetMb} MB" + (spreadMb >= 0 ? $", min of 3, spread {spreadMb:F1} MB" : "") + ")";
 
-    /// <summary>Retained MB after a full GC around one call (round-19 F19-PERF-06): the net48
-    /// allocation proxy - GC.GetTotalAllocatedBytes does not exist there, so live retained
-    /// bytes are measured instead (different semantics from allocated bytes).</summary>
-    private static double MeasuredRetainedMb(Action action)
-    {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        var before = GC.GetTotalMemory(forceFullCollection: true);
-        action();
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        return Math.Max(0.0, GC.GetTotalMemory(forceFullCollection: true) - before) / (1024.0 * 1024.0);
-    }
 
     /// <summary>Per-direction warm-switch allocation probe (round-20 F20-PERF-02): each
     /// rep first switches to the opposite variant (untimed), so the bracketed call is a
@@ -207,7 +192,7 @@ public class StartupPerformanceTests
         return (best, worst - best);
     }
 
-    private static string AllocOrRetainedText(double allocMb, double retainedMb, long budgetMb, double spreadMb = -1)
+    private static string AllocOrRetainedText(double allocMb, long budgetMb, double spreadMb = -1)
         => AllocText(allocMb, budgetMb, spreadMb);
 
     private static void AssertAllocBudget(double allocMb, double retainedMb, long budgetMb, string what)
@@ -269,7 +254,7 @@ public class StartupPerformanceTests
 
         var (allocMb, allocSpreadMb) = MeasuredThreadAllocMb(() => PackIconDataFactory.CreateIcons());
         var retainedMb = -1.0;
-        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms; {AllocOrRetainedText(allocMb, retainedMb, IconAllocBudgetMb, allocSpreadMb)})";
+        var iconsLine = $"Icons.json: {data.Count} icons, {chars} chars of path data, parsed in {best:F1} ms (budget {IconBudgetMs} ms; {AllocOrRetainedText(allocMb, IconAllocBudgetMb, allocSpreadMb)})";
         _output.WriteLine(iconsLine);
         WriteSummary("icons", iconsLine);
 
@@ -336,7 +321,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var themeLine = $"CrystalTheme + controls: Light created in {lightMs:F1} ms, Dark {darkMs:F1} ms, HighContrast {highContrastMs:F1} ms (min of 3 each, cache cleared; budget {ThemeBudgetMs} ms each; Light {AllocOrRetainedText(lightAllocMb, lightRetainedMb, ThemeAllocBudgetMb, lightAllocSpreadMb)}, Dark {AllocOrRetainedText(darkAllocMb, darkRetainedMb, ThemeAllocBudgetMb, darkAllocSpreadMb)}, HighContrast {AllocOrRetainedText(hcAllocMb, hcRetainedMb, ThemeAllocBudgetMb, hcAllocSpreadMb)}; first HighContrast build {highContrastFirstMs:F1} ms (report only), cache-hit Light build {lightCacheHitMs:F1} ms (report only)";
+        var themeLine = $"CrystalTheme + controls: Light created in {lightMs:F1} ms, Dark {darkMs:F1} ms, HighContrast {highContrastMs:F1} ms (min of 3 each, cache cleared; budget {ThemeBudgetMs} ms each; Light {AllocOrRetainedText(lightAllocMb, ThemeAllocBudgetMb, lightAllocSpreadMb)}, Dark {AllocOrRetainedText(darkAllocMb, ThemeAllocBudgetMb, darkAllocSpreadMb)}, HighContrast {AllocOrRetainedText(hcAllocMb, ThemeAllocBudgetMb, hcAllocSpreadMb)}; first HighContrast build {highContrastFirstMs:F1} ms (report only), cache-hit Light build {lightCacheHitMs:F1} ms (report only)";
         _output.WriteLine(themeLine);
         WriteSummary("theme", themeLine);
 
@@ -547,7 +532,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (first creation rep (process-warm) {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocOrRetainedText(cardsAllocMb, cardsRetainedMb, CardsAllocBudgetMb, cardsAllocSpreadMb)}; 144-DPI resize rep {resize144Ms:F1} ms (report only, round-20 F20-PERF-07))";
+        var line = $"50 Cards (default Medium elevation): created+rendered in {creationMs:F1} ms, resized+re-rendered in {resizeMs:F1} ms (first creation rep (process-warm) {coldCreationMs:F1} ms; budgets {CardCreationBudgetMs}/{CardResizeBudgetMs} ms; resize = 50 distinct fractional sizes, mask cache cleared per rep; {AllocOrRetainedText(cardsAllocMb, CardsAllocBudgetMb, cardsAllocSpreadMb)}; 144-DPI resize rep {resize144Ms:F1} ms (report only, round-20 F20-PERF-07))";
         _output.WriteLine(line);
         WriteSummary("cards", line);
 
@@ -574,6 +559,11 @@ public class StartupPerformanceTests
         var switchAllocLightMb = -1.0;
         var switchAllocLightSpreadMb = -1.0;
         var coldFirstSwitchMs = 0.0;
+        var setRepsToDark = new System.Collections.Generic.List<double>();
+        var setRepsToLight = new System.Collections.Generic.List<double>();
+        var pumpedRepsToDark = new System.Collections.Generic.List<double>();
+        var pumpedRepsToLight = new System.Collections.Generic.List<double>();
+        var largeSwitchMs = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -642,6 +632,7 @@ public class StartupPerformanceTests
                 // runner can flake the pumped total without masking the library-cost half.
                 for (var i = 0; i < 4; i++)
                 {
+                    window!.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
                     var swSet = Stopwatch.StartNew();
                     var swTotal = Stopwatch.StartNew();
                     ThemeManager.SetTheme(CrystalThemeVariant.Dark);
@@ -653,8 +644,11 @@ public class StartupPerformanceTests
                         bestToDark = Math.Min(bestToDark, swTotal.Elapsed.TotalMilliseconds);
                         worstToDark = Math.Max(worstToDark, swTotal.Elapsed.TotalMilliseconds);
                         bestSetToDark = Math.Min(bestSetToDark, swSet.Elapsed.TotalMilliseconds);
+                        setRepsToDark.Add(swSet.Elapsed.TotalMilliseconds);
+                        pumpedRepsToDark.Add(swTotal.Elapsed.TotalMilliseconds);
                     }
 
+                    window!.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
                     swSet.Restart();
                     swTotal.Restart();
                     ThemeManager.SetTheme(CrystalThemeVariant.Light);
@@ -666,6 +660,8 @@ public class StartupPerformanceTests
                         bestToLight = Math.Min(bestToLight, swTotal.Elapsed.TotalMilliseconds);
                         worstToLight = Math.Max(worstToLight, swTotal.Elapsed.TotalMilliseconds);
                         bestSetToLight = Math.Min(bestSetToLight, swSet.Elapsed.TotalMilliseconds);
+                        setRepsToLight.Add(swSet.Elapsed.TotalMilliseconds);
+                        pumpedRepsToLight.Add(swTotal.Elapsed.TotalMilliseconds);
                     }
                 }
 
@@ -673,6 +669,23 @@ public class StartupPerformanceTests
                 // direction, not only the warmed Dark switch.
                 (switchAllocMb, switchAllocSpreadMb) = MeasuredSwitchAllocMb(CrystalThemeVariant.Dark);
                 (switchAllocLightMb, switchAllocLightSpreadMb) = MeasuredSwitchAllocMb(CrystalThemeVariant.Light);
+                // Large-shape report-only rep (round-22 F22-PERF-07): one timed switch over
+                // ~200 realized controls; no budget until measured numbers exist.
+                var largePanel = new System.Windows.Controls.Primitives.UniformGrid { Columns = 10 };
+                for (var n = 0; n < 200; n++)
+                {
+                    largePanel.Children.Add(new Button { Content = $"B{n}" });
+                }
+
+                var largeWindow = new CrystalWindow { Width = 800, Height = 600, Content = largePanel };
+                largeWindow.Show();
+                ThemeManager.SetTheme(CrystalThemeVariant.Dark);
+                largeWindow.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+                var largeWatch = Stopwatch.StartNew();
+                ThemeManager.SetTheme(CrystalThemeVariant.Light);
+                largeWatch.Stop();
+                largeSwitchMs = largeWatch.Elapsed.TotalMilliseconds;
+                largeWindow.Close();
             }
             finally
             {
@@ -682,7 +695,9 @@ public class StartupPerformanceTests
         });
 
         var switchAllocBudgetMb = ThemeSwitchAllocBudgetMb;
-        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchRetainedMb, switchAllocBudgetMb, switchAllocSpreadMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchRetainedLightMb, switchAllocBudgetMb, switchAllocLightSpreadMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms; first-ever switch over the populated window {coldFirstSwitchMs:F1} ms (report only, round-20 F20-PERF-07))";
+        var setRepsText = $"SetTheme reps Light->Dark [{string.Join(", ", setRepsToDark.ConvertAll(v => v.ToString("F1")))}] ms, Dark->Light [{string.Join(", ", setRepsToLight.ConvertAll(v => v.ToString("F1")))}] ms";
+        var pumpedRepsText = $"pumped reps Light->Dark [{string.Join(", ", pumpedRepsToDark.ConvertAll(v => v.ToString("F1")))}] ms, Dark->Light [{string.Join(", ", pumpedRepsToLight.ConvertAll(v => v.ToString("F1")))}] ms";
+        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchAllocBudgetMb, switchAllocSpreadMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchAllocBudgetMb, switchAllocLightSpreadMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms; first-ever switch over the populated window {coldFirstSwitchMs:F1} ms (report only, round-20 F20-PERF-07)); {setRepsText}; {pumpedRepsText}; large-shape switch (report only): {largeSwitchMs:F1} ms";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
@@ -1108,6 +1123,7 @@ public class StartupPerformanceTests
     public void Showing_a_crystal_window_fits_budget()
     {
         var best = double.MaxValue;
+        var largeShowMs = 0.0;
 
         StaRunner.Run(() =>
         {
@@ -1141,6 +1157,24 @@ public class StartupPerformanceTests
                     sw.Stop();
                     best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
                 }
+                // Large-shape report-only rep (round-22 F22-PERF-07): one timed show over
+                // ~200 realized controls; no budget until measured numbers exist.
+                var largePanel = new System.Windows.Controls.Primitives.UniformGrid { Columns = 10 };
+                for (var n = 0; n < 200; n++)
+                {
+                    largePanel.Children.Add(new Button { Content = $"B{n}" });
+                }
+
+                var largeWindow = new CrystalWindow { Width = 800, Height = 600, Content = largePanel };
+                var largeWatch = Stopwatch.StartNew();
+                largeWindow.Show();
+                largeWindow.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+                largeWindow.UpdateLayout();
+                var largeRenderTarget = new System.Windows.Media.Imaging.RenderTargetBitmap((int)largeWindow.Width, (int)largeWindow.Height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                largeRenderTarget.Render(largeWindow.Content as System.Windows.Media.Visual);
+                largeWatch.Stop();
+                largeShowMs = largeWatch.Elapsed.TotalMilliseconds;
+                largeWindow.Close();
             }
             finally
             {
@@ -1148,7 +1182,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var showLine = $"CrystalWindow Show+render+Close: best {best:F1} ms (budget {ShowWindowBudgetMs} ms)";
+        var showLine = $"CrystalWindow Show+render+Close: best {best:F1} ms (budget {ShowWindowBudgetMs} ms); large-shape show (report only): {largeShowMs:F1} ms";
         _output.WriteLine(showLine);
         WriteSummary("show-window", showLine);
 

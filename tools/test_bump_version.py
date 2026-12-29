@@ -573,6 +573,7 @@ class HelperTests(unittest.TestCase):
         _clone_ok = {
             ".github", ".github/test-names", ".github/workflows", "docs", "samples",
             "src", "src/", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",  # "src/" is the F21-CON-07 errata prev-tree scan (git objects in the clone)
+            "docs/SEMVER.md",  # F22-DOCS-09 UK-spelling gate reads SEMVER from the clone
             "docs/RELEASE.md", "docs/releases", "samples/CrystalClashRevitDemo/",
             "samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj",
             "samples/CrystalClashRevitDemo/README.md", "src/Crystal.UI.Demo/",

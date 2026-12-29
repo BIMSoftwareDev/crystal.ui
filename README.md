@@ -7,11 +7,9 @@
 **A modern design system and XAML component library for WPF**  
 The expressiveness and convenient patterns of **Material Design** combined with the terse engineering aesthetics of **shadcn/ui**.
 
-Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 2025–2026 and 2027 APIs.
+Targets .NET 10 (`net10.0-windows`) — for the Revit 2025.5+ / 2026.5+ / 2027 APIs and plain .NET 10 desktop applications.
 
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
-[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#requirements-and-build)
-[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#requirements-and-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#requirements-and-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#key-features)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
@@ -67,7 +65,7 @@ Targets .NET Framework 4.8, .NET 8 and .NET 10 — including the Revit 2024, 202
 
 ## About the project
 
-**Crystal UI (`Crystal XAML ToolKit`)** — a general-purpose UI kit for building modern corporate and desktop WPF applications. The library is designed around clean typography, well-measured spacing, a strict system of semantic color tokens and high visual tree performance on both classic **.NET Framework 4.8** and **.NET 8** and **.NET 10**.
+**Crystal UI (`Crystal XAML ToolKit`)** — a general-purpose UI kit for building modern corporate and desktop WPF applications. The library is designed around clean typography, well-measured spacing, a strict system of semantic color tokens and high visual tree performance on **.NET 10**.
 
 The repository contains three product projects (plus the test projects under `tests/` and the template package under `templates/`):
 - **`Crystal.UI`** — the main library of themes, tokens, markup extensions, Assist properties and controls (`net10.0-windows`).
@@ -327,7 +325,7 @@ cd crystal.ui
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net10.0-windows
 ```
 
 ---

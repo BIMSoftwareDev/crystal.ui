@@ -1,6 +1,6 @@
 ﻿# Crystal.UI in Revit plugins
 
-A practical guide: how to reference the library from a Revit plugin (2024/2025/2026/2027), where the theme
+A practical guide: how to reference the library from a Revit plugin (Revit 2025.5+ / 2026.5+ / 2027 hosts on .NET 10), where the theme
 lives, how to follow the Revit theme, how to show long-running operations and remember window
 positions. A ready-made scaffold is the `dotnet new crystal-revit-plugin` template, shipped as the
 `BIMSoftwareDev.Crystal.UI.Templates` NuGet template package (the sources are in `templates/crystal-revit-plugin`).
@@ -51,8 +51,7 @@ packages) — the 2025.5 / 2026.5 point releases run on .NET 10, so the default 
 loads there. Revit 2027 runs on .NET 10 as well, but its supported build is the
 `--revit2027` variant (`net10.0-windows`, `Nice3point.Revit.Api.*` 2027.4.0 — the Revit
 API is .NET 10 there): the default compiles against the 2025.4.60 API surface, so this
-guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). The `--revit2027` build is build-checked in CI but not executed in a Revit host — its runtime paths are the consumer's Revit 2027 smoke test (round-19 F19-CON-02). `--net8` keeps the same
-2027 smoke test. There is no `2025.5` / `2026.5` API package on nuget.org yet, so the default
+guide does not claim it as the Revit 2027 build (round-18 F18-CON-01). The `--revit2027` build is build-checked in CI but not executed in a Revit host — its runtime paths are the consumer's Revit 2027 smoke test (round-19 F19-CON-02). There is no `2025.5` / `2026.5` API package on nuget.org yet, so the default
 variant compiles against the `2025.4.60` API surface for the Revit 2025.5 / 2026.5 hosts. A
 plugin targets the runtime of its host: pick the variant that matches the host (both variants
 are `net10.0-windows` since 2.0.0).

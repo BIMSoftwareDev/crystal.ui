@@ -8,8 +8,6 @@
 **Material Design** の表現力と使いやすいパターンに、**shadcn/ui** の簡潔なエンジニアリング美学を組み合わせました。
 
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
-[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#動作要件とビルド)
-[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#動作要件とビルド)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#動作要件とビルド)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主な機能)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
@@ -63,7 +61,7 @@
 **Crystal UI（`Crystal XAML ToolKit`）** — モダンな企業向け・デスクトップ WPF アプリケーションを構築するための汎用 UI キットです。ライブラリは、明快なタイポグラフィ、緻密に設計された余白、厳格なセマンティックカラートークンの体系、そしてクラシックな **.NET Framework 4.8** と **.NET 8** と **.NET 10** の両方で高いビジュアルツリー性能を実現することを軸に設計されています。
 
 リポジトリには 3 つのプロダクトプロジェクトがあります（ほかに `tests/` 配下のテストプロジェクトと `templates/` 配下のテンプレートパッケージがあります）:
-- **`Crystal.UI`** — テーマ、トークン、マークアップ拡張、`*Assist` 添付プロパティ、コントロールを収めるメインライブラリ（`net48`; `net8.0-windows`；`net10.0-windows`）。
+- **`Crystal.UI`** — テーマ、トークン、マークアップ拡張、`*Assist` 添付プロパティ、コントロールを収めるメインライブラリ（`net10.0-windows`）。
 - **`Crystal.UI.Demo`** — 対話的なデモアプリケーション（テーマと角丸半径のライブ切り替え、XAML ソースの表示を備えたコンポーネントカタログ）。
 - **`samples/CrystalClashRevitDemo`** — Crystal.UI で構築した Revit 干渉チェックプラグインのウィンドウのサンプル（スクリーンショットは `samples/CrystalClashRevitDemo/screenshots`）。
 
@@ -78,7 +76,7 @@
 - **すぐに使えるパフォーマンス** — ブラシのフリーズ（`po:Freeze="True"`）、パレット用のフリーズ済み `SolidColorBrush` の自動生成、ベクターアイコンのジオメトリの遅延キャッシュ。
 - **Lucide ベクターアイコン（`PackIcon`）** — サイズプリセット付きの組み込みアイコンセット、`{crystal:PackIcon}` マークアップ拡張、トランスフォーム（`Flip`、`Rotation`、ハードウェアアクセラレーションの `Spin`）、セマンティックな背景 `PackIconContainer`。
 - **充実したウィンドウ基盤（`CrystalWindow`）** — カスタムウィンドウ。システム `Banner`、`Snackbar` 通知キュー、ウィンドウ内の `DialogHost`、モーダルウィンドウ `CrystalDialog` / `CrystalErrorDialog` のスロットを内蔵しています。
-- **Revit プラグイン向けに構築** — 1 つのパッケージで `net48`（Revit 2024）、`net8.0-windows`（Revit 2025/2026）、`net10.0-windows`（Revit 2027 / .NET 10 ホスト）を対象とし、`dotnet new` の Revit テンプレートを同梱し、手作業で作成したペインやウィンドウにもテーマを適用します（`UserControl.Resources` の `CrystalTheme`、ダイアログには共有のフォールバックテーマ）。
+- **Revit プラグイン向けに構築** — 1 つのパッケージで `net10.0-windows`（Revit 2025.5+ / 2026.5+ / 2027 .NET 10 ホスト）を対象とし、`dotnet new` 用 Revit テンプレートを同梱し、手作業で作成したペインとウィンドウにテーマを適用します（`UserControl.Resources` 内の `CrystalTheme`。ダイアログには共有フォールバック テーマが適用されます）。
 - **最初から High Contrast と 21 言語に対応** — Windows の設定に従う 3 つ目のシステムカラースキームと、英語優先の UI 文字列に 20 のサテライト言語（`docs/LOCALIZATION.md` を参照）。
 
 なぜ fork なのか？アップストリームの 1.0.0 はテーマのコアでした。この fork は Revit ホスト、High Contrast スキーム、ローカライゼーション、テンプレート、そして上記のテストゲートを追加します。確立されたツールキットと比較しても、Revit プラグインの作業に適しています。
@@ -99,7 +97,7 @@
 
 ### 1. パッケージのインストール
 
-`.NET CLI` または NuGet パッケージ マネージャーから `BIMSoftwareDev.Crystal.UI` パッケージをインストールします（ターゲット フレームワーク `net48`、`net8.0-windows`、`net10.0-windows` は自動的に選択されます）:
+`.NET CLI` または NuGet パッケージ マネージャーから `BIMSoftwareDev.Crystal.UI` パッケージをインストールします（ターゲット フレームワーク `net10.0-windows` が自動的に選択されます）:
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -302,11 +300,12 @@ HTML プレビューは `docs/preview/composites` にあります。
 
 ### アプリケーションでパッケージを使う
 - **OS:** Windows 10 / Windows 11（または Desktop Experience をサポートする Windows Server）
-- **ターゲットフレームワーク:** `.NET Framework 4.8` または `.NET 8.0+`（`net8.0-windows`, `net10.0-windows`）
+- **ターゲット フレームワーク:** `.NET 10.0+` (`net10.0-windows`)
+- **ターゲット フレームワークの変更 (2.0.0):** `net48` および `net8.0-windows` アセットは 2.0.0 で削除されました。パッケージは Revit 2025.5+ / 2026.5+ / 2027 ホスト向けに単一の `net10.0-windows` アセットを提供します。旧ホストのユーザーは 1.x ラインに留まります。
 
 ### ソースからリポジトリをビルドする
 - **IDE:** Visual Studio 2022（**17.13+** または `.slnx` サポートを有効にした **17.10+**）または JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (必須 — `global.json` が 10.0.100 を固定します。net48/net8.0-windows/net10.0-windows をビルド)。`.NET Framework 4.8 Developer Pack` (net48 ターゲット)。net8.0-windows テストをローカルで実行するには .NET 8 ランタイムが必要です
+- **SDK:** **.NET SDK 10.0.100+**（必須 — `global.json` が 10.0.100 を固定します。net10.0-windows をビルド）。net10.0-windows テストをローカルで実行するには .NET 10 ランタイムが必要です
 
 コマンドラインからクローンしてデモアプリケーションを起動する:
 
@@ -318,7 +317,7 @@ cd crystal.ui
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net10.0-windows
 ```
 
 ---

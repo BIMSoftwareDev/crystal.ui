@@ -33,9 +33,9 @@ The version is the single source of truth in the csprojs; the tag must match it.
     `ArgumentOutOfRangeException` for undefined variants, and 1.41.4 changed template LangVersion
     precedence (revit2027 under combined flags) and unknown-severity rendering (Neutral) — both
     consumer-observable and MINOR-shaped under the forward rule, shipped as PATCH with no
-    documented-behaviour justification recorded. Forward rule: a PATCH carrying a validation
+    documented-behavior justification recorded. Forward rule: a PATCH carrying a validation
     tightening or a template precedence/generated-shape change must name, in its release notes, the
-    documented behaviour it restores; with no such citation it bumps MINOR.
+    documented behavior it restores; with no such citation it bumps MINOR.
    Analyzer-pin duty (round-19 F19-OPS-08, settled round-20 F20-OPS-04): Dependabot does not
    rewrite the `Microsoft.VisualStudio.Threading.Analyzers` pin in `Directory.Build.props`
    (the dependency-graph snapshots API answers 404 for this repo, so no manifest proof
@@ -60,10 +60,10 @@ The version is the single source of truth in the csprojs; the tag must match it.
    Draft absolutes ("no XAML/behavior change") only after checking the slice's `src/` diff for theme-XAML or trace/output touches (round-20 F20-PM-06).
 6. Commit on `develop`, push, and watch the `Build and test (Windows)` aggregator. Green
    means: the `Build` job (contrast/icons/tokens/components/NuGet-readme checks,
-   `bump_version.py --check`, locked restore, the plain-net8.0 LogicTests with their
+   `bump_version.py --check`, locked restore, the plain-net10.0 LogicTests with their
    pinned-name gate, full build, vulnerability scan), the `Logic tests (Linux)` job (the
-   same LogicTests on ubuntu-24.04 (pinned)), all three per-TFM test legs (`Test gates`: trx
-   counters, per-TFM test totals, pinned test-name lists, per-leg line coverage floors)
+   same LogicTests on ubuntu-24.04 (pinned)), the single net10 test leg (`Test gates`: trx
+   counters, the net10 test total, the pinned test-name list, the line coverage floor)
    and template smoke. LogicTests also run locally on any OS:
    `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
    (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07; round-20 F20-PM-01: both LogicTests gates derive their expected total from that pinned list — no numeric LogicTests literals in `ci.yml` to update; per-TFM totals literals are asserted against the pinned lists by `--check`, round-20 F20-OPS-02).
@@ -81,9 +81,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup
-   performance summary and the per-leg `test-results-net8` / `test-results-net10` /
-   `test-results-net48` artifacts (each carries `startup-perf-*.md` at the artifact root; the net48
-   values are also in its trx output). Coverage comes from each artifact's
+   performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from each artifact's
    `coverage-<leg>.xml` at the artifact root (duplicates must agree, minimum counts). Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
@@ -113,7 +111,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    lightweight tag that had to be recreated. Tags are never moved after publication.
 
 10. Watch the tag run. The `pack-build` job builds, checks that the library nupkg `lib/` folder is exactly
-    `net48`, `net8.0-windows7.0`, `net10.0-windows7.0` (the tag-parity step there verifies the library
+    `net10.0-windows7.0` (the tag-parity step there verifies the library
     `<Version>` against the tag and the dated CHANGELOG section; all-pins parity — templates package,
     template pin, demo strings — comes from `bump_version.py --check` earlier in the same job), then `pack-release`
     **attests build provenance** over the artifacts (an attestation failure blocks the release) and creates the **GitHub Release** (body = the human summary from `docs/releases/<version>.md` followed

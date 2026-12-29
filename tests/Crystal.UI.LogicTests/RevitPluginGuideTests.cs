@@ -57,6 +57,8 @@ public sealed class RevitPluginGuideTests
         var pluginReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "crystal-revit-plugin", "README.md"));
         Assert.DoesNotContain("The default (.NET 10) build targets Revit 2027", pluginReadme);
         Assert.Contains("2025.4.60` API packages; Revit 2027 uses the `--revit2027` variant", pluginReadme);
+        Assert.DoesNotContain("--net8", pluginReadme);
+        Assert.DoesNotContain("--revit2024", pluginReadme);
 
         var templatesReadme = File.ReadAllText(Path.Combine(RepoRoot(), "templates", "README.md"));
         Assert.Contains("--revit2027` > default", templatesReadme);

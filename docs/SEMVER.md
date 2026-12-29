@@ -18,9 +18,9 @@ sealed/abstract modifiers, the base type and implemented interfaces (core-librar
 dependency-property defaults and `[Obsolete]` markers — changing any of them is an API change even when
 no signature moves. It does not pin `FrameworkPropertyMetadataOptions` (`AffectsRender`,
 `BindsTwoWayByDefault`, `Inherits`, `Journal`, ...): those are consumed at registration and absent
-from the handed-out metadata on every target framework, so the snapshot generator cannot read them;
+from the handed-out metadata on the single net10.0-windows target, so the snapshot generator cannot read them;
 they are pinned instead by the `DpMetadataOptionsInventoryTests` source inventory
-(round-20 F20-CON-05 / F20-QA-07). The `ValidateValueCallback` registration argument is likewise absent from the handed-out metadata; it is pinned at zero sites by the same inventory test (round-21 F21-CON-05), so a first validate callback must grow that pin deliberately. Template contracts and generic bitmasks are generator-pinned since the round-22 harvest completing round-21 F21-CON-03/05/09: `[TemplatePart]`/`[TemplateVisualState]` type attributes and member-level `[TypeConverter]` render inside the `[attr:]` segment, the `[dp:]` segment pins declaring-type-qualified callback names (lambdas by declaring type and enclosing member; lambda bodies stay unpinned because IL streams diverge between the net48 and net8 compilers and a body hash would break cross-leg snapshot identity), and generic constraints additionally ride a `[gpa: Name=bitmask]` segment carrying the raw `GenericParameterAttributes` value.
+(round-20 F20-CON-05 / F20-QA-07). The `ValidateValueCallback` registration argument is likewise absent from the handed-out metadata; it is pinned at zero sites by the same inventory test (round-21 F21-CON-05), so a first validate callback must grow that pin deliberately. Template contracts and generic bitmasks are generator-pinned since the round-22 harvest completing round-21 F21-CON-03/05/09: `[TemplatePart]`/`[TemplateVisualState]` type attributes and member-level `[TypeConverter]` render inside the `[attr:]` segment, the `[dp:]` segment pins declaring-type-qualified callback names (lambdas by declaring type and enclosing member; lambda bodies stay unpinned: with a single net10.0-windows leg there is no cross-leg snapshot identity left to protect, so any future body pin is a cost/benefit decision, not an identity requirement), and generic constraints additionally ride a `[gpa: Name=bitmask]` segment carrying the raw `GenericParameterAttributes` value.
 
 ## Version bump rules
 
@@ -30,12 +30,12 @@ they are pinned instead by the `DpMetadataOptionsInventoryTests` source inventor
 | **MINOR** | A new control, `*Assist` property, token, converter, enum value, new scheme; a backward-compatible extension of behavior |
 | **PATCH** | Bug, contrast and documentation fixes; internal changes that do not alter the API |
 
-While the major version is `1.x`, breaking changes are not allowed — use `[Obsolete]` instead.
+While the major version is `2.x`, breaking changes land only in a MAJOR release; within a line, deprecate with `[Obsolete]` first (the 1.x line kept the stricter no-breaking rule).
 
 The support window is stated in [.github/SUPPORT.md](../.github/SUPPORT.md) (mirrored in `SECURITY.md`
-and `docs/ROADMAP.md`): only the newest `1.x` release is supported, with no calendar window and no
+and `docs/ROADMAP.md`): only the newest release line is supported (2.x since 2.0.0), with no calendar window and no
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
-how long a release is maintained. When 2.0.0 ships, support moves to 2.x: the final 1.x release then receives security fixes only for a 90-day overlap and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
+how long a release is maintained. Since 2.0.0 (2026-12-29) support is 2.x: the final 1.x release (1.44.1) receives security fixes only for a 90-day overlap and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
 
 **One version train for library + templates.** The library package and the `Crystal.UI.Templates`
 package share a single version: the tag, both csproj `<Version>` values and the template's library
@@ -48,7 +48,7 @@ naming only the version does not disambiguate library vs template experience —
 file type. Theme XAML and test-only diffs that change rendered visuals are behavior changes — 1.8.1
 shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as a PATCH under a
 "guards/internal" label; under the forward rule above that was a MINOR. Before bumping a PATCH, ask
-whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR. Round-21 F21-PM-01 adds two further worked mislabels (tagged, not relabelled): 1.41.1's `ThemeManager.SetTheme` validation tightening (undefined variants now throw) and 1.41.4's template precedence/severity-rendering changes shipped as PATCH with no documented-behaviour justification — validation tightenings and template precedence/generated-shape changes are MINOR unless the release notes name the documented behaviour restored (see `docs/RELEASE.md` step 2).
+whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR. Round-21 F21-PM-01 adds two further worked mislabels (tagged, not relabelled): 1.41.1's `ThemeManager.SetTheme` validation tightening (undefined variants now throw) and 1.41.4's template precedence/severity-rendering changes shipped as PATCH with no documented-behavior justification — validation tightenings and template precedence/generated-shape changes are MINOR unless the release notes name the documented behavior restored (see `docs/RELEASE.md` step 2).
 
 Detector counts never label a train (round-20 F20-PM-05): the snapshot classifier's additions/removals are evidence for step 2 of `docs/RELEASE.md`, not the label itself — name the consumer-observable item(s) that justify the bump (1.39.0: rendered shadow masks and bounded geometry-cache memory; 1.40.0: generated template shape and emitted validation copy). The 1.39.0/1.40.0 records that cite classifier counts as the reason for their labels are superseded by this paragraph; the shipped labels stand.
 
@@ -109,7 +109,7 @@ guards that covered one spelling of a pattern while sibling spellings bypassed
 them, and inventories that measured name-mentions instead of execution):
 
 1. **Behavior-level evidence.** An executed test fails on the pre-fix code and
-   passes after it: plain-net8.0 LogicTests on Linux for pure logic, a realized
+   passes after it: plain-net10.0 LogicTests on Linux for pure logic, a realized
    WPF test on `windows-latest` for UI behavior. Existence and mention checks
    are inventories, not evidence, and are labeled as such wherever they appear.
 2. **Guard generalization.** When a guard is added or fixed, enumerate every

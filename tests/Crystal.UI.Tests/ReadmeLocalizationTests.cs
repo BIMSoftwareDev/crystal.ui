@@ -224,6 +224,24 @@ public class ReadmeLocalizationTests
         }
     }
 
+    [Fact]
+    public void Every_translation_carries_the_english_net48_and_revit2024_counts()
+    {
+        // Round-22 F22-I18N-01: net48 / Revit 2024 may appear only in the 2.0.0 removal
+        // sentence; a translation still selling the 1.x matrix drifts from the English counts.
+        var english = File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md"));
+        var net48 = CountOccurrences(english, "net48");
+        var revit2024 = CountOccurrences(english, "Revit 2024");
+        Assert.NotEqual(0, net48);
+
+        foreach (var translation in Translations())
+        {
+            var text = File.ReadAllText(Path.Combine(RepoPaths.Root, translation));
+            Assert.Equal(net48, CountOccurrences(text, "net48"));
+            Assert.Equal(revit2024, CountOccurrences(text, "Revit 2024"));
+        }
+    }
+
     private static int KeyFeaturesBulletCount(string path)
     {
         // The Key-features section is the third ## heading in every README (the heading

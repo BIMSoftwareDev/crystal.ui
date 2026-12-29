@@ -123,6 +123,30 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         Assert.Equal(2, count);
     }
 
+    [Fact]
+    public void Sample_previews_carry_no_retired_universe_literals()
+    {
+        // Round-22 F22-UXW-01: the HTML previews (and the screenshots rendered from them)
+        // present the same computed 7-clash universe as the live windows.
+        foreach (var rel in new[]
+        {
+            "samples/CrystalClashRevitDemo/preview/01-search.html",
+            "samples/CrystalClashRevitDemo/preview/02-results.html",
+            "samples/CrystalClashRevitDemo/preview/03-detail.html",
+            "samples/CrystalClashRevitDemo/preview/04-rules-dark.html",
+            "samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml",
+            "samples/CrystalClashRevitDemo/Windows/ClashRulesWindow.xaml",
+            "samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml",
+            "samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml.cs",
+        })
+        {
+            var text = Read(rel);
+            Assert.DoesNotContain("47 clashes", text);
+            Assert.DoesNotContain("1,842", text);
+            Assert.DoesNotContain("saved into the model", text);
+        }
+    }
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

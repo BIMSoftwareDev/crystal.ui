@@ -197,9 +197,9 @@ neutral English). Regional spellings without their own satellite resolve to the 
   English README.
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
   (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer rule: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name is decorative and announces nothing in any culture (round-19 F19-A11Y-01; the pre-1.38.0 kind-identifier fallback is gone); name it explicitly to make it informative. The library templates always name their icon-only buttons explicitly from `CrystalStrings`.
-- Values bound through converters follow the binding culture: the public numeric converters
-  (`MathConverter`, `BrushOpacityConverter`) convert the bound value with the culture the
-  binding supplies (round-16 F16-I18N-05). Converter parameters are XAML-authored and parse
+- Values bound through converters follow the binding culture: converters receive the culture the binding supplies (round-16 F16-I18N-05); the built-in numeric converters
+  (`MathConverter`, `BrushOpacityConverter`) were removed in 2.0.0, so supply a custom converter
+  for culture-aware numeric formatting. Converter parameters are XAML-authored and parse
   invariantly (round-17 F17-I18N-01), so `ConverterParameter="0.5"` means one half in every
   culture. WPF supplies the element's `Language` culture to converters (en-US by default), so
   an application that wants its thread culture for bound numbers sets `Language` on its root

@@ -898,6 +898,13 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
 
 
 _LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
+_UK_SPELLING_RE = re.compile(r"\b(behaviour|colour|organise|favour|centre)\b", re.I)
+
+
+def _uk_spelling_problems(texts: dict) -> list:
+    """British spellings in living consumer docs (round-22 F22-DOCS-09)."""
+    return [f"{name}:{lineno}" for name, text in texts.items()
+            for lineno, line in enumerate(text.splitlines(), 1) if _UK_SPELLING_RE.search(line)]
 
 
 def _licence_spelling_problems(texts: dict) -> list:
@@ -1131,6 +1138,30 @@ def check() -> int:
         _licence_problems = _licence_spelling_problems(_licence_texts)
         if _licence_problems:
             print(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
+            ok = False
+        _readme_bad = []
+        for _rp in sorted(ROOT.glob("README*.md")):
+            _rt = _rp.read_text(encoding="utf-8-sig")
+            for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows"):
+                if _bad in _rt:
+                    _readme_bad.append(f"{_rp.name}:{_bad}")
+        if _readme_bad:
+            print(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target")
+            ok = False
+        _rel_md = ROOT / "docs" / "RELEASE.md"
+        _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
+        _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0") if p in _rel_text]
+        if _rel_bad:
+            print(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
+            ok = False
+        _uk_texts = {}
+        for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md"):
+            _up = ROOT / _rel
+            if _up.exists():
+                _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")
+        _uk_problems = _uk_spelling_problems(_uk_texts)
+        if _uk_problems:
+            print(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
             ok = False
         _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
         if _cur_tail and len(_cur_tail) < 120:

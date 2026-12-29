@@ -8,8 +8,6 @@
 兼具 **Material Design** 的表现力与便捷模式，以及 **shadcn/ui** 简洁的工程美学。
 
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
-[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#环境要求与构建)
-[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#环境要求与构建)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#环境要求与构建)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要特性)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
@@ -63,7 +61,7 @@
 **Crystal UI（`Crystal XAML ToolKit`）** — 用于构建现代企业与桌面 WPF 应用的通用 UI 套件。该库围绕清晰的排版、精细的间距、严格的语义颜色令牌体系，以及在经典 **.NET Framework 4.8** 和 **.NET 8** 和 **.NET 10** 上都保持高性能的视觉树而设计。
 
 仓库包含三个产品项目（另外还有 `tests/` 下的测试项目和 `templates/` 下的模板包）：
-- **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net48`；`net8.0-windows`；`net10.0-windows`）。
+- **`Crystal.UI`** — 主题、令牌、标记扩展、`*Assist` 附加属性与控件的主库（`net10.0-windows`）。
 - **`Crystal.UI.Demo`** — 交互式演示应用（带实时主题与圆角切换、XAML 源码查看的组件目录）。
 - **`samples/CrystalClashRevitDemo`** — 基于 Crystal.UI 的 Revit 碰撞检测插件窗口示例（截图位于 `samples/CrystalClashRevitDemo/screenshots`）。
 
@@ -78,7 +76,7 @@
 - **开箱即用的性能** — 画刷冻结（`po:Freeze="True"`）、自动生成冻结的调色板 `SolidColorBrush`，以及矢量图标几何的延迟缓存。
 - **Lucide 矢量图标（`PackIcon`）** — 内置图标集，带尺寸预设、`{crystal:PackIcon}` 标记扩展、变换（`Flip`、`Rotation`、硬件加速的 `Spin`）以及语义化底色容器 `PackIconContainer`。
 - **完整的窗口基础设施（`CrystalWindow`）** — 自定义窗口，内置系统 `Banner`、`Snackbar` 通知队列、窗口内 `DialogHost` 以及模态窗口 `CrystalDialog` / `CrystalErrorDialog` 的插槽。
-- **为 Revit 插件而建** — 一个包涵盖 `net48`（Revit 2024）、`net8.0-windows`（Revit 2025/2026）和 `net10.0-windows`（Revit 2027 / .NET 10 宿主），附带 `dotnet new` Revit 模板，并为手工创建的窗格和窗口应用主题（`UserControl.Resources` 中的 `CrystalTheme`；对话框使用共享的后备主题）。
+- **为 Revit 插件而建** — 一个包涵盖 `net10.0-windows`（Revit 2025.5+ / 2026.5+ / 2027 .NET 10 宿主），附带 `dotnet new` Revit 模板，并为手工创建的窗格和窗口应用主题（`UserControl.Resources` 中的 `CrystalTheme`；对话框使用共享的后备主题）。
 - **开箱即用的高对比度和 21 种语言** — 第三种遵循 Windows 设置的系统颜色方案，以及以英语为首、含 20 种卫星语言的界面字符串（见 `docs/LOCALIZATION.md`）。
 
 为何 fork？上游 1.0.0 是主题核心；此 fork 增加了 Revit 宿主、高对比度方案、本地化、模板和上述测试关卡。与成熟的工具包相比，它适合 Revit 插件开发：
@@ -99,7 +97,7 @@
 
 ### 1. 安装 NuGet 包
 
-通过 .NET CLI 或 NuGet 包管理器安装 `BIMSoftwareDev.Crystal.UI` 包（目标框架 `net48`、`net8.0-windows` 或 `net10.0-windows` 会自动选择）:
+通过 .NET CLI 或 NuGet 包管理器安装 `BIMSoftwareDev.Crystal.UI` 包（目标框架 `net10.0-windows` 会自动选择）:
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -301,11 +299,12 @@ HTML 预览位于 `docs/preview/composites`。
 
 ### 在应用中使用该包
 - **操作系统：** Windows 10 / Windows 11（或支持 Desktop Experience 的 Windows Server）
-- **目标框架：** `.NET Framework 4.8` 或 `.NET 8.0+`（`net8.0-windows`, `net10.0-windows`）
+- **目标框架：** `.NET 10.0+` (`net10.0-windows`)
+- **目标框架变更 (2.0.0)：** `net48` 和 `net8.0-windows` 资产已在 2.0.0 中删除；该包仅提供一个 `net10.0-windows` 资产，适用于 Revit 2025.5+ / 2026.5+ / 2027 宿主。旧宿主用户应继续使用 1.x 系列。
 
 ### 从源码构建仓库
 - **IDE：** Visual Studio 2022（**17.13+**，或启用 `.slnx` 支持的 **17.10+**）或 JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+**（必需 — `global.json` 固定为 10.0.100；构建 net48/net8.0-windows/net10.0-windows），`.NET Framework 4.8 Developer Pack`（net48 目标）。在本地运行 net8.0-windows 测试需要 .NET 8 运行时
+- **SDK:** **.NET SDK 10.0.100+**（必需 — `global.json` 固定为 10.0.100；构建 net10.0-windows）。在本地运行 net10.0-windows 测试需要 .NET 10 运行时
 
 从命令行克隆并运行演示应用：
 
@@ -317,7 +316,7 @@ cd crystal.ui
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net10.0-windows
 ```
 
 ---

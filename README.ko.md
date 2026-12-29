@@ -8,8 +8,6 @@
 **Material Design**의 표현력과 편리한 패턴에 **shadcn/ui**의 간결한 엔지니어링 미학을 더했습니다.
 
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
-[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#요구-사항-및-빌드)
-[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#요구-사항-및-빌드)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#요구-사항-및-빌드)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#주요-기능)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
@@ -78,7 +76,7 @@
 - **기본 성능** — 브러시 고정(`po:Freeze="True"`), 팔레트용 고정 `SolidColorBrush` 자동 생성, 벡터 아이콘 기하의 지연 캐시.
 - **Lucide 벡터 아이콘(`PackIcon`)** — 크기 프리셋이 있는 내장 아이콘 세트, `{crystal:PackIcon}` 마크업 확장, 변환(`Flip`, `Rotation`, 하드웨어 가속 `Spin`), 시맨틱 배경 `PackIconContainer`.
 - **완전한 윈도우 인프라(`CrystalWindow`)** — 시스템 `Banner`, `Snackbar` 알림 큐, 윈도우 내부 `DialogHost`, 모달 윈도우 `CrystalDialog` / `CrystalErrorDialog`용 슬롯을 내장한 사용자 지정 윈도우.
-- **Revit 플러그인용으로 설계** — 하나의 패키지로 `net48`(Revit 2024), `net8.0-windows`(Revit 2025/2026), `net10.0-windows`(Revit 2027 / .NET 10 호스트)를 대상으로 하고, `dotnet new` Revit 템플릿을 제공하며, 직접 만든 창과 창틀에도 테마를 적용합니다(`UserControl.Resources`의 `CrystalTheme`, 대화 상자에는 공유 폴백 테마).
+- **Revit 플러그인용으로 설계** — 하나의 패키지로 `net10.0-windows`(Revit 2025.5+ / 2026.5+ / 2027 .NET 10 호스트)를 대상으로 하고, `dotnet new` Revit 템플릿을 제공하며, 수동으로 만든 창과 창틀에 테마를 적용합니다(`UserControl.Resources`의 `CrystalTheme`; 대화 상자는 공유 대체 테마를 받습니다).
 - **처음부터 지원하는 High Contrast와 21개 언어** — Windows 설정을 따르는 세 번째 시스템 색상 구성표와, 영어 우선 UI 문자열에 20개 위성 언어(`docs/LOCALIZATION.md` 참조).
 
 왜 fork인가? 업스트림 1.0.0은 테마 핵심이었습니다. 이 fork는 Revit 호스트, High Contrast 구성표, 현지화, 템플릿, 그리고 위의 테스트 게이트를 더합니다. 기존 툴킷과 비교해도 Revit 플러그인 작업에 잘 맞습니다.
@@ -99,7 +97,7 @@
 
 ### 1. 패키지 설치
 
-.NET CLI 또는 NuGet 패키지 관리자를 통해 `BIMSoftwareDev.Crystal.UI` 패키지를 설치하세요(대상 프레임워크 `net48`, `net8.0-windows` 또는 `net10.0-windows`가 자동으로 선택됩니다):
+.NET CLI 또는 NuGet 패키지 관리자를 통해 `BIMSoftwareDev.Crystal.UI` 패키지를 설치하세요(대상 프레임워크 `net10.0-windows`이 자동으로 선택됩니다):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -302,11 +300,12 @@ HTML 미리보기는 `docs/preview/composites`에 있습니다.
 
 ### 애플리케이션에서 패키지 사용
 - **OS:** Windows 10 / Windows 11 (또는 Desktop Experience를 지원하는 Windows Server)
-- **대상 프레임워크:** `.NET Framework 4.8` 또는 `.NET 8.0+`(`net8.0-windows`, `net10.0-windows`)
+- **대상 프레임워크:** `.NET 10.0+` (`net10.0-windows`)
+- **대상 프레임워크 변경 (2.0.0):** `net48` 및 `net8.0-windows` 자산은 2.0.0에서 제거되었으며, 패키지는 Revit 2025.5+ / 2026.5+ / 2027 호스트용 단일 `net10.0-windows` 자산을 제공합니다. 이전 호스트의 사용자는 1.x 라인에 머뭅니다.
 
 ### 소스에서 리포지토리 빌드
 - **IDE:** Visual Studio 2022(**17.13+**, 또는 `.slnx` 지원을 켠 **17.10+**) 또는 JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (필수 — `global.json`이 10.0.100을 고정합니다. net48/net8.0-windows/net10.0-windows 빌드), `.NET Framework 4.8 Developer Pack`(net48 대상). 로컬에서 net8.0-windows 테스트를 실행하려면 .NET 8 런타임이 필요합니다
+- **SDK:** **.NET SDK 10.0.100+**(필수 — `global.json`이 10.0.100을 고정합니다. net10.0-windows 빌드). net10.0-windows 테스트를 로컬에서 실행하려면 .NET 10 런타임이 필요합니다
 
 명령줄에서 복제하고 데모 애플리케이션을 실행:
 
@@ -318,7 +317,7 @@ cd crystal.ui
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net10.0-windows
 ```
 
 ---

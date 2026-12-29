@@ -159,7 +159,7 @@
                                                Margin="0,0,6,0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Crystal.Brush.Tag.Primary.Foreground}" />
-                            <TextBlock Text="Crystal.UI · .NET Framework 4.8, .NET 8 &amp; .NET 10"
+                            <TextBlock Text="Crystal.UI · .NET 10"
                                        FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                        FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                        FontWeight="{DynamicResource Crystal.FontWeight.Medium}"
@@ -391,7 +391,7 @@
                                Foreground="{DynamicResource Crystal.Brush.Foreground}" />
 
                     <TextBlock Margin="0,6,0,0"
-                               Text="Lazy caching of icon geometry, automatic freezing of palette brushes in CrystalTheme and identical behavior on .NET Framework 4.8, .NET 8 and .NET 10 projects."
+                               Text="Lazy caching of icon geometry, automatic freezing of palette brushes in CrystalTheme and identical behavior on .NET 10 projects."
                                FontFamily="{DynamicResource Crystal.FontFamily.Sans}"
                                FontSize="{DynamicResource Crystal.FontSize.Caption}"
                                LineHeight="18"

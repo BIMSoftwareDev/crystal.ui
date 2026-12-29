@@ -8,8 +8,6 @@
 A expressividade e os padrões práticos do **Material Design**, combinados com a estética de engenharia enxuta do **shadcn/ui**.
 
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
-[![Target Frameworks](https://img.shields.io/badge/.NET%20Framework-4.8-0969DA?style=flat-square)](#requisitos-e-build)
-[![Target Frameworks](https://img.shields.io/badge/.NET-8.0--windows-512BD4?style=flat-square)](#requisitos-e-build)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#requisitos-e-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#principais-recursos)
 [![License](https://img.shields.io/badge/License-see%20LICENSE.txt-1A7F37?style=flat-square)](LICENSE.txt)
@@ -78,7 +76,7 @@ O repositório contém três projetos de produto (mais os projetos de teste em `
 - **Performance de fábrica** — congelamento de pincéis (`po:Freeze="True"`), geração automática de `SolidColorBrush` congelados para as paletas e cache preguiçoso da geometria dos ícones vetoriais.
 - **Ícones vetoriais Lucide (`PackIcon`)** — um conjunto de ícones embutido com predefinições de tamanho, a extensão de marcação `{crystal:PackIcon}`, transformações (`Flip`, `Rotation`, `Spin` acelerado por hardware) e fundos semânticos `PackIconContainer`.
 - **Uma infraestrutura completa de janelas (`CrystalWindow`)** — uma janela personalizada com slots embutidos para o `Banner` do sistema, a fila de notificações `Snackbar`, um `DialogHost` dentro da janela e as janelas modais `CrystalDialog` / `CrystalErrorDialog`.
-- **Feita para plugins do Revit** — com um único pacote, tem como alvo `net48` (Revit 2024), `net8.0-windows` (Revit 2025/2026) e `net10.0-windows` (Revit 2027 / hosts .NET 10), entrega um modelo Revit `dotnet new` e aplica o tema a painéis e janelas criados manualmente (`CrystalTheme` em `UserControl.Resources`; as caixas de diálogo recebem o tema de reserva compartilhado).
+- **Feita para plugins do Revit** — com um único pacote, tem como alvo `net10.0-windows` (hosts Revit 2025.5+ / 2026.5+ / 2027 no .NET 10), inclui um modelo Revit para `dotnet new` e aplica o tema a painéis e janelas criados manualmente (`CrystalTheme` em `UserControl.Resources`; as caixas de diálogo recebem o tema de reserva compartilhado).
 - **Alto contraste e 21 idiomas prontos para uso** — um terceiro esquema de cores do sistema que segue a configuração do Windows, e strings de interface em inglês primeiro com 20 idiomas satélite (consulte `docs/LOCALIZATION.md`).
 
 Por que um fork? O upstream 1.0.0 era o núcleo de temas; este fork adiciona os hosts do Revit, o esquema de alto contraste, a localização, o modelo e os portões de teste acima. Adequado para o trabalho com plugins do Revit, comparado aos kits estabelecidos:
@@ -99,7 +97,7 @@ Por que um fork? O upstream 1.0.0 era o núcleo de temas; este fork adiciona os 
 
 ### 1. Instalação do pacote
 
-Instale o pacote `BIMSoftwareDev.Crystal.UI` pela CLI do .NET ou pelo Gerenciador de Pacotes do NuGet (a estrutura de destino `net48`, `net8.0-windows` ou `net10.0-windows` é escolhida automaticamente):
+Instale o pacote `BIMSoftwareDev.Crystal.UI` pela CLI do .NET ou pelo Gerenciador de Pacotes do NuGet (a estrutura de destino `net10.0-windows` é selecionada automaticamente):
 
 ```bash
 dotnet add package BIMSoftwareDev.Crystal.UI
@@ -303,11 +301,12 @@ As prévias HTML estão em `docs/preview/composites`.
 
 ### Uso do pacote em uma aplicação
 - **SO:** Windows 10 / Windows 11 (ou Windows Server com suporte a Desktop Experience)
-- **Framework de destino:** `.NET Framework 4.8` ou `.NET 8.0+` (`net8.0-windows`, `net10.0-windows`)
+- **Framework de destino:** `.NET 10.0+` (`net10.0-windows`)
+- **Mudança de framework de destino (2.0.0):** os assets `net48` e `net8.0-windows` foram removidos na 2.0.0; o pacote fornece um único asset `net10.0-windows` para hosts Revit 2025.5+ / 2026.5+ / 2027. Consumidores em hosts mais antigos permanecem na linha 1.x.
 
 ### Compilando o repositório a partir do código-fonte
 - **IDE:** Visual Studio 2022 (**17.13+** ou **17.10+** com o suporte a `.slnx` habilitado) ou JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (obrigatório — `global.json` fixa 10.0.100; compila net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (destino net48). Executar os testes net8.0-windows localmente requer o runtime .NET 8
+- **SDK:** **.NET SDK 10.0.100+** (obrigatório — `global.json` fixa 10.0.100; compila net10.0-windows). A execução local dos testes net10.0-windows requer o runtime .NET 10
 
 Clonar e executar a aplicação de demonstração pela linha de comando:
 
@@ -319,7 +318,7 @@ cd crystal.ui
 dotnet build Crystal.UI.slnx -c Release
 
 # Or build and run the demo application directly
-dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo/Crystal.UI.Demo.csproj -c Release -f net10.0-windows
 ```
 
 ---

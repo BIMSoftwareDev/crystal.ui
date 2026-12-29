@@ -27,7 +27,7 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 - HighContrast demo pages (all 30 views run Light+Dark at 96 dpi/1160 px; HC exists only in the scene set): an HC-only demo-page regression rides on the widened resolved-parity pins instead.
 - Dark samples and template views (samples/template/chrome goldens are Light/96 only).
 - Narrow width beyond the single Light Input view, and 144 dpi disabled/error scenes (the scene set covers HC and disabled/error at 96 dpi only).
-- net48 renders scenes and chrome against the shared net8 baselines (CRYSTAL_GOLDENS is net8/net10 only): rasterisation differences ride the widened delta gates, and a baseline refresh must always harvest net8 actuals for the shared folders, never net48 ones.
+- Single-leg goldens since 2.0.0: the root baseline folders hold the net10.0-windows actuals (21 scene + 70 non-scene), and a baseline refresh harvests actuals from the net10 leg only.
 
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
 AcceptButtonType

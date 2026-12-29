@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Fixed: contracts and classifier fidelity (round-21 F21-CON-01, F21-CON-02, F21-CON-04, F21-CON-06, F21-CON-07, F21-CON-08): obsolete payloads now compare per member and type, so flipping [Obsolete(error: true)] on an already-obsolete member is classified breaking instead of invisible, and a message reword or error downgrade counts as a deprecated transition that the Deprecated gate can require a bullet for; [dp:]/[attr:] segment appearance and disappearance are reported additions alongside retargeting, so a callback or content-property change can no longer ride a PATCH silently; header tokens include punctuation (array rank, variance, nested names), segment extraction is quote-aware and indexer names are bracket-stripped; the dead-XAML-token errata conditions are now enforced by the gate (prev-tree unreferenced scan, keys named in the errata/Removed bullets, release notes naming the keys or stating the fail-fast consequence); ValidateValueCallback sites are pinned at zero by the DP inventory test; the conservative classifier false positives (unsealing, visibility widening, generic-parameter renames) are recorded in docs/SEMVER.md as a deliberate ruling; no public API, snapshot or theme changes, and the generator attribute pins (TemplatePart/TemplateVisualState/member TypeConverter, callback declaring type, constraint bitmask) ride the next MINOR snapshot harvest as recorded in docs/SEMVER.md (F21-CON-03, F21-CON-05, F21-CON-09).
 
+- Tag `v1.43.4` points at `20646ce`, the Release commit; it was not moved after publication.
+
 ## [1.43.3] — 2026-12-29
 
 ### Fixed

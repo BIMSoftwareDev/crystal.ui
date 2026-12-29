@@ -60,9 +60,8 @@ public class FiniteValidationTests
             var window = new CrystalWindow();
             Assert.Throws<ArgumentException>(() => window.HeaderHeight = -1);
             Assert.Throws<ArgumentException>(() => window.HeaderHeight = double.PositiveInfinity);
-            // Round-22 F22-CMP-03: NaN keeps its GridLength/MaxHeight auto meaning.
-            window.HeaderHeight = double.NaN;
-            Assert.True(double.IsNaN(window.HeaderHeight));
+            // NaN rejected too: the WindowChrome sync cannot consume it.
+            Assert.Throws<ArgumentException>(() => window.HeaderHeight = double.NaN);
             window.HeaderHeight = 24;
             Assert.Equal(24, window.HeaderHeight);
             Assert.Throws<ArgumentException>(() => window.LeftMargin = -1);

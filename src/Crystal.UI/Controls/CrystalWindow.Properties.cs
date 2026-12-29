@@ -38,9 +38,9 @@ namespace Crystal.UI.Controls
             return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
 
-        // Round-22 F22-CMP-03: header/margin lengths bind GridLength/MaxHeight
-        // targets where NaN carries the framework auto/unlimited meaning, so NaN
-        // stays accepted; negative and infinite values reject at set time.
+        // Round-22 F22-CMP-03: margin lengths bind GridLength targets where NaN
+        // carries the framework auto meaning, so NaN stays accepted there;
+        // HeaderHeight itself rejects NaN (its chrome sync cannot consume it).
         private static bool IsValidLengthOrAuto(object value)
         {
             var v = (double)value;
@@ -58,7 +58,7 @@ namespace Crystal.UI.Controls
                 typeof(double),
                 typeof(CrystalWindow),
                 new PropertyMetadata(0d, OnHeaderHeightChanged),
-                IsValidLengthOrAuto);
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the height of the window header, which is also the height of the caption area that can be dragged to move the window.</summary>
         public double HeaderHeight

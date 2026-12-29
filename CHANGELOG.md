@@ -10,6 +10,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 - Changed: snapshot generator harvest (round-21 F21-CON-03, F21-CON-05 generator part, F21-CON-09): the public-API snapshot now renders [TemplatePart] and [TemplateVisualState] type attributes and member-level [TypeConverter] inside the [attr:] segment, the [dp:] segment pins declaring-type-qualified callback names (named methods fully qualified; lambdas by declaring type and enclosing member, with lambda bodies remaining an unpinned residual because IL streams diverge between the net48 and net8 compilers), and generic constraints additionally ride a new [gpa:] segment carrying the raw GenericParameterAttributes bitmask; the classifier strips [gpa:] for identity like [dp:]/[attr:] and reports segment appearance/retargeting as additions, so the richer snapshot classifies as a MINOR (237 reported additions, no removals) with no public API change. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4 (F21-PM-07).
 
+- Tag `v1.44.0` points at `5d5059f`, the Release commit; it was not moved after publication.
+
 ## [1.43.5] — 2026-12-29
 
 ### Fixed

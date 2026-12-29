@@ -91,6 +91,16 @@ unless it sets `CultureInfo.CurrentUICulture` to `ru-RU`. The change is marked `
 `1.2.0`. A consumer-facing default flip of this kind needs the same treatment (BREAKING entry, migration
 note, maintainer-approved MINOR) — and only this once; the next major stays reserved for API removal.
 
+## Target framework support
+
+The 1.x line ships `net48`, `net8.0-windows` and `net10.0-windows` assets. Support for the
+`net48` and `net8.0-windows` assets is **deprecated as of 1.44.1** and they are scheduled for
+removal in the next major (2.0.0), which will ship a single `net10.0-windows` asset for
+Revit 2025.5+ / 2026.5+ / 2027 hosts. Until 2.0.0 the deprecated assets receive no new features
+(critical fixes only). Consumers pinned to `net48` or `net8.0-windows` (older Revit hosts or
+.NET Framework / .NET 8 desktop applications) should stay on the 1.x line; the 1.x line remains
+the maintenance line for them after 2.0.0 ships.
+
 ## No-regression discipline
 
 A fix is not done when the code compiles or an inventory mentions it. It is done

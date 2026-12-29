@@ -311,6 +311,7 @@ HTML previews are in `docs/preview/composites`.
 ### Using the package in an application
 - **OS:** Windows 10 / Windows 11 (or Windows Server with Desktop Experience support)
 - **Target framework:** `.NET Framework 4.8` or `.NET 8.0+` (`net8.0-windows`, `net10.0-windows`)
+- **Deprecation notice:** the `net48` and `net8.0-windows` assets are deprecated as of 1.44.1 and scheduled for removal in 2.0.0 (single `net10.0-windows` asset for Revit 2025.5+ / 2026.5+ / 2027); see `docs/SEMVER.md` (Target framework support). Projects that must stay on `net48`/`.NET 8` should pin the 1.x line.
 
 ### Building the repository from source
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**

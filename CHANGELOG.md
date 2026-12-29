@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [1.44.1] — 2026-12-29
+
+### Changed
+
+- Changed: target-framework deprecation announcement (round-22 plan A phase 1): the net48 and net8.0-windows assets are deprecated as of 1.44.1 and scheduled for removal in 2.0.0, which will ship a single net10.0-windows asset for Revit 2025.5+ / 2026.5+ / 2027 hosts; the deprecated assets receive no new features until then (critical fixes only), the policy is recorded in docs/SEMVER.md (Target framework support) and docs/MIGRATION.md, and consumers pinned to net48 or .NET 8 should stay on the 1.x maintenance line; no public API, snapshot or theme changes. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4 (F21-PM-07).
+
 ## [1.44.0] — 2026-12-29
 
 ### Changed

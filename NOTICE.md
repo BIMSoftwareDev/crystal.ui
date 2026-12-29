@@ -22,7 +22,7 @@ Byte-identical copies: `Inter.ttf` (md5 `e19174fb2c0e19b1fa67492a07886c75`) at b
 The full texts of the ISC License and the SIL Open Font License 1.1 are available at
 https://opensource.org/license/isc-license-txt and https://openfontlicense.org respectively.
 
-## Licence completion (round-19 F19-UP-03)
+## License completion (round-19 F19-UP-03)
 
 Upstream's `LICENSE.txt` at the pinned base `db199fa` ships the unfilled MIT placeholder
 (`[year] [fullname]`). This fork's `LICENSE.txt` asserts `Copyright (c) 2026 andreev777 (Crystal.UI)`

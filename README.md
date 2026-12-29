@@ -312,8 +312,10 @@ HTML previews are in `docs/preview/composites`.
 - **OS:** Windows 10 / Windows 11 (or Windows Server with Desktop Experience support)
 - **Target framework:** `.NET 10.0+` (`net10.0-windows`)
 - **Target framework change (2.0.0):** the `net48` and `net8.0-windows` assets were removed in 2.0.0; the package ships a single `net10.0-windows` asset for Revit 2025.5+ / 2026.5+ / 2027 hosts. Consumers on older hosts stay on the 1.x line.
+### Building the repository from source
+
 - **IDE:** Visual Studio 2022 (**17.13+** or **17.10+** with `.slnx` support enabled) or JetBrains Rider **2024.2+**
-- **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100; builds net48/net8.0-windows/net10.0-windows), `.NET Framework 4.8 Developer Pack` (net48 target). Running the net8.0-windows tests locally needs the .NET 8 runtime
+- **SDK:** **.NET SDK 10.0.100+** (required — `global.json` pins 10.0.100; builds net10.0-windows). Running the net10.0-windows tests locally needs the .NET 10 runtime
 
 Cloning and running the demo application from the command line:
 

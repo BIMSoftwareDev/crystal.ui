@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.0.2" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.0.3" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.0.3** — Measurement-integrity tooling only: no library API, theme or package-shape changes. If you maintain a fork or a release checklist of your own, port the recorder segment-consumption pattern and the job-scoped currency patterns from the tools in this repository; recorded PERF numbers are from run 52518398189 and remain warm-process minima under the same budgets.
 - **2.0.2** — Documentation and sample truthfulness only: no API, theme or package-shape changes. If you copy claims from the README, the demo Home screen or the sample previews into your own docs, re-check them against the single `net10.0-windows` target; generated plugins should refresh their README from a regenerated template, and custom `Strings` overrides are unaffected.
 - **2.0.1** — Publish-path repair only: no API, theme or package-shape changes; consumers restoring 2.0.0 from a GitHub Release local feed can move to 2.0.1 by updating the PackageReference version, and the manual Publish verifier now accepts the single `net10.0-windows` asset it previously rejected.
 - **2.0.0** — Retarget to the single `net10.0-windows` asset (Revit 2025.5+ / 2026.5+ / 2027, .NET 10 hosts only; the `net48` and `net8.0-windows` assets deprecated in 1.44.1 are removed, so base Revit 2025.0-2025.4 / 2026.0-2026.4 hosts and .NET Framework / .NET 8 desktops stay on the 1.x line) and execute the 83 inventoried removals: the 35 converter types, 29 `CrystalThemeKeys` aliases (successor keys remain), `DialogHost.Close` / `GetDialogSession` / `IsDialogOpen` (use the *Async* methods), `GroupBoxAssist.ShowUnderline`, `CrystalStrings.DialogConfirm` / `DialogCopyDetails` / `DialogCopyTextToolTip` / `SnackbarDismiss`, `SideNavigation.IconForeground` / `SelectionBackgroundOpacity` and the `ExpanderAssist.IsAnimated` / `AnimationDuration` properties. Templates generate the default and `--revit2027` variants only.

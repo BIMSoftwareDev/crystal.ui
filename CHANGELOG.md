@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.0.3] — 2026-12-29
+
+### Fixed
+
+- PERF recording is now round-trip safe: the recorder replaces its report-only segments instead of appending stale copies, asserts exactly one of each at write time, and the release check mirrors those counts; the published PERF.md no longer carries compounding contradictory spread/warm values (round-22 F22-PERF-01).
+- The recorder now guards the values it previously transcribed unchecked (Dark and HighContrast theme times, pumped worst-of-reps tripwire) and publishes the HighContrast allocation row; coverage transcription verifies duplicate agreement and records the minimum (round-22 F22-PERF-02, F22-PERF-06).
+- Switch measurements now emit every SetTheme and pumped rep (not only minima), drain at Background priority before each timed rep, and add report-only large-shape switch/show reps over ~200 controls; the published PERF.md states plainly that every number is a warm-process minimum (round-22 F22-PERF-03, F22-PERF-07, F22-PERF-05 caveat).
+- The PERF currency gate now scopes ci.yml pattern lines to the Test and Test gates jobs (with matrix patterns narrowed to matrix.tfm/matrix.short): prose edits elsewhere in the workflow no longer invalidate a recording (round-22 F22-PERF-04).
+- Analyzer pin verified against the nuget.org flat-container index: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.0.2] — 2026-12-29
 
 ### Fixed

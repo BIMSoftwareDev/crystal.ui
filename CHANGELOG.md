@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-30
+
+### Fixed
+
+- A label-less `SideNavigation` item now announces a synthesized positional name ("Navigation item N of M", localized) instead of an unnamed toggle, matching `NavigationRail`; a real `Label` and an authored toggle name still win, and the item model itself is not mutated (round-22 F22-A11Y-03).
+- The `Slider` track's transparent repeat buttons are no longer tab stops (`Focusable=False`, `IsTabStop=False`, as on `ScrollBar`), so keyboard focus lands only on the `Slider` itself and no invisible stop remains on the track parts (round-22 F22-A11Y-04).
+
+### Changed
+
+- The contrast audit now pins 60 non-text pairs: variant focus rings, input borders and `Link` are audited on the Popover/Muted/Sidebar/Background.Inset surfaces too; `Secondary` as a host surface for inputs and links is documented out of scope (Dark `Input`/`Link` on `Secondary` sit below threshold) and its tokens are deliberately not lightened (round-22 F22-A11Y-02).
+- The manual Windows pass in `docs/A11Y-FOCUS.md` is now a concrete 14-item checklist across steps 1-6, with step 5 (reduced-motion runtime behavior) named in the unverified scope and the pending log row reading steps 1-6 (round-22 F22-A11Y-01).
+- Gates: net10 test total 792 -> 795 (three new a11y facts), LogicTests stay 91, and the net10 line-coverage floor ratchets 62.0% -> 63.0% against the 67.1% recording.
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.1.0] — 2026-12-29
 ### Changed
 

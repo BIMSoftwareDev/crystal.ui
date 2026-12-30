@@ -18,6 +18,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Gates: net10 test total 792 -> 795 (three new a11y facts), LogicTests stay 91, and the net10 line-coverage floor ratchets 62.0% -> 63.0% against the 67.1% recording.
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+
+- Tag `v2.2.0` points at `afad180`, the Release commit on top of empty rerun `39156ff`, harvest `7a29cb7` and slice `c10c7c9` (see AUDIT round22 section 5, 22-F entry); it was not moved after publication.
+
 ## [2.1.0] — 2026-12-29
 ### Changed
 

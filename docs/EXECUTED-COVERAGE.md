@@ -27,7 +27,7 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 - HighContrast demo pages beyond the six README-screenshot pages (Home, Button, Card, Input, TreeView, Snackbar render HC since round-22 22-G; the other 24 views run Light+Dark at 96 dpi/1160 px only): an HC-only demo-page regression there rides on the widened resolved-parity pins instead.
 - Dark chrome goldens (chrome goldens are Light/96 only; samples and template views render Dark since round-22 22-G).
 - Narrow width beyond the Input view (narrow rendering covers Input Light+Dark at 480 px since round-22 22-G; the 144 dpi disabled/error scenes landed with the same slice).
-- Single-leg goldens since 2.0.0: the root baseline folders hold the net10.0-windows actuals (25 scene + 83 non-scene at this harvest stage; +2 shell goldens land with the shell harvest), and a baseline refresh harvests actuals from the net10 leg only.
+- Single-leg goldens since 2.0.0: the root baseline folders hold the net10.0-windows actuals (25 scene + 85 non-scene), and a baseline refresh harvests actuals from the net10 leg only.
 
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
 AcceptButtonType

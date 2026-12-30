@@ -396,7 +396,7 @@ def main():
     counts = [count_names(f'.github/test-names/test-results-{l}.txt') for l in LEGS]
     logic_count = count_names('.github/test-names/test-results-logic.txt')
     short_label = re.sub(r' harvest CI run$', '', label)
-    cnt_matches = list(re.finditer(r'\(\d+ net10\.0-windows at the [^,]+ recording, '
+    cnt_matches = list(re.finditer(r'\(\d+ net10\.0-windows at (?:the )?[^,]+ recording, '
                                    r'plus the plain-net10\.0 LogicTests suite of \d+ cases', t))
     assert cnt_matches, 'test-count sentence'
     mm = cnt_matches[-1]

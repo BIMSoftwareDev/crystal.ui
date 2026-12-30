@@ -501,7 +501,7 @@ jobs:
           # against the recording run's 63.8/60.0/59.6 % (recorded-minus-~3 points; the
           # checker asserts floors stay within five points under the recording), and
           # to 63.0 % (net10 only) in slice 22-F (round-22 recording ratchet against 67.1 %).
-          $floors = @{ 'net10' = 0.630 }
+          $floors = @{ 'net10' = 0.640 }
           # Branch-rate floors (round-19 F19-QA-02): the recording run measured
           # 41.6/36.1/34.9 % branch coverage; floors sit ~5 points under. A distinct
           # name and unquoted keys keep the line-floor parser in tools/bump_version.py

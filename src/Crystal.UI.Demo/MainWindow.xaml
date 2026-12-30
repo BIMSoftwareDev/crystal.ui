@@ -43,14 +43,45 @@
     <controls:DrawerHost IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
         <controls:DrawerHost.LeftDrawerContent>
             <DockPanel MinWidth="220">
-                <TextBox DockPanel.Dock="Top"
-                         Margin="8 16 8 0"
-                         Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="Filter pages" />
+                <Grid DockPanel.Dock="Top" Margin="8 16 8 0">
+                    <TextBox x:Name="FilterTextBox"
+                             Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Filter pages" />
+                    <TextBlock Text="Filter pages"
+                               Margin="8 0 0 0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=FilterTextBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top"
+                           Margin="8 8 8 0"
+                           Text="No pages match"
+                           Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoMatches}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <ListView Padding="8 16"
                           ScrollViewer.CanContentScroll="False"
                           ItemsSource="{Binding FilteredDemoItems}"
-                          SelectedIndex="{Binding SelectedIndex}"
                           SelectedItem="{Binding SelectedItem, UpdateSourceTrigger=PropertyChanged}"
                           PreviewMouseLeftButtonUp="OnPreviewMouseLeftButtonUp"
                           DisplayMemberPath="Title"

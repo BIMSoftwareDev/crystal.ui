@@ -13,8 +13,11 @@ namespace Crystal.UI.Demo.Views
 
             // Round-20 F20-UXW-04: the advertised Ctrl shortcuts are real bindings to
             // the same echo the clicks use. Context-menu-only gestures (Ctrl+Enter,
-            // Ctrl+D, F2, Del) stay display text: a binding there belongs to the
-            // owning surface, not to this showcase page.
+            // Ctrl+D, F2) stay display text: a binding there belongs to the owning
+            // surface, not to this showcase page. Round-23 F23-UXW-05: Del is bound
+            // below like the Ctrl shortcuts, and Alt+F4 is deliberately not shown on
+            // Exit: it is the OS-owned window-close gesture, not a binding of this
+            // page, so advertising it as one would be untrue.
             void Bind(Key key, string header) => InputBindings.Add(new KeyBinding(
                 new DelegateCommand(() => EchoMenuAction(header)), key, ModifierKeys.Control));
 
@@ -25,6 +28,11 @@ namespace Crystal.UI.Demo.Views
             Bind(Key.Z, "Cancel");
             Bind(Key.K, "Hotkeys");
             Bind(Key.OemComma, "Profile settings");
+
+            // Round-23 F23-UXW-05: Del is the Edit menu's advertised gesture; bind it
+            // to the same echo its click uses.
+            InputBindings.Add(new KeyBinding(
+                new DelegateCommand(() => EchoMenuAction("Delete the selected")), Key.Delete, ModifierKeys.None));
 
             // Round-21 F21-UXW-05: Ctrl+B toggles the checkable Side panel item and
             // Shift+Q is the advertised Sign out gesture. Cut/Paste have no menu items

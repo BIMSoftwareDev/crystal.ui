@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Crystal.UI.LogicTests;
@@ -13,19 +15,21 @@ namespace Crystal.UI.LogicTests;
 /// </summary>
 public sealed class ReadmeScreenshotParityTests
 {
+    private static readonly (string Doc, string Golden)[] ScreenshotPairs =
+    [
+        ("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),
+        ("docs/2.png", "tests/Crystal.UI.Tests/VisualBaselines/views/button.png"),
+        ("docs/3.png", "tests/Crystal.UI.Tests/VisualBaselines/views/card.png"),
+        ("docs/4.png", "tests/Crystal.UI.Tests/VisualBaselines/views/input.png"),
+        ("docs/5.png", "tests/Crystal.UI.Tests/VisualBaselines/views/treeview.png"),
+        ("docs/6.png", "tests/Crystal.UI.Tests/VisualBaselines/views/snackbar.png"),
+    ];
+
     [Fact]
     public void Readme_demo_screenshots_match_the_visual_golden_baselines()
     {
         var root = RepoRoot();
-        (string Doc, string Golden)[] pairs =
-        {
-            ("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),
-            ("docs/2.png", "tests/Crystal.UI.Tests/VisualBaselines/views/button.png"),
-            ("docs/3.png", "tests/Crystal.UI.Tests/VisualBaselines/views/card.png"),
-            ("docs/4.png", "tests/Crystal.UI.Tests/VisualBaselines/views/input.png"),
-            ("docs/5.png", "tests/Crystal.UI.Tests/VisualBaselines/views/treeview.png"),
-            ("docs/6.png", "tests/Crystal.UI.Tests/VisualBaselines/views/snackbar.png"),
-        };
+        var pairs = ScreenshotPairs;
 
         foreach (var (doc, golden) in pairs)
         {
@@ -37,6 +41,26 @@ public sealed class ReadmeScreenshotParityTests
                 File.ReadAllBytes(docPath).SequenceEqual(File.ReadAllBytes(goldenPath)),
                 $"{doc} must be byte-identical to its golden baseline {golden} (F17-UXW-01)");
         }
+    }
+
+    // Round-23 F23-UXW-07: the enumeration guard behind the byte-identity check
+    // above. A numeric docs/*.png that no pair pins, or a README image reference
+    // that no pair covers, fails here instead of drifting silently.
+    [Fact]
+    public void Every_docs_png_is_pinned_and_referenced_by_the_readme()
+    {
+        var root = RepoRoot();
+        var pinned = new HashSet<string>(ScreenshotPairs.Select(pair => Path.GetFileName(pair.Doc)!));
+        var docsNames = new HashSet<string>(Directory.GetFiles(Path.Combine(root, "docs"), "*.png")
+            .Select(Path.GetFileName)
+            .Where(name => name is not null && Regex.IsMatch(name, @"^\d+\.png$"))
+            .Select(name => name!));
+        Assert.Equal(pinned, docsNames);
+
+        var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+        var referenced = new HashSet<string>(Regex.Matches(readme, @"docs/(\d+\.png)")
+            .Select(match => match.Groups[1].Value));
+        Assert.Equal(pinned, referenced);
     }
 
     private static string RepoRoot()

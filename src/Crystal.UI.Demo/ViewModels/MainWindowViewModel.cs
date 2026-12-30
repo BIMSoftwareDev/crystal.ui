@@ -74,13 +74,20 @@ namespace Crystal.UI.Demo.ViewModels
 
         public ICollectionView FilteredDemoItems { get; }
 
+        // Round-23 F23-UXW-02: drives the drawer's "No pages match" line; raised
+        // from the FilterText setter after each refresh.
+        public bool HasNoMatches => (FilteredDemoItems as System.Windows.Data.CollectionView)?.IsEmpty == true;
+
         public string? FilterText
         {
             get => _filterText;
             set
             {
                 if (SetProperty(ref _filterText, value))
+                {
                     FilteredDemoItems.Refresh();
+                    RaisePropertyChanged(nameof(HasNoMatches));
+                }
             }
         }
 

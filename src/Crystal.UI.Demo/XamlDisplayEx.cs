@@ -149,6 +149,17 @@ namespace Crystal.UI.Demo
                 typeof(XamlDisplayEx),
                 new PropertyMetadata(null));
 
+        // Round-23 F23-UXW-06: the owner's real ToolTip, snapshot on the first copy
+        // feedback and restored when the reset timer fires or the owner unloads.
+        private static readonly DependencyProperty _savedToolTipProperty =
+            DependencyProperty.RegisterAttached(
+                "_savedToolTip",
+                typeof(object),
+                typeof(XamlDisplayEx),
+                new PropertyMetadata(null));
+
+        private const string _copyFailedText = "Copy failed — the clipboard is unavailable right now.";
+
         public static bool CopyFromDisplay(XamlDisplay? display)
         {
             if (display is null || string.IsNullOrEmpty(display.Xaml))
@@ -180,8 +191,15 @@ namespace Crystal.UI.Demo
             {
                 // Round-22 F22-UXW-06: the raw-string branch reports failure like
                 // the display branch above (sender is the invoking element here).
-                if (!TrySetClipboardText(rawXaml) && sender is FrameworkElement owner)
-                    TriggerCopyFailedVisualFeedback(owner);
+                // Round-23 F23-UXW-06: success raises the copied feedback on that
+                // same element too, instead of only reporting failures.
+                if (sender is FrameworkElement owner)
+                {
+                    if (TrySetClipboardText(rawXaml))
+                        TriggerCopiedVisualFeedback(owner);
+                    else
+                        TriggerCopyFailedVisualFeedback(owner);
+                }
                 e.Handled = true;
             }
         }
@@ -190,14 +208,44 @@ namespace Crystal.UI.Demo
         // doing nothing (the copied checkmark must never appear for a failed copy).
         private static void TriggerCopyFailedVisualFeedback(FrameworkElement owner)
         {
-            owner.ToolTip = "Copy failed — the clipboard is unavailable right now.";
+            SaveOriginalToolTip(owner);
+            owner.ToolTip = _copyFailedText;
+
+            var timer = EnsureCopyResetTimer(owner);
+            timer.Stop();
+            timer.Start();
         }
 
         private static void TriggerCopiedVisualFeedback(FrameworkElement owner)
         {
+            SaveOriginalToolTip(owner);
             owner.SetValue(_isCopiedPropertyKey, _trueBox);
             owner.ToolTip = null;
 
+            var timer = EnsureCopyResetTimer(owner);
+            timer.Stop();
+            timer.Start();
+        }
+
+        // Round-23 F23-UXW-06: the save/restore helpers behind the two feedback
+        // paths above. The first feedback on an owner snapshots its real ToolTip;
+        // the reset timer (or the unload hook) restores it, so neither the failure
+        // text nor the cleared tooltip outlives the feedback that replaced it.
+        private static void SaveOriginalToolTip(FrameworkElement owner)
+        {
+            if (owner.GetValue(_savedToolTipProperty) is null
+                && !string.Equals(owner.ToolTip as string, _copyFailedText, StringComparison.Ordinal))
+                owner.SetValue(_savedToolTipProperty, owner.ToolTip);
+        }
+
+        private static void RestoreSavedToolTip(FrameworkElement owner)
+        {
+            owner.ToolTip = owner.GetValue(_savedToolTipProperty);
+            owner.SetValue(_savedToolTipProperty, null);
+        }
+
+        private static DispatcherTimer EnsureCopyResetTimer(FrameworkElement owner)
+        {
             if (owner.GetValue(_copyResetTimerProperty) is not DispatcherTimer timer)
             {
                 timer = new DispatcherTimer(DispatcherPriority.Background, owner.Dispatcher)
@@ -209,14 +257,14 @@ namespace Crystal.UI.Demo
                 {
                     timer.Stop();
                     owner.SetValue(_isCopiedPropertyKey, _falseBox);
+                    RestoreSavedToolTip(owner);
                 };
 
                 owner.Unloaded += OnCopiedOwnerUnloaded;
                 owner.SetValue(_copyResetTimerProperty, timer);
             }
 
-            timer.Stop();
-            timer.Start();
+            return timer;
         }
 
         private static void OnCopiedOwnerUnloaded(object sender, RoutedEventArgs e)
@@ -226,6 +274,7 @@ namespace Crystal.UI.Demo
             {
                 timer.Stop();
                 owner.SetValue(_isCopiedPropertyKey, _falseBox);
+                RestoreSavedToolTip(owner);
             }
         }
 

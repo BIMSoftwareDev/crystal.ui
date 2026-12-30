@@ -126,7 +126,7 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
     [Fact]
     public void Sample_previews_carry_no_retired_universe_literals()
     {
-        // Round-22 F22-UXW-01: the HTML previews (and the screenshots rendered from them)
+        // Round-22 F22-UXW-01 widened in round-23 F23-UXW-01: the HTML previews (and the screenshots rendered from them)
         // present the same computed 7-clash universe as the live windows.
         foreach (var rel in new[]
         {
@@ -134,6 +134,7 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
             "samples/CrystalClashRevitDemo/preview/02-results.html",
             "samples/CrystalClashRevitDemo/preview/03-detail.html",
             "samples/CrystalClashRevitDemo/preview/04-rules-dark.html",
+            "samples/CrystalClashRevitDemo/screenshots.html",
             "samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml",
             "samples/CrystalClashRevitDemo/Windows/ClashRulesWindow.xaml",
             "samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml",
@@ -144,6 +145,11 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
             Assert.DoesNotContain("47 clashes", text);
             Assert.DoesNotContain("1,842", text);
             Assert.DoesNotContain("saved into the model", text);
+            Assert.DoesNotContain("47 rows", text);
+            Assert.DoesNotContain("Showing 7 of 47", text);
+            Assert.DoesNotContain("47 total", text);
+            Assert.DoesNotContain("12 Critical", text);
+            Assert.DoesNotContain("35 Minor", text);
         }
     }
 

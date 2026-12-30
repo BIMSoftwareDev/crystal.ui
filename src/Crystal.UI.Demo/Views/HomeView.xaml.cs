@@ -52,12 +52,21 @@ namespace Crystal.UI.Demo.Views
             => (Window.GetWindow(this) as CrystalWindow)?.ShowSnackbar(message);
 
         // Round-22 F22-UXW-04: the landing page links into the catalogue by opening
-        // the shell drawer (the toggle is the drawer's single open-state owner).
+        // the shell drawer. Round-23 F23-UXW-04: drive the drawer from the shell
+        // view model (the DataContext inherited here, or on the host window) instead
+        // of visual-tree spelunking, and fail loudly like the sibling hero actions
+        // when no shell view model is reachable (standalone host).
         private void OnBrowseComponentsClick(object sender, RoutedEventArgs e)
         {
-            if (Window.GetWindow(this) is MainWindow window &&
-                window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton toggle)
-                toggle.IsChecked = true;
+            var viewModel = DataContext as Crystal.UI.Demo.ViewModels.MainWindowViewModel
+                ?? Window.GetWindow(this)?.DataContext as Crystal.UI.Demo.ViewModels.MainWindowViewModel;
+            if (viewModel is not null)
+            {
+                viewModel.IsDrawerOpen = true;
+                return;
+            }
+
+            ShowDemoFeedback("Navigation drawer unavailable in this host.");
         }
 
         private void OnOpenGitHubClick(object sender, RoutedEventArgs e)

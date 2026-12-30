@@ -64,8 +64,9 @@
                             </MenuItem>
                             <MenuItem Header="Export the template" IsEnabled="False" />
                             <Separator />
+                            <!-- Alt+F4 is the OS-owned window-close gesture: deliberately not
+                                 shown as a menu gesture, because this page does not bind it. -->
                             <MenuItem Click="OnMenuItemClick" Header="Exit"
-                                      InputGestureText="Alt+F4"
                                       controls:MenuAssist.IsDestructive="True" />
                         </MenuItem>
 

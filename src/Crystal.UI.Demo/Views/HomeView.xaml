@@ -235,7 +235,15 @@
                         </Button>
                     </StackPanel>
 
-                    <WrapPanel Margin="0,26,0,0"
+                    <!-- Round-23 F23-UXW-08: the honest availability caveat sits under
+                         the hero actions, directly below the install command it qualifies. -->
+                    <TextBlock Margin="0,10,0,0"
+                               HorizontalAlignment="Center"
+                               Text="Package not on nuget.org yet — see README for the GitHub-Release nupkg"
+                               FontSize="{DynamicResource Crystal.FontSize.Caption}"
+                               Foreground="{DynamicResource Crystal.Brush.Muted.Foreground}" />
+
+                    <WrapPanel Margin="0,14,0,0"
                                HorizontalAlignment="Center"
                                Orientation="Horizontal">
                         <Border Margin="4"

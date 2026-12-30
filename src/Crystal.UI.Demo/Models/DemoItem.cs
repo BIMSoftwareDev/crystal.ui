@@ -17,7 +17,7 @@ namespace Crystal.UI.Demo.Models
         private ScrollBarVisibility _verticalScrollBarVisibilityRequirement = verticalScrollBarVisibilityRequirement;
 
         public string Name { get; } = name;
-        public string? Title { get; } = title;
+        public string? Title { get; } = title ?? name;
         public string? Description { get; } = description;
         public object? Content => _content ??= contentFactory();
 

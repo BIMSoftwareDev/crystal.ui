@@ -705,6 +705,7 @@ Crystal.UI.Tests.Visual.ControlSmokeTests.Virtualizing_grid_renders_a_thousand_r
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Chrome_matches_baseline(name: "chrome-pin-hidden", showPinButton: False, topmost: False)
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Chrome_matches_baseline(name: "chrome-pin-shown", showPinButton: True, topmost: True)
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Focused_button_matches_baseline
+Crystal.UI.Tests.Visual.DemoShellGoldenTests.Drawer_filter_keeps_selection_on_the_underlying_item
 Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_dark_matches_baseline
 Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_light_matches_baseline
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Actionbar")

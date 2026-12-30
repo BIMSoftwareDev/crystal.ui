@@ -1,8 +1,10 @@
 #if CRYSTAL_GOLDENS
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using Crystal.UI.Demo;
+using Crystal.UI.Demo.Models;
 using Crystal.UI.Demo.ViewModels;
 using Crystal.UI.Demo.Views;
 using Crystal.UI.Theming;
@@ -27,6 +29,53 @@ public class DemoShellGoldenTests
 
     [Fact]
     public void MainWindow_dark_matches_baseline() => AssertShellMatches(CrystalThemeVariant.Dark, "mainwindow-dark");
+
+    // Round-23 F23-UXW-02: the drawer filter matches on the DemoItem title
+    // (Home falls back to its name), the selection stays on the underlying item
+    // with no SelectedIndex binding left to drift, and an empty filter result
+    // surfaces through HasNoMatches. View-model level: the view binding is a
+    // plain SelectedItem passthrough.
+    [Fact]
+    public void Drawer_filter_keeps_selection_on_the_underlying_item()
+    {
+        StaRunner.RunVisual(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var settingsDir = Path.Combine(Path.GetTempPath(), "Crystal.UI.Demo.ShellTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(settingsDir);
+            MainWindowViewModel.SettingsFilePathOverride = Path.Combine(settingsDir, "settings.json");
+            MainWindowViewModel? viewModel = null;
+            try
+            {
+                using var services = new ServiceCollection().BuildServiceProvider();
+                viewModel = new MainWindowViewModel(services);
+                var home = viewModel.DemoItems[0];
+                Assert.Equal("Home", home.Title);
+
+                viewModel.FilterText = "Home";
+                Assert.Contains(home, viewModel.FilteredDemoItems.Cast<DemoItem>());
+
+                viewModel.FilterText = "Card";
+                var elementCard = viewModel.DemoItems.First(item => item.Title == "ElementCard");
+                Assert.Contains(elementCard, viewModel.FilteredDemoItems.Cast<DemoItem>());
+                Assert.DoesNotContain(home, viewModel.FilteredDemoItems.Cast<DemoItem>());
+
+                viewModel.SelectedItem = elementCard;
+                Assert.Equal(elementCard, viewModel.SelectedItem);
+                Assert.Equal(viewModel.DemoItems.IndexOf(elementCard), viewModel.SelectedIndex);
+
+                viewModel.FilterText = "zzz-no-match";
+                Assert.True(viewModel.HasNoMatches);
+            }
+            finally
+            {
+                viewModel?.DetachThemeChanged();
+                ThemeManager.SetTheme(initial);
+                MainWindowViewModel.SettingsFilePathOverride = null;
+                try { Directory.Delete(settingsDir, recursive: true); } catch { }
+            }
+        });
+    }
 
     private static void AssertShellMatches(CrystalThemeVariant variant, string baseline)
     {

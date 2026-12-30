@@ -514,7 +514,8 @@ public class NavigationFunnelTests
                 Assert.Contains(listener.Messages, m => m.Contains("a SideNavigation toggle stayed unrealized"));
                 host.UpdateLayout();
                 StaRunner.PumpBackgroundPasses(3);
-                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(toggle));
+                var updatedToggle = FindToggle(host, realized);
+                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(updatedToggle));
             }
             finally
             {
@@ -562,7 +563,8 @@ public class NavigationFunnelTests
                 Assert.Contains(listener.Messages, m => m.Contains("a NavigationRail toggle stayed unrealized"));
                 host.UpdateLayout();
                 StaRunner.PumpBackgroundPasses(3);
-                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(toggle));
+                var updatedToggle = FindToggle(host, realized);
+                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(updatedToggle));
             }
             finally
             {

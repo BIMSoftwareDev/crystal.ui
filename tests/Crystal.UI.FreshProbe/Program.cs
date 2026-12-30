@@ -26,8 +26,12 @@ internal static class Program
         var icons = PackIconDataFactory.CreateIcons();
         iconsWatch.Stop();
 
+        // First theme = the cold CrystalTheme build itself (controls dictionaries
+        // parsed), not SetTheme(Light): the default theme is already Light at process
+        // start, so a bare SetTheme timed ~0 ms and hid the build cost in the total.
         var themeWatch = Stopwatch.StartNew();
-        ThemeManager.SetTheme(CrystalThemeVariant.Light);
+        var theme = new CrystalTheme(CrystalThemeVariant.Light, includeControls: true);
+        app.Resources.MergedDictionaries.Add(theme);
         themeWatch.Stop();
 
         var showWatch = Stopwatch.StartNew();

@@ -77,4 +77,9 @@
     <ProjectReference Include="..\Crystal.UI.TemplateHost\Crystal.UI.TemplateHost.csproj" />
   </ItemGroup>
 
+  <!-- Round-23 F23-PERF-02: the fresh-process probe the spawn test launches (report-only). -->
+  <ItemGroup>
+    <ProjectReference Include="..\Crystal.UI.FreshProbe\Crystal.UI.FreshProbe.csproj" />
+  </ItemGroup>
+
 </Project>

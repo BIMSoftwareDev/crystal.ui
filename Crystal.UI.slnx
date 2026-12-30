@@ -19,6 +19,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj" />
     <Project Path="tests/Crystal.UI.TemplateHost/Crystal.UI.TemplateHost.csproj" />
+    <Project Path="tests/Crystal.UI.FreshProbe/Crystal.UI.FreshProbe.csproj" />
     <Project Path="tests/Crystal.UI.LogicCore/Crystal.UI.LogicCore.csproj" />
     <Project Path="tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj" />
   </Folder>

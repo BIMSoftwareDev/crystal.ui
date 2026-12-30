@@ -32,11 +32,11 @@ LEGS = ['net10']
 SUFFIX = {'icons': 'icons', 'theme': 'theme', 'window': 'window', 'cards': 'cards',
           'switch': 'theme-switch', 'geometry': 'first-geometry', 'show': 'show-window',
           'treeview': 'treeview-pending', 'fset': 'full-icon-set',
-          'isearch': 'icon-search', 'cascade': 'treeview-cascade'}
+          'isearch': 'icon-search', 'cascade': 'treeview-cascade', 'fresh': 'fresh-process'}
 # The report-only first-ever/cache-hit segment as written in PERF.md: values are
 # comma-joined inside one semicolon segment (round-21 F21-PERF-01; the previous
 # [^;]+; cache-hit shape never matched, so re-records compounded stale segments).
-SEG_RE = r'(?:; first-ever HighContrast builds recorded [^;]+ \(report only\))?'
+SEG_RE = r'(?:; first-ever HighContrast builds recorded [^;]+ \(report only\)(?:; first window in a fresh process \(report only\): [^;]+)?)?'
 
 
 def grab(text, pattern):
@@ -111,6 +111,8 @@ def collect(artifacts):
         d['isearch'] = float(grab(_isearch_text, r'hits in ([\d.]+) ms')[0])
         d['warm_search'] = [float(x) for x in grab(_isearch_text, r'warm search \(report only\): (\d+) hits in ([\d.]+) ms')]
         d['cascade'] = float(grab(scenario_text(artifacts, leg, 'cascade'), r'best ([\d.]+) ms')[0])
+        d['fresh'] = [float(x) for x in grab(
+            scenario_text(artifacts, leg, 'fresh'), r'icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms')]
         _spreads = [float(x) for _t in (icons_text, th, ct, sw) for x in re.findall(r'spread ([\d.]+) MB', _t)]
         d['spread_max'] = max(_spreads) if _spreads else None
         data[leg] = d
@@ -141,7 +143,10 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
            f"and HighContrast {f1(data['net10']['theme'][2])} ms "
            f"on net10.0-windows against the same per-variant budget; "
            f"first-ever HighContrast builds recorded {f1(data['net10']['hc_first'])} ms, "
-           f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only)")
+           f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only); "
+           f"first window in a fresh process (report only): icons {f1ms(data['net10']['fresh'][0])} ms, "
+           f"theme {f1ms(data['net10']['fresh'][1])} ms, show {f1ms(data['net10']['fresh'][2])} ms, "
+           f"total {f1ms(data['net10']['fresh'][3])} ms (round-23 F23-PERF-02)")
     t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
                    r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
                    r'against the same per-variant budget'
@@ -149,6 +154,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
                    f'run `{run_id}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
     assert n == 1, 'recording line rewrite'
     assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
+    assert t.count('first window in a fresh process') == 1, t.count('first window in a fresh process')
 
     # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
     _sr = data['net10']['set_reps']

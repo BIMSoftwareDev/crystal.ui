@@ -179,7 +179,7 @@
       "crystal.ui.demo": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.44.1, )",
+          "BIMSoftwareDev.Crystal.UI": "[2.2.6, )",
           "Microsoft.Extensions.DependencyInjection": "[8.0.1, )",
           "Microsoft.Xaml.Behaviors.Wpf": "[1.1.161, )",
           "Prism.Core": "[8.1.97, )",
@@ -189,16 +189,22 @@
           "ShowMeTheXAML.MSBuild": "[2.1.1, )"
         }
       },
+      "crystal.ui.freshprobe": {
+        "type": "Project",
+        "dependencies": {
+          "BIMSoftwareDev.Crystal.UI": "[2.2.6, )"
+        }
+      },
       "crystal.ui.templatehost": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.44.1, )"
+          "BIMSoftwareDev.Crystal.UI": "[2.2.6, )"
         }
       },
       "crystalclashrevitdemo": {
         "type": "Project",
         "dependencies": {
-          "BIMSoftwareDev.Crystal.UI": "[1.44.1, )"
+          "BIMSoftwareDev.Crystal.UI": "[2.2.6, )"
         }
       }
     }

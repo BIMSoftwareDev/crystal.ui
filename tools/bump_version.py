@@ -1849,6 +1849,9 @@ def check() -> int:
             if perf.count("pumped reps recorded at") != 1:
                 print(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
                 ok = False
+            if perf.count("first window in a fresh process") != 1:
+                print(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
+                ok = False
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
             if _run_m and _perf_decision == "skip-waived":

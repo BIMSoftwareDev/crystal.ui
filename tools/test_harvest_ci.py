@@ -162,7 +162,7 @@ class GoldenCopyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             artifacts = root / "artifacts"
-            golden = artifacts / "actual-goldens" / "views" / "home.png"
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
             golden.parent.mkdir(parents=True)
             golden.write_bytes(b"PNGDATA")
             parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"

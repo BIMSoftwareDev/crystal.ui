@@ -143,7 +143,13 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
     dest_root = Path(goldens_out)
     copied = []
     for source in sorted(source_root.rglob("*.png")):
-        dest = dest_root / source.relative_to(source_root)
+        rel = source.relative_to(source_root)
+        # Round-23 harvest fix: CI actuals are named <baseline>.actual.png; copying
+        # the name verbatim lands them beside the baselines as gitignored
+        # *.actual.png files and refreshes nothing.
+        if rel.name.endswith(".actual.png"):
+            rel = rel.with_name(rel.name[: -len(".actual.png")] + ".png")
+        dest = dest_root / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
         copied.append(dest)

@@ -31,7 +31,11 @@ public class BaselineInventoryTests
         "views-dark" => DemoViewGoldenTests.DarkViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
         "samples" => SampleWindowGoldenTests.BaselineNames,
         "template" => TemplateViewGoldenTests.Baselines,
-        "views-narrow" => new[] { "input-narrow" },
+        "views-highcontrast" => DemoViewGoldenTests.HighContrastViews.Select(v => ((string)v[0]).ToLowerInvariant()).ToArray(),
+        "samples-dark" => SampleWindowGoldenTests.BaselineNames,
+        "template-dark" => TemplateViewGoldenTests.Baselines,
+        "shell" => DemoShellGoldenTests.Baselines,
+        "views-narrow" => new[] { "input-narrow", "input-narrow-dark" },
         "chrome" => CrystalWindowChromeGoldenTests.CaseNames,
         _ => throw new ArgumentOutOfRangeException(nameof(folder), folder, "Unknown golden folder."),
     };
@@ -41,8 +45,8 @@ public class BaselineInventoryTests
     // stayed invisible to the pinned test-name gate. The key is short and stable.
     public static IEnumerable<object[]> FolderKeys => new[]
     {
-        "", "views", "views-dark", "samples", "template",
-        "views-narrow", "chrome"
+        "", "views", "views-dark", "views-highcontrast", "samples", "samples-dark",
+        "template", "template-dark", "views-narrow", "chrome", "shell"
     }.Select(f => new object[] { f });
 
     // Independent size pins (round-15 F15-QA-09): expected names are derived from the case
@@ -50,8 +54,9 @@ public class BaselineInventoryTests
     // are pinned here separately; growing a folder is a deliberate edit to this table.
     private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)
     {
-        [""] = 21, ["views"] = 30, ["views-dark"] = 30, ["samples"] = 4, ["template"] = 2,
-        ["views-narrow"] = 1, ["chrome"] = 3,
+        [""] = 25, ["views"] = 30, ["views-dark"] = 30, ["views-highcontrast"] = 6,
+        ["samples"] = 4, ["samples-dark"] = 4, ["template"] = 2, ["template-dark"] = 2,
+        ["views-narrow"] = 2, ["chrome"] = 3, ["shell"] = 2,
     };
 
     [Fact]

@@ -12,8 +12,9 @@ namespace Crystal.UI.Tests.Visual;
 /// <summary>
 /// Visual regression of the Revit plugin template views (templates/crystal-revit-plugin): the clash pane
 /// (a DockablePane UserControl) and the content of the results window are rendered offscreen in the light
-/// theme by the host project Crystal.UI.TemplateHost, which compiles those template files without the Revit
-/// API, and compared with a golden image in VisualBaselines/template.
+/// and dark themes (round-22 F22-QA-06) by the host project Crystal.UI.TemplateHost, which compiles those
+/// template files without the Revit API, and compared with golden images in VisualBaselines/template
+/// resp. VisualBaselines/template-dark.
 /// </summary>
 public class TemplateViewGoldenTests
 {
@@ -24,13 +25,22 @@ public class TemplateViewGoldenTests
     /// golden fails (round-8 F8-QA-01 — folder-derived lists are circular).</summary>
     public static readonly string[] Baselines = { "clash-pane", "clash-results-window" };
 
-    /// <summary>Count of loader exceptions mentioning RevitAPI, filtered out of the derivation
-    /// (the Revit-facing types compiled into TemplateHost; the Revit assemblies ship
-    /// reference-only and cannot load outside Revit). Loader messages name the missing assembly,
-    /// not the failing type, so the filtered set is pinned by count (round-21 F21-QA-03): a new
-    /// load-failing view mentioning RevitAPI increments the count and fails here instead of
-    /// silently dropping out of Every_template_view_has_a_golden behind the pinned baselines.</summary>
-    private const int ExpectedRevitApiFailureCount = 4;
+    /// <summary>Loader-failure identities filtered out of the derivation (the Revit-facing
+    /// types compiled into TemplateHost; the Revit assemblies ship reference-only and cannot
+    /// load outside Revit), pinned as an ordered multiset of (exception type, missing assembly
+    /// FileName) (round-22 F22-QA-08): a bare count pinned only the total, so an identity swap
+    /// (one more RevitAPI failure, one fewer RevitAPIUI failure) netted to the same count and
+    /// passed. The sentinel below is replaced by the first CI run's computed multiset at
+    /// harvest; the assert message prints the computed identities verbatim.</summary>
+    private static readonly string[] ExpectedRevitApiFailureIdentities =
+    [
+        "<computed-on-first-CI>",
+    ];
+
+    /// <summary>Types excluded from the derivation through the load-safe namespace /
+    /// assignability catches, pinned by full name (round-22 F22-QA-08): a loaded type whose
+    /// base chain throws must not silently drop out of the derivation.</summary>
+    private static readonly string[] ExpectedLoaderExclusions = [];
 
     [Fact]
     public void Every_template_view_has_a_golden()
@@ -50,13 +60,17 @@ public class TemplateViewGoldenTests
             // Exception (round-19 F19-OPS-07): the Revit-facing template types compiled into
             // TemplateHost reference the Revit API assemblies, which ship as reference-only
             // packages and cannot load outside Revit at all - their loader failures are
-            // expected and filtered out, but the filtered count is pinned above
-            // (round-21 F21-QA-03) so a new load-failing view mentioning RevitAPI fails instead
+            // expected and filtered out, but the filtered identities are pinned above
+            // (round-21 F21-QA-03 count, round-22 F22-QA-08 identities) so a new load-failing view mentioning RevitAPI fails instead
             // of dropping out; views never reference the Revit API, and the set of
             // compiled template files is pinned by the LogicTests completeness inventory.
-            var revitFailureCount = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
-                .Count(e => e is not null && e.ToString().Contains("RevitAPI", StringComparison.Ordinal));
-            Assert.Equal(ExpectedRevitApiFailureCount, revitFailureCount);
+            var revitFailureIdentities = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
+                .Where(e => e is not null && e.ToString().Contains("RevitAPI", StringComparison.Ordinal))
+                .Select(e => LoaderFailureIdentity(e))
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToArray();
+            Assert.True(ExpectedRevitApiFailureIdentities.SequenceEqual(revitFailureIdentities, StringComparer.Ordinal),
+                "Template loader-failure identities drifted (round-22 F22-QA-08): computed [" + string.Join(", ", revitFailureIdentities) + "], pinned [" + string.Join(", ", ExpectedRevitApiFailureIdentities) + "]");
             var templateFailures = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
                 .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
                 .Where(e => !e!.ToString().Contains("RevitAPI", StringComparison.Ordinal))
@@ -79,9 +93,13 @@ public class TemplateViewGoldenTests
         // bare FrameworkElement fails here until it is pinned/reviewed, not silently skipped.
         // (A view TemplateHost does not compile at all is caught by the LogicTests completeness
         // inventory instead — round-12 F12-QA-03.)
+        var loaderExclusions = new System.Collections.Generic.List<string>();
         var all = types
-            .Where(t => IsTemplateNamespace(t) && !t.IsAbstract && SafeIsAssignableTo(t, typeof(FrameworkElement)))
+            .Where(t => IsTemplateNamespace(t, loaderExclusions) && !t.IsAbstract && SafeIsAssignableTo(t, typeof(FrameworkElement), loaderExclusions))
             .ToArray();
+        var computedExclusions = loaderExclusions.Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.True(ExpectedLoaderExclusions.SequenceEqual(computedExclusions, StringComparer.Ordinal),
+            "Template types were excluded through the load-safe catches (round-22 F22-QA-08): computed [" + string.Join(", ", computedExclusions) + "], pinned [" + string.Join(", ", ExpectedLoaderExclusions) + "]");
 
         string[] Names(Func<Type, bool> predicate) => all
             .Where(predicate)
@@ -107,7 +125,7 @@ public class TemplateViewGoldenTests
     // Load-safe namespace check (round-19 F19-OPS-07 follow-up): Type.Namespace
     // resolves the declaring type, which throws for Revit-facing template types
     // whose Revit API assemblies cannot load outside Revit.
-    private static bool IsTemplateNamespace(System.Type type)
+    private static bool IsTemplateNamespace(System.Type type, System.Collections.Generic.List<string>? exclusions = null)
     {
         string? ns;
         try
@@ -116,6 +134,7 @@ public class TemplateViewGoldenTests
         }
         catch (Exception ex) when (ex is System.IO.FileNotFoundException or System.TypeLoadException or System.BadImageFormatException)
         {
+            exclusions?.Add("namespace:" + SafeTypeName(type));
             return false;
         }
 
@@ -123,7 +142,7 @@ public class TemplateViewGoldenTests
             || (ns?.StartsWith("CrystalRevitPlugin.", StringComparison.Ordinal) ?? false);
     }
 
-    private static bool SafeIsAssignableTo(System.Type type, System.Type target)
+    private static bool SafeIsAssignableTo(System.Type type, System.Type target, System.Collections.Generic.List<string>? exclusions = null)
     {
         try
         {
@@ -131,8 +150,29 @@ public class TemplateViewGoldenTests
         }
         catch (Exception ex) when (ex is System.IO.FileNotFoundException or System.TypeLoadException or System.BadImageFormatException)
         {
+            exclusions?.Add("assignable:" + SafeTypeName(type));
             return false;
         }
+    }
+
+    private static string SafeTypeName(System.Type type)
+    {
+        try
+        {
+            return type.FullName ?? type.Name;
+        }
+        catch (Exception)
+        {
+            return type.Name;
+        }
+    }
+
+    private static string LoaderFailureIdentity(System.Exception? ex)
+    {
+        var detail = ex is System.IO.FileNotFoundException fileNotFound
+            ? fileNotFound.FileName ?? string.Empty
+            : ex?.Message ?? string.Empty;
+        return (ex?.GetType().FullName ?? ex?.GetType().Name ?? "?") + "|" + detail;
     }
 
     private static string ToBaselineName(System.Type type)
@@ -216,6 +256,69 @@ public class TemplateViewGoldenTests
         });
 
         VisualBaseline.AssertMatches(TemplateBaselinesDir(), Baselines[1], png!);
+    }
+
+    [Fact]
+    public void Dark_clash_pane_matches_baseline()
+    {
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true));
+
+                var host = new Border { Width = PaneWidth };
+                host.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+                host.Child = new ClashPaneView();
+
+                host.Measure(new Size(PaneWidth, double.PositiveInfinity));
+                host.Height = Math.Ceiling(host.DesiredSize.Height);
+
+                var bitmap = VisualTestHost.Render(host, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(VisualBaseline.FolderDir("template-dark"), Baselines[0], png!);
+    }
+
+    [Fact]
+    public void Dark_clash_results_window_content_matches_baseline()
+    {
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true));
+
+                var window = new ClashResultsWindow();
+                var content = (FrameworkElement)window.Content;
+                window.Content = null;
+
+                var host = new Border { Width = window.Width, Height = window.Height };
+                host.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+                host.Child = content;
+
+                var bitmap = VisualTestHost.Render(host, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(VisualBaseline.FolderDir("template-dark"), Baselines[1], png!);
     }
 
     private static string TemplateBaselinesDir() => VisualBaseline.FolderDir("template");

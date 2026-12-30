@@ -76,18 +76,27 @@ The version is the single source of truth in the csprojs; the tag must match it.
    a known slow-pool shape (round-14 F14-PERF-01): rerun that single test once in
    isolation, logging the rerun's SetTheme-only and pumped max-of-reps values in the
    release commit notes; only a repeated failure blocks. Never use `gh run rerun
-   --failed` on gate-bearing runs — full reruns
-   only. Require a fully green aggregator again after the step-7
+   --failed` on gate-bearing runs — full reruns only, and the sanctioned full
+   rerun is a new empty commit citing the flaked run id plus both the SetTheme-only and
+   pumped values (round-22 F22-OPS-10; the citation practice is kept, `gh run rerun` is
+   deliberately not used on this repository). The inverse shape recurs in practice
+   (SetTheme-only minima 81-85 ms against the 80 ms sub-budget while pumped totals pass):
+   one such failure gets the same single empty-commit rerun; a second consecutive failure
+   is a budget-review signal, not another empty commit. Require a fully green aggregator again after the step-7
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup
    performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from each artifact's
-   `coverage-<leg>.xml` at the artifact root (duplicates must agree, minimum counts). Refresh in
+   `coverage-<leg>.xml` at the artifact root (duplicates must agree, minimum counts). Start
+   the harvest with `python3 tools/harvest_ci.py --run <id> --artifacts artifacts` (add
+   `--write-names` to rewrite the pinned lists, `--copy-snapshot` to copy a snapshot
+   actual): it extracts the sorted name sets, diffs them against the pins and prints the
+   ci.yml literal moves; the remaining edits stay explicit in the harvest commit. Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
    from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the
    `Test gates` totals in `ci.yml` if they moved (both LogicTests totals derive from `.github/test-names/test-results-logic.txt` in their gates — update that list only, then grep `ci.yml` for a numeric `expectedTotal`/`expected_total` assignment to confirm none remains), and `PublicApi.snapshot.txt` from the
-   net8 artifact's `PublicApi.snapshot.actual-net8.txt` (CRLF normalized, committed BOM
+   net10 artifact's `PublicApi.snapshot.actual-net10.txt` (CRLF normalized, committed BOM
    presence kept) when the public API changed — the actual file exists only when the
    snapshot test produced one, so on a green leg the committed snapshot already matches
    and stands as-is. The harvest commit touches
@@ -98,6 +107,14 @@ The version is the single source of truth in the csprojs; the tag must match it.
 8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,
    then back to `develop`. `SECURITY.md` assumes the default branch, the tag and the newest
    CHANGELOG section agree.
+
+   Release-day twin tax (round-22 F22-OPS-04, a chosen cost): pushing the same SHA to
+   `develop`, `main` and a tag runs the full suite once per ref - per-ref concurrency never
+   supersedes across refs and the pack jobs are tag-gated - measured on 2.0.0 as three full
+   CI runs started within seconds. Do not add SHA-keyed cross-ref concurrency without a dry
+   run on a dummy tag: it must never cancel the queued tag run itself, and required-check
+   contexts must still report on `main`.
+
 9. Tag the `main` commit and push the tag:
 
    ```bash
@@ -123,6 +140,15 @@ The version is the single source of truth in the csprojs; the tag must match it.
 before any GitHub Release has been created for it — never after publication, because the release
 assets and attestations bind to the tag target. Record every move (old -> new target, failed run
 id) in the round progress entry and the version's CHANGELOG entry. The CHANGELOG half applies to the version's section while it is still current; for older shipped versions append the one-line move note to that version's section (recorded for 1.34.0 and 1.35.0 in round 17, F17-PM-05).
+
+**Tag-recreation pre-check (round-22 F22-OPS-08):** every item must hold before a tag is
+deleted and recreated, and the evidence goes in the fix commit:
+
+- `gh release view vX.Y.Z` shows no published release for the tag (absent, or draft-only
+  with no assets a consumer could have taken);
+- no attestations exist for the failed attempt's assets;
+- the nuget.org flat-container lists neither package id at that version;
+- the failed tag run id(s) and the new target SHA are recorded in the fix commit message.
 
 **Recovering a failed tag run (round-14 F14-OPS-02):** use a FULL rerun, never a `--failed`-only
 rerun across the pack-build -> pack-release artifact boundary (attempt-scoped artifacts would

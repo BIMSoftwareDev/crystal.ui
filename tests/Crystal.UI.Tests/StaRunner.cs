@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Xunit;
@@ -29,6 +31,24 @@ internal static class StaRunner
 
         if (error is not null)
             ExceptionDispatchInfo.Capture(error).Throw();
+    }
+
+    /// <summary>Runs an action on the STA thread under a wall-clock timeout (round-22
+    /// F22-QA-10): a hung action names itself in a TimeoutException instead of hanging
+    /// the leg until the CI job timeout. The timed-out action still occupies the shared
+    /// STA thread until it finishes, so budgets must stay short.</summary>
+    public static void RunWithTimeout(Action action, TimeSpan timeout, [CallerMemberName] string caller = "")
+    {
+        var dispatcher = _dispatcher.Value;
+        var task = dispatcher.InvokeAsync(action).Task;
+        if (Task.WhenAny(task, Task.Delay(timeout)).GetAwaiter().GetResult() != task)
+        {
+            throw new TimeoutException(
+                $"StaRunner action '{caller}' did not complete within {timeout.TotalSeconds:0.#} s on the STA dispatcher (round-22 F22-QA-10).");
+        }
+
+        // Surface the action's own exception unchanged.
+        task.GetAwaiter().GetResult();
     }
 
     /// <summary>Pumps the Dispatcher on a wall-clock budget (round-19 F19-QA-03): a pure

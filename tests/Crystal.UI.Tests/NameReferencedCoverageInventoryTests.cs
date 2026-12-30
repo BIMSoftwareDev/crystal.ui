@@ -131,6 +131,18 @@ public class NameReferencedCoverageInventoryTests
         Assert.NotEmpty(computed);
     }
 
+    [Fact]
+    public void Disabled_preprocessor_regions_do_not_credit_references()
+    {
+        // Round-22 F22-QA-11 synthetic case (this file is excluded from the corpus scan,
+        // so the fake names below cannot credit real types): a name mentioned only under
+        // !CRYSTAL_GOLDENS is stripped for the net10 symbol set, the enabled branch stays.
+        var text = "#if !CRYSTAL_GOLDENS\nDisabledRegionOnlyTypeName\n#endif\n#if CRYSTAL_GOLDENS\nEnabledRegionTypeName\n#endif\n";
+        var stripped = StripCommentsAndStrings(text);
+        Assert.DoesNotContain("DisabledRegionOnlyTypeName", stripped);
+        Assert.Contains("EnabledRegionTypeName", stripped);
+    }
+
     private static string NormalizeFullName(Type type)
     {
         var fullName = (type.FullName ?? type.Name).Replace('+', '.');
@@ -163,13 +175,201 @@ public class NameReferencedCoverageInventoryTests
     }
 
 
+    // Net10-leg preprocessor symbols (round-22 F22-QA-11): the constants the single
+    // net10.0-windows test leg defines (tests/Crystal.UI.Tests.csproj). Regions under
+    // guards that are false for this set must not credit a type reference, or a type
+    // mentioned only in dead-for-net10 code would hide from the snapshot-only list.
+    private static readonly Dictionary<string, bool> Net10PreprocessorSymbols = new(StringComparer.Ordinal)
+    {
+        ["CRYSTAL_GOLDENS"] = true,
+        ["CRYSTAL_VMTESTS"] = true,
+    };
+
+    // Drops lines inside preprocessor regions that are disabled for the net10 symbol
+    // set (simple #if/#elif/#else/#endif forms: identifiers, !, &&, ||, parentheses
+    // and ==/!= against true/false; unknown symbols are false). Directive lines are
+    // dropped too. This runs before comment/string stripping; a directive-looking
+    // line inside a literal would be misread, which the bounded corpus forms avoid.
+    internal static string StripDisabledPreprocessorRegions(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        var stack = new List<(bool ParentActive, bool BranchTaken, bool Active)>();
+        foreach (var rawLine in text.Split('\n'))
+        {
+            var line = rawLine.TrimEnd('\r');
+            var trimmed = line.Trim();
+            var directive = PreprocessorDirective(trimmed);
+            if (directive is null)
+            {
+                if (stack.Count == 0 || stack[^1].Active)
+                    result.Append(line).Append('\n');
+                else
+                    result.Append('\n');
+                continue;
+            }
+
+            result.Append('\n');
+            switch (directive.Value.Kind)
+            {
+                case "if":
+                {
+                    var parentActive = stack.Count == 0 || stack[^1].Active;
+                    var active = parentActive && EvaluatePreprocessorExpression(directive.Value.Expression);
+                    stack.Add((parentActive, active, active));
+                    break;
+                }
+                case "elif":
+                {
+                    if (stack.Count == 0)
+                        break;
+                    var top = stack[^1];
+                    var active = top.ParentActive && !top.BranchTaken
+                                 && EvaluatePreprocessorExpression(directive.Value.Expression);
+                    stack[^1] = (top.ParentActive, top.BranchTaken || active, active);
+                    break;
+                }
+                case "else":
+                {
+                    if (stack.Count == 0)
+                        break;
+                    var top = stack[^1];
+                    var active = top.ParentActive && !top.BranchTaken;
+                    stack[^1] = (top.ParentActive, true, active);
+                    break;
+                }
+                case "endif":
+                {
+                    if (stack.Count > 0)
+                        stack.RemoveAt(stack.Count - 1);
+                    break;
+                }
+            }
+        }
+
+        return result.ToString();
+    }
+
+    private static (string Kind, string Expression)? PreprocessorDirective(string trimmed)
+    {
+        if (!trimmed.StartsWith("#", StringComparison.Ordinal))
+            return null;
+
+        var rest = trimmed[1..].TrimStart();
+        foreach (var kind in new[] { "if", "elif", "else", "endif" })
+        {
+            if (rest.StartsWith(kind, StringComparison.Ordinal)
+                && (rest.Length == kind.Length || !char.IsLetterOrDigit(rest[kind.Length])))
+            {
+                var expression = rest[kind.Length..].Trim();
+                var commentAt = expression.IndexOf("//", StringComparison.Ordinal);
+                if (commentAt >= 0)
+                    expression = expression[..commentAt].Trim();
+                return (kind, expression);
+            }
+        }
+
+        return null;
+    }
+
+    private static bool EvaluatePreprocessorExpression(string expression)
+    {
+        var pos = 0;
+        var value = ParsePreprocessorOr(expression, ref pos);
+        SkipPreprocessorSpace(expression, ref pos);
+        return pos >= expression.Length && value;
+    }
+
+    private static bool ParsePreprocessorOr(string text, ref int pos)
+    {
+        var value = ParsePreprocessorAnd(text, ref pos);
+        while (true)
+        {
+            SkipPreprocessorSpace(text, ref pos);
+            if (!MatchPreprocessor(text, ref pos, "||"))
+                return value;
+            value = ParsePreprocessorAnd(text, ref pos) || value;
+        }
+    }
+
+    private static bool ParsePreprocessorAnd(string text, ref int pos)
+    {
+        var value = ParsePreprocessorUnary(text, ref pos);
+        while (true)
+        {
+            SkipPreprocessorSpace(text, ref pos);
+            if (!MatchPreprocessor(text, ref pos, "&&"))
+                return value;
+            value = ParsePreprocessorUnary(text, ref pos) && value;
+        }
+    }
+
+    private static bool ParsePreprocessorUnary(string text, ref int pos)
+    {
+        SkipPreprocessorSpace(text, ref pos);
+        if (MatchPreprocessor(text, ref pos, "!") && !MatchPreprocessor(text, ref pos, "="))
+            return !ParsePreprocessorUnary(text, ref pos);
+        return ParsePreprocessorPrimary(text, ref pos);
+    }
+
+    private static bool ParsePreprocessorPrimary(string text, ref int pos)
+    {
+        SkipPreprocessorSpace(text, ref pos);
+        if (pos < text.Length && text[pos] == '(')
+        {
+            pos++;
+            var parenthesized = ParsePreprocessorOr(text, ref pos);
+            SkipPreprocessorSpace(text, ref pos);
+            if (pos < text.Length && text[pos] == ')')
+                pos++;
+            return parenthesized;
+        }
+
+        var start = pos;
+        while (pos < text.Length && (char.IsLetterOrDigit(text[pos]) || text[pos] == '_'))
+            pos++;
+        var identifier = text[start..pos];
+        var value = PreprocessorSymbolValue(identifier);
+        SkipPreprocessorSpace(text, ref pos);
+        if (MatchPreprocessor(text, ref pos, "=="))
+            return value == ParsePreprocessorPrimary(text, ref pos);
+        if (MatchPreprocessor(text, ref pos, "!="))
+            return value != ParsePreprocessorPrimary(text, ref pos);
+        return value;
+    }
+
+    private static bool PreprocessorSymbolValue(string identifier) => identifier switch
+    {
+        "true" => true,
+        "false" => false,
+        _ => Net10PreprocessorSymbols.TryGetValue(identifier, out var value) && value,
+    };
+
+    private static void SkipPreprocessorSpace(string text, ref int pos)
+    {
+        while (pos < text.Length && char.IsWhiteSpace(text[pos]))
+            pos++;
+    }
+
+    private static bool MatchPreprocessor(string text, ref int pos, string token)
+    {
+        if (pos + token.Length <= text.Length
+            && string.CompareOrdinal(text, pos, token, 0, token.Length) == 0)
+        {
+            pos += token.Length;
+            return true;
+        }
+
+        return false;
+    }
+
     // Removes C# comments and string/char literals (replaced by a space, newlines inside
     // block comments preserved) so a type name mentioned only in prose or a literal does
     // not count as referenced (round-15 F15-QA-02). Interpolation holes are tracked
     // (round-16 F16-QA-03) so a nested string, char literal or brace inside a hole cannot
     // end the outer literal early; hole contents are still dropped with the literal.
-    private static string StripCommentsAndStrings(string text)
+    internal static string StripCommentsAndStrings(string text)
     {
+        text = StripDisabledPreprocessorRegions(text);
         var result = new StringBuilder(text.Length);
         var i = 0;
         while (i < text.Length)

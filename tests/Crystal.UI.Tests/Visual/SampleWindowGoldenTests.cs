@@ -12,8 +12,9 @@ namespace Crystal.UI.Tests.Visual;
 
 /// <summary>
 /// Visual regression of the clash-detection sample windows (samples/CrystalClashRevitDemo): the content of
-/// every window is rendered offscreen in the light theme at the size the window declares and compared with a
-/// golden image in VisualBaselines/samples. The window chrome (CrystalWindow header) is the template of the
+/// every window is rendered offscreen in the light and dark themes (round-22 F22-QA-06: the dark renders
+/// joined the light ones) at the size the window declares and compared with a
+/// golden image in VisualBaselines/samples resp. VisualBaselines/samples-dark. The window chrome (CrystalWindow header) is the template of the
 /// library and is covered by the dedicated CrystalWindow chrome goldens (round-20 F20-QA-04); these goldens
 /// guard the page content of the sample itself.
 /// </summary>
@@ -103,6 +104,41 @@ public class SampleWindowGoldenTests
 
         VisualBaseline.AssertMatches(
             VisualBaseline.FolderDir("samples"),
+            name.ToLowerInvariant(),
+            png!);
+    }
+    [Theory]
+    [MemberData(nameof(Windows))]
+    public void Dark_sample_window_matches_baseline(string name)
+    {
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Dark, includeControls: true));
+
+                var window = Create(name);
+                var content = (FrameworkElement)window.Content;
+                window.Content = null;
+
+                var host = new Border { Width = window.Width, Height = window.Height };
+                host.SetResourceReference(Border.BackgroundProperty, CrystalThemeKeys.Brushes.Background);
+                host.Child = content;
+
+                var bitmap = VisualTestHost.Render(host, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(
+            VisualBaseline.FolderDir("samples-dark"),
             name.ToLowerInvariant(),
             png!);
     }

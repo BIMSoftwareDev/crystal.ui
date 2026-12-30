@@ -693,6 +693,21 @@ class HelperTests(unittest.TestCase):
         self.assertIsNone(bv._coverage_floor_margin_error([58.8, 55.0, 54.6], [63.8, 60.0, 59.6]))
         self.assertIsNotNone(bv._coverage_floor_margin_error([57.0, 52.0, 52.5], [63.8, 60.0, 59.6]))
 
+    def test_flaky_expiry(self):
+        # Round-22 F22-QA-01: a flaky row is flaky<TAB><until-version><TAB><class>;
+        # HEAD reaching the until-version without renewal fails, a renewed row passes,
+        # and the pre-expiry two-field shape is malformed.
+        renewed = "flaky\t2.3.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        self.assertEqual([], bv._flaky_expiry_problems(renewed, "2.2.1"))
+        self.assertEqual([], bv._flaky_expiry_problems(renewed, "2.2.0"))
+        expired = bv._flaky_expiry_problems(renewed, "2.3.0")
+        self.assertEqual(1, len(expired))
+        self.assertIn("expired at 2.3.0", expired[0])
+        self.assertIn("ModalScope", expired[0])
+        malformed = bv._flaky_expiry_problems("flaky\tCrystal.UI.Controls.CrystalWindow/ModalScope\n", "2.2.0")
+        self.assertEqual(1, len(malformed))
+        self.assertIn("until-version", malformed[0])
+
 
 class ThemeValueAndErrataTests(unittest.TestCase):
     """Round-17 F17-PM-01/F17-PM-02: errata scope and theme-key value fingerprints."""
@@ -771,7 +786,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -810,6 +825,10 @@ class CheckEndToEndTests(unittest.TestCase):
         ctext = changelog.read_text(encoding='utf-8-sig')
         ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n', 1)
         changelog.write_text(ctext, encoding='utf-8')
+        # The fixture release renews flaky expirations at its own train, exactly as a
+        # real train reaching an until-version must (round-22 F22-QA-01).
+        _allow = dest / '.github/coverage-allowlist.txt'
+        _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace('flaky\t2.3.0\t', 'flaky\t2.4.0\t'), encoding='utf-8')
         subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.3.0'], cwd=dest, check=True, capture_output=True, text=True)
         (dest / 'docs/releases/2.3.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')

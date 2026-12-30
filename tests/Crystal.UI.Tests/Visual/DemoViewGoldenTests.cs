@@ -10,8 +10,8 @@ namespace Crystal.UI.Tests.Visual;
 /// <summary>
 /// Visual regression of the demo application pages: every page of src/Crystal.UI.Demo is rendered
 /// offscreen in the light theme and compared with a golden image in VisualBaselines/views.
-/// The demo application is net8.0-windows only; the goldens run on the net8 and net10 legs,
-/// each against its own baseline copies (round-20 F20-QA-03).
+/// The demo application is net10.0-windows; the goldens run on the single net10 leg
+/// against the committed baselines (round-20 F20-QA-03).
 /// </summary>
 public class DemoViewGoldenTests
 {
@@ -80,11 +80,17 @@ public class DemoViewGoldenTests
             png!);
     }
 
-    /// <summary>Round-20 F20-QA-05: one narrow-width render guards small-window layout
-    /// (the standard goldens all use the 1160px host width).</summary>
+    /// <summary>Round-22 F22-QA-06: the six README-screenshot pages (docs/1.png through
+    /// docs/6.png: Home, Button, Card, Input, TreeView, Snackbar) also render in High
+    /// Contrast - the pocket the Light/Dark pair left invisible.</summary>
+    public static IEnumerable<object[]> HighContrastViews => new[]
+    {
+        "Home", "Button", "Card", "Input", "TreeView", "Snackbar"
+    }.Select(name => new object[] { name });
+
     [Theory]
-    [InlineData("Input")]
-    public void Narrow_view_matches_baseline(string name)
+    [MemberData(nameof(HighContrastViews))]
+    public void HighContrast_view_matches_baseline(string name)
     {
         byte[]? png = null;
 
@@ -93,7 +99,37 @@ public class DemoViewGoldenTests
             var initial = ThemeManager.Theme;
             try
             {
-                var root = DemoViewScene.Build(name, CrystalThemeVariant.Light, 480);
+                var root = DemoViewScene.Build(name, CrystalThemeVariant.HighContrast);
+                var bitmap = VisualTestHost.Render(root, 96);
+                png = VisualTestHost.EncodePng(bitmap);
+            }
+            finally
+            {
+                ThemeManager.SetTheme(initial);
+            }
+        });
+
+        VisualBaseline.AssertMatches(
+            VisualBaseline.FolderDir("views-highcontrast"),
+            name.ToLowerInvariant(),
+            png!);
+    }
+
+    /// <summary>Round-20 F20-QA-05: one narrow-width render guards small-window layout
+    /// (the standard goldens all use the 1160px host width).</summary>
+    [Theory]
+    [InlineData("Input", CrystalThemeVariant.Light)]
+    [InlineData("Input", CrystalThemeVariant.Dark)]
+    public void Narrow_view_matches_baseline(string name, CrystalThemeVariant variant)
+    {
+        byte[]? png = null;
+
+        StaRunner.Run(() =>
+        {
+            var initial = ThemeManager.Theme;
+            try
+            {
+                var root = DemoViewScene.Build(name, variant, 480);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -105,7 +141,7 @@ public class DemoViewGoldenTests
 
         VisualBaseline.AssertMatches(
             VisualBaseline.FolderDir("views-narrow"),
-            name.ToLowerInvariant() + "-narrow",
+            name.ToLowerInvariant() + "-narrow" + (variant == CrystalThemeVariant.Dark ? "-dark" : string.Empty),
             png!);
     }
 

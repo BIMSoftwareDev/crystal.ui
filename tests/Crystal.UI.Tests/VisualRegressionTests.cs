@@ -59,6 +59,10 @@ public class VisualRegressionTests
         new object[] { "content", CrystalThemeVariant.Dark, 144 },
         new object[] { "disabled", CrystalThemeVariant.HighContrast, 96 },
         new object[] { "error", CrystalThemeVariant.HighContrast, 96 },
+        new object[] { "disabled", CrystalThemeVariant.Light, 144 },
+        new object[] { "disabled", CrystalThemeVariant.Dark, 144 },
+        new object[] { "error", CrystalThemeVariant.Light, 144 },
+        new object[] { "error", CrystalThemeVariant.Dark, 144 },
     };
 
     /// <summary>The baseline file name of a scene case, without the extension.</summary>

@@ -79,6 +79,35 @@ def _coverage_floor_margin_error(floors, recorded):
     return None
 
 
+def _flaky_expiry_problems(allowlist_text, head_version):
+    """Flaky zero-hit exemptions expire (round-22 F22-QA-01): every flaky row in
+    .github/coverage-allowlist.txt carries an until-version
+    (flaky<TAB><until-version><TAB><class>); HEAD reaching that version without a
+    deliberate renewal (or removal of the row) fails the check, so a recovered or
+    permanently-zero class cannot keep a silent exemption forever."""
+    try:
+        head = tuple(int(part) for part in head_version.split("."))
+    except ValueError:
+        return [f"head version {head_version!r} is not parseable for the flaky-expiry check"]
+    problems = []
+    for line in allowlist_text.splitlines():
+        if not line.startswith("flaky\t"):
+            continue
+        parts = line.split("\t")
+        if len(parts) != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", parts[1] or ""):
+            problems.append(
+                f"coverage-allowlist flaky row must be flaky<TAB><until-version><TAB><class> "
+                f"(round-22 F22-QA-01): {line!r}")
+            continue
+        until = tuple(int(part) for part in parts[1].split("."))
+        if head >= until:
+            problems.append(
+                f"coverage-allowlist flaky exemption for {parts[2]} expired at {parts[1]} "
+                f"(HEAD {head_version}): renew the until-version deliberately or remove the row "
+                f"(round-22 F22-QA-01)")
+    return problems
+
+
 def read(path: pathlib.Path, pattern: re.Pattern[str]) -> str:
     match = pattern.search(path.read_text(encoding="utf-8-sig"))
     if not match:
@@ -1377,6 +1406,16 @@ def check() -> int:
     for _problem in _gate_totals_problems(ROOT):
         print(_problem)
         ok = False
+
+    # Flaky exemptions expire at their until-version train (round-22 F22-QA-01):
+    # the ci.yml gates parser only extracts the class field, so without this check
+    # an expired row would keep silently exempting a class forever.
+    _allowlist_path = ROOT / ".github" / "coverage-allowlist.txt"
+    if distinct and _allowlist_path.exists():
+        for _problem in _flaky_expiry_problems(
+                _allowlist_path.read_text(encoding="utf-8-sig"), distinct[0]):
+            print(_problem)
+            ok = False
 
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")

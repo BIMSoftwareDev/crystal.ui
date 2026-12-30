@@ -541,18 +541,23 @@ jobs:
             }
             $flakyExact = @()
             foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
-              if ($allowLine -like "flaky`t*") { $flakyExact += $allowLine.Substring(6) }
+              # Round-22 F22-QA-01: rows are flaky<TAB><until-version><TAB><class>; the
+              # class is the last field (the expiry column is validated by
+              # tools/bump_version.py --check, which fails when HEAD passes it).
+              if ($allowLine -like "flaky`t*") { $flakyParts = $allowLine.Split("`t"); $flakyExact += $flakyParts[$flakyParts.Count - 1] }
             }
             $zeroHit = @($classAgg.GetEnumerator() | Where-Object { $_.Value.Covered -eq 0 -and $_.Key -cnotin $flakyExact } | ForEach-Object { $_.Key } | Sort-Object)
             $classMin = @{}
             foreach ($entry in $classAgg.GetEnumerator()) {
-              if ($entry.Value.Valid -ge 20 -and $entry.Value.Covered -gt 0) {
+              if ($entry.Value.Valid -ge 10 -and $entry.Value.Covered -gt 0) {
                 $classMin[$entry.Key] = @{ Rate = $entry.Value.Covered / $entry.Value.Valid; Valid = $entry.Value.Valid }
               }
             }
-            # Per-class line floor (round-20 F20-QA-01, tier lowered round-21 F21-QA-01):
+            # Per-class line floor (round-20 F20-QA-01, tier lowered round-21 F21-QA-01,
+            # to >= 10 valid lines round-22 F22-QA-04 - no 10-19-line class with hits sat
+            # below 0.10 in the 52704057470 recording):
             # a class collapsing toward zero hits keeps the aggregate green while every
-            # per-class rate is unfloored; classes at >= 20 valid lines with any hits must
+            # per-class rate is unfloored; classes at >= 10 valid lines with any hits must
             # stay at >= 0.10 unless pinned in the allowlist 'low' section (stale
             # exceptions fail like stale zero-hit entries).
             # 'low' rows may carry a leg column (low<TAB>net8<TAB>class, round-21
@@ -614,20 +619,18 @@ jobs:
               $summary += ("{0} zero-hit classes {1} allowlisted" -f $short, $zeroHit.Count)
             }
           }
-          # Snapshot leg actuals cross-check (round-20 F20-QA-11): when >= 2 legs produced
-          # a suffixed actual, they must agree after CRLF normalization - a harvester must
-          # never refresh the baseline from the wrong leg's divergent actual.
+          # Snapshot leg actuals in the single-leg world (round-22 F22-QA-05/F22-OPS-05):
+          # the pre-2.0 >= 2-leg agreement branch is removed - with one net10 leg a
+          # suffixed actual in this job's download can only be an uncorroborated harvest
+          # source (the snapshot test's own failure is the harvest signal, and the
+          # harvester copies the actual from the failing test job's artifact, not here).
+          # Any actual file present therefore fails closed.
           $snapActuals = @(Get-ChildItem TestResults -Recurse -Filter 'PublicApi.snapshot.actual-*.txt' -ErrorAction SilentlyContinue)
-          if ($snapActuals.Count -ge 2) {
-            $norm = @($snapActuals | ForEach-Object { (Get-Content $_.FullName -Raw) -replace "`r`n", "`n" })
-            $distinct = @($norm | Sort-Object -Unique)
-            $summary += ("snapshot leg actuals: {0} files, {1} distinct normalized contents" -f $snapActuals.Count, $distinct.Count)
-            if ($distinct.Count -gt 1) { $failed = $true }
-          } elseif ($snapActuals.Count -eq 1) {
-            $summary += "snapshot leg actuals: exactly 1 leg file present - a single-leg actual is uncorroborated and fails closed (round-21 F21-QA-10/F21-OPS-05)"
+          if ($snapActuals.Count -ge 1) {
+            $summary += "snapshot leg actuals: $($snapActuals.Count) file(s) present - a single-leg actual is uncorroborated and fails closed (round-21 F21-QA-10, round-22 F22-QA-05)"
             $failed = $true
           } else {
-            $summary += "snapshot leg actuals: no leg files present, cross-check skipped"
+            $summary += "snapshot leg actuals: no leg files present (snapshot test passed)"
           }
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
           if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its coverage floor or its zero-hit inventory drifted (see the summary).' }
@@ -880,6 +883,7 @@ jobs:
           }
           Invoke-Checked { python tools/test_verify_release_assets.py }
           Invoke-Checked { python tools/test_workflow_bindings.py }
+          Invoke-Checked { python tools/test_harvest_ci.py }
 
   build-test:
     name: Build and test (Windows)

@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.11] — 2026-12-30
+
+### Changed
+
+- The publish gate now also fails on a library package missing any of the 20 satellite resource assemblies and on an SBOM whose dependency edges were attenuated, and the documented publish floor is honestly >= v2.0.0 instead of the stale >= v1.3.7 promise (round-23 F23-I18N-01, F23-CON-03, F23-OPS-02).
+- The tested CI legs (build, Logic, test, smoke) now install the global.json-pinned SDK instead of floating 10.0.x, matching the pack legs that ship the packages, and the unreachable snapshot-actuals block is gone from the gates job (round-23 F23-OPS-05, F23-OPS-03).
+- The HighContrast Highlight and HighlightText rows (101 keys, the largest share of any row) are now pinned by exact key groups in the tests, the derived pacing constants (PopupBox stagger and deferred end, the DrawerHost 0.25 reversal floor, the ToolTipAssist 0.7 close scale) join the whole-src motion census, and the Metrics comment now states the Get versus GetReducedAware split truthfully (round-23 F23-DSGN-01, F23-DSGN-02).
+- The release classifier fixtures now pin the fail-closed absent-kind breaking step, a MAJOR carrying theme removals alone, and the documented theme-value-change labelling (MINOR-by-default, no key naming, stated in docs/SEMVER.md) (round-23 F23-ARCH-03).
+- Internal comments across the tests and shipped sources now state the plain net10.0 reality and the pinned windows-2025 runner instead of the retired net8/net48 legs and the floating windows-latest alias (round-23 F23-CON-01, F23-CON-02).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 17, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52821853540; PERF CI 52822674876 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.10] — 2026-12-30
 
 ### Changed

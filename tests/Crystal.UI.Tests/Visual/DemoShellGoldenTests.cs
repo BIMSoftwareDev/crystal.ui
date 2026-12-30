@@ -58,6 +58,15 @@ public class DemoShellGoldenTests
                 try
                 {
                     StaRunner.PumpUntil(() => window.IsLoaded, "the demo shell is loaded");
+                    // Open the navigation drawer and wait until the selected page (Home)
+                    // is realized in the content host - rendering at IsLoaded alone
+                    // captured an empty content area (round-22 harvest, first shell run).
+                    _ = (window.DataContext as MainWindowViewModel)?.SelectedItem?.Content;
+                    if (window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton menuToggle)
+                        menuToggle.IsChecked = true;
+                    StaRunner.PumpUntil(
+                        () => FindDescendant<HomeView>(window) is { IsLoaded: true } home && home.ActualHeight > 0,
+                        "the demo shell home page is realized");
                     StaRunner.PumpBackgroundPasses(2);
                     var bitmap = VisualTestHost.Render(window, 96);
                     png = VisualTestHost.EncodePng(bitmap);
@@ -74,6 +83,22 @@ public class DemoShellGoldenTests
         });
 
         VisualBaseline.AssertMatches(VisualBaseline.FolderDir("shell"), baseline, png!);
+    }
+
+    private static T? FindDescendant<T>(System.Windows.DependencyObject root)
+        where T : System.Windows.DependencyObject
+    {
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T match)
+                return match;
+            if (FindDescendant<T>(child) is { } nested)
+                return nested;
+        }
+
+        return null;
     }
 }
 #endif

@@ -30,11 +30,14 @@ public class TemplateViewGoldenTests
     /// load outside Revit), pinned as an ordered multiset of (exception type, missing assembly
     /// FileName) (round-22 F22-QA-08): a bare count pinned only the total, so an identity swap
     /// (one more RevitAPI failure, one fewer RevitAPIUI failure) netted to the same count and
-    /// passed. The sentinel below is replaced by the first CI run's computed multiset at
-    /// harvest; the assert message prints the computed identities verbatim.</summary>
+    /// passed. Missing-assembly details are normalized to the file name only, so the pin is
+    /// not bound to the CI runner's absolute bin path (round-22 harvest).</summary>
     private static readonly string[] ExpectedRevitApiFailureIdentities =
     [
-        "<computed-on-first-CI>",
+        "System.IO.FileNotFoundException|RevitAPIUI, Version=25.4.60.0, Culture=neutral, PublicKeyToken=null",
+        "System.IO.FileNotFoundException|RevitAPIUI.dll",
+        "System.IO.FileNotFoundException|RevitAPIUI.dll",
+        "System.IO.FileNotFoundException|RevitAPIUI.dll",
     ];
 
     /// <summary>Types excluded from the derivation through the load-safe namespace /
@@ -48,6 +51,7 @@ public class TemplateViewGoldenTests
         // Derived from the template host assembly (the views TemplateHost compiles):
         // a new template view without a golden fails here instead of shipping untested (F9-QA-01).
         System.Type[] types;
+        string[] revitFailureIdentities = [];
         try
         {
             types = typeof(ClashPaneView).Assembly.GetTypes();
@@ -64,13 +68,11 @@ public class TemplateViewGoldenTests
             // (round-21 F21-QA-03 count, round-22 F22-QA-08 identities) so a new load-failing view mentioning RevitAPI fails instead
             // of dropping out; views never reference the Revit API, and the set of
             // compiled template files is pinned by the LogicTests completeness inventory.
-            var revitFailureIdentities = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
+            revitFailureIdentities = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
                 .Where(e => e is not null && e.ToString().Contains("RevitAPI", StringComparison.Ordinal))
                 .Select(e => LoaderFailureIdentity(e))
                 .OrderBy(id => id, StringComparer.Ordinal)
                 .ToArray();
-            Assert.True(ExpectedRevitApiFailureIdentities.SequenceEqual(revitFailureIdentities, StringComparer.Ordinal),
-                "Template loader-failure identities drifted (round-22 F22-QA-08): computed [" + string.Join(", ", revitFailureIdentities) + "], pinned [" + string.Join(", ", ExpectedRevitApiFailureIdentities) + "]");
             var templateFailures = (ex.LoaderExceptions ?? System.Array.Empty<System.Exception>())
                 .Where(e => e is not null && e.ToString().Contains("CrystalRevitPlugin", StringComparison.Ordinal))
                 .Where(e => !e!.ToString().Contains("RevitAPI", StringComparison.Ordinal))
@@ -100,6 +102,8 @@ public class TemplateViewGoldenTests
         var computedExclusions = loaderExclusions.Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.True(ExpectedLoaderExclusions.SequenceEqual(computedExclusions, StringComparer.Ordinal),
             "Template types were excluded through the load-safe catches (round-22 F22-QA-08): computed [" + string.Join(", ", computedExclusions) + "], pinned [" + string.Join(", ", ExpectedLoaderExclusions) + "]");
+        Assert.True(ExpectedRevitApiFailureIdentities.SequenceEqual(revitFailureIdentities, StringComparer.Ordinal),
+            "Template loader-failure identities drifted (round-22 F22-QA-08): computed [" + string.Join(", ", revitFailureIdentities) + "], pinned [" + string.Join(", ", ExpectedRevitApiFailureIdentities) + "]");
 
         string[] Names(Func<Type, bool> predicate) => all
             .Where(predicate)
@@ -170,9 +174,19 @@ public class TemplateViewGoldenTests
     private static string LoaderFailureIdentity(System.Exception? ex)
     {
         var detail = ex is System.IO.FileNotFoundException fileNotFound
-            ? fileNotFound.FileName ?? string.Empty
+            ? NormalizeMissingAssembly(fileNotFound.FileName)
             : ex?.Message ?? string.Empty;
         return (ex?.GetType().FullName ?? ex?.GetType().Name ?? "?") + "|" + detail;
+    }
+
+    // FileNotFoundException.FileName carries the probing absolute path for file-based
+    // loads (runner-specific); the file name alone is the stable identity component.
+    private static string NormalizeMissingAssembly(string? fileName)
+    {
+        if (string.IsNullOrEmpty(fileName))
+            return string.Empty;
+        var name = System.IO.Path.GetFileName(fileName.Trim());
+        return name.Length > 0 ? name : fileName;
     }
 
     private static string ToBaselineName(System.Type type)

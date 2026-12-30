@@ -48,9 +48,13 @@ Crystal.UI.Tests.BadgeMaxValueTests.Zero_max_value_is_a_literal_cap
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "chrome")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "samples")
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "samples-dark")
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "shell")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "template")
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "template-dark")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views-dark")
+Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views-highcontrast")
 Crystal.UI.Tests.BaselineInventoryTests.Golden_folder_holds_exactly_the_baselines_of_the_test_cases(folder: "views-narrow")
 Crystal.UI.Tests.BaselineInventoryTests.No_golden_folder_is_left_out
 Crystal.UI.Tests.CloseSemanticsSlice15Tests.Banner_dp_driven_close_honors_the_Closing_veto
@@ -204,6 +208,7 @@ Crystal.UI.Tests.LocalizationTests.Switching_DefaultThreadCurrentUICulture_switc
 Crystal.UI.Tests.LocalizationTests.Template_strings_follow_a_culture_switch
 Crystal.UI.Tests.LocalizationTests.Window_caption_names_come_from_the_localized_strings
 Crystal.UI.Tests.LocalizedDefaultsTests.Localized_defaults_follow_a_culture_change_made_after_the_types_are_initialized
+Crystal.UI.Tests.NameReferencedCoverageInventoryTests.Disabled_preprocessor_regions_do_not_credit_references
 Crystal.UI.Tests.NameReferencedCoverageInventoryTests.Interpolated_hole_with_nested_string_is_stripped_whole
 Crystal.UI.Tests.NameReferencedCoverageInventoryTests.Raw_interpolated_hole_with_indexer_string_is_stripped_whole
 Crystal.UI.Tests.NameReferencedCoverageInventoryTests.Snapshot_only_public_types_match_the_checked_in_inventory
@@ -406,6 +411,8 @@ Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_a_negative_default_duration
 Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_null_content
 Crystal.UI.Tests.SnackbarQueueTests.Queue_rejects_null_duration_and_dispatcher_arguments
 Crystal.UI.Tests.SnackbarQueueTests.Queue_uses_the_configured_duration_and_kind
+Crystal.UI.Tests.StaRunnerTimeoutTests.RunWithTimeout_names_the_timed_out_action
+Crystal.UI.Tests.StaRunnerTimeoutTests.RunWithTimeout_propagates_the_action_exception
 Crystal.UI.Tests.StartupPerformanceTests.Cache_cleared_pack_icon_geometries_reparse_fits_budget
 Crystal.UI.Tests.StartupPerformanceTests.Cards_with_default_elevation_fit_budget
 Crystal.UI.Tests.StartupPerformanceTests.Full_icon_set_materialization_fits_budget
@@ -696,6 +703,8 @@ Crystal.UI.Tests.Visual.ControlSmokeTests.Virtualizing_grid_renders_a_thousand_r
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Chrome_matches_baseline(name: "chrome-pin-hidden", showPinButton: False, topmost: False)
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Chrome_matches_baseline(name: "chrome-pin-shown", showPinButton: True, topmost: True)
 Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Focused_button_matches_baseline
+Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_dark_matches_baseline
+Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_light_matches_baseline
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Actionbar")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Badge")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Banner")
@@ -727,7 +736,14 @@ Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "To
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "TreeView")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Window")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Every_demo_view_has_a_scene
-Crystal.UI.Tests.Visual.DemoViewGoldenTests.Narrow_view_matches_baseline(name: "Input")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "Button")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "Card")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "Home")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "Input")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "Snackbar")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.HighContrast_view_matches_baseline(name: "TreeView")
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Narrow_view_matches_baseline(name: "Input", variant: Dark)
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Narrow_view_matches_baseline(name: "Input", variant: Light)
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Actionbar")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Badge")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Banner")
@@ -758,6 +774,10 @@ Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Tokens"
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "ToolTip")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "TreeView")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.View_matches_baseline(name: "Window")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Dark_sample_window_matches_baseline(name: "ClashDetailWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Dark_sample_window_matches_baseline(name: "ClashResultsWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Dark_sample_window_matches_baseline(name: "ClashRulesWindow")
+Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Dark_sample_window_matches_baseline(name: "ClashSearchWindow")
 Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Every_sample_window_has_a_golden
 Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashDetailWindow")
 Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashResultsWindow")
@@ -765,17 +785,23 @@ Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(n
 Crystal.UI.Tests.Visual.SampleWindowGoldenTests.Sample_window_matches_baseline(name: "ClashSearchWindow")
 Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Clash_pane_matches_baseline
 Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Clash_results_window_content_matches_baseline
+Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Dark_clash_pane_matches_baseline
+Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Dark_clash_results_window_content_matches_baseline
 Crystal.UI.Tests.Visual.TemplateViewGoldenTests.Every_template_view_has_a_golden
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Dark, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: HighContrast, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Light, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "content", variant: Light, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Dark, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: HighContrast, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Light, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "disabled", variant: Light, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Dark, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Dark, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: HighContrast, dpi: 96)
+Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Light, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "error", variant: Light, dpi: 96)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Dark, dpi: 144)
 Crystal.UI.Tests.Visual.VisualRegressionTests.Scene_matches_baseline(scene: "inputs", variant: Dark, dpi: 96)

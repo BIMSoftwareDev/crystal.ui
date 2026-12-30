@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.6] — 2026-12-30
+
+### Changed
+
+- The demo shell golden is now deterministic on any machine: it renders against an isolated temp settings file, re-applies its variant after view-model construction, forces and asserts the Home selection, takes the demo Generic.xaml back out of the shared Application resources afterwards, and detaches the view-model theme handler on unload so a closed shell cannot keep rewriting the real demo settings (round-23 F23-QA-02, F23-QA-08).
+- Hang diagnosability and harvest mechanics hardened: visual golden facts run under a named 30-second STA timeout, the theme-restore inventory brace-tracks finally blocks with synthetic negatives (LogicTests 92 -> 95), and the harvest script copies goldens with the README parity sync, fails closed when `--write-names` has no LogicTests TRX, and exits nonzero on pin diffs in check mode (round-23 F23-QA-05, F23-QA-06, F23-QA-04).
+- Coverage gates now enforce allowlist row shapes where they are consumed: flaky rows must be exactly three fields and low rows two fields or the explicit net10 form, with malformed rows failing the step instead of silently exempting a class (round-23 F23-QA-09, F23-PM-02).
+- Gates: net10 tests 822, LogicTests 95, classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.1% recording (PERF re-recorded from run 52789315894 at 67.06%).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.5] — 2026-12-30
 
 ### Changed

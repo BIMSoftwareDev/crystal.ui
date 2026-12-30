@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Automation;
@@ -44,6 +45,81 @@ public class NavigationFunnelTests
         public bool CanExecute(object? parameter) => _canExecute;
 
         public void Execute(object? parameter) => _execute?.Invoke(parameter);
+    }
+
+    private sealed class CollectingTraceListener : TraceListener
+    {
+        private readonly List<string> _messages = new();
+
+        public IReadOnlyList<string> Messages
+        {
+            get
+            {
+                lock (_messages)
+                {
+                    return _messages.ToArray();
+                }
+            }
+        }
+
+        public override void Write(string? message)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+
+        public override void WriteLine(string? message)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+
+        public override void WriteLine(string? message, string? category)
+        {
+            if (message is not null)
+            {
+                lock (_messages)
+                {
+                    _messages.Add(message);
+                }
+            }
+        }
+    }
+
+    // Round-23 F23-A11Y-03: a container style without any ToggleButton, so the ghost
+    // item's toggle can never realize no matter how often layout runs.
+    private sealed class GhostContainerStyleSelector : StyleSelector
+    {
+        private readonly object _ghost;
+        private readonly Style _ghostStyle;
+
+        public GhostContainerStyleSelector(object ghost, Style ghostStyle)
+        {
+            _ghost = ghost;
+            _ghostStyle = ghostStyle;
+        }
+
+        public override Style SelectStyle(object item, DependencyObject container)
+            => ReferenceEquals(item, _ghost) ? _ghostStyle : base.SelectStyle(item, container);
+    }
+
+    private static Style GhostStyle()
+    {
+        var template = new ControlTemplate(typeof(FirstLevelNavigationItem));
+        template.VisualTree = new FrameworkElementFactory(typeof(Border));
+        var style = new Style(typeof(FirstLevelNavigationItem));
+        style.Setters.Add(new Setter(Control.TemplateProperty, template));
+        return style;
     }
 
 
@@ -418,6 +494,87 @@ public class NavigationFunnelTests
             finally
             {
                 // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+
+    [Fact]
+    public void SideNavigation_mixed_realized_and_ghost_items_stop_retries_and_trace()
+    {
+        StaRunner.Run(() =>
+        {
+            var listener = new CollectingTraceListener();
+            var realized = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var ghost = new FirstLevelNavigationItem { Icon = PackIconKind.Settings };
+            var navigation = new SideNavigation { Items = new[] { realized } };
+
+            var (host, _) = Host(navigation);
+            try
+            {
+                var toggle = FindToggle(host, realized);
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
+                    "the realized item gets its synthesized name");
+
+                var itemsControl = Assert.IsType<ItemsControl>(navigation.Template?.FindName("PART_NavigationItemsControl", navigation));
+                itemsControl.ItemContainerStyleSelector = new GhostContainerStyleSelector(ghost, GhostStyle());
+                Trace.Listeners.Add(listener);
+                try
+                {
+                    navigation.Items = new object[] { realized, ghost };
+                    StaRunner.PumpBackgroundPasses(40);
+                }
+                finally
+                {
+                    Trace.Listeners.Remove(listener);
+                }
+
+                Assert.Contains(listener.Messages, m => m.Contains("a SideNavigation toggle stayed unrealized"));
+                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(toggle));
+            }
+            finally
+            {
+            }
+        });
+    }
+
+    [Fact]
+    public void NavigationRail_mixed_realized_and_ghost_items_stop_retries_and_trace()
+    {
+        StaRunner.Run(() =>
+        {
+            var listener = new CollectingTraceListener();
+            var realized = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var ghost = new FirstLevelNavigationItem { Icon = PackIconKind.Settings };
+            var rail = new NavigationRail { Items = new[] { realized } };
+
+            var (host, _) = Host(rail);
+            try
+            {
+                var toggle = FindToggle(host, realized);
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
+                    "the realized rail item gets its synthesized name");
+
+                var itemsControl = Assert.IsType<ItemsControl>(rail.Template?.FindName("PART_NavigationItemsControl", rail));
+                itemsControl.ItemContainerStyleSelector = new GhostContainerStyleSelector(ghost, GhostStyle());
+                Trace.Listeners.Add(listener);
+                try
+                {
+                    rail.Items = new object[] { realized, ghost };
+                    StaRunner.PumpBackgroundPasses(40);
+                }
+                finally
+                {
+                    Trace.Listeners.Remove(listener);
+                }
+
+                Assert.Contains(listener.Messages, m => m.Contains("a NavigationRail toggle stayed unrealized"));
+                Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(toggle));
+            }
+            finally
+            {
             }
         });
     }

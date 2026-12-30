@@ -10,6 +10,14 @@ namespace Crystal.UI.Controls
     /// </summary>
     public static class ScrollBarAssist
     {
+        // Round-23 F23-CMP-04: thumb thicknesses feed Width/Height and the
+        // interpolation below; negative or non-finite values reject at set time.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
         #region ThumbCornerRadius
 
         /// <summary>
@@ -51,7 +59,8 @@ namespace Crystal.UI.Controls
                 "ThumbThickness",
                 typeof(double),
                 typeof(ScrollBarAssist),
-                new PropertyMetadata(4d));
+                new PropertyMetadata(4d),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Sets the value of the <c>ThumbThickness</c> attached property.
@@ -81,7 +90,8 @@ namespace Crystal.UI.Controls
                 "ThumbHoverThickness",
                 typeof(double),
                 typeof(ScrollBarAssist),
-                new PropertyMetadata(8d));
+                new PropertyMetadata(8d),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Sets the value of the <c>ThumbHoverThickness</c> attached property.
@@ -227,13 +237,15 @@ namespace Crystal.UI.Controls
                 return 4d;
             }
 
-            if (double.IsNaN(baseThickness) || baseThickness < 0d)
+            // Round-23 F23-CMP-04: non-finite inputs take the NaN fallbacks (the
+            // comparisons below are all false for Infinity/NaN progress).
+            if (double.IsNaN(baseThickness) || double.IsInfinity(baseThickness) || baseThickness < 0d)
                 baseThickness = 4d;
 
-            if (!expandEnabled || double.IsNaN(hoverThickness) || hoverThickness <= 0d)
+            if (!expandEnabled || double.IsNaN(hoverThickness) || double.IsInfinity(hoverThickness) || hoverThickness <= 0d)
                 return baseThickness;
 
-            if (progress <= 0d)
+            if (double.IsNaN(progress) || progress <= 0d)
                 return baseThickness;
 
             if (progress >= 1d)

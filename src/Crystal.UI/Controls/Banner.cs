@@ -529,6 +529,10 @@ namespace Crystal.UI.Controls
         // realization instead of never or on every reload (round-21 F21-A11Y-03).
         private bool _announcementCycled;
 
+        // Round-23 F23-CMP-03: advanced on every queued announcement cycle; a queued
+        // Background restore applies only while its captured generation is current.
+        private int _announcementGeneration;
+
         /// <summary>
         /// Closes the banner: executes <c>CloseCommand</c> when one is set and sets <c>IsOpen</c> to <c>false</c>, raising <c>Closing</c> on the way. Nothing happens when the banner is already closed, when the close command cannot execute, or when a closing handler cancels the close. Setting <c>IsOpen</c> to <c>false</c> directly runs the same vetoable <c>Closing</c> check (round-15 F15-CMP-08) and executes <c>CloseCommand</c> after that check when it can execute (round-18 F18-CMP-08); the CanExecute refusal itself applies to <see cref="Close"/> only.
         /// </summary>
@@ -663,6 +667,8 @@ namespace Crystal.UI.Controls
 
             _announcementCycled = true;
 
+            var generation = ++_announcementGeneration;
+
             // SetCurrentValue cycles without destroying an existing binding, the same
             // reason as SnackbarMessage.CycleTextForAnnouncement (round-16 F16-A11Y-02).
             if (!string.IsNullOrEmpty(header))
@@ -679,6 +685,11 @@ namespace Crystal.UI.Controls
                 System.Windows.Threading.DispatcherPriority.Background,
                 new System.Action(() =>
                 {
+                    if (generation != _announcementGeneration || !IsLoaded)
+                    {
+                        return;
+                    }
+
                     if (!string.IsNullOrEmpty(header))
                     {
                         RestoreAfterAnnouncement(HeaderProperty, header);

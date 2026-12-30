@@ -1,5 +1,8 @@
 using System;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Windows;
 using Crystal.UI.Controls;
 using Crystal.UI.Converters;
@@ -91,6 +94,72 @@ public class FiniteValidationTests
             Assert.Throws<ArgumentException>(() => CheckBoxAssist.SetThumbSize(element, double.PositiveInfinity));
             CheckBoxAssist.SetThumbSize(element, 10);
             Assert.Equal(10, CheckBoxAssist.GetThumbSize(element));
+        });
+    }
+
+    [Fact]
+    public void RadioButtonAssist_indicator_and_dot_sizes_reject_invalid_values()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            Assert.Throws<ArgumentException>(() => RadioButtonAssist.SetIndicatorSize(element, -1));
+            Assert.Throws<ArgumentException>(() => RadioButtonAssist.SetIndicatorSize(element, double.PositiveInfinity));
+            // Width/Height NaN = auto stays accepted for the indicator host (F23-CMP-01).
+            RadioButtonAssist.SetIndicatorSize(element, double.NaN);
+            Assert.True(double.IsNaN(RadioButtonAssist.GetIndicatorSize(element)));
+            RadioButtonAssist.SetIndicatorSize(element, 20);
+            Assert.Equal(20, RadioButtonAssist.GetIndicatorSize(element));
+            Assert.Throws<ArgumentException>(() => RadioButtonAssist.SetDotSize(element, -1));
+            Assert.Throws<ArgumentException>(() => RadioButtonAssist.SetDotSize(element, double.PositiveInfinity));
+            RadioButtonAssist.SetDotSize(element, double.NaN);
+            Assert.True(double.IsNaN(RadioButtonAssist.GetDotSize(element)));
+            RadioButtonAssist.SetDotSize(element, 6);
+            Assert.Equal(6, RadioButtonAssist.GetDotSize(element));
+        });
+    }
+
+    [Fact]
+    public void ScrollBarThumbThicknessConverter_clamps_non_finite_inputs()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, -1));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, double.PositiveInfinity));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbHoverThickness(element, -1));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbHoverThickness(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbHoverThickness(element, double.PositiveInfinity));
+            ScrollBarAssist.SetThumbThickness(element, 5);
+            Assert.Equal(5, ScrollBarAssist.GetThumbThickness(element));
+        });
+
+        var converter = ScrollBarThumbThicknessConverter.Instance;
+        object Convert(double b, double h, double p)
+            => converter.Convert(new object[] { b, h, p, true }, typeof(double), null, CultureInfo.InvariantCulture);
+        Assert.Equal(4d, Convert(double.PositiveInfinity, 8d, 0.5d));
+        Assert.Equal(4d, Convert(4d, double.PositiveInfinity, 1d));
+        Assert.Equal(4d, Convert(4d, 8d, double.NaN));
+        Assert.Equal(6d, Convert(4d, 8d, 0.5d));
+    }
+
+    [Fact]
+    public void ScrollBarAssist_every_public_dp_is_bound_in_the_template()
+    {
+        StaRunner.Run(() =>
+        {
+            var xaml = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Crystal.UI", "Themes", "ScrollBar.xaml"));
+            var missing = typeof(ScrollBarAssist)
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(f => f.FieldType == typeof(DependencyProperty))
+                .Select(f => f.Name.EndsWith("Property", StringComparison.Ordinal)
+                    ? f.Name.Substring(0, f.Name.Length - "Property".Length)
+                    : f.Name)
+                .Where(name => !xaml.Contains("(controls:ScrollBarAssist." + name + ")"))
+                .ToArray();
+            Assert.True(missing.Length == 0,
+                "ScrollBarAssist DPs not bound in ScrollBar.xaml: " + string.Join(", ", missing));
         });
     }
 

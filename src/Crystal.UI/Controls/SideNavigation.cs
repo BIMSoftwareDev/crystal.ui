@@ -31,31 +31,31 @@ namespace Crystal.UI.Controls
         // mechanism NavigationRail applies to its own toggles, ported to the base class
         // so a label-less item is never announced unnamed. NavigationRail overrides
         // InitItems without calling base, so the two passes never double-apply on a rail.
-        private ItemsControl? _sideHookedControl;
+        internal ItemsControl? _sideHookedControl;
 
-        private readonly HashSet<INavigationItem> _sideObservedItems = [];
+        internal readonly HashSet<INavigationItem> _sideObservedItems = [];
 
         // Items whose toggle currently carries a side-synthesized automation name.
-        private readonly HashSet<INavigationItem> _sideSynthesizedItems = [];
+        internal readonly HashSet<INavigationItem> _sideSynthesizedItems = [];
 
-        private bool _sideRetryScheduled;
+        internal bool _sideRetryScheduled;
 
         // Advanced on every unload (round-19 F19-ARCH-04): a scheduled retry
         // captures the generation and applies only if no unload intervened.
-        private int _sideRetryGeneration;
+        internal int _sideRetryGeneration;
 
         // Bounded synthesized-name retry (round-15 F15-CMP-15): generations can lag
         // layout, but polling Background forever for a toggle that never realizes
         // (detached host, virtualized-away container) must stop and trace once.
-        private const int MaxSideNameRetries = 25;
+        internal const int MaxSideNameRetries = 25;
 
-        private int _sideRetryCount;
+        internal int _sideRetryCount;
 
-        private bool _sideRetryTracedMissingToggle;
+        internal bool _sideRetryTracedMissingToggle;
 
         // Names this control applied itself, so authored toggle names are respected
         // while side-applied names may be superseded.
-        private ConditionalWeakTable<ToggleButton, string> _sideAppliedNames = new();
+        internal ConditionalWeakTable<ToggleButton, string> _sideAppliedNames = new();
 
         #region LabelFontSizeProperty
 
@@ -931,7 +931,7 @@ namespace Crystal.UI.Controls
         // is clear, preserving the pre-load init behaviour.
         private bool _isUnloadedSuspended;
 
-        private void HookSideContainers()
+        internal void HookSideContainers()
         {
             // Track the hooked control instance (round-14 F14-CMP-04): a re-template swaps
             // the items control, and the generator subscription must move to the new control
@@ -951,7 +951,7 @@ namespace Crystal.UI.Controls
             control.ItemContainerGenerator.StatusChanged += OnSideContainersStatusChanged;
         }
 
-        private void OnSideContainersStatusChanged(object? sender, EventArgs e)
+        internal void OnSideContainersStatusChanged(object? sender, EventArgs e)
         {
             if (NavigationItemsControl?.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
             {
@@ -963,7 +963,7 @@ namespace Crystal.UI.Controls
         // F22-A11Y-03, mirroring NavigationRail): the synthesized name is applied to the
         // realized toggle only when the toggle would otherwise be unnamed (empty Label
         // binding result), so the same item instance keeps its real Label for other hosts.
-        private void ApplySynthesizedSideNames()
+        internal void ApplySynthesizedSideNames()
         {
             if (NavigationItemsControl is null)
             {
@@ -971,6 +971,7 @@ namespace Crystal.UI.Controls
             }
 
             var items = NavigationItemsControl.Items;
+            var missingToggle = false;
             for (var i = 0; i < items.Count; i++)
             {
                 if (items[i] is not INavigationItem navigationItem)
@@ -981,6 +982,7 @@ namespace Crystal.UI.Controls
                 var toggle = FindSideToggle(navigationItem);
                 if (toggle is null)
                 {
+                    missingToggle = true;
                     // The container exists but its content (the toggle) may not be realized
                     // yet at generation time: retry once when the dispatcher drains past
                     // layout, instead of waiting for a Loaded event a detached toggle
@@ -1007,14 +1009,11 @@ namespace Crystal.UI.Controls
                     else if (!_sideRetryScheduled && !_sideRetryTracedMissingToggle)
                     {
                         _sideRetryTracedMissingToggle = true;
-                        System.Diagnostics.Trace.TraceWarning("Crystal.UI: a SideNavigation toggle stayed unrealized after the bounded synthesized-name retries; its name is applied on the next items/property change instead of polling forever (round-22 F22-A11Y-03).");
+                        System.Diagnostics.Trace.TraceWarning($"Crystal.UI: a {GetType().Name} toggle stayed unrealized after the bounded synthesized-name retries; its name is applied on the next items/property change instead of polling forever (round-22 F22-A11Y-03).");
                     }
 
                     continue;
                 }
-
-                // A realized toggle ends the retry streak for this generation pass.
-                _sideRetryCount = 0;
 
                 if (_sideObservedItems.Add(navigationItem) && navigationItem is INotifyPropertyChanged notifying)
                 {
@@ -1077,9 +1076,17 @@ namespace Crystal.UI.Controls
                 _sideAppliedNames.Add(toggle, synthesizedName);
                 _sideSynthesizedItems.Add(navigationItem);
             }
+
+            // Round-23 F23-A11Y-03: the retry counter resets only when a pass completes
+            // with no missing toggle; a mixed pass must not re-arm the bounded retry
+            // forever, so the exhaustion trace above can actually fire.
+            if (!missingToggle)
+            {
+                _sideRetryCount = 0;
+            }
         }
 
-        private void OnSideItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        internal void OnSideItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(NavigationItem.Label))
             {
@@ -1121,7 +1128,7 @@ namespace Crystal.UI.Controls
 
         // Detaches the side name subscriptions with the control (called from the
         // existing UnloadedHandler, round-22 F22-A11Y-03).
-        private void ClearSideNameSubscriptions()
+        internal void ClearSideNameSubscriptions()
         {
             if (_sideHookedControl is not null)
             {

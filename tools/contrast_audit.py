@@ -71,6 +71,12 @@ TEXT_PAIRS = [
     ("Actionbar.MutedForeground", "Actionbar"),
     ("Link", "Background"),
     ("Link", "Card"),
+    # Round-23 F23-A11Y-02: Link is text on these surfaces too, gated at AA_TEXT
+    # (moved from UI_PAIRS where they passed silently at the 3:1 non-text bar).
+    ("Link", "Popover"),
+    ("Link", "Muted"),
+    ("Link", "Background.Inset"),
+    ("Link", "Sidebar"),
     ("Tag.Primary.Foreground", "Tag.Primary.Subtle"),
     ("Tag.Success.Foreground", "Tag.Success.Subtle"),
     ("Tag.Warning.Foreground", "Tag.Warning.Subtle"),
@@ -141,9 +147,10 @@ UI_PAIRS = [
     ("Tab.Indicator", "Card"),
     ("Tab.Indicator", "Muted"),
     ("Tab.Indicator", "Secondary"),
-    # Round-22 F22-A11Y-02: variant focus rings, input borders and Link on every
-    # surface those elements can sit on (38 -> 60 pairs). Dark Input/Link on
-    # Secondary stays out of scope (see docs/A11Y-FOCUS.md); tokens not lightened.
+    # Round-22 F22-A11Y-02: variant focus rings and input borders on every surface
+    # those elements can sit on (38 -> 60 pairs incl. the Link pairs since moved to
+    # TEXT_PAIRS at AA_TEXT, round-23 F23-A11Y-02). Dark Input/Link on Secondary
+    # stays out of scope (see docs/A11Y-FOCUS.md); tokens not lightened.
     ("FocusRing.Success", "Popover"),
     ("FocusRing.Success", "Muted"),
     ("FocusRing.Success", "Sidebar"),
@@ -162,10 +169,6 @@ UI_PAIRS = [
     ("Border.Control", "Muted"),
     ("Border.Control", "Background.Inset"),
     ("Border.Control", "Sidebar"),
-    ("Link", "Popover"),
-    ("Link", "Muted"),
-    ("Link", "Background.Inset"),
-    ("Link", "Sidebar"),
 ]
 
 # (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is

@@ -24,6 +24,10 @@ namespace Crystal.UI.Controls
         private ButtonBase? _actionButton;
         private ButtonBase? _closeButton;
 
+        // Round-23 F23-CMP-03: advanced on every queued announcement cycle; a queued
+        // Background restore applies only while its captured generation is current.
+        private int _announcementGeneration;
+
         static SnackbarMessage()
         {
             DefaultStyleKeyProperty.OverrideMetadata(
@@ -69,10 +73,17 @@ namespace Crystal.UI.Controls
                 SetCurrentValue(ContentProperty, string.Empty);
             }
 
+            var generation = ++_announcementGeneration;
+
             Dispatcher.BeginInvoke(
                 System.Windows.Threading.DispatcherPriority.Background,
                 new System.Action(() =>
                 {
+                    if (generation != _announcementGeneration || !IsLoaded)
+                    {
+                        return;
+                    }
+
                     if (!string.IsNullOrEmpty(title))
                     {
                         RestoreAfterAnnouncement(TitleProperty, title);

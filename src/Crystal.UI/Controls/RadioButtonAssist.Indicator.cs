@@ -10,6 +10,14 @@ namespace Crystal.UI.Controls
     /// <summary>Provides attached properties that configure the indicator, the card style and the brushes of a radio button.</summary>
     public static partial class RadioButtonAssist
     {
+        // Round-23 F23-CMP-01: mirror the CheckBoxAssist indicators (round-22
+        // F22-CMP-03): NaN = auto is preserved, negative/infinite sizes reject at set time.
+        private static bool IsValidLengthOrAuto(object value)
+        {
+            var v = (double)value;
+            return !double.IsInfinity(v) && (double.IsNaN(v) || v >= 0.0);
+        }
+
         #region Indicator Geometry & Brushes
 
         /// <summary>Identifies the <c>IndicatorSize</c> attached property.</summary>
@@ -18,7 +26,8 @@ namespace Crystal.UI.Controls
                 "IndicatorSize",
                 typeof(double),
                 typeof(RadioButtonAssist),
-                new FrameworkPropertyMetadata(16.0));
+                new FrameworkPropertyMetadata(16.0),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>IndicatorSize</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>
@@ -43,7 +52,8 @@ namespace Crystal.UI.Controls
                 "DotSize",
                 typeof(double),
                 typeof(RadioButtonAssist),
-                new FrameworkPropertyMetadata(6.0));
+                new FrameworkPropertyMetadata(6.0),
+                IsValidLengthOrAuto);
 
         /// <summary>Gets the value of the <c>DotSize</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>

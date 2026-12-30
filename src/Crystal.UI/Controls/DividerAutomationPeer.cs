@@ -38,7 +38,15 @@ namespace Crystal.UI.Controls
             if (!string.IsNullOrEmpty(name))
                 return name;
 
-            return DividerOwner.Header?.ToString() ?? string.Empty;
+            // Round-23 F23-A11Y-04: only a string header is the divider's name. An
+            // element header keeps its own peer/text for assistive tech; echoing its
+            // CLR type name here would announce the type instead of the header.
+            return DividerOwner.Header switch
+            {
+                string text => text,
+                FrameworkElement element => System.Windows.Automation.AutomationProperties.GetName(element) ?? string.Empty,
+                _ => string.Empty,
+            };
         }
     }
 }

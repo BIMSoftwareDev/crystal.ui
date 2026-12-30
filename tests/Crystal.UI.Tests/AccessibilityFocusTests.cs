@@ -678,6 +678,24 @@ public class AccessibilityFocusTests
         Assert.NotNull(typeof(Crystal.UI.Controls.CrystalWindow).Assembly.GetType(fullName));
     }
 
+    [Fact]
+    public void Divider_peer_names_only_string_or_explicitly_named_headers()
+    {
+        StaRunner.Run(() =>
+        {
+            var textHeader = new Crystal.UI.Controls.Divider { Header = "Section" };
+            Assert.Equal("Section", new Crystal.UI.Controls.DividerAutomationPeer(textHeader).GetName());
+
+            var elementHeader = new Crystal.UI.Controls.Divider { Header = new TextBlock { Text = "Section" } };
+            Assert.Equal(string.Empty, new Crystal.UI.Controls.DividerAutomationPeer(elementHeader).GetName());
+
+            var namedElement = new TextBlock();
+            System.Windows.Automation.AutomationProperties.SetName(namedElement, "Named header");
+            var namedHeader = new Crystal.UI.Controls.Divider { Header = namedElement };
+            Assert.Equal("Named header", new Crystal.UI.Controls.DividerAutomationPeer(namedHeader).GetName());
+        });
+    }
+
     // Framework containers and display-only controls whose keyboard focus is rendered by their
     // items or content (a cell, an item, a header toggle, a menu highlight), or that draw no focus
     // ring in a stock WPF theme either. Exempting is a reviewed decision, pinned by the fact below.

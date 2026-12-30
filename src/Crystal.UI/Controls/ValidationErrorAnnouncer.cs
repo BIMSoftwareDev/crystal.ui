@@ -135,7 +135,7 @@ namespace Crystal.UI.Controls
                         }
                     }
 
-                    if (presenter.Content is null && presenter.Visibility == Visibility.Visible)
+                    if (presenter.Content is null && presenter.IsLoaded && presenter.Visibility == Visibility.Visible)
                     {
                         presenter.SetCurrentValue(ContentPresenter.ContentProperty, content);
                     }

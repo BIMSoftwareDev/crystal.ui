@@ -415,7 +415,7 @@ namespace Crystal.UI.Controls
                     DispatcherPriority.Background,
                     new Action(() =>
                     {
-                        if (presenter.Content is null)
+                        if (presenter.Content is null && presenter.IsLoaded)
                         {
                             presenter.Content = content;
                         }
@@ -424,10 +424,23 @@ namespace Crystal.UI.Controls
             else if (FindPart("PART_EmptyText") is TextBlock textBlock &&
                      textBlock.GetBindingExpression(TextBlock.TextProperty) is { } binding)
             {
+                var capturedText = textBlock.Text;
                 textBlock.Text = string.Empty;
                 textBlock.Dispatcher.BeginInvoke(
                     DispatcherPriority.Background,
-                    new Action(() => binding.UpdateTarget()));
+                    new Action(() =>
+                    {
+                        try
+                        {
+                            binding.UpdateTarget();
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // Round-23 F23-CMP-03: the binding detached with the element
+                            // (the ComboBox twin's guard); restore the captured text directly.
+                            textBlock.SetCurrentValue(TextBlock.TextProperty, capturedText);
+                        }
+                    }));
             }
         }
 

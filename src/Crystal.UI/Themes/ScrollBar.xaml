@@ -37,6 +37,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{Binding (controls:ScrollBarAssist.ThumbCornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                                MinHeight="{Binding (controls:ScrollBarAssist.ThumbMinLength), RelativeSource={RelativeSource TemplatedParent}}"
                                 SnapsToDevicePixels="True">
                             <Border.Width>
                                 <MultiBinding Converter="{x:Static controls:ScrollBarThumbThicknessConverter.Instance}">
@@ -67,6 +68,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{Binding (controls:ScrollBarAssist.ThumbCornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
+                                MinWidth="{Binding (controls:ScrollBarAssist.ThumbMinLength), RelativeSource={RelativeSource TemplatedParent}}"
                                 SnapsToDevicePixels="True">
                             <Border.Height>
                                 <MultiBinding Converter="{x:Static controls:ScrollBarThumbThicknessConverter.Instance}">

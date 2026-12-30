@@ -68,12 +68,12 @@ they keep the platform look and are not covered by the focus/contrast guards abo
   (`Focusable`/`IsTabStop` = True) and draw neither `PART_FocusRing` nor an
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
 - The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
-  `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA), the
-  non-text pairs (60 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders (`Input`,
+  `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA) — including `Link` on Background, Card, Popover, Muted, Background.Inset and Sidebar — the
+  non-text pairs (56 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders (`Input`,
   `Border.Control`), rings and focus rings on their surfaces — Background, Card, Popover, Muted,
   Sidebar and Background.Inset — including the `FocusRing.Success`/`Warning`/`Destructive`
   variants on Popover/Muted/Sidebar/Background.Inset, `Input`/`Border.Control` on
-  Muted/Background.Inset/Sidebar, `Link` on Popover/Muted/Background.Inset/Sidebar, the
+  Muted/Background.Inset/Sidebar, the
   scrollbar thumb, the banner icons and the tab indicators) at 3:1 (WCAG 1.4.11), and the
   state pairs: the text on a translucent hover / pressed overlay is composited over its base
   surface (`Primary.Foreground` on `Primary.Hover` over `Primary`, `Foreground` on `Hover` over
@@ -219,10 +219,11 @@ release that touches the chrome, the dialogs, the inputs or a theme:
    runs those short keyframe fades (round-20 F20-DSGN-01). The timeline literals are pinned exactly
    by `DirectionalMarginTokenCompletenessTests`; converting them to token-driven animations would be
    a deliberate future rework, not an oversight.
-   A spinning `PackIcon` is the second keeps-moving exception: its spin is consumer-driven
-   (`SpinDuration`), not a `Crystal.Motion.*` token, so the refresh never touches it and it
-   keeps rotating under reduced motion by design; stop the spin in consumer code when the
-   user prefers no motion (round-20 F20-A11Y-04).
+   A spinning `PackIcon` is not an exception: its spin is consumer-enabled
+   (`Spin`/`SpinDuration`), but while the motion tokens are zeroed it never starts, and a
+   mid-session OS toggle stops a running spin live via `ReducedMotionRefreshed` (round-20
+   F20-A11Y-04, code round-10 F10-A11Y-07). Under reduced motion a spinner PackIcon stands
+   still; do not stop it redundantly in consumer code.
 6. **Screen reader off, high zoom**: 200% browser zoom is not applicable to WPF; the Windows Magnifier
    (`Win++`) follows the focused element.
 
@@ -302,8 +303,8 @@ Record per item: pass/fail + what Narrator actually said.
 
 13. With OS animations off: token-driven transitions instant; toggle the setting
     mid-session and record that already-created controls keep original durations
-    except DialogHost/DrawerHost storyboards; spinner PackIcon keeps spinning by
-    design (consumer stops it); indeterminate progress keeps moving. (This step was
+    except DialogHost/DrawerHost storyboards; a spinner PackIcon does not spin while
+    reduced motion is on (stopped live on toggle); indeterminate progress keeps moving. (This step was
     unnamed in the unverified scope sentence before round-22 F22-A11Y-01.)
 
 **Step 6 — Magnifier**

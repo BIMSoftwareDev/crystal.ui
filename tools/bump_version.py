@@ -1840,6 +1840,15 @@ def check() -> int:
             if perf.count("Warm `PackIcon.Search` min-of-3") != 1:
                 print(f"docs/PERF.md warm-search segments: {perf.count('Warm `PackIcon.Search` min-of-3')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
                 ok = False
+            if perf.count("One 144-DPI resize rep") != 1:
+                print(f"docs/PERF.md 144-DPI segments: {perf.count('One 144-DPI resize rep')}, expected exactly 1 (round-23 F23-PERF-03): the recorder replaces the segment, it never appends")
+                ok = False
+            if perf.count("SetTheme reps recorded at") != 1:
+                print(f"docs/PERF.md SetTheme-reps segments: {perf.count('SetTheme reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
+                ok = False
+            if perf.count("pumped reps recorded at") != 1:
+                print(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
+                ok = False
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
             if _run_m and _perf_decision == "skip-waived":

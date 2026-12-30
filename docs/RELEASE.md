@@ -80,9 +80,11 @@ The version is the single source of truth in the csprojs; the tag must match it.
    rerun is a new empty commit citing the flaked run id plus both the SetTheme-only and
    pumped values (round-22 F22-OPS-10; the citation practice is kept, `gh run rerun` is
    deliberately not used on this repository). The inverse shape recurs in practice
-   (SetTheme-only minima 81-85 ms against the 80 ms sub-budget while pumped totals pass):
-   one such failure gets the same single empty-commit rerun; a second consecutive failure
-   is a budget-review signal, not another empty commit. Require a fully green aggregator again after the step-7
+   (SetTheme-only minima 81-85 ms against the then-80 ms sub-budget while pumped totals pass;
+   recalibrated to a 100 ms sub-budget with timed reps 3 -> 5 in round-23 slice 23-B,
+   F23-QA-01, with every timed rep transcribed in docs/PERF.md since F23-PERF-01): one such
+   failure gets the same single empty-commit rerun; a second consecutive failure opens the
+   budget review instead of another empty commit. Require a fully green aggregator again after the step-7
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup

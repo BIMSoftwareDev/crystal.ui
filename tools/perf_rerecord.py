@@ -94,11 +94,17 @@ def collect(artifacts):
         d['cold_switch'] = float(grab(
             sw, r'first-ever switch over the populated window ([\d.]+) ms')[0])
         d['settheme'] = [float(x) for x in grab(sw, r'SetTheme-only ([\d.]+)/([\d.]+) ms')]
-        d['large_switch'] = float(grab(sw, r'large-shape switch \(report only\): ([\d.]+) ms')[0])
+        def _reps(label):
+            _m = re.search(label + r' Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms', sw)
+            assert _m, label
+            return [[float(v) for v in g.split(', ')] for g in _m.groups()]
+        d['set_reps'] = _reps(r'SetTheme reps')
+        d['pumped_reps'] = _reps(r'pumped reps')
+        d['large_switch'] = float(grab(sw, r'large-shape switch \(SetTheme-only, min of 3, report only\): ([\d.]+) ms')[0])
         d['geo'] = float(grab(scenario_text(artifacts, leg, 'geometry'),
                               r'18 sampled kinds in ([\d.]+) ms')[0])
         d['show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'best ([\d.]+) ms')[0])
-        d['large_show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'large-shape show \(report only\): ([\d.]+) ms')[0])
+        d['large_show'] = float(grab(scenario_text(artifacts, leg, 'show'), r'large-shape show \(show\+layout\+render, min of 3, report only\): ([\d.]+) ms')[0])
         d['tree'] = float(grab(scenario_text(artifacts, leg, 'treeview'), r'best ([\d.]+) ms')[0])
         d['fset'] = float(grab(scenario_text(artifacts, leg, 'fset'), r'kinds in ([\d.]+) ms')[0])
         _isearch_text = scenario_text(artifacts, leg, 'isearch')
@@ -117,6 +123,10 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
     def f1(v):
         return f"{v:.1f}"
     def f1a(v):
+        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
+
+    def f1ms(v):
+        # Sub-millisecond timings print at 2 dp (round-23 F23-PERF-05), like sub-1 MB allocations.
         return f"{v:.2f}" if v < 1 else f"{v:.1f}"
 
     # Recording line: previous label/date read from PERF.md itself.
@@ -141,29 +151,42 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
     assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
 
     # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
+    _sr = data['net10']['set_reps']
+    _pr = data['net10']['pumped_reps']
     worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
-                 f"Light->Dark {f1(data['net10']['switch_worst'][0])} ms, "
-                 f"Dark->Light {f1(data['net10']['switch_worst'][1])} ms "
+                 f"Light->Dark {f1ms(data['net10']['switch_worst'][0])} ms, "
+                 f"Dark->Light {f1ms(data['net10']['switch_worst'][1])} ms "
                  f"(2x-budget tripwire asserted since round-20 F20-PERF-08); "
-                 f"first-ever switch {f1(data['net10']['cold_switch'])} ms (report only); "
+                 f"first-ever switch {f1ms(data['net10']['cold_switch'])} ms (report only); "
                  f"SetTheme-only minima vs the {set_budget} ms sub-budget: "
-                 f"Light->Dark {f1(data['net10']['settheme'][0])} ms, "
-                 f"Dark->Light {f1(data['net10']['settheme'][1])} ms "
+                 f"Light->Dark {f1ms(data['net10']['settheme'][0])} ms, "
+                 f"Dark->Light {f1ms(data['net10']['settheme'][1])} ms "
                  f"(round-21 F21-PERF-05); large-shape (200 controls, report only): "
-                 f"switch {f1(data['net10']['large_switch'])} ms, show {f1(data['net10']['large_show'])} ms (round-22 F22-PERF-07)")
+                 f"switch (SetTheme-only, min of 3) {f1ms(data['net10']['large_switch'])} ms, "
+                 f"show (show+layout+render, min of 3) {f1ms(data['net10']['large_show'])} ms "
+                 f"(round-22 F22-PERF-07; scopes labeled round-23 F23-PERF-06); "
+                 f"SetTheme reps recorded at {label} ({date_str}): "
+                 f"Light->Dark [{', '.join(f1ms(v) for v in _sr[0])}] ms, "
+                 f"Dark->Light [{', '.join(f1ms(v) for v in _sr[1])}] ms; "
+                 f"pumped reps recorded at {label} ({date_str}): "
+                 f"Light->Dark [{', '.join(f1ms(v) for v in _pr[0])}] ms, "
+                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01)")
+    # Wholesale segment replace anchored on the sanctioned-response tail, so segment
+    # extensions (reps transcription, scope labels) cannot strand a stale suffix.
     pat = (r'recorded beside the minima in the summary'
-           r'(?:; worst-of-reps recorded at [^;]+; first-ever switch [\d./]+ ms \(report only\)(?:; SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark [\d./]+ ms, Dark->Light [\d./]+ ms(?: per leg)? \(round-21 F21-PERF-05\)(?:; large-shape \(200 controls, report only\): switch [\d./]+ ms, show [\d./]+ ms \(round-22 F22-PERF-07\))?)?)?'
+           r'(?:; worst-of-reps recorded at .*?)?'
            r'\)(, the sanctioned response)')
-    t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1)
+    t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1, flags=re.S)
     assert n == 1, 'switch worst segment'
 
     # 144-DPI Cards rep beside the resize budget (F20-PERF-07).
     seg144 = (f"One 144-DPI resize rep is reported in the summary but not asserted (round-20 F20-PERF-07; "
-              f"at the {label} recording it took {f1(data['net10']['cards144'])} ms (net10.0-windows)).")
+              f"at the {label} recording it took {f1ms(data['net10']['cards144'])} ms (net10.0-windows)).")
     pat144 = (r'One 144-DPI resize rep is reported in the summary but not asserted \(round-20 F20-PERF-07'
               r'(?:; at the [^;]+ recording it took [\d./]+ ms(?: per leg \(net8/net10/net48\)| \(net10\.0-windows\)))?\)\.')
     t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
     assert n == 1, 'cards 144 segment'
+    assert t.count("One 144-DPI resize rep") == 1, t.count("One 144-DPI resize rep")
 
     # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
     spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the six probed scenarios): "
@@ -175,12 +198,14 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
     # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
     _warm_hits = data['net10']['warm_search'][0]
     warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
-                f"{f1(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
+                f"{f1ms(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
     pat_warm = r' Warm `PackIcon\.Search` min-of-3 .*?round-21 F21-PERF-07\)\.'
     t, n = re.subn(pat_warm, lambda mm: warm_seg, t, count=1)
     assert n == 1, 'warm search segment'
     assert t.count("Allocation probe spreads at") == 1, t.count("Allocation probe spreads at")
     assert t.count("Warm `PackIcon.Search` min-of-3") == 1, t.count("Warm `PackIcon.Search` min-of-3")
+    assert t.count("SetTheme reps recorded at") == 1, t.count("SetTheme reps recorded at")
+    assert t.count("pumped reps recorded at") == 1, t.count("pumped reps recorded at")
     return t, label, date_str
 
 def main():
@@ -295,7 +320,7 @@ def main():
     HRX = r'\d+\.\d+' + X
 
     def triple(label, vals, hrkey):
-        sub_in_line(label, TRIPLE, ' | '.join(f'{f1(v)} ms' for v in vals))
+        sub_in_line(label, TRIPLE, ' | '.join(f'{f1a(v)} ms' for v in vals))
         sub_in_line(label, HRX, H[hrkey])
 
     triple('`Icons.json` parsed', col('icons'), 'icons')
@@ -306,7 +331,7 @@ def main():
     triple('default (Medium) elevation: constructed + first rendered', col('ccreate'), 'ccreate')
     triple('`Card`s resized', col('cresize'), 'cresize')
     sub_in_line('Theme switch Light', PAIR,
-                f"{f1(data['net10']['switch'][0])} ms / {f1(data['net10']['switch'][1])} ms")
+                f"{f1a(data['net10']['switch'][0])} ms / {f1a(data['net10']['switch'][1])} ms")
     sub_in_line('Theme switch Light', HRX, H['switch'])
     triple('| Cache-cleared `PackIcon` geometry re-parse', col('geo'), 'geo')
     triple('`CrystalWindow` Show + render tick + close', col('show'), 'show')
@@ -332,7 +357,7 @@ def main():
         fresh = []
         for label, key, hc, rowlabel in missing:
             vs = col(key)
-            fresh.append(f"| {rowlabel} | {f1(vs[0])} ms "
+            fresh.append(f"| {rowlabel} | {f1a(vs[0])} ms "
                          f"| {budget_const(tests_src, hc)} ms | {H[key]} |")
         lines[i + 1:i + 1] = fresh
 

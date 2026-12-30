@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.3] — 2026-12-30
+
+### Changed
+
+- Upstream sync guardrails are now measured and TFM-aware: the divergence from the `db199fa` baseline is quantified in `docs/UPSTREAM.md` (755 fork commits, 931 files changed, 287 of 327 upstream files differing at the 2026-12-30 recount, upstream still byte-static with zero drift), outbound PRs require a net48/net8 backport build proof before a fix can count as tiny, and inbound cherry-picks must pass a target-framework/LangVersion compatibility check before the snapshot/golden/CI guards (round-22 F22-UP-04).
+- Maintainer checkouts re-pin the upstream remote in one recorded step: step 1 of `docs/UPSTREAM.md` now says to re-apply both pinning commands (widened fetch refspec and the invalid-host push placeholder) when the remote already exists, and this checkout's upstream remote was re-pinned and fetched read-only accordingly (fetch shows the push url disabled, upstream `main` still at the baseline) (round-22 F22-UP-03).
+- Gates unchanged: net10 tests 822, LogicTests 92, classifier suite 97, verifier suite 14, coverage floor 63.0% (docs-only train, PERF recording unchanged).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.2] — 2026-12-30
 
 ### Changed

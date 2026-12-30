@@ -96,29 +96,6 @@ public class NavigationFunnelTests
         }
     }
 
-    // Round-23 F23-A11Y-03: a data template without any ToggleButton, so the ghost
-    // item's toggle can never realize no matter how often layout runs.
-    private sealed class GhostItemTemplateSelector : DataTemplateSelector
-    {
-        private readonly object _ghost;
-        private readonly DataTemplate _ghostTemplate;
-
-        public GhostItemTemplateSelector(object ghost, DataTemplate ghostTemplate)
-        {
-            _ghost = ghost;
-            _ghostTemplate = ghostTemplate;
-        }
-
-        public override DataTemplate SelectTemplate(object item, DependencyObject container)
-            => ReferenceEquals(item, _ghost) ? _ghostTemplate : base.SelectTemplate(item, container);
-    }
-
-    private static DataTemplate GhostTemplate()
-    {
-        var template = new DataTemplate(typeof(FirstLevelNavigationItem));
-        template.VisualTree = new FrameworkElementFactory(typeof(Border));
-        return template;
-    }
 
 
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
@@ -515,13 +492,19 @@ public class NavigationFunnelTests
                     () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
                     "the realized item gets its synthesized name");
 
-                var itemsControl = Assert.IsType<ItemsControl>(navigation.Template?.FindName("PART_NavigationItemsControl", navigation));
-                itemsControl.ItemTemplateSelector = new GhostItemTemplateSelector(ghost, GhostTemplate());
                 Trace.Listeners.Add(listener);
                 try
                 {
                     navigation.Items = new object[] { realized, ghost };
-                    StaRunner.PumpBackgroundPasses(40);
+
+                    // Drain the bounded retry synchronously: no layout runs between
+                    // passes, so the ghost container stays ungenerated (its toggle
+                    // stays missing) while the realized item is found on every pass.
+                    for (var i = 0; i < 30; i++)
+                    {
+                        navigation._sideRetryScheduled = false;
+                        navigation.ApplySynthesizedSideNames();
+                    }
                 }
                 finally
                 {
@@ -555,13 +538,19 @@ public class NavigationFunnelTests
                     () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
                     "the realized rail item gets its synthesized name");
 
-                var itemsControl = Assert.IsType<ItemsControl>(rail.Template?.FindName("PART_NavigationItemsControl", rail));
-                itemsControl.ItemTemplateSelector = new GhostItemTemplateSelector(ghost, GhostTemplate());
                 Trace.Listeners.Add(listener);
                 try
                 {
                     rail.Items = new object[] { realized, ghost };
-                    StaRunner.PumpBackgroundPasses(40);
+
+                    // Drain the bounded retry synchronously: no layout runs between
+                    // passes, so the ghost container stays ungenerated (its toggle
+                    // stays missing) while the realized item is found on every pass.
+                    for (var i = 0; i < 30; i++)
+                    {
+                        rail._sideRetryScheduled = false;
+                        rail.ApplySynthesizedSideNames();
+                    }
                 }
                 finally
                 {

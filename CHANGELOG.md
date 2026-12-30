@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.10] — 2026-12-30
+
+### Changed
+
+- Radio button indicator and dot sizes and scroll bar thumb thicknesses now reject negative or infinite values at set time, matching the documented CheckBox indicator behavior (NaN remains auto for the radio sizes); the thumb-thickness converter likewise clamps non-finite base, hover and progress inputs to its documented fallbacks instead of propagating them into layout (round-23 F23-CMP-01, F23-CMP-04).
+- Scroll bars finally honor `ScrollBarAssist.ThumbMinLength`: the vertical and horizontal thumb templates bind it to the thumb minimum height/width, so the shipped 24 (18 in the compact style) minimum applies instead of being silently ignored (round-23 F23-CMP-02).
+- Banner, snackbar, DataGrid empty-state and validation-error announcement cycles no longer restore captured text into an unloaded or superseded control: queued Background restores are generation-guarded, presenters check `IsLoaded`, and the DataGrid empty-text restore falls back to the captured text when its binding has detached (round-23 F23-CMP-03).
+- Divider automation no longer announces an element header's CLR type name: a string header is the divider's name, an element header contributes only its explicit automation name, and other headers contribute no name while their own peers still expose the text (round-23 F23-A11Y-04).
+- Label-less `SideNavigation` and `NavigationRail` toggles keep their synthesized positional names without polling forever: the bounded retry now resets only after a pass with no missing toggle, so an unrealized toggle traces once instead of being re-armed by realized siblings, and the rail delegates to the single base-class mechanism instead of its duplicate copy (round-23 F23-A11Y-03, F23-ARCH-06).
+- Link contrast on Popover, Muted, Background.Inset and Sidebar surfaces is now gated as text at WCAG AA (4.5:1) instead of passing silently at the 3:1 non-text bar, and the accessibility guide now describes PackIcon spinning truthfully under reduced motion (it never starts while motion tokens are zeroed and stops live on toggle) with the non-text pair count at 56 (round-23 F23-A11Y-01, F23-A11Y-02).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52815773974; slice CI 52817564429 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.9] — 2026-12-30
 
 ### Changed

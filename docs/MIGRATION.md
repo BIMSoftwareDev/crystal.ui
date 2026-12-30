@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.9" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.10" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.10** — Library small guards (round-23 slice 23-G): no public API, theme-token or package-shape changes, so upgrading is a plain PackageReference version bump; review any code that sets radio indicator/dot sizes or scroll bar thumb thicknesses to negative or infinite values, which now reject at set time (NaN remains auto for the radio sizes), and note that `ScrollBarAssist.ThumbMinLength` is now honored by the thumb templates (24 by default, 18 compact) instead of being ignored (see CHANGELOG).
 - **2.2.9** — Documentation-only train (round-23 slice 23-F): no API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers copying consumer docs get the satellite About/headline/alt truth, the single-net10 CONTRIBUTING rewrite, the singular-leg RELEASE checklist, the SECURITY.md supported-TFM line, the plural-aware UK-spelling gate, and the UPSTREAM.md recount counted at `34c61ef` (783 commits, 942 files) (see CHANGELOG).
 - **2.2.8** — Demo and sample truth only (round-23 slice 23-E): no library API, XAML, theme or package-shape change in shipped code, so upgrading is a plain PackageReference version bump; projects copying demo or sample code get the drawer filter with Home name fallback, visible placeholder and No pages match state, the 7-clash sample previews and screenshots, the Home NuGet caveat caption, bound Del with Alt+F4 text removed as OS-owned, tooltip-restoring copy feedback, and the README screenshot enumeration pin (see CHANGELOG).
 - **2.2.7** — Measurement-only train (round-23 slice 23-D): no library API, XAML or behavior change in shipped code (the fresh-process probe is a test-only scenario executable), so upgrading is a plain PackageReference version bump; maintainers porting the harness get the cold first-window segment (icons, theme build, show) in docs/PERF.md beside the warm minima, report-only until a distribution exists (see CHANGELOG).

@@ -96,30 +96,28 @@ public class NavigationFunnelTests
         }
     }
 
-    // Round-23 F23-A11Y-03: a container style without any ToggleButton, so the ghost
+    // Round-23 F23-A11Y-03: a data template without any ToggleButton, so the ghost
     // item's toggle can never realize no matter how often layout runs.
-    private sealed class GhostContainerStyleSelector : StyleSelector
+    private sealed class GhostItemTemplateSelector : DataTemplateSelector
     {
         private readonly object _ghost;
-        private readonly Style _ghostStyle;
+        private readonly DataTemplate _ghostTemplate;
 
-        public GhostContainerStyleSelector(object ghost, Style ghostStyle)
+        public GhostItemTemplateSelector(object ghost, DataTemplate ghostTemplate)
         {
             _ghost = ghost;
-            _ghostStyle = ghostStyle;
+            _ghostTemplate = ghostTemplate;
         }
 
-        public override Style SelectStyle(object item, DependencyObject container)
-            => ReferenceEquals(item, _ghost) ? _ghostStyle : base.SelectStyle(item, container);
+        public override DataTemplate SelectTemplate(object item, DependencyObject container)
+            => ReferenceEquals(item, _ghost) ? _ghostTemplate : base.SelectTemplate(item, container);
     }
 
-    private static Style GhostStyle()
+    private static DataTemplate GhostTemplate()
     {
-        var template = new ControlTemplate(typeof(ContentPresenter));
+        var template = new DataTemplate(typeof(FirstLevelNavigationItem));
         template.VisualTree = new FrameworkElementFactory(typeof(Border));
-        var style = new Style(typeof(ContentPresenter));
-        style.Setters.Add(new Setter(Control.TemplateProperty, template));
-        return style;
+        return template;
     }
 
 
@@ -518,7 +516,7 @@ public class NavigationFunnelTests
                     "the realized item gets its synthesized name");
 
                 var itemsControl = Assert.IsType<ItemsControl>(navigation.Template?.FindName("PART_NavigationItemsControl", navigation));
-                itemsControl.ItemContainerStyleSelector = new GhostContainerStyleSelector(ghost, GhostStyle());
+                itemsControl.ItemTemplateSelector = new GhostItemTemplateSelector(ghost, GhostTemplate());
                 Trace.Listeners.Add(listener);
                 try
                 {
@@ -558,7 +556,7 @@ public class NavigationFunnelTests
                     "the realized rail item gets its synthesized name");
 
                 var itemsControl = Assert.IsType<ItemsControl>(rail.Template?.FindName("PART_NavigationItemsControl", rail));
-                itemsControl.ItemContainerStyleSelector = new GhostContainerStyleSelector(ghost, GhostStyle());
+                itemsControl.ItemTemplateSelector = new GhostItemTemplateSelector(ghost, GhostTemplate());
                 Trace.Listeners.Add(listener);
                 try
                 {

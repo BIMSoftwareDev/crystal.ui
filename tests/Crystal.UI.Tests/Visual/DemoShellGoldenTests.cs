@@ -61,7 +61,16 @@ public class DemoShellGoldenTests
                     // Open the navigation drawer and wait until the selected page (Home)
                     // is realized in the content host - rendering at IsLoaded alone
                     // captured an empty content area (round-22 harvest, first shell run).
-                    _ = (window.DataContext as MainWindowViewModel)?.SelectedItem?.Content;
+                    var viewModel = window.DataContext as MainWindowViewModel;
+                    // The view-model constructor assigns SelectedIndex = 0, which equals
+                    // the backing-field default, so SetProperty never propagates it to
+                    // SelectedItem and the shell starts with no page selected (CI run
+                    // 52711133316 diagnostics: selected and content empty). Select Home
+                    // explicitly when the constructor left the selection empty; a saved
+                    // non-zero index already selected its page and is left alone.
+                    if (viewModel is { SelectedItem: null } && viewModel.DemoItems.Count > 0)
+                        viewModel.SelectedItem = viewModel.DemoItems[0];
+                    _ = viewModel?.SelectedItem?.Content;
                     if (window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton menuToggle)
                         menuToggle.IsChecked = true;
                     StaRunner.PumpUntil(

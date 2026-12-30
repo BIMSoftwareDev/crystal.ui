@@ -73,15 +73,22 @@ public class DemoShellGoldenTests
                     if (viewModel is { SelectedItem: null } && viewModel.DemoItems.Count > 0)
                         viewModel.SelectedItem = viewModel.DemoItems[0];
                     _ = viewModel?.SelectedItem?.Content;
+                    // Also wait for the content scroller's vertical bar to become
+                    // visible: rendering between IsLoaded and the first layout pass
+                    // captured the shell without its scrollbar, which then differed
+                    // from the next run's render by the thumb alone (round-22
+                    // harvest, CI runs 52713245727 vs 52713869212, diff x=1035-1038).
                     StaRunner.PumpUntil(
-                        () => FindDescendant<HomeView>(window) is { IsLoaded: true },
+                        () => FindDescendant<HomeView>(window) is { IsLoaded: true }
+                            && window.FindName("MainScrollViewer") is System.Windows.Controls.ScrollViewer scroller
+                            && scroller.ComputedVerticalScrollBarVisibility == Visibility.Visible,
                         "the demo shell home page is realized",
                         () =>
                         {
                             var home = FindDescendant<HomeView>(window);
                             var vm = window.DataContext as MainWindowViewModel;
-                            var toggle = window.FindName("MenuToggleButton") as System.Windows.Controls.Primitives.ToggleButton;
-                            return $"selected={vm?.SelectedItem?.Name} content={vm?.SelectedItem?.Content?.GetType().Name} home={(home is null ? "null" : $"loaded={home.IsLoaded} h={home.ActualHeight}")} drawerOpen={toggle?.IsChecked}";
+                            var scroller = window.FindName("MainScrollViewer") as System.Windows.Controls.ScrollViewer;
+                            return $"selected={vm?.SelectedItem?.Name} content={vm?.SelectedItem?.Content?.GetType().Name} home={(home is null ? "null" : $"loaded={home.IsLoaded} h={home.ActualHeight}")} vscroll={scroller?.ComputedVerticalScrollBarVisibility}";
                         });
                     StaRunner.PumpBackgroundPasses(2);
                     var bitmap = VisualTestHost.Render(window, 96);

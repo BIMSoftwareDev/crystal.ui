@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.2] — 2026-12-30
+
+### Changed
+
+- Release trains can no longer carry a breaking change under a MINOR or PATCH label: the version check now enforces the step-based rule (a breaking diff requires a MAJOR step, whatever heading labels it), closing the heading-only loophole on 2.x trains while the 1.x theme-key errata path stays intact (round-22 F22-ARCH-02).
+- Demo catalogue navigation is discoverable on first launch: the drawer starts open when no settings file exists yet, the drawer gains a page filter box over a filtered catalogue view, Home gains a Browse-all-components button that opens the drawer, and the header arrows are labelled previous/next/first page instead of slide (round-22 F22-UXW-04).
+- Disabled demo menu items no longer advertise keyboard gestures that do nothing (the dead Ctrl+E/Ctrl+Y gesture text is gone from Export-the-template and Retry), and both XamlDisplay copy paths now surface a failure tooltip instead of silently discarding a failed clipboard write (round-22 F22-UXW-05, F22-UXW-06).
+- HighContrast token mapping is now exact-key pinned for the two largest rows (Window surfaces and WindowText text join HotTrack, GrayText, WindowFrame and Control), so a SystemColor remap in HighContrast.xaml fails a test instead of silently falsifying the documented A11Y table (round-22 F22-DSGN-03).
+- Style and maintenance truthfulness: the library namespace convention is stated as a warning-level editorconfig rule with CrystalStrings converted to block style (one library outlier removed, no mass reformat), the Revit reference version in the template tests is a single RevitApiVersion property, stale net48/net8 present-tense comments across src, tests, CI and docs are swept to the single-net10 present, SBOM diagnostics name the real two-version Nice3point shape, the Linux Logic leg installs the .NET 10 SDK its name claims, and the manual publish workflow pins its Python interpreter like CI (round-22 F22-CON-03, F22-CON-04, F22-CON-06, F22-ARCH-04, F22-OPS-02, F22-OPS-06, F22-OPS-07).
+- Architecture records made explicit: lambda-body DP callbacks stay unpinned as a deliberate residual on single-SDK churn grounds (not the expired multi-leg rationale), the reflection-snapshot plus source-inventory dual pinning for DP metadata is documented as a permanent contract in SEMVER.md, the 158 snapshot-only types are triaged by kind in EXECUTED-COVERAGE.md (45 behavioural candidates riding indirect coverage, the rest shape-only), code-driven pacing constants are documented as deliberate non-token semantics in Metrics.xaml, and the release check's living-doc claims are extracted into their own phase (round-22 F22-ARCH-01, F22-ARCH-03, F22-ARCH-05, F22-ARCH-06, F22-CON-05, F22-UXW-07).
+- Gates: net10 test total 821 -> 822 (the Window/WindowText HighContrast pin), LogicTests stay 92, classifier suite 96 -> 97 (the step-based breaking gate); the coverage floor stays 63.0% against the refreshed 67.1% recording.
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.1] — 2026-12-30
 
 ### Changed

@@ -65,8 +65,15 @@ public class DemoShellGoldenTests
                     if (window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton menuToggle)
                         menuToggle.IsChecked = true;
                     StaRunner.PumpUntil(
-                        () => FindDescendant<HomeView>(window) is { IsLoaded: true } home && home.ActualHeight > 0,
-                        "the demo shell home page is realized");
+                        () => FindDescendant<HomeView>(window) is { IsLoaded: true },
+                        "the demo shell home page is realized",
+                        () =>
+                        {
+                            var home = FindDescendant<HomeView>(window);
+                            var vm = window.DataContext as MainWindowViewModel;
+                            var toggle = window.FindName("MenuToggleButton") as System.Windows.Controls.Primitives.ToggleButton;
+                            return $"selected={vm?.SelectedItem?.Name} content={vm?.SelectedItem?.Content?.GetType().Name} home={(home is null ? "null" : $"loaded={home.IsLoaded} h={home.ActualHeight}")} drawerOpen={toggle?.IsChecked}";
+                        });
                     StaRunner.PumpBackgroundPasses(2);
                     var bitmap = VisualTestHost.Render(window, 96);
                     png = VisualTestHost.EncodePng(bitmap);

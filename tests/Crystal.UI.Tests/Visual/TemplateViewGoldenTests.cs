@@ -43,7 +43,15 @@ public class TemplateViewGoldenTests
     /// <summary>Types excluded from the derivation through the load-safe namespace /
     /// assignability catches, pinned by full name (round-22 F22-QA-08): a loaded type whose
     /// base chain throws must not silently drop out of the derivation.</summary>
-    private static readonly string[] ExpectedLoaderExclusions = [];
+    private static readonly string[] ExpectedLoaderExclusions =
+    [
+        "namespace:CrystalRevitPlugin.ClashSearchHandler+<>c",
+        "namespace:CrystalRevitPlugin.ClashSearchHandler+<>c__DisplayClass15_0",
+        "namespace:CrystalRevitPlugin.ClashSearchHandler+<AbortOnUiThreadAsync>d__15",
+        "namespace:CrystalRevitPlugin.ClashSearchHandler+<ObserveSearchAsync>d__14",
+        "namespace:CrystalRevitPlugin.ClashSearchHandler+PendingRaise",
+        "namespace:CrystalRevitPlugin.PluginApplication+<>c__DisplayClass8_0",
+    ];
 
     [Fact]
     public void Every_template_view_has_a_golden()

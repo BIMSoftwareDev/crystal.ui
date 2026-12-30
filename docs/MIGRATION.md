@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.0" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.1" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.1** — Test- and tooling-only train (round-22 slice 22-G): no API, XAML or theme changes, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the flaky-expiry gate, the scripted harvest (tools/harvest_ci.py), the widened per-class coverage tier and the new golden pockets (HighContrast demo pages, Dark samples and template views, narrow-Dark Input, 144 dpi disabled/error scenes, demo-shell Light/Dark) from tools/ and tests/ (see CHANGELOG).
 - **2.2.0** — Label-less `SideNavigation` items now announce a synthesized positional name instead of an unnamed toggle (a real `Label` or an authored toggle name still wins), and the `Slider` track repeat buttons are no longer tab stops; upgrading is a plain version bump with no XAML or API change (see CHANGELOG).
 - **2.1.0** — Window/check-box size properties and Snackbar toast-width bounds now reject or reconcile invalid values at set time (see CHANGELOG); `MathOperation` remains shipped despite the 2.0.0 changelog listing (errata, removal deferred to next MAJOR). No removals or renames: upgrading is a plain version bump, but review any code that sets negative sizes or MinToastWidth above MaxToastWidth — those sets now throw or clamp.
 - **2.0.4** — Governance and support-policy only: no API, theme or package-shape changes. Consumers on the final 1.x release (1.44.1) should note the published support end date (security fixes until 2027-03-29, then vendor 1.44.1); projects maintaining their own release checklist can port the per-train trigger-review labels and the PATCH-justification check from `tools/bump_version.py`.

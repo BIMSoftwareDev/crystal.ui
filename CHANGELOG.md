@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-30
+
+### Changed
+
+- Release automation now refuses to ship once a waived flaky test reaches its expiry version: every flaky allowlist row carries an until-version (2.3.0 for the current rows) and the version check fails at that train instead of waivers silently outliving the release they were granted for (round-22 F22-QA-01).
+- The per-class coverage floor now applies from 10 valid lines instead of 20 (still at 0.10), so small classes that previously escaped the floor entirely are gated; the recording behind the 63.0% floor was refreshed from the slice harvest run (round-22 F22-QA-04).
+- CI no longer carries the dead multi-leg snapshot cross-check: any stale snapshot actual left in the gates job now fails closed in the single-leg (net10-only) world instead of comparing against an artifact that can never arrive (round-22 F22-QA-05, F22-OPS-05).
+- Golden coverage widened: the six README-screenshot demo pages render HighContrast, the four samples and two template views render Dark, the Input view renders narrow in both themes, and the disabled/error scenes render at 144 dpi — 25 scene and 85 non-scene baselines in total (round-22 F22-QA-06).
+- The demo shell itself (window chrome, drawer host and content area) is now a golden in Light and Dark at 1160 px, so a shell-level regression in the first screen every evaluator sees fails a test instead of shipping unnoticed (round-22 F22-QA-07).
+- Template loader failures are pinned by identity (exception type and missing assembly) and the load-safe exclusions are pinned by full type name, so an identity swap or a silently dropped template type fails the derivation instead of netting out in a bare count (round-22 F22-QA-08).
+- Baseline and pinned-name harvests are now scripted (`tools/harvest_ci.py`, with its own test suite): it extracts the sorted TRX test names, diffs them against the pins and prints the exact totals moves, while the literals in CI stay deliberate manual edits (round-22 F22-QA-09).
+- STA work in tests can now time out by name (`StaRunner.RunWithTimeout` throws naming the timed-out action), and a LogicTests inventory requires every theme-applying visual test file to restore the initial theme in a finally block (round-22 F22-QA-10).
+- The name-referenced coverage scan no longer credits references inside disabled preprocessor regions (evaluated for the net10 symbol set), closing a hole where dead `#if` code could mask a snapshot-only type (round-22 F22-QA-11).
+- Release-day runbook: `docs/RELEASE.md` now spells out the tag-recreation pre-checks (no published release, no attestations, both package ids absent from the nuget.org flat-container, run ids recorded in the fix commit) and keeps the empty-commit rerun practice, with a second consecutive SetTheme-only flake recorded as a budget-review signal (round-22 F22-OPS-04, F22-OPS-08, F22-OPS-10).
+- Gates: net10 test total 795 -> 821 (new goldens and inventories), LogicTests 91 -> 92, classifier suite 95 -> 96, plus a new 8-case harvest suite; the coverage floor stays 63.0%.
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.0] — 2026-12-30
 
 ### Fixed

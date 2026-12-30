@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.9] — 2026-12-30
+
+### Changed
+
+- Localized READMEs in all 11 languages now state the single-target truth in their About paragraphs (on **.NET 10** only, no present-tense .NET Framework 4.8 / .NET 8), carry the headline target sentence next to the badges, and caption the ClashCheck screenshot without the retired Revit 2024 host; the generated NuGet README follows (round-23 F23-DOCS-01, incl. F23-UP-01, F23-I18N-02).
+- CONTRIBUTING.md now teaches the single-net10 build (library target `net10.0-windows`, the test command with `-f net10.0-windows`, the demo run without a retired `-f`) and the current release cycle: slice commits describe changes in the PR/commit text and the CHANGELOG entry lands with the release train (round-23 F23-DOCS-02, incl. F23-PM-03).
+- RELEASE.md harvest prose now speaks singular-leg throughout (the single `test-results-net10` artifact, its `coverage-net10.xml` files and the net10 leg's trx), matching the one-leg harvest the checklist actually runs (round-23 F23-DOCS-03, incl. F23-QA-07, F23-PM-05).
+- SECURITY.md asks reporters for the supported target framework (`net10.0-windows`; pre-2.0 TFMs only for final-1.x reports until 2027-03-29) instead of the retired three-TFM list (round-23 F23-DOCS-05).
+- The living-docs spelling gate now catches plural UK stems (the behaviours/colours forms) and covers the template README, whose own colours/behaviours are now en-US colors/behaviors (round-23 F23-DOCS-06).
+- docs/UPSTREAM.md recounts the divergence counted at `34c61ef` (783 fork commits, 942 files changed, +120,410/-33,609 lines, 50 files deleted; upstream still static at `db199fa` with both fork flat-containers at 404, re-checked 2026-12-30) and prints the anchor sha in the sentence so staleness is tellable from error (round-23 F23-UP-02, incl. F23-DOCS-04, F23-PM-04; F23-UP-03).
+- Gates: net10 tests 824, LogicTests 96, classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52801736203 at 67.17%; no re-record needed for this docs/tools train, the Build currency guard stayed green in slice CI 52807105693).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.8] — 2026-12-30
 
 ### Changed

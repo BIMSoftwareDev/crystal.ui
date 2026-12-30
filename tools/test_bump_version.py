@@ -517,6 +517,21 @@ class HelperTests(unittest.TestCase):
         _other = "- **Trigger review for 1.41.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.42.0\n"
         self.assertFalse(bv._trigger_review_ok(_other, "1.42.0", _today))
 
+    def test_pause_decision_helper(self):
+        # Round-23 F23-PM-01: from 2.3.0 a re-forgiven MINOR needs a dated per-train
+        # decision record; a boilerplate trigger line and a 'pause' outcome never satisfy it.
+        _today = bv.datetime.date(2026, 12, 30)
+        _good = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: github-only for this train; re-decided at the next MINOR.\n"
+        self.assertTrue(bv._pause_decision_ok(_good, "2.3.0", _today))
+        self.assertTrue(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "publish once the key is provisioned for this train."), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok("", "2.3.0", _today))
+        _boiler = "- **Trigger review for 2.3.0** " + chr(8212) + " reviewed 2026-12-29: the gate is re-reviewed before the next MINOR until 2.4.0.\n"
+        self.assertFalse(bv._pause_decision_ok(_boiler, "2.3.0", _today))
+        _pause = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: pause - no MINOR train ships until the first publish.\n"
+        self.assertFalse(bv._pause_decision_ok(_pause, "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2027-01-15"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good, "2.4.0", _today))
+
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
         self.assertTrue(bv._patch_justification_ok('- Fixed a crash in the loader.'))
@@ -524,6 +539,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time.'))
         self.assertFalse(bv._patch_justification_ok('- The setter no longer throws; it falls back silently.'))
         self.assertTrue(bv._patch_justification_ok('- The setter no longer throws and now uses the documented fallback.'))
+        self.assertFalse(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing.'))
+        self.assertTrue(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing, restoring the documented behavior.'))
 
     def test_current_record_helpers(self):
         # Round-22 F22-PM-04: current-train summary format + analyzer record presence.
@@ -825,6 +842,10 @@ class CheckEndToEndTests(unittest.TestCase):
         at = text.index(waiver)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + trigger + text[line_end:]
+        decision = '- **Pause decision for 2.3.0** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
+        at = text.index(trigger)
+        line_end = text.index('\n', at) + 1
+        text = text[:line_end] + decision + text[line_end:]
         _fact_count = len(re.findall(r"^- \*\*\d+\.\d+\.0\*\* " + chr(8212) + r" reviewed [^\n]*: re-forgiven", text, re.M))
         text = re.sub(r"(unpublished trains since 1\.19\.0 \(the fact\): )\d+", rf"\g<1>{_fact_count}", text)
         release.write_text(text, encoding='utf-8')

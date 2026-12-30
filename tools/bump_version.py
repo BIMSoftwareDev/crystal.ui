@@ -715,13 +715,39 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     return _reviewed <= _exp_date <= _reviewed + datetime.timedelta(days=366) and _current_expiry_ok(_exp.group(1), today)
 
 
+def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
+    """Dated per-train pause decision (round-23 F23-PM-01): from train 2.3.0 a
+    re-forgiven MINOR ships only with '- **Pause decision for X.Y.0** — decided
+    YYYY-MM-DD: publish|github-only <reason>' on record; a 'pause' outcome (the
+    PATCH-only pause stands, so no MINOR ships) or a boilerplate trigger line
+    never satisfies it. The decision itself is the account owner's; the gate
+    only forces the dated artefact to exist before the train."""
+    _m = re.search(r"^- \*\*Pause decision for " + re.escape(cur_name) + r"\*\* " + chr(8212) + r" decided (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
+    if not _m:
+        return False
+    try:
+        _decided = datetime.date.fromisoformat(_m.group(1))
+    except ValueError:
+        return False
+    if _decided > today:
+        return False
+    _rest = _m.group(2).strip().lower()
+    _om = re.match(r"(github-only|published|publish|pause)\b", _rest)
+    if not _om or _om.group(1) == "pause":
+        return False
+    return len(_rest) > len(_om.group(1)) + 10
+
+
 def _patch_justification_ok(section: str) -> bool:
-    """PATCH citation duty (round-22 F22-PM-03): a PATCH CHANGELOG section carrying
-    set-time rejection or throw wording must name the documented behavior it
-    restores (the word "documented"); quiet PATCH sections pass unchecked."""
+    """PATCH citation duty (round-22 F22-PM-03, stems widened round-23 F23-PM-06): a
+    PATCH CHANGELOG section carrying set-time rejection or throw/reject wording
+    (stem-matched, so paraphrases cannot walk around the phrase list) must name
+    the documented behavior it restores (the word "documented"); quiet PATCH
+    sections pass unchecked."""
     _low = section.lower()
     _trig = ("rejects at set time", "rejected at set time", "rejection at set time",
-             "no longer throws", "now throws", "starts throwing", "stops throwing")
+             "no longer throws", "now throws", "starts throwing", "stops throwing",
+             "throw", "reject", "set time")
     if not any(_t in _low for _t in _trig):
         return True
     return "documented" in _low
@@ -1421,6 +1447,11 @@ def check() -> int:
                 and _trigger_required(_cur_count, _dt.date.today())
                 and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
             print(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
+            ok = False
+        if ((_cur[0], _cur[1]) >= (2, 3)
+                and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
+                and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
+            print(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
             ok = False
 
     for _problem in _gate_totals_problems(ROOT):

@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.12] — 2026-12-30
+
+### Changed
+
+- The release checker now runs its forgiven-gate stamp and PERF verification phases as extracted helpers behind the unchanged classifier suite, so future release policy is reviewed against a characterized phase instead of inside one long function (round-23 F23-ARCH-01).
+- The deliberate lambda-body snapshot residual now names its revisit trigger at both sites: at the next `global.json` SDK bump it is either spiked as a within-SDK normalized body hash or re-recorded deliberately, instead of riding a routine harvest silently (round-23 F23-ARCH-02).
+- The Revit API version for the test host projects is now the one shared `$(RevitApiVersion)` pin in the root `Directory.Build.props`, the Nice3point ref-copy feed layout is parameterized as `$(RevitApiRefTfm)` so a layout rename fails at build time instead of silently, and the single test-project shape is recorded as an explicit acceptance with a review date in CONTRIBUTING.md (round-23 F23-ARCH-04).
+- The snapshot-only coverage triage now names per-kind indirect demo and golden funnels for the behavioral types and its prose count matches the list it labels (43 types) (round-23 F23-ARCH-05).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 17, harvest tool tests 12, coverage floor 64.0% against the 67.3% recording (PERF re-recorded from run 52826999427; PERF CI 52827742843 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.11] — 2026-12-30
 
 ### Changed

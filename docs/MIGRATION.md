@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.6" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.7" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.7** — Measurement-only train (round-23 slice 23-D): no library API, XAML or behavior change in shipped code (the fresh-process probe is a test-only scenario executable), so upgrading is a plain PackageReference version bump; maintainers porting the harness get the cold first-window segment (icons, theme build, show) in docs/PERF.md beside the warm minima, report-only until a distribution exists (see CHANGELOG).
 - **2.2.6** — Test- and tooling-only train (round-23 slice 23-C): no library API, XAML or behavior change in shipped code (the demo settings seam is internal and test-only), so upgrading is a plain PackageReference version bump; maintainers porting the harness get the isolated shell golden, named STA timeouts at the visual choke points, the brace-tracked theme-restore inventory, the expanded harvest script and the strict allowlist row-shape gates (see CHANGELOG).
 - **2.2.5** — Performance-measurement hardening only (round-23 slice 23-B): no library API, XAML or behavior change, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the five-rep SetTheme budget at 100 ms, per-rep transcription in docs/PERF.md, scope-labeled large-shape minima and the coverage floor at 64.0% against the 67.1% recording (see CHANGELOG).
 - **2.2.4** — Release-train governance only (round-23 slice 23-A): no consumer API, XAML, theme or behavior change, so upgrading is a plain PackageReference version bump; maintainers cutting a MINOR train at or past 2.3.0 must record a dated pause decision for that train in docs/RELEASE.md, and flaky coverage exemptions are renewed with an observing run id or removed at the train that reaches their until-version (see CHANGELOG).

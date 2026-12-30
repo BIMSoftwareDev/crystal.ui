@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.7] — 2026-12-30
+
+### Changed
+
+- A fresh-process first-window measurement now exists for the Revit add-in scenario: a spawned probe times first icons, first theme build and first show in a cold process (236.4 / 554.0 / 450.5 ms, 1298.8 ms total at the slice 23-D recording, report-only until a distribution exists to calibrate budgets against), transcribed beside the warm-process minima in `docs/PERF.md` (round-23 F23-PERF-02).
+- Gates: net10 tests 823 (the fresh-process probe fact), LogicTests 95, classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.1% recording (PERF re-recorded from run 52795111180 at 67.09%).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.6] — 2026-12-30
 
 ### Changed

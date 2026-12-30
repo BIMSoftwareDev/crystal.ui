@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.4" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.5" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.5** — Performance-measurement hardening only (round-23 slice 23-B): no library API, XAML or behavior change, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the five-rep SetTheme budget at 100 ms, per-rep transcription in docs/PERF.md, scope-labeled large-shape minima and the coverage floor at 64.0% against the 67.1% recording (see CHANGELOG).
 - **2.2.4** — Release-train governance only (round-23 slice 23-A): no consumer API, XAML, theme or behavior change, so upgrading is a plain PackageReference version bump; maintainers cutting a MINOR train at or past 2.3.0 must record a dated pause decision for that train in docs/RELEASE.md, and flaky coverage exemptions are renewed with an observing run id or removed at the train that reaches their until-version (see CHANGELOG).
 - **2.2.3** — Documentation-only upstream-sync record (round-22 slice 22-I): no API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers syncing with andreev777/Crystal.UI should read the measured divergence (755 commits, 931 files since the `db199fa` baseline, upstream still byte-static) and the new TFM/LangVersion preconditions in both directions in docs/UPSTREAM.md before attempting any cherry-pick or outbound PR (see CHANGELOG).
 - **2.2.2** — Architecture and consistency consolidation (round-22 slice 22-H): no public API, XAML or theme-value changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers porting the harness changes get the step-based breaking gate in the release check, the exact HighContrast Window/WindowText pins, the stated editorconfig namespace rule, and the demo catalogue filter with first-run-open drawer and Home browse button from tools/, tests/ and the demo sources (see CHANGELOG).

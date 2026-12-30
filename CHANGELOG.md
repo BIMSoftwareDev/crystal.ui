@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.5] — 2026-12-30
+
+### Changed
+
+- Theme-switch measurement is sturdier on shared runners: timed reps per direction rose from three to five (the discarded settle rep is kept) and the SetTheme-only sub-budget moved from 80 ms to 100 ms against the observed 81-85 ms firing minima, while every timed rep is now transcribed into `docs/PERF.md` so the tail behind the minimum stays visible instead of expiring in a CI artifact (round-23 F23-QA-01, F23-PERF-01).
+- Performance records are harder to misread: the 144-DPI recording segment is count-asserted like every other segment, sub-millisecond timings print at two decimals, and the two large-shape values carry their timed scopes (SetTheme-only switch; show+layout+render) as minima of three instead of single samples (round-23 F23-PERF-03, F23-PERF-05, F23-PERF-06).
+- The coverage floor ratcheted from 63.0% to 64.0% at the slice 23-B re-record because the recording held at 67.1% (run 52783479524, raw 67.06), restoring margin-guard slack instead of drifting toward the five-point limit (round-23 F23-PERF-04).
+- Gates: net10 tests 822, LogicTests 92, classifier suite 98, verifier suite 14, coverage floor 64.0% against the refreshed 67.1% recording.
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.4] — 2026-12-30
 
 ### Changed

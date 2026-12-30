@@ -79,7 +79,7 @@ public class DemoShellGoldenTests
                     // at x=1035-1038, runs 52713869212 vs 52715297460) and no baseline
                     // could match both. The page itself is unaffected.
                     if (window.FindName("MainScrollViewer") is System.Windows.Controls.ScrollViewer mainScroller)
-                        mainScroller.VerticalScrollBarVisibility = Visibility.Collapsed;
+                        mainScroller.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Hidden;
                     StaRunner.PumpUntil(
                         () => FindDescendant<HomeView>(window) is { IsLoaded: true },
                         "the demo shell home page is realized",

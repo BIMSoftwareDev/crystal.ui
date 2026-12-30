@@ -38,7 +38,7 @@ The library repository's `global.json` pin does not travel into a generated proj
 ## The clash search is a stub
 
 `ClashScanService` returns five simulated pairs (prefixed with the set names from the pane)
-Severity is the string "Critical" or "Minor" \u2014 the pane colours Critical destructive and Minor warning, and any other value renders Neutral (round-20 F20-UXW-09).
+Severity is the string "Critical" or "Minor" \u2014 the pane colors Critical destructive and Minor warning, and any other value renders Neutral (round-20 F20-UXW-09).
 and does not read the Revit model or use the tolerance; the pane labels completed results as
 simulated. Before relying on any result, replace it: collect real data in the handler's
 phase 1 (`ClashSearchHandler`, inside the `ExternalEvent`) and compute on that snapshot in
@@ -84,7 +84,7 @@ generated csproj (the template does not set it), restore once (this generates
 
 The template's own pane and window text is English-only (the template localization scaffold is a deferred decision — reviewed 2026-12-29 at the 2.0 boundary and deferred again; next review at the first localized consumer request or 2027-12-31, whichever comes first): localize it via
 `CrystalStrings`/your own resources and set both `CurrentCulture` and `CurrentUICulture`, and the root element's `Language` (for example `Language="de-DE"` on the window) so bound numbers follow your culture (round-18 F18-I18N-01)
-(see "Localizing the template" in the Crystal.UI documentation). Two behaviours are deliberate
+(see "Localizing the template" in the Crystal.UI documentation). Two behaviors are deliberate
 and stay invariant in a localized build: the tolerance box parses and displays with the
 invariant culture so a search never silently uses a different tolerance than the one shown
 (accept comma decimals explicitly if your users need them), and the completion count uses the

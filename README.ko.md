@@ -7,6 +7,8 @@
 **WPF를 위한 현대적인 디자인 시스템이자 XAML 컴포넌트 라이브러리**  
 **Material Design**의 표현력과 편리한 패턴에 **shadcn/ui**의 간결한 엔지니어링 미학을 더했습니다.
 
+대상: .NET 10(`net10.0-windows`) — Revit 2025.5+ / 2026.5+ / 2027 API 및 일반 .NET 10 데스크톱 애플리케이션용입니다.
+
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#요구-사항-및-빌드)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#주요-기능)
@@ -58,7 +60,7 @@
 
 ## 프로젝트 소개
 
-**Crystal UI(`Crystal XAML ToolKit`)** — 현대적인 기업 및 데스크톱 WPF 애플리케이션을 만들기 위한 범용 UI 키트입니다. 이 라이브러리는 깔끔한 타이포그래피, 정밀하게 설계된 여백, 엄격한 시맨틱 컬러 토큰 체계, 그리고 클래식 **.NET Framework 4.8**과 **.NET 8** 및 **.NET 10** 양쪽에서 높은 비주얼 트리 성능을 중심으로 설계되었습니다.
+**Crystal UI(`Crystal XAML ToolKit`)** — 현대적인 기업 및 데스크톱 WPF 애플리케이션을 만들기 위한 범용 UI 키트입니다. 이 라이브러리는 깔끔한 타이포그래피, 정밀하게 설계된 여백, 엄격한 시맨틱 컬러 토큰 체계, 그리고 **.NET 10**에서 높은 비주얼 트리 성능을 중심으로 설계되었습니다.
 
 저장소에는 세 개의 제품 프로젝트가 있습니다(또한 `tests/` 아래의 테스트 프로젝트와 `templates/` 아래의 템플릿 패키지가 있습니다):
 - **`Crystal.UI`** — 테마, 토큰, 마크업 확장, `*Assist` 첨부 속성, 컨트롤을 담은 메인 라이브러리(`net10.0-windows`).
@@ -250,7 +252,7 @@ XAML 소스는 `samples/CrystalClashRevitDemo/Windows`, HTML 미리보기는
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Clash search" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>

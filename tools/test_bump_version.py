@@ -410,6 +410,9 @@ class HelperTests(unittest.TestCase):
             "docs/MIGRATION.md": "library licences derived\n",
         })
         self.assertEqual(problems, ["NOTICE.md:1", "docs/MIGRATION.md:1"])
+        # Round-23 F23-DOCS-06: plural UK stems are flagged too (the template README is gated).
+        _uk = bv._uk_spelling_problems({"templates/crystal-revit-plugin/README.md": "Two behaviours and colours\nclean color behavior\n"})
+        self.assertTrue(_uk and all(p.startswith("templates/crystal-revit-plugin/README.md:") for p in _uk))
 
     def test_recorder_segments_do_not_compound(self):
         # Round-22 F22-PERF-01: applying the recorder segment rewrites twice must
@@ -822,7 +825,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would

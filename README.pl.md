@@ -7,6 +7,8 @@
 **Nowoczesny system projektowy i biblioteka komponentów XAML dla WPF**  
 Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną estetyką inżynierską **shadcn/ui**.
 
+Cel: .NET 10 (`net10.0-windows`) — dla interfejsów API Revit 2025.5+ / 2026.5+ / 2027 i zwykłych aplikacji desktopowych .NET 10.
+
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#wymagania-i-budowa)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#najważniejsze-cechy)
@@ -58,7 +60,7 @@ Ekspresyjność i wygodne wzorce **Material Design** połączone z oszczędną e
 
 ## O projekcie
 
-**Crystal UI (`Crystal XAML ToolKit`)** — uniwersalny zestaw UI do budowania nowoczesnych, korporacyjnych i desktopowych aplikacji WPF. Biblioteka opiera się na czystej typografii, precyzyjnie dobranych odstępach, restrykcyjnym systemie semantycznych tokenów kolorów oraz wysokiej wydajności drzewa wizualnego zarówno na klasycznym **.NET Framework 4.8**, jak i na **.NET 8** i **.NET 10**.
+**Crystal UI (`Crystal XAML ToolKit`)** — uniwersalny zestaw UI do budowania nowoczesnych, korporacyjnych i desktopowych aplikacji WPF. Biblioteka opiera się na czystej typografii, precyzyjnie dobranych odstępach, restrykcyjnym systemie semantycznych tokenów kolorów oraz wysokiej wydajności drzewa wizualnego na **.NET 10**.
 
 Repozytorium zawiera trzy projekty produktowe (plus projekty testowe w `tests/` i pakiet szablonów w `templates/`):
 - **`Crystal.UI`** — główna biblioteka motywów, tokenów, rozszerzeń znaczników, właściwości `*Assist` i kontrolek (`net10.0-windows`).
@@ -251,7 +253,7 @@ wyszukiwanie kolizji, tabela wyników, karta elementu i edytor reguł w ciemnym 
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Clash search" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>

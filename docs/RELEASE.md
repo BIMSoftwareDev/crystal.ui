@@ -69,7 +69,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07; round-20 F20-PM-01: both LogicTests gates derive their expected total from that pinned list — no numeric LogicTests literals in `ci.yml` to update; per-TFM totals literals are asserted against the pinned lists by `--check`, round-20 F20-OPS-02).
    If the slice touched PERF measurement inputs (library sources, perf test sources, the
    CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
-   currency guard in `--check` while the test legs still produce numbers — that is step
+   currency guard in `--check` while the test leg still produces numbers — that is step
    7's cue, not a stop sign. A `Theme_switch_fits_budget` failure on its own (pumped total
    over 150 ms while the SetTheme-only sub-budget passes comfortably - both directions'
    SetTheme-only minima at or under 40 ms, half the sub-budget (round-16 F16-PERF-03)) is
@@ -88,22 +88,21 @@ The version is the single source of truth in the csprojs; the tag must match it.
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup
-   performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from each artifact's
-   `coverage-<leg>.xml` at the artifact root (duplicates must agree, minimum counts). Start
+   performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from the `coverage-net10.xml` files at the artifact root (duplicates must agree, minimum counts). Start
    the harvest with `python3 tools/harvest_ci.py --run <id> --artifacts artifacts` (add
    `--write-names` to rewrite the pinned lists, `--copy-snapshot` to copy a snapshot
    actual): it extracts the sorted name sets, diffs them against the pins and prints the
    ci.yml literal moves; the remaining edits stay explicit in the harvest commit. Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
-   from each leg's trx; the LogicTests list comes from a local LogicTests trx run), the
+   from the net10 leg's trx; the LogicTests list comes from a local LogicTests trx run), the
    `Test gates` totals in `ci.yml` if they moved (both LogicTests totals derive from `.github/test-names/test-results-logic.txt` in their gates — update that list only, then grep `ci.yml` for a numeric `expectedTotal`/`expected_total` assignment to confirm none remains), and `PublicApi.snapshot.txt` from the
    net10 artifact's `PublicApi.snapshot.actual-net10.txt` (CRLF normalized, committed BOM
    presence kept) when the public API changed — the actual file exists only when the
-   snapshot test produced one, so on a green leg the committed snapshot already matches
+   snapshot test produced one, so on a green run the committed snapshot already matches
    and stands as-is. The harvest commit touches
    docs/lists/snapshot only — no `src/` or test-source change, or the currency guard
-   fails again — then push and require a green aggregator (step 6). Harvests and PERF re-records must land within the 14-day artifact retention window of the cited run or its per-leg artifacts expire (round-21 F21-OPS-08). If a slice touched
+   fails again — then push and require a green aggregator (step 6). Harvests and PERF re-records must land within the 14-day artifact retention window of the cited run or its artifacts expire (round-21 F21-OPS-08). If a slice touched
    no perf inputs, say why no re-record was needed in the release commit message.
 
 8. Fast-forward `main`: `git checkout main && git merge --ff-only develop && git push origin main`,

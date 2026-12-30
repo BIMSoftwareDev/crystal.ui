@@ -994,7 +994,7 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
 
 
 _LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
-_UK_SPELLING_RE = re.compile(r"\b(behaviour|colour|organise|favour|centre)\b", re.I)
+_UK_SPELLING_RE = re.compile(r"\b(behaviours?|colours?|organises?|favours?|centres?)\b", re.I)
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -1161,18 +1161,25 @@ def _living_doc_problems() -> list:
     _readme_bad = []
     for _rp in sorted(ROOT.glob("README*.md")):
         _rt = _rp.read_text(encoding="utf-8-sig")
-        for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows"):
+        for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows", "Framework 4.8"):
             if _bad in _rt:
                 _readme_bad.append(f"{_rp.name}:{_bad}")
+        # Round-23 F23-DOCS-01: the ClashCheck screenshot alt must not claim the retired Revit 2024 host.
+        if re.search(r'alt="[^"]*Revit 2024', _rt):
+            _readme_bad.append(f"{_rp.name}:alt-Revit2024")
+        if _rp.name != "README-nuget-eng.md" and "net10.0-windows" not in _rt.split("[![CI]", 1)[0]:
+            _readme_bad.append(f"{_rp.name}:headline-target")
+        if _rp.name not in ("README.md", "README-nuget-eng.md") and ".NET 8" in _rt:
+            _readme_bad.append(f"{_rp.name}:.NET 8 (satellite)")
     if _readme_bad:
-        problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target")
+        problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target; About, headline and alts must not drift from it (F23-DOCS-01)")
     _rel_md = ROOT / "docs" / "RELEASE.md"
     _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
     _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0") if p in _rel_text]
     if _rel_bad:
         problems.append(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
     _uk_texts = {}
-    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md"):
+    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/crystal-revit-plugin/README.md"):
         _up = ROOT / _rel
         if _up.exists():
             _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")

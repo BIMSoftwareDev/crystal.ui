@@ -7,6 +7,8 @@
 **適用於 WPF 的現代設計系統與 XAML 元件庫**  
 結合 **Material Design** 的表現力與便利模式，以及 **shadcn/ui** 簡潔的工程美學。
 
+目標為 .NET 10（`net10.0-windows`）——適用於 Revit 2025.5+ / 2026.5+ / 2027 API 與一般 .NET 10 桌面應用程式。
+
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#環境需求與建置)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#主要功能)
@@ -58,7 +60,7 @@
 
 ## 關於專案
 
-**Crystal UI（`Crystal XAML ToolKit`）** — 用於建構現代企業與桌面 WPF 應用程式的通用 UI 套件。此程式庫以清晰的排版、精確量測的間距、嚴格的語意色彩權杖體系，以及在經典 **.NET Framework 4.8** 與 **.NET 8** 和 **.NET 10** 上皆具高表現的視覺樹為核心。
+**Crystal UI（`Crystal XAML ToolKit`）** — 用於建構現代企業與桌面 WPF 應用程式的通用 UI 套件。此程式庫以清晰的排版、精確量測的間距、嚴格的語意色彩權杖體系，以及在 **.NET 10** 上具高表現的視覺樹為核心。
 
 儲存庫包含三個產品專案（另外還有 `tests/` 下的測試專案和 `templates/` 下的範本套件）：
 - **`Crystal.UI`** — 主題、權杖、標記延伸、`*Assist` 附加屬性與控制項的主程式庫（`net10.0-windows`）。
@@ -249,7 +251,7 @@ XAML 原始碼位於 `samples/CrystalClashRevitDemo/Windows`，HTML 預覽位於
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Clash search" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>

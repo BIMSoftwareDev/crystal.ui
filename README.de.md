@@ -7,6 +7,8 @@
 **Ein modernes Designsystem und eine XAML-Komponentenbibliothek für WPF**  
 Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbunden mit der knappen Ingenieursästhetik von **shadcn/ui**.
 
+Zielt auf .NET 10 (`net10.0-windows`) — für die Revit-APIs 2025.5+ / 2026.5+ / 2027 und einfache .NET 10-Desktopanwendungen.
+
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#anforderungen-und-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#hauptmerkmale)
@@ -58,7 +60,7 @@ Die Ausdrucksstärke und die praktischen Muster von **Material Design**, verbund
 
 ## Über das Projekt
 
-**Crystal UI (`Crystal XAML ToolKit`)** — ein universelles UI-Kit für moderne Unternehmens- und Desktop-WPF-Anwendungen. Die Bibliothek ist auf klare Typografie, sorgfältig bemessene Abstände, ein strenges System semantischer Farb-Tokens und eine hohe Leistung des visuellen Baums sowohl auf dem klassischen **.NET Framework 4.8** als auch auf **.NET 8** und **.NET 10** ausgelegt.
+**Crystal UI (`Crystal XAML ToolKit`)** — ein universelles UI-Kit für moderne Unternehmens- und Desktop-WPF-Anwendungen. Die Bibliothek ist auf klare Typografie, sorgfältig bemessene Abstände, ein strenges System semantischer Farb-Tokens und eine hohe Leistung des visuellen Baums auf **.NET 10** ausgelegt.
 
 Das Repository enthält drei Produktprojekte (plus die Testprojekte unter `tests/` und das Template-Paket unter `templates/`):
 - **`Crystal.UI`** — die Hauptbibliothek mit Themes, Tokens, Markup-Erweiterungen, `*Assist`-Eigenschaften und Controls (`net10.0-windows`).
@@ -251,7 +253,7 @@ Die XAML-Quellen liegen in `samples/CrystalClashRevitDemo/Windows`, die HTML-Vor
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Clash search" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>

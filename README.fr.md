@@ -7,6 +7,8 @@
 **Un système de design moderne et une bibliothèque de composants XAML pour WPF**  
 L'expressivité et les motifs pratiques de **Material Design**, associés à l'esthétique d'ingénierie sobre de **shadcn/ui**.
 
+Cible .NET 10 (`net10.0-windows`) — pour les API Revit 2025.5+ / 2026.5+ / 2027 et les applications de bureau .NET 10 simples.
+
 [![CI](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BIMSoftwareDev/crystal.ui/actions/workflows/ci.yml)
 [![Target Frameworks](https://img.shields.io/badge/.NET-10.0--windows-023CC0?style=flat-square)](#prérequis-et-build)
 [![UI Framework](https://img.shields.io/badge/WPF-XAML-25292E?style=flat-square)](#fonctionnalités-clés)
@@ -58,7 +60,7 @@ L'expressivité et les motifs pratiques de **Material Design**, associés à l'e
 
 ## À propos du projet
 
-**Crystal UI (`Crystal XAML ToolKit`)** — une boîte à outils UI universelle pour construire des applications WPF modernes, professionnelles et de bureau. La bibliothèque est construite autour d'une typographie nette, d'espacements soigneusement mesurés, d'un système strict de jetons de couleur sémantiques et d'une arborescence visuelle performante aussi bien sur **.NET Framework 4.8** que sur **.NET 8** et **.NET 10**.
+**Crystal UI (`Crystal XAML ToolKit`)** — une boîte à outils UI universelle pour construire des applications WPF modernes, professionnelles et de bureau. La bibliothèque est construite autour d'une typographie nette, d'espacements soigneusement mesurés, d'un système strict de jetons de couleur sémantiques et d'une arborescence visuelle performante sur **.NET 10**.
 
 Le dépôt contient trois projets produit (plus les projets de test sous `tests/` et le package de modèle sous `templates/`) :
 - **`Crystal.UI`** — la bibliothèque principale : thèmes, jetons, extensions de balisage, propriétés `*Assist` et contrôles (`net10.0-windows`).
@@ -251,7 +253,7 @@ Les sources XAML sont dans `samples/CrystalClashRevitDemo/Windows`, les aperçus
 
 <table>
 <tr>
-<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Revit 2024" /></td>
+<td><img src="samples/CrystalClashRevitDemo/screenshots/01-search.png" alt="ClashCheck · Clash search" /></td>
 <td><img src="samples/CrystalClashRevitDemo/screenshots/02-results.png" alt="ClashCheck · Clash search results (demo data)" /></td>
 </tr>
 <tr>

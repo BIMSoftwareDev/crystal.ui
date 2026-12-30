@@ -10,19 +10,19 @@ Crystal.UI fork (BIMSoftwareDev). Thank you for wanting to help!
 
 Changes go through a pull request into `develop` only; into `main` — from `develop` after a green CI.
 
-## Build and tests (Windows required)
+## Build and tests
 
-The .NET SDK **10.0.100+** is required — `global.json` pins it (the same SDK builds all three targets):
+The .NET SDK **10.0.100+** is required — `global.json` pins it:
 
 ```powershell
 dotnet build Crystal.UI.slnx -c Release
-dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj -c Release
+dotnet test tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj -c Release -f net10.0-windows
 # demo application
-dotnet run --project src/Crystal.UI.Demo -c Release -f net8.0-windows
+dotnet run --project src/Crystal.UI.Demo -c Release
 ```
 
-The library is multi-target: `net48;net8.0-windows;net10.0-windows` — all three targets must build without errors.
-On Linux/macOS the WPF projects do not build: CI runs the build and the tests on `windows-latest`.
+The library has a single target, `net10.0-windows` — that one target must build without errors.
+On Linux/macOS the projects build with `-p:EnableWindowsTargeting=true`, but the WPF tests and the demo only run on Windows; CI runs the build and the tests on Windows.
 CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per-event concurrency group, so scheduled analyses never queue behind or cancel push analyses (round-15 F15-OPS-14).
 
 ## Code rules
@@ -40,7 +40,7 @@ CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per
 
 ## Tests
 
-- New behavior — a new test in `tests/Crystal.UI.Tests` (xUnit).
+- New behavior — a new test in `tests/Crystal.UI.Tests` (xUnit; pure-logic pins that must run on any OS go in `tests/Crystal.UI.LogicTests`).
 - Theme tests read the XAML from the repository (`RepoPaths`) — edit the XAML so that the parity and
   the resolvability of the resources stay green.
 - Create WPF types inside `StaRunner.Run(...)` (an STA thread with a Dispatcher).
@@ -50,15 +50,18 @@ CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per
 The demo pages (`tests/Crystal.UI.Tests/VisualBaseline`-driven `DemoViewGoldenTests`) and the scenes
 (`VisualScene` tests) are compared pixel by pixel with the PNG files under
 `tests/Crystal.UI.Tests/VisualBaselines/`. When a render differs, the test writes `<name>.actual.png`
-next to the baseline and fails; the CI artifact `test-results` carries the rendered images.
+next to the baseline and fails; the CI artifact `test-results-net10` carries the rendered images.
 
 To accept an intentional visual change:
 
-1. Run the tests, download the `test-results` artifact from the failed CI run (or use the local
+1. Run the tests, download the `test-results-net10` artifact from the failed CI run (or use the local
    `*.actual.png` files).
-2. Copy every `.actual.png` over its baseline (`git mv`/copy, drop the `.actual` suffix) and delete the
+2. Refresh the baselines with the harvest script — `python3 tools/harvest_ci.py --run <id> --artifacts artifacts --copy-goldens`
+   copies the actuals over the baselines with the `.actual` suffix stripped and syncs the README screenshot
+   copies — or copy every `.actual.png` over its baseline manually (drop the `.actual` suffix) and delete the
    leftover `.actual.png` files (they are ignored by git: `tests/Crystal.UI.Tests/VisualBaselines/**/*.actual.png`).
-3. Describe the change in `CHANGELOG.md` and, for a theme change, note all three schemes (Light, Dark, High Contrast).
+3. Describe the change in the PR description (the `CHANGELOG.md` entry lands with the release train, not in
+   slice commits) and, for a theme change, note all three schemes (Light, Dark, High Contrast).
 4. The image height may drift by up to 2 pixels (the same layout measured one line-height off) without
    failing the test; anything above that is a real layout change and must be accepted as above.
 
@@ -76,7 +79,7 @@ only in `README.ru.md` (the English-only guard allowlists that file).
 - A PR: a "what/why" description, before/after screenshots for visual changes (Light, Dark and High Contrast),
   a "Closes #…" note; a change to `README.md` — the same change in the 11 translations (see
   "README translations"); a visual change — the refreshed baselines committed.
-- A behavior change — a line in `CHANGELOG.md` (the `[Unreleased]` section).
+- A behavior change — describe it in the PR/commit text; maintainers add the `CHANGELOG.md` entry when cutting the release (slice commits do not touch `CHANGELOG.md`).
 
 ## License
 

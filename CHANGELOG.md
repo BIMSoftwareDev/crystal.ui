@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.4] — 2026-12-30
+
+### Changed
+
+- A re-forgiven MINOR train at or past 2.3.0 can no longer ship on the boilerplate trigger review alone: the release check now requires a dated per-train pause-decision record (publish or github-only; a pause outcome ships no MINOR), because the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands again from 2.3.0 (round-23 F23-PM-01).
+- The release checklist now stages the flaky-allowlist renewal at the train that reaches a row's until-version: each row is renewed with its observing run id or removed, instead of the version check failing at the bump for a reason the checklist never mentioned (round-23 F23-PM-02).
+- The PATCH justification gate now matches throw/reject wording by stem instead of an exact phrase list, so a paraphrased set-time change cannot walk around the documented-behavior citation duty (round-23 F23-PM-06).
+- Gates: net10 tests 822, LogicTests 92, classifier suite 97 -> 98 (the pause-decision helper), verifier suite 14, coverage floor 63.0% (tools/docs train).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.3] — 2026-12-30
 
 ### Changed

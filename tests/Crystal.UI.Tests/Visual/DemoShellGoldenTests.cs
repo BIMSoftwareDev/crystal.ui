@@ -53,6 +53,12 @@ public class DemoShellGoldenTests
                     Width = 1160,
                     Height = 900,
                 };
+                // Close the drawer before the first render (round-22 F22-UXW-04
+                // first-run-open, then F22-UXW-04 harvest determinism): forcing the
+                // toggle after Show() caught the 250 ms close animation mid-flight
+                // (a drawer sliver at the left edge, CI run 52722053580).
+                if (window.DataContext is MainWindowViewModel preShowViewModel)
+                    preShowViewModel.IsDrawerOpen = false;
                 window.Show();
                 window.Activate();
                 try

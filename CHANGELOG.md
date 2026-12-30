@@ -4,6 +4,20 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.8] — 2026-12-30
+
+### Changed
+
+- The demo drawer filter now matches pages by their displayed title (Home included, via a name fallback), shows a visible "Filter pages" placeholder, adds a "No pages match" empty state, and keeps selection on the underlying item — the ListView no longer carries a second SelectedIndex binding that could drift from it (round-23 F23-UXW-02, incl. ARCH-07).
+- The sample HTML previews and regenerated screenshots now present the computed 7-clash universe consistently (7 total, 3 Critical, 4 Minor, 1 resolved): the results footer reads "Showing 7 of 7", export tooltips cite the 7 demo rows, the search banner carries the resolved clause, and the screenshots gallery caption matches the data; the truthfulness pin now also covers screenshots.html and the retired 47-row literals (round-23 F23-UXW-01).
+- The demo Home hero is honest about availability and navigation: "Browse all components" opens the drawer through the shell view model (with snackbar feedback in a standalone host instead of a silent no-op), and a caption under the install command states the package is not on nuget.org yet and points to the GitHub-Release nupkg (round-23 F23-UXW-04, F23-UXW-08).
+- Menu demo gestures are bound or no longer advertised: Del now echoes through the same path as its Edit-menu click, and Exit no longer displays Alt+F4, an OS-owned window-close gesture this page does not bind; the in-code exemption comment covers both (round-23 F23-UXW-05).
+- XamlDisplayEx copy feedback no longer clobbers the owner's tooltip: the original tooltip is saved on first feedback and restored when its 1.5-second timer fires or the owner unloads (failure text and the cleared success tooltip both restore instead of sticking), and routed-string copies now raise the copied feedback on success as well as reporting failure (round-23 F23-UXW-06).
+- README screenshot parity gains an enumeration guard: the numeric docs/*.png set and the README image references must exactly equal the pinned golden pairs, so a stray, renamed or unreferenced screenshot fails in LogicTests instead of drifting silently (round-23 F23-UXW-07).
+- harvest_ci --copy-goldens now strips the .actual suffix from CI golden actuals before copying them over the baselines (found during the 23-E harvest: copying verbatim landed 110 gitignored *.actual.png files beside the baselines and refreshed nothing); the tool test fixture uses the real .actual.png naming (round-23 F23-QA-04 follow-up).
+- Gates: net10 tests 824 (the drawer-filter fact), LogicTests 96 (the screenshot enumeration fact), classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52801736203 at 67.17%).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.7] — 2026-12-30
 
 ### Changed

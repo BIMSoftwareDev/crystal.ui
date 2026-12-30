@@ -208,6 +208,14 @@
 
                         <Button Margin="10,0,0,0"
                                 Style="{StaticResource Home.OutlineActionButtonStyle}"
+                                Click="OnBrowseComponentsClick"
+                                ToolTip="Open the component catalogue"
+                                AutomationProperties.Name="Browse all components">
+                            <TextBlock Text="Browse all components" VerticalAlignment="Center" />
+                        </Button>
+
+                        <Button Margin="10,0,0,0"
+                                Style="{StaticResource Home.OutlineActionButtonStyle}"
                                 Click="OnCopyNuGetClick"
                                 ToolTip="Copy the package install command"
                                 AutomationProperties.Name="Copy the package install command">

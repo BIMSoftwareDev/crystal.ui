@@ -945,6 +945,18 @@ def _errata_may_carry(api_breaking: bool, major: int) -> bool:
     return major != 1 or not api_breaking
 
 
+def _breaking_step_problem(breaking_diff, kind, major, reasons, removed_keys, prev_tag, cur_version):
+    """Step-based breaking gate (round-22 F22-ARCH-02): from 2.0 a breaking diff is
+    legal only on a MAJOR step, whatever heading labels it; the 1.x theme-key errata
+    stays with _errata_may_carry. Returns the problem string or None."""
+    if not breaking_diff or major == 1 or kind == "major":
+        return None
+    return (f"public API diff vs {prev_tag}: reasons={list(reasons)[:3] or None}, "
+            f"removed theme keys={list(removed_keys)[:5] or None} - a breaking diff on the "
+            f"{cur_version} train requires a MAJOR step (F22-ARCH-02, docs/SEMVER.md): a "
+            f"'### Breaking' heading may label a MAJOR only, never a MINOR or PATCH")
+
+
 def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count: int) -> list:
     """PERF.md golden-topology counts vs the enumerated baseline tree (F21-DOCS-01)."""
     problems = []
@@ -1106,6 +1118,44 @@ def _removed_theme_keys(prev_tag: str):
     return None if diff is None else diff[0]
 
 
+def _living_doc_problems() -> list:
+    """Living consumer-doc spelling/topology claims (round-22 F22-ARCH-03 phase
+    extraction from check()): British licence/UK spellings, stale README target
+    claims and retired three-leg topology prose in RELEASE.md. Returns the exact
+    problem strings check() prints."""
+    problems = []
+    _licence_texts = {}
+    for _rel in ("NOTICE.md", "docs/MIGRATION.md"):
+        _lp = ROOT / _rel
+        if _lp.exists():
+            _licence_texts[_rel] = _lp.read_text(encoding="utf-8-sig")
+    _licence_problems = _licence_spelling_problems(_licence_texts)
+    if _licence_problems:
+        problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
+    _readme_bad = []
+    for _rp in sorted(ROOT.glob("README*.md")):
+        _rt = _rp.read_text(encoding="utf-8-sig")
+        for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows"):
+            if _bad in _rt:
+                _readme_bad.append(f"{_rp.name}:{_bad}")
+    if _readme_bad:
+        problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target")
+    _rel_md = ROOT / "docs" / "RELEASE.md"
+    _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
+    _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0") if p in _rel_text]
+    if _rel_bad:
+        problems.append(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
+    _uk_texts = {}
+    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md"):
+        _up = ROOT / _rel
+        if _up.exists():
+            _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")
+    _uk_problems = _uk_spelling_problems(_uk_texts)
+    if _uk_problems:
+        problems.append(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
+    return problems
+
+
 def check() -> int:
     found = versions()
     distinct = sorted(set(found.values()))
@@ -1188,38 +1238,8 @@ def check() -> int:
         if _summary_missing:
             print(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
             ok = False
-        _licence_texts = {}
-        for _rel in ("NOTICE.md", "docs/MIGRATION.md"):
-            _lp = ROOT / _rel
-            if _lp.exists():
-                _licence_texts[_rel] = _lp.read_text(encoding="utf-8-sig")
-        _licence_problems = _licence_spelling_problems(_licence_texts)
-        if _licence_problems:
-            print(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
-            ok = False
-        _readme_bad = []
-        for _rp in sorted(ROOT.glob("README*.md")):
-            _rt = _rp.read_text(encoding="utf-8-sig")
-            for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows"):
-                if _bad in _rt:
-                    _readme_bad.append(f"{_rp.name}:{_bad}")
-        if _readme_bad:
-            print(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target")
-            ok = False
-        _rel_md = ROOT / "docs" / "RELEASE.md"
-        _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
-        _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0") if p in _rel_text]
-        if _rel_bad:
-            print(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
-            ok = False
-        _uk_texts = {}
-        for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md"):
-            _up = ROOT / _rel
-            if _up.exists():
-                _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")
-        _uk_problems = _uk_spelling_problems(_uk_texts)
-        if _uk_problems:
-            print(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
+        for _doc_problem in _living_doc_problems():
+            print(_doc_problem)
             ok = False
         _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
         if _cur_tail and len(_cur_tail) < 120:
@@ -1510,7 +1530,16 @@ def check() -> int:
             _breaking_diff = _result["breaking"] or bool(_removed_keys)
             _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
             _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
-            if not _errata_may_carry(_result["breaking"], _cur_t[0]):
+            _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
+            _step_problem = _breaking_step_problem(
+                _breaking_diff,
+                _step_kind(_prev_ver, _cur_t) if _prev_ver else None,
+                _cur_t[0], _result["reasons"][:3], _removed_keys[:5],
+                _prev_tag, distinct[0])
+            if _step_problem:
+                print(_step_problem)
+                ok = False
+            elif not _errata_may_carry(_result["breaking"], _cur_t[0]):
                 print(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
                 ok = False
             elif _breaking_diff and not _heading_ok:

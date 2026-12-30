@@ -73,6 +73,10 @@ public class DemoShellGoldenTests
                     if (viewModel is { SelectedItem: null } && viewModel.DemoItems.Count > 0)
                         viewModel.SelectedItem = viewModel.DemoItems[0];
                     _ = viewModel?.SelectedItem?.Content;
+                    // The shell opens its drawer on first run (round-22 F22-UXW-04);
+                    // the golden pins the closed-drawer shell deterministically.
+                    if (window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton shellToggle)
+                        shellToggle.IsChecked = false;
                     // Collapse the content scroller's vertical bar for the render:
                     // its thumb fades on a timer, so back-to-back CI runs alternated
                     // between thumb-present and thumb-absent renders (1517 px diff

@@ -62,7 +62,7 @@
                                     <controls:PackIcon Kind="Save" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Export the template" IsEnabled="False" InputGestureText="Ctrl+E" />
+                            <MenuItem Header="Export the template" IsEnabled="False" />
                             <Separator />
                             <MenuItem Click="OnMenuItemClick" Header="Exit"
                                       InputGestureText="Alt+F4"
@@ -75,7 +75,7 @@
                                     <controls:PackIcon Kind="Undo" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Retry" InputGestureText="Ctrl+Y" IsEnabled="False">
+                            <MenuItem Header="Retry" IsEnabled="False">
                                 <MenuItem.Icon>
                                     <controls:PackIcon Kind="Redo" />
                                 </MenuItem.Icon>

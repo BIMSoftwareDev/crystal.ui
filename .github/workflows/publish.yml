@@ -35,6 +35,13 @@ jobs:
           # ls-remote verification below needs no credentials.
           persist-credentials: false
 
+      # Pinned interpreter, same SHA pin as ci.yml (round-22 F22-OPS-07): the bump
+      # check and the asset verifier must not drift with the image python3.
+      - name: Setup Python (pinned interpreter for the tool gates)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
       - name: Verify the tag (strict shape, annotated, on main)
         env:
           TAG: ${{ inputs.tag }}

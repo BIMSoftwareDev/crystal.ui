@@ -558,8 +558,8 @@ public class PublicApiSnapshotTests
     /// generator harvest, F21-CON-05), so a callback retarget cannot
     /// ship behind an unchanged snapshot. FrameworkPropertyMetadataOptions are not pinned:
     /// registration consumes them into the DependencyProperty, and the instances later
-    /// handed out by GetMetadata/DefaultMetadata carry none on any TFM (verified on the
-    /// net48/net8/net10 CI legs) - the default value part of the field line still pins the
+    /// handed out by GetMetadata/DefaultMetadata carry none (verified on the single
+    /// net10.0-windows leg) - the default value part of the field line still pins the
     /// registered default. The classifier strips this segment for break-labelling
     /// (the snapshot test itself compares it verbatim).</summary>
     private static string DpMetadataSegment(System.Windows.DependencyProperty dp, System.Windows.PropertyMetadata metadata)
@@ -581,10 +581,11 @@ public class PublicApiSnapshotTests
     /// <summary>Declaring-type-qualified callback name (round-22 generator harvest, F21-CON-05):
     /// a same-name retarget across types must not pass behind an unchanged [dp:] segment.
     /// Compiler-generated (lambda) names embed build-specific numbering, so the shape is pinned
-    /// instead: declaring type and enclosing member. Lambda bodies stay unpinned (residual):
-    /// IL streams diverge between the net48 and net8 compilers, so a body hash would break the
-    /// cross-leg snapshot identity the Test gates enforce; retargets across declaring types
-    /// and enclosing members are visible.</summary>
+    /// instead: declaring type and enclosing member. Lambda bodies stay unpinned (deliberate
+    /// residual, round-22 F22-ARCH-01/F22-CON-05): with the single pinned SDK (global.json)
+    /// IL streams are comparable within one SDK, but SDK upgrades legitimately churn IL
+    /// token assignment, so a body hash would force snapshot harvests on every SDK bump;
+    /// retargets across declaring types and enclosing members remain visible.</summary>
     private static string CallbackName(MethodInfo method)
     {
         var declaring = method.DeclaringType is null ? "?" : TypeName(method.DeclaringType);
@@ -626,8 +627,9 @@ public class PublicApiSnapshotTests
             }
             else
             {
-                // PropertyType is absent on the net48 ContentPropertyAttribute (round-19
-                // F19-QA-01 follow-up): read it by reflection where the runtime has it.
+                // PropertyType is read by reflection where the runtime exposes it (round-19
+                // F19-QA-01 follow-up; the reflection read keeps the segment independent of
+                // the attribute's concrete shape).
                 var propertyType = content.GetType().GetProperty("PropertyType")?.GetValue(content) as Type;
                 parts.Add(propertyType is not null ? $"ContentProperty({TypeName(propertyType)})" : "ContentProperty(unnamed)");
             }
@@ -640,7 +642,7 @@ public class PublicApiSnapshotTests
         foreach (var state in type.GetCustomAttributes<System.Windows.TemplateVisualStateAttribute>(inherit: false))
         {
             // GroupName is read by reflection where the runtime exposes it (same pattern as
-            // ContentProperty.PropertyType on net48 above).
+            // the ContentProperty.PropertyType reflection read above).
             var group = state.GetType().GetProperty("GroupName")?.GetValue(state) as string;
             parts.Add(group is not null
                 ? $"TemplateVisualState(\"{state.Name}\", \"{group}\")"

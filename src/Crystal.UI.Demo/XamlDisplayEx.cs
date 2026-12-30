@@ -178,7 +178,10 @@ namespace Crystal.UI.Demo
             }
             else if (e.Parameter is string rawXaml && !string.IsNullOrEmpty(rawXaml))
             {
-                TrySetClipboardText(rawXaml);
+                // Round-22 F22-UXW-06: the raw-string branch reports failure like
+                // the display branch above (sender is the invoking element here).
+                if (!TrySetClipboardText(rawXaml) && sender is FrameworkElement owner)
+                    TriggerCopyFailedVisualFeedback(owner);
                 e.Handled = true;
             }
         }
@@ -270,6 +273,11 @@ namespace Crystal.UI.Demo
                         break;
 
                     case string text when !string.IsNullOrEmpty(text):
+                        // Round-22 F22-UXW-06: this branch has no invoking element to
+                        // attach the failure tooltip to, so a failed copy still cannot
+                        // show the copied feedback - CopyFromDisplay's display path
+                        // remains the reporting route; the silent result is accepted
+                        // here because TriggerCopyFailedVisualFeedback needs an owner.
                         TrySetClipboardText(text);
                         break;
                 }

@@ -186,7 +186,15 @@
          switch (MotionDurations.ReducedMotionRefreshed) reaches their storyboards.
          Do not add new DynamicResource motion references elsewhere. Crystal.Radius.* is likewise
          DynamicResource-only in templates (round-18 F18-DSGN-03): CrystalTheme scales radius
-         values at runtime, so a StaticResource reference would freeze the load-time value. -->
+         values at runtime, so a StaticResource reference would freeze the load-time value.
+         Code-driven pacing constants stay outside Crystal.Motion.* by design (round-22
+         F22-UXW-07): the DrawerHost open/close/shadow field defaults (the theme setters
+         override them via DynamicResource), the Actionbar open/close defaults, the
+         ToolTipAssist 200/150 ms fallbacks, the Snackbar and ProgressBarAssist DP
+         defaults, and the TreeItemsCollapseDecorator/PopupBox fallbacks passed to
+         MotionDurations.Get (the token wins when present; the differing fallback values
+         are deliberate pacing asymmetries). Semantic non-animation times (snackbar
+         auto-dismiss and hover-pause floors, timer ticks) are likewise not motion tokens. -->
     <Duration x:Key="Crystal.Motion.Instant">0:0:0.08</Duration>
     <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>
     <Duration x:Key="Crystal.Motion.Normal">0:0:0.2</Duration>

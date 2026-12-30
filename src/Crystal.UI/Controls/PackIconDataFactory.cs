@@ -304,7 +304,7 @@ namespace Crystal.UI.Controls
             return transform;
         }
 
-        #region Lightweight JSON Object Parser over the buffered resource text (Zero-Dependency for net48 + net8.0)
+        #region Lightweight JSON Object Parser over the buffered resource text (zero-dependency)
 
         // Case-insensitive name -> kind map (round-12 F12-PERF-05): the index keys are enum
         // names, so a dictionary lookup replaces a per-key Enum.TryParse over ~1500 entries.
@@ -558,7 +558,7 @@ namespace Crystal.UI.Controls
             }
         }
 
-        #endregion Lightweight Streaming JSON Object Parser (Zero-Dependency for net48 + net8.0)
+        #endregion Lightweight Streaming JSON Object Parser (zero-dependency)
     }
 
     /// <summary>

@@ -4,9 +4,10 @@
        every template .cs file is linked, including the Revit-API-facing ones (PluginApplication,
        ClashPaneProvider, ClashSearchHandler, PaneIds, RevitThemeSync, ShowClashPaneCommand,
        NetFrameworkShims), against the same reference-only Nice3point Revit API packages and version
-       the template itself uses for the net8/net10 variants (round-19 F19-OPS-07). That keeps the
-       template golden tests rendering the views (net8), the ViewModel tests executing on the net8
-       and net10 legs, and CodeQL analyzing the Revit-facing code instead of skipping it. -->
+       the template itself uses for its default variant (2025.4.60; the revit2027 variant's 2027.4.0
+       API surface is not compiled here, an accepted coverage limit recorded in round-22 F22-ARCH-04).
+       That keeps the template golden tests rendering the views, the ViewModel tests executing on
+       the single net10.0-windows leg, and CodeQL analyzing the Revit-facing code instead of skipping it. -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -24,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Same reference-only Revit API packages and version as the template's net8/net10 variants. -->
+    <!-- Same reference-only Revit API packages and version as the template's default variant. -->
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
   </ItemGroup>

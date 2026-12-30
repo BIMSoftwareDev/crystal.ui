@@ -38,7 +38,7 @@ internal static class VisualTestHost
     /// fraction alone lets a global tint shift at or below <see cref="ChannelNoiseThreshold"/>
     /// (or a broad-area recolor) pass everywhere, so the mean deviation is gated too.
     /// Calibrated 2026-12-28 from CI actuals: the worst observed golden mean was 0.083
-    /// (net48 scenes against the net8 baselines); 0.5 keeps a wide margin over runner
+    /// (the worst scene golden in that harvest); 0.5 keeps a wide margin over runner
     /// anti-aliasing variance while a uniform delta-4 tint (mean 4.0) fails loudly.
     /// </summary>
     public const double MaxMeanDelta = 0.5;
@@ -49,7 +49,7 @@ internal static class VisualTestHost
     /// <summary>
     /// Allowed fraction of high-delta pixels (round-20 F20-QA-02). Calibrated 2026-12-28
     /// from CI actuals over every committed golden: worst observed fractions were 0.00072
-    /// (net8 views/samples) and 0.00059 (net48 scenes); 0.001 keeps roughly a third of
+    /// (views/samples) and 0.00059 (scenes); 0.001 keeps roughly a third of
     /// headroom over runner variance while a small control recolored outright trips it.
     /// </summary>
     public const double HighDeltaFraction = 0.001;

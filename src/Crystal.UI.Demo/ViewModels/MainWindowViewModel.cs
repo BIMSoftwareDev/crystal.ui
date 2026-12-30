@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Prism.Commands;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -30,6 +31,14 @@ namespace Crystal.UI.Demo.ViewModels
                 .. GenerateDemoItems(),
             ];
 
+            // Round-22 F22-UXW-04: a filtered view over the catalogue for the drawer
+            // filter box, and the drawer starts open on first run (no saved settings
+            // file yet) so the catalogue is discoverable without guessing the toggle.
+            FilteredDemoItems = System.Windows.Data.CollectionViewSource.GetDefaultView(DemoItems);
+            FilteredDemoItems.Filter = item => string.IsNullOrWhiteSpace(FilterText)
+                || (item as DemoItem)?.Title?.Contains(FilterText!, StringComparison.OrdinalIgnoreCase) == true;
+            _isDrawerOpen = !File.Exists(SettingsFilePath);
+
             HomeCommand = new DelegateCommand(() => SelectedIndex = 0);
             MovePrevCommand = new DelegateCommand(() => SelectedIndex--, () => SelectedIndex > 0);
             MoveNextCommand = new DelegateCommand(() => SelectedIndex++, () => SelectedIndex < DemoItems.Count - 1);
@@ -49,12 +58,32 @@ namespace Crystal.UI.Demo.ViewModels
         private readonly IServiceProvider _services;
         private DemoItem? _selectedItem;
         private int _selectedIndex;
+        private string? _filterText;
+        private bool _isDrawerOpen;
 
         #endregion Fields
 
         #region Properties
 
         public ObservableCollection<DemoItem> DemoItems { get; }
+
+        public ICollectionView FilteredDemoItems { get; }
+
+        public string? FilterText
+        {
+            get => _filterText;
+            set
+            {
+                if (SetProperty(ref _filterText, value))
+                    FilteredDemoItems.Refresh();
+            }
+        }
+
+        public bool IsDrawerOpen
+        {
+            get => _isDrawerOpen;
+            set => SetProperty(ref _isDrawerOpen, value);
+        }
 
         public DemoItem? SelectedItem
         {

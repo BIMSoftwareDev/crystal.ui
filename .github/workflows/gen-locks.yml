@@ -1,6 +1,6 @@
 name: Regenerate package lock files (manual)
 
-# The committed packages.lock.json files are generated on windows-latest (the CI restore graph);
+# The committed packages.lock.json files are generated on windows-2025 (the CI restore graph);
 # a lock generated on Linux does not match it (NU1004 under --locked-mode). Run this workflow,
 # download the committed-locks-audit artifact and commit the files over the existing ones.
 on:
@@ -22,9 +22,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 10.0.x
 
       - name: Restore (writes packages.lock.json next to every project)
         shell: pwsh

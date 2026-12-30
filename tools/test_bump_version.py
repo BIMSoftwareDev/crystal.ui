@@ -721,6 +721,19 @@ class ThemeValueAndErrataTests(unittest.TestCase):
     def test_errata_scope_unrestricted_from_2x(self):
         self.assertTrue(bv._errata_may_carry(True, 2))
 
+    def test_breaking_step_gate(self):
+        # Round-22 F22-ARCH-02: a breaking diff on a 2.x MINOR or PATCH train fails
+        # even with a ### Breaking heading; only a MAJOR step may carry it (1.x errata
+        # semantics stay with _errata_may_carry above).
+        self.assertIsNotNone(bv._breaking_step_problem(True, "minor", 2, ["removed member"], [], "v2.2.0", "2.3.0"))
+        self.assertIsNotNone(bv._breaking_step_problem(True, "patch", 2, [], ["Crystal.Brush.Old"], "v2.2.0", "2.2.1"))
+        self.assertIsNone(bv._breaking_step_problem(True, "major", 2, ["removed member"], [], "v2.2.0", "3.0.0"))
+        self.assertIsNone(bv._breaking_step_problem(False, "minor", 2, [], [], "v2.2.0", "2.3.0"))
+        self.assertIsNone(bv._breaking_step_problem(True, "minor", 1, ["removed member"], [], "v1.44.0", "1.45.0"))
+        problem = bv._breaking_step_problem(True, "patch", 2, [], ["Crystal.Brush.Old"], "v2.2.0", "2.2.1")
+        self.assertIn("requires a MAJOR step", problem)
+        self.assertIn("Crystal.Brush.Old", problem)
+
     def test_theme_value_change_changes_fingerprint(self):
         ns = 'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'
         old = bv._theme_key_fingerprints(f'<SolidColorBrush {ns} x:Key="Crystal.Brush.X">#FFFFFF</SolidColorBrush>')

@@ -29,6 +29,26 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 - Narrow width beyond the Input view (narrow rendering covers Input Light+Dark at 480 px since round-22 22-G; the 144 dpi disabled/error scenes landed with the same slice).
 - Single-leg goldens since 2.0.0: the root baseline folders hold the net10.0-windows actuals (25 scene + 85 non-scene), and a baseline refresh harvests actuals from the net10 leg only.
 
+### Snapshot-only triage (round-22 F22-ARCH-06)
+
+The 158 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 99 other shape-only types (enums, records, DTOs and options) where the snapshot is the right guard, against 45 behavioural candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 158 now (63% of the 251 exported types); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
+
+Behavioural candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToElementVerticalAlignmentConverter`
+`CornerRadiusOffsetConverter` `CrystalTabControl` `CrystalTabControlAutomationPeer`
+`CrystalWindowBannerOptions` `CrystalWindowCommands` `CrystalWindowCommandsItem`
+`DataGridValueToVisibilityConverter` `DialogClosedEventHandler` `DialogClosingEventHandler`
+`DialogHostControlOptions` `DialogHostOpenDialogCommandDataContextSource` `DialogLevelType`
+`DialogOpenedEventHandler` `DialogSession` `ElevationMarginConverter` `ElevationRadiusConverter`
+`ExpanderHeaderCornerRadiusConverter` `FirstValidationErrorConverter` `GroupBoxAssist`
+`GroupBoxHeaderCornerRadiusConverter` `IModalHost` `ISnackbarMessageQueue`
+`InverseBooleanToVisibilityConverter` `ListViewAssist` `ListViewItemAssist`
+`ObjectNotNullOrEmptyToVisibilityConverter` `OverscrollBehavior` `PasswordBoxAssist`
+`PopupShadowOffsetConverter` `ResizeGripAssist` `ScrollBarAssist`
+`ScrollBarThumbThicknessConverter` `ScrollViewerAssist` `SnackbarMessageTypeConverter`
+`TextBlockAssist` `TextVisibilityConverter` `ToolTipMaxWidthResolverConverter`
+`ToolTipObjectResolverConverter` `TransitionAssist` `TreeItemsCollapseDecorator` `ValidationAssist`
+`VerticalAlignmentConverter`.
+
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
 AcceptButtonType
 ActionbarAutomationPeer

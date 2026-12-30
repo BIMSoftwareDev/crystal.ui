@@ -253,7 +253,7 @@ There are no breaking API changes in 1.x; the public API is guarded by the snaps
       template sources. Regenerate the same variant to a scratch folder, diff the template files and
       port deliberately (see "Upgrading a generated plugin" in [REVIT-PLUGIN.md](REVIT-PLUGIN.md));
       keep your pane GUID, `.addin` names and collect edits.
-- [ ] Run `dotnet build` (net48, net8.0-windows and net10.0-windows) and `dotnet test` on your own projects.
+- [ ] Run `dotnet build` (net10.0-windows) and `dotnet test` on your own projects.
 - [ ] Check the dark theme: overlays, destructive text (`Destructive.Text`), `Destructive` buttons.
 - [ ] If you overrode brushes via `CompanyTheme` — extend it with the new tokens
       (`Destructive.Text`, `Overlay`) and check the pairs against WCAG AA (the shipped-palette audit is `tools/contrast_audit.py`).

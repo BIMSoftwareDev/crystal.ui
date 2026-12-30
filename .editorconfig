@@ -28,6 +28,11 @@ dotnet_diagnostic.CA1416.severity = none
 dotnet_diagnostic.CA1822.severity = suggestion
 dotnet_diagnostic.VSTHRD100.severity = error
 
+# Library sources use block-scoped namespaces (the overwhelming majority convention at the
+# round-22 census); test projects use file-scoped. Stated, not mass-reformatted (F22-CON-06).
+[src/Crystal.UI/**/*.cs]
+csharp_style_namespace_declarations = block_namespace:warning
+
 [*.{cs,vb}]
 dotnet_style_qualification_for_field = false:silent
 dotnet_style_qualification_for_property = false:silent

@@ -23,7 +23,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  # Parallel shape (post-round-11 testing pass): the build checks, the three per-TFM test legs,
+  # Parallel shape (post-round-11 testing pass): the build checks, the single net10 test leg,
   # the gates over their trx artifacts and the template smoke run as independent jobs; the
   # 'Build and test (Windows)' aggregator at the bottom keeps the required status-check context.
   build:
@@ -197,7 +197,7 @@ jobs:
       - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       # Locked restore plus the same trx/counters/names gate as the Windows Build job
       # (F13-QA-01/F13-OPS-06): a bare run could exit 0 having executed nothing (or with a
       # skipped case) and the aggregator would still read this leg as proof it ran off-Windows.
@@ -1393,9 +1393,9 @@ jobs:
           )
           $generatedList = @($generatedList | Group-Object { "$($_.id)@$($_.version)" } | ForEach-Object { $_.Group[0] })
           if ($revitVersions.Count -ne 2) { throw "SBOM: template csproj defines $($revitVersions.Count) RevitApiVersion value(s) - expected exactly 2 (2025/2027 pins; update this shape pin deliberately when the template matrix changes, round-18 F18-OPS-03)" }
-          if ($generatedList.Count -ne 4) { throw "SBOM: derived generated dependency list has $($generatedList.Count) entr(ies) - expected exactly 4 (Nice3point.Revit.Api.RevitAPI and .RevitAPIUI x 3 RevitApiVersions + System.Text.Json; template derivation drifted, round-18 F18-OPS-03)" }
+          if ($generatedList.Count -ne 4) { throw "SBOM: derived generated dependency list has $($generatedList.Count) entr(ies) - expected exactly 4 (Nice3point.Revit.Api.RevitAPI and .RevitAPIUI x 2 RevitApiVersions; template derivation drifted, round-18 F18-OPS-03, round-22 F22-CON-04)" }
           $generatedIds = @($generatedList | ForEach-Object { [string]$_.id } | Select-Object -Unique | Sort-Object)
-          if (($generatedIds -join ',') -ne 'Nice3point.Revit.Api.RevitAPI,Nice3point.Revit.Api.RevitAPIUI') { throw "SBOM: derived generated dependency id set is [$($generatedIds -join ', ')] - expected Nice3point.Revit.Api.RevitAPI, Nice3point.Revit.Api.RevitAPIUI, System.Text.Json (round-18 F18-OPS-03)" }
+          if (($generatedIds -join ',') -ne 'Nice3point.Revit.Api.RevitAPI,Nice3point.Revit.Api.RevitAPIUI') { throw "SBOM: derived generated dependency id set is [$($generatedIds -join ', ')] - expected Nice3point.Revit.Api.RevitAPI, Nice3point.Revit.Api.RevitAPIUI (round-18 F18-OPS-03, round-22 F22-CON-04)" }
           foreach ($generatedEntry in $generatedList) {
             if (([string]$generatedEntry.version) -notmatch '^\d+\.\d+\.\d+$') { throw "SBOM: derived generated dependency $($generatedEntry.id) resolved to malformed version '$($generatedEntry.version)' - refusing to attest it" }
           }
@@ -1624,8 +1624,8 @@ jobs:
           persist-credentials: false
 
       # This job only runs `dotnet nuget push`, so it pins the SDK through global.json
-      # like pack-build instead of floating 8.0.x/10.0.x (round-18 F18-OPS-05). The
-      # non-release test legs float both SDKs deliberately (dual-SDK coverage).
+      # like pack-build instead of floating a version (round-18 F18-OPS-05); every leg
+      # installs 10.0.x only (round-22 F22-OPS-02/F22-OPS-06).
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:

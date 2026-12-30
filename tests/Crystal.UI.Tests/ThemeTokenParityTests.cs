@@ -567,6 +567,94 @@ public class ThemeTokenParityTests
     }
 
     [Fact]
+    public void High_contrast_window_and_window_text_groups_match_the_documented_table()
+    {
+        // Round-22 F22-DSGN-03: the two largest rows of the HighContrast mapping table
+        // in docs/A11Y-FOCUS.md (Window surfaces, WindowText text) pinned by exact key
+        // group, mirroring the HotTrack/GrayText/WindowFrame/Control assertion above.
+        // A remap between WindowColor and WindowTextColor in HighContrast.xaml now
+        // fails here instead of silently falsifying the documented rows.
+        var highContrast = Colors("Schemes/HighContrast.xaml");
+
+        string[] Group(string systemColor) => highContrast
+            .Where(pair => pair.Value == "{x:Static SystemColors." + systemColor + "Color}")
+            .Select(pair => pair.Key)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Actionbar",
+            "Crystal.Brush.Background",
+            "Crystal.Brush.Background.Inset",
+            "Crystal.Brush.Banner",
+            "Crystal.Brush.Banner.Done.Subtle",
+            "Crystal.Brush.Banner.Error.Subtle",
+            "Crystal.Brush.Banner.Info.Subtle",
+            "Crystal.Brush.Banner.Outline",
+            "Crystal.Brush.Banner.Success.Subtle",
+            "Crystal.Brush.Banner.Warning.Subtle",
+            "Crystal.Brush.Card",
+            "Crystal.Brush.Destructive.Subtle",
+            "Crystal.Brush.Done.Subtle",
+            "Crystal.Brush.Header",
+            "Crystal.Brush.Muted",
+            "Crystal.Brush.Popover",
+            "Crystal.Brush.ScrollBar.Track",
+            "Crystal.Brush.Secondary",
+            "Crystal.Brush.Sidebar",
+            "Crystal.Brush.Success.Subtle",
+            "Crystal.Brush.Tag.Coral.Subtle",
+            "Crystal.Brush.Tag.Destructive.Subtle",
+            "Crystal.Brush.Tag.Done.Subtle",
+            "Crystal.Brush.Tag.Orange.Subtle",
+            "Crystal.Brush.Tag.Outline",
+            "Crystal.Brush.Tag.Pink.Subtle",
+            "Crystal.Brush.Tag.Primary.Subtle",
+            "Crystal.Brush.Tag.Subtle",
+            "Crystal.Brush.Tag.Success.Subtle",
+            "Crystal.Brush.Tag.Warning.Subtle",
+            "Crystal.Brush.ToolTip",
+            "Crystal.Brush.ToolTip.Kbd",
+            "Crystal.Brush.Warning.Subtle",
+        }, Group("Window"));
+
+        Assert.Equal(new[]
+        {
+            "Crystal.Brush.Actionbar.Foreground",
+            "Crystal.Brush.Banner.Done.Inverted.Icon",
+            "Crystal.Brush.Banner.Error.Inverted.Icon",
+            "Crystal.Brush.Banner.Foreground",
+            "Crystal.Brush.Banner.Info.Inverted.Icon",
+            "Crystal.Brush.Banner.Inverted.Icon",
+            "Crystal.Brush.Banner.Success.Inverted.Icon",
+            "Crystal.Brush.Banner.Warning.Inverted.Icon",
+            "Crystal.Brush.Card.Foreground",
+            "Crystal.Brush.Chart.3",
+            "Crystal.Brush.Foreground",
+            "Crystal.Brush.Palette.Neutral.10",
+            "Crystal.Brush.Palette.Neutral.11",
+            "Crystal.Brush.Palette.Neutral.6",
+            "Crystal.Brush.Palette.Neutral.8",
+            "Crystal.Brush.Popover.Foreground",
+            "Crystal.Brush.Secondary.Foreground",
+            "Crystal.Brush.Sidebar.Foreground",
+            "Crystal.Brush.Tag.Coral.Foreground",
+            "Crystal.Brush.Tag.Destructive.Foreground",
+            "Crystal.Brush.Tag.Done.Foreground",
+            "Crystal.Brush.Tag.Orange.Foreground",
+            "Crystal.Brush.Tag.Outline.Foreground",
+            "Crystal.Brush.Tag.Pink.Foreground",
+            "Crystal.Brush.Tag.Primary.Foreground",
+            "Crystal.Brush.Tag.Subtle.Foreground",
+            "Crystal.Brush.Tag.Success.Foreground",
+            "Crystal.Brush.Tag.Warning.Foreground",
+            "Crystal.Brush.ToolTip.Foreground",
+            "Crystal.Brush.ToolTip.Kbd.Foreground",
+        }, Group("WindowText"));
+    }
+
+    [Fact]
     public void Resolved_brushes_across_all_theme_files_keep_the_light_dark_identical_set_and_high_contrast_diverges()
     {
         // Round-21 F21-QA-11: the resolved-parity pin widened from the two scheme

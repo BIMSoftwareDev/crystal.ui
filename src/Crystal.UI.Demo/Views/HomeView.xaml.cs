@@ -51,6 +51,15 @@ namespace Crystal.UI.Demo.Views
         private void ShowDemoFeedback(string message)
             => (Window.GetWindow(this) as CrystalWindow)?.ShowSnackbar(message);
 
+        // Round-22 F22-UXW-04: the landing page links into the catalogue by opening
+        // the shell drawer (the toggle is the drawer's single open-state owner).
+        private void OnBrowseComponentsClick(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is MainWindow window &&
+                window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton toggle)
+                toggle.IsChecked = true;
+        }
+
         private void OnOpenGitHubClick(object sender, RoutedEventArgs e)
         {
             try

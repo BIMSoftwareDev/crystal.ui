@@ -164,7 +164,7 @@ namespace Crystal.UI.Controls
 
         /// <summary>
         /// Service property for the thumb expansion animation progress (0..1).
-        /// Public so PropertyPath resolves correctly in a Storyboard on net48/net8.
+        /// Public so PropertyPath resolves correctly in a Storyboard on the single net10.0-windows target.
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public static readonly DependencyProperty ExpandProgressProperty =

@@ -210,7 +210,7 @@ Human-owned items (not slices):
 
 ## 5. Ship log
 
-- **23-A Governance for the next MINOR** — pending
+- **23-A Governance for the next MINOR** — shipped 2026-12-30 as PATCH 2.2.4: slice `67e39d3` (dated pause-decision gate `_pause_decision_ok` + wiring for re-forgiven MINOR trains from 2.3.0, classifier fixture decision line, suite 97 -> 98, F23-PM-01; flaky-renewal staging in RELEASE.md step 3, F23-PM-02 decision half; PATCH justification stems throw/reject/set-time, F23-PM-06), Release `7f92326`, tag `v2.2.4` at `7f92326` (tag run 52780823215 FULL, exactly 4 assets, SBOM 13 components / 4 Nice3point purls spot-checked); slice CI 52779474786 and release CI 52780119760 FULL green. The decision itself remains the owner's at train time (H3): this slice records and enforces the dated artifact, not its outcome.
 - **23-B PERF tail visibility + SetTheme budget** — pending
 - **23-C QA machinery hardening** — pending
 - **23-D Fresh-process cold-start probe** — pending

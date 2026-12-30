@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for tools/harvest_ci.py (round-22 F22-QA-09)."""
+"""Unit tests for tools/harvest_ci.py (round-22 F22-QA-09, round-23 F23-QA-04)."""
 
 import contextlib
 import importlib.util
@@ -73,6 +73,13 @@ class SnapshotTests(unittest.TestCase):
             want.write_text("x", encoding="utf-8")
             self.assertEqual(want, harvest.find_snapshot_actual(root))
 
+    def test_find_snapshot_actual_ignores_non_net10_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "a").mkdir()
+            (root / "a" / "PublicApi.snapshot.actual-net8.txt").write_text("x", encoding="utf-8")
+            self.assertIsNone(harvest.find_snapshot_actual(root))
+
 
 class MainTests(unittest.TestCase):
     def _fixture(self, root):
@@ -93,7 +100,9 @@ class MainTests(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--run", "42"])
-            self.assertEqual(0, code)
+            # Round-23 F23-QA-04: a pin diff in check mode exits 2 (was 0).
+            self.assertEqual(2, code)
+            self.assertIn("rerun with --write-names", out.getvalue())
             text = out.getvalue()
             self.assertIn("net10: actual=2 pinned=1 added=1 removed=0", text)
             self.assertIn("+ Zeta.Test", text)
@@ -106,12 +115,38 @@ class MainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             artifacts = self._fixture(root)
+            # Round-23 F23-QA-04: --write-names requires a LogicTests TRX.
+            write_trx(artifacts / "test-results-logic" / "test-results-logic.trx")
+            (root / ".github" / "test-names" / "test-results-logic.txt").write_text("Alpha.Test\nZeta.Test\n", encoding="utf-8")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names"])
             self.assertEqual(0, code)
             self.assertEqual("Alpha.Test\nZeta.Test\n",
                              (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+
+    def test_main_write_names_without_logic_trx_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names"])
+            self.assertEqual(2, code)
+            self.assertIn("needs a LogicTests TRX", out.getvalue())
+            # Fail-closed before any write: the net10 pin is untouched.
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+
+    def test_main_copy_goldens_missing_actuals_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--copy-goldens"])
+            self.assertEqual(2, code)
+            self.assertIn("no actual-goldens", out.getvalue())
 
     def test_main_missing_trx_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,6 +155,24 @@ class MainTests(unittest.TestCase):
                 code = harvest.main(["--artifacts", tmp, "--repo-root", tmp])
             self.assertEqual(2, code)
             self.assertIn("no TRX", out.getvalue())
+
+
+class GoldenCopyTests(unittest.TestCase):
+    def test_copy_goldens_copies_baselines_and_docs_parity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            golden = artifacts / "actual-goldens" / "views" / "home.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity.parent.mkdir(parents=True)
+            parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            copied = harvest.copy_goldens(artifacts, out_root, root)
+            self.assertEqual(b"PNGDATA", (out_root / "views" / "home.png").read_bytes())
+            self.assertEqual(b"PNGDATA", (root / "docs" / "1.png").read_bytes())
+            self.assertEqual(2, len(copied))
 
 
 if __name__ == "__main__":

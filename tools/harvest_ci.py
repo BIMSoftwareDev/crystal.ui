@@ -15,7 +15,12 @@ literal locations. This script does the mechanical half and prints the rest:
   --copy-snapshot, copy it over the committed snapshot with CRLF normalized to
   LF and the destination's BOM presence kept;
 - with --write-names, rewrite the pinned name lists (sorted, LF, trailing
-  newline). Without it nothing in the repo is touched.
+  newline); --write-names without a LogicTests TRX fails instead of leaving
+  the logic leg silently stale. Without it nothing in the repo is touched,
+  and a pin diff exits 2;
+- with --copy-goldens, copy actual-goldens PNGs over the committed
+  VisualBaselines and sync the README screenshot copies from the refreshed
+  baselines (pairs parsed from ReadmeScreenshotParityTests).
 
 Usage:
     python3 tools/harvest_ci.py --run 52704057470 --download
@@ -75,12 +80,10 @@ def ci_total(ci_text, leg):
 
 
 def find_snapshot_actual(artifacts_dir):
-    artifacts_dir = Path(artifacts_dir)
-    preferred = sorted(artifacts_dir.rglob(SNAPSHOT_NAME))
-    if preferred:
-        return preferred[0]
-    generic = sorted(artifacts_dir.rglob("PublicApi.snapshot.actual-*.txt"))
-    return generic[0] if generic else None
+    # Round-23 F23-QA-04: the net10 name only - a non-net10 actual is a stale-leg
+    # artifact and must never be harvested over the committed snapshot.
+    preferred = sorted(Path(artifacts_dir).rglob(SNAPSHOT_NAME))
+    return preferred[0] if preferred else None
 
 
 def copy_snapshot(source, dest):
@@ -124,6 +127,38 @@ def download_leg(run, artifacts_dir, repo):
     subprocess.run(command, check=True)
 
 
+def read_parity_pairs(repo_root):
+    """(docs image, golden baseline) pairs parsed from ReadmeScreenshotParityTests."""
+    path = Path(repo_root) / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8-sig")
+    return re.findall(r'\("((?:docs|tests)/[^"]+)",\s*"((?:docs|tests)/[^"]+)"\)', text)
+
+
+def copy_goldens(artifacts_dir, goldens_out, repo_root):
+    """Copy actual-goldens PNGs over the committed baselines, then sync the README
+    screenshot copies from the refreshed baselines (round-23 F23-QA-04)."""
+    source_root = Path(artifacts_dir) / "actual-goldens"
+    dest_root = Path(goldens_out)
+    copied = []
+    for source in sorted(source_root.rglob("*.png")):
+        dest = dest_root / source.relative_to(source_root)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(source.read_bytes())
+        copied.append(dest)
+    prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
+    for doc_rel, golden_rel in read_parity_pairs(repo_root):
+        rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
+        source = dest_root / rel
+        if source.is_file():
+            dest = Path(repo_root) / doc_rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(source.read_bytes())
+            copied.append(dest)
+    return copied
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", help="CI run id (required with --download; printed for the PERF re-record hint)")
@@ -141,6 +176,10 @@ def main(argv=None):
                         help="copy the found snapshot actual over the committed snapshot")
     parser.add_argument("--snapshot-out",
                         help="snapshot destination (default: <repo-root>/tests/Crystal.UI.Tests/PublicApi.snapshot.txt)")
+    parser.add_argument("--copy-goldens", action="store_true",
+                        help="copy actual-goldens PNGs over the committed VisualBaselines and sync the README screenshot copies")
+    parser.add_argument("--goldens-out",
+                        help="baselines destination (default: <repo-root>/tests/Crystal.UI.Tests/VisualBaselines)")
     args = parser.parse_args(argv)
     out = sys.stdout
     artifacts = Path(args.artifacts)
@@ -161,18 +200,25 @@ def main(argv=None):
     except (ET.ParseError, OSError) as ex:
         out.write(f"error: cannot parse {trx}: {ex}\n")
         return 2
-    report_leg("net10", actual, root / ".github" / "test-names" / "test-results-net10.txt",
-               root / ".github" / "workflows" / "ci.yml", args.write_names, out)
-
     logic_trx = Path(args.logic_trx) if args.logic_trx else find_trx(artifacts, "logic")
+    if args.write_names and logic_trx is None:
+        out.write("error: --write-names needs a LogicTests TRX (--logic-trx or "
+                  f"{artifacts / 'test-results-logic'}) - the logic leg would silently stay stale "
+                  "(round-23 F23-QA-04)\n")
+        return 2
+    _added, _removed = report_leg("net10", actual, root / ".github" / "test-names" / "test-results-net10.txt",
+               root / ".github" / "workflows" / "ci.yml", args.write_names, out)
+    diffs = bool(_added or _removed)
+
     if logic_trx is not None:
         try:
             logic_actual = extract_test_names(logic_trx)
         except (ET.ParseError, OSError) as ex:
             out.write(f"error: cannot parse {logic_trx}: {ex}\n")
             return 2
-        report_leg("logic", logic_actual, root / ".github" / "test-names" / "test-results-logic.txt",
+        _ladded, _lremoved = report_leg("logic", logic_actual, root / ".github" / "test-names" / "test-results-logic.txt",
                    root / ".github" / "workflows" / "ci.yml", args.write_names, out)
+        diffs = diffs or bool(_ladded or _lremoved)
 
     snapshot = find_snapshot_actual(artifacts)
     if snapshot is not None:
@@ -183,9 +229,22 @@ def main(argv=None):
             had_bom = copy_snapshot(snapshot, dest)
             out.write(f"  copied to {dest} (BOM kept: {had_bom})\n")
 
+    if args.copy_goldens:
+        if not (artifacts / "actual-goldens").is_dir():
+            out.write(f"error: no actual-goldens under {artifacts} - --copy-goldens needs the downloaded net10 artifact\n")
+            return 2
+        dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+        copied = copy_goldens(artifacts, dest_root, root)
+        for dest in copied:
+            out.write(f"  golden copied to {dest}\n")
+        out.write(f"goldens: copied={len(copied)}\n")
+
     if args.run:
         out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {args.run} "
                   f"--artifacts {artifacts}\n")
+    if diffs and not args.write_names:
+        out.write("error: pinned name lists differ from the TRX sets - rerun with --write-names to rewrite them deliberately (round-23 F23-QA-04)\n")
+        return 2
     return 0
 
 

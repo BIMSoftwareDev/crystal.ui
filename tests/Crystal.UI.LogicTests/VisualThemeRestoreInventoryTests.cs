@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Xunit;
 
 namespace Crystal.UI.LogicTests;
 
 /// <summary>Round-22 F22-QA-10: a visual golden file that applies a theme must restore
 /// it in a finally block (SetTheme(initial)), so a forgotten restore cannot
-/// misattribute later golden failures to the wrong theme. The definition site
+/// misattribute later golden failures to the wrong theme. Round-23 F23-QA-06 strengthens
+/// the check from two file-wide substrings to brace tracking: the restore must sit inside
+/// a finally block of the comment/string-stripped text. The definition site
 /// (VisualTestHost.UseTheme) and the scene builder (DemoViewScene.Build, whose callers
 /// restore) are the two pinned exclusions; they must stay present so a rename cannot
 /// silently drop a file out of the inventory.</summary>
@@ -38,18 +41,281 @@ public sealed class VisualThemeRestoreInventoryTests
                 continue;
 
             themed++;
-            if (!text.Contains("finally") || !text.Contains("SetTheme(initial)"))
+            if (!RestoresThemeInFinally(text))
                 offenders.Add(name);
         }
 
         Assert.True(themed >= 5,
             $"Theme-restore scan enumerated only {themed} themed visual files - an emptied or moved tree must fail loud, not pass vacuously (round-22 F22-QA-10)");
         Assert.True(offenders.Count == 0,
-            "Visual files apply a theme without a finally SetTheme(initial) restore: " + string.Join(", ", offenders));
+            "Visual files apply a theme without a SetTheme(initial) restore inside a finally block: " + string.Join(", ", offenders));
         foreach (var excluded in ExcludedFiles)
         {
             Assert.Contains(files, f => string.Equals(Path.GetFileName(f), excluded, StringComparison.Ordinal));
         }
+    }
+
+    [Fact]
+    public void Restore_inside_finally_counts()
+        => Assert.True(RestoresThemeInFinally("try { UseTheme(v); } finally { ThemeManager.SetTheme(initial); }"));
+
+    [Fact]
+    public void Restore_outside_finally_does_not_count()
+        => Assert.False(RestoresThemeInFinally("try { ThemeManager.SetTheme(initial); } finally { window.Close(); }"));
+
+    [Fact]
+    public void Restore_inside_a_string_does_not_count()
+        => Assert.False(RestoresThemeInFinally("try { } finally { var s = \"SetTheme(initial)\"; }"));
+
+    /// <summary>True when some finally block (brace-matched over the stripped text)
+    /// contains the restore call. A restore elsewhere in the file, or one that only
+    /// appears inside a comment or string literal, never counts (round-23 F23-QA-06).</summary>
+    internal static bool RestoresThemeInFinally(string source)
+    {
+        var text = StripCommentsAndStrings(source);
+        var index = 0;
+        while (index < text.Length)
+        {
+            var at = text.IndexOf("finally", index, StringComparison.Ordinal);
+            if (at < 0)
+                return false;
+
+            var after = at + "finally".Length;
+            var beforeOk = at == 0 || !(char.IsLetterOrDigit(text[at - 1]) || text[at - 1] == '_');
+            var afterOk = after >= text.Length || !(char.IsLetterOrDigit(text[after]) || text[after] == '_');
+            if (!beforeOk || !afterOk)
+            {
+                index = at + 1;
+                continue;
+            }
+
+            var open = text.IndexOf('{', after);
+            if (open < 0)
+                return false;
+
+            var depth = 0;
+            var end = -1;
+            for (var i = open; i < text.Length; i++)
+            {
+                if (text[i] == '{')
+                    depth++;
+                else if (text[i] == '}' && --depth == 0)
+                {
+                    end = i;
+                    break;
+                }
+            }
+
+            if (end < 0)
+                return false;
+
+            if (text.Substring(open, end - open + 1).Contains("SetTheme(initial)"))
+                return true;
+
+            index = end + 1;
+        }
+
+        return false;
+    }
+
+    // Removes C# comments and string/char literals (replaced by a space, newlines inside
+    // block comments preserved) so braces inside prose or literals cannot disturb the
+    // finally matching. Interpolation holes are tracked so a nested string inside a hole
+    // cannot end the outer literal early; hole contents are dropped with the literal.
+    internal static string StripCommentsAndStrings(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                while (i < text.Length && text[i] != '\n')
+                    i++;
+                result.Append(' ');
+                continue;
+            }
+
+            if (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '*')
+            {
+                i += 2;
+                while (i + 1 < text.Length && !(text[i] == '*' && text[i + 1] == '/'))
+                {
+                    if (text[i] == '\n')
+                        result.Append('\n');
+                    i++;
+                }
+
+                i = Math.Min(i + 2, text.Length);
+                result.Append(' ');
+                continue;
+            }
+
+            var stringEnd = SkipStringLiteral(text, i);
+            if (stringEnd > i)
+            {
+                i = stringEnd;
+                result.Append(' ');
+                continue;
+            }
+
+            if (text[i] == '\'')
+            {
+                var charEnd = SkipCharLiteral(text, i);
+                if (charEnd > i)
+                {
+                    i = charEnd;
+                    result.Append(' ');
+                    continue;
+                }
+            }
+
+            result.Append(text[i]);
+            i++;
+        }
+
+        return result.ToString();
+    }
+
+    // Returns the index just past a string literal starting at i (with optional $/@
+    // prefixes), or -1 when no string starts there. Raw strings are not used in the
+    // scanned corpus and are treated as ordinary quotes.
+    private static int SkipStringLiteral(string text, int i)
+    {
+        var j = i;
+        var dollars = 0;
+        var verbatim = false;
+        while (j < text.Length && j - i < 3 && (text[j] == '$' || text[j] == '@'))
+        {
+            if (text[j] == '@')
+                verbatim = true;
+            else
+                dollars++;
+            j++;
+        }
+
+        if (j >= text.Length || text[j] != '"')
+            return -1;
+
+        j++;
+        var holeDepth = 0;
+        while (j < text.Length)
+        {
+            var c = text[j];
+            if (holeDepth > 0)
+            {
+                if (c == '{')
+                {
+                    holeDepth++;
+                    j++;
+                    continue;
+                }
+
+                if (c == '}')
+                {
+                    holeDepth--;
+                    j++;
+                    continue;
+                }
+
+                var nested = SkipStringLiteral(text, j);
+                if (nested > j)
+                {
+                    j = nested;
+                    continue;
+                }
+
+                if (c == '/' && j + 1 < text.Length && (text[j + 1] == '/' || text[j + 1] == '*'))
+                {
+                    j = SkipComment(text, j);
+                    continue;
+                }
+
+                if (c == '\'')
+                {
+                    var charEnd = SkipCharLiteral(text, j);
+                    if (charEnd > j)
+                    {
+                        j = charEnd;
+                        continue;
+                    }
+                }
+
+                j++;
+                continue;
+            }
+
+            if (!verbatim && c == '\\')
+            {
+                j += 2;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                if (verbatim && j + 1 < text.Length && text[j + 1] == '"')
+                {
+                    j += 2;
+                    continue;
+                }
+
+                return j + 1;
+            }
+
+            if (dollars > 0 && c == '{')
+            {
+                if (j + 1 < text.Length && text[j + 1] == '{')
+                {
+                    j += 2;
+                    continue;
+                }
+
+                holeDepth = 1;
+                j++;
+                continue;
+            }
+
+            j++;
+        }
+
+        return -1;
+    }
+
+    private static int SkipComment(string text, int i)
+    {
+        if (text[i + 1] == '/')
+        {
+            var j = i + 2;
+            while (j < text.Length && text[j] != '\n')
+                j++;
+            return j;
+        }
+
+        var k = i + 2;
+        while (k + 1 < text.Length && !(text[k] == '*' && text[k + 1] == '/'))
+            k++;
+        return Math.Min(k + 2, text.Length);
+    }
+
+    private static int SkipCharLiteral(string text, int i)
+    {
+        var j = i + 1;
+        while (j < text.Length)
+        {
+            if (text[j] == '\\')
+            {
+                j += 2;
+                continue;
+            }
+
+            if (text[j] == '\'')
+                return j + 1;
+            if (text[j] == '\n')
+                return -1;
+            j++;
+        }
+
+        return -1;
     }
 
     private static string RepoRoot()

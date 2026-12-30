@@ -36,7 +36,7 @@ public class CrystalWindowChromeGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -78,7 +78,7 @@ public class CrystalWindowChromeGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try

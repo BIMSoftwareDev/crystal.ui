@@ -11,6 +11,13 @@ namespace Crystal.UI.Demo
         public MainWindow()
         {
             InitializeComponent();
+            // Round-23 F23-QA-02: a closed window detaches its view model from the static
+            // ThemeChanged persistence handler so the process does not accumulate writers.
+            Unloaded += (_, _) =>
+            {
+                if (DataContext is ViewModels.MainWindowViewModel viewModel)
+                    viewModel.DetachThemeChanged();
+            };
         }
 
         private void OnSelectedItemChanged(object sender, DependencyPropertyChangedEventArgs e)

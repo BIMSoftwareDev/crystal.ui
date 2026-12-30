@@ -51,6 +51,12 @@ internal static class StaRunner
         task.GetAwaiter().GetResult();
     }
 
+    /// <summary>Visual-golden entry point (round-23 F23-QA-05): a hung render names its
+    /// test via the timeout instead of hanging the leg. Thirty seconds is generous for a
+    /// golden render; the remaining unit tests keep the unbounded Run.</summary>
+    public static void RunVisual(Action action, [CallerMemberName] string caller = "")
+        => RunWithTimeout(action, TimeSpan.FromSeconds(30), caller);
+
     /// <summary>Pumps the Dispatcher on a wall-clock budget (round-19 F19-QA-03): a pure
     /// frame-count budget elapses in ~0 ms of real time and outruns conditions gated on
     /// timers or Task.Delay, so the deadline is wall-clock (15 s, generous frame cap).</summary>

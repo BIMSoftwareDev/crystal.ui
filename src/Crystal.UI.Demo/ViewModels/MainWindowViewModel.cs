@@ -53,6 +53,11 @@ namespace Crystal.UI.Demo.ViewModels
                 : 0;
         }
 
+        /// <summary>Unsubscribes the theme-changed persistence handler (round-23 F23-QA-02):
+        /// the shell view calls this on unload so a closed window's view model cannot keep
+        /// writing settings for the lifetime of the process.</summary>
+        internal void DetachThemeChanged() => ThemeManager.ThemeChanged -= OnThemeChanged;
+
         #region Fields
 
         private readonly IServiceProvider _services;
@@ -145,7 +150,11 @@ namespace Crystal.UI.Demo.ViewModels
         #endregion Commands
 
         // Round-20 F20-UXW-06: theme + page persistence for the demo shell.
-        private static string SettingsFilePath => Path.Combine(
+        // Test-only settings seam (round-23 F23-QA-02): the shell golden points this at a
+        // temp file so rendering never reads or writes the developer's real demo settings.
+        internal static string? SettingsFilePathOverride { get; set; }
+
+        private static string SettingsFilePath => SettingsFilePathOverride ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Crystal.UI.Demo", "settings.json");
 

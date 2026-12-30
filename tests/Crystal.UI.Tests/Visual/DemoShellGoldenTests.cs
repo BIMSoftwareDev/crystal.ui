@@ -1,5 +1,6 @@
 #if CRYSTAL_GOLDENS
 using System;
+using System.IO;
 using System.Windows;
 using Crystal.UI.Demo;
 using Crystal.UI.Demo.ViewModels;
@@ -31,17 +32,24 @@ public class DemoShellGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
+            ResourceDictionary? genericDictionary = null;
+            // Round-23 F23-QA-02: isolate the demo settings file per fact (temp path) so a
+            // saved theme/page from a real demo run can never override this golden.
+            var settingsDir = Path.Combine(Path.GetTempPath(), "Crystal.UI.Demo.ShellTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(settingsDir);
+            MainWindowViewModel.SettingsFilePathOverride = Path.Combine(settingsDir, "settings.json");
             try
             {
                 XamlDisplay.Init(typeof(HomeView).Assembly);
                 VisualTestHost.UseTheme(new CrystalTheme(variant, includeControls: true));
-                Application.Current!.Resources.MergedDictionaries.Add(new ResourceDictionary
+                genericDictionary = new ResourceDictionary
                 {
                     Source = new Uri("pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml", UriKind.Absolute),
-                });
+                };
+                Application.Current!.Resources.MergedDictionaries.Add(genericDictionary);
 
                 // The App registers MainWindow + MainWindowViewModel in DI; the view model
                 // only uses the provider lazily (ActivatorUtilities creates the pages), so
@@ -53,6 +61,12 @@ public class DemoShellGoldenTests
                     Width = 1160,
                     Height = 900,
                 };
+                // Round-23 F23-QA-02: construction may have applied a saved theme (the temp
+                // seam above makes that impossible today; kept as belt-and-braces) and the
+                // selection is forced to Home deterministically, then asserted below.
+                VisualTestHost.UseTheme(new CrystalTheme(variant, includeControls: true));
+                if (window.DataContext is MainWindowViewModel constructedViewModel && constructedViewModel.DemoItems.Count > 0)
+                    constructedViewModel.SelectedItem = constructedViewModel.DemoItems[0];
                 // Close the drawer before the first render (round-22 F22-UXW-04
                 // first-run-open, then F22-UXW-04 harvest determinism): forcing the
                 // toggle after Show() caught the 250 ms close animation mid-flight
@@ -70,14 +84,13 @@ public class DemoShellGoldenTests
                     // closed (the shell's initial state): an open drawer dims the
                     // content under its overlay (harvest actual check).
                     var viewModel = window.DataContext as MainWindowViewModel;
-                    // The view-model constructor assigns SelectedIndex = 0, which equals
-                    // the backing-field default, so SetProperty never propagates it to
-                    // SelectedItem and the shell starts with no page selected (CI run
-                    // 52711133316 diagnostics: selected and content empty). Select Home
-                    // explicitly when the constructor left the selection empty; a saved
-                    // non-zero index already selected its page and is left alone.
-                    if (viewModel is { SelectedItem: null } && viewModel.DemoItems.Count > 0)
-                        viewModel.SelectedItem = viewModel.DemoItems[0];
+                    // Round-23 F23-QA-02: Home was forced unconditionally after construction
+                    // (the constructor's SelectedIndex = 0 equals the backing-field default,
+                    // so SetProperty never propagated it to SelectedItem, CI run 52711133316);
+                    // assert it instead of trusting a saved or empty selection.
+                    Assert.True(viewModel is not null && viewModel.DemoItems.Count > 0
+                        && ReferenceEquals(viewModel.SelectedItem, viewModel.DemoItems[0]),
+                        $"shell golden must render Home deterministically (selected={viewModel?.SelectedItem?.Name})");
                     _ = viewModel?.SelectedItem?.Content;
                     // The shell opens its drawer on first run (round-22 F22-UXW-04);
                     // the golden pins the closed-drawer shell deterministically.
@@ -110,7 +123,13 @@ public class DemoShellGoldenTests
             }
             finally
             {
+                // Round-23 F23-QA-08: take the demo Generic.xaml back out of the shared
+                // Application resources so later tests in this process do not inherit it.
+                if (genericDictionary is not null)
+                    Application.Current?.Resources.MergedDictionaries.Remove(genericDictionary);
                 ThemeManager.SetTheme(initial);
+                MainWindowViewModel.SettingsFilePathOverride = null;
+                try { Directory.Delete(settingsDir, recursive: true); } catch { }
             }
         });
 

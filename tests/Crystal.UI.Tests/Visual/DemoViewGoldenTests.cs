@@ -23,7 +23,7 @@ public class DemoViewGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -59,7 +59,7 @@ public class DemoViewGoldenTests
 
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -94,7 +94,7 @@ public class DemoViewGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -124,7 +124,7 @@ public class DemoViewGoldenTests
     {
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try

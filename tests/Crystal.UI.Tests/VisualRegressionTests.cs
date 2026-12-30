@@ -77,7 +77,7 @@ public class VisualRegressionTests
 
         byte[]? png = null;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try

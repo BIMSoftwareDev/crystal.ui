@@ -12,7 +12,7 @@ public class StaRunnerTimeoutTests
     public void RunWithTimeout_names_the_timed_out_action()
     {
         var ex = Assert.Throws<TimeoutException>(() =>
-            StaRunner.RunWithTimeout(() => Thread.Sleep(2000), TimeSpan.FromMilliseconds(150)));
+            StaRunner.RunWithTimeout(() => Thread.Sleep(300), TimeSpan.FromMilliseconds(50)));
         Assert.Contains(nameof(RunWithTimeout_names_the_timed_out_action), ex.Message);
     }
 

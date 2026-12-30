@@ -31,4 +31,9 @@
     <Resource Include="resources\GeistMono.ttf" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Round-23 F23-QA-02: the shell golden uses the internal settings seam. -->
+    <InternalsVisibleTo Include="Crystal.UI.Tests" />
+  </ItemGroup>
+
 </Project>

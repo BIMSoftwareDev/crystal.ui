@@ -99,6 +99,27 @@ public class Slice12BControlTests
     }
 
     [Fact]
+    public void Slider_track_repeat_buttons_are_not_tabbable()
+    {
+        StaRunner.Run(() =>
+        {
+            var slider = Realize(new Slider { Minimum = 0, Maximum = 100, Value = 40 });
+
+            var track = slider.Template?.FindName("PART_Track", slider) as Track;
+            Assert.NotNull(track);
+            Assert.NotNull(track!.IncreaseRepeatButton);
+            Assert.NotNull(track.DecreaseRepeatButton);
+            // Round-22 F22-A11Y-04: the transparent track parts carry the same explicit
+            // non-tabbable setters as Crystal.RepeatButton.Transparent in ScrollBar.xaml,
+            // so keyboard users land only on the Slider itself.
+            Assert.False(track.IncreaseRepeatButton!.Focusable);
+            Assert.False(track.IncreaseRepeatButton.IsTabStop);
+            Assert.False(track.DecreaseRepeatButton!.Focusable);
+            Assert.False(track.DecreaseRepeatButton.IsTabStop);
+        });
+    }
+
+    [Fact]
     public void Empty_DataGrid_announces_its_empty_text_across_a_tick_and_restores_it()
     {
         StaRunner.Run(() =>

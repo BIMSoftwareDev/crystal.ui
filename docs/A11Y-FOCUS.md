@@ -69,12 +69,20 @@ they keep the platform look and are not covered by the focus/contrast guards abo
   `IsKeyboardFocused`/`IsKeyboardFocusWithin` trigger.
 - The presence of the `Crystal.Brush.FocusRing*` tokens is checked by `ThemeTokenParityTests` and
   `ThemeResourceReferenceTests`. `tools/contrast_audit.py` audits the text pairs at 4.5:1 (WCAG AA), the
-  non-text pairs (38 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders, rings and
-  focus rings on their surfaces, the scrollbar thumb, the banner icons and the tab indicators)
-  at 3:1 (WCAG 1.4.11), and the state pairs: the text on a translucent hover /
-  pressed overlay is composited over its base surface (`Primary.Foreground` on `Primary.Hover` over
-  `Primary`, `Foreground` on `Hover` over `Card`, …). The `FocusRing*` brushes are opaque; at
-  `Opacity=0.5` the ring measured 2.16:1 in Light and 1.88:1 in Dark, below the 3:1 the audit enforces.
+  non-text pairs (60 pairs in `UI_PAIRS`, `tools/contrast_audit.py`: control borders (`Input`,
+  `Border.Control`), rings and focus rings on their surfaces — Background, Card, Popover, Muted,
+  Sidebar and Background.Inset — including the `FocusRing.Success`/`Warning`/`Destructive`
+  variants on Popover/Muted/Sidebar/Background.Inset, `Input`/`Border.Control` on
+  Muted/Background.Inset/Sidebar, `Link` on Popover/Muted/Background.Inset/Sidebar, the
+  scrollbar thumb, the banner icons and the tab indicators) at 3:1 (WCAG 1.4.11), and the
+  state pairs: the text on a translucent hover / pressed overlay is composited over its base
+  surface (`Primary.Foreground` on `Primary.Hover` over `Primary`, `Foreground` on `Hover` over
+  `Card`, …). `Secondary` as a host surface for input borders and links is out of scope:
+  Dark `Input` on `Secondary` measures 2.81:1 and Dark `Link` on `Secondary` 4.45:1, below the
+  3:1 / 4.5:1 thresholds, so no pair is pinned for `Secondary` and the Dark `Input`/`Link`
+  tokens are deliberately not lightened for it (round-22 F22-A11Y-02). The `FocusRing*` brushes
+  are opaque; historically, at `Opacity=0.5` (no current site carries that opacity) the ring
+  measured 2.16:1 in Light and 1.88:1 in Dark, below the 3:1 the audit enforces.
 
 ## Screen reader name (`AutomationProperties.Name`)
 
@@ -223,8 +231,87 @@ automated part of the checklist is `AccessibilityFocusTests` and `tools/contrast
 
 ### Manual-pass log
 
-Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar`, `Banner` and validation messages (step 1), keyboard reach and the rendered focus ring (step 2), legibility in a real user High Contrast scheme (step 3), text scaling and DPI clipping (step 4) and Magnifier focus following (step 6) — remain scoped to automated verification and are unverified by hand (round-19 F19-A11Y-02, round-21 F21-A11Y-02).
+Until a row exists, the manual claims in this document — Narrator announcement of the `Snackbar`, `Banner` and validation messages (step 1), keyboard reach and the rendered focus ring (step 2), legibility in a real user High Contrast scheme (step 3), text scaling and DPI clipping (step 4), reduced-motion runtime behavior (step 5) and Magnifier focus following (step 6) — remain scoped to automated verification and are unverified by hand (round-19 F19-A11Y-02, round-21 F21-A11Y-02).
 
 | Date | Windows build | Theme | Runner | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| — | not yet run (2026-12-28) | — | — | pending: steps 1–3 on a Windows machine against the demo (human-owned) |
+| — | not yet run (2026-12-28) | — | — | pending: steps 1–6 on a Windows machine against the demo (human-owned) |
+
+### Manual-pass checklist (round-22 F22-A11Y-01)
+
+The steps above are defined by the following concrete items (demo app, Windows 10/11).
+Record per item: pass/fail + what Narrator actually said.
+
+**Step 1 — Narrator (announcements by ear; the score-capping items)**
+
+1. Validation: submit an invalid TextBox, PasswordBox and ComboBox in the demo; each
+   error text is announced once on appear and once on change to a different message;
+   clearing the error is silent; with `ShowValidationError=false` nothing is announced.
+   (Closes the ear-check for F21-A11Y-01.)
+2. Banner: a banner open at first display (demo `BannerView`, default-open) announces
+   its string header/content; a banner toggled closed–open announces again; a banner
+   with element (non-string) header announces or is recorded as the known flip-only
+   limitation.
+3. Snackbar: two queued messages announce separately, in order, including the second
+   message (queue re-activation cycle); dismiss button named.
+4. Window chrome: Tab/Narrator order pin — minimize — maximize/restore — close;
+   pin reads "Pin window" (EN resx `Window.PinName`) with toggle on/off, tooltip
+   "Keep on top"/"Remove from top" follows state; repeat in Russian after a runtime
+   culture switch and confirm the name re-reads after the next toggle (documented
+   freeze), recording both readings.
+5. ComboBox no-results and DataGrid empty state: both the empty and the restored text
+   announce as separate messages (cycle verified by ear, not just by the automation
+   facts).
+6. Navigation: SideNavigation and NavigationRail item selection reads
+   selected/unselected agreeing with the visual toggle; host-cancelled selection
+   re-reads unselected; **record what a label-less SideNavigation item reads as**
+   (F22-A11Y-03 — expected since round-22: the synthesized positional name,
+   "Navigation item N of M" in English, the same localized string NavigationRail uses).
+7. Dialog: title, message, accept/reject/cancel, close read in order with initial
+   focus on accept; Tag close and TabItem close read their localized names; no
+   decorative `PackIcon` is read anywhere; nothing is read twice.
+
+**Step 2 — Keyboard only**
+
+8. Tab order through header (incl. pin Space-toggle), drawer, dialog buttons,
+   ComboBox popup, DataGrid, Snackbar dismiss, Tag/Tab close buttons; focus ring
+   visibly rendered on every stop (not just style-set).
+9. **Slider: Tab into and through the Slider — confirm exactly one stop (the
+   Slider) and that no invisible stop exists on the track parts** (F22-A11Y-04);
+   arrows/PageUp adjust value.
+10. Escape closes dialog/drawer/popup; Enter confirms dialog; Space toggles pin and
+    checkboxes; DrawerHost/DialogHost return focus to a still-visible element after
+    close (focus-restore helper behavior).
+
+**Step 3 — High Contrast (Black, White, Night sky)**
+
+11. Start demo via `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())`; repeat
+    items 1–2 spot checks: no text on same-color fill (HighlightText keys), muted
+    text (`GrayText`) still legible at body size, focus ring visible on
+    Background/Card surfaces, charts/palette collapse acceptable and the one-time
+    `TraceWarning` palette-synthesis note observed in output. Record per-scheme
+    results separately — GrayText legibility is the known manual-only risk.
+
+**Step 4 — Text scaling / DPI**
+
+12. OS text size 200% and WPF DPI 150%/200%: header buttons, dialog buttons, ComboBox
+    dropdown, validation error text all unclipped; error presenter wrapping does not
+    overlap the input.
+
+**Step 5 — Reduced motion**
+
+13. With OS animations off: token-driven transitions instant; toggle the setting
+    mid-session and record that already-created controls keep original durations
+    except DialogHost/DrawerHost storyboards; spinner PackIcon keeps spinning by
+    design (consumer stops it); indeterminate progress keeps moving. (This step was
+    unnamed in the unverified scope sentence before round-22 F22-A11Y-01.)
+
+**Step 6 — Magnifier**
+
+14. `Win++` at 200%+: lens/cursor follows focus through header tab order, dialog
+    open/close focus moves, and validation-error appearance does not strand the lens.
+
+Log one row per run (date, Windows build, theme incl. HC scheme, runner, per-item
+pass/fail) in the manual-pass log above; until a row exists the manual claims in
+this document remain unverified by hand.
+

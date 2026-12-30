@@ -1,5 +1,7 @@
 ﻿using System.Collections;
 using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls.Primitives;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
@@ -8,6 +10,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Automation;
+using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
 {
@@ -22,6 +26,36 @@ namespace Crystal.UI.Controls
         /// Items control of the template that hosts the navigation items; filled from <c>Items</c>.
         /// </summary>
         protected ItemsControl? NavigationItemsControl;
+
+        // SideNavigation synthesized toggle names (round-22 F22-A11Y-03): the same
+        // mechanism NavigationRail applies to its own toggles, ported to the base class
+        // so a label-less item is never announced unnamed. NavigationRail overrides
+        // InitItems without calling base, so the two passes never double-apply on a rail.
+        private ItemsControl? _sideHookedControl;
+
+        private readonly HashSet<INavigationItem> _sideObservedItems = [];
+
+        // Items whose toggle currently carries a side-synthesized automation name.
+        private readonly HashSet<INavigationItem> _sideSynthesizedItems = [];
+
+        private bool _sideRetryScheduled;
+
+        // Advanced on every unload (round-19 F19-ARCH-04): a scheduled retry
+        // captures the generation and applies only if no unload intervened.
+        private int _sideRetryGeneration;
+
+        // Bounded synthesized-name retry (round-15 F15-CMP-15): generations can lag
+        // layout, but polling Background forever for a toggle that never realizes
+        // (detached host, virtualized-away container) must stop and trace once.
+        private const int MaxSideNameRetries = 25;
+
+        private int _sideRetryCount;
+
+        private bool _sideRetryTracedMissingToggle;
+
+        // Names this control applied itself, so authored toggle names are respected
+        // while side-applied names may be superseded.
+        private ConditionalWeakTable<ToggleButton, string> _sideAppliedNames = new();
 
         #region LabelFontSizeProperty
 
@@ -362,6 +396,7 @@ namespace Crystal.UI.Controls
                 items.CollectionChanged -= ItemsCollectionChanged;
             }
 
+            ClearSideNameSubscriptions();
             UntrackItems();
         }
 
@@ -896,6 +931,221 @@ namespace Crystal.UI.Controls
         // is clear, preserving the pre-load init behaviour.
         private bool _isUnloadedSuspended;
 
+        private void HookSideContainers()
+        {
+            // Track the hooked control instance (round-14 F14-CMP-04): a re-template swaps
+            // the items control, and the generator subscription must move to the new control
+            // or synthesized names never re-apply for the new template.
+            var control = NavigationItemsControl;
+            if (control is null || ReferenceEquals(control, _sideHookedControl))
+            {
+                return;
+            }
+
+            if (_sideHookedControl is not null)
+            {
+                _sideHookedControl.ItemContainerGenerator.StatusChanged -= OnSideContainersStatusChanged;
+            }
+
+            _sideHookedControl = control;
+            control.ItemContainerGenerator.StatusChanged += OnSideContainersStatusChanged;
+        }
+
+        private void OnSideContainersStatusChanged(object? sender, EventArgs e)
+        {
+            if (NavigationItemsControl?.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
+            {
+                ApplySynthesizedSideNames();
+            }
+        }
+
+        // Names a side toggle that has no Label without mutating the item (round-22
+        // F22-A11Y-03, mirroring NavigationRail): the synthesized name is applied to the
+        // realized toggle only when the toggle would otherwise be unnamed (empty Label
+        // binding result), so the same item instance keeps its real Label for other hosts.
+        private void ApplySynthesizedSideNames()
+        {
+            if (NavigationItemsControl is null)
+            {
+                return;
+            }
+
+            var items = NavigationItemsControl.Items;
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i] is not INavigationItem navigationItem)
+                {
+                    continue;
+                }
+
+                var toggle = FindSideToggle(navigationItem);
+                if (toggle is null)
+                {
+                    // The container exists but its content (the toggle) may not be realized
+                    // yet at generation time: retry once when the dispatcher drains past
+                    // layout, instead of waiting for a Loaded event a detached toggle
+                    // never gets.
+                    if (!_sideRetryScheduled && _sideRetryCount < MaxSideNameRetries && NavigationItemsControl is not null)
+                    {
+                        _sideRetryScheduled = true;
+                        _sideRetryCount++;
+                        var retryGeneration = _sideRetryGeneration;
+                        NavigationItemsControl.Dispatcher.BeginInvoke(
+                            System.Windows.Threading.DispatcherPriority.Background,
+                            new Action(() =>
+                            {
+                                _sideRetryScheduled = false;
+
+                                // Round-19 F19-ARCH-04: a retry queued before an unload
+                                // (generation advanced) must not re-observe items.
+                                if (retryGeneration == _sideRetryGeneration)
+                                {
+                                    ApplySynthesizedSideNames();
+                                }
+                            }));
+                    }
+                    else if (!_sideRetryScheduled && !_sideRetryTracedMissingToggle)
+                    {
+                        _sideRetryTracedMissingToggle = true;
+                        System.Diagnostics.Trace.TraceWarning("Crystal.UI: a SideNavigation toggle stayed unrealized after the bounded synthesized-name retries; its name is applied on the next items/property change instead of polling forever (round-22 F22-A11Y-03).");
+                    }
+
+                    continue;
+                }
+
+                // A realized toggle ends the retry streak for this generation pass.
+                _sideRetryCount = 0;
+
+                if (_sideObservedItems.Add(navigationItem) && navigationItem is INotifyPropertyChanged notifying)
+                {
+                    notifying.PropertyChanged += OnSideItemPropertyChanged;
+                }
+
+                var label = (navigationItem as NavigationItem)?.Label;
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    // A real label supersedes any synthesized name: forget the synthesis
+                    // so clearing the label later re-synthesizes. An authored toggle name
+                    // this control did not apply wins over the label: consumer-authored
+                    // names are never overwritten.
+                    _sideSynthesizedItems.Remove(navigationItem);
+                    var currentName = AutomationProperties.GetName(toggle);
+                    var appliedBySide = _sideAppliedNames.TryGetValue(toggle, out var appliedLabel)
+                                        && string.Equals(appliedLabel, currentName, StringComparison.Ordinal);
+                    if (!string.IsNullOrWhiteSpace(currentName) && !appliedBySide)
+                    {
+                        continue;
+                    }
+
+                    if (currentName != label)
+                    {
+                        AutomationProperties.SetName(toggle, label);
+                        _sideAppliedNames.Remove(toggle);
+                        _sideAppliedNames.Add(toggle, label);
+                    }
+
+                    continue;
+                }
+
+                if (_sideSynthesizedItems.Contains(navigationItem))
+                {
+                    continue;
+                }
+
+                // Always yields a name: an authored shape (string icon, named
+                // element/descendant) wins, otherwise the localized positional generic
+                // name, so a side toggle is never left unnamed. Respect an authored
+                // toggle name this control did not apply: synthesized names never
+                // overwrite consumer-authored names.
+                var existingName = AutomationProperties.GetName(toggle);
+                var sideApplied = _sideAppliedNames.TryGetValue(toggle, out var appliedSynthesized)
+                                  && string.Equals(appliedSynthesized, existingName, StringComparison.Ordinal);
+                if (!string.IsNullOrWhiteSpace(existingName) && !sideApplied)
+                {
+                    _sideSynthesizedItems.Add(navigationItem);
+                    continue;
+                }
+
+                var synthesizedName = SynthesizeSideItemName(navigationItem, toggle, i, items.Count);
+                // Deterministic against binding timing: the template's Label binding would
+                // re-push its null over a plain SetName whenever it (re)evaluates, so the
+                // synthesized name replaces the binding; later Label/Icon changes
+                // re-apply through OnSideItemPropertyChanged.
+                System.Windows.Data.BindingOperations.ClearBinding(toggle, AutomationProperties.NameProperty);
+                AutomationProperties.SetName(toggle, synthesizedName);
+                _sideAppliedNames.Remove(toggle);
+                _sideAppliedNames.Add(toggle, synthesizedName);
+                _sideSynthesizedItems.Add(navigationItem);
+            }
+        }
+
+        private void OnSideItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(NavigationItem.Label))
+            {
+                ApplySynthesizedSideNames();
+            }
+            else if (e.PropertyName == nameof(NavigationItem.Icon) || e.PropertyName == nameof(NavigationItem.IconTemplate))
+            {
+                // An icon swap must re-synthesize: forget the previous synthesized name
+                // first, otherwise the pass skips this item as done. The realized toggle
+                // content can lag the model change by a layout pass, so a second pass on
+                // Background re-synthesizes once the new content is in place.
+                if (sender is INavigationItem changedItem)
+                {
+                    _sideSynthesizedItems.Remove(changedItem);
+                    ApplySynthesizedSideNames();
+                    var itemToResynthesize = changedItem;
+                    var retryGeneration = _sideRetryGeneration;
+                    Dispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Background,
+                        new Action(() =>
+                        {
+                            // Round-20 F20-ARCH-01: an unload before this drains advances
+                            // the generation; re-applying would re-observe items.
+                            if (retryGeneration != _sideRetryGeneration)
+                            {
+                                return;
+                            }
+
+                            _sideSynthesizedItems.Remove(itemToResynthesize);
+                            ApplySynthesizedSideNames();
+                        }));
+                }
+                else
+                {
+                    ApplySynthesizedSideNames();
+                }
+            }
+        }
+
+        // Detaches the side name subscriptions with the control (called from the
+        // existing UnloadedHandler, round-22 F22-A11Y-03).
+        private void ClearSideNameSubscriptions()
+        {
+            if (_sideHookedControl is not null)
+            {
+                _sideHookedControl.ItemContainerGenerator.StatusChanged -= OnSideContainersStatusChanged;
+                _sideHookedControl = null;
+            }
+
+            foreach (var item in _sideObservedItems)
+            {
+                if (item is INotifyPropertyChanged notifying)
+                {
+                    notifying.PropertyChanged -= OnSideItemPropertyChanged;
+                }
+            }
+
+            _sideObservedItems.Clear();
+            _sideSynthesizedItems.Clear();
+            _sideAppliedNames = new ConditionalWeakTable<ToggleButton, string>();
+            _sideRetryCount = 0;
+            _sideRetryScheduled = false;
+            _sideRetryGeneration++;
+            _sideRetryTracedMissingToggle = false;
+        }
+
         /// <summary>
         /// Fills the navigation items control with the given items and hooks their selection callback.
         /// </summary>
@@ -919,6 +1169,26 @@ namespace Crystal.UI.Controls
             }
 
             NavigationItemsControl.ItemsSource = navigationItems;
+
+            // Prune side name subscriptions for items the replacement dropped and forget
+            // synthesized names so positional numbering re-synthesizes for the new set
+            // (round-22 F22-A11Y-03, mirroring NavigationRail).
+            var currentSideItems = new HashSet<INavigationItem>(navigationItems);
+            foreach (var observed in _sideObservedItems.ToList())
+            {
+                if (!currentSideItems.Contains(observed))
+                {
+                    if (observed is INotifyPropertyChanged notifyingSideItem)
+                    {
+                        notifyingSideItem.PropertyChanged -= OnSideItemPropertyChanged;
+                    }
+
+                    _sideObservedItems.Remove(observed);
+                }
+            }
+
+            _sideSynthesizedItems.Clear();
+
             TrackItems(navigationItems);
 
             // Non-selectable items cannot hold the initial selection (round-12 F12-CMP-04):
@@ -963,6 +1233,94 @@ namespace Crystal.UI.Controls
 
                 SelectedItem = null;
             }
+
+            HookSideContainers();
+            ApplySynthesizedSideNames();
+        }
+
+        private ToggleButton? FindSideToggle(INavigationItem item)
+        {
+            if (NavigationItemsControl?.ItemContainerGenerator.ContainerFromItem(item) is not DependencyObject container)
+            {
+                return null;
+            }
+
+            return container as ToggleButton ?? FindDescendant<ToggleButton>(container);
+        }
+
+        // Synthesized side name precedence (round-22 F22-A11Y-03): an authored string
+        // icon or a named icon element, then any realized descendant's own automation
+        // name, otherwise the localized positional generic name. The rail's existing
+        // CrystalStrings.NavigationRailItem string is reused, so no new public member
+        // or resx entry is introduced and the public API snapshot is unchanged.
+        // Enum/PackIcon kind identifiers are CLR names, not localized text, so they
+        // deliberately fall through to the generic name instead of being announced verbatim.
+        private static string SynthesizeSideItemName(INavigationItem item, ToggleButton toggle, int index, int count)
+        {
+            // Authored model shapes first (deterministic, independent of how fully the toggle
+            // template has realized its icon presenter yet), then the realized descendants
+            // (which cover the IconTemplate-only shape).
+            if (item is NavigationItem navigationItem)
+            {
+                var fromModel = navigationItem.Icon switch
+                {
+                    string text when !string.IsNullOrWhiteSpace(text) => text,
+                    FrameworkElement element when !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) => AutomationProperties.GetName(element),
+                    _ => null,
+                };
+                if (fromModel is not null)
+                {
+                    return fromModel;
+                }
+            }
+
+            if (FindNamedDescendant(toggle) is { } namedDescendant)
+            {
+                return namedDescendant;
+            }
+
+            return string.Format(CultureInfo.CurrentCulture, CrystalStrings.NavigationRailItem, index + 1, count);
+        }
+
+        private static string? FindNamedDescendant(DependencyObject root)
+        {
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is FrameworkElement element && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)))
+                {
+                    return AutomationProperties.GetName(element);
+                }
+
+                if (FindNamedDescendant(child) is { } nested)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
+        private static T? FindDescendant<T>(DependencyObject root)
+            where T : DependencyObject
+        {
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is T match)
+                {
+                    return match;
+                }
+
+                if (FindDescendant<T>(child) is { } nested)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
         }
     }
 

@@ -361,6 +361,68 @@ public class NavigationFunnelTests
     }
 
     [Fact]
+    public void SideNavigation_labelless_items_get_synthesized_toggle_names()
+    {
+        StaRunner.Run(() =>
+        {
+            var first = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var second = new FirstLevelNavigationItem { Icon = PackIconKind.Settings };
+            var navigation = new SideNavigation { Items = new[] { first, second } };
+
+            var (host, _) = Host(navigation);
+            try
+            {
+                var firstToggle = FindToggle(host, first);
+                var secondToggle = FindToggle(host, second);
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(firstToggle) == "Navigation item 1 of 2"
+                        && AutomationProperties.GetName(secondToggle) == "Navigation item 2 of 2",
+                    "label-less SideNavigation items get synthesized positional names",
+                    () => $"first='{AutomationProperties.GetName(firstToggle)}' second='{AutomationProperties.GetName(secondToggle)}'");
+                Assert.Null(first.Label);
+                Assert.Null(second.Label);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void SideNavigation_real_label_and_authored_toggle_name_win_over_synthesized_name()
+    {
+        StaRunner.Run(() =>
+        {
+            var item = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var navigation = new SideNavigation { Items = new[] { item } };
+
+            var (host, _) = Host(navigation);
+            try
+            {
+                var toggle = FindToggle(host, item);
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
+                    "initial synthesized name for the label-less side item");
+
+                item.Label = "Home page";
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Home page",
+                    "a real label supersedes the synthesized name");
+
+                AutomationProperties.SetName(toggle, "Authored name");
+                item.Label = "Other label";
+                StaRunner.PumpBackgroundPasses(3);
+                Assert.Equal("Authored name", AutomationProperties.GetName(toggle));
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
     public void Direct_IsSelected_writes_are_reconciled_into_SelectedItem()
     {
         StaRunner.Run(() =>

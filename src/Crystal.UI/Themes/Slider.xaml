@@ -3,6 +3,8 @@
 
     <Style x:Key="Crystal.Slider.RepeatButton" TargetType="RepeatButton">
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">

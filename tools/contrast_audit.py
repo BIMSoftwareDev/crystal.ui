@@ -141,6 +141,31 @@ UI_PAIRS = [
     ("Tab.Indicator", "Card"),
     ("Tab.Indicator", "Muted"),
     ("Tab.Indicator", "Secondary"),
+    # Round-22 F22-A11Y-02: variant focus rings, input borders and Link on every
+    # surface those elements can sit on (38 -> 60 pairs). Dark Input/Link on
+    # Secondary stays out of scope (see docs/A11Y-FOCUS.md); tokens not lightened.
+    ("FocusRing.Success", "Popover"),
+    ("FocusRing.Success", "Muted"),
+    ("FocusRing.Success", "Sidebar"),
+    ("FocusRing.Success", "Background.Inset"),
+    ("FocusRing.Warning", "Popover"),
+    ("FocusRing.Warning", "Muted"),
+    ("FocusRing.Warning", "Sidebar"),
+    ("FocusRing.Warning", "Background.Inset"),
+    ("FocusRing.Destructive", "Popover"),
+    ("FocusRing.Destructive", "Muted"),
+    ("FocusRing.Destructive", "Sidebar"),
+    ("FocusRing.Destructive", "Background.Inset"),
+    ("Input", "Muted"),
+    ("Input", "Background.Inset"),
+    ("Input", "Sidebar"),
+    ("Border.Control", "Muted"),
+    ("Border.Control", "Background.Inset"),
+    ("Border.Control", "Sidebar"),
+    ("Link", "Popover"),
+    ("Link", "Muted"),
+    ("Link", "Background.Inset"),
+    ("Link", "Sidebar"),
 ]
 
 # (foreground, overlay, base) — text on a state layer. The overlay brush is translucent: it is

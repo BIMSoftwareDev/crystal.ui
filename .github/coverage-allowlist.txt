@@ -1,7 +1,6 @@
 net10	Crystal.UI.Controls.ActionbarAutomationPeer
 net10	Crystal.UI.Controls.BadgeAssist/BadgeAdorner
 net10	Crystal.UI.Controls.CrystalTabControlAutomationPeer
-net10	Crystal.UI.Controls.DividerAutomationPeer
 net10	Crystal.UI.Controls.ElevationRadiusConverter
 net10	Crystal.UI.Controls.NotSelectableNavigationItem
 net10	Crystal.UI.Controls.PackIconImageExtension

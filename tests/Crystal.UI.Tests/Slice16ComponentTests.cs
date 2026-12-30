@@ -1631,7 +1631,7 @@ public class Slice16ComponentTests
         StaRunner.Run(() =>
         {
             var rail = new NavigationRail();
-            var field = typeof(NavigationRail).GetField("_railRetryScheduled", BindingFlags.Instance | BindingFlags.NonPublic);
+            var field = typeof(SideNavigation).GetField("_sideRetryScheduled", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.NotNull(field);
             field!.SetValue(rail, true);
 

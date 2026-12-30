@@ -345,8 +345,8 @@ public class LocalizationTests
                 var template = ReadResx("Strings.resx")["Navigation.RailItem"];
                 var item = new FirstLevelNavigationItem();
                 var toggle = new System.Windows.Controls.Primitives.ToggleButton();
-                var method = typeof(NavigationRail).GetMethod(
-                    "SynthesizeRailItemName",
+                var method = typeof(SideNavigation).GetMethod(
+                    "SynthesizeSideItemName",
                     BindingFlags.NonPublic | BindingFlags.Static);
                 Assert.NotNull(method);
                 var synthesized = (string)method!.Invoke(null, new object[] { item, toggle, 2, 7 })!;

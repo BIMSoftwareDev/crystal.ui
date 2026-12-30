@@ -31,7 +31,7 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 
 ### Snapshot-only triage (round-22 F22-ARCH-06)
 
-The 158 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 99 other shape-only types (enums, records, DTOs and options) where the snapshot is the right guard, against 45 behavioural candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 158 now (63% of the 251 exported types); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
+The 154 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 99 other shape-only types (enums, records, DTOs and options) where the snapshot is the right guard, against 41 behavioural candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 154 now (61% of the 251 exported types); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
 
 Behavioural candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToElementVerticalAlignmentConverter`
 `CornerRadiusOffsetConverter` `CrystalTabControl` `CrystalTabControlAutomationPeer`
@@ -43,8 +43,8 @@ Behavioural candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToEl
 `GroupBoxHeaderCornerRadiusConverter` `IModalHost` `ISnackbarMessageQueue`
 `InverseBooleanToVisibilityConverter` `ListViewAssist` `ListViewItemAssist`
 `ObjectNotNullOrEmptyToVisibilityConverter` `OverscrollBehavior` `PasswordBoxAssist`
-`PopupShadowOffsetConverter` `ResizeGripAssist` `ScrollBarAssist`
-`ScrollBarThumbThicknessConverter` `ScrollViewerAssist` `SnackbarMessageTypeConverter`
+`PopupShadowOffsetConverter` `ResizeGripAssist`
+`ScrollViewerAssist` `SnackbarMessageTypeConverter`
 `TextBlockAssist` `TextVisibilityConverter` `ToolTipMaxWidthResolverConverter`
 `ToolTipObjectResolverConverter` `TransitionAssist` `TreeItemsCollapseDecorator` `ValidationAssist`
 `VerticalAlignmentConverter`.
@@ -98,8 +98,6 @@ DialogOpenedEventArgs
 DialogOpenedEventHandler
 DialogSession
 DisplayPaletteBrushExtension
-Divider
-DividerAutomationPeer
 DividerHeaderPlacement
 DividerLine
 DividerLineStyle
@@ -162,9 +160,7 @@ ResizeGripMode
 ResizeGripSize
 ResizeGripVariant
 Right
-ScrollBarAssist
 ScrollBarPlacement
-ScrollBarThumbThicknessConverter
 ScrollViewerAssist
 SecondLevelNavigationItem
 Shadows

@@ -115,9 +115,9 @@ public class NavigationFunnelTests
 
     private static Style GhostStyle()
     {
-        var template = new ControlTemplate(typeof(FirstLevelNavigationItem));
+        var template = new ControlTemplate(typeof(ContentPresenter));
         template.VisualTree = new FrameworkElementFactory(typeof(Border));
-        var style = new Style(typeof(FirstLevelNavigationItem));
+        var style = new Style(typeof(ContentPresenter));
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
         return style;
     }
@@ -1141,7 +1141,7 @@ public class NavigationFunnelTests
                 // The queued resynthesis must not re-observe the item after unload:
                 // a leaked subscription would root the discarded rail for the item's
                 // lifetime (round-20 F20-ARCH-01).
-                var observedField = typeof(NavigationRail).GetField("_railObservedItems", BindingFlags.NonPublic | BindingFlags.Instance);
+                var observedField = typeof(SideNavigation).GetField("_sideObservedItems", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public);
                 Assert.NotNull(observedField);
                 var observed = (System.Collections.IEnumerable)observedField!.GetValue(rail)!;
                 var reobserved = false;

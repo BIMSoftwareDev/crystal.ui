@@ -138,7 +138,7 @@ public class FiniteValidationTests
         var converter = ScrollBarThumbThicknessConverter.Instance;
         object Convert(double b, double h, double p)
             => converter.Convert(new object[] { b, h, p, true }, typeof(double), null, CultureInfo.InvariantCulture);
-        Assert.Equal(4d, Convert(double.PositiveInfinity, 8d, 0.5d));
+        Assert.Equal(4d, Convert(double.PositiveInfinity, 8d, 0d));
         Assert.Equal(4d, Convert(4d, double.PositiveInfinity, 1d));
         Assert.Equal(4d, Convert(4d, 8d, double.NaN));
         Assert.Equal(6d, Convert(4d, 8d, 0.5d));

@@ -269,6 +269,18 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
         bare = [l.strip() for l in block if l.strip().startswith("python tools/test_")]
         self.assertEqual(bare, [], bare)
 
+    def test_sbom_generation_and_verifier_messages_pinned(self):
+        # Round-23 F23-OPS-04/F23-CON-03: the SBOM generation diagnostics in ci.yml
+        # and the verifier's generated-graph messages are pinned so a stale-string
+        # regression (the round-22 F22-OPS-06 class) fails offline, not at publish.
+        ci_text = ROOT.joinpath(".github/workflows/ci.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("expected exactly 2 (2025/2027 pins", ci_text)
+        self.assertIn("expected exactly 4 (Nice3point.Revit.Api.RevitAPI and .RevitAPIUI x 2 RevitApiVersions", ci_text)
+        verifier_text = ROOT.joinpath("tools/verify_release_assets.py").read_text(encoding="utf-8-sig")
+        self.assertIn("SBOM Nice3point generated components", verifier_text)
+        self.assertIn("SBOM library dependsOn", verifier_text)
+        self.assertIn("SBOM Templates dependsOn", verifier_text)
+
 
 if __name__ == "__main__":
     unittest.main()

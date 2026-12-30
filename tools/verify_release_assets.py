@@ -23,7 +23,7 @@ def main() -> int:
         assert name not in digests, f"duplicate release asset name: {name}"
         assert digest.startswith('sha256:') and len(digest) == 71 and all(c in '0123456789abcdef' for c in digest[7:]), f"release asset {name} has no SHA-256 digest in the release record (got {digest!r})"
         digests[name] = digest.removeprefix('sha256:')
-    assert set(digests) == expected, f"asset set mismatch (floor >= v1.3.7; keep in sync with ci.yml's release step): extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
+    assert set(digests) == expected, f"asset set mismatch (floor >= v2.0.0; keep in sync with ci.yml's release step): extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
     for name in sorted(expected):
         p = pathlib.Path('artifacts') / name
         assert p.is_file(), f"missing downloaded asset {name}"
@@ -113,9 +113,17 @@ def main() -> int:
         if 'Templates' in path.name:
             continue
         with zipfile.ZipFile(path) as z:
-            libs = sorted({p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.count('/') >= 2})
+            _names = z.namelist()
+            libs = sorted({p.split('/')[1] for p in _names if p.startswith('lib/') and p.count('/') >= 2})
         # Single-TFM since 2.0.0; keep in sync with the pack-job lib check in ci.yml.
         assert libs == ['net10.0-windows7.0'], (path, libs)
+        # Every satellite resource assembly must ride along (round-23 F23-I18N-01; the
+        # culture list mirrors the pack-job satellite check in ci.yml).
+        _cultures = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'nl',
+                     'pl', 'pt', 'pt-BR', 'ru', 'sv', 'tr', 'zh-Hans', 'zh-Hant')
+        _missing_sat = [c for c in _cultures
+                        if f'lib/net10.0-windows7.0/{c}/Crystal.UI.resources.dll' not in _names]
+        assert not _missing_sat, f"{path} missing satellite resource assemblies {_missing_sat} (F23-I18N-01)"
     print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
     return 0
 

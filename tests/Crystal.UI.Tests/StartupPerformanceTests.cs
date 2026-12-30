@@ -24,13 +24,13 @@ namespace Crystal.UI.Tests;
 /// (round-6 F6-QA-12, F6-PERF-04). The theme measurement clears the per-thread shared-dictionary
 /// cache before each timed build (F6-PERF-05), so the XAML parse the first theme in a process
 /// pays is measured, whatever ran before it.
-/// Budgets are set from the values recorded in <c>docs/PERF.md</c> (windows-latest) with a wide
+/// Budgets are set from the values recorded in <c>docs/PERF.md</c> (windows-2025) with a wide
 /// margin for a noisy runner — they catch an order-of-magnitude regression, not jitter. The
 /// current budgets (docs/PERF.md is the source of truth): Icons.json parse 400 ms (+ index under
-/// 3.1M chars); theme build 200 ms on net8/net48 and 350 ms on net10; 50 Cards creation 600 ms /
+/// 3.1M chars); theme build 350 ms on net10; 50 Cards creation 600 ms /
 /// resize 300 ms; theme switch 150 ms per direction; cache-cleared geometry re-parse 25 ms;
 /// window Show 500 ms; theme switch 150 ms dispatcher-drained per direction plus a 100 ms
-/// SetTheme-only sub-budget (round-23 F23-QA-01: recalibrated 80 -> 100 ms, timed reps 3 -> 5); allocation budgets (net8/net10) icons 48 MB, theme 24 MB,
+/// SetTheme-only sub-budget (round-23 F23-QA-01: recalibrated 80 -> 100 ms, timed reps 3 -> 5); allocation budgets (net10) icons 48 MB, theme 24 MB,
 /// cards 24 MB, theme switch 6 MB; TreeView absent-pending settle: 250 ms charter assert (750 ms rerun-guidance ceiling).
 /// The window budget is relative with an absolute cap (round-6 F6-QA-03, F6-PERF-02, retuned
 /// round-9 F9-PERF-01): a window must cost less than half of the theme build measured in the same
@@ -84,7 +84,7 @@ public class StartupPerformanceTests
     private const long ThemeSwitchSetThemeBudgetMs = 100;
 
     /// <summary>Allocation budgets in MB (round-14 F14-PERF-04): GC.GetTotalAllocatedBytes delta
-    /// around one warm call on net8/net10; net48 has no such API and reports n/a instead.</summary>
+    /// around one warm call on net10.</summary>
     private const long IconAllocBudgetMb = 48;
 
     private const long ThemeAllocBudgetMb = 24;
@@ -135,11 +135,11 @@ public class StartupPerformanceTests
         }
     }
 
-    /// <summary>Allocated MB of one call (net8/net10): minimum of three probes with the
+    /// <summary>Allocated MB of one call (net10): minimum of three probes with the
     /// max-min spread (round-20 F20-PERF-02: a single process-wide sample on a shared
     /// runner is not attributable to the library). Process-wide by default; the
     /// theme-switch probes keep that semantics because composition-thread work is part
-    /// of their cost. -1 where the API is unavailable (net48).</summary>
+    /// of their cost. -1 where the API is unavailable.</summary>
     private static (double MinMb, double SpreadMb) MeasuredAllocMb(Action action)
         => MeasuredAllocCore(action, threadOnly: false);
 
@@ -167,7 +167,7 @@ public class StartupPerformanceTests
     }
 
     private static string AllocText(double allocMb, long budgetMb, double spreadMb = -1)
-        => allocMb < 0 ? "allocated n/a (net48)"
+        => allocMb < 0 ? "allocated n/a"
             : $"allocated {allocMb:F1} MB (budget {budgetMb} MB" + (spreadMb >= 0 ? $", min of 3, spread {spreadMb:F1} MB" : "") + ")";
 
 

@@ -5,7 +5,7 @@ using Xunit;
 namespace Crystal.UI.LogicTests;
 
 /// <summary>Round-19 F19-QA-07: the finite-double parsing shared by the numeric converters,
-/// exercised without WPF so it runs on the plain-net8.0 Linux leg.</summary>
+/// exercised without WPF so it runs on the plain-net10.0 Linux leg.</summary>
 public class FiniteDoubleParsingTests
 {
     [Fact]

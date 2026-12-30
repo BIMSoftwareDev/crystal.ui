@@ -5,7 +5,7 @@ namespace Crystal.UI.Converters
 {
     /// <summary>
     /// Finite-number parsing shared by the numeric converters (round-19 F19-QA-07): pure
-    /// object/string-to-double logic with no WPF types, so the plain-net8.0 LogicTests can
+    /// object/string-to-double logic with no WPF types, so the plain-net10.0 LogicTests can
     /// link this file directly while the WPF-typed converters stay in Crystal.UI.Tests.
     /// </summary>
     internal static class FiniteDoubleParsing

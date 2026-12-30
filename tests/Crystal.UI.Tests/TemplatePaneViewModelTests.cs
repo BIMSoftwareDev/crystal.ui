@@ -1,4 +1,4 @@
-#if CRYSTAL_VMTESTS // TemplateHost is referenced on the net8 and net10 legs; the goldens stay net8-only
+#if CRYSTAL_VMTESTS // TemplateHost is referenced on the net10 leg; the goldens stay net8-only
 using System;
 using System.IO;
 using System.Windows;
@@ -12,9 +12,9 @@ namespace Crystal.UI.Tests;
 /// <summary>
 /// Execution-level facts for the template pane ViewModel validation (round-11 F11-CON-01:
 /// the inverted finite check shipped in the 1.13.0/1.14.0 templates because no test ever
-/// executed the validation). The pure rules themselves are pinned by the plain-net8.0
+/// executed the validation). The pure rules themselves are pinned by the plain-net10.0
 /// suite in tests/Crystal.UI.LogicTests; these facts pin the ViewModel wiring
-/// (validation gate, normalized display, fail-fast collect) on windows-latest.
+/// (validation gate, normalized display, fail-fast collect) on windows-2025.
 /// </summary>
 public class TemplatePaneViewModelTests
 {

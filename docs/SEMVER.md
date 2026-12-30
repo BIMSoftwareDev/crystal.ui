@@ -59,6 +59,8 @@ internal changes. One historical exception is closed, not repeated: 1.3.6 remove
 `CrystalStrings` string properties inside a PATCH; the properties were restored as `[Obsolete]`
 aliases in 1.6.0. From now on removals always go through the deprecation procedure below.
 
+**Theme value changes (round-23 F23-ARCH-03).** Recoloring an existing theme key (its value changes, no key added or removed) is MINOR-by-default with no naming gate: the classifier blocks changed values on a PATCH train (they count as additions there), while a MINOR or MAJOR carrying recolors needs no MIGRATION naming of the changed keys — unlike removed keys, which must be named. The step gate and the value-fingerprint fixtures in `tools/test_bump_version.py` pin this behavior.
+
 **Dead XAML tokens (1.18.0 errata, round 12).** Six unreferenced theme keys — and their
 `CrystalThemeKeys` constants, two of them `[Obsolete]` aliases already promising removal in
 2.0 — were removed directly in the 1.18.0 MINOR instead of waiting for a MAJOR. That broke
@@ -110,7 +112,7 @@ them, and inventories that measured name-mentions instead of execution):
 
 1. **Behavior-level evidence.** An executed test fails on the pre-fix code and
    passes after it: plain-net10.0 LogicTests on Linux for pure logic, a realized
-   WPF test on `windows-latest` for UI behavior. Existence and mention checks
+   WPF test on `windows-2025` for UI behavior. Existence and mention checks
    are inventories, not evidence, and are labeled as such wherever they appear.
 2. **Guard generalization.** When a guard is added or fixed, enumerate every
    spelling of the pattern — attribute form vs setter form, code vs comments,

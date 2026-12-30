@@ -5,7 +5,7 @@ The verifier used to live as an inline heredoc in publish.yml and first ran at
 dispatch time; it now lives in tools/ and these tests pin its contract: exact
 four-asset set, release-record digests match the downloaded bytes, SBOM file
 hashes match every package, the third-party component set is exact, and the
-library package carries exactly the one net10.0-windows7.0 lib/ TFM since 2.0.0 (round-22 F22-CON-01).
+library package carries exactly the one net10.0-windows7.0 lib/ TFM and all 20 satellite resource assemblies since 2.0.0 (round-22 F22-CON-01, round-23 F23-I18N-01).
 """
 from __future__ import annotations
 
@@ -20,12 +20,14 @@ import unittest
 import zipfile
 
 SCRIPT = pathlib.Path(__file__).resolve().parent / 'verify_release_assets.py'
-VERSION = '1.35.0'
+VERSION = '2.2.10'
 LIB = f'BIMSoftwareDev.Crystal.UI.{VERSION}.nupkg'
 SNUPKG = f'BIMSoftwareDev.Crystal.UI.{VERSION}.snupkg'
 TEMPLATES = f'BIMSoftwareDev.Crystal.UI.Templates.{VERSION}.nupkg'
 SBOM = f'Crystal.UI-{VERSION}-sbom.cdx.json'
 THIRD_PARTY = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
+CULTURES = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'nl',
+            'pl', 'pt', 'pt-BR', 'ru', 'sv', 'tr', 'zh-Hans', 'zh-Hant')
 
 
 def _zip_bytes(names: list[str]) -> bytes:
@@ -41,11 +43,16 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   corrupt_sbom_hash=False, duplicate_file_component=False,
                   extra_file_component=False, missing_downloaded=False,
                   drop_third_party_licence=False, drop_third_party_copyright=False,
-                  drop_first_party_licence=False, drop_nice3point_component=False) -> None:
+                  drop_first_party_licence=False, drop_nice3point_component=False,
+                  drop_satellite=False, drop_library_depends_edge=False,
+                  drop_templates_depends_head=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
+    _lib_entries = [f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms]
+    _lib_entries += [f'lib/{tfm}/{c}/Crystal.UI.resources.dll' for tfm in lib_tfms for c in CULTURES
+                     if not (drop_satellite and c == 'cs')]
     payloads = {
-        LIB: _zip_bytes([f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms]),
+        LIB: _zip_bytes(_lib_entries),
         SNUPKG: b'symbols-bytes',
         TEMPLATES: b'templates-bytes',
     }
@@ -104,7 +111,7 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
-            'components': file_components + third + [library_node, templates_node] + nice_nodes, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': sorted(THIRD_PARTY)}, {'ref': templates_node['bom-ref'], 'dependsOn': [library_node['bom-ref']] + nice_refs}]}
+            'components': file_components + third + [library_node, templates_node] + nice_nodes, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}]}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
     if corrupt_lib_digest:
@@ -158,6 +165,25 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
     def test_dropped_nice3point_component_fails(self):
         # Round-22 F22-OPS-09: a dropped generated Revit API component must fail.
         result = self.run_case(drop_nice3point_component=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F22-OPS-09', result.stdout + result.stderr)
+
+    def test_missing_satellite_fails(self):
+        # Round-23 F23-I18N-01: a library package stripped of a satellite resource
+        # assembly must fail at publish time, not ship English-only silently.
+        result = self.run_case(drop_satellite=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('satellite', result.stderr)
+
+    def test_attenuated_library_depends_on_fails(self):
+        # Round-23 F23-CON-03: dropping a library SBOM dependency edge must fail.
+        result = self.run_case(drop_library_depends_edge=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F22-OPS-09', result.stdout + result.stderr)
+
+    def test_attenuated_templates_depends_on_fails(self):
+        # Round-23 F23-CON-03: dropping the Templates dependsOn library head must fail.
+        result = self.run_case(drop_templates_depends_head=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('F22-OPS-09', result.stdout + result.stderr)
 

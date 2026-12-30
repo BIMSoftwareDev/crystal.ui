@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Plain-net8.0 logic tests: pure helpers with no WPF/Revit types, linked from the template,
+  <!-- Plain-net10.0 logic tests: pure helpers with no WPF/Revit types, linked from the template,
        so they run on any OS (Linux included) without a Windows runner. WPF behaviour stays in
-       Crystal.UI.Tests on windows-latest. This suite is deliberately outside the per-TFM totals
+       Crystal.UI.Tests on windows-2025. This suite is deliberately outside the per-TFM totals
        gate (those counters cover Crystal.UI.Tests only) but pinned by its own total + name
        list (.github/test-names/test-results-logic.txt, round-12 F12-QA-04). -->
   <PropertyGroup>

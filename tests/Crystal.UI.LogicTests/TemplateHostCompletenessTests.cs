@@ -36,7 +36,7 @@ public sealed class TemplateHostCompletenessTests
     [
     ];
 
-    // Template helpers linked into LogicCore (referenced by LogicTests) for plain-net8.0 execution: exactly these,
+    // Template helpers linked into LogicCore (referenced by LogicTests) for plain-net10.0 execution: exactly these,
     // pinned (round-14 F14-QA-01). A new pure helper joins the Linux suite only by being
     // added here deliberately; each pinned helper must also be accounted for in TemplateHost.
     private static readonly string[] PureTemplateHelpers =

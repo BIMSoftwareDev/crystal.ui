@@ -62,6 +62,10 @@ public sealed class CSharpLiteralDefaultsTests
         // TimeSpan ctor DP defaults (ShadowAssist 180), bare-double SpinDuration
         // defaults in seconds (PackIcon/PackIconContainer 1.0 = 1000 ms) and the
         // ToolTipAssist Math.Max close floor (60 ms) and the SnackbarHelper milliseconds clamp (0).
+        // Round-23 F23-DSGN-02 derived-pacing kinds join the same census: the PopupBox
+        // per-index stagger (index * 20) and deferred-end offset (deferredStart + 200.0),
+        // the DrawerHost reversal ratio floor (Math.Max(0.25d, ...) inside FromTicks)
+        // and the ToolTipAssist close-scale factor (TotalMilliseconds * 0.7).
         var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
@@ -90,6 +94,22 @@ public sealed class CSharpLiteralDefaultsTests
             foreach (Match match in Regex.Matches(text, @"SpinDurationProperty\s*=[\s\S]{0,300}?FrameworkPropertyMetadata\(\s*(\d+(?:\.\d+)?)"))
             {
                 found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, true));
+            }
+            foreach (Match match in Regex.Matches(text, @"index\s*\*\s*(\d+(?:\.\d+)?)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"deferredStart\s*\+\s*(\d+(?:\.\d+)?)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"FromTicks\([\s\S]{0,80}?Math\.Max\((\d+(?:\.\d+)?)d?,"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"TotalMilliseconds\s*\*\s*(\d+(?:\.\d+)?)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
             }
         }
 
@@ -201,11 +221,17 @@ public sealed class CSharpLiteralDefaultsTests
         "Actionbar.cs=220",
         "CrystalDialogBase.cs=1500",
         "DialogHostControlBase.Template.cs=1500",
+        "DrawerHost.Animation.cs=0.25",
+        "DrawerHost.Animation.cs=0.25",
+        "DrawerHost.Animation.cs=0.25",
+        "DrawerHost.Animation.cs=0.25",
         "DrawerHost.cs=250",
         "DrawerHost.cs=300",
         "DrawerHost.cs=40",
         "PackIcon.Spin.cs=1000",
         "PackIconContainer.Properties.cs=1000",
+        "PopupBox.Placement.cs=20",
+        "PopupBox.Placement.cs=200",
         "PopupBox.Placement.cs=200",
         "ProgressBarAssist.cs=200",
         "ShadowAssist.cs=180",
@@ -216,6 +242,7 @@ public sealed class CSharpLiteralDefaultsTests
         "SnackbarMessageQueue.cs=1000",
         "SnackbarMessageQueue.cs=3500",
         "SnackbarMessageQueue.cs=50",
+        "ToolTipAssist.Resolution.cs=0.7",
         "ToolTipAssist.Resolution.cs=60",
         "ToolTipAssist.cs=150",
         "ToolTipAssist.cs=200",

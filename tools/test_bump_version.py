@@ -759,6 +759,15 @@ class ThemeValueAndErrataTests(unittest.TestCase):
         problem = bv._breaking_step_problem(True, "patch", 2, [], ["Crystal.Brush.Old"], "v2.2.0", "2.2.1")
         self.assertIn("requires a MAJOR step", problem)
         self.assertIn("Crystal.Brush.Old", problem)
+        # Round-23 F23-ARCH-03: an absent/irregular step kind over a breaking diff
+        # fails closed (never passes silently); a MAJOR may carry theme removals.
+        self.assertIsNotNone(bv._breaking_step_problem(True, None, 2, ["removed member"], [], "v2.2.0", "2.3.0"))
+        self.assertIsNone(bv._breaking_step_problem(True, "major", 2, [], ["Crystal.Brush.Old"], "v2.2.0", "3.0.0"))
+        # Theme value changes (F23-ARCH-03, docs/SEMVER.md): not a breaking diff -
+        # they block PATCH via the additions branch in check() and ride MINOR with
+        # no key-naming requirement (unlike removed keys).
+        self.assertEqual(bv._step_kind((2, 2, 0), (2, 3, 0)), "minor")
+        self.assertEqual(bv._step_kind((2, 2, 0), (3, 0, 0)), "major")
 
     def test_theme_value_change_changes_fingerprint(self):
         ns = 'xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'

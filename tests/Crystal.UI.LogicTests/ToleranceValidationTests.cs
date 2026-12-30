@@ -6,7 +6,7 @@ namespace Crystal.UI.LogicTests;
 /// <summary>
 /// Regression suite for the template tolerance rules (round-11 F11-CON-01): the shipped
 /// check was inverted, so every finite tolerance was rejected and NaN/Infinity passed,
-/// and no test executed the validation. These facts run on plain net8.0 — no Windows
+/// and no test executed the validation. These facts run on plain net10.0 — no Windows
 /// runner needed — which is the point of the two-track test layout.
 /// </summary>
 public class ToleranceValidationTests

@@ -15,7 +15,7 @@ internal static class VisualBaseline
     /// Per-case allowed height drift in pixels between a render and its baseline
     /// (round-20 F20-QA-08, replacing the global 16px allowance): runner images round
     /// accumulated text layout differently by about 1px per affected row (observed 8px
-    /// on the TreeView demo page across windows-latest images, 2026-12-25), so the two
+    /// on the TreeView demo page across windows-2025 images, 2026-12-25), so the two
     /// TreeView demo pages allow 10px - inside the observed
     /// drift, well under the old global bound - and compare at their best vertical
     /// alignment within it (width is still exact, aligned pixels still strict). Every

@@ -11,7 +11,7 @@ internal static class RepoPaths
 
     public static string ThemesFile(string relativeToThemes) => Path.Combine(ThemesDir, relativeToThemes);
 
-    /// <summary>Path relative to the given base directory (Path.GetRelativePath is not available on net48).</summary>
+    /// <summary>Path relative to the given base directory, without relying on Path.GetRelativePath.</summary>
     public static string RelativeTo(string baseDirectory, string path)
     {
         var dir = Path.GetFullPath(baseDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -21,7 +21,7 @@ internal static class RepoPaths
 
     private static string FindRoot()
     {
-        // AppContext.BaseDirectory is the test host directory on net48 when the AppDomain is disabled
+        // AppContext.BaseDirectory can be the test host directory rather than the assembly directory when AppDomain hosting is disabled
         // (C:\Program Files\dotnet\sdk\...\TestHostNetFramework), so start from the test assembly itself.
         var starts = new[]
         {

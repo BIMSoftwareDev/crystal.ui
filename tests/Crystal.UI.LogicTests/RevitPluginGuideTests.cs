@@ -67,7 +67,7 @@ public sealed class RevitPluginGuideTests
         Assert.DoesNotContain("--revit2024", templatesReadme);
 
         // Round-19 CON/UXW pins: the --revit2027 execution caveat (guide and generated
-        // README), the per-variant LangVersion 12 for net8/net48 (guide + template csproj),
+        // README), the per-variant LangVersion 13.0 pin (guide + template csproj),
         // the templates README not-on-nuget.org lead, the .addin comment scope, the en-US
         // template validation copy and the sample severity naming.
         Assert.Contains("consumer's Revit 2027 smoke test", guide);

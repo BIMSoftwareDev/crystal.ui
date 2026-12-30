@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Pure-logic sources under Linux coverage measurement (round-19 F19-QA-07): the
-       template helpers and FiniteDoubleParsing live in this plain net8.0 library, not
+       template helpers and FiniteDoubleParsing live in this plain net10.0 library, not
        in the test assembly, so coverlet can instrument them (the collector cannot
        cover the test assembly itself). Crystal.UI.LogicTests references this project. -->
   <PropertyGroup>

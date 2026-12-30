@@ -4,8 +4,9 @@ name: Publish (manual)
 # cut while NUGET_API_KEY was missing (the tag runs leave nuget.org alone then, and the release holds the
 # packages). Creates nothing: the tag has to exist with its GitHub Release.
 #
-# Floor: only releases >= v1.3.7 carry the exact asset set the verifier asserts (SBOM plus
-# attestations); >= v1.2.0 carries snupkg attestations. Older releases fail here by design.
+# Floor: only releases >= v2.0.0 carry the exact asset set the verifier asserts (SBOM,
+# attestations and satellite resource assemblies; round-23 F23-OPS-02 raised the floor
+# from the stale >= v1.3.7 promise). Older releases fail here by design.
 on:
   workflow_dispatch:
     inputs:

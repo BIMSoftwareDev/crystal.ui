@@ -38,11 +38,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
+      # legs and the shipped legs run the same SDK build, not merely the same band.
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: |
-            10.0.x
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -194,10 +195,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05).
       - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
       # Locked restore plus the same trx/counters/names gate as the Windows Build job
       # (F13-QA-01/F13-OPS-06): a bare run could exit 0 having executed nothing (or with a
       # skipped case) and the aggregator would still read this leg as proof it ran off-Windows.
@@ -311,11 +313,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
+      # legs and the shipped legs run the same SDK build, not merely the same band.
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: |
-            10.0.x
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -632,14 +635,9 @@ jobs:
           # suffixed actual in this job's download can only be an uncorroborated harvest
           # source (the snapshot test's own failure is the harvest signal, and the
           # harvester copies the actual from the failing test job's artifact, not here).
-          # Any actual file present therefore fails closed.
-          $snapActuals = @(Get-ChildItem TestResults -Recurse -Filter 'PublicApi.snapshot.actual-*.txt' -ErrorAction SilentlyContinue)
-          if ($snapActuals.Count -ge 1) {
-            $summary += "snapshot leg actuals: $($snapActuals.Count) file(s) present - a single-leg actual is uncorroborated and fails closed (round-21 F21-QA-10, round-22 F22-QA-05)"
-            $failed = $true
-          } else {
-            $summary += "snapshot leg actuals: no leg files present (snapshot test passed)"
-          }
+          # Round-23 F23-OPS-03: no check runs here - this gates job needs [test] without
+          # if: always(), so a failing snapshot test (the only producer of an actual)
+          # skips this job, and the test's own failure is the harvest guard.
           $summary | ForEach-Object { Write-Host $_; Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- $_" }
           if ($failed) { throw 'Test gates failed: a test was skipped/failed, a test total moved, or a TFM is below its coverage floor or its zero-hit inventory drifted (see the summary).' }
 
@@ -671,11 +669,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
+      # legs and the shipped legs run the same SDK build, not merely the same band.
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: |
-            10.0.x
+          global-json-file: global.json
           cache: true
           cache-dependency-path: |
             **/*.csproj

@@ -191,9 +191,12 @@
          F22-UXW-07): the DrawerHost open/close/shadow field defaults (the theme setters
          override them via DynamicResource), the Actionbar open/close defaults, the
          ToolTipAssist 200/150 ms fallbacks, the Snackbar and ProgressBarAssist DP
-         defaults, and the TreeItemsCollapseDecorator/PopupBox fallbacks passed to
-         MotionDurations.Get (the token wins when present; the differing fallback values
-         are deliberate pacing asymmetries). Semantic non-animation times (snackbar
+         defaults, the TreeItemsCollapseDecorator fallbacks passed to MotionDurations.Get
+         (the token wins when present; its differing fallback values are deliberate
+         pacing asymmetries) and the PopupBox fallbacks passed to
+         MotionDurations.GetReducedAware (round-23 F23-DSGN-02: the token's zero wins,
+         its magnitude never retunes the documented 20 ms stagger / 200 ms run).
+         Semantic non-animation times (snackbar
          auto-dismiss and hover-pause floors, timer ticks) are likewise not motion tokens. -->
     <Duration x:Key="Crystal.Motion.Instant">0:0:0.08</Duration>
     <Duration x:Key="Crystal.Motion.Fast">0:0:0.1</Duration>

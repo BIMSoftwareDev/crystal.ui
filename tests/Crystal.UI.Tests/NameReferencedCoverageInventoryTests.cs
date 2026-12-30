@@ -39,7 +39,7 @@ public class NameReferencedCoverageInventoryTests
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {
-        // The net48 test host runs from the SDK folder, so walking up from the base
+        // The test host can run from the SDK folder, so walking up from the base
         // directory never reaches the checkout there; the working directory does.
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {

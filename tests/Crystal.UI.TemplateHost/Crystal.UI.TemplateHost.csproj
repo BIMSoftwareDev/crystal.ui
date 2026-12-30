@@ -25,9 +25,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Same reference-only Revit API packages and version as the template's default variant. -->
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.60" PrivateAssets="all" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.60" PrivateAssets="all" />
+    <!-- Same reference-only Revit API packages and shared $(RevitApiVersion) as the template's default variant. -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiVersion)" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiVersion)" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

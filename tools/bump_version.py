@@ -1189,6 +1189,572 @@ def _living_doc_problems() -> list:
     return problems
 
 
+
+def _stamp_problems(distinct: list) -> list:
+    """Forgiven-gate review stamps (round-23 F23-ARCH-01 phase extraction from
+    check(); behaviour pinned by the classifier suite as characterization):
+    returns the exact problem strings check() prints."""
+    problems = []
+    # Forgiven-gate review stamp (round-12 F12-PM-01, mechanized): every MINOR train must
+    # carry a stamped publish-or-re-forgive decision in docs/RELEASE.md ("- **X.Y.0** —
+    # reviewed ..."). PATCH releases ride on their MINOR's stamp. Without a stamp the
+    # check fails, so the train cannot silently ship another forgiven MINOR.
+    if distinct:
+        _cur = tuple(int(part) for part in distinct[0].split("."))
+        _release_md = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8-sig")
+        # Stamp contract (round-13 F13-PM-02, expiry/count semantics round-14 F14-PM-03):
+        # "- **X.Y.0** — reviewed YYYY-MM-DD: (published|re-forgiven) ... until <next MINOR
+        # or a date not before the review>", with a re-forgiven stamp naming NUGET_API_KEY,
+        # no duplicate stamp per train, and - from train 1.29.0 - the consecutive
+        # re-forgiven count in the line. Validated for EVERY MINOR train from 1.19.0 to the
+        # current one (a stamp for a future train, written ahead of its release, must match too).
+        import datetime as _dt
+
+        def _stamp_valid(_name, _m):
+            _date_s, _verb, _rest = _m.group(3), _m.group(4), _m.group(5)
+            try:
+                _date = _dt.date.fromisoformat(_date_s)
+            except ValueError:
+                _date = None
+            if _date is None or _date > _dt.date.today():
+                problems.append(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F14-PM-03)")
+                return False
+            _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest)
+            if not _exp:
+                problems.append(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F14-PM-03)")
+                return False
+            _expiry = _exp.group(1)
+            if re.fullmatch(r"\d+\.\d+\.0", _expiry):
+                _parts = [int(x) for x in _name.split(".")]
+                _next = f"{_parts[0]}.{_parts[1] + 1}.0"
+                if _expiry != _next:
+                    problems.append(f"docs/RELEASE.md stamp for {_name} expires at {_expiry}, not the next MINOR {_next} (F14-PM-03): a stamp expiring at its own train is a rubber stamp")
+                    return False
+            elif _dt.date.fromisoformat(_expiry) < _date:
+                problems.append(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)")
+                return False
+            elif _name == f"{_cur[0]}.{_cur[1]}.0" and not _current_expiry_ok(_expiry, _dt.date.today()):
+                problems.append(f"docs/RELEASE.md stamp for {_name} expired ({_expiry}) before today (F16-PM-03): a current-train stamp whose validity has lapsed is a rubber stamp - re-review the train or publish")
+                return False
+            elif (_dt.date.fromisoformat(_expiry) - _date).days > 366:
+                problems.append(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) more than 366 days after its review ({_date_s}) (F15-PM-05): cap date expiries at 366 days")
+                return False
+            if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
+                problems.append(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)")
+                return False
+            if _verb == "published" and ("nuget.org" not in _rest or not re.search(r"\brun \d{5,}\b", _rest)):
+                problems.append(f"docs/RELEASE.md stamp for {_name} claims published without nuget.org + publish run evidence (F15-PM-05): a published stamp must cite the liveness probe result and the run id")
+                return False
+            _train_parts = [int(x) for x in _name.split(".")]
+            _is_retro = bool(re.search(r"retroactiv|unstamped", _rest, re.I))
+            if (_train_parts[0], _train_parts[1]) < (1, 25) and not _is_retro:
+                problems.append(f"docs/RELEASE.md stamp for {_name} is retroactively documented but does not say so (F15-PM-05): pre-1.25.0 trains must carry a 'retroactively'/'unstamped' marker")
+                return False
+            if (_train_parts[0], _train_parts[1]) >= (1, 25) and _is_retro:
+                problems.append(f"docs/RELEASE.md stamp for {_name} carries a retroactive marker (F15-PM-05): trains from 1.25.0 are stamped contemporaneously with the full contract - a retroactive stamp means the decision was not recorded at release")
+                return False
+            return True
+
+        _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
+        _found = {}
+        _verbs = {}
+        for _m in _stamp_re.finditer(_release_md):
+            _k = (int(_m.group(1)), int(_m.group(2)))
+            if _k in _found:
+                problems.append(f"docs/RELEASE.md carries duplicate forgiven-gate stamps for {_k[0]}.{_k[1]}.0 (F14-PM-03)")
+                continue
+            _found[_k] = _m
+            _verbs[_k] = _m.group(4)
+        # Every train from 1.19.0 to the current train needs its stamp (F16-PM-01):
+        # deriving the set from tags alone never asks for a skipped train's stamp.
+        _required_trains = _stamp_trains_between(_cur, known={(t[0], t[1]) for t in _merged_tag_versions()})
+
+        def _forgiven_count(_train):
+            _count = 0
+            for _candidate in reversed(_required_trains):
+                if _candidate > _train:
+                    continue
+                if _verbs.get(_candidate) == "re-forgiven":
+                    _count += 1
+                else:
+                    break
+            return _count
+
+        for _t, _m in sorted(_found.items()):
+            if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
+                pass
+            elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
+                _count = _forgiven_count(_t)
+                if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
+                    problems.append(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
+        for _t in _required_trains:
+            if _t not in _found:
+                _name = f"{_t[0]}.{_t[1]}.0"
+                problems.append(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
+        _fact = re.search(r"unpublished trains since 1\.19\.0 \(the fact\): (\d+)", _release_md)
+        if _fact:
+            _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
+            if int(_fact.group(1)) != _counted:
+                problems.append(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
+        for _t, _m in sorted(_found.items()):
+            if _verbs.get(_t) != "published":
+                continue
+            if _t != (_cur[0], _cur[1]):
+                continue  # round-20 F20-PM-07: historical stamps were probed at their release; only the current train re-probes
+            _tname = f"{_t[0]}.{_t[1]}.0"
+            _run_id = _published_run_id(_m.group(5))
+            if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
+                print(f"note: published-stamp evidence for {_tname} not probed - CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 waiver (F16-PM-02)")
+                continue
+            _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+            _expected_sha = _peeled.stdout.strip() if _peeled.returncode == 0 else ""
+            _run_data = {}
+            _gh_path = shutil.which("gh")
+            if _gh_path and _run_id:
+                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName,jobs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                if _gr.returncode == 0:
+                    try:
+                        _run_data = json.loads(_gr.stdout)
+                    except ValueError:
+                        _run_data = {}
+            _nuget_status = {}
+            for _pkg in ("bimsoftwaredev.crystal.ui", "bimsoftwaredev.crystal.ui.templates"):
+                try:
+                    _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/{_pkg}/{_tname.lower()}/{_pkg}.{_tname.lower()}.nupkg", method="GET")
+                    with urllib.request.urlopen(_req, timeout=15) as _resp:
+                        _nuget_status[_pkg] = _resp.status
+                        _resp.read(1)
+                except Exception:
+                    _nuget_status[_pkg] = None
+            if not _published_evidence_ok(_run_data, _expected_sha, _nuget_status):
+                problems.append(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
+        _cur_count = _forgiven_count((_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
+        if _cur_count > 12:
+            _cur_name = f"{_cur[0]}.{_cur[1]}.0"
+            _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* — granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M)
+            _waiver_ok = False
+            if _waiver:
+                try:
+                    _granted = _dt.date.fromisoformat(_waiver.group(1))
+                except ValueError:
+                    _granted = None
+                _wexp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _waiver.group(2))
+                if _granted is not None and _granted <= _dt.date.today() and _wexp:
+                    if re.fullmatch(r"\d+\.\d+\.0", _wexp.group(1)):
+                        _waiver_ok = _wexp.group(1) == f"{_cur[0]}.{_cur[1] + 1}.0"
+                    else:
+                        _wexp_date = _dt.date.fromisoformat(_wexp.group(1))
+                        _waiver_ok = (_granted <= _wexp_date <= _granted + _dt.timedelta(days=366)
+                                      and _current_expiry_ok(_wexp.group(1), _dt.date.today()))
+            if not _waiver_ok:
+                problems.append(f"docs/RELEASE.md: {_cur_name} would be consecutive re-forgiven #{_cur_count}, past the publish-or-pause decision point at 12 (F15-PM-04): publish (a 'published' stamp with nuget.org + run evidence resets the count) or record a dated waiver '- **Waiver for {_cur_name}** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>' - PATCH-only releases ride their own MINOR train's stamp")
+        _cur_name_trig = f"{_cur[0]}.{_cur[1]}.0"
+        if (_verbs.get((_cur[0], _cur[1])) == "re-forgiven"
+                and _trigger_required(_cur_count, _dt.date.today())
+                and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
+            problems.append(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
+        if ((_cur[0], _cur[1]) >= (2, 3)
+                and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
+                and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
+            problems.append(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
+    return problems
+
+
+def _perf_problems() -> list:
+    """PERF.md recording citation, currency, budgets, floors, golden topology and
+    headroom recomputation (round-23 F23-ARCH-01 phase extraction from check();
+    behaviour pinned by the classifier suite as characterization): returns the
+    exact problem strings check() prints; waiver notes still print inline."""
+    problems = []
+    # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
+    # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
+    # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
+    # projects compiling into the measured legs, csprojs beyond the <Version> line, or the CI
+    # test/coverage step lines — the recorded numbers describe a measurement system that no
+    # longer exists, even when src/Crystal.UI itself is untouched. The Budgets column must
+    # also agree with the test constants. Requires a full-history checkout (CI uses
+    # fetch-depth: 0 at both --check call sites).
+    perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
+    if not re.search(r"run `\d{6,}`", perf[:4000]):
+        problems.append("docs/PERF.md does not cite the CI run its performance table was recorded from")
+    commit_match = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
+    if not commit_match:
+        problems.append("docs/PERF.md does not cite the recording commit next to the run id")
+    else:
+        recorded = commit_match.group(1)
+        verified = subprocess.run(["git", "rev-parse", "--verify", recorded + "^{commit}"],
+                                  cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if verified.returncode != 0:
+            problems.append(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
+        else:
+            def _diff_names(*paths):
+                run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
+                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                return [line for line in run.stdout.splitlines() if line]
+
+            def _diff_lines(path):
+                run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
+                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                return [line for line in run.stdout.splitlines()
+                        if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+
+            def _pin_only_changed(path):
+                # A pure version bump (the release commit) rewrites version pins -
+                # <Version> elements, PackageReference Version attributes, the Demo
+                # announcement strings - and must not force a re-record; anything
+                # else in a counted file changes what is measured. Pin-only means
+                # the removed and added lines are identical once every semver
+                # literal is normalized away (round-20 F20-PERF-06 follow-up: with
+                # Demo/sample counted as inputs, the bump itself tripped the gate).
+                def _normalized(marker):
+                    return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
+                                  for line in _diff_lines(path) if line.startswith(marker))
+                return _normalized("-") == _normalized("+")
+
+            changed = []
+            for name in _diff_names():
+                if name in ("Directory.Build.props", "global.json", "nuget.config",
+                            "tests/Crystal.UI.Tests/xunit.runner.json"):
+                    # Build/restore/test-runner inputs: they change what is built and
+                    # measured even though no measured source changed (F13-PERF-01);
+                    # the root nuget.config has counted since round-20 F20-PERF-06.
+                    changed.append(name)
+                elif name.endswith("packages.lock.json"):
+                    changed.append(name)
+                # Demo and the clash sample compile into the measured test process
+                # (ProjectReferences in the Tests csproj), so their sources count as
+                # measurement inputs too (round-20 F20-PERF-06).
+                elif name.startswith(("src/Crystal.UI/", "src/Crystal.UI.Demo/",
+                                       "samples/CrystalClashRevitDemo/",
+                                       "tests/Crystal.UI.Tests/",
+                                       "tests/Crystal.UI.TemplateHost/")):
+                    if (name.endswith((".cs", ".xaml", ".resx"))
+                            or "/Themes/Resources/" in name
+                            or name.endswith((".props", ".targets"))):
+                        if not _pin_only_changed(name):
+                            changed.append(name)
+                    elif name.endswith(".csproj") and not _pin_only_changed(name):
+                        changed.append(name)
+            # ci.yml counts only through its measurement-defining lines: totals/floors edits
+            # in the harvest commit must not invalidate the recording they describe, but the
+            # runner/SDK/matrix/topology lines define the measurement system too
+            # (F13-PERF-01), so they are patterns now.
+            _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
+                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
+                            "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
+                            "matrix.tfm", "matrix.short", "fail-fast", "actions/checkout", "cache:", "concurrency")
+            def _ci_job_ranges(_text):
+                _ranges = []
+                _job = None
+                _start = None
+                _in_jobs = False
+                _ls = _text.splitlines()
+                for _i, _l in enumerate(_ls):
+                    if _l == "jobs:":
+                        _in_jobs = True
+                        continue
+                    if not _in_jobs:
+                        continue
+                    _m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", _l)
+                    if _m:
+                        if _job in ("test", "gates"):
+                            _ranges.append((_start, _i))
+                        _job = _m.group(1)
+                        _start = _i
+                if _job in ("test", "gates") and _start is not None:
+                    _ranges.append((_start, len(_ls)))
+                return _ranges
+
+            def _ci_in_ranges(_pos, _ranges):
+                return any(_a <= _pos < _b for _a, _b in _ranges)
+
+            def _ci_tripped_in_test_jobs():
+                _new_ranges = _ci_job_ranges((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig"))
+                _old_run = subprocess.run(["git", "show", f"{recorded}:.github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _old_ranges = _ci_job_ranges(_old_run.stdout) if _old_run.returncode == 0 else []
+                _diff_run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", ".github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _old_no = _new_no = 0
+                for _dl in _diff_run.stdout.splitlines():
+                    _hm = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", _dl)
+                    if _hm:
+                        _old_no = int(_hm.group(1)) - 1
+                        _new_no = int(_hm.group(2)) - 1
+                        continue
+                    if _dl.startswith("+") and not _dl.startswith("++"):
+                        _new_no += 1
+                        if _ci_in_ranges(_new_no - 1, _new_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                            return True
+                    elif _dl.startswith("-") and not _dl.startswith("--"):
+                        _old_no += 1
+                        if _ci_in_ranges(_old_no - 1, _old_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                            return True
+                    elif _dl.startswith(" "):
+                        _old_no += 1
+                        _new_no += 1
+                return False
+
+            if _ci_tripped_in_test_jobs():
+                changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+            if perf.count("first-ever HighContrast") != 1:
+                problems.append(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
+            if perf.count("Allocation probe spreads at") != 1:
+                problems.append(f"docs/PERF.md allocation-spread segments: {perf.count('Allocation probe spreads at')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
+            if perf.count("Warm `PackIcon.Search` min-of-3") != 1:
+                problems.append(f"docs/PERF.md warm-search segments: {perf.count('Warm `PackIcon.Search` min-of-3')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
+            if perf.count("One 144-DPI resize rep") != 1:
+                problems.append(f"docs/PERF.md 144-DPI segments: {perf.count('One 144-DPI resize rep')}, expected exactly 1 (round-23 F23-PERF-03): the recorder replaces the segment, it never appends")
+            if perf.count("SetTheme reps recorded at") != 1:
+                problems.append(f"docs/PERF.md SetTheme-reps segments: {perf.count('SetTheme reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
+            if perf.count("pumped reps recorded at") != 1:
+                problems.append(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
+            if perf.count("first window in a fresh process") != 1:
+                problems.append(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
+            _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
+            _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
+            if _run_m and _perf_decision == "skip-waived":
+                print("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
+            elif _run_m and _perf_decision == "skip-no-gh":
+                print("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
+            elif _run_m and _perf_decision == "fail-no-gh":
+                problems.append("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
+            if _run_m and _perf_decision == "verify":
+                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,workflowName,jobs"]
+                _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
+                if not _repo_slug:
+                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                    _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
+                    if _slug_m:
+                        _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
+                if _repo_slug:
+                    _gh_args += ["--repo", _repo_slug]
+                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                _gh_ok = False
+                if _gh.returncode == 0:
+                    try:
+                        _gh_data = json.loads(_gh.stdout)
+                        _test_jobs = [j for j in (_gh_data.get("jobs") or []) if str(j.get("name", "")).startswith("Test (")]
+                        _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
+                                  and str(_gh_data.get("headSha", "")).startswith(recorded)
+                                  and "CI" in str(_gh_data.get("workflowName", ""))
+                                  and len(_test_jobs) >= 1
+                                  and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
+                    except ValueError:
+                        _gh_ok = False
+                if not _gh_ok:
+                    problems.append(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/workflowName/Test-jobs (F15-PM-11; the per-leg Test jobs of the cited run must be green since round-21 F21-PERF-04 - the workflow conclusion itself is red by design on harvest runs): {(_gh.stderr or _gh.stdout).strip()[:200]}")
+            if changed:
+                problems.append("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
+                for line in changed[:10]:
+                    problems.append(f"  {line}")
+                problems.append("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
+
+    # The Budgets column must agree with the constants the tests assert (round-12
+    # F12-PERF-02): nothing previously checked the two sides against each other.
+    _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
+
+    def _budget_const(name):
+        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
+        # "{name} = N" search also matches usages and locals, so a drifted or
+        # duplicated constant could silently read the wrong number.
+        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
+        if len(found) != 1:
+            problems.append(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
+            return None
+        return int(found[0].replace("_", ""))
+
+    def _perf_cell_ints(marker):
+        rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
+        if len(rows) != 1:
+            return []
+        cells = rows[0].split("|")
+        if len(cells) <= 3:
+            return []
+        return [int(x) for x in re.findall(r"\d+", cells[3])]
+
+    for _label, _const_name, _marker in [
+        ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
+        ("card creation budget", "CardCreationBudgetMs", "constructed + first rendered"),
+        ("card resize budget", "CardResizeBudgetMs", "50 `Card`s resized"),
+        ("theme switch budget", "ThemeSwitchBudgetMs", "Theme switch Light"),
+        ("geometry re-parse budget", "FirstGeometryBudgetMs", "geometry re-parse,"),
+        ("show-window budget", "ShowWindowBudgetMs", "Show + render tick"),
+        ("treeview settle budget", "TreeViewCharterMs", "610-node tree, armed/quiescent"),
+        ("full icon set budget", "FullIconSetBudgetMs", "Full icon set materialized"),
+        ("icon search budget", "IconSearchFirstCallBudgetMs", "PackIcon.Search` first call"),
+        ("treeview cascade budget", "TreeViewCascadeBudgetMs", "TreeView checkbox cascade on realized tree"),
+    ]:
+        _expected = _budget_const(_const_name)
+        _cell = _perf_cell_ints(_marker)
+        if _expected is None or not _cell or _cell[0] != _expected:
+            problems.append(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
+
+    _tree_absent = _budget_const("TreeViewAbsentBudgetMs")
+    _tree_cell = _perf_cell_ints("610-node tree, armed/quiescent")
+    if _tree_absent is None or len(_tree_cell) < 2 or _tree_cell[1] != _tree_absent:
+        problems.append(f"docs/PERF.md treeview absent ceiling drift: StartupPerformanceTests.TreeViewAbsentBudgetMs={_tree_absent}, PERF table cell={_tree_cell or None} \u2014 keep the table and the test constants in sync (round-17 F17-PERF-03)")
+
+    # Round-14 additions (F14-PERF-01/F14-PERF-04): the SetTheme-only sub-budget and the
+    # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
+    _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
+    _sub_budget_anchored = _sub_budget is not None and any(
+        "SetTheme-only" in _line and f"{_sub_budget} ms" in _line for _line in perf.splitlines())
+    if _sub_budget is None or not _sub_budget_anchored:
+        problems.append(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget on a SetTheme-only line - keep the table and the test constants in sync")
+    for _alloc_label, _alloc_const, _alloc_marker in [
+        ("icons", "IconAllocBudgetMb", "Icons parse"),
+        ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("theme dark", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
+        ("cards", "CardsAllocBudgetMb", "50 Cards create+resize"),
+        ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
+    ]:
+        _alloc = _budget_const(_alloc_const)
+        _alloc_rows = [line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line]
+        _alloc_row = _alloc_rows[0] if len(_alloc_rows) == 1 else ""
+        _alloc_cells = _alloc_row.split("|")
+        _alloc_budget_m = re.search(r"\d+", _alloc_cells[3]) if len(_alloc_cells) > 3 else None
+        if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
+            problems.append(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
+
+    _theme_m = re.search(r"ThemeBudgetMs => (\d+);", _perf_tests)
+    _theme_row = _single_matching_line(perf, "control styles built")
+    _theme_cell_m = re.search(r"\| (\d+) ms \|", _theme_row)
+    _theme_perf = [int(_theme_cell_m.group(1))] if _theme_cell_m else []
+    if (not _theme_m or _theme_perf != [int(_theme_m.group(1))]):
+        problems.append(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
+
+    # Icon-index memory budget and the window share/ceiling the table quotes
+    # (F13-PERF-02): the list above covered the millisecond constants only.
+    _icon_chars = _budget_const("IconCharsBudget")
+    _icons_row_line = _single_matching_line(perf, "Icons.json` parsed")
+    if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in _icons_row_line:
+        problems.append(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF icons row lacks '< {_icon_chars / 1_000_000:.1f}M chars' - keep the table and the test constants in sync")
+
+    _window_share = _budget_const("WindowShareOfTheme")
+    _window_row = _single_matching_line(perf, "created and templated")
+    _share_m = re.search(r"< theme/(\d+)", _window_row)
+    _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+) ms\)", _window_row)
+    _theme_budgets = [int(_theme_m.group(1))] if _theme_m else []
+    _divisor_m = re.search(r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", _perf_tests)
+    _divisor = int(_divisor_m.group(1)) if _divisor_m else None
+    _ceilings = [b // _divisor for b in _theme_budgets] if _divisor else []
+    if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
+            or not _ceiling_m or _divisor is None or int(_ceiling_m.group(1)) != _divisor
+            or [int(_ceiling_m.group(2))] != _ceilings):
+        problems.append(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
+
+    # Coverage floors quoted in PERF.md must equal the gates step's $floors (F13-PERF-01):
+    # the harvest carve-out exempts floors edits from the currency guard, so without this
+    # agreement a lowered floor would leave the PERF paragraph silently stale.
+    _ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig")
+    _floors_m = re.search(r"\$floors = @\{ 'net10' = ([\d.]+) \}", _ci_text)
+    _floors_quoted = re.findall(r"raised to ([\d.]+) %", perf)
+    if (not _floors_m or not _floors_quoted
+            or [f"{float(_floors_m.group(1)) * 100:.1f}"] != [_floors_quoted[-1]]):
+        problems.append(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
+
+    # Margin honesty (round-18 F18-PERF-02): floors must sit within five points under the
+    # recorded coverage quoted in the same paragraph, or the gate tolerates a silent
+    # multi-point coverage regression. The recording sentence is the LAST match (the
+    # paragraph also quotes the 1.10.0 historical triple first).
+    _recorded_quoted = re.findall(r"([\d.]+) % \(net10\.0-windows\)", perf)
+    if not _recorded_quoted or not _floors_m:
+        problems.append("docs/PERF.md recorded coverage not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
+    else:
+        _margin_error = _coverage_floor_margin_error(
+            [float(_floors_m.group(1)) * 100],
+            [float(_recorded_quoted[-1])])
+        if _margin_error is not None:
+            problems.append(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
+
+    _vb_root = ROOT / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+    _scene_count = len(list(_vb_root.glob("*.png"))) if _vb_root.is_dir() else -1
+    _non_scene_count = (sum(len(list(_d.glob("*.png"))) for _d in _vb_root.iterdir() if _d.is_dir() and _d.name != "net10") if _vb_root.is_dir() else -1)
+    for _code in _golden_topology_problems(perf, _scene_count, _non_scene_count):
+        problems.append(f"docs/PERF.md golden-topology drift (F21-DOCS-01): {_code} - the intro sentence must quote the enumerated counts ({_scene_count} scene, {_non_scene_count} non-scene per set) from tests/Crystal.UI.Tests/VisualBaselines")
+
+    # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
+    # from the table's own printed timings and budgets (tightest leg wins; the window row
+    # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
+    def _row(marker):
+        rows = [line.split("|") for line in perf.splitlines()
+                if line.strip().startswith("|") and marker in line]
+        return rows[0] if len(rows) == 1 else []
+
+    def _timings(marker):
+        cells = _row(marker)
+        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
+
+    def _check_headroom(label, marker, recomputed):
+        if recomputed < 1.0:
+            problems.append(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
+            return False
+        cells = _row(marker)
+        found = re.search(r"([\d.]+)\u00d7", cells[4]) if len(cells) > 4 else None
+        printed = found.group(1) if found else None
+        if printed is None or f"{recomputed:.1f}" != printed:
+            problems.append(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings \u2014 recompute the Headroom column, do not hand-write it")
+            return False
+        return True
+
+    _icons_budget = _budget_const("IconBudgetMs")
+    _icons_vals = _timings("Icons.json` parsed")
+    if (_icons_budget is None or not _icons_vals
+            or not _check_headroom("icons", "Icons.json` parsed", _icons_budget / max(_icons_vals))):
+        pass
+
+    _theme_timings = _timings("control styles built")
+    if len(_theme_timings) == 1 and len(_theme_budgets) == 1:
+        if not _check_headroom("theme", "control styles built",
+                               min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
+            pass
+    else:
+        problems.append(f"docs/PERF.md theme headroom cannot be recomputed: timings={_theme_timings or None}, budgets={_theme_budgets or None} (F15-PM-11) - a skipped headroom check is a failed check")
+
+    _window_timings = _timings("created and templated")
+    if len(_window_timings) == 1 and len(_theme_timings) == 1 and _window_share:
+        _binding = min(min(t / _window_share, c / 2) / w
+                       for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
+        if not _check_headroom("window", "created and templated", _binding):
+            pass
+    else:
+        problems.append(f"docs/PERF.md window headroom cannot be recomputed: theme timings={_theme_timings or None}, window timings={_window_timings or None}, share={_window_share} (F15-PM-11) - a skipped headroom check is a failed check")
+
+    for _label, _marker, _const in [
+        ("card creation", "constructed + first rendered", "CardCreationBudgetMs"),
+        ("card resize", "50 `Card`s resized", "CardResizeBudgetMs"),
+        ("theme switch", "Theme switch Light", "ThemeSwitchBudgetMs"),
+        ("geometry re-parse", "geometry re-parse,", "FirstGeometryBudgetMs"),
+        ("show window", "Show + render tick", "ShowWindowBudgetMs"),
+        ("treeview settle", "610-node tree, armed/quiescent", "TreeViewCharterMs"),
+        ("full icon set", "Full icon set materialized", "FullIconSetBudgetMs"),
+        ("icon search first call", "PackIcon.Search` first call", "IconSearchFirstCallBudgetMs"),
+        ("treeview cascade", "TreeView checkbox cascade on realized tree", "TreeViewCascadeBudgetMs"),
+    ]:
+        _budget = _budget_const(_const)
+        _vals = _timings(_marker)
+        if _budget is None or not _vals:
+            problems.append(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const}={_budget}, PERF timings={_vals or None} \u2014 keep the table and the test constants in sync")
+        elif not _check_headroom(_label, _marker, _budget / max(_vals)):
+            pass
+
+    # Allocation headrooms (round-16 F16-PERF-02): the alloc table Headroom column must
+    # reproduce from its own printed MB values and budget cells (the single net10.0-windows leg).
+    for _alloc_h_label, _alloc_h_const, _alloc_h_marker in [
+        ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
+        ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
+        ("theme dark allocation", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
+        ("theme highcontrast allocation", "ThemeAllocBudgetMb", "Theme build HighContrast (cache cleared)"),
+        ("cards allocation", "CardsAllocBudgetMb", "50 Cards create+resize"),
+        ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
+    ]:
+        _alloc_h_budget = _budget_const(_alloc_h_const)
+        _alloc_h_vals = _timings(_alloc_h_marker)
+        if _alloc_h_budget is None or not _alloc_h_vals:
+            problems.append(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
+        elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
+            pass
+    return problems
+
 def check() -> int:
     found = versions()
     distinct = sorted(set(found.values()))
@@ -1290,176 +1856,10 @@ def check() -> int:
             _allowed = ", ".join(".".join(str(p) for p in step) for step in sorted(_allowed_steps(_prev_version)))
             print(f"version {distinct[0]} is not a single step from the previous release {'.'.join(str(p) for p in _prev_version)} (F16-PM-01): expected one of {_allowed} - a skipped train has no stamp, MIGRATION bullet or migration guidance and must not ship green")
             ok = False
-    # Forgiven-gate review stamp (round-12 F12-PM-01, mechanized): every MINOR train must
-    # carry a stamped publish-or-re-forgive decision in docs/RELEASE.md ("- **X.Y.0** —
-    # reviewed ..."). PATCH releases ride on their MINOR's stamp. Without a stamp the
-    # check fails, so the train cannot silently ship another forgiven MINOR.
-    if distinct:
-        _cur = tuple(int(part) for part in distinct[0].split("."))
-        _release_md = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8-sig")
-        # Stamp contract (round-13 F13-PM-02, expiry/count semantics round-14 F14-PM-03):
-        # "- **X.Y.0** — reviewed YYYY-MM-DD: (published|re-forgiven) ... until <next MINOR
-        # or a date not before the review>", with a re-forgiven stamp naming NUGET_API_KEY,
-        # no duplicate stamp per train, and - from train 1.29.0 - the consecutive
-        # re-forgiven count in the line. Validated for EVERY MINOR train from 1.19.0 to the
-        # current one (a stamp for a future train, written ahead of its release, must match too).
-        import datetime as _dt
-
-        def _stamp_valid(_name, _m):
-            _date_s, _verb, _rest = _m.group(3), _m.group(4), _m.group(5)
-            try:
-                _date = _dt.date.fromisoformat(_date_s)
-            except ValueError:
-                _date = None
-            if _date is None or _date > _dt.date.today():
-                print(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F14-PM-03)")
-                return False
-            _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest)
-            if not _exp:
-                print(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F14-PM-03)")
-                return False
-            _expiry = _exp.group(1)
-            if re.fullmatch(r"\d+\.\d+\.0", _expiry):
-                _parts = [int(x) for x in _name.split(".")]
-                _next = f"{_parts[0]}.{_parts[1] + 1}.0"
-                if _expiry != _next:
-                    print(f"docs/RELEASE.md stamp for {_name} expires at {_expiry}, not the next MINOR {_next} (F14-PM-03): a stamp expiring at its own train is a rubber stamp")
-                    return False
-            elif _dt.date.fromisoformat(_expiry) < _date:
-                print(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)")
-                return False
-            elif _name == f"{_cur[0]}.{_cur[1]}.0" and not _current_expiry_ok(_expiry, _dt.date.today()):
-                print(f"docs/RELEASE.md stamp for {_name} expired ({_expiry}) before today (F16-PM-03): a current-train stamp whose validity has lapsed is a rubber stamp - re-review the train or publish")
-                return False
-            elif (_dt.date.fromisoformat(_expiry) - _date).days > 366:
-                print(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) more than 366 days after its review ({_date_s}) (F15-PM-05): cap date expiries at 366 days")
-                return False
-            if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
-                print(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)")
-                return False
-            if _verb == "published" and ("nuget.org" not in _rest or not re.search(r"\brun \d{5,}\b", _rest)):
-                print(f"docs/RELEASE.md stamp for {_name} claims published without nuget.org + publish run evidence (F15-PM-05): a published stamp must cite the liveness probe result and the run id")
-                return False
-            _train_parts = [int(x) for x in _name.split(".")]
-            _is_retro = bool(re.search(r"retroactiv|unstamped", _rest, re.I))
-            if (_train_parts[0], _train_parts[1]) < (1, 25) and not _is_retro:
-                print(f"docs/RELEASE.md stamp for {_name} is retroactively documented but does not say so (F15-PM-05): pre-1.25.0 trains must carry a 'retroactively'/'unstamped' marker")
-                return False
-            if (_train_parts[0], _train_parts[1]) >= (1, 25) and _is_retro:
-                print(f"docs/RELEASE.md stamp for {_name} carries a retroactive marker (F15-PM-05): trains from 1.25.0 are stamped contemporaneously with the full contract - a retroactive stamp means the decision was not recorded at release")
-                return False
-            return True
-
-        _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
-        _found = {}
-        _verbs = {}
-        for _m in _stamp_re.finditer(_release_md):
-            _k = (int(_m.group(1)), int(_m.group(2)))
-            if _k in _found:
-                print(f"docs/RELEASE.md carries duplicate forgiven-gate stamps for {_k[0]}.{_k[1]}.0 (F14-PM-03)")
-                ok = False
-                continue
-            _found[_k] = _m
-            _verbs[_k] = _m.group(4)
-        # Every train from 1.19.0 to the current train needs its stamp (F16-PM-01):
-        # deriving the set from tags alone never asks for a skipped train's stamp.
-        _required_trains = _stamp_trains_between(_cur, known={(t[0], t[1]) for t in _merged_tag_versions()})
-
-        def _forgiven_count(_train):
-            _count = 0
-            for _candidate in reversed(_required_trains):
-                if _candidate > _train:
-                    continue
-                if _verbs.get(_candidate) == "re-forgiven":
-                    _count += 1
-                else:
-                    break
-            return _count
-
-        for _t, _m in sorted(_found.items()):
-            if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
-                ok = False
-            elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
-                _count = _forgiven_count(_t)
-                if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
-                    print(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
-                    ok = False
-        for _t in _required_trains:
-            if _t not in _found:
-                _name = f"{_t[0]}.{_t[1]}.0"
-                print(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
-                ok = False
-        _fact = re.search(r"unpublished trains since 1\.19\.0 \(the fact\): (\d+)", _release_md)
-        if _fact:
-            _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
-            if int(_fact.group(1)) != _counted:
-                print(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
-                ok = False
-        for _t, _m in sorted(_found.items()):
-            if _verbs.get(_t) != "published":
-                continue
-            if _t != (_cur[0], _cur[1]):
-                continue  # round-20 F20-PM-07: historical stamps were probed at their release; only the current train re-probes
-            _tname = f"{_t[0]}.{_t[1]}.0"
-            _run_id = _published_run_id(_m.group(5))
-            if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
-                print(f"note: published-stamp evidence for {_tname} not probed - CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 waiver (F16-PM-02)")
-                continue
-            _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-            _expected_sha = _peeled.stdout.strip() if _peeled.returncode == 0 else ""
-            _run_data = {}
-            _gh_path = shutil.which("gh")
-            if _gh_path and _run_id:
-                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName,jobs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                if _gr.returncode == 0:
-                    try:
-                        _run_data = json.loads(_gr.stdout)
-                    except ValueError:
-                        _run_data = {}
-            _nuget_status = {}
-            for _pkg in ("bimsoftwaredev.crystal.ui", "bimsoftwaredev.crystal.ui.templates"):
-                try:
-                    _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/{_pkg}/{_tname.lower()}/{_pkg}.{_tname.lower()}.nupkg", method="GET")
-                    with urllib.request.urlopen(_req, timeout=15) as _resp:
-                        _nuget_status[_pkg] = _resp.status
-                        _resp.read(1)
-                except Exception:
-                    _nuget_status[_pkg] = None
-            if not _published_evidence_ok(_run_data, _expected_sha, _nuget_status):
-                print(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
-                ok = False
-        _cur_count = _forgiven_count((_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
-        if _cur_count > 12:
-            _cur_name = f"{_cur[0]}.{_cur[1]}.0"
-            _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* — granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M)
-            _waiver_ok = False
-            if _waiver:
-                try:
-                    _granted = _dt.date.fromisoformat(_waiver.group(1))
-                except ValueError:
-                    _granted = None
-                _wexp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _waiver.group(2))
-                if _granted is not None and _granted <= _dt.date.today() and _wexp:
-                    if re.fullmatch(r"\d+\.\d+\.0", _wexp.group(1)):
-                        _waiver_ok = _wexp.group(1) == f"{_cur[0]}.{_cur[1] + 1}.0"
-                    else:
-                        _wexp_date = _dt.date.fromisoformat(_wexp.group(1))
-                        _waiver_ok = (_granted <= _wexp_date <= _granted + _dt.timedelta(days=366)
-                                      and _current_expiry_ok(_wexp.group(1), _dt.date.today()))
-            if not _waiver_ok:
-                print(f"docs/RELEASE.md: {_cur_name} would be consecutive re-forgiven #{_cur_count}, past the publish-or-pause decision point at 12 (F15-PM-04): publish (a 'published' stamp with nuget.org + run evidence resets the count) or record a dated waiver '- **Waiver for {_cur_name}** — granted YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>' - PATCH-only releases ride their own MINOR train's stamp")
-                ok = False
-        _cur_name_trig = f"{_cur[0]}.{_cur[1]}.0"
-        if (_verbs.get((_cur[0], _cur[1])) == "re-forgiven"
-                and _trigger_required(_cur_count, _dt.date.today())
-                and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
-            print(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
-            ok = False
-        if ((_cur[0], _cur[1]) >= (2, 3)
-                and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
-                and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
-            print(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
-            ok = False
+    # Forgiven-gate review stamps (round-23 F23-ARCH-01 extraction): _stamp_problems.
+    for _problem in _stamp_problems(distinct):
+        print(_problem)
+        ok = False
 
     for _problem in _gate_totals_problems(ROOT):
         print(_problem)
@@ -1706,421 +2106,10 @@ def check() -> int:
             print(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
             ok = False
 
-    # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
-    # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
-    # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
-    # projects compiling into the measured legs, csprojs beyond the <Version> line, or the CI
-    # test/coverage step lines — the recorded numbers describe a measurement system that no
-    # longer exists, even when src/Crystal.UI itself is untouched. The Budgets column must
-    # also agree with the test constants. Requires a full-history checkout (CI uses
-    # fetch-depth: 0 at both --check call sites).
-    perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
-    if not re.search(r"run `\d{6,}`", perf[:4000]):
-        print("docs/PERF.md does not cite the CI run its performance table was recorded from")
+    # PERF verification (round-23 F23-ARCH-01 extraction): _perf_problems.
+    for _problem in _perf_problems():
+        print(_problem)
         ok = False
-    commit_match = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
-    if not commit_match:
-        print("docs/PERF.md does not cite the recording commit next to the run id")
-        ok = False
-    else:
-        recorded = commit_match.group(1)
-        verified = subprocess.run(["git", "rev-parse", "--verify", recorded + "^{commit}"],
-                                  cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-        if verified.returncode != 0:
-            print(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
-            ok = False
-        else:
-            def _diff_names(*paths):
-                run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
-                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                return [line for line in run.stdout.splitlines() if line]
-
-            def _diff_lines(path):
-                run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
-                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                return [line for line in run.stdout.splitlines()
-                        if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-
-            def _pin_only_changed(path):
-                # A pure version bump (the release commit) rewrites version pins -
-                # <Version> elements, PackageReference Version attributes, the Demo
-                # announcement strings - and must not force a re-record; anything
-                # else in a counted file changes what is measured. Pin-only means
-                # the removed and added lines are identical once every semver
-                # literal is normalized away (round-20 F20-PERF-06 follow-up: with
-                # Demo/sample counted as inputs, the bump itself tripped the gate).
-                def _normalized(marker):
-                    return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
-                                  for line in _diff_lines(path) if line.startswith(marker))
-                return _normalized("-") == _normalized("+")
-
-            changed = []
-            for name in _diff_names():
-                if name in ("Directory.Build.props", "global.json", "nuget.config",
-                            "tests/Crystal.UI.Tests/xunit.runner.json"):
-                    # Build/restore/test-runner inputs: they change what is built and
-                    # measured even though no measured source changed (F13-PERF-01);
-                    # the root nuget.config has counted since round-20 F20-PERF-06.
-                    changed.append(name)
-                elif name.endswith("packages.lock.json"):
-                    changed.append(name)
-                # Demo and the clash sample compile into the measured test process
-                # (ProjectReferences in the Tests csproj), so their sources count as
-                # measurement inputs too (round-20 F20-PERF-06).
-                elif name.startswith(("src/Crystal.UI/", "src/Crystal.UI.Demo/",
-                                       "samples/CrystalClashRevitDemo/",
-                                       "tests/Crystal.UI.Tests/",
-                                       "tests/Crystal.UI.TemplateHost/")):
-                    if (name.endswith((".cs", ".xaml", ".resx"))
-                            or "/Themes/Resources/" in name
-                            or name.endswith((".props", ".targets"))):
-                        if not _pin_only_changed(name):
-                            changed.append(name)
-                    elif name.endswith(".csproj") and not _pin_only_changed(name):
-                        changed.append(name)
-            # ci.yml counts only through its measurement-defining lines: totals/floors edits
-            # in the harvest commit must not invalidate the recording they describe, but the
-            # runner/SDK/matrix/topology lines define the measurement system too
-            # (F13-PERF-01), so they are patterns now.
-            _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
-                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
-                            "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
-                            "matrix.tfm", "matrix.short", "fail-fast", "actions/checkout", "cache:", "concurrency")
-            def _ci_job_ranges(_text):
-                _ranges = []
-                _job = None
-                _start = None
-                _in_jobs = False
-                _ls = _text.splitlines()
-                for _i, _l in enumerate(_ls):
-                    if _l == "jobs:":
-                        _in_jobs = True
-                        continue
-                    if not _in_jobs:
-                        continue
-                    _m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", _l)
-                    if _m:
-                        if _job in ("test", "gates"):
-                            _ranges.append((_start, _i))
-                        _job = _m.group(1)
-                        _start = _i
-                if _job in ("test", "gates") and _start is not None:
-                    _ranges.append((_start, len(_ls)))
-                return _ranges
-
-            def _ci_in_ranges(_pos, _ranges):
-                return any(_a <= _pos < _b for _a, _b in _ranges)
-
-            def _ci_tripped_in_test_jobs():
-                _new_ranges = _ci_job_ranges((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig"))
-                _old_run = subprocess.run(["git", "show", f"{recorded}:.github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _old_ranges = _ci_job_ranges(_old_run.stdout) if _old_run.returncode == 0 else []
-                _diff_run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", ".github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _old_no = _new_no = 0
-                for _dl in _diff_run.stdout.splitlines():
-                    _hm = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", _dl)
-                    if _hm:
-                        _old_no = int(_hm.group(1)) - 1
-                        _new_no = int(_hm.group(2)) - 1
-                        continue
-                    if _dl.startswith("+") and not _dl.startswith("++"):
-                        _new_no += 1
-                        if _ci_in_ranges(_new_no - 1, _new_ranges) and any(p in _dl[1:] for p in _ci_patterns):
-                            return True
-                    elif _dl.startswith("-") and not _dl.startswith("--"):
-                        _old_no += 1
-                        if _ci_in_ranges(_old_no - 1, _old_ranges) and any(p in _dl[1:] for p in _ci_patterns):
-                            return True
-                    elif _dl.startswith(" "):
-                        _old_no += 1
-                        _new_no += 1
-                return False
-
-            if _ci_tripped_in_test_jobs():
-                changed.append(".github/workflows/ci.yml (test/coverage step lines)")
-            if perf.count("first-ever HighContrast") != 1:
-                print(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
-                ok = False
-            if perf.count("Allocation probe spreads at") != 1:
-                print(f"docs/PERF.md allocation-spread segments: {perf.count('Allocation probe spreads at')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
-                ok = False
-            if perf.count("Warm `PackIcon.Search` min-of-3") != 1:
-                print(f"docs/PERF.md warm-search segments: {perf.count('Warm `PackIcon.Search` min-of-3')}, expected exactly 1 (round-22 F22-PERF-01): the recorder replaces the segment, it never appends")
-                ok = False
-            if perf.count("One 144-DPI resize rep") != 1:
-                print(f"docs/PERF.md 144-DPI segments: {perf.count('One 144-DPI resize rep')}, expected exactly 1 (round-23 F23-PERF-03): the recorder replaces the segment, it never appends")
-                ok = False
-            if perf.count("SetTheme reps recorded at") != 1:
-                print(f"docs/PERF.md SetTheme-reps segments: {perf.count('SetTheme reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
-                ok = False
-            if perf.count("pumped reps recorded at") != 1:
-                print(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
-                ok = False
-            if perf.count("first window in a fresh process") != 1:
-                print(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
-                ok = False
-            _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
-            _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
-            if _run_m and _perf_decision == "skip-waived":
-                print("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
-            elif _run_m and _perf_decision == "skip-no-gh":
-                print("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
-            elif _run_m and _perf_decision == "fail-no-gh":
-                print("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
-                ok = False
-            if _run_m and _perf_decision == "verify":
-                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,workflowName,jobs"]
-                _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
-                if not _repo_slug:
-                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                    _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
-                    if _slug_m:
-                        _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
-                if _repo_slug:
-                    _gh_args += ["--repo", _repo_slug]
-                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _gh_ok = False
-                if _gh.returncode == 0:
-                    try:
-                        _gh_data = json.loads(_gh.stdout)
-                        _test_jobs = [j for j in (_gh_data.get("jobs") or []) if str(j.get("name", "")).startswith("Test (")]
-                        _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
-                                  and str(_gh_data.get("headSha", "")).startswith(recorded)
-                                  and "CI" in str(_gh_data.get("workflowName", ""))
-                                  and len(_test_jobs) >= 1
-                                  and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
-                    except ValueError:
-                        _gh_ok = False
-                if not _gh_ok:
-                    print(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/workflowName/Test-jobs (F15-PM-11; the per-leg Test jobs of the cited run must be green since round-21 F21-PERF-04 - the workflow conclusion itself is red by design on harvest runs): {(_gh.stderr or _gh.stdout).strip()[:200]}")
-                    ok = False
-            if changed:
-                print("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
-                for line in changed[:10]:
-                    print(f"  {line}")
-                print("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
-                ok = False
-
-    # The Budgets column must agree with the constants the tests assert (round-12
-    # F12-PERF-02): nothing previously checked the two sides against each other.
-    _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
-
-    def _budget_const(name):
-        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
-        # "{name} = N" search also matches usages and locals, so a drifted or
-        # duplicated constant could silently read the wrong number.
-        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
-        if len(found) != 1:
-            print(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
-            return None
-        return int(found[0].replace("_", ""))
-
-    def _perf_cell_ints(marker):
-        rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
-        if len(rows) != 1:
-            return []
-        cells = rows[0].split("|")
-        if len(cells) <= 3:
-            return []
-        return [int(x) for x in re.findall(r"\d+", cells[3])]
-
-    for _label, _const_name, _marker in [
-        ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
-        ("card creation budget", "CardCreationBudgetMs", "constructed + first rendered"),
-        ("card resize budget", "CardResizeBudgetMs", "50 `Card`s resized"),
-        ("theme switch budget", "ThemeSwitchBudgetMs", "Theme switch Light"),
-        ("geometry re-parse budget", "FirstGeometryBudgetMs", "geometry re-parse,"),
-        ("show-window budget", "ShowWindowBudgetMs", "Show + render tick"),
-        ("treeview settle budget", "TreeViewCharterMs", "610-node tree, armed/quiescent"),
-        ("full icon set budget", "FullIconSetBudgetMs", "Full icon set materialized"),
-        ("icon search budget", "IconSearchFirstCallBudgetMs", "PackIcon.Search` first call"),
-        ("treeview cascade budget", "TreeViewCascadeBudgetMs", "TreeView checkbox cascade on realized tree"),
-    ]:
-        _expected = _budget_const(_const_name)
-        _cell = _perf_cell_ints(_marker)
-        if _expected is None or not _cell or _cell[0] != _expected:
-            print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
-            ok = False
-
-    _tree_absent = _budget_const("TreeViewAbsentBudgetMs")
-    _tree_cell = _perf_cell_ints("610-node tree, armed/quiescent")
-    if _tree_absent is None or len(_tree_cell) < 2 or _tree_cell[1] != _tree_absent:
-        print(f"docs/PERF.md treeview absent ceiling drift: StartupPerformanceTests.TreeViewAbsentBudgetMs={_tree_absent}, PERF table cell={_tree_cell or None} \u2014 keep the table and the test constants in sync (round-17 F17-PERF-03)")
-        ok = False
-
-    # Round-14 additions (F14-PERF-01/F14-PERF-04): the SetTheme-only sub-budget and the
-    # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
-    _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
-    _sub_budget_anchored = _sub_budget is not None and any(
-        "SetTheme-only" in _line and f"{_sub_budget} ms" in _line for _line in perf.splitlines())
-    if _sub_budget is None or not _sub_budget_anchored:
-        print(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget on a SetTheme-only line - keep the table and the test constants in sync")
-        ok = False
-    for _alloc_label, _alloc_const, _alloc_marker in [
-        ("icons", "IconAllocBudgetMb", "Icons parse"),
-        ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
-        ("theme dark", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
-        ("cards", "CardsAllocBudgetMb", "50 Cards create+resize"),
-        ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
-    ]:
-        _alloc = _budget_const(_alloc_const)
-        _alloc_rows = [line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line]
-        _alloc_row = _alloc_rows[0] if len(_alloc_rows) == 1 else ""
-        _alloc_cells = _alloc_row.split("|")
-        _alloc_budget_m = re.search(r"\d+", _alloc_cells[3]) if len(_alloc_cells) > 3 else None
-        if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
-            print(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
-            ok = False
-
-    _theme_m = re.search(r"ThemeBudgetMs => (\d+);", _perf_tests)
-    _theme_row = _single_matching_line(perf, "control styles built")
-    _theme_cell_m = re.search(r"\| (\d+) ms \|", _theme_row)
-    _theme_perf = [int(_theme_cell_m.group(1))] if _theme_cell_m else []
-    if (not _theme_m or _theme_perf != [int(_theme_m.group(1))]):
-        print(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
-        ok = False
-
-    # Icon-index memory budget and the window share/ceiling the table quotes
-    # (F13-PERF-02): the list above covered the millisecond constants only.
-    _icon_chars = _budget_const("IconCharsBudget")
-    _icons_row_line = _single_matching_line(perf, "Icons.json` parsed")
-    if _icon_chars is None or f"< {_icon_chars / 1_000_000:.1f}M chars" not in _icons_row_line:
-        print(f"docs/PERF.md icon-index budget drift: StartupPerformanceTests.IconCharsBudget={_icon_chars}, PERF icons row lacks '< {_icon_chars / 1_000_000:.1f}M chars' - keep the table and the test constants in sync")
-        ok = False
-
-    _window_share = _budget_const("WindowShareOfTheme")
-    _window_row = _single_matching_line(perf, "created and templated")
-    _share_m = re.search(r"< theme/(\d+)", _window_row)
-    _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+) ms\)", _window_row)
-    _theme_budgets = [int(_theme_m.group(1))] if _theme_m else []
-    _divisor_m = re.search(r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", _perf_tests)
-    _divisor = int(_divisor_m.group(1)) if _divisor_m else None
-    _ceilings = [b // _divisor for b in _theme_budgets] if _divisor else []
-    if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
-            or not _ceiling_m or _divisor is None or int(_ceiling_m.group(1)) != _divisor
-            or [int(_ceiling_m.group(2))] != _ceilings):
-        print(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
-        ok = False
-
-    # Coverage floors quoted in PERF.md must equal the gates step's $floors (F13-PERF-01):
-    # the harvest carve-out exempts floors edits from the currency guard, so without this
-    # agreement a lowered floor would leave the PERF paragraph silently stale.
-    _ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig")
-    _floors_m = re.search(r"\$floors = @\{ 'net10' = ([\d.]+) \}", _ci_text)
-    _floors_quoted = re.findall(r"raised to ([\d.]+) %", perf)
-    if (not _floors_m or not _floors_quoted
-            or [f"{float(_floors_m.group(1)) * 100:.1f}"] != [_floors_quoted[-1]]):
-        print(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
-        ok = False
-
-    # Margin honesty (round-18 F18-PERF-02): floors must sit within five points under the
-    # recorded coverage quoted in the same paragraph, or the gate tolerates a silent
-    # multi-point coverage regression. The recording sentence is the LAST match (the
-    # paragraph also quotes the 1.10.0 historical triple first).
-    _recorded_quoted = re.findall(r"([\d.]+) % \(net10\.0-windows\)", perf)
-    if not _recorded_quoted or not _floors_m:
-        print("docs/PERF.md recorded coverage not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
-        ok = False
-    else:
-        _margin_error = _coverage_floor_margin_error(
-            [float(_floors_m.group(1)) * 100],
-            [float(_recorded_quoted[-1])])
-        if _margin_error is not None:
-            print(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
-            ok = False
-
-    _vb_root = ROOT / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
-    _scene_count = len(list(_vb_root.glob("*.png"))) if _vb_root.is_dir() else -1
-    _non_scene_count = (sum(len(list(_d.glob("*.png"))) for _d in _vb_root.iterdir() if _d.is_dir() and _d.name != "net10") if _vb_root.is_dir() else -1)
-    for _code in _golden_topology_problems(perf, _scene_count, _non_scene_count):
-        print(f"docs/PERF.md golden-topology drift (F21-DOCS-01): {_code} - the intro sentence must quote the enumerated counts ({_scene_count} scene, {_non_scene_count} non-scene per set) from tests/Crystal.UI.Tests/VisualBaselines")
-        ok = False
-
-    # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
-    # from the table's own printed timings and budgets (tightest leg wins; the window row
-    # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
-    def _row(marker):
-        rows = [line.split("|") for line in perf.splitlines()
-                if line.strip().startswith("|") and marker in line]
-        return rows[0] if len(rows) == 1 else []
-
-    def _timings(marker):
-        cells = _row(marker)
-        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
-
-    def _check_headroom(label, marker, recomputed):
-        if recomputed < 1.0:
-            print(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
-            return False
-        cells = _row(marker)
-        found = re.search(r"([\d.]+)\u00d7", cells[4]) if len(cells) > 4 else None
-        printed = found.group(1) if found else None
-        if printed is None or f"{recomputed:.1f}" != printed:
-            print(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings \u2014 recompute the Headroom column, do not hand-write it")
-            return False
-        return True
-
-    _icons_budget = _budget_const("IconBudgetMs")
-    _icons_vals = _timings("Icons.json` parsed")
-    if (_icons_budget is None or not _icons_vals
-            or not _check_headroom("icons", "Icons.json` parsed", _icons_budget / max(_icons_vals))):
-        ok = False
-
-    _theme_timings = _timings("control styles built")
-    if len(_theme_timings) == 1 and len(_theme_budgets) == 1:
-        if not _check_headroom("theme", "control styles built",
-                               min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
-            ok = False
-    else:
-        print(f"docs/PERF.md theme headroom cannot be recomputed: timings={_theme_timings or None}, budgets={_theme_budgets or None} (F15-PM-11) - a skipped headroom check is a failed check")
-        ok = False
-
-    _window_timings = _timings("created and templated")
-    if len(_window_timings) == 1 and len(_theme_timings) == 1 and _window_share:
-        _binding = min(min(t / _window_share, c / 2) / w
-                       for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
-        if not _check_headroom("window", "created and templated", _binding):
-            ok = False
-    else:
-        print(f"docs/PERF.md window headroom cannot be recomputed: theme timings={_theme_timings or None}, window timings={_window_timings or None}, share={_window_share} (F15-PM-11) - a skipped headroom check is a failed check")
-        ok = False
-
-    for _label, _marker, _const in [
-        ("card creation", "constructed + first rendered", "CardCreationBudgetMs"),
-        ("card resize", "50 `Card`s resized", "CardResizeBudgetMs"),
-        ("theme switch", "Theme switch Light", "ThemeSwitchBudgetMs"),
-        ("geometry re-parse", "geometry re-parse,", "FirstGeometryBudgetMs"),
-        ("show window", "Show + render tick", "ShowWindowBudgetMs"),
-        ("treeview settle", "610-node tree, armed/quiescent", "TreeViewCharterMs"),
-        ("full icon set", "Full icon set materialized", "FullIconSetBudgetMs"),
-        ("icon search first call", "PackIcon.Search` first call", "IconSearchFirstCallBudgetMs"),
-        ("treeview cascade", "TreeView checkbox cascade on realized tree", "TreeViewCascadeBudgetMs"),
-    ]:
-        _budget = _budget_const(_const)
-        _vals = _timings(_marker)
-        if _budget is None or not _vals:
-            print(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const}={_budget}, PERF timings={_vals or None} \u2014 keep the table and the test constants in sync")
-            ok = False
-        elif not _check_headroom(_label, _marker, _budget / max(_vals)):
-            ok = False
-
-    # Allocation headrooms (round-16 F16-PERF-02): the alloc table Headroom column must
-    # reproduce from its own printed MB values and budget cells (the single net10.0-windows leg).
-    for _alloc_h_label, _alloc_h_const, _alloc_h_marker in [
-        ("icons allocation", "IconAllocBudgetMb", "Icons parse"),
-        ("theme allocation", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
-        ("theme dark allocation", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
-        ("theme highcontrast allocation", "ThemeAllocBudgetMb", "Theme build HighContrast (cache cleared)"),
-        ("cards allocation", "CardsAllocBudgetMb", "50 Cards create+resize"),
-        ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
-    ]:
-        _alloc_h_budget = _budget_const(_alloc_h_const)
-        _alloc_h_vals = _timings(_alloc_h_marker)
-        if _alloc_h_budget is None or not _alloc_h_vals:
-            print(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
-            ok = False
-        elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
-            ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

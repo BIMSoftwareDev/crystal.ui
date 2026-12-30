@@ -31,7 +31,7 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 
 ### Snapshot-only triage (round-22 F22-ARCH-06)
 
-The 154 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 99 other shape-only types (enums, records, DTOs and options) where the snapshot is the right guard, against 41 behavioural candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 154 now (61% of the 251 exported types); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
+The 154 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 99 other shape-only types (enums, records, DTOs and options) where the snapshot is the right guard, against 43 behavioural candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 154 now (61% of the 251 exported types); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
 
 Behavioural candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToElementVerticalAlignmentConverter`
 `CornerRadiusOffsetConverter` `CrystalTabControl` `CrystalTabControlAutomationPeer`
@@ -48,6 +48,8 @@ Behavioural candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToEl
 `TextBlockAssist` `TextVisibilityConverter` `ToolTipMaxWidthResolverConverter`
 `ToolTipObjectResolverConverter` `TransitionAssist` `TreeItemsCollapseDecorator` `ValidationAssist`
 `VerticalAlignmentConverter`.
+
+Indirect-funnel pointers (round-23 F23-ARCH-05, gradual): the converters above are exercised through demo and sample bindings and theme-dictionary resources rendered by the golden scenes; the assists through the demo pages that set them (`GroupBoxView`, `ListViewView`, `ScrollViewerView`, `InputView` and siblings); the hosts, sessions and commands (`IModalHost`, `ISnackbarMessageQueue`, `DialogSession`, `CrystalWindowCommands`, `CrystalWindowCommandsItem`, `DialogHostOpenDialogCommandDataContextSource`) through the DialogHost, snackbar and template-pane areas rendered by the goldens; `CrystalTabControl` and its peer through the demo tab pages; and `TreeItemsCollapseDecorator`/`OverscrollBehavior` through the TreeView and ScrollViewer scenes. The remaining pure shapes (`DialogClosedEventHandler`, `DialogClosingEventHandler`, `DialogOpenedEventHandler`, `DialogLevelType`, `DialogHostControlOptions`, `CrystalWindowBannerOptions`) ride the snapshot plus compile-time use in demo and template sources; a per-type smoke fact remains the upgrade path for any of them that gains logic, in the same change that would move it off this list.
 
 ## Snapshot-only types (pinned by NameReferencedCoverageInventoryTests)
 AcceptButtonType

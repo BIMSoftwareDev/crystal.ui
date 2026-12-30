@@ -585,7 +585,7 @@ public class PublicApiSnapshotTests
     /// residual, round-22 F22-ARCH-01/F22-CON-05): with the single pinned SDK (global.json)
     /// IL streams are comparable within one SDK, but SDK upgrades legitimately churn IL
     /// token assignment, so a body hash would force snapshot harvests on every SDK bump;
-    /// retargets across declaring types and enclosing members remain visible.</summary>
+    /// retargets across declaring types and enclosing members remain visible. Revisit at the next `global.json` SDK bump (round-23 F23-ARCH-02): spike a within-SDK normalized body hash or re-record the acceptance.</summary>
     private static string CallbackName(MethodInfo method)
     {
         var declaring = method.DeclaringType is null ? "?" : TypeName(method.DeclaringType);

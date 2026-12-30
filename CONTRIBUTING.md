@@ -45,6 +45,8 @@ CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per
   the resolvability of the resources stay green.
 - Create WPF types inside `StaRunner.Run(...)` (an STA thread with a Dispatcher).
 
+Test-project shape (round-23 F23-ARCH-04, reviewed 2026-12-30): `tests/Crystal.UI.Tests` stays a single project referencing the library, the demo, the sample and `Crystal.UI.TemplateHost` by explicit acceptance; the library-only versus visual/template split is deferred until a demo, sample or template compile break actually blocks the library suite, and is re-reviewed at that point or by 2027-06-30. The Revit API version is the one shared `$(RevitApiVersion)` pin in the root `Directory.Build.props` (the shipped template keeps its own per-variant pins); the Nice3point ref-copy layout in the test project is parameterized as `$(RevitApiRefTfm)` and fails at build time, not silently, if the feed layout changes.
+
 ## Visual goldens
 
 The demo pages (`tests/Crystal.UI.Tests/VisualBaseline`-driven `DemoViewGoldenTests`) and the scenes

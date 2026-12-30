@@ -10,6 +10,13 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
+  <!-- Single pin for the Nice3point reference packages consumed by the test host projects
+       (round-23 F23-ARCH-04): bump this one property to move the tests and TemplateHost to
+       another Revit API version. The shipped template keeps its own per-variant pins. -->
+  <PropertyGroup>
+    <RevitApiVersion>2025.4.60</RevitApiVersion>
+  </PropertyGroup>
+
   <!-- Build-time analyzer shared by every project (the library, the demo, the tests, the samples and the
        template sources): VSTHRD100 (async void) is an error in the library's csproj. It is an analyzer,
        not a dependency of the Crystal.UI package: PrivateAssets="All" keeps it out of the nuspec. -->

@@ -17,6 +17,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Gates: net10 test total 821 -> 822 (the Window/WindowText HighContrast pin), LogicTests stay 92, classifier suite 96 -> 97 (the step-based breaking gate); the coverage floor stays 63.0% against the refreshed 67.1% recording.
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.2.2` points at `d5325af`, the empty-rerun commit on top of Release `9fb0451`, PERF re-record `a7ec385`, harvest `8e24c4e` and slice `0f753fb` (see AUDIT round22 section 5, 22-H entry); the first tag object at `9fb0451` was recreated before any release existed after the chronic Theme_switch flake in tag run 52725617786 (pre-checks clean, run id and value recorded in `d5325af`), and the recreated tag was not moved after publication.
+
 ## [2.2.1] — 2026-12-30
 
 ### Changed

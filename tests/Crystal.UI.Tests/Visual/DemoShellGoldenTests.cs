@@ -45,11 +45,9 @@ public class DemoShellGoldenTests
             {
                 XamlDisplay.Init(typeof(HomeView).Assembly);
                 VisualTestHost.UseTheme(new CrystalTheme(variant, includeControls: true));
-                genericDictionary = new ResourceDictionary
-                {
-                    Source = new Uri("pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml", UriKind.Absolute),
-                };
-                Application.Current!.Resources.MergedDictionaries.Add(genericDictionary);
+                // The demo Generic.xaml merge happens after the post-construction re-apply
+                // below: UseTheme clears every merged dictionary, and HomeView needs
+                // XamlDisplay.Font.Mono from Generic.xaml (round-23 F23-QA-02 fix).
 
                 // The App registers MainWindow + MainWindowViewModel in DI; the view model
                 // only uses the provider lazily (ActivatorUtilities creates the pages), so
@@ -65,6 +63,11 @@ public class DemoShellGoldenTests
                 // seam above makes that impossible today; kept as belt-and-braces) and the
                 // selection is forced to Home deterministically, then asserted below.
                 VisualTestHost.UseTheme(new CrystalTheme(variant, includeControls: true));
+                genericDictionary = new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml", UriKind.Absolute),
+                };
+                Application.Current!.Resources.MergedDictionaries.Add(genericDictionary);
                 if (window.DataContext is MainWindowViewModel constructedViewModel && constructedViewModel.DemoItems.Count > 0)
                     constructedViewModel.SelectedItem = constructedViewModel.DemoItems[0];
                 // Close the drawer before the first render (round-22 F22-UXW-04

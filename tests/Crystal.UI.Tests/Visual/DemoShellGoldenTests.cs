@@ -58,9 +58,11 @@ public class DemoShellGoldenTests
                 try
                 {
                     StaRunner.PumpUntil(() => window.IsLoaded, "the demo shell is loaded");
-                    // Open the navigation drawer and wait until the selected page (Home)
-                    // is realized in the content host - rendering at IsLoaded alone
-                    // captured an empty content area (round-22 harvest, first shell run).
+                    // Wait until the selected page (Home) is realized in the content
+                    // host - rendering at IsLoaded alone captured an empty content
+                    // area (round-22 harvest, first shell run). The drawer stays
+                    // closed (the shell's initial state): an open drawer dims the
+                    // content under its overlay (harvest actual check).
                     var viewModel = window.DataContext as MainWindowViewModel;
                     // The view-model constructor assigns SelectedIndex = 0, which equals
                     // the backing-field default, so SetProperty never propagates it to
@@ -71,8 +73,6 @@ public class DemoShellGoldenTests
                     if (viewModel is { SelectedItem: null } && viewModel.DemoItems.Count > 0)
                         viewModel.SelectedItem = viewModel.DemoItems[0];
                     _ = viewModel?.SelectedItem?.Content;
-                    if (window.FindName("MenuToggleButton") is System.Windows.Controls.Primitives.ToggleButton menuToggle)
-                        menuToggle.IsChecked = true;
                     StaRunner.PumpUntil(
                         () => FindDescendant<HomeView>(window) is { IsLoaded: true },
                         "the demo shell home page is realized",

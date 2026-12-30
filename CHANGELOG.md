@@ -17,6 +17,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Gates: net10 tests 824, LogicTests 96, classifier suite 98, verifier suite 14, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52801736203 at 67.17%; no re-record needed for this docs/tools train, the Build currency guard stayed green in slice CI 52807105693).
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
 
+- Tag `v2.2.9` points at `6073f5c`, the Release commit on top of slice `35fef4c` (see AUDIT round23 section 5, 23-F entry); it was not moved after publication.
+
 ## [2.2.8] — 2026-12-30
 
 ### Changed

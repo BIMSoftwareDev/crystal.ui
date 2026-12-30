@@ -7,8 +7,14 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 ## Rules we keep
 
 - **No upstream PRs by default.** The fork has diverged far beyond a reviewable PR (most files
-  differ). Open an upstream PR only when the maintainer asks for one, or a fix is tiny and
-  self-contained.
+  differ: at the 2026-12-30 recount, 755 fork commits since the `db199fa` baseline, 931 files
+  changed (+119,117/-33,603 lines), 287 of 327 upstream files differing (87.8%), 276 of 313
+  `src/` files (88.2%)). Open an upstream PR only when the maintainer asks for one, or a fix is
+  tiny and self-contained - and any outbound PR must also carry a `net48`/`net8.0-windows`
+  backport build proof against the upstream TFMs (the fork builds `net10.0-windows`/
+  LangVersion 13 only since 2.0.0, upstream at the base is `net48;net8.0-windows`/LangVersion
+  latest); without that proof a fix is not "tiny" however small its fork-side diff
+  (round-22 F22-UP-04).
 - **The fork ships as `BIMSoftwareDev.Crystal.UI`.** The name `Crystal.UI` on nuget.org is the
   upstream package; the fork never publishes under it. The fork package
   `BIMSoftwareDev.Crystal.UI` is not yet on nuget.org (GitHub Release assets only until
@@ -16,7 +22,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   re-checked 2026-12-28 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
   1.0.0 is live; this bullet closes on the first successful publish (round-19 F19-UP-01).
 - **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors in `LICENSE.txt` itself (fork line added 2026-12-17; completion basis recorded in `NOTICE.md` 2026-12-28 — the two records previously disagreed on the date, round-20 F20-UP-04); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
-- **Last checked 2026-12-28 (re-verified by ls-remote):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift, and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
+- **Last checked 2026-12-30 (re-verified by ls-remote and a widened fetch):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift (0 commits behind; 755 ahead), and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
 - **Upstream `Latest` anomaly (round-19 F19-UP-02):** upstream's single GitHub Release `1.0.0`
   carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 10 commits behind the pinned
   base `db199fa`. Never sync from `Latest`: the baseline is the pinned commit `db199fa` (tag
@@ -35,11 +41,17 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
    every upstream branch (plus any open upstream PR head) against the baseline tag, e.g.
    `git diff upstream-v1.0.0..upstream/main --stat` per branch. Also check upstream tags/releases and the
    `Crystal.UI` nuget package versions for anything the branch diff would miss. Make the remote
-   push-proof at setup: `git remote set-url --push upstream https://invalid.invalid/upstream-push-disabled`
+   push-proof at setup (if the remote already exists from before this procedure, re-apply both
+   pinning commands - the widened fetch refspec above and this push-proof; round-22 F22-UP-03
+   re-pinned this very checkout that way, and `git remote -v` there now shows the placeholder
+   push url): `git remote set-url --push upstream https://invalid.invalid/upstream-push-disabled`
    (a non-routable placeholder) so a stray push can never land upstream.
    Review any `LICENSE.txt` delta explicitly before syncing (attribution terms ride along with code).
-2. Cherry-pick only isolated fixes, one at a time, onto `develop` (never directly onto `main`), with the usual guards (public-API snapshot diff
-   review, goldens, CI green). Never merge upstream wholesale — the fork's token system, tests and
+2. Cherry-pick only isolated fixes, one at a time, onto `develop` (never directly onto `main`),
+   first passing a target-framework/LangVersion compatibility check (a revived upstream fix
+   targeting `net48`/`net8.0-windows` must be retargeted for the fork's single
+   `net10.0-windows`/LangVersion 13 build before the usual guards mean anything), then with the
+   usual guards (public-API snapshot diff review, goldens, CI green) (round-22 F22-UP-04). Never merge upstream wholesale — the fork's token system, tests and
    release pipeline assume the fork's layout.
 3. After a sync lands, move the baseline tag deliberately (record the sync in `CHANGELOG.md` and
    the audit progress first), then recreate it annotated and force-push the move (record the sync in the commit message):
